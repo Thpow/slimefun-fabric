@@ -1,7 +1,7 @@
 # Addon parity status & remaining work
 
-Status of all 37 packs (core + 36 addons) as of the last green build (28 GameTests,
-DataLint clean, 8,446 items / 11,224 recipes / 484 researches). Pack `description`
+Status of all 37 packs (core + 36 addons) as of the last green build (32 GameTests,
+DataLint clean, 8,447 items / 11,226 recipes / 485 researches). Pack `description`
 fields may lag behind this file — this file is authoritative.
 
 **Work order for the cloud session**: (1) remaining core gaps, (2) "partial" packs
@@ -11,9 +11,10 @@ keep `./gradlew build` green. See AGENTS.md for rules + 26.3 API pitfalls.
 
 ## Core Slimefun (upstream: Slimefun/Slimefun4)
 Ported: multiblock machines, electric network, cargo, GPS, androids, altar/runes,
-talismans, backpacks, soulbound, guide, researches, commands. Gaps: Ancient Altar
-repair ritual consuming `spawner_entity` NBT (written by Pickaxe of Containment but
-never read); some SPECIAL machines are approximations.
+talismans, backpacks, soulbound, guide, researches, commands. Ancient Altar spawner
+repair and Pickaxe of Containment type preservation now match upstream through
+visible `Type:` lore. Gaps: reinforced-spawner placement still needs a typed-placement
+GameTest; some SPECIAL machines are approximations.
 
 ## Per-addon status
 

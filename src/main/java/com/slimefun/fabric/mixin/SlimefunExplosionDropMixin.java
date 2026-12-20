@@ -36,7 +36,8 @@ public abstract class SlimefunExplosionDropMixin {
             return;
         }
         ci.cancel();
-        if (SlimefunItems.get(id) != null && !Mechanics.suppressSelfDrop(id)) {
+        if (!"REINFORCED_SPAWNER".equals(id)
+                && SlimefunItems.get(id) != null && !Mechanics.suppressSelfDrop(id)) {
             dropConsumer.accept(SlimefunItems.stack(id), pos);
         }
         String dim = level.dimension().identifier().toString();

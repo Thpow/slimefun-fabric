@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,11 +29,17 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
@@ -57,7 +62,10 @@ public final class Consumables {
             "poison", "wither", "slowness", "mining_fatigue", "weakness", "nausea",
             "blindness", "bad_omen");
 
+    private record PendingSpawnerDrop(String dropId, String entity) {}
+
     private static final Map<UUID, Integer> lastFood = new HashMap<>();
+    private static final Map<UUID, PendingSpawnerDrop> PENDING_SPAWNER_DROPS = new HashMap<>();
     private static final Random RANDOM = new Random();
 
     private Consumables() {}
@@ -65,6 +73,7 @@ public final class Consumables {
     public static void register() {
         UseEntityCallback.EVENT.register(Consumables::onUseEntity);
         PlayerBlockBreakEvents.BEFORE.register(Consumables::onBreakStart);
+        PlayerBlockBreakEvents.AFTER.register(Consumables::onBreakDone);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                 FoodData food = p.getFoodData();
@@ -256,46 +265,128 @@ public final class Consumables {
         String dropId;
         if (sfId == null) {
             dropId = "BROKEN_SPAWNER";
-        } else if (sfId.equals("REINFORCED_SPAWNER")) {
+        } else if ("REINFORCED_SPAWNER".equals(sfId)) {
             dropId = "REINFORCED_SPAWNER";
         } else if (sfId.startsWith("SOULJAR_REPAIRED_") && sfId.endsWith("_SPAWNER")) {
-            // SoulJars repaired spawners break back into their mob-specific
-            // broken spawner so they can be re-repaired.
             String mob = sfId.substring(
                     "SOULJAR_REPAIRED_".length(), sfId.length() - "_SPAWNER".length());
             String candidate = mob + "_BROKEN_SPAWNER";
             dropId = SlimefunItems.get(candidate) != null ? candidate : null;
         } else {
-            // another slimefun machine using a spawner base: no drop
             dropId = null;
         }
-        if (dropId == null) {
-            return true;
+        if (dropId != null) {
+            // Capture the type before the block entity is removed; drop only
+            // from AFTER so a cancelled break never fabricates a spawner.
+            PENDING_SPAWNER_DROPS.put(player.getUUID(), new PendingSpawnerDrop(
+                    dropId, spawnerEntity(level, pos, blockEntity)));
         }
-        // Resolve the spawner's entity type while the block entity still exists.
-        String entity = "pig";
-        if (blockEntity instanceof SpawnerBlockEntity spawner) {
-            Entity display = spawner.getSpawner().getOrCreateDisplayEntity(level, pos);
-            if (display != null) {
-                entity = BuiltInRegistries.ENTITY_TYPE.getKey(display.getType()).toString();
-            }
+        return true;
+    }
+
+    private static void onBreakDone(Level level, Player player,
+            net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.block.entity.BlockEntity blockEntity) {
+        PendingSpawnerDrop pending = PENDING_SPAWNER_DROPS.remove(player.getUUID());
+        if (pending == null || level.isClientSide()) {
+            return;
         }
-        ItemStack drop = SlimefunItems.stack(dropId);
-        CompoundTag tag = new CompoundTag();
-        tag.putString(ENTITY_KEY, entity);
-        drop.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        ItemStack drop = SlimefunItems.stack(pending.dropId());
+        applySpawnerEntity(drop, pending.entity());
         ItemEntity itemEntity = new ItemEntity(level,
                 pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
         itemEntity.setDefaultPickUpDelay();
         level.addFreshEntity(itemEntity);
-        return true;
     }
 
-    /** Entity type stored on a spawner item by the Pickaxe of Containment. */
+    /** Resolve the entity type of a spawner block while its block entity exists. */
+    public static String spawnerEntity(Level level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.entity.BlockEntity blockEntity) {
+        if (blockEntity instanceof SpawnerBlockEntity spawner) {
+            Entity display = spawner.getSpawner().getOrCreateDisplayEntity(level, pos);
+            if (display != null) {
+                return BuiltInRegistries.ENTITY_TYPE.getKey(display.getType()).toString();
+            }
+        }
+        return "minecraft:pig";
+    }
+
+    /**
+     * Entity type represented by a spawner item. The visible Type lore is the
+     * authoritative user-facing state (as upstream); the hidden key is only a
+     * compatibility copy for items already produced by earlier builds.
+     */
     public static String spawnerEntity(ItemStack stack) {
+        for (Component line : stack.getOrDefault(
+                net.minecraft.core.component.DataComponents.LORE, ItemLore.EMPTY).lines()) {
+            String text = line.getString();
+            if (!text.startsWith("Type: ")) {
+                continue;
+            }
+            String human = text.substring("Type: ".length()).trim();
+            if (!human.isEmpty() && !human.equals("<Type>")) {
+                for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
+                    if (humanizeEntity(type).equalsIgnoreCase(human)) {
+                        return BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+                    }
+                }
+            }
+        }
         CustomData data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
         return data != null && data.copyTag().contains(ENTITY_KEY)
                 ? data.copyTag().getString(ENTITY_KEY).orElse(null) : null;
+    }
+
+    /**
+     * Apply an entity type to a Broken/Reinforced Spawner stack, preserving its
+     * Slimefun identity and making the type visible in lore exactly as upstream.
+     */
+    public static ItemStack applySpawnerEntity(ItemStack stack, String entityId) {
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(entityId));
+        String human = type != null ? humanizeEntity(type) : humanizeId(entityId);
+        List<Component> lines = new ArrayList<>(stack.getOrDefault(
+                net.minecraft.core.component.DataComponents.LORE, ItemLore.EMPTY).lines());
+        Component typeLine = Component.literal("Type: ")
+                .setStyle(Style.EMPTY.withItalic(false).withColor(TextColor.fromRgb(0xAAAAAA)))
+                .append(Component.literal(human).setStyle(
+                        Style.EMPTY.withItalic(false).withColor(TextColor.fromRgb(0x55FFFF))));
+        boolean replaced = false;
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).getString().startsWith("Type: ")) {
+                lines.set(i, typeLine);
+                replaced = true;
+            }
+        }
+        if (!replaced) {
+            lines.add(0, typeLine);
+        }
+        stack.set(net.minecraft.core.component.DataComponents.LORE, new ItemLore(lines));
+
+        // New-style spawner state is intentionally visible lore only. Older
+        // items may still carry ENTITY_KEY in custom_data; spawnerEntity(stack)
+        // reads that as a legacy fallback, but we do not write hidden state.
+        return stack;
+    }
+
+    private static String humanizeEntity(EntityType<?> type) {
+        return humanizeId(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
+    }
+
+    private static String humanizeId(String id) {
+        String path = Identifier.parse(id).getPath();
+        String[] words = path.split("_");
+        StringBuilder out = new StringBuilder();
+        for (String word : words) {
+            if (word.isEmpty()) {
+                continue;
+            }
+            if (out.length() > 0) {
+                out.append(' ');
+            }
+            out.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        }
+        return out.toString();
     }
 
 

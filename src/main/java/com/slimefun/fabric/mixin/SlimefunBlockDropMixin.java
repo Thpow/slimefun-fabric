@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,10 +34,22 @@ public abstract class SlimefunBlockDropMixin {
         if (id == null) {
             return;
         }
+        if (state.is(Blocks.SPAWNER) && isRepairedSpawner(id)) {
+            // SF4 RepairedSpawner#getDrops is empty. The typed Pickaxe of
+            // Containment drop is produced by Consumables' break-event path,
+            // which also works when vanilla considers the tool incorrect.
+            ci.cancel();
+            return;
+        }
         if (SlimefunItems.get(id) != null
                 && !com.slimefun.fabric.Mechanics.suppressSelfDrop(id)) {
             Block.popResource(level, pos, SlimefunItems.stack(id));
         }
         ci.cancel();
+    }
+
+    private static boolean isRepairedSpawner(String id) {
+        return "REINFORCED_SPAWNER".equals(id)
+                || (id.startsWith("SOULJAR_REPAIRED_") && id.endsWith("_SPAWNER"));
     }
 }

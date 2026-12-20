@@ -1,5 +1,6 @@
 package com.slimefun.fabric.crafting;
 
+import com.slimefun.fabric.Consumables;
 import com.slimefun.fabric.Researches;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
@@ -149,9 +150,18 @@ public final class AncientAltar {
             return InteractionResult.FAIL;
         }
 
+        ItemStack output = recipe.out().stack();
+        if ("REINFORCED_SPAWNER".equals(recipe.out().sfId())
+                && "BROKEN_SPAWNER".equals(SlimefunItems.idOf(catalyst))) {
+            // SF4 AncientAltarListener special case: the altar recipe is only
+            // a typeless template; the repaired spawner keeps the entity type
+            // visible on the broken spawner, defaulting to pig for legacy items.
+            String entity = Consumables.spawnerEntity(catalyst);
+            Consumables.applySpawnerEntity(output, entity != null ? entity : "minecraft:pig");
+        }
         player.getMainHandItem().shrink(1);
         level.playSound(null, altarPos, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 0.7f, 1.4f);
-        RITUALS.add(new Ritual(level.dimension(), altarPos, pedestals, recipe.out().stack(), 0));
+        RITUALS.add(new Ritual(level.dimension(), altarPos, pedestals, output, 0));
         return InteractionResult.FAIL;
     }
 

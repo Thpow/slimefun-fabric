@@ -831,4 +831,168 @@ public final class SlimefunGameTest {
         helper.assertTrue(sfDrop, "explosion should drop the slimefun item");
         helper.succeed();
     }
+
+    /** Pickaxe of Containment: vanilla spawners become typed Broken Spawners
+     *  with visible Type lore and intact Slimefun identity. */
+    @GameTest(maxTicks = 60)
+    public void pickaxeOfContainmentDropsTypedBrokenSpawner(GameTestHelper helper) {
+        Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(abs, Blocks.SPAWNER.defaultBlockState());
+        var spawner = (net.minecraft.world.level.block.entity.SpawnerBlockEntity) level.getBlockEntity(abs);
+        spawner.setEntityId(net.minecraft.world.entity.EntityTypes.ZOMBIE, level.getRandom());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("PICKAXE_OF_CONTAINMENT"));
+
+        player.setPos(abs.getX() + 0.5, abs.getY() + 1.0, abs.getZ() + 2.5);
+        helper.assertTrue(((net.minecraft.server.level.ServerPlayer) player).gameMode.destroyBlock(abs),
+                "containment pickaxe break should succeed");
+        helper.assertTrue(level.getBlockState(abs).isAir(),
+                "spawner block should be destroyed");
+
+        int typedDrops = 0;
+        for (net.minecraft.world.entity.item.ItemEntity drop :
+                level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(abs).inflate(4))) {
+            if (!"BROKEN_SPAWNER".equals(SlimefunItems.idOf(drop.getItem()))) {
+                continue;
+            }
+            typedDrops++;
+            helper.assertTrue("minecraft:zombie".equals(Consumables.spawnerEntity(drop.getItem())),
+                    "broken spawner should keep the zombie type");
+            helper.assertTrue(drop.getItem().getOrDefault(
+                    net.minecraft.core.component.DataComponents.LORE,
+                    net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                    .anyMatch(line -> line.getString().equals("Type: Zombie")),
+                    "spawner type must be visible in lore");
+        }
+        helper.assertTrue(typedDrops == 1,
+                "expected exactly one typed broken spawner, got " + typedDrops);
+        helper.succeed();
+    }
+
+    /** Reinforced Spawners have no normal drops; only the Pickaxe of
+     *  Containment recovers them, without an untyped duplicate. */
+    @GameTest(maxTicks = 60)
+    public void reinforcedSpawnerOnlyDropsTypedWithContainmentPickaxe(GameTestHelper helper) {
+        Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("PICKAXE_OF_CONTAINMENT"));
+
+        BlockPos abs = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlockAndUpdate(abs, Blocks.SPAWNER.defaultBlockState());
+        var spawner = (net.minecraft.world.level.block.entity.SpawnerBlockEntity) level.getBlockEntity(abs);
+        spawner.setEntityId(net.minecraft.world.entity.EntityTypes.ZOMBIE, level.getRandom());
+        storage.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), "REINFORCED_SPAWNER");
+        player.setPos(abs.getX() + 0.5, abs.getY() + 1.0, abs.getZ() + 2.5);
+        helper.assertTrue(((net.minecraft.server.level.ServerPlayer) player).gameMode.destroyBlock(abs),
+                "reinforced spawner break should succeed");
+        helper.assertTrue(level.getBlockState(abs).isAir(),
+                "reinforced spawner block should be destroyed");
+
+        int typedDrops = 0;
+        for (net.minecraft.world.entity.item.ItemEntity drop :
+                level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(abs).inflate(4))) {
+            if ("REINFORCED_SPAWNER".equals(SlimefunItems.idOf(drop.getItem()))) {
+                typedDrops++;
+                helper.assertTrue("minecraft:zombie".equals(Consumables.spawnerEntity(drop.getItem())),
+                        "reinforced spawner drop should keep its entity type, got "
+                                + Consumables.spawnerEntity(drop.getItem()) + " lore="
+                                + drop.getItem().getOrDefault(
+                                        net.minecraft.core.component.DataComponents.LORE,
+                                        net.minecraft.world.item.component.ItemLore.EMPTY).lines());
+            }
+        }
+        helper.assertTrue(typedDrops == 1,
+                "expected exactly one typed reinforced spawner, got " + typedDrops);
+
+        BlockPos wrongToolPos = helper.absolutePos(new BlockPos(2, 1, 6));
+        level.setBlockAndUpdate(wrongToolPos, Blocks.SPAWNER.defaultBlockState());
+        storage.putBlock(dim, wrongToolPos.getX(), wrongToolPos.getY(), wrongToolPos.getZ(),
+                "REINFORCED_SPAWNER");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new ItemStack(Items.DIAMOND_PICKAXE));
+        player.setPos(wrongToolPos.getX() + 0.5, wrongToolPos.getY() + 1.0, wrongToolPos.getZ() + 2.5);
+        helper.assertTrue(((net.minecraft.server.level.ServerPlayer) player).gameMode.destroyBlock(wrongToolPos),
+                "normal pickaxe break should still destroy the spawner");
+        for (net.minecraft.world.entity.item.ItemEntity drop :
+                level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(wrongToolPos).inflate(2))) {
+            helper.assertFalse("REINFORCED_SPAWNER".equals(SlimefunItems.idOf(drop.getItem())),
+                    "a normal pickaxe must not recover a reinforced spawner");
+        }
+        helper.succeed();
+    }
+
+    /** Ancient Altar repair consumes the typed Broken Spawner catalyst and the
+     *  output Reinforced Spawner preserves its visible entity type. */
+    @GameTest(maxTicks = 340)
+    public void ancientAltarRepairPreservesSpawnerEntity(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos altarRel = new BlockPos(4, 2, 4);
+        BlockPos altar = helper.absolutePos(altarRel);
+        level.setBlockAndUpdate(altar, Blocks.ENCHANTING_TABLE.defaultBlockState());
+        storage.putBlock(dim, altar.getX(), altar.getY(), altar.getZ(), "ANCIENT_ALTAR");
+
+        BlockPos[] offsets = {
+            new BlockPos(2, 0, -2), new BlockPos(3, 0, 0), new BlockPos(2, 0, 2), new BlockPos(0, 0, 3),
+            new BlockPos(-2, 0, 2), new BlockPos(-3, 0, 0), new BlockPos(-2, 0, -2), new BlockPos(0, 0, -3)
+        };
+        String[] pedestalRecipeOrder = {
+            "ANCIENT_RUNE_ENDER", "FILLED_FLASK_OF_KNOWLEDGE", "ESSENCE_OF_AFTERLIFE",
+            "FILLED_FLASK_OF_KNOWLEDGE", "ANCIENT_RUNE_ENDER", "FILLED_FLASK_OF_KNOWLEDGE",
+            "ESSENCE_OF_AFTERLIFE", "FILLED_FLASK_OF_KNOWLEDGE"
+        };
+        for (int i = 0; i < offsets.length; i++) {
+            BlockPos pedestal = altar.offset(offsets[i]);
+            level.setBlockAndUpdate(pedestal, Blocks.DISPENSER.defaultBlockState());
+            storage.putBlock(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ(), "ANCIENT_PEDESTAL");
+            storage.setPedestal(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ(),
+                    SlimefunItems.stack(pedestalRecipeOrder[i]), "");
+        }
+
+        ItemStack broken = SlimefunItems.stack("BROKEN_SPAWNER");
+        Consumables.applySpawnerEntity(broken, "minecraft:zombie");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, broken);
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(altar),
+                        net.minecraft.core.Direction.UP, altar, false));
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
+                "altar interaction should start the repair ritual");
+        helper.assertTrue(player.getMainHandItem().isEmpty(),
+                "the broken spawner catalyst should be consumed");
+
+        helper.runAfterDelay(300, () -> {
+            int outputs = 0;
+            for (net.minecraft.world.entity.item.ItemEntity drop :
+                    level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            new net.minecraft.world.phys.AABB(altar).inflate(4))) {
+                if (!"REINFORCED_SPAWNER".equals(SlimefunItems.idOf(drop.getItem()))) {
+                    continue;
+                }
+                outputs++;
+                helper.assertTrue("minecraft:zombie".equals(Consumables.spawnerEntity(drop.getItem())),
+                        "altar output should preserve the zombie type");
+                helper.assertTrue(drop.getItem().getOrDefault(
+                        net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                        .anyMatch(line -> line.getString().equals("Type: Zombie")),
+                        "altar output type must be visible in lore");
+            }
+            helper.assertTrue(outputs == 1,
+                    "expected exactly one repaired spawner output, got " + outputs);
+            helper.succeed();
+        });
+    }
 }
