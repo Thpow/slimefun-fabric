@@ -61,6 +61,92 @@ public final class TinkerTools {
         return TinkerMaterials.isMaterial(material) ? material : null;
     }
 
+    private static final String[] ARMOUR_TYPES = {"CHESTPLATE", "LEGGINGS", "HELMET", "BOOTS"};
+
+    public static Part platePart(ItemStack stack) {
+        String id = SlimefunItems.idOf(stack);
+        if (id == null || !id.startsWith("PART_PLATES_")) {
+            return null;
+        }
+        String rest = id.substring("PART_PLATES_".length());
+        for (String type : ARMOUR_TYPES) {
+            if (!rest.startsWith(type)) {
+                continue;
+            }
+            String material = rest.substring(type.length());
+            if (TinkerMaterials.isMaterial(material)) {
+                return new Part(type, material);
+            }
+        }
+        return null;
+    }
+
+    public static String gambesonMaterial(ItemStack stack) {
+        return materialAfter(stack, "PART_GAMBESON_");
+    }
+
+    public static String linksMaterial(ItemStack stack) {
+        return materialAfter(stack, "PART_LINKS_");
+    }
+
+    /** Build assembled armour exactly as upstream ArmourTable#getTool does. */
+    public static ItemStack buildArmour(ItemStack plates, ItemStack gambeson, ItemStack links) {
+        Part platePart = platePart(plates);
+        String gambesonMaterial = gambesonMaterial(gambeson);
+        String linksMaterial = linksMaterial(links);
+        if (platePart == null || gambesonMaterial == null || linksMaterial == null) {
+            return ItemStack.EMPTY;
+        }
+        String id = switch (platePart.type()) {
+            case "HELMET" -> "ARMOUR_HELM";
+            case "CHESTPLATE" -> "ARMOUR_CHESTPLATE";
+            case "LEGGINGS" -> "ARMOUR_LEGGINGS";
+            case "BOOTS" -> "ARMOUR_BOOTS";
+            default -> throw new IllegalStateException("Unexpected armour type: " + platePart.type());
+        };
+        Item vanillaBase = switch (platePart.type()) {
+            case "HELMET" -> Items.LEATHER_HELMET;
+            case "CHESTPLATE" -> Items.LEATHER_CHESTPLATE;
+            case "LEGGINGS" -> Items.LEATHER_LEGGINGS;
+            case "BOOTS" -> Items.LEATHER_BOOTS;
+            default -> throw new IllegalStateException("Unexpected armour type: " + platePart.type());
+        };
+        ItemStack template = SlimefunItems.stack(id);
+        ItemStack armour = new ItemStack(vanillaBase);
+        CustomData identity = template.get(DataComponents.CUSTOM_DATA);
+        if (identity != null) {
+            armour.set(DataComponents.CUSTOM_DATA, CustomData.of(identity.copyTag().copy()));
+        }
+        armour.set(DataComponents.CUSTOM_NAME, assembledName(
+                platePart.material(), gambesonMaterial, linksMaterial, platePart.type()));
+        armour.set(DataComponents.LORE, new ItemLore(armourLore(
+                platePart.material(), gambesonMaterial, linksMaterial, 0, 0, 100, 0)));
+        return armour;
+    }
+
+    public static List<Component> armourLore(
+            String plates, String gambeson, String links, int level, int exp, int requiredExp, int modSlots) {
+        List<Component> lore = new ArrayList<>();
+        lore.add(gray(LINE));
+        lore.add(materialLine("P: ", plates));
+        lore.add(materialLine("G: ", gambeson));
+        lore.add(materialLine("L: ", links));
+        lore.add(gray(LINE));
+        lore.add(traitLine(plates, "plates"));
+        lore.add(traitLine(gambeson, "gambeson"));
+        lore.add(traitLine(links, "links"));
+        lore.add(gray(LINE));
+        lore.add(Component.empty()
+                .append(colored("Level: ", ITEM_TOOL))
+                .append(colored(String.valueOf(level), 0xffffff))
+                .append(gray(" (" + exp + " / " + requiredExp + ")")));
+        lore.add(Component.empty()
+                .append(colored("Modifier Slots: ", ITEM_TOOL))
+                .append(colored(String.valueOf(modSlots), 0xffffff)));
+        lore.add(gray(LINE));
+        return lore;
+    }
+
     /** Build the assembled tool exactly as upstream ToolTable#getTool does. */
     public static ItemStack buildTool(ItemStack head, ItemStack binding, ItemStack rod) {
         Part headPart = headPart(head);

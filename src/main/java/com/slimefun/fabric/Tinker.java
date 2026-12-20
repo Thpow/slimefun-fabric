@@ -42,7 +42,8 @@ public final class Tinker {
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register(
                 (level, player, pos, state, blockEntity) -> {
             if (!level.isClientSide() && level instanceof ServerLevel serverLevel
-                    && "TINKERS_TABLE".equals(SlimefunBlocks.idAt(level, pos))) {
+                    && ("TINKERS_TABLE".equals(SlimefunBlocks.idAt(level, pos))
+                            || "TINKERS_ARMOUR_TABLE".equals(SlimefunBlocks.idAt(level, pos)))) {
                 TinkerTableMenu.dropContents(serverLevel, pos,
                         com.slimefun.fabric.electric.Electric.posKey(
                                 level.dimension().identifier().toString(), pos));
@@ -67,10 +68,16 @@ public final class Tinker {
             case "SPOUT":
                 return castFromRecipe(sp, sl);
             case "TINKERS_TABLE":
-                TinkerTableMenu.open(sp,
+                TinkerTableMenu.openTool(sp,
                         com.slimefun.fabric.electric.Electric.posKey(
                                 level.dimension().identifier().toString(), hit.getBlockPos()),
                         "Tinker's Tool Table");
+                return InteractionResult.SUCCESS;
+            case "TINKERS_ARMOUR_TABLE":
+                TinkerTableMenu.openArmour(sp,
+                        com.slimefun.fabric.electric.Electric.posKey(
+                                level.dimension().identifier().toString(), hit.getBlockPos()),
+                        "Tinker's Armour Table");
                 return InteractionResult.SUCCESS;
             default:
                 return InteractionResult.PASS;

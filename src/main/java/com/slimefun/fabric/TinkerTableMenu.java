@@ -25,11 +25,22 @@ public final class TinkerTableMenu extends AbstractContainerMenu {
     public static final int CRAFT_BUTTON = 40;
     public static final int OUTPUT_SLOT = 42;
 
-    private final TinkerContainer container;
+    public static final int INPUT_PLATES = INPUT_ROD;
+    public static final int INPUT_GAMBESON = INPUT_BINDING;
+    public static final int INPUT_MAIL_LINK = INPUT_HEAD;
 
-    private TinkerTableMenu(int syncId, Inventory playerInv, TinkerContainer container) {
+    public enum Kind {
+        TOOL,
+        ARMOUR
+    }
+
+    private final TinkerContainer container;
+    private final Kind kind;
+
+    private TinkerTableMenu(int syncId, Inventory playerInv, TinkerContainer container, Kind kind) {
         super(MenuType.GENERIC_9x6, syncId);
         this.container = container;
+        this.kind = kind;
         for (int row = 0; row < 6; row++) {
             for (int col = 0; col < 9; col++) {
                 int index = col + row * 9;
@@ -37,13 +48,19 @@ public final class TinkerTableMenu extends AbstractContainerMenu {
                 int y = 18 + row * 18;
                 if (index == INPUT_ROD) {
                     addSlot(new PartSlot(container, index, x, y,
-                            stack -> TinkerTools.rodMaterial(stack) != null));
+                            stack -> kind == Kind.TOOL
+                                    ? TinkerTools.rodMaterial(stack) != null
+                                    : TinkerTools.platePart(stack) != null));
                 } else if (index == INPUT_BINDING) {
                     addSlot(new PartSlot(container, index, x, y,
-                            stack -> TinkerTools.bindingMaterial(stack) != null));
+                            stack -> kind == Kind.TOOL
+                                    ? TinkerTools.bindingMaterial(stack) != null
+                                    : TinkerTools.gambesonMaterial(stack) != null));
                 } else if (index == INPUT_HEAD) {
                     addSlot(new PartSlot(container, index, x, y,
-                            stack -> TinkerTools.headPart(stack) != null));
+                            stack -> kind == Kind.TOOL
+                                    ? TinkerTools.headPart(stack) != null
+                                    : TinkerTools.linksMaterial(stack) != null));
                 } else if (index == OUTPUT_SLOT) {
                     addSlot(new OutputSlot(container, index, x, y));
                 } else {
@@ -84,15 +101,18 @@ public final class TinkerTableMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, 54, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (TinkerTools.headPart(stack) != null) {
+        } else if ((kind == Kind.TOOL ? TinkerTools.headPart(stack) != null
+                : TinkerTools.linksMaterial(stack) != null)) {
             if (!moveItemStackTo(stack, INPUT_HEAD, INPUT_HEAD + 1, false)) {
                 return ItemStack.EMPTY;
             }
-        } else if (TinkerTools.bindingMaterial(stack) != null) {
+        } else if ((kind == Kind.TOOL ? TinkerTools.bindingMaterial(stack) != null
+                : TinkerTools.gambesonMaterial(stack) != null)) {
             if (!moveItemStackTo(stack, INPUT_BINDING, INPUT_BINDING + 1, false)) {
                 return ItemStack.EMPTY;
             }
-        } else if (TinkerTools.rodMaterial(stack) != null) {
+        } else if ((kind == Kind.TOOL ? TinkerTools.rodMaterial(stack) != null
+                : TinkerTools.platePart(stack) != null)) {
             if (!moveItemStackTo(stack, INPUT_ROD, INPUT_ROD + 1, false)) {
                 return ItemStack.EMPTY;
             }
@@ -112,11 +132,19 @@ public final class TinkerTableMenu extends AbstractContainerMenu {
         return true;
     }
 
-    public static void open(Player player, String posKey, String title) {
-        TinkerContainer container = new TinkerContainer(posKey, player);
+    public static void open(Player player, String posKey, String title, Kind kind) {
+        TinkerContainer container = new TinkerContainer(posKey, player, kind);
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
-                (syncId, inv, p) -> new TinkerTableMenu(syncId, inv, container),
+                (syncId, inv, p) -> new TinkerTableMenu(syncId, inv, container, kind),
                 Component.literal(title)));
+    }
+
+    public static void openTool(Player player, String posKey, String title) {
+        open(player, posKey, title, Kind.TOOL);
+    }
+
+    public static void openArmour(Player player, String posKey, String title) {
+        open(player, posKey, title, Kind.ARMOUR);
     }
 
     /** Upstream ToolTable#onBreak: stored inputs and outputs drop with the block. */
@@ -185,10 +213,12 @@ public final class TinkerTableMenu extends AbstractContainerMenu {
         private final String key;
         private final SlimefunStorage storage;
         private final ItemStack border;
+        private final Kind kind;
 
-        TinkerContainer(String key, Player player) {
+        TinkerContainer(String key, Player player, Kind kind) {
             this.key = key;
             this.storage = SlimefunStorage.get(player.level().getServer());
+            this.kind = kind;
             this.border = named(Items.STAINED_GLASS_PANE.black(), " ");
         }
 
@@ -236,21 +266,24 @@ public final class TinkerTableMenu extends AbstractContainerMenu {
                         ? Electric.decodeStack(outputs.getCompoundOrEmpty(0)) : ItemStack.EMPTY;
             }
             if (slot == PREVIEW_SLOT) {
-                ItemStack preview = TinkerTools.buildTool(
-                        getItem(INPUT_HEAD), getItem(INPUT_BINDING), getItem(INPUT_ROD));
+                ItemStack preview = kind == Kind.TOOL
+                        ? TinkerTools.buildTool(
+                                getItem(INPUT_HEAD), getItem(INPUT_BINDING), getItem(INPUT_ROD))
+                        : TinkerTools.buildArmour(
+                                getItem(INPUT_PLATES), getItem(INPUT_GAMBESON), getItem(INPUT_MAIL_LINK));
                 return preview.isEmpty() ? named(Items.BARRIER, "Preview") : preview;
             }
             if (slot == CRAFT_BUTTON) {
-                return named(Items.ANVIL, "Craft Tool");
+                return named(Items.ANVIL, kind == Kind.TOOL ? "Craft Tool" : "Craft Armour");
             }
             if (slot == 2) {
-                return named(Items.STICK, "Rod");
+                return named(Items.STICK, kind == Kind.TOOL ? "Rod" : "Plates");
             }
             if (slot == 4) {
-                return named(Items.STRING, "Binding");
+                return named(Items.STRING, kind == Kind.TOOL ? "Binding" : "Gambeson");
             }
             if (slot == 6) {
-                return named(Items.STONE_PICKAXE, "Head");
+                return named(Items.STONE_PICKAXE, kind == Kind.TOOL ? "Head" : "Mail Links");
             }
             return border.copy();
         }
@@ -297,15 +330,19 @@ public final class TinkerTableMenu extends AbstractContainerMenu {
         }
 
         void craft(Player player) {
-            ItemStack output = TinkerTools.buildTool(
-                    getItem(INPUT_HEAD), getItem(INPUT_BINDING), getItem(INPUT_ROD));
+            ItemStack output = kind == Kind.TOOL
+                    ? TinkerTools.buildTool(
+                            getItem(INPUT_HEAD), getItem(INPUT_BINDING), getItem(INPUT_ROD))
+                    : TinkerTools.buildArmour(
+                            getItem(INPUT_PLATES), getItem(INPUT_GAMBESON), getItem(INPUT_MAIL_LINK));
             if (output.isEmpty()) {
                 player.sendSystemMessage(Component.literal(
                         "One or more items are either not Tinker's parts or in the wrong slot"));
                 return;
             }
             if (!getItem(OUTPUT_SLOT).isEmpty()) {
-                player.sendSystemMessage(Component.literal("Take the finished tool first"));
+                player.sendSystemMessage(Component.literal(kind == Kind.TOOL
+                        ? "Take the finished tool first" : "Take the finished armour first"));
                 return;
             }
             setItem(OUTPUT_SLOT, output);

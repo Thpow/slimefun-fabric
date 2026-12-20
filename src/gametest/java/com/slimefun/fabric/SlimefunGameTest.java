@@ -1265,4 +1265,58 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** SlimeTinker Armour Table: plates/gambeson/mail-links assemble into a
+     *  vanilla leather armour base with visible composition, matching upstream. */
+    @GameTest(maxTicks = 50)
+    public void tinkerArmourTableAssemblesVisibleMaterialArmour(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos table = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(table, Blocks.SMITHING_TABLE.defaultBlockState());
+        SlimefunStorage.get(level.getServer()).putBlock(
+                level.dimension().identifier().toString(), table.getX(), table.getY(), table.getZ(),
+                "TINKERS_ARMOUR_TABLE");
+
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(table),
+                        net.minecraft.core.Direction.UP, table, false));
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
+                "armour table interaction should open the workstation UI, got " + result);
+        helper.assertTrue(player.containerMenu instanceof TinkerTableMenu,
+                "armour table interaction should open the shared Tinker table menu");
+        TinkerTableMenu menu = (TinkerTableMenu) player.containerMenu;
+
+        helper.assertFalse(menu.getSlot(TinkerTableMenu.INPUT_PLATES).mayPlace(new ItemStack(Items.IRON_INGOT)),
+                "plates slot should reject non-part items");
+        menu.getSlot(TinkerTableMenu.INPUT_PLATES).set(SlimefunItems.stack("PART_PLATES_CHESTPLATEIRON"));
+        menu.getSlot(TinkerTableMenu.INPUT_GAMBESON).set(SlimefunItems.stack("PART_GAMBESON_STRING"));
+        menu.getSlot(TinkerTableMenu.INPUT_MAIL_LINK).set(SlimefunItems.stack("PART_LINKS_IRON"));
+        menu.clicked(TinkerTableMenu.CRAFT_BUTTON, 0,
+                net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+
+        ItemStack output = menu.getSlot(TinkerTableMenu.OUTPUT_SLOT).getItem();
+        helper.assertTrue("ARMOUR_CHESTPLATE".equals(SlimefunItems.idOf(output)),
+                "assembled armour should carry ARMOUR_CHESTPLATE identity, got " + SlimefunItems.idOf(output));
+        helper.assertTrue(output.is(Items.LEATHER_CHESTPLATE),
+                "assembled armour should use the upstream leather chestplate base");
+        helper.assertTrue("Iron-String-Iron Chestplate".equals(output.getHoverName().getString()),
+                "assembled armour should use upstream material-composed visible name, got "
+                        + output.getHoverName().getString());
+        helper.assertTrue("IRON".equals(TinkerTools.materialFromVisibleLore(output, 'P')),
+                "plate material should be readable from visible lore");
+        helper.assertTrue("STRING".equals(TinkerTools.materialFromVisibleLore(output, 'G')),
+                "gambeson material should be readable from visible lore");
+        helper.assertTrue("IRON".equals(TinkerTools.materialFromVisibleLore(output, 'L')),
+                "links material should be readable from visible lore");
+        helper.assertTrue(menu.getSlot(TinkerTableMenu.INPUT_PLATES).getItem().isEmpty()
+                        && menu.getSlot(TinkerTableMenu.INPUT_GAMBESON).getItem().isEmpty()
+                        && menu.getSlot(TinkerTableMenu.INPUT_MAIL_LINK).getItem().isEmpty(),
+                "crafting should consume one of each armour part");
+        helper.succeed();
+    }
+
 }

@@ -1,7 +1,7 @@
 {
  "id": "slimetinker",
  "name": "SlimeTinker",
- "description": "SlimeTinker item, recipe, material, and trait metadata. Fabric supports recipe-defined melting of one held ingredient at the Smeltery Controller, recipe-defined liquid/cast combinations at the Spout, and the upstream Tool Table workflow: parts are inserted into the rod/binding/head slots, the preview shows the composed tool, crafting consumes one of each part, and breaking the table drops stored contents. Assembled tools use the upstream vanilla tool bases and visible material-composition name/lore, including the hardened/reinforced explosive-tool template branch. The upstream fueled multiblock tank, alloying, GUI casting, armour assembly, progression/leveling behavior, repair kits, part swapping, modifiers, and material trait effects are not implemented.",
+ "description": "SlimeTinker item, recipe, material, and trait metadata. Fabric supports recipe-defined melting of one held ingredient at the Smeltery Controller, recipe-defined liquid/cast combinations at the Spout, and the upstream Tool Table workflow: parts are inserted into the rod/binding/head slots, the preview shows the composed tool, crafting consumes one of each part, and breaking the table drops stored contents. Assembled tools use the upstream vanilla tool bases and visible material-composition name/lore, including the hardened/reinforced explosive-tool template branch. The Armour Table likewise assembles plates, gambeson, and mail links into visible-composition leather-based armour. The upstream fueled multiblock tank, alloying, GUI casting, progression/leveling behavior, repair kits, part swapping, modifiers, and material trait effects are not implemented.",
  "items": {
   "GROUT": {
    "base": "GRAVEL",
