@@ -93,7 +93,7 @@ public final class DataLint {
             }
 
             // entity refs
-            for (String key : new String[] {"release", "set_spawner"}) {
+            for (String key : new String[] {"release"}) {
                 if (d.has(key) && !isEntity(d.get(key).getAsString())) {
                     error(id, pack, key + ": unknown entity '" + d.get(key).getAsString() + "'");
                 }
@@ -277,8 +277,10 @@ public final class DataLint {
     }
 
     private static boolean isEntity(String id) {
-        return BuiltInRegistries.ENTITY_TYPE.getValue(
-                Identifier.withDefaultNamespace(id.toLowerCase())) != null;
+        // ENTITY_TYPE is a defaulted registry: getValue() returns pig for an
+        // unknown id, so existence must be checked by key rather than value.
+        return BuiltInRegistries.ENTITY_TYPE.containsKey(
+                Identifier.withDefaultNamespace(id.toLowerCase()));
     }
 
     private static Item vanillaItem(String id) {

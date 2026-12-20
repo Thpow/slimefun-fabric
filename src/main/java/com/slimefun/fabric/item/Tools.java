@@ -510,8 +510,7 @@ public final class Tools {
             LightningBolt bolt = new LightningBolt(
                     (net.minecraft.world.entity.EntityType<LightningBolt>)
                             (net.minecraft.world.entity.EntityType<?>)
-                                    BuiltInRegistries.ENTITY_TYPE.getValue(
-                                            Identifier.withDefaultNamespace("lightning_bolt")),
+                                    com.slimefun.fabric.EntityLookup.byId("lightning_bolt"),
                     serverLevel);
             bolt.snapTo(hit.getBlockPos().getX() + 0.5, hit.getBlockPos().getY(),
                     hit.getBlockPos().getZ() + 0.5);

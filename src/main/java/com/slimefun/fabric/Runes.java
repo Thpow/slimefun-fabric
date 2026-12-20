@@ -160,10 +160,7 @@ public final class Runes {
         @SuppressWarnings("unchecked")
         net.minecraft.world.entity.EntityType<LightningBolt> type =
                 (net.minecraft.world.entity.EntityType<LightningBolt>)
-                        (net.minecraft.world.entity.EntityType<?>) net.minecraft.core.registries
-                                .BuiltInRegistries.ENTITY_TYPE.getValue(
-                                        net.minecraft.resources.Identifier.withDefaultNamespace(
-                                                "lightning_bolt"));
+                        (net.minecraft.world.entity.EntityType<?>) EntityLookup.byId("lightning_bolt");
         LightningBolt bolt = new LightningBolt(type, level);
         bolt.setVisualOnly(true);
         bolt.snapTo(at.getX(), at.getY(), at.getZ());

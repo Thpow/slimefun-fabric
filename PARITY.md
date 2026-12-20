@@ -1,7 +1,9 @@
 # Addon parity status & remaining work
 
-Status of all 37 packs (core + 36 addons) as of the last green build (32 GameTests,
-DataLint clean, 8,447 items / 11,226 recipes / 485 researches). Pack `description`
+Status of all 37 packs (core + 36 addons) as of the last green build (36 GameTests,
+DataLint clean, 8,404 items / 11,183 recipes / 485 researches). Item/recipe counts
+dropped because invented SoulJars repaired-spawner items were removed during
+upstream-parity cleanup. Pack `description`
 fields may lag behind this file — this file is authoritative.
 
 **Work order for the cloud session**: (1) remaining core gaps, (2) "partial" packs
@@ -11,10 +13,10 @@ keep `./gradlew build` green. See AGENTS.md for rules + 26.3 API pitfalls.
 
 ## Core Slimefun (upstream: Slimefun/Slimefun4)
 Ported: multiblock machines, electric network, cargo, GPS, androids, altar/runes,
-talismans, backpacks, soulbound, guide, researches, commands. Ancient Altar spawner
-repair and Pickaxe of Containment type preservation now match upstream through
-visible `Type:` lore. Gaps: reinforced-spawner placement still needs a typed-placement
-GameTest; some SPECIAL machines are approximations.
+talismans, backpacks, soulbound, guide, researches, commands. Pickaxe of
+Containment recovery, Ancient Altar spawner repair, typed reinforced-spawner
+placement, and broken-spawner unplaceability now match upstream through visible
+`Type:` lore. Gaps: some SPECIAL machines are approximations.
 
 ## Per-addon status
 
@@ -52,7 +54,7 @@ GameTest; some SPECIAL machines are approximations.
 | slimefunwarfare | Seggan/SlimefunWarfare | Partial | guns, grenades, nuke, power suits + modules work. Gaps: custom machines (bullet press, explosive synthesizer, boominator, element forge/reactor), meteor attractor, radio |
 | slimetinker | Sefiraat/SlimeTinker | Partial | smeltery melt + spout cast recipes (550/1140). Gaps (large): tool/armour assembly + part swapping, modifiers, material traits, repair kits, alloying, fueled tank multiblock, GUI casting |
 | slimytreetaps | Slimefun-Addon-Community/SlimyTreeTaps | Partial | rubber factory/resin extractor electric. Gap: magical mirror bind/teleport, right-click taps on logs |
-| souljars | Slimefun-Addon-Community/SoulJars | Mostly done | kill→soul count (visible lore), 128→filled jar, jar→spawner type, containment→broken spawner. Gap: Ancient Altar repair ritual end-to-end |
+| souljars | Slimefun-Addon-Community/SoulJars | **Done** | empty-jar conversion, visible soul progression, filled-jar altar recipes producing typed core broken spawners, and core repair/containment loop all GameTest-covered |
 | soundmuffler | Slimefun-Addon-Community/SoundMuffler | Mostly done | packet-level muffling + volume menu. Gap: energy consumption (352 J cap, 8 J/tick) |
 | supreme | Slimefun-Addon-Community/Supreme | Data mostly | fabricators/tech mutation/mob tech/quarries/card generator approximated with core classes; god-tier gear abilities unimplemented |
 | transcendence | Sfiguz7/TranscEndence | Partial | daxi consume-once + death refund work. Gaps: oscillator/annihilator/cycler/stabilizer/overloader machines |

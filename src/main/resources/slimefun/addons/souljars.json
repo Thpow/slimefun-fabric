@@ -1,7 +1,7 @@
 {
  "id": "souljars",
  "name": "SoulJars",
- "description": "Capture mob souls in jars and reforge them into broken spawners at the Ancient Altar. Each matching player kill adds one soul; 128 fill a jar. Repair a broken spawner at the Ancient Altar to obtain a working mob-specific spawner.",
+ "description": "Capture mob souls in jars and craft typed broken spawners at the Ancient Altar. Each matching player kill adds one soul to a matching jar; 128 fill it. Filled jars use the upstream altar recipes whose visible output is the mob-specific broken-spawner display item but whose actual result is Slimefun's typed core Broken Spawner.",
  "soul_jar_progression": {
   "souls_per_kill": 1,
   "souls_required": 128
@@ -147,8 +147,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "blaze"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "BLAZE_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -272,8 +271,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "cave_spider"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "CAVE_SPIDER_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -397,8 +395,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "chicken"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "CHICKEN_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -522,8 +519,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "cow"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "COW_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -647,8 +643,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "creeper"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "CREEPER_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -772,8 +767,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "drowned"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "DROWNED_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -897,8 +891,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "evoker"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "EVOKER_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -1022,8 +1015,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "enderman"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "ENDERMAN_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -1147,8 +1139,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "endermite"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "ENDERMITE_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -1272,8 +1263,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "fox"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "FOX_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -1397,8 +1387,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "ghast"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "GHAST_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -1522,8 +1511,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "guardian"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "GUARDIAN_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -1647,8 +1635,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "horse"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "HORSE_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -1772,8 +1759,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "husk"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "HUSK_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -1897,8 +1883,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "illusioner"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "ILLUSIONER_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -2022,8 +2007,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "iron_golem"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "IRON_GOLEM_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -2147,8 +2131,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "llama"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "LLAMA_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -2272,8 +2255,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "magma_cube"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "MAGMA_CUBE_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -2349,7 +2331,7 @@
    "class": "UnplaceableBlock",
    "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
    "soul_jar_souls": {
-    "mob": "mushroom_cow",
+    "mob": "mooshroom",
     "filled": "FILLED_MUSHROOM_COW_SOUL_JAR"
    }
   },
@@ -2397,8 +2379,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "mushroom_cow"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "MUSHROOM_COW_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -2522,8 +2503,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "ocelot"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "OCELOT_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -2647,8 +2627,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "panda"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "PANDA_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -2772,8 +2751,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "parrot"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "PARROT_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -2897,8 +2875,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "phantom"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "PHANTOM_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -3022,8 +2999,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "pig"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "PIG_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -3147,8 +3123,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "pillager"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "PILLAGER_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -3272,8 +3247,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "polar_bear"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "POLAR_BEAR_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -3397,8 +3371,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "rabbit"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "RABBIT_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -3522,8 +3495,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "ravager"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "RAVAGER_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -3647,8 +3619,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "sheep"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "SHEEP_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -3772,8 +3743,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "silverfish"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "SILVERFISH_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -3897,8 +3867,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "skeleton"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "SKELETON_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -4022,8 +3991,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "slime"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "SLIME_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -4147,8 +4115,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "spider"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "SPIDER_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -4272,8 +4239,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "squid"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "SQUID_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -4397,8 +4363,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "stray"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "STRAY_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -4522,8 +4487,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "villager"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "VILLAGER_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -4647,8 +4611,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "vindicator"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "VINDICATOR_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -4772,8 +4735,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "witch"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "WITCH_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -4897,8 +4859,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "wither_skeleton"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "WITHER_SKELETON_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -5022,8 +4983,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "wolf"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "WOLF_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -5147,8 +5107,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "zombie"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "ZOMBIE_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -5272,8 +5231,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "zombie_villager"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "ZOMBIE_VILLAGER_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -5397,8 +5355,7 @@
     }
    ],
    "class": "UnplaceableBlock",
-   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
-   "set_spawner": "zombified_piglin"
+   "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
   "ZOMBIFIED_PIGLIN_BROKEN_SPAWNER": {
    "base": "SPAWNER",
@@ -5427,909 +5384,6 @@
     ]
    },
    "class": "BrokenSpawner"
-  },
-  "SOULJAR_REPAIRED_BLAZE_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Blaze)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Blaze)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Blaze",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_CAVE_SPIDER_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Cave Spider)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Cave Spider)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Cave Spider",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_CHICKEN_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Chicken)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Chicken)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Chicken",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_COW_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Cow)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Cow)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Cow",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_CREEPER_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Creeper)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Creeper)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Creeper",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_DROWNED_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Drowned)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Drowned)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Drowned",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_EVOKER_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Evoker)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Evoker)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Evoker",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_ENDERMAN_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Enderman)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Enderman)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Enderman",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_ENDERMITE_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Endermite)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Endermite)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Endermite",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_FOX_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Fox)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Fox)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Fox",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_GHAST_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Ghast)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Ghast)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Ghast",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_GUARDIAN_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Guardian)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Guardian)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Guardian",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_HORSE_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Horse)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Horse)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Horse",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_HUSK_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Husk)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Husk)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Husk",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_ILLUSIONER_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Illusioner)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Illusioner)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Illusioner",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_IRON_GOLEM_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Iron Golem)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Iron Golem)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Iron Golem",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_LLAMA_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Llama)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Llama)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Llama",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_MAGMA_CUBE_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Magma Cube)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Magma Cube)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Magma Cube",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_MUSHROOM_COW_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Mushroom Cow)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Mushroom Cow)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Mushroom Cow",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_OCELOT_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Ocelot)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Ocelot)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Ocelot",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_PANDA_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Panda)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Panda)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Panda",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_PARROT_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Parrot)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Parrot)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Parrot",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_PHANTOM_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Phantom)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Phantom)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Phantom",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_PIG_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Pig)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Pig)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Pig",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_PILLAGER_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Pillager)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Pillager)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Pillager",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_POLAR_BEAR_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Polar Bear)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Polar Bear)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Polar Bear",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_RABBIT_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Rabbit)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Rabbit)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Rabbit",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_RAVAGER_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Ravager)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Ravager)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Ravager",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_SHEEP_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Sheep)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Sheep)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Sheep",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_SILVERFISH_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Silverfish)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Silverfish)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Silverfish",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_SKELETON_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Skeleton)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Skeleton)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Skeleton",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_SLIME_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Slime)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Slime)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Slime",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_SPIDER_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Spider)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Spider)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Spider",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_SQUID_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Squid)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Squid)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Squid",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_STRAY_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Stray)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Stray)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Stray",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_VILLAGER_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Villager)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Villager)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Villager",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_VINDICATOR_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Vindicator)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Vindicator)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Vindicator",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_WITCH_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Witch)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Witch)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Witch",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_WITHER_SKELETON_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Wither Skeleton)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Wither Skeleton)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Wither Skeleton",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_WOLF_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Wolf)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Wolf)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Wolf",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_ZOMBIE_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Zombie)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Zombie)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Zombie",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_ZOMBIE_VILLAGER_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Zombie Villager)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Zombie Villager)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Zombie Villager",
-     "color": 11184810
-    }
-   ]
-  },
-  "SOULJAR_REPAIRED_ZOMBIFIED_PIGLIN_SPAWNER": {
-   "base": "SPAWNER",
-   "class": "RepairedSpawner",
-   "name": {
-    "text": "Repaired Spawner (Zombified Piglin)",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Repaired Spawner (Zombified Piglin)",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Type: Zombified Piglin",
-     "color": 11184810
-    }
-   ]
   }
  },
  "groups": {
@@ -9269,1898 +8323,6 @@
      "count": 1
     }
    ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_BLAZE_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "BLAZE_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_CAVE_SPIDER_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "CAVE_SPIDER_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_CHICKEN_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "CHICKEN_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_COW_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "COW_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_CREEPER_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "CREEPER_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_DROWNED_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "DROWNED_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_EVOKER_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "EVOKER_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_ENDERMAN_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ENDERMAN_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_ENDERMITE_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ENDERMITE_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_FOX_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "FOX_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_GHAST_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "GHAST_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_GUARDIAN_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "GUARDIAN_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_HORSE_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "HORSE_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_HUSK_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "HUSK_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_ILLUSIONER_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ILLUSIONER_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_IRON_GOLEM_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "IRON_GOLEM_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_LLAMA_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "LLAMA_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_MAGMA_CUBE_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "MAGMA_CUBE_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_MUSHROOM_COW_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "MUSHROOM_COW_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_OCELOT_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "OCELOT_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_PANDA_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "PANDA_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_PARROT_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "PARROT_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_PHANTOM_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "PHANTOM_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_PIG_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "PIG_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_PILLAGER_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "PILLAGER_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_POLAR_BEAR_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "POLAR_BEAR_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_RABBIT_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "RABBIT_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_RAVAGER_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "RAVAGER_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_SHEEP_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "SHEEP_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_SILVERFISH_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "SILVERFISH_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_SKELETON_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "SKELETON_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_SLIME_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "SLIME_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_SPIDER_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "SPIDER_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_SQUID_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "SQUID_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_STRAY_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "STRAY_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_VILLAGER_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "VILLAGER_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_VINDICATOR_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "VINDICATOR_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_WITCH_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "WITCH_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_WITHER_SKELETON_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "WITHER_SKELETON_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_WOLF_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "WOLF_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_ZOMBIE_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ZOMBIE_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_ZOMBIE_VILLAGER_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ZOMBIE_VILLAGER_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "soul_jars",
-   "out": "SOULJAR_REPAIRED_ZOMBIFIED_PIGLIN_SPAWNER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ZOMBIFIED_PIGLIN_BROKEN_SPAWNER",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_ENDER",
-     "count": 1
-    }
-   ]
   }
  ],
  "researches": [
@@ -11307,50 +8469,7 @@
     "WOLF_BROKEN_SPAWNER",
     "ZOMBIE_BROKEN_SPAWNER",
     "ZOMBIE_VILLAGER_BROKEN_SPAWNER",
-    "ZOMBIFIED_PIGLIN_BROKEN_SPAWNER",
-    "SOULJAR_REPAIRED_BLAZE_SPAWNER",
-    "SOULJAR_REPAIRED_CAVE_SPIDER_SPAWNER",
-    "SOULJAR_REPAIRED_CHICKEN_SPAWNER",
-    "SOULJAR_REPAIRED_COW_SPAWNER",
-    "SOULJAR_REPAIRED_CREEPER_SPAWNER",
-    "SOULJAR_REPAIRED_DROWNED_SPAWNER",
-    "SOULJAR_REPAIRED_EVOKER_SPAWNER",
-    "SOULJAR_REPAIRED_ENDERMAN_SPAWNER",
-    "SOULJAR_REPAIRED_ENDERMITE_SPAWNER",
-    "SOULJAR_REPAIRED_FOX_SPAWNER",
-    "SOULJAR_REPAIRED_GHAST_SPAWNER",
-    "SOULJAR_REPAIRED_GUARDIAN_SPAWNER",
-    "SOULJAR_REPAIRED_HORSE_SPAWNER",
-    "SOULJAR_REPAIRED_HUSK_SPAWNER",
-    "SOULJAR_REPAIRED_ILLUSIONER_SPAWNER",
-    "SOULJAR_REPAIRED_IRON_GOLEM_SPAWNER",
-    "SOULJAR_REPAIRED_LLAMA_SPAWNER",
-    "SOULJAR_REPAIRED_MAGMA_CUBE_SPAWNER",
-    "SOULJAR_REPAIRED_MUSHROOM_COW_SPAWNER",
-    "SOULJAR_REPAIRED_OCELOT_SPAWNER",
-    "SOULJAR_REPAIRED_PANDA_SPAWNER",
-    "SOULJAR_REPAIRED_PARROT_SPAWNER",
-    "SOULJAR_REPAIRED_PHANTOM_SPAWNER",
-    "SOULJAR_REPAIRED_PIG_SPAWNER",
-    "SOULJAR_REPAIRED_PILLAGER_SPAWNER",
-    "SOULJAR_REPAIRED_POLAR_BEAR_SPAWNER",
-    "SOULJAR_REPAIRED_RABBIT_SPAWNER",
-    "SOULJAR_REPAIRED_RAVAGER_SPAWNER",
-    "SOULJAR_REPAIRED_SHEEP_SPAWNER",
-    "SOULJAR_REPAIRED_SILVERFISH_SPAWNER",
-    "SOULJAR_REPAIRED_SKELETON_SPAWNER",
-    "SOULJAR_REPAIRED_SLIME_SPAWNER",
-    "SOULJAR_REPAIRED_SPIDER_SPAWNER",
-    "SOULJAR_REPAIRED_SQUID_SPAWNER",
-    "SOULJAR_REPAIRED_STRAY_SPAWNER",
-    "SOULJAR_REPAIRED_VILLAGER_SPAWNER",
-    "SOULJAR_REPAIRED_VINDICATOR_SPAWNER",
-    "SOULJAR_REPAIRED_WITCH_SPAWNER",
-    "SOULJAR_REPAIRED_WITHER_SKELETON_SPAWNER",
-    "SOULJAR_REPAIRED_WOLF_SPAWNER",
-    "SOULJAR_REPAIRED_ZOMBIE_SPAWNER",
-    "SOULJAR_REPAIRED_ZOMBIE_VILLAGER_SPAWNER",
-    "SOULJAR_REPAIRED_ZOMBIFIED_PIGLIN_SPAWNER"
+    "ZOMBIFIED_PIGLIN_BROKEN_SPAWNER"
    ]
   }
  ]

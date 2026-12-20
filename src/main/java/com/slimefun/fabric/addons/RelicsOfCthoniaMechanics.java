@@ -135,8 +135,7 @@ public final class RelicsOfCthoniaMechanics implements SlimefunAddon {
                 LightningBolt bolt = new LightningBolt(
                         (net.minecraft.world.entity.EntityType<LightningBolt>)
                                 (net.minecraft.world.entity.EntityType<?>)
-                                        BuiltInRegistries.ENTITY_TYPE.getValue(
-                                                Identifier.withDefaultNamespace("lightning_bolt")),
+                                        com.slimefun.fabric.EntityLookup.byId("lightning_bolt"),
                         serverLevel);
                 bolt.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
                 serverLevel.addFreshEntity(bolt);

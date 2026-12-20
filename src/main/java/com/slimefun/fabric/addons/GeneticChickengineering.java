@@ -250,8 +250,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
             ServerPlayer player, ServerLevel level, BlockPos pos,
             net.minecraft.world.InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
-        var chickenType = BuiltInRegistries.ENTITY_TYPE.getValue(
-                Identifier.withDefaultNamespace("chicken"));
+        var chickenType = com.slimefun.fabric.EntityLookup.byId("chicken");
         var entity = chickenType == null ? null
                 : chickenType.create(level, EntitySpawnReason.NATURAL);
         if (!(entity instanceof Chicken chicken)) {

@@ -1,6 +1,7 @@
 package com.slimefun.fabric.crafting;
 
 import com.slimefun.fabric.Consumables;
+import com.slimefun.fabric.EntityLookup;
 import com.slimefun.fabric.Researches;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
@@ -151,6 +152,23 @@ public final class AncientAltar {
         }
 
         ItemStack output = recipe.out().stack();
+        String outputId = recipe.out().sfId();
+        if (outputId != null && outputId.endsWith("_BROKEN_SPAWNER")
+                && !"BROKEN_SPAWNER".equals(outputId)) {
+            // SoulJars registers mob-specific broken-spawner display items,
+            // but upstream supplies the typed core BrokenSpawner as the
+            // recipe output. Infer the Bukkit entity enum baked into the
+            // display id, with the one Bukkit/vanilla naming mismatch.
+            String mob = outputId.substring(0, outputId.length() - "_BROKEN_SPAWNER".length())
+                    .toLowerCase(java.util.Locale.ROOT);
+            if ("mushroom_cow".equals(mob)) {
+                mob = "mooshroom";
+            }
+            if (EntityLookup.byId(mob) != null) {
+                output = SlimefunItems.stack("BROKEN_SPAWNER");
+                Consumables.applySpawnerEntity(output, "minecraft:" + mob);
+            }
+        }
         if ("REINFORCED_SPAWNER".equals(recipe.out().sfId())
                 && "BROKEN_SPAWNER".equals(SlimefunItems.idOf(catalyst))) {
             // SF4 AncientAltarListener special case: the altar recipe is only

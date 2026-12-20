@@ -41,7 +41,7 @@ the server; clients are **vanilla** (resource pack supplied separately).
 - `SlimefunBlocks` / `SlimefunStorage` — placed-block tracking + persistent per-block
   `machineState` (NBT-backed; use it for all block state).
 - `Mechanics` — generic data-driven engine: `plant`, `break_drop`, `use_craft`,
-  `combine`, `capture`/`release`, `soul_jar`/`set_spawner`, `lucky`, `pet`,
+  `combine`, `capture`/`release`, `soul_jar`, `lucky`, `pet`,
   INTERACT-recipe classification. Prefer adding JSON annotations here over new Java.
 - `crafting/Machines` — multiblock defs from `machines.json` (`Machines.interact`).
 - `crafting/SlimefunRecipes` + `electric/` — recipe types + electric machine runtime

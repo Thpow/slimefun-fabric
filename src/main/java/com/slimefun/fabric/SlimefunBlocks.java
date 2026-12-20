@@ -145,9 +145,11 @@ public final class SlimefunBlocks {
             return InteractionResult.FAIL;
         }
         SlimefunItems.SfItem def = SlimefunItems.get(id);
-        if (def == null || !(def.base() instanceof BlockItem blockItem)
-                || NOT_PLACEABLE.contains(def.itemClass())) {
+        if (def == null || !(def.base() instanceof BlockItem blockItem)) {
             return InteractionResult.PASS;
+        }
+        if (NOT_PLACEABLE.contains(def.itemClass())) {
+            return InteractionResult.FAIL;
         }
         if (!Researches.isUnlocked(player, id)) {
             player.sendSystemMessage(net.minecraft.network.chat.Component.literal(

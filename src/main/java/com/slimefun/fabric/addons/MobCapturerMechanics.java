@@ -230,7 +230,7 @@ public final class MobCapturerMechanics implements SlimefunAddon {
             return InteractionResult.FAIL;
         }
         Identifier typeId = Identifier.tryParse(savedMob.getStringOr("id", ""));
-        var type = typeId == null ? null : BuiltInRegistries.ENTITY_TYPE.getValue(typeId);
+        var type = com.slimefun.fabric.EntityLookup.byId(typeId);
         if (type == null) {
             return InteractionResult.FAIL;
         }

@@ -178,7 +178,8 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
             return InteractionResult.PASS;
         }
         BlockPos pos = hit.getBlockPos();
-        Integer altarTier = ALTARS.get(SlimefunBlocks.idAt(level, pos));
+        String slimefunId = SlimefunBlocks.idAt(level, pos);
+        Integer altarTier = slimefunId != null ? ALTARS.get(slimefunId) : null;
         if (altarTier == null || player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }

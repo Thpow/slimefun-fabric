@@ -267,11 +267,6 @@ public final class Consumables {
             dropId = "BROKEN_SPAWNER";
         } else if ("REINFORCED_SPAWNER".equals(sfId)) {
             dropId = "REINFORCED_SPAWNER";
-        } else if (sfId.startsWith("SOULJAR_REPAIRED_") && sfId.endsWith("_SPAWNER")) {
-            String mob = sfId.substring(
-                    "SOULJAR_REPAIRED_".length(), sfId.length() - "_SPAWNER".length());
-            String candidate = mob + "_BROKEN_SPAWNER";
-            dropId = SlimefunItems.get(candidate) != null ? candidate : null;
         } else {
             dropId = null;
         }
@@ -343,7 +338,7 @@ public final class Consumables {
      * Slimefun identity and making the type visible in lore exactly as upstream.
      */
     public static ItemStack applySpawnerEntity(ItemStack stack, String entityId) {
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(entityId));
+        EntityType<?> type = EntityLookup.byId(entityId);
         String human = type != null ? humanizeEntity(type) : humanizeId(entityId);
         List<Component> lines = new ArrayList<>(stack.getOrDefault(
                 net.minecraft.core.component.DataComponents.LORE, ItemLore.EMPTY).lines());

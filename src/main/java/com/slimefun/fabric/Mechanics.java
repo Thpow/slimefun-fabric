@@ -87,7 +87,6 @@ public final class Mechanics {
     private static final Map<String, Capture> CAPTURES = new HashMap<>();
     private static final Map<EntityType<?>, List<SoulJar>> SOUL_JARS = new HashMap<>();
     private static final Map<String, String> RELEASES = new HashMap<>();
-    private static final Map<String, String> SET_SPAWNER = new HashMap<>();
     private static final Map<String, List<LuckyEntry>> PETS = new HashMap<>();
     private static final Map<String, PetUse> PET_USES = new HashMap<>();
     private static final Map<String, PetProduce> PET_PRODUCE = new HashMap<>();
@@ -113,7 +112,6 @@ public final class Mechanics {
         USE_CRAFTS.clear();
         COMBINES.clear();
         RELEASES.clear();
-        SET_SPAWNER.clear();
         PENDING_PLANTS.clear();
         for (Map.Entry<String, JsonElement> e : SlimefunData.items.entrySet()) {
             JsonObject d = e.getValue().getAsJsonObject();
@@ -168,13 +166,9 @@ public final class Mechanics {
             if (d.has("release")) {
                 RELEASES.put(id, d.get("release").getAsString().toLowerCase());
             }
-            if (d.has("set_spawner")) {
-                SET_SPAWNER.put(id, d.get("set_spawner").getAsString().toLowerCase());
-            }
             if (d.has("soul_jar")) {
                 JsonObject sj = d.getAsJsonObject("soul_jar");
-                EntityType<?> mob = BuiltInRegistries.ENTITY_TYPE.getValue(
-                        Identifier.withDefaultNamespace(sj.get("mob").getAsString().toLowerCase()));
+                EntityType<?> mob = EntityLookup.byId(sj.get("mob").getAsString());
                 if (mob != null && sj.has("filled")) {
                     SOUL_JARS.computeIfAbsent(mob, k -> new ArrayList<>())
                             .add(new SoulJar(id, sj.get("filled").getAsString()));
@@ -410,8 +404,7 @@ public final class Mechanics {
         // "release" items (mob eggs) spawn their entity on right-click.
         String releaseMob = heldId != null ? RELEASES.get(heldId) : null;
         if (releaseMob != null && !held.isEmpty()) {
-            EntityType<?> t = BuiltInRegistries.ENTITY_TYPE.getValue(
-                    Identifier.withDefaultNamespace(releaseMob));
+            EntityType<?> t = EntityLookup.byId(releaseMob);
             if (t == null) {
                 return InteractionResult.PASS;
             }
@@ -427,7 +420,6 @@ public final class Mechanics {
             held.shrink(1);
             return InteractionResult.SUCCESS;
         }
-        // "set_spawner" items (filled soul jars) program a placed spawner.
         // Plantables may only be placed on valid soil.
         Plant heldPlant = heldId != null ? PLANTS.get(heldId) : null;
         if (heldPlant != null
@@ -441,27 +433,6 @@ public final class Mechanics {
                     ? pos : pos.relative(hit.getDirection());
             PENDING_PLANTS.add(new PendingPlant(level, candidate.immutable(), heldId,
                     level.getServer().getTickCount() + 2));
-        }
-        String spawnerMob = heldId != null ? SET_SPAWNER.get(heldId) : null;
-        if (spawnerMob != null
-                && level.getBlockState(pos).is(Blocks.SPAWNER)
-                && level.getBlockEntity(pos)
-                        instanceof net.minecraft.world.level.block.entity.SpawnerBlockEntity spawner) {
-            EntityType<?> t = BuiltInRegistries.ENTITY_TYPE.getValue(
-                    Identifier.withDefaultNamespace(spawnerMob));
-            if (t != null) {
-                spawner.setEntityId(t, level.getRandom());
-                spawner.setChanged();
-                held.shrink(1);
-                ItemStack back = SlimefunItems.get("SOUL_JAR") != null
-                        ? SlimefunItems.stack("SOUL_JAR") : ItemStack.EMPTY;
-                if (!back.isEmpty() && !player.getInventory().add(back)) {
-                    player.drop(back, false, net.minecraft.util.Prediction.SERVER_ONLY);
-                }
-                sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                        "Spawner set to " + spawnerMob + "."));
-            }
-            return InteractionResult.SUCCESS;
         }
         String sfId = SlimefunBlocks.idAt(level, pos);
         // Use-crafts: right-click a placed machine block (GCE chambers etc.)
@@ -773,8 +744,7 @@ public final class Mechanics {
             return ItemStack.EMPTY;
         }
         String mob = data.copyTag().getStringOr(CAPTURED_KEY, "");
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(
-                Identifier.tryParse(mob));
+        EntityType<?> type = EntityLookup.byId(mob);
         if (type == null || level.isClientSide()) {
             return stack;
         }
@@ -838,8 +808,7 @@ public final class Mechanics {
                             SlimefunItems.stack(e.item(), e.count()));
                 }
             } else if (e.mob() != null) {
-                EntityType<?> t = BuiltInRegistries.ENTITY_TYPE.getValue(
-                        Identifier.withDefaultNamespace(e.mob()));
+                EntityType<?> t = EntityLookup.byId(e.mob());
                 if (t != null) {
                     var en = t.create(level,
                             net.minecraft.world.entity.EntitySpawnReason.NATURAL);

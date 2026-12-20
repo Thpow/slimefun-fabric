@@ -34,9 +34,21 @@ public final class MobDrops {
                 continue;
             }
             String mob = center.getAsJsonObject().get("mob").getAsString().toLowerCase();
-            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(
-                    Identifier.withDefaultNamespace(mob));
+            EntityType<?> type = EntityLookup.byId(mob);
             if (type == null) {
+                continue;
+            }
+            boolean hasCustomInput = false;
+            for (int i = 0; i < r.getAsJsonArray("grid").size(); i++) {
+                if (i != 4 && !r.getAsJsonArray("grid").get(i).isJsonNull()) {
+                    hasCustomInput = true;
+                    break;
+                }
+            }
+            if (hasCustomInput) {
+                // SoulJars displays its empty-jar input in the recipe grid,
+                // but upstream consumes it in its own death listener rather
+                // than as a free mob drop.
                 continue;
             }
             Ingredient out = Ingredient.sf(r.get("out").getAsString(),

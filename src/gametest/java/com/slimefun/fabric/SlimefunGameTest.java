@@ -929,6 +929,66 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    /** Placing a Reinforced Spawner applies the entity type shown in its lore;
+     *  Broken Spawners remain unplaceable as upstream NotPlaceable items. */
+    @GameTest(maxTicks = 40)
+    public void reinforcedSpawnerPlacementAppliesVisibleEntityType(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(base, Blocks.STONE.defaultBlockState());
+        ItemStack reinforced = SlimefunItems.stack("REINFORCED_SPAWNER");
+        Consumables.applySpawnerEntity(reinforced, "minecraft:zombie");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, reinforced);
+        player.setPos(base.getX() + 0.5, base.getY() + 1.0, base.getZ() + 2.5);
+
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(base),
+                net.minecraft.core.Direction.UP, base, false);
+        var useResult = ((net.minecraft.server.level.ServerPlayer) player).gameMode.useItemOn(
+                (net.minecraft.server.level.ServerPlayer) player, level,
+                player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+
+        BlockPos placed = base.above();
+        helper.assertTrue(level.getBlockState(placed).is(Blocks.SPAWNER),
+                "reinforced spawner item should place a spawner block, useResult=" + useResult
+                        + " state=" + level.getBlockState(placed) + " count=" + player.getMainHandItem().getCount());
+        helper.runAfterDelay(2, () -> {
+            var spawner = (net.minecraft.world.level.block.entity.SpawnerBlockEntity) level.getBlockEntity(placed);
+            helper.assertTrue(spawner.getSpawner().getOrCreateDisplayEntity(level, placed) != null
+                            && spawner.getSpawner().getOrCreateDisplayEntity(level, placed).getType()
+                                    == net.minecraft.world.entity.EntityTypes.ZOMBIE,
+                    "placed reinforced spawner should spawn zombies");
+            helper.succeed();
+        });
+    }
+
+    /** Broken Spawners are unplaceable upstream even though their vanilla base
+     *  is a spawner item. */
+    @GameTest(maxTicks = 20)
+    public void brokenSpawnerIsNotPlaceable(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(base, Blocks.STONE.defaultBlockState());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("BROKEN_SPAWNER"));
+        player.setPos(base.getX() + 0.5, base.getY() + 1.0, base.getZ() + 2.5);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(base),
+                net.minecraft.core.Direction.UP, base, false);
+        ((net.minecraft.server.level.ServerPlayer) player).gameMode.useItemOn(
+                (net.minecraft.server.level.ServerPlayer) player, level,
+                player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertFalse(level.getBlockState(base.above()).is(Blocks.SPAWNER),
+                "broken spawner must not place a spawner block");
+        helper.succeed();
+    }
+
     /** Ancient Altar repair consumes the typed Broken Spawner catalyst and the
      *  output Reinforced Spawner preserves its visible entity type. */
     @GameTest(maxTicks = 340)
@@ -995,4 +1055,127 @@ public final class SlimefunGameTest {
             helper.succeed();
         });
     }
+    /** SoulJars upstream kill flow: an empty jar is consumed only when no
+     *  matching typed jar exists; the typed jar then progresses visibly. */
+    @GameTest(maxTicks = 80)
+    public void soulJarKillConvertsEmptyJarThenProgressesVisibly(GameTestHelper helper) {
+        Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        player.getInventory().add(SlimefunItems.stack("SOUL_JAR"));
+
+        var first = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.CHICKEN, 1, 1, 1);
+        first.hurtServer(level, player.damageSources().playerAttack(player), 1000.0f);
+        helper.assertTrue(!first.isAlive(), "first chicken should die");
+
+        boolean emptyRemaining = false;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            emptyRemaining |= "SOUL_JAR".equals(
+                    SlimefunItems.idOf(player.getInventory().getItem(slot)));
+        }
+        helper.assertFalse(emptyRemaining, "the empty soul jar should be consumed");
+
+        net.minecraft.world.entity.item.ItemEntity jarDrop = null;
+        int conversionDrops = 0;
+        for (net.minecraft.world.entity.item.ItemEntity drop :
+                level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(first.blockPosition()).inflate(4))) {
+            if ("CHICKEN_SOUL_JAR".equals(SlimefunItems.idOf(drop.getItem()))) {
+                conversionDrops++;
+                jarDrop = drop;
+            }
+        }
+        helper.assertTrue(conversionDrops == 1,
+                "expected exactly one converted chicken soul jar, got " + conversionDrops);
+        helper.assertTrue(jarDrop != null && jarDrop.getItem().getOrDefault(
+                net.minecraft.core.component.DataComponents.LORE,
+                net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                .anyMatch(line -> line.getString().equals("Infused Souls: 1")),
+                "the converted jar should visibly start at one soul");
+
+        ItemStack progressing = jarDrop.getItem().copy();
+        jarDrop.discard();
+        player.getInventory().add(progressing);
+        var second = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.CHICKEN, 3, 1, 1);
+        second.hurtServer(level, player.damageSources().playerAttack(player), 1000.0f);
+        helper.assertTrue(!second.isAlive(), "second chicken should die");
+
+        boolean progressed = false;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            progressed |= "CHICKEN_SOUL_JAR".equals(SlimefunItems.idOf(stack))
+                    && stack.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                            net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                            .anyMatch(line -> line.getString().equals("Infused Souls: 2"));
+        }
+        helper.assertTrue(progressed,
+                "the matching jar should visibly progress to two souls");
+        helper.succeed();
+    }
+
+    /** SoulJars altar recipes display mob-specific broken-spawner items, but
+     *  upstream outputs the typed core Broken Spawner. */
+    @GameTest(maxTicks = 340)
+    public void soulJarAltarOutputsTypedCoreBrokenSpawner(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos altar = helper.absolutePos(new BlockPos(4, 2, 4));
+        level.setBlockAndUpdate(altar, Blocks.ENCHANTING_TABLE.defaultBlockState());
+        storage.putBlock(dim, altar.getX(), altar.getY(), altar.getZ(), "ANCIENT_ALTAR");
+
+        BlockPos[] offsets = {
+            new BlockPos(2, 0, -2), new BlockPos(3, 0, 0), new BlockPos(2, 0, 2), new BlockPos(0, 0, 3),
+            new BlockPos(-2, 0, 2), new BlockPos(-3, 0, 0), new BlockPos(-2, 0, -2), new BlockPos(0, 0, -3)
+        };
+        for (int i = 0; i < offsets.length; i++) {
+            BlockPos pedestal = altar.offset(offsets[i]);
+            level.setBlockAndUpdate(pedestal, Blocks.DISPENSER.defaultBlockState());
+            storage.putBlock(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ(), "ANCIENT_PEDESTAL");
+            ItemStack input = i % 2 == 0
+                    ? new ItemStack(Items.IRON_BARS)
+                    : SlimefunItems.stack("ANCIENT_RUNE_EARTH");
+            storage.setPedestal(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ(), input, "");
+        }
+
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("FILLED_BLAZE_SOUL_JAR"));
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(altar),
+                        net.minecraft.core.Direction.UP, altar, false));
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
+                "altar interaction should start the SoulJars recipe");
+
+        helper.runAfterDelay(300, () -> {
+            int coreOutputs = 0;
+            int displayOutputs = 0;
+            for (net.minecraft.world.entity.item.ItemEntity drop :
+                    level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            new net.minecraft.world.phys.AABB(altar).inflate(4))) {
+                if ("BLAZE_BROKEN_SPAWNER".equals(SlimefunItems.idOf(drop.getItem()))) {
+                    displayOutputs++;
+                }
+                if (!"BROKEN_SPAWNER".equals(SlimefunItems.idOf(drop.getItem()))) {
+                    continue;
+                }
+                coreOutputs++;
+                helper.assertTrue("minecraft:blaze".equals(Consumables.spawnerEntity(drop.getItem())),
+                        "SoulJars altar output should keep the blaze type");
+                helper.assertTrue(drop.getItem().getOrDefault(
+                        net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                        .anyMatch(line -> line.getString().equals("Type: Blaze")),
+                        "SoulJars altar output type must be visible in lore");
+            }
+            helper.assertTrue(coreOutputs == 1,
+                    "expected exactly one typed core broken spawner, got " + coreOutputs);
+            helper.assertTrue(displayOutputs == 0,
+                    "the display-only BLAZE_BROKEN_SPAWNER item must not be crafted");
+            helper.succeed();
+        });
+    }
+
 }

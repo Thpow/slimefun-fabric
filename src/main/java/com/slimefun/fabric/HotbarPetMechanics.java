@@ -254,8 +254,7 @@ public final class HotbarPetMechanics implements ModInitializer {
             case "dragon_fireball" -> shoot(player, "dragon_fireball", 1.0);
             case "ender_pearl" -> shoot(player, "ender_pearl", 1.5);
             case "levitation_arrow" -> {
-                EntityType<?> arrowType = BuiltInRegistries.ENTITY_TYPE.getValue(
-                        Identifier.withDefaultNamespace("arrow"));
+                EntityType<?> arrowType = EntityLookup.byId("arrow");
                 Entity arrowEntity = arrowType == null ? null
                         : createProjectile(player, arrowType, 2.5);
                 if (arrowEntity instanceof Arrow arrow) {
@@ -302,8 +301,7 @@ public final class HotbarPetMechanics implements ModInitializer {
     }
 
     private static void shoot(ServerPlayer player, String typeId, double speed) {
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(
-                Identifier.withDefaultNamespace(typeId));
+        EntityType<?> type = EntityLookup.byId(typeId);
         if (type == null) {
             return;
         }

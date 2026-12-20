@@ -49,7 +49,6 @@ public abstract class SlimefunBlockDropMixin {
     }
 
     private static boolean isRepairedSpawner(String id) {
-        return "REINFORCED_SPAWNER".equals(id)
-                || (id.startsWith("SOULJAR_REPAIRED_") && id.endsWith("_SPAWNER"));
+        return "REINFORCED_SPAWNER".equals(id);
     }
 }

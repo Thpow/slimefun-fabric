@@ -35,8 +35,7 @@ public final class Holograms {
         }
         @SuppressWarnings("unchecked")
         EntityType<Display.TextDisplay> type = (EntityType<Display.TextDisplay>)
-                (EntityType<?>) BuiltInRegistries.ENTITY_TYPE.getValue(
-                        Identifier.withDefaultNamespace("text_display"));
+                (EntityType<?>) EntityLookup.byId("text_display");
         Display.TextDisplay td = new Display.TextDisplay(type, level);
         // SF4 default hologram offset: (0.5, 0.75, 0.5) above the block corner.
         td.setPos(pos.getX() + 0.5, pos.getY() + 0.75, pos.getZ() + 0.5);
