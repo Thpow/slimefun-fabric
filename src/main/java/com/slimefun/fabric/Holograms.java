@@ -1,0 +1,61 @@
+package com.slimefun.fabric;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.EntityType;
+
+/**
+ * Floating status text above slimefun blocks — SF4 {@code HologramOwner}
+ * (energy regulator net readout, cargo manager status, reactor coolant %).
+ * The entity uuid is kept in the block's machine state under {@code hologram};
+ * {@link #clear} must run wherever machine state is wiped.
+ */
+public final class Holograms {
+
+    private static final String KEY = "hologram";
+
+    private Holograms() {}
+
+    /** Sets (or updates) the status hologram above a block. */
+    public static void setText(ServerLevel level, BlockPos pos, String key, Component text) {
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        CompoundTag state = st.machineState(key);
+        String existing = state.getStringOr(KEY, "");
+        if (!existing.isEmpty()) {
+            var e = level.getEntity(java.util.UUID.fromString(existing));
+            if (e instanceof Display.TextDisplay td) {
+                td.setText(text);
+                return;
+            }
+        }
+        @SuppressWarnings("unchecked")
+        EntityType<Display.TextDisplay> type = (EntityType<Display.TextDisplay>)
+                (EntityType<?>) BuiltInRegistries.ENTITY_TYPE.getValue(
+                        Identifier.withDefaultNamespace("text_display"));
+        Display.TextDisplay td = new Display.TextDisplay(type, level);
+        // SF4 default hologram offset: (0.5, 0.75, 0.5) above the block corner.
+        td.setPos(pos.getX() + 0.5, pos.getY() + 0.75, pos.getZ() + 0.5);
+        td.setText(text);
+        td.setBillboardConstraints(Display.BillboardConstraints.CENTER);
+        level.addFreshEntity(td);
+        state.putString(KEY, td.getUUID().toString());
+        st.touchMachines();
+    }
+
+    /** Discards the hologram entity referenced by the given machine state. */
+    public static void clear(ServerLevel level, CompoundTag state) {
+        String existing = state.getStringOr(KEY, "");
+        if (!existing.isEmpty()) {
+            var e = level.getEntity(java.util.UUID.fromString(existing));
+            if (e != null) {
+                e.discard();
+            }
+            state.remove(KEY);
+        }
+    }
+}

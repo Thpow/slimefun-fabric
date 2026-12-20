@@ -1,0 +1,6422 @@
+{
+ "id": "slimefunwarfare",
+ "name": "SlimefunWarfare",
+ "description": "Guns, explosives, power suits and exotic materials. NOTE: guns, grenades, the nuclear bomb, meteor attractor, power-suit modules and the radio are cosmetic in this port; custom machines (Bullet Press, Air Liquefier, Explosive Synthesizer, Boominator, Ion Exchange Separator, Element Forge, Elemental Reactor) have their products remapped to core machine recipe types. BORAX is crushed from stone instead of a drop; rare earths use Enhanced Crafting Table recipes.",
+ "items": {
+  "PYRO_POWDER": {
+   "base": "REDSTONE",
+   "name": {
+    "text": "Pyro Powder",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Pyro Powder",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A very explosive substance indeed",
+     "color": 11184810
+    }
+   ]
+  },
+  "LIQUID_AIR": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Liquid Air",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Liquid Air",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Don't touch!",
+     "color": 11184810
+    }
+   ],
+   "texture": "94da97f080e395b842c4cc82a840823d4dbd8ca688a206853e5783e4bfdc012"
+  },
+  "LIQUID_NITROGEN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Liquid Nitrogen",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Liquid Nitrogen",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Ice cream anyone?",
+     "color": 11184810
+    }
+   ],
+   "texture": "94da97f080e395b842c4cc82a840823d4dbd8ca688a206853e5783e4bfdc012"
+  },
+  "PURIFIED_LIQUID_NITROGEN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Purified Liquid Nitrogen",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Purified Liquid Nitrogen",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "As pure as can be",
+     "color": 11184810
+    }
+   ],
+   "texture": "94da97f080e395b842c4cc82a840823d4dbd8ca688a206853e5783e4bfdc012"
+  },
+  "THIOACETONE": {
+   "base": "BROWN_DYE",
+   "name": {
+    "text": "Thioacetone",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Thioacetone",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Very smelly indeed",
+     "color": 11184810
+    }
+   ]
+  },
+  "NITROGEN_TRIIODIDE": {
+   "base": "PURPLE_DYE",
+   "name": {
+    "text": "Nitrogen Triiodide",
+    "color": 11141290
+   },
+   "name_en": {
+    "text": "Nitrogen Triiodide",
+    "color": 11141290
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A material for grenades",
+     "color": 11184810
+    }
+   ]
+  },
+  "AZIDOAZIDE_AZIDE": {
+   "base": "SUGAR",
+   "name": {
+    "text": "Azidoazide Azide",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Azidoazide Azide",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A material for grenades",
+     "color": 11184810
+    }
+   ]
+  },
+  "ARSENIC": {
+   "base": "GUNPOWDER",
+   "name": {
+    "text": "Arsenic",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Arsenic",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A material for grenades",
+     "color": 11184810
+    }
+   ]
+  },
+  "ENRICHED_URANIUM": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Enriched Uranium",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Enriched Uranium",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "☢",
+       "color": 5635925
+      },
+      {
+       "text": " Radiation level: ",
+       "color": 11184810
+      },
+      {
+       "text": " Very Deadly",
+       "color": 11141120
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Hazmat Suit required!",
+       "color": 11141120
+      }
+     ]
+    }
+   ],
+   "texture": "6837ca12f222f4787196a17b8ab656985f8404c50767adbcb6e7f14254fee"
+  },
+  "GRENADE": {
+   "base": "SNOWBALL",
+   "name": {
+    "text": "Chemical Grenade",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Chemical Grenade",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Contents: none",
+     "color": 11184810
+    }
+   ]
+  },
+  "NITROGEN_TRIIODIDE_GRENADE": {
+   "base": "SNOWBALL",
+   "name": {
+    "text": "Chemical Grenade",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Chemical Grenade",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Contents: Nitrogen Triiodide",
+     "color": 11184810
+    }
+   ],
+   "grenade": {
+    "explosion_power": 3,
+    "cloud_duration": 100,
+    "cloud_radius": 4,
+    "cloud": [
+     {
+      "effect": "blindness",
+      "duration": 100,
+      "level": 4
+     }
+    ],
+    "break_blocks": false
+   }
+  },
+  "AZIDOAZIDE_AZIDE_GRENADE": {
+   "base": "SNOWBALL",
+   "name": {
+    "text": "Chemical Grenade",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Chemical Grenade",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Contents: Azidoazide Azide",
+     "color": 11184810
+    }
+   ],
+   "grenade": {
+    "explosion_power": 7,
+    "fire": true
+   }
+  },
+  "ARSENIC_GRENADE": {
+   "base": "SNOWBALL",
+   "name": {
+    "text": "Chemical Grenade",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Chemical Grenade",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Contents: Arsenic",
+     "color": 11184810
+    }
+   ],
+   "grenade": {
+    "explosion_power": 1,
+    "cloud_duration": 200,
+    "cloud_radius": 4,
+    "cloud": [
+     {
+      "effect": "wither",
+      "duration": 500,
+      "level": 2
+     },
+     {
+      "effect": "nausea",
+      "duration": 500,
+      "level": 3
+     }
+    ],
+    "break_blocks": false
+   }
+  },
+  "PYRO_POWDER_GRENADE": {
+   "base": "SNOWBALL",
+   "name": {
+    "text": "Chemical Grenade",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Chemical Grenade",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Contents: Pyro Powder",
+     "color": 11184810
+    }
+   ],
+   "grenade": {
+    "explosion_power": 4,
+    "fire": true
+   }
+  },
+  "THIOACETONE_GRENADE": {
+   "base": "SNOWBALL",
+   "name": {
+    "text": "Chemical Grenade",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Chemical Grenade",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Contents: Thioacetone",
+     "color": 11184810
+    }
+   ],
+   "grenade": {
+    "explosion_power": 1,
+    "cloud_duration": 600,
+    "cloud_radius": 10,
+    "cloud": [
+     {
+      "effect": "nausea",
+      "duration": 1200,
+      "level": 10
+     }
+    ],
+    "break_blocks": false
+   }
+  },
+  "OSMIUM_DUST_GRENADE": {
+   "base": "SNOWBALL",
+   "name": {
+    "text": "Chemical Grenade",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Chemical Grenade",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Contents: Osmium Dust",
+     "color": 11184810
+    }
+   ],
+   "grenade": {
+    "explosion_power": 1,
+    "cloud_duration": 6000,
+    "cloud_radius": 25,
+    "cloud": [
+     {
+      "effect": "nausea",
+      "duration": 1200,
+      "level": 10
+     },
+     {
+      "effect": "wither",
+      "duration": 1200,
+      "level": 5
+     }
+    ],
+    "break_blocks": false
+   }
+  },
+  "REINFORCED_CONCRETE": {
+   "base": "GRAY_CONCRETE",
+   "name": {
+    "text": "Reinforced Concrete",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Reinforced Concrete",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A blast-resistant (not blastproof) concrete",
+     "color": 11184810
+    }
+   ]
+  },
+  "NUCLEAR_BOMB": {
+   "base": "TNT",
+   "name": {
+    "text": "Nuclear Bomb",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Nuclear Bomb",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "KABOOM!",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "☢",
+       "color": 5635925
+      },
+      {
+       "text": " Radiation level: ",
+       "color": 11184810
+      },
+      {
+       "text": " Very Deadly",
+       "color": 11141120
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Hazmat Suit required!",
+       "color": 11141120
+      }
+     ]
+    }
+   ]
+  },
+  "BORAX": {
+   "base": "QUARTZ",
+   "name": {
+    "text": "Borax",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Borax",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A common mineral dropped from stone",
+     "color": 11184810
+    }
+   ]
+  },
+  "BORON": {
+   "base": "CHARCOAL",
+   "name": {
+    "text": "Boron",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Boron",
+    "color": 11184810
+   }
+  },
+  "SLIMESTEEL_INGOT": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Slimesteel Ingot",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Slimesteel Ingot",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Hard but elastic, this alloy",
+     "color": 11184810
+    },
+    {
+     "text": "is perfect for all sorts",
+     "color": 11184810
+    },
+    {
+     "text": "of applications",
+     "color": 11184810
+    }
+   ]
+  },
+  "REINFORCED_SLIMESTEEL_INGOT": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Reinforced Slimesteel Ingot",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Reinforced Slimesteel Ingot",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Hard but elastic, this alloy",
+     "color": 11184810
+    },
+    {
+     "text": "is perfect for all sorts",
+     "color": 11184810
+    },
+    {
+     "text": "of applications",
+     "color": 11184810
+    }
+   ]
+  },
+  "SCOPE": {
+   "base": "STICK",
+   "name": {
+    "text": "Scope",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Scope",
+    "color": 5635925
+   }
+  },
+  "BARREL": {
+   "base": "STICK",
+   "name": {
+    "text": "Barrel",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Barrel",
+    "color": 11184810
+   }
+  },
+  "ADVANCED_BARREL": {
+   "base": "STICK",
+   "name": {
+    "text": "Advanced Barrel",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Advanced Barrel",
+    "color": 11184810
+   }
+  },
+  "BULLET_PRESS": {
+   "base": "SMOKER",
+   "name": {
+    "text": "Bullet Press",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Bullet Press",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "32 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "16 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "AIR_LIQUEFIER": {
+   "base": "BEACON",
+   "name": {
+    "text": "Air Liquefier",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Air Liquefier",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "64 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "EXPLOSIVE_SYNTHESIZER": {
+   "base": "TNT",
+   "name": {
+    "text": "Explosive Synthesizer",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Explosive Synthesizer",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "64 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "BOOMINATOR_9000": {
+   "base": "SMITHING_TABLE",
+   "name": {
+    "text": "Boominator 9000",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Boominator 9000",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Processes uranium for nuclear bombs",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "End-Game Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "2048 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "IRON_BULLET": {
+   "base": "IRON_NUGGET",
+   "name": {
+    "text": "Iron Bullet",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Iron Bullet",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "x0.75 damage",
+     "color": 11184810
+    }
+   ],
+   "bullet": {
+    "multiplier": 0.75
+   }
+  },
+  "LEAD_BULLET": {
+   "base": "IRON_NUGGET",
+   "name": {
+    "text": "Lead Bullet",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Lead Bullet",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "x1 damage",
+     "color": 11184810
+    }
+   ],
+   "bullet": {
+    "multiplier": 1.0
+   }
+  },
+  "DU_BULLET": {
+   "base": "IRON_NUGGET",
+   "name": {
+    "text": "DU Bullet",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "DU Bullet",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Sets hit entities on fire",
+     "color": 11184810
+    },
+    {
+     "text": "x1.5 damage",
+     "color": 11184810
+    }
+   ],
+   "bullet": {
+    "multiplier": 1.5,
+    "fire_seconds": 4
+   }
+  },
+  "GOLD_BULLET": {
+   "base": "GOLD_NUGGET",
+   "name": {
+    "text": "Gold Bullet",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Gold Bullet",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "x2 damage",
+     "color": 11184810
+    }
+   ],
+   "bullet": {
+    "multiplier": 2.0
+   }
+  },
+  "TRINITROBULLETENE_BULLET": {
+   "base": "GOLD_NUGGET",
+   "name": {
+    "text": "Trinitrobulletene",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Trinitrobulletene",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Sets hit entities on fire",
+     "color": 11184810
+    },
+    {
+     "text": "x2.75 damage",
+     "color": 11184810
+    }
+   ],
+   "bullet": {
+    "multiplier": 2.75,
+    "fire_seconds": 8
+   }
+  },
+  "GUN_CASE": {
+   "base": "CROSSBOW",
+   "name": {
+    "text": "Gun Case",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Gun Case",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The base of all guns",
+     "color": 11184810
+    }
+   ]
+  },
+  "OSMIUM_METEOR": {
+   "base": "IRON_ORE",
+   "name": {
+    "text": "Osmium Meteor",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Osmium Meteor",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The source of the rare metal osmium",
+     "color": 11184810
+    }
+   ]
+  },
+  "OSMIUM_DUST": {
+   "base": "SUGAR",
+   "name": {
+    "text": "Osmium Dust",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Osmium Dust",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Highly toxic. Do not inhale!",
+     "color": 11184810
+    }
+   ]
+  },
+  "OSMIUM_INGOT": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Osmium Ingot",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Osmium Ingot",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A very strong metal found only in outer space",
+     "color": 11184810
+    }
+   ]
+  },
+  "OSMIUM_SUPERALLOY": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Osmium Superalloy",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Osmium Superalloy",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The hardest, toughest, strongest material known",
+     "color": 11184810
+    },
+    {
+     "text": "to Mineraftkind",
+     "color": 11184810
+    }
+   ]
+  },
+  "SEGGANESSON_METEOR": {
+   "base": "DIAMOND_ORE",
+   "name": {
+    "text": "Segganesson Meteor",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Segganesson Meteor",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The source of the rare element segganesson",
+     "color": 11184810
+    }
+   ]
+  },
+  "SEGGANESSON": {
+   "base": "LIGHT_BLUE_DYE",
+   "name": {
+    "text": "Segganesson",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Segganesson",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A rare element that has the potential of powering",
+     "color": 11184810
+    },
+    {
+     "text": "entire cities",
+     "color": 11184810
+    }
+   ]
+  },
+  "ENERGY_RECTIFIER": {
+   "base": "POWERED_RAIL",
+   "name": {
+    "text": "Energy Rectifier",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Energy Rectifier",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Converts electricity into pure energy",
+     "color": 11184810
+    }
+   ]
+  },
+  "METEOR_ATTRACTOR": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Meteor Attractor",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Meteor Attractor",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A magnet so strong, that it",
+     "color": 11184810
+    },
+    {
+     "text": "can pull meteors from space",
+     "color": 11184810
+    }
+   ],
+   "texture": "aba8ebc4c6a81730947499bf7e1d5e73fed6c1bb2c051e96d35eb16d24610e7"
+  },
+  "ELEMENTAL_REACTOR": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Elemental Reactor",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Elemental Reactor",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Generates energy from the",
+     "color": 11184810
+    },
+    {
+     "text": "energy-rich elements Unpatentablium",
+     "color": 11184810
+    },
+    {
+     "text": "and Segganesson",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "End-Game Generator",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "32768 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "32768 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "texture": "9343ce58da54c79924a2c9331cfc417fe8ccbbea9be45a7ac85860a6c730"
+  },
+  "FIBER_OPTIC_GLASS": {
+   "base": "BLUE_STAINED_GLASS",
+   "name": {
+    "text": "Fiber Optic Glass",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Fiber Optic Glass",
+    "color": 16777215
+   }
+  },
+  "FIBER_OPTIC_CABLE": {
+   "base": "STRING",
+   "name": {
+    "text": "Fiber Optic Cable",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Fiber Optic Cable",
+    "color": 16777215
+   }
+  },
+  "LASER_DIODE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Laser Diode",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Laser Diode",
+    "color": 11141120
+   },
+   "texture": "5c341517f4d1865bebce33f4a1afb52f13ab8d26ed64e7e229a8b58b1f5b3d"
+  },
+  "ULTRA_MAGNET": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Ultra Magnet",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Ultra Magnet",
+    "color": 16777215
+   },
+   "texture": "aba8ebc4c6a81730947499bf7e1d5e73fed6c1bb2c051e96d35eb16d24610e7"
+  },
+  "RADIO": {
+   "base": "REDSTONE_TORCH",
+   "name": {
+    "text": "Radio",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Radio",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Hold this to chat to anyone else having",
+     "color": 11184810
+    },
+    {
+     "text": "this in their inventory. The encryption key",
+     "color": 11184810
+    },
+    {
+     "text": "is used to encode/decode messages so only",
+     "color": 11184810
+    },
+    {
+     "text": "people with the same key as yours can",
+     "color": 11184810
+    },
+    {
+     "text": "understand the message. Hold to chat using",
+     "color": 11184810
+    },
+    {
+     "text": "this and right click to set the encryption key",
+     "color": 11184810
+    }
+   ]
+  },
+  "ION_EXCHANGE_SEPARATOR": {
+   "base": "SEA_LANTERN",
+   "name": {
+    "text": "Ion Exchange Separator",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Ion Exchange Separator",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Separates the hard-to-separate",
+     "color": 11184810
+    },
+    {
+     "text": "rare earths from monazite",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "MONAZITE": {
+   "base": "ORANGE_DYE",
+   "name": {
+    "text": "Monazite",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Monazite",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The source of all the rare earths.",
+     "color": 11184810
+    },
+    {
+     "text": "Find it in igneous rock",
+     "color": 11184810
+    }
+   ]
+  },
+  "LANTHANUM_INGOT": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Lanthanum Ingot",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Lanthanum Ingot",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Can be used as infinite flint and steel",
+     "color": 11184810
+    }
+   ]
+  },
+  "NEODYMIUM_INGOT": {
+   "base": "NETHERITE_INGOT",
+   "name": {
+    "text": "Neodymium Ingot",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Neodymium Ingot",
+    "color": 16777045
+   }
+  },
+  "GADOLINIUM_INGOT": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Gadolinium Ingot",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gadolinium Ingot",
+    "color": 16777045
+   }
+  },
+  "TERBIUM_INGOT": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Terbium Ingot",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Terbium Ingot",
+    "color": 16777045
+   }
+  },
+  "DYSPROSIUM_INGOT": {
+   "base": "NETHERITE_INGOT",
+   "name": {
+    "text": "Dysprosium Ingot",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Dysprosium Ingot",
+    "color": 16777045
+   }
+  },
+  "HOLMIUM_INGOT": {
+   "base": "BRICK",
+   "name": {
+    "text": "Holmium Ingot",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Holmium Ingot",
+    "color": 16777045
+   }
+  },
+  "ERBIUM_INGOT": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Erbium Ingot",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Erbium Ingot",
+    "color": 16777045
+   }
+  },
+  "YTTERBIUM_INGOT": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Ytterbium Ingot",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Ytterbium Ingot",
+    "color": 16777045
+   }
+  },
+  "TERFENOL_D": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Terfenol-D",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Terfenol-D",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "This alloy has the interesting",
+     "color": 11184810
+    },
+    {
+     "text": "property of changing shape in",
+     "color": 11184810
+    },
+    {
+     "text": "a magnetic field",
+     "color": 11184810
+    }
+   ]
+  },
+  "TERFENOL_D_BLOCK": {
+   "base": "IRON_BLOCK",
+   "name": {
+    "text": "Block of Terfenol-D",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Block of Terfenol-D",
+    "color": 16755200
+   }
+  },
+  "NDFEB_ALLOY": {
+   "base": "NETHERITE_INGOT",
+   "name": {
+    "text": "NdFeB Alloy",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "NdFeB Alloy",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "This alloy is the most magnetic",
+     "color": 11184810
+    },
+    {
+     "text": "material known to man",
+     "color": 11184810
+    }
+   ]
+  },
+  "NDFEB_ALLOY_BLOCK": {
+   "base": "NETHERITE_BLOCK",
+   "name": {
+    "text": "Block of NdFeB Alloy",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Block of NdFeB Alloy",
+    "color": 16755200
+   }
+  },
+  "UNPATENTABLIUM": {
+   "base": "LIGHT_BLUE_DYE",
+   "name": {
+    "text": "Unpatentablium",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Unpatentablium",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "For some reason, the",
+     "color": 11184810
+    },
+    {
+     "text": "Feds wouldn't let you",
+     "color": 11184810
+    },
+    {
+     "text": "patent this powerful",
+     "color": 11184810
+    },
+    {
+     "text": "power source",
+     "color": 11184810
+    }
+   ]
+  },
+  "POWER_SUIT_GENERATOR": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Power Suit Generator",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Power Suit Generator",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The central power",
+     "color": 11184810
+    },
+    {
+     "text": "source of any power",
+     "color": 11184810
+    },
+    {
+     "text": "suit",
+     "color": 11184810
+    }
+   ],
+   "texture": "a1d5a1ff7f976c1c2ebd4ef9a90ad91467951c14fdae62964948434a7257"
+  },
+  "ELEMENT_FORGE": {
+   "base": "SMITHING_TABLE",
+   "name": {
+    "text": "Element Forge",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Element Forge",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Used to create new elements",
+     "color": 11184810
+    },
+    {
+     "text": "Multiblock Structure",
+     "color": 16733525
+    }
+   ],
+   "group": "warfare_general"
+  },
+  "POWER_SUIT_HELMET": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Power Suit Helmet",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Power Suit Helmet",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A powerful piece of armor",
+     "color": 11184810
+    },
+    {
+     "text": "that is designed to be modified.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "5 J/s",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "0 / 1000 J",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "texture": "806fca5f8e4e687e873497f3cbcbcb811e816dcd8c31723d4da678074fa7117a8",
+   "class": "SlimefunArmorPiece"
+  },
+  "POWER_SUIT_CHESTPLATE": {
+   "base": "LEATHER_CHESTPLATE",
+   "name": {
+    "text": "Power Suit Chestplate",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Power Suit Chestplate",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A powerful piece of armor",
+     "color": 11184810
+    },
+    {
+     "text": "that is designed to be modified.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "5 J/s",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "0 / 1000 J",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunArmorPiece"
+  },
+  "POWER_SUIT_LEGGINGS": {
+   "base": "LEATHER_LEGGINGS",
+   "name": {
+    "text": "Power Suit Leggings",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Power Suit Leggings",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A powerful piece of armor",
+     "color": 11184810
+    },
+    {
+     "text": "that is designed to be modified.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "5 J/s",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "0 / 1000 J",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunArmorPiece"
+  },
+  "POWER_SUIT_BOOTS": {
+   "base": "LEATHER_BOOTS",
+   "name": {
+    "text": "Power Suit Boots",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Power Suit Boots",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A powerful piece of armor",
+     "color": 11184810
+    },
+    {
+     "text": "that is designed to be modified.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "5 J/s",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "0 / 1000 J",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunArmorPiece"
+  },
+  "MODULE_MANIPULATOR": {
+   "base": "CRAFTING_TABLE",
+   "name": {
+    "text": "Module Manipulator",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Module Manipulator",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Allows you to install, uninstall",
+     "color": 11184810
+    },
+    {
+     "text": "and view modules",
+     "color": 11184810
+    }
+   ]
+  },
+  "MODULE_CASE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Module Case",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Module Case",
+    "color": 16755200
+   },
+   "texture": "dfeb39d71ef8e6a4264659339a5753ce26a1bee27a0ca8a32cb637b1ffae"
+  },
+  "NANOFIBER_CUSHION": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Nanofober Cushion",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Nanofober Cushion",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "This module keeps you from",
+     "color": 11184810
+    },
+    {
+     "text": "taking fall damage",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Install on FEET",
+     "color": 11184810
+    },
+    {
+     "text": "Uses 5J",
+     "color": 16777045
+    }
+   ],
+   "texture": "dfeb39d71ef8e6a4264659339a5753ce26a1bee27a0ca8a32cb637b1ffae",
+   "class": "UnplaceableBlock"
+  },
+  "MINI_JETS": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Mini Jets",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Mini Jets",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Gives you creative flight",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Install on FEET",
+     "color": 11184810
+    },
+    {
+     "text": "Uses 8J",
+     "color": 16777045
+    }
+   ],
+   "texture": "dfeb39d71ef8e6a4264659339a5753ce26a1bee27a0ca8a32cb637b1ffae",
+   "class": "UnplaceableBlock"
+  },
+  "LIFE_SUPPORT": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Life Support Systems",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Life Support Systems",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Effect: ",
+       "color": 11184810
+      },
+      {
+       "text": "Regeneration 3",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "text": "Install on CHEST",
+     "color": 11184810
+    },
+    {
+     "text": "Uses 5J",
+     "color": 16777045
+    }
+   ],
+   "texture": "dfeb39d71ef8e6a4264659339a5753ce26a1bee27a0ca8a32cb637b1ffae",
+   "class": "UnplaceableBlock"
+  },
+  "HEAT_SINKS": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Heat Sinks",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Heat Sinks",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Effect: ",
+       "color": 11184810
+      },
+      {
+       "text": "Fire Resistance 1",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "text": "Install on CHEST",
+     "color": 11184810
+    },
+    {
+     "text": "Uses 1J",
+     "color": 16777045
+    }
+   ],
+   "texture": "dfeb39d71ef8e6a4264659339a5753ce26a1bee27a0ca8a32cb637b1ffae",
+   "class": "UnplaceableBlock"
+  },
+  "HYDRAULICS": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Integrated Hydraulics",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Integrated Hydraulics",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Effect: ",
+       "color": 11184810
+      },
+      {
+       "text": "Increase Damage 2",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "text": "Install on CHEST",
+     "color": 11184810
+    },
+    {
+     "text": "Uses 3J",
+     "color": 16777045
+    }
+   ],
+   "texture": "dfeb39d71ef8e6a4264659339a5753ce26a1bee27a0ca8a32cb637b1ffae",
+   "class": "UnplaceableBlock"
+  },
+  "REACTION_WHEELS": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Reaction Wheels",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Reaction Wheels",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "This module makes you",
+     "color": 11184810
+    },
+    {
+     "text": "sprint faster",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Install on LEGS",
+     "color": 11184810
+    },
+    {
+     "text": "Uses 5J",
+     "color": 16777045
+    }
+   ],
+   "texture": "dfeb39d71ef8e6a4264659339a5753ce26a1bee27a0ca8a32cb637b1ffae",
+   "class": "UnplaceableBlock"
+  },
+  "ENERGY_SHIELD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Personal Energy Shield",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Personal Energy Shield",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Effect: ",
+       "color": 11184810
+      },
+      {
+       "text": "Damage Resistance 3",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "text": "Install on CHEST",
+     "color": 11184810
+    },
+    {
+     "text": "Uses 3J",
+     "color": 16777045
+    }
+   ],
+   "texture": "dfeb39d71ef8e6a4264659339a5753ce26a1bee27a0ca8a32cb637b1ffae",
+   "class": "UnplaceableBlock"
+  },
+  "AQUAMASK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "AquaMask™",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "AquaMask™",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Effect: ",
+       "color": 11184810
+      },
+      {
+       "text": "Conduit Power 1",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "text": "Install on HEAD",
+     "color": 11184810
+    },
+    {
+     "text": "Uses 2J",
+     "color": 16777045
+    }
+   ],
+   "texture": "dfeb39d71ef8e6a4264659339a5753ce26a1bee27a0ca8a32cb637b1ffae",
+   "class": "UnplaceableBlock"
+  },
+  "AUXILIARY_GENERATOR": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Auxiliary Generator",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Auxiliary Generator",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Boosts the suit's energy production",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Install anywhere",
+     "color": 11184810
+    },
+    {
+     "text": "Uses 5J",
+     "color": 16777045
+    }
+   ],
+   "texture": "dfeb39d71ef8e6a4264659339a5753ce26a1bee27a0ca8a32cb637b1ffae",
+   "class": "UnplaceableBlock"
+  },
+  "ELECTRONIC_SPRINGS": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Electronic Springs",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Electronic Springs",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Effect: ",
+       "color": 11184810
+      },
+      {
+       "text": "Jump 2",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "text": "Install on LEGS",
+     "color": 11184810
+    },
+    {
+     "text": "Uses 3J",
+     "color": 16777045
+    }
+   ],
+   "texture": "dfeb39d71ef8e6a4264659339a5753ce26a1bee27a0ca8a32cb637b1ffae",
+   "class": "UnplaceableBlock"
+  },
+  "MINI_PISTONS": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Mini Pistons",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Mini Pistons",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Effect: ",
+       "color": 11184810
+      },
+      {
+       "text": "Fast Digging 4",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "text": "Install on CHEST",
+     "color": 11184810
+    },
+    {
+     "text": "Uses 3J",
+     "color": 16777045
+    }
+   ],
+   "texture": "dfeb39d71ef8e6a4264659339a5753ce26a1bee27a0ca8a32cb637b1ffae",
+   "class": "UnplaceableBlock"
+  },
+  "GUN_PISTOL": {
+   "base": "CROSSBOW",
+   "name": {
+    "text": "Pistol",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Pistol",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A short range gun",
+     "color": 11184810
+    },
+    {
+     "text": "that reloads quickly.",
+     "color": 11184810
+    },
+    {
+     "text": "Useful for close combat.",
+     "color": 11184810
+    },
+    {
+     "text": "Range: 10",
+     "color": 16733525
+    },
+    {
+     "text": "Damage: 3 hearts",
+     "color": 16733525
+    },
+    {
+     "text": "Cooldown: 0.5 seconds",
+     "color": 16733525
+    }
+   ],
+   "gun": {
+    "damage": 6.0,
+    "range": 10,
+    "cooldown_ticks": 10
+   }
+  },
+  "GUN_REVOLVER": {
+   "base": "CROSSBOW",
+   "name": {
+    "text": "Revolver",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Revolver",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A short range gun",
+     "color": 11184810
+    },
+    {
+     "text": "that reloads quickly.",
+     "color": 11184810
+    },
+    {
+     "text": "Useful for close combat.",
+     "color": 11184810
+    },
+    {
+     "text": "Range: 10",
+     "color": 16733525
+    },
+    {
+     "text": "Damage: 3 hearts",
+     "color": 16733525
+    },
+    {
+     "text": "Cooldown: 0.3 seconds",
+     "color": 16733525
+    }
+   ],
+   "gun": {
+    "damage": 6.0,
+    "range": 10,
+    "cooldown_ticks": 6
+   }
+  },
+  "GUN_MACHINE_GUN": {
+   "base": "CROSSBOW",
+   "name": {
+    "text": "Machine Gun",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Machine Gun",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Pew pew pew",
+     "color": 11184810
+    },
+    {
+     "text": "Range: 30",
+     "color": 16733525
+    },
+    {
+     "text": "Minimum Range: 5",
+     "color": 16733525
+    },
+    {
+     "text": "Damage: 3 hearts",
+     "color": 16733525
+    },
+    {
+     "text": "Cooldown: 0.15 seconds",
+     "color": 16733525
+    }
+   ],
+   "gun": {
+    "damage": 6.0,
+    "range": 30,
+    "min_range": 5,
+    "cooldown_ticks": 3
+   }
+  },
+  "GUN_MINIGUN": {
+   "base": "CROSSBOW",
+   "name": {
+    "text": "Minigun",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Minigun",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ultimate device",
+     "color": 11184810
+    },
+    {
+     "text": "to pepper your friends with.",
+     "color": 11184810
+    },
+    {
+     "text": "Range: 40",
+     "color": 16733525
+    },
+    {
+     "text": "Minimum Range: 5",
+     "color": 16733525
+    },
+    {
+     "text": "Damage: 4 hearts",
+     "color": 16733525
+    },
+    {
+     "text": "Cooldown: none",
+     "color": 16733525
+    }
+   ],
+   "gun": {
+    "damage": 8.0,
+    "range": 40,
+    "min_range": 5,
+    "cooldown_ticks": 2
+   }
+  },
+  "GUN_RIFLE": {
+   "base": "CROSSBOW",
+   "name": {
+    "text": "Rifle",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Rifle",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A standard rifle.",
+     "color": 11184810
+    },
+    {
+     "text": "Range: 40",
+     "color": 16733525
+    },
+    {
+     "text": "Minimum Range: 5",
+     "color": 16733525
+    },
+    {
+     "text": "Damage: 4 hearts",
+     "color": 16733525
+    },
+    {
+     "text": "Cooldown: 0.75 seconds",
+     "color": 16733525
+    }
+   ],
+   "gun": {
+    "damage": 8.0,
+    "range": 40,
+    "min_range": 5,
+    "cooldown_ticks": 15
+   }
+  },
+  "GUN_SHOTGUN": {
+   "base": "CROSSBOW",
+   "name": {
+    "text": "Shotgun",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Shotgun",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Less range than a",
+     "color": 11184810
+    },
+    {
+     "text": "rifle, but more damage.",
+     "color": 11184810
+    },
+    {
+     "text": "Range: 25",
+     "color": 16733525
+    },
+    {
+     "text": "Minimum Range: 5",
+     "color": 16733525
+    },
+    {
+     "text": "Damage: 6.5 hearts",
+     "color": 16733525
+    },
+    {
+     "text": "Cooldown: 1.25 seconds",
+     "color": 16733525
+    }
+   ],
+   "gun": {
+    "damage": 13.0,
+    "range": 25,
+    "min_range": 5,
+    "cooldown_ticks": 25
+   }
+  },
+  "GUN_ASSAULT_RIFLE": {
+   "base": "CROSSBOW",
+   "name": {
+    "text": "Assault Rifle",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Assault Rifle",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A derivative of",
+     "color": 11184810
+    },
+    {
+     "text": "the rifle, the assault",
+     "color": 11184810
+    },
+    {
+     "text": "rifle is the standard",
+     "color": 11184810
+    },
+    {
+     "text": "military weapon.",
+     "color": 11184810
+    },
+    {
+     "text": "Range: 50",
+     "color": 16733525
+    },
+    {
+     "text": "Minimum Range: 3",
+     "color": 16733525
+    },
+    {
+     "text": "Damage: 6.5 hearts",
+     "color": 16733525
+    },
+    {
+     "text": "Cooldown: 0.3 seconds",
+     "color": 16733525
+    }
+   ],
+   "gun": {
+    "damage": 13.0,
+    "range": 50,
+    "min_range": 3,
+    "cooldown_ticks": 6
+   }
+  },
+  "GUN_SNIPER": {
+   "base": "CROSSBOW",
+   "name": {
+    "text": "Sniper Rifle",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Sniper Rifle",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ultimate long-range",
+     "color": 11184810
+    },
+    {
+     "text": "gun, the sniper is very powerful.",
+     "color": 11184810
+    },
+    {
+     "text": "Range: 130",
+     "color": 16733525
+    },
+    {
+     "text": "Minimum Range: 50",
+     "color": 16733525
+    },
+    {
+     "text": "Damage: 11 hearts",
+     "color": 16733525
+    },
+    {
+     "text": "Cooldown: 8 seconds",
+     "color": 16733525
+    }
+   ],
+   "gun": {
+    "damage": 22.0,
+    "range": 130,
+    "min_range": 50,
+    "cooldown_ticks": 160
+   }
+  },
+  "GUN_ENERGY_RIFLE": {
+   "base": "CROSSBOW",
+   "name": {
+    "text": "Energy Rifle",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Energy Rifle",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Finally, no need to carry around bullets!",
+     "color": 11184810
+    },
+    {
+     "text": "Uses 5J per shot",
+     "color": 16733525
+    },
+    {
+     "text": "Range: 100",
+     "color": 16733525
+    },
+    {
+     "text": "Damage: 10 hearts",
+     "color": 16733525
+    },
+    {
+     "text": "Cooldown: 0.2 seconds",
+     "color": 16733525
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "0 / 2500 J",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": "Note: The bullets visually shoot a little off",
+     "color": 16777045
+    },
+    {
+     "text": "but you still hit the target",
+     "color": 16777045
+    }
+   ],
+   "gun": {
+    "damage": 20.0,
+    "range": 100,
+    "cooldown_ticks": 4,
+    "energy_cost": 5,
+    "max_charge": 2500,
+    "energy_fire": true
+   }
+  },
+  "ENERGY_BLADE": {
+   "base": "DIAMOND_SWORD",
+   "name": {
+    "text": "Energy Blade",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Energy Blade",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Known in some circles as a \"lightsaber\",",
+     "color": 11184810
+    },
+    {
+     "text": "this advanced sword uses pure energy to",
+     "color": 11184810
+    },
+    {
+     "text": "slice through living tissue",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Uses 5J per hit",
+     "color": 5592575
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "0 / 2500 J",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "When In Main Hand:",
+     "color": 11184810
+    },
+    {
+     "text": " 14 Attack Damage",
+     "color": 43520
+    },
+    {
+     "text": " 1.6 Attack Speed",
+     "color": 43520
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "fire_aspect",
+     "lvl": 5
+    }
+   ]
+  },
+  "BATTLE_AXE": {
+   "base": "IRON_AXE",
+   "name": {
+    "text": "Battle Axe",
+    "color": 16755200,
+    "bold": true
+   },
+   "name_en": {
+    "text": "Battle Axe",
+    "color": 16755200,
+    "bold": true
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "This axe is designed for battle. No more annoying cooldowns!",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "When In Main Hand:",
+     "color": 11184810
+    },
+    {
+     "text": " 9 Attack Damage",
+     "color": 43520
+    },
+    {
+     "text": " 1.6 Attack Speed",
+     "color": 43520
+    }
+   ]
+  },
+  "OSMIUM_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Osmium Sword",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Osmium Sword",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Heavy in the hand",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "When In Main Hand:",
+     "color": 11184810
+    },
+    {
+     "text": " 10 Attack Damage",
+     "color": 43520
+    },
+    {
+     "text": " 1.6 Attack Speed",
+     "color": 43520
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "unbreaking",
+     "lvl": 8
+    }
+   ]
+  },
+  "DUMMY": {
+   "base": "HUSK_SPAWN_EGG",
+   "name": {
+    "text": "Dummy Spawn Egg",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Dummy Spawn Egg",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Right click to spawn a dummy; if you hit him",
+     "color": 11184810
+    },
+    {
+     "text": "he'll tell you how much damage you dealt.",
+     "color": 11184810
+    },
+    {
+     "text": "Right click on him to destroy him",
+     "color": 11184810
+    }
+   ]
+  }
+ },
+ "groups": {
+  "warfare_general": {
+   "key": "warfare_general",
+   "name": {
+    "text": "Slimefun Warfare - General",
+    "color": 11184810
+   },
+   "icon": {
+    "item": "DIAMOND_SWORD"
+   }
+  },
+  "warfare_machines": {
+   "key": "warfare_machines",
+   "name": {
+    "text": "Slimefun Warfare - Machines",
+    "color": 11184810
+   },
+   "icon": {
+    "item": "STONECUTTER"
+   }
+  },
+  "warfare_guns": {
+   "key": "warfare_guns",
+   "name": {
+    "text": "Slimefun Warfare - Guns",
+    "color": 11184810
+   },
+   "icon": {
+    "item": "CROSSBOW"
+   }
+  },
+  "warfare_melee": {
+   "key": "warfare_melee",
+   "name": {
+    "text": "Slimefun Warfare - Melee Weapons",
+    "color": 11184810
+   },
+   "icon": {
+    "item": "IRON_AXE"
+   }
+  },
+  "warfare_explosives": {
+   "key": "warfare_explosives",
+   "name": {
+    "text": "Slimefun Warfare - Explosives",
+    "color": 11184810
+   },
+   "icon": {
+    "item": "TNT"
+   }
+  },
+  "warfare_resources": {
+   "key": "warfare_resources",
+   "name": {
+    "text": "Slimefun Warfare - Resources",
+    "color": 11184810
+   },
+   "icon": {
+    "item": "IRON_ORE"
+   }
+  },
+  "warfare_power_suits": {
+   "key": "warfare_power_suits",
+   "name": {
+    "text": "Slimefun Warfare - Power Suits",
+    "color": 11184810
+   },
+   "icon": {
+    "sf": "POWER_SUIT_HELMET"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ORE_CRUSHER",
+   "group": "warfare_resources",
+   "out": "BORAX",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "STONE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "warfare_resources",
+   "out": "BORON",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "BORAX",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "warfare_general",
+   "out": "SLIMESTEEL_INGOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "SLIME_BALL",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "warfare_general",
+   "out": "REINFORCED_SLIMESTEEL_INGOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "SLIME_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_BRONZE_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_general",
+   "out": "SCOPE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    },
+    {
+     "sf": "MULTIMETER",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    },
+    {
+     "sf": "HARDENED_GLASS",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "HARDENED_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_general",
+   "out": "BARREL",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_general",
+   "out": "ADVANCED_BARREL",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "BARREL",
+     "count": 1
+    },
+    {
+     "sf": "BARREL",
+     "count": 1
+    },
+    {
+     "sf": "BARREL",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "warfare_general",
+   "out": "FIBER_OPTIC_GLASS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ERBIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILICON",
+     "count": 1
+    },
+    {
+     "item": "GLASS",
+     "count": 1
+    },
+    {
+     "item": "GLASS_PANE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_general",
+   "out": "FIBER_OPTIC_CABLE",
+   "outCount": 3,
+   "grid": [
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "FIBER_OPTIC_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "FIBER_OPTIC_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "FIBER_OPTIC_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "warfare_general",
+   "out": "LASER_DIODE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SYNTHETIC_SAPPHIRE",
+     "count": 1
+    },
+    {
+     "item": "GLOWSTONE",
+     "count": 1
+    },
+    {
+     "sf": "YTTERBIUM_INGOT",
+     "count": 2
+    },
+    {
+     "sf": "FIBER_OPTIC_GLASS",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "warfare_general",
+   "out": "ULTRA_MAGNET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "MAGNET",
+     "count": 1
+    },
+    {
+     "sf": "NDFEB_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "HOLMIUM_INGOT",
+     "count": 2
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_general",
+   "out": "RADIO",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "GPS_TRANSMITTER_4",
+     "count": 1
+    },
+    {
+     "item": "REDSTONE_TORCH",
+     "count": 1
+    },
+    {
+     "sf": "GPS_TRANSMITTER_4",
+     "count": 1
+    },
+    {
+     "sf": "LASER_DIODE",
+     "count": 1
+    },
+    {
+     "sf": "FIBER_OPTIC_CABLE",
+     "count": 1
+    },
+    {
+     "sf": "LASER_DIODE",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_melee",
+   "out": "BATTLE_AXE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_AXE",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "IRON_AXE",
+     "count": 1
+    },
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_melee",
+   "out": "OSMIUM_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "OSMIUM_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "OSMIUM_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_melee",
+   "out": "ENERGY_BLADE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "SYNTHETIC_DIAMOND",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "SYNTHETIC_DIAMOND",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "ENERGY_RECTIFIER",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "warfare_general",
+   "out": "OSMIUM_SUPERALLOY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "OSMIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_DUST",
+     "count": 1
+    },
+    {
+     "sf": "GADOLINIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TERBIUM_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_general",
+   "out": "ENERGY_RECTIFIER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "CARBONADO_EDGED_CAPACITOR",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "POWER_CRYSTAL",
+     "count": 1
+    },
+    {
+     "sf": "ENERGY_REGULATOR",
+     "count": 1
+    },
+    {
+     "sf": "POWER_CRYSTAL",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "CARBONADO_EDGED_CAPACITOR",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_general",
+   "out": "DUMMY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LEATHER_CHESTPLATE",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "LEATHER_LEGGINGS",
+     "count": 1
+    },
+    {
+     "item": "ARMOR_STAND",
+     "count": 1
+    },
+    null,
+    {
+     "item": "LEATHER_BOOTS",
+     "count": 1
+    },
+    null,
+    null
+   ]
+  },
+  {
+   "type": "PRESSURE_CHAMBER",
+   "group": "warfare_guns",
+   "out": "IRON_BULLET",
+   "outCount": 9,
+   "grid": [
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "PRESSURE_CHAMBER",
+   "group": "warfare_guns",
+   "out": "LEAD_BULLET",
+   "outCount": 9,
+   "grid": [
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "PRESSURE_CHAMBER",
+   "group": "warfare_guns",
+   "out": "DU_BULLET",
+   "outCount": 9,
+   "grid": [
+    {
+     "sf": "SMALL_URANIUM",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "PRESSURE_CHAMBER",
+   "group": "warfare_guns",
+   "out": "GOLD_BULLET",
+   "outCount": 9,
+   "grid": [
+    {
+     "sf": "GOLD_12K",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "PRESSURE_CHAMBER",
+   "group": "warfare_guns",
+   "out": "TRINITROBULLETENE_BULLET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PYRO_POWDER",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_general",
+   "out": "GUN_CASE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "GUNPOWDER",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "FLINT_AND_STEEL",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    },
+    {
+     "item": "CROSSBOW",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_guns",
+   "out": "GUN_PISTOL",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "GUN_CASE",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "STICK",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_guns",
+   "out": "GUN_REVOLVER",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "GUN_PISTOL",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_guns",
+   "out": "GUN_MACHINE_GUN",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SCOPE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "BARREL",
+     "count": 1
+    },
+    {
+     "sf": "GUN_REVOLVER",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_guns",
+   "out": "GUN_MINIGUN",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SCOPE",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_BARREL",
+     "count": 1
+    },
+    {
+     "sf": "GUN_MACHINE_GUN",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_guns",
+   "out": "GUN_RIFLE",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SCOPE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "BARREL",
+     "count": 1
+    },
+    {
+     "sf": "GUN_CASE",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_guns",
+   "out": "GUN_SHOTGUN",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "BARREL",
+     "count": 1
+    },
+    {
+     "sf": "BARREL",
+     "count": 1
+    },
+    {
+     "sf": "GUN_CASE",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_guns",
+   "out": "GUN_ASSAULT_RIFLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SCOPE",
+     "count": 1
+    },
+    {
+     "item": "OAK_PLANKS",
+     "count": 1
+    },
+    {
+     "sf": "BARREL",
+     "count": 1
+    },
+    {
+     "sf": "GUN_RIFLE",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_guns",
+   "out": "GUN_SNIPER",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_BARREL",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_BARREL",
+     "count": 1
+    },
+    {
+     "sf": "GUN_ASSAULT_RIFLE",
+     "count": 1
+    },
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_guns",
+   "out": "GUN_ENERGY_RIFLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_BARREL",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_BARREL",
+     "count": 1
+    },
+    {
+     "sf": "ULTRA_MAGNET",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "ENERGIZED_CAPACITOR",
+     "count": 1
+    },
+    {
+     "sf": "ENERGY_RECTIFIER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_machines",
+   "out": "BULLET_PRESS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REINFORCED_ALLOY_INGOT",
+     "count": 1
+    },
+    {
+     "item": "PISTON",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT",
+     "count": 1
+    },
+    {
+     "item": "PISTON",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_machines",
+   "out": "AIR_LIQUEFIER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PACKED_ICE",
+     "count": 1
+    },
+    {
+     "sf": "COOLING_UNIT",
+     "count": 1
+    },
+    {
+     "item": "PACKED_ICE",
+     "count": 1
+    },
+    {
+     "sf": "COOLING_UNIT",
+     "count": 1
+    },
+    {
+     "sf": "FREEZER",
+     "count": 1
+    },
+    {
+     "sf": "COOLING_UNIT",
+     "count": 1
+    },
+    {
+     "item": "PACKED_ICE",
+     "count": 1
+    },
+    {
+     "sf": "COOLING_UNIT",
+     "count": 1
+    },
+    {
+     "item": "PACKED_ICE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_machines",
+   "out": "EXPLOSIVE_SYNTHESIZER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "BLISTERING_INGOT_3",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_machines",
+   "out": "BOOMINATOR_9000",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_CLOTH",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "item": "BOWL",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "BOWL",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_CLOTH",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_machines",
+   "out": "ION_EXCHANGE_SEPARATOR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRO_MAGNET",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SULFATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SULFATE",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRO_MAGNET",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_machines",
+   "out": "METEOR_ATTRACTOR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NDFEB_ALLOY_BLOCK",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "NDFEB_ALLOY_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "NDFEB_ALLOY_BLOCK",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "NDFEB_ALLOY_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "TERFENOL_D_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "NDFEB_ALLOY_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "TERFENOL_D_BLOCK",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_machines",
+   "out": "ELEMENTAL_REACTOR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "UNPATENTABLIUM",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "UNPATENTABLIUM",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "POWER_SUIT_GENERATOR",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "UNPATENTABLIUM",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "UNPATENTABLIUM",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "warfare_general",
+   "out": "REINFORCED_CONCRETE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "IRON_DUST",
+     "count": 1
+    },
+    {
+     "item": "GRAY_CONCRETE_POWDER",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "FREEZER",
+   "group": "warfare_explosives",
+   "out": "LIQUID_AIR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CAN",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_explosives",
+   "out": "LIQUID_NITROGEN",
+   "outCount": 4,
+   "grid": [
+    {
+     "sf": "LIQUID_AIR",
+     "count": 1
+    },
+    {
+     "sf": "LIQUID_AIR",
+     "count": 1
+    },
+    {
+     "sf": "LIQUID_AIR",
+     "count": 1
+    },
+    {
+     "sf": "LIQUID_AIR",
+     "count": 1
+    },
+    {
+     "sf": "LIQUID_AIR",
+     "count": 1
+    },
+    {
+     "sf": "LIQUID_AIR",
+     "count": 1
+    },
+    {
+     "sf": "LIQUID_AIR",
+     "count": 1
+    },
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_explosives",
+   "out": "PURIFIED_LIQUID_NITROGEN",
+   "outCount": 4,
+   "grid": [
+    {
+     "sf": "LIQUID_NITROGEN",
+     "count": 1
+    },
+    {
+     "sf": "LIQUID_NITROGEN",
+     "count": 1
+    },
+    {
+     "sf": "LIQUID_NITROGEN",
+     "count": 1
+    },
+    {
+     "sf": "LIQUID_NITROGEN",
+     "count": 1
+    },
+    {
+     "sf": "LIQUID_NITROGEN",
+     "count": 1
+    },
+    {
+     "sf": "LIQUID_NITROGEN",
+     "count": 1
+    },
+    {
+     "sf": "LIQUID_NITROGEN",
+     "count": 1
+    },
+    {
+     "sf": "LIQUID_NITROGEN",
+     "count": 1
+    },
+    {
+     "sf": "LIQUID_NITROGEN",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "HEATED_PRESSURE_CHAMBER",
+   "group": "warfare_explosives",
+   "out": "NITROGEN_TRIIODIDE",
+   "outCount": 2,
+   "grid": [
+    {
+     "sf": "LIQUID_NITROGEN",
+     "count": 1
+    },
+    {
+     "item": "DRIED_KELP",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "HEATED_PRESSURE_CHAMBER",
+   "group": "warfare_explosives",
+   "out": "AZIDOAZIDE_AZIDE",
+   "outCount": 2,
+   "grid": [
+    {
+     "sf": "PURIFIED_LIQUID_NITROGEN",
+     "count": 1
+    },
+    {
+     "item": "COAL",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "GEO_MINER",
+   "group": "warfare_explosives",
+   "out": "ARSENIC",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "HEATED_PRESSURE_CHAMBER",
+   "group": "warfare_explosives",
+   "out": "THIOACETONE",
+   "outCount": 2,
+   "grid": [
+    {
+     "sf": "BUCKET_OF_OIL",
+     "count": 1
+    },
+    {
+     "sf": "SULFATE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "GRIND_STONE",
+   "group": "warfare_explosives",
+   "out": "PYRO_POWDER",
+   "outCount": 4,
+   "grid": [
+    {
+     "item": "TNT",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "warfare_explosives",
+   "out": "ENRICHED_URANIUM",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "BOOSTED_URANIUM",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_explosives",
+   "out": "GRENADE",
+   "outCount": 4,
+   "grid": [
+    {
+     "sf": "PYRO_POWDER",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "PYRO_POWDER",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CAN",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "PYRO_POWDER",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "PYRO_POWDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_explosives",
+   "out": "NITROGEN_TRIIODIDE_GRENADE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "GRENADE",
+     "count": 1
+    },
+    {
+     "sf": "NITROGEN_TRIIODIDE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_explosives",
+   "out": "AZIDOAZIDE_AZIDE_GRENADE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "GRENADE",
+     "count": 1
+    },
+    {
+     "sf": "AZIDOAZIDE_AZIDE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_explosives",
+   "out": "ARSENIC_GRENADE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "GRENADE",
+     "count": 1
+    },
+    {
+     "sf": "ARSENIC",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_explosives",
+   "out": "PYRO_POWDER_GRENADE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "GRENADE",
+     "count": 1
+    },
+    {
+     "sf": "PYRO_POWDER",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_explosives",
+   "out": "THIOACETONE_GRENADE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "GRENADE",
+     "count": 1
+    },
+    {
+     "sf": "THIOACETONE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_explosives",
+   "out": "OSMIUM_DUST_GRENADE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "GRENADE",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_DUST",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_explosives",
+   "out": "NUCLEAR_BOMB",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "ENRICHED_URANIUM",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "item": "PISTON",
+     "count": 1
+    },
+    {
+     "sf": "ENRICHED_URANIUM",
+     "count": 1
+    },
+    {
+     "item": "PISTON",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "ENRICHED_URANIUM",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "GEO_MINER",
+   "group": "warfare_resources",
+   "out": "OSMIUM_METEOR",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "GEO_MINER",
+   "group": "warfare_resources",
+   "out": "SEGGANESSON_METEOR",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ORE_CRUSHER",
+   "group": "warfare_resources",
+   "out": "OSMIUM_DUST",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "OSMIUM_METEOR",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "warfare_resources",
+   "out": "OSMIUM_INGOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "OSMIUM_DUST",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ORE_CRUSHER",
+   "group": "warfare_resources",
+   "out": "SEGGANESSON",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SEGGANESSON_METEOR",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "GEO_MINER",
+   "group": "warfare_resources",
+   "out": "MONAZITE",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_resources",
+   "out": "LANTHANUM_INGOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_resources",
+   "out": "NEODYMIUM_INGOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_resources",
+   "out": "GADOLINIUM_INGOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_resources",
+   "out": "TERBIUM_INGOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "item": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_resources",
+   "out": "DYSPROSIUM_INGOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "item": "AMETHYST_SHARD",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_resources",
+   "out": "HOLMIUM_INGOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "item": "REDSTONE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_resources",
+   "out": "ERBIUM_INGOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "item": "QUARTZ",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_resources",
+   "out": "YTTERBIUM_INGOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    },
+    {
+     "sf": "MONAZITE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "warfare_general",
+   "out": "TERFENOL_D",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "TERBIUM_INGOT",
+     "count": 3
+    },
+    {
+     "sf": "GADOLINIUM_INGOT",
+     "count": 2
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DYSPROSIUM_INGOT",
+     "count": 2
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_general",
+   "out": "TERFENOL_D_BLOCK",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "TERFENOL_D",
+     "count": 1
+    },
+    {
+     "sf": "TERFENOL_D",
+     "count": 1
+    },
+    {
+     "sf": "TERFENOL_D",
+     "count": 1
+    },
+    {
+     "sf": "TERFENOL_D",
+     "count": 1
+    },
+    {
+     "sf": "TERFENOL_D",
+     "count": 1
+    },
+    {
+     "sf": "TERFENOL_D",
+     "count": 1
+    },
+    {
+     "sf": "TERFENOL_D",
+     "count": 1
+    },
+    {
+     "sf": "TERFENOL_D",
+     "count": 1
+    },
+    {
+     "sf": "TERFENOL_D",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "warfare_general",
+   "out": "NDFEB_ALLOY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NEODYMIUM_INGOT",
+     "count": 4
+    },
+    {
+     "sf": "BORON",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DYSPROSIUM_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_general",
+   "out": "NDFEB_ALLOY_BLOCK",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NDFEB_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "NDFEB_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "NDFEB_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "NDFEB_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "NDFEB_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "NDFEB_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "NDFEB_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "NDFEB_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "NDFEB_ALLOY",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "warfare_resources",
+   "out": "UNPATENTABLIUM",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "ARSENIC",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_DUST",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_DUST",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "ARSENIC",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "POWER_SUIT_GENERATOR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "UNPATENTABLIUM",
+     "count": 1
+    },
+    {
+     "sf": "UNPATENTABLIUM",
+     "count": 1
+    },
+    {
+     "sf": "UNPATENTABLIUM",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "NETHERSTAR_REACTOR",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "UNPATENTABLIUM",
+     "count": 1
+    },
+    {
+     "sf": "LASER_DIODE",
+     "count": 1
+    },
+    {
+     "sf": "UNPATENTABLIUM",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "MODULE_CASE",
+   "outCount": 2,
+   "grid": [
+    null,
+    {
+     "sf": "OSMIUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "FIBER_OPTIC_CABLE",
+     "count": 1
+    },
+    {
+     "sf": "POWER_SUIT_GENERATOR",
+     "count": 1
+    },
+    {
+     "sf": "FIBER_OPTIC_CABLE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "OSMIUM_INGOT",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "POWER_SUIT_HELMET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD",
+     "count": 1
+    },
+    {
+     "sf": "POWER_SUIT_GENERATOR",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "SCUBA_HELMET",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "FIBER_OPTIC_CABLE",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "FIBER_OPTIC_CABLE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "POWER_SUIT_CHESTPLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "ULTRA_MAGNET",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "POWER_SUIT_GENERATOR",
+     "count": 1
+    },
+    {
+     "sf": "HAZMAT_CHESTPLATE",
+     "count": 1
+    },
+    {
+     "sf": "POWER_SUIT_GENERATOR",
+     "count": 1
+    },
+    {
+     "sf": "LASER_DIODE",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "LASER_DIODE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "POWER_SUIT_LEGGINGS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "POWER_SUIT_GENERATOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "HAZMAT_LEGGINGS",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "FIBER_OPTIC_CABLE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "FIBER_OPTIC_CABLE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "POWER_SUIT_BOOTS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND_BOOTS",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "POWER_SUIT_GENERATOR",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "NANOFIBER_CUSHION",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "FEATHER",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "FEATHER",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MODULE_CASE",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "FEATHER",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "FEATHER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "MINI_JETS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_THRUSTER",
+     "count": 1
+    },
+    {
+     "sf": "MODULE_CASE",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_THRUSTER",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "LIFE_SUPPORT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ESSENCE_OF_AFTERLIFE",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ESSENCE_OF_AFTERLIFE",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MODULE_CASE",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ESSENCE_OF_AFTERLIFE",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ESSENCE_OF_AFTERLIFE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "HEAT_SINKS",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "MAGMA_CREAM",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_INGOT",
+     "count": 1
+    },
+    {
+     "item": "MAGMA_CREAM",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MODULE_CASE",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_INGOT",
+     "count": 1
+    },
+    {
+     "item": "MAGMA_CREAM",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_INGOT",
+     "count": 1
+    },
+    {
+     "item": "MAGMA_CREAM",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "HYDRAULICS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "BUCKET_OF_FUEL",
+     "count": 1
+    },
+    {
+     "sf": "MODULE_CASE",
+     "count": 1
+    },
+    {
+     "sf": "BUCKET_OF_FUEL",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "REACTION_WHEELS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MODULE_CASE",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "ENERGY_SHIELD",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "UNPATENTABLIUM",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "UNPATENTABLIUM",
+     "count": 1
+    },
+    {
+     "sf": "POWER_SUIT_GENERATOR",
+     "count": 1
+    },
+    {
+     "sf": "MODULE_CASE",
+     "count": 1
+    },
+    {
+     "sf": "POWER_SUIT_GENERATOR",
+     "count": 1
+    },
+    {
+     "sf": "ENERGY_RECTIFIER",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "ENERGY_RECTIFIER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "AQUAMASK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PUFFERFISH",
+     "count": 1
+    },
+    {
+     "sf": "CLOTH",
+     "count": 1
+    },
+    {
+     "item": "PUFFERFISH",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MODULE_CASE",
+     "count": 1
+    },
+    {
+     "sf": "SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "PUFFERFISH",
+     "count": 1
+    },
+    {
+     "sf": "CLOTH",
+     "count": 1
+    },
+    {
+     "item": "PUFFERFISH",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "AUXILIARY_GENERATOR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "POWER_SUIT_GENERATOR",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "MODULE_CASE",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "ELECTRONIC_SPRINGS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MODULE_CASE",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_power_suits",
+   "out": "MINI_PISTONS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "PISTON",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MODULE_CASE",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "PISTON",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "weapons_of_mass_destruction",
+   "id": 3580,
+   "name": "Weapons of Mass Destruction",
+   "cost": 70,
+   "items": [
+    "NUCLEAR_BOMB",
+    "BOOMINATOR_9000"
+   ]
+  },
+  {
+   "key": "i_am_iron_man",
+   "id": 3581,
+   "name": "I am Iron Man",
+   "cost": 70,
+   "items": [
+    "POWER_SUIT_HELMET",
+    "POWER_SUIT_CHESTPLATE",
+    "POWER_SUIT_LEGGINGS",
+    "POWER_SUIT_BOOTS"
+   ]
+  },
+  {
+   "key": "energy_weapons",
+   "id": 3582,
+   "name": "Energy Weapons",
+   "cost": 45,
+   "items": [
+    "ENERGY_BLADE",
+    "ENERGY_RECTIFIER",
+    "GUN_ENERGY_RIFLE"
+   ]
+  },
+  {
+   "key": "alien_metals",
+   "id": 3583,
+   "name": "Alien Metals",
+   "cost": 40,
+   "items": [
+    "OSMIUM_DUST",
+    "OSMIUM_INGOT",
+    "OSMIUM_SUPERALLOY"
+   ]
+  },
+  {
+   "key": "rare_earths",
+   "id": 3584,
+   "name": "Rare Earths",
+   "cost": 50,
+   "items": [
+    "MONAZITE",
+    "LANTHANUM_INGOT",
+    "NEODYMIUM_INGOT",
+    "GADOLINIUM_INGOT",
+    "TERBIUM_INGOT"
+   ]
+  }
+ ],
+ "electric": {
+  "machineConfig": {
+   "BULLET_PRESS": {
+    "capacity": 32,
+    "energy": 16,
+    "speed": 1,
+    "class": "ElectricPress"
+   },
+   "AIR_LIQUEFIER": {
+    "capacity": 128,
+    "energy": 64,
+    "speed": 1,
+    "class": "Freezer"
+   },
+   "EXPLOSIVE_SYNTHESIZER": {
+    "capacity": 128,
+    "energy": 64,
+    "speed": 1,
+    "class": "HeatedPressureChamber"
+   },
+   "BOOMINATOR_9000": {
+    "capacity": 2048,
+    "energy": 1024,
+    "speed": 1,
+    "class": "ElectricSmeltery"
+   },
+   "ION_EXCHANGE_SEPARATOR": {
+    "capacity": 512,
+    "energy": 128,
+    "speed": 1,
+    "class": "ElectricDustWasher"
+   }
+  },
+  "generators": {
+   "ELEMENTAL_REACTOR": {
+    "production": 16384,
+    "capacity": 32768,
+    "kind": "NuclearReactor"
+   }
+  }
+ },
+ "machines": {
+  "ElementForge": {
+   "grid": [
+    "NETHERITE_BLOCK",
+    "PISTON",
+    "NETHERITE_BLOCK",
+    "NETHER_BRICK_WALL",
+    null,
+    "NETHER_BRICK_WALL",
+    "HOPPER",
+    "SMITHING_TABLE",
+    "DISPENSER"
+   ],
+   "trigger": "UP"
+  }
+ }
+}

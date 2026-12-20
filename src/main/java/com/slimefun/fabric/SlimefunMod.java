@@ -1,0 +1,175 @@
+package com.slimefun.fabric;
+
+import com.slimefun.fabric.api.SlimefunAddon;
+import com.slimefun.fabric.api.SlimefunAddonRegistry;
+import com.slimefun.fabric.crafting.AncientAltar;
+import com.slimefun.fabric.crafting.Machines;
+import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.item.Behaviors;
+import com.slimefun.fabric.item.PortableCrafter;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Early Fabric port of Slimefun4 for Minecraft 26.3.
+ * Server-side only: vanilla clients can join and play.
+ */
+public final class SlimefunMod implements ModInitializer {
+
+    public static final String MOD_ID = "slimefun";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    @Override
+    public void onInitialize() {
+        // Research gate (SF4 canUse): registered first so a locked slimefun
+        // block/item interaction fails before any other handler runs.
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(
+                (player, level, hand, hit) -> {
+            if (level.isClientSide()) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            String bid = SlimefunBlocks.idAt(level, hit.getBlockPos());
+            if (bid != null && !Researches.isUnlocked(player, bid)) {
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "You don't have the required research to use " + bid + "."));
+                return net.minecraft.world.InteractionResult.FAIL;
+            }
+            return net.minecraft.world.InteractionResult.PASS;
+        });
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register(
+                (player, level, hand) -> {
+            var stack = player.getItemInHand(hand);
+            // SlimefunGuideItem: right-clicking the guide book opens the guide.
+            var data = stack.get(
+                    net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            if (data != null && data.copyTag().getBooleanOr("slimefun_guide", false)
+                    && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                com.slimefun.fabric.guide.GuideGui.open(sp);
+                return net.minecraft.world.InteractionResult.CONSUME;
+            }
+            String iid = SlimefunItems.idOf(stack);
+            if (iid != null && !Researches.isUnlocked(player, iid)) {
+                if (player instanceof net.minecraft.server.level.ServerPlayer sp2) {
+                    Researches.Research rr = Researches.ofItem(iid);
+                    sp2.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                            "You do not have the knowledge to use this. Research it first"
+                                    + (rr != null ? " (" + rr.name() + ", "
+                                    + rr.cost() + " XP levels — see the Slimefun Guide)" : ".")));
+                }
+                return net.minecraft.world.InteractionResult.FAIL;
+            }
+            return net.minecraft.world.InteractionResult.PASS;
+        });
+        // guide.receive-on-first-join: new players get the guide book.
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register(
+                (handler, sender, server) -> {
+            SlimefunStorage st = SlimefunStorage.get(server);
+            if (st.markJoined(handler.getPlayer().getUUID())) {
+                var book = guideBook();
+                if (!handler.getPlayer().getInventory().add(book)) {
+                    handler.getPlayer().drop(book, false,
+                            net.minecraft.util.Prediction.SERVER_ONLY);
+                }
+            }
+        });
+        // ChatInput.waitForPlayer: pending chat input swallows the next message.
+        net.fabricmc.fabric.api.message.v1.ServerMessageEvents.ALLOW_CHAT_MESSAGE.register(
+                (message, sender, params) -> ChatInput.handleMessage(sender, message.signedBody().content()));
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
+                (handler, server) -> ChatInput.drop(handler.getPlayer()));
+        SlimefunData.init();
+        Addons.loadEmbedded();
+        SlimefunData.loadAddons();
+        Addons.loadToggles();
+        // Snapshot electric/talismans tables AFTER addon merges so pack-defined
+        // gadgets and talismans register.
+        com.slimefun.fabric.item.Gadgets.load(SlimefunData.electric);
+        Talismans.load(SlimefunData.talismans);
+        MobDrops.init();
+        MobDrops.register();
+        SlimefunAddonRegistry addonRegistry = new SlimefunAddonRegistry();
+        for (SlimefunAddon addon : FabricLoader.getInstance().getEntrypoints("slimefun:addon", SlimefunAddon.class)) {
+            addon.onSlimefunRegister(addonRegistry);
+        }
+        new com.slimefun.fabric.addons.RelicsOfCthoniaMechanics()
+                .onSlimefunRegister(addonRegistry);
+        new com.slimefun.fabric.addons.MobCapturerMechanics()
+                .onSlimefunRegister(addonRegistry);
+        SlimefunItems.init();
+        SlimefunRecipes.init();
+        com.slimefun.fabric.electric.Electric.init();
+        com.slimefun.fabric.electric.Electric.register();
+        Researches.init();
+        Researches.register();
+        Machines.init();
+        Machines.register();
+        Mechanics.init();
+        Mechanics.register();
+        DataLint.run();
+        new SoulJarMechanics().onInitialize();
+        new ExoticGardenMechanics().onInitialize();
+        Warfare.init();
+        Warfare.register();
+        PowerSuitMechanics.register();
+        new FoxyMachinesMechanics().onInitialize();
+        Tinker.init();
+        Tinker.register();
+        StorageMechanics.register();
+        new ColoredEnderChestsMechanics().onInitialize();
+        new FluffyMachinesMechanics().onInitialize();
+        new ExtraToolsMechanics().onInitialize();
+        new TranscendenceMechanics().onInitialize();
+        new AlchimiaVitaeMechanics().onInitialize();
+        new DynaTechMechanics().onInitialize();
+        new GalactifunMechanics().onInitialize();
+        new com.slimefun.fabric.addons.ClayTechMechanics().onInitialize();
+        new PotionExpansionMechanics().onInitialize();
+        new CrystamaeHistoriaMechanics().onInitialize();
+        new SoundMufflerMechanics().onInitialize();
+        new NetworksMechanics().onInitialize();
+        AncientAltar.register();
+        Runes.register();
+        Talismans.register();
+        Consumables.register();
+        com.slimefun.fabric.item.Gadgets.register();
+        com.slimefun.fabric.item.ArmorEffects.register();
+        com.slimefun.fabric.item.Radiation.register();
+        BasicMachines.register();
+        com.slimefun.fabric.cargo.CargoNet.register();
+        com.slimefun.fabric.crafting.Miners.register();
+        com.slimefun.fabric.gps.Gps.register();
+        MiscItems.register();
+        com.slimefun.fabric.androids.Androids.register();
+        com.slimefun.fabric.electric.AutoCrafters.register();
+        SlimefunBlocks.register();
+        SoulboundKeep.register();
+        PortableCrafter.register();
+        Behaviors.register();
+        com.slimefun.fabric.item.Tools.register();
+        SlimefunCommands.register();
+        ServerLifecycleEvents.SERVER_STARTED.register(
+                server -> SlimefunItems.registryAccess = server.registryAccess());
+        LOGGER.info(
+                "Slimefun initialized: {} items, {} recipes, {} machines, {} researches",
+                SlimefunItems.count(),
+                SlimefunRecipes.count(),
+                Machines.all().size(),
+                SlimefunData.researches.size());
+    }
+
+    /** The Slimefun Guide book — right-clicking it opens the guide menu. */
+    public static net.minecraft.world.item.ItemStack guideBook() {
+        var book = new net.minecraft.world.item.ItemStack(
+                net.minecraft.world.item.Items.BOOK);
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putBoolean("slimefun_guide", true);
+        book.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(tag));
+        book.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("Slimefun Guide"));
+        return book;
+    }
+}

@@ -1,0 +1,714 @@
+package com.slimefun.fabric.guide;
+
+import com.google.gson.JsonObject;
+import com.slimefun.fabric.Addons;
+import com.slimefun.fabric.Researches;
+import com.slimefun.fabric.SlimefunData;
+import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.SlimefunItems;
+import com.slimefun.fabric.SlimefunMod;
+import com.slimefun.fabric.crafting.Ingredient;
+import com.slimefun.fabric.crafting.SlimefunRecipes;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** Builds and opens the Slimefun Guide chest screens. */
+public final class GuideGui {
+
+    private static final int[] GRID_SLOTS = {12, 13, 14, 21, 22, 23, 30, 31, 32};
+
+    /** Slots inside the glass border (rows 1-4 x cols 1-7) for paged lists. */
+    private static final int[] INNER_SLOTS = {
+            10, 11, 12, 13, 14, 15, 16,
+            19, 20, 21, 22, 23, 24, 25,
+            28, 29, 30, 31, 32, 33, 34,
+            37, 38, 39, 40, 41, 42, 43};
+
+    private record GuideSection(String key, String title, ItemStack icon, List<String> groups) {}
+
+    private static final Map<String, String> TYPE_MACHINE_ITEM = Map.ofEntries(
+            Map.entry("ENHANCED_CRAFTING_TABLE", "ENHANCED_CRAFTING_TABLE"),
+            Map.entry("ARMOR_FORGE", "ARMOR_FORGE"),
+            Map.entry("MAGIC_WORKBENCH", "MAGIC_WORKBENCH"),
+            Map.entry("SMELTERY", "SMELTERY"),
+            Map.entry("GRIND_STONE", "GRIND_STONE"),
+            Map.entry("ORE_CRUSHER", "ORE_CRUSHER"),
+            Map.entry("COMPRESSOR", "COMPRESSOR"),
+            Map.entry("PRESSURE_CHAMBER", "PRESSURE_CHAMBER"),
+            Map.entry("JUICER", "JUICER"),
+            Map.entry("ORE_WASHER", "ORE_WASHER"));
+
+    public static void open(ServerPlayer player) {
+        openMain(player, false);
+    }
+
+    /** SF4 CheatSheetSlimefunGuide: all groups visible, click gives the item. */
+    public static void openCheat(ServerPlayer player) {
+        openMain(player, true);
+    }
+
+    // ---------------- pages ----------------
+
+    static void openMain(ServerPlayer player, boolean cheat) {
+        openMain(player, 0, cheat);
+    }
+
+    static void openMain(ServerPlayer player, int page, boolean cheat) {
+        List<GuideSection> sections = guideSections(cheat);
+
+        SimpleContainer c = new SimpleContainer(54);
+        Map<Integer, Runnable> actions = new HashMap<>();
+        int start = Math.max(0, page) * INNER_SLOTS.length;
+        for (int i = start; i < Math.min(start + INNER_SLOTS.length, sections.size()); i++) {
+            int slot = INNER_SLOTS[i - start];
+            GuideSection section = sections.get(i);
+            c.getItems().set(slot, section.icon());
+            actions.put(slot, () -> openSection(player, section, 0, cheat));
+        }
+
+        int totalPages = Math.max(1, (sections.size() + INNER_SLOTS.length - 1) / INNER_SLOTS.length);
+        if (start + INNER_SLOTS.length < sections.size()) {
+            c.getItems().set(53, navItem(Items.PAPER, "Next page"));
+            actions.put(53, () -> openMain(player, page + 1, cheat));
+        }
+        if (page > 0) {
+            c.getItems().set(46, navItem(Items.PAPER, "Previous page"));
+            actions.put(46, () -> openMain(player, page - 1, cheat));
+            c.getItems().set(45, navItem(Items.ENDER_EYE, "Guide home"));
+            actions.put(45, () -> openMain(player, 0, cheat));
+        }
+        if (totalPages > 1) {
+            c.getItems().set(50, navItem(Items.CLOCK, "Page " + (page + 1) + " / " + totalPages));
+        }
+
+        c.getItems().set(49, navItem(Items.COMPASS, "Search the guide"));
+        actions.put(49, () -> {
+            player.closeContainer();
+            player.sendSystemMessage(Component.literal("Enter an item name or id in chat to search."));
+            com.slimefun.fabric.ChatInput.await(player,
+                    q -> openSearch(player, q, 0, cheat));
+        });
+
+        // Research progress summary (bottom-center-left, like upstream's stats bar).
+        int total = Researches.all().size();
+        int done = SlimefunStorage.get(player.level().getServer())
+                .unlocked(player.getUUID()).size();
+        ItemStack stat = new ItemStack(Items.BOOK);
+        stat.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                Component.literal("Researches").setStyle(Style.EMPTY
+                        .withColor(ChatFormatting.AQUA).withItalic(false)));
+        stat.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(List.of(
+                        Component.literal(done + " / " + total + " unlocked")
+                                .setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)
+                                        .withItalic(false)))));
+        c.getItems().set(48, stat);
+
+        decorate(c);
+        open(player, c, actions, title(cheat ? "SLIMEFUN  /  ADMIN INDEX" : "SLIMEFUN  /  FIELD GUIDE"));
+    }
+
+    private static List<GuideSection> guideSections(boolean cheat) {
+        List<GuideSection> sections = new ArrayList<>();
+        List<String> armorIds = armorIds(cheat);
+        sections.add(new GuideSection("@armor", "ARMOR & EQUIPMENT",
+                sectionIcon(Items.DIAMOND_CHESTPLATE, "ARMOR & EQUIPMENT",
+                        armorIds.size() + " wearable items", "Browse every addon armor set"),
+                List.of()));
+
+        List<String> coreGroups = SlimefunData.groups.keySet().stream()
+                .filter(group -> (cheat || !Addons.groupDisabled(group))
+                        && !isAddonGroup(group))
+                .filter(group -> {
+                    JsonObject g = SlimefunData.groups.getAsJsonObject(group);
+                    return cheat || !g.has("month")
+                            || g.get("month").getAsInt() == java.time.LocalDate.now().getMonthValue();
+                })
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
+        if (!coreGroups.isEmpty()) {
+            sections.add(new GuideSection("@core", "SLIMEFUN CORE",
+                    sectionIcon(Items.NETHER_STAR, "SLIMEFUN CORE",
+                            coreGroups.size() + " sections", "Machines, resources and utilities"),
+                    coreGroups));
+        }
+
+        for (Addons.Addon addon : Addons.all()) {
+            if (!cheat && !Addons.isEnabled(addon.id())) {
+                continue;
+            }
+            List<String> groups = groupsForAddon(addon.id());
+            if (groups.isEmpty()) {
+                continue;
+            }
+            String title = addon.name().toUpperCase(java.util.Locale.ROOT);
+            sections.add(new GuideSection("@addon/" + addon.id(), title,
+                    sectionIcon(addonIcon(addon.id(), groups), title,
+                            groups.size() + (groups.size() == 1 ? " section" : " sections"),
+                            trimDescription(addon.description())),
+                    groups));
+        }
+        return sections;
+    }
+
+    private static List<String> groupsForAddon(String addonId) {
+        List<String> groups = new ArrayList<>();
+        for (String group : SlimefunData.groups.keySet()) {
+            if (addonId.equals(addonForGroup(group))) {
+                groups.add(group);
+            }
+        }
+        groups.sort(String.CASE_INSENSITIVE_ORDER);
+        return groups;
+    }
+
+    private static boolean isAddonGroup(String group) {
+        return addonForGroup(group) != null;
+    }
+
+    private static String addonForGroup(String group) {
+        String addon = Addons.addonOfGroup(group);
+        if (addon != null) {
+            return addon;
+        }
+        for (String itemId : itemsInGroup(group)) {
+            addon = Addons.addonOfItem(itemId);
+            if (addon != null) {
+                return addon;
+            }
+        }
+        return null;
+    }
+
+    private static void openSection(ServerPlayer player, GuideSection section, int page, boolean cheat) {
+        if (section.key().equals("@armor")) {
+            openArmor(player, page, cheat);
+            return;
+        }
+        openGroupIndex(player, section, page, cheat);
+    }
+
+    private static void openGroupIndex(ServerPlayer player, GuideSection section, int page, boolean cheat) {
+        List<String> groups = section.groups();
+        SimpleContainer c = new SimpleContainer(54);
+        Map<Integer, Runnable> actions = new HashMap<>();
+        int start = page * INNER_SLOTS.length;
+        for (int i = start; i < Math.min(start + INNER_SLOTS.length, groups.size()); i++) {
+            String group = groups.get(i);
+            JsonObject def = SlimefunData.groups.getAsJsonObject(group);
+            int slot = INNER_SLOTS[i - start];
+            c.getItems().set(slot, groupIcon(def));
+            actions.put(slot, () -> openCategory(player, group, 0, cheat));
+        }
+        c.getItems().set(45, navItem(Items.ARROW, "Back to guide"));
+        actions.put(45, () -> openMain(player, cheat));
+        if (page > 0) {
+            c.getItems().set(46, navItem(Items.PAPER, "Previous page"));
+            actions.put(46, () -> openGroupIndex(player, section, page - 1, cheat));
+        }
+        if (start + INNER_SLOTS.length < groups.size()) {
+            c.getItems().set(53, navItem(Items.PAPER, "Next page"));
+            actions.put(53, () -> openGroupIndex(player, section, page + 1, cheat));
+        }
+        c.getItems().set(49, navItem(Items.BOOK, "Sections: " + groups.size()));
+        decorate(c);
+        open(player, c, actions, title(section.title()));
+    }
+
+    private static void openArmor(ServerPlayer player, int page, boolean cheat) {
+        List<String> ids = armorIds(cheat);
+        SimpleContainer c = new SimpleContainer(54);
+        Map<Integer, Runnable> actions = new HashMap<>();
+        int start = page * INNER_SLOTS.length;
+        for (int i = start; i < Math.min(start + INNER_SLOTS.length, ids.size()); i++) {
+            String id = ids.get(i);
+            int slot = INNER_SLOTS[i - start];
+            Researches.Research research = Researches.ofItem(id);
+            boolean locked = !cheat && research != null && !Researches.isUnlocked(player, research);
+            c.getItems().set(slot, locked ? lockedStack(id, research) : SlimefunItems.stack(id));
+            if (locked) {
+                actions.put(slot, () -> {
+                    Researches.tryUnlock(player, research);
+                    openArmor(player, page, cheat);
+                });
+            } else {
+                actions.put(slot, () -> openRecipe(player, searchGroup(id), -1, id, 0, cheat));
+            }
+        }
+        c.getItems().set(45, navItem(Items.ARROW, "Back to guide"));
+        actions.put(45, () -> openMain(player, cheat));
+        if (page > 0) {
+            c.getItems().set(46, navItem(Items.PAPER, "Previous page"));
+            actions.put(46, () -> openArmor(player, page - 1, cheat));
+        }
+        if (start + INNER_SLOTS.length < ids.size()) {
+            c.getItems().set(53, navItem(Items.PAPER, "Next page"));
+            actions.put(53, () -> openArmor(player, page + 1, cheat));
+        }
+        c.getItems().set(49, navItem(Items.CHAINMAIL_CHESTPLATE, "ARMOR  /  " + ids.size() + " items"));
+        decorate(c);
+        open(player, c, actions, title("ARMOR & EQUIPMENT"));
+    }
+
+    private static List<String> armorIds(boolean cheat) {
+        List<String> ids = new ArrayList<>();
+        for (SlimefunItems.SfItem item : SlimefunItems.all()) {
+            if (isArmorItem(item.id(), item.base())
+                    && (cheat || !Addons.disabled(item.id()))) {
+                ids.add(item.id());
+            }
+        }
+        ids.sort(String.CASE_INSENSITIVE_ORDER);
+        return ids;
+    }
+
+    private static boolean isArmorItem(String sfId, net.minecraft.world.item.Item base) {
+        if (!isArmorBase(base)) {
+            return false;
+        }
+        String id = sfId.toUpperCase(java.util.Locale.ROOT);
+        return id.endsWith("_HELMET") || id.endsWith("_CHESTPLATE")
+                || id.endsWith("_LEGGINGS") || id.endsWith("_BOOTS")
+                || id.endsWith("_HAT") || id.contains("_SPACE_SUIT_");
+    }
+
+    private static boolean isArmorBase(net.minecraft.world.item.Item item) {
+        String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
+        return id.endsWith("_helmet") || id.endsWith("_chestplate")
+                || id.endsWith("_leggings") || id.endsWith("_boots")
+                || id.equals("turtle_helmet");
+    }
+
+    private static ItemStack addonIcon(String addonId, List<String> groups) {
+        for (String group : groups) {
+            ItemStack icon = groupIcon(SlimefunData.groups.getAsJsonObject(group));
+            if (!icon.isEmpty()) {
+                return icon;
+            }
+        }
+        return new ItemStack(Items.CHEST);
+    }
+
+    private static ItemStack sectionIcon(net.minecraft.world.item.Item icon, String name,
+            String count, String hint) {
+        return sectionIcon(new ItemStack(icon), name, count, hint);
+    }
+
+    private static ItemStack sectionIcon(ItemStack stack, String name, String count, String hint) {
+        stack = stack.copy();
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                Component.literal(name).setStyle(Style.EMPTY.withBold(true).withItalic(false)));
+        stack.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(List.of(
+                        Component.literal(count).setStyle(Style.EMPTY
+                                .withColor(ChatFormatting.AQUA).withItalic(false)),
+                        Component.literal(hint).setStyle(Style.EMPTY
+                                .withColor(ChatFormatting.GRAY).withItalic(false)),
+                        Component.literal("Click to browse").setStyle(Style.EMPTY
+                                .withColor(ChatFormatting.GOLD).withItalic(false)))));
+        return stack;
+    }
+
+    private static String trimDescription(String description) {
+        String text = description == null ? "" : description.replaceAll("\\s+", " ").trim();
+        int period = text.indexOf(". ");
+        return period > 0 ? text.substring(0, period + 1) : text;
+    }
+
+    private static Component title(String text) {
+        return Component.literal(text).setStyle(Style.EMPTY
+                .withColor(net.minecraft.network.chat.TextColor.fromRgb(0x70E1D0))
+                .withBold(true).withItalic(false));
+    }
+
+    /** SF4 SurvivalSlimefunGuide search: items whose id or name matches the query. */
+    public static void openSearch(ServerPlayer player, String query, int page, boolean cheat) {
+        String q = query.toLowerCase(java.util.Locale.ROOT);
+        List<String> matches = new ArrayList<>();
+        for (String group : SlimefunData.groups.keySet()) {
+            for (String id : itemsInGroup(group)) {
+                if (!cheat && com.slimefun.fabric.Addons.disabled(id)) {
+                    continue;
+                }
+                ItemStack st = SlimefunItems.stack(id);
+                if (id.toLowerCase(java.util.Locale.ROOT).contains(q)
+                        || st.getHoverName().getString().toLowerCase(java.util.Locale.ROOT)
+                                .contains(q)) {
+                    matches.add(id);
+                }
+            }
+        }
+
+        SimpleContainer c = new SimpleContainer(54);
+        Map<Integer, Runnable> actions = new HashMap<>();
+        int start = page * INNER_SLOTS.length;
+        for (int i = start; i < Math.min(start + INNER_SLOTS.length, matches.size()); i++) {
+            int slot = INNER_SLOTS[i - start];
+            String id = matches.get(i);
+            Researches.Research research = Researches.ofItem(id);
+            boolean locked = !cheat && research != null
+                    && !Researches.isUnlocked(player, research);
+            c.getItems().set(slot, locked ? lockedStack(id, research) : SlimefunItems.stack(id));
+            if (locked) {
+                actions.put(slot, () -> {
+                    Researches.tryUnlock(player, research);
+                    openSearch(player, query, page, cheat);
+                });
+            } else {
+                String id2 = id;
+                actions.put(slot, cheat
+                        ? () -> giveItem(player, id2)
+                        : () -> openRecipe(player, searchGroup(id2), -1, id2, 0, cheat));
+            }
+        }
+
+        c.getItems().set(45, navItem(Items.ARROW, "Back"));
+        actions.put(45, () -> openMain(player, cheat));
+        if (start + INNER_SLOTS.length < matches.size()) {
+            c.getItems().set(53, navItem(Items.PAPER, "Next page"));
+            actions.put(53, () -> openSearch(player, query, page + 1, cheat));
+        }
+        if (page > 0) {
+            c.getItems().set(46, navItem(Items.PAPER, "Previous page"));
+            actions.put(46, () -> openSearch(player, query, page - 1, cheat));
+        }
+
+        decorate(c);
+        open(player, c, actions, Component.literal("Search: " + query));
+    }
+
+    private static String searchGroup(String id) {
+        for (Map.Entry<String, com.google.gson.JsonElement> e : SlimefunData.groups.entrySet()) {
+            if (itemsInGroup(e.getKey()).contains(id)) {
+                return e.getKey();
+            }
+        }
+        return SlimefunData.groups.keySet().iterator().next();
+    }
+
+    static void openCategory(ServerPlayer player, String group, int rawPage, boolean cheat) {
+        int page = Math.max(0, rawPage);
+        List<String> ids = itemsInGroup(group);
+        if (!cheat) {
+            ids = new ArrayList<>(ids.stream()
+                    .filter(id -> !com.slimefun.fabric.Addons.disabled(id)).toList());
+        }
+        SimpleContainer c = new SimpleContainer(54);
+        Map<Integer, Runnable> actions = new HashMap<>();
+
+        int start = page * INNER_SLOTS.length;
+        for (int i = start; i < Math.min(start + INNER_SLOTS.length, ids.size()); i++) {
+            int slot = INNER_SLOTS[i - start];
+            String id = ids.get(i);
+            Researches.Research research = Researches.ofItem(id);
+            boolean locked = !cheat && research != null
+                    && !Researches.isUnlocked(player, research);
+            c.getItems().set(slot, locked ? lockedStack(id, research) : SlimefunItems.stack(id));
+            if (locked) {
+                actions.put(slot, () -> {
+                    Researches.tryUnlock(player, research);
+                    // Instant research (0 cost / creative) unlocks immediately —
+                    // open the item page like upstream; otherwise refresh the list.
+                    if (Researches.isUnlocked(player, research)) {
+                        openRecipe(player, group, page, id, 0, cheat);
+                    } else {
+                        openCategory(player, group, page, cheat);
+                    }
+                });
+            } else {
+                String id2 = id;
+                actions.put(slot, cheat
+                        ? () -> giveItem(player, id2)
+                        : () -> openRecipe(player, group, page, id2, 0, cheat));
+            }
+        }
+
+        c.getItems().set(45, navItem(Items.ARROW, "Back"));
+        actions.put(45, () -> openMain(player, cheat));
+        int totalPages = Math.max(1, (ids.size() + INNER_SLOTS.length - 1) / INNER_SLOTS.length);
+        if (start + INNER_SLOTS.length < ids.size()) {
+            c.getItems().set(53, navItem(Items.PAPER, "Next page"));
+            actions.put(53, () -> openCategory(player, group, page + 1, cheat));
+        }
+        if (page > 0) {
+            c.getItems().set(46, navItem(Items.PAPER, "Previous page"));
+            actions.put(46, () -> openCategory(player, group, page - 1, cheat));
+        }
+        if (totalPages > 1) {
+            c.getItems().set(49, navItem(Items.BOOK, "Page " + (page + 1) + " / " + totalPages));
+        }
+
+        JsonObject gDef = SlimefunData.groups.has(group)
+                ? SlimefunData.groups.getAsJsonObject(group) : null;
+        Component title = gDef != null && gDef.has("name")
+                ? SlimefunItems.styled(gDef.getAsJsonObject("name"))
+                : Component.literal(group);
+        decorate(c);
+        open(player, c, actions, cheat
+                ? Component.literal("Slimefun Guide (Cheat)") : title);
+    }
+
+    static void openRecipe(ServerPlayer player, String group, int groupPage, String itemId, int recipeIdx, boolean cheat) {
+        List<SlimefunRecipes.GridRecipe> recipes = recipesFor(itemId);
+        if (recipes.isEmpty()) {
+            // RecipeType.MULTIBLOCK: show the build structure instead.
+            JsonObject structure = multiblockStructure(itemId);
+            if (structure != null) {
+                SimpleContainer c = new SimpleContainer(54);
+                Map<Integer, Runnable> actions = new HashMap<>();
+                c.getItems().set(4, SlimefunItems.stack(itemId));
+                var grid = structure.getAsJsonArray("grid");
+                for (int i = 0; i < Math.min(9, grid.size()); i++) {
+                    if (grid.get(i).isJsonNull()) {
+                        continue;
+                    }
+                    String blockId = grid.get(i).getAsString();
+                    net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                            .getValue(net.minecraft.resources.Identifier
+                                    .withDefaultNamespace(blockId.toLowerCase(java.util.Locale.ROOT)));
+                    if (item != null) {
+                        c.getItems().set(GRID_SLOTS[i], new ItemStack(item));
+                    }
+                }
+                c.getItems().set(40, namedVanilla(Items.OAK_FENCE,
+                        "Multiblock — build this structure, then click the "
+                                + structure.get("trigger").getAsString() + " face"));
+                c.getItems().set(45, navItem(Items.ARROW, "Back"));
+                actions.put(45, () -> openCategory(player, group, groupPage, cheat));
+                decorate(c);
+        open(player, c, actions, Component.literal("Multiblock Structure"));
+                return;
+            }
+            // No recipe and no multiblock structure: obtained through gameplay
+            // mechanics (drops, machines, addon systems). Show an info page.
+            SimpleContainer info = new SimpleContainer(54);
+            Map<Integer, Runnable> infoActions = new HashMap<>();
+            info.getItems().set(22, SlimefunItems.stack(itemId));
+            info.getItems().set(40, namedVanilla(Items.BARRIER,
+                    "No crafting recipe — obtained through gameplay"));
+            info.getItems().set(45, navItem(Items.ARROW, "Back"));
+            infoActions.put(45, () -> openCategory(player, group, groupPage, cheat));
+            decorate(info);
+            open(player, info, infoActions, Component.literal("Item"));
+            return;
+        }
+        SlimefunRecipes.GridRecipe recipe = recipes.get(Math.min(recipeIdx, recipes.size() - 1));
+
+        SimpleContainer c = new SimpleContainer(54);
+        Map<Integer, Runnable> actions = new HashMap<>();
+
+        c.getItems().set(4, SlimefunItems.stack(itemId));
+        for (int i = 0; i < 9; i++) {
+            if (recipe.grid()[i] != null) {
+                c.getItems().set(GRID_SLOTS[i], recipe.grid()[i].stack());
+                // SF4 recipe display: clicking a slimefun ingredient shows its recipe.
+                String ingId = recipe.grid()[i].sfId();
+                if (ingId != null && SlimefunItems.get(ingId) != null
+                        && !ingId.equals(itemId)) {
+                    actions.put(GRID_SLOTS[i],
+                            () -> openRecipe(player, searchGroup(ingId), -1, ingId, 0, cheat));
+                }
+            }
+        }
+
+        String machineId = TYPE_MACHINE_ITEM.get(recipe.type());
+        ItemStack machine = machineId != null && SlimefunItems.get(machineId) != null
+                ? SlimefunItems.stack(machineId)
+                : namedVanilla(Items.CRAFTING_TABLE, recipe.type());
+        c.getItems().set(40, machine);
+
+        c.getItems().set(45, navItem(Items.ARROW, "Back"));
+        actions.put(45, () -> openCategory(player, group, groupPage, cheat));
+
+        if (recipes.size() > 1) {
+            c.getItems().set(49, navItem(Items.BOOK, "Recipe " + (recipeIdx + 1) + "/" + recipes.size()));
+            if (recipeIdx + 1 < recipes.size()) {
+                actions.put(51, () -> openRecipe(player, group, groupPage, itemId, recipeIdx + 1, cheat));
+                c.getItems().set(51, navItem(Items.PAPER, "Next recipe"));
+            }
+            if (recipeIdx > 0) {
+                actions.put(47, () -> openRecipe(player, group, groupPage, itemId, recipeIdx - 1, cheat));
+                c.getItems().set(47, navItem(Items.PAPER, "Previous recipe"));
+            }
+        }
+
+        decorate(c);
+        open(player, c, actions, Component.literal("Recipe"));
+    }
+
+    // ---------------- helpers ----------------
+
+    private static void giveItem(ServerPlayer player, String id) {
+        ItemStack stack = SlimefunItems.stack(id);
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
+        }
+    }
+
+    private static void open(ServerPlayer player, SimpleContainer c, Map<Integer, Runnable> actions,
+            Component title) {
+        try {
+            player.openMenu(new SimpleMenuProvider(
+                    (syncId, inventory, p) -> new GuideMenu(syncId, inventory, c, actions), title));
+        } catch (Exception e) {
+            SlimefunMod.LOGGER.error("Failed to open guide menu for {}", player.getName().getString(), e);
+            player.sendSystemMessage(Component.literal("Failed to open the guide — check server log"));
+        }
+    }
+
+    /** All Slimefun item ids in the given group: recipe outputs plus items
+     * that declare {@code "group"} in items.json (multiblocks, talismans and
+     * other items with no crafting recipe), in registry order. */
+    private static List<String> itemsInGroup(String group) {
+        Set<String> ids = new LinkedHashSet<>();
+        for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.allGrid()) {
+            if (r.group().equals(group) && r.out().sfId() != null && SlimefunItems.get(r.out().sfId()) != null) {
+                ids.add(r.out().sfId());
+            }
+        }
+        for (Map.Entry<String, com.google.gson.JsonElement> e : SlimefunData.items.entrySet()) {
+            if (e.getValue().isJsonObject()
+                    && group.equals(e.getValue().getAsJsonObject().has("group")
+                            ? e.getValue().getAsJsonObject().get("group").getAsString() : null)
+                    && SlimefunItems.get(e.getKey()) != null) {
+                ids.add(e.getKey());
+            }
+        }
+        return new ArrayList<>(ids);
+    }
+
+    private static List<SlimefunRecipes.GridRecipe> recipesFor(String itemId) {
+        List<SlimefunRecipes.GridRecipe> out = new ArrayList<>();
+        for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.allGrid()) {
+            if (itemId.equals(r.out().sfId())) {
+                out.add(r);
+            }
+        }
+        return out;
+    }
+
+    /** machines.json multiblock structure for an item id (ENHANCED_CRAFTING_TABLE
+     * -> EnhancedCraftingTable), or null when the item is not a multiblock. */
+    private static JsonObject multiblockStructure(String itemId) {
+        StringBuilder sb = new StringBuilder();
+        for (String part : itemId.split("_")) {
+            if (part.isEmpty()) {
+                continue;
+            }
+            sb.append(Character.toUpperCase(part.charAt(0)))
+                    .append(part.substring(1).toLowerCase(java.util.Locale.ROOT));
+        }
+        com.google.gson.JsonElement e = SlimefunData.machines.get(sb.toString());
+        return e != null && e.isJsonObject() && e.getAsJsonObject().has("grid")
+                ? e.getAsJsonObject() : null;
+    }
+
+    /** LockedItemGroup: every researched item of the parent group unlocked. */
+    private static boolean allResearched(ServerPlayer player, String parentGroup) {
+        for (String id : itemsInGroup(parentGroup)) {
+            Researches.Research r = Researches.ofItem(id);
+            if (r != null && !Researches.isUnlocked(player, r)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static ItemStack groupIcon(JsonObject g) {
+        JsonObject icon = g.getAsJsonObject("icon");
+        if (icon != null && icon.has("item")) {
+            net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                    .getValue(net.minecraft.resources.Identifier
+                            .withDefaultNamespace(icon.get("item").getAsString()
+                                    .toLowerCase(java.util.Locale.ROOT)));
+            if (item != null) {
+                ItemStack s = new ItemStack(item);
+                s.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                        SlimefunItems.styled(g.getAsJsonObject("name")));
+                return s;
+            }
+        }
+        if (icon != null && icon.has("sf")) {
+            String id = icon.get("sf").getAsString();
+            if (SlimefunItems.get(id) != null) {
+                ItemStack s = SlimefunItems.stack(id);
+                s.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                        SlimefunItems.styled(g.getAsJsonObject("name")));
+                return s;
+            }
+        }
+        return namedVanilla(Items.CHEST, groupName(g));
+    }
+
+    /** SF4 SurvivalSlimefunGuide: locked items show a barrier placeholder with the
+     * item name/id and the research cost — the real stack is never revealed. */
+    private static ItemStack lockedStack(String id, Researches.Research research) {
+        ItemStack s = new ItemStack(Items.BARRIER);
+        ItemStack real = SlimefunItems.stack(id);
+        s.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                real.getHoverName().copy().setStyle(Style.EMPTY.withItalic(false)));
+        List<Component> lore = new ArrayList<>(List.of(
+                Component.literal(id).setStyle(Style.EMPTY
+                        .withColor(ChatFormatting.GRAY).withItalic(false)),
+                Component.literal("LOCKED").setStyle(Style.EMPTY
+                        .withColor(ChatFormatting.DARK_RED).withBold(true).withItalic(false)),
+                Component.empty(),
+                Component.literal("> Click to unlock").setStyle(Style.EMPTY
+                        .withColor(ChatFormatting.GREEN).withItalic(false)),
+                Component.empty(),
+                Component.literal("Requires " + research.cost()
+                        + " XP levels").setStyle(Style.EMPTY
+                        .withColor(ChatFormatting.GRAY).withItalic(false))));
+        s.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lore));
+        return s;
+    }
+
+    private static String groupName(JsonObject g) {
+        return g.getAsJsonObject("name").get("text").getAsString();
+    }
+
+    /** A dark frame with a cool-cyan accent at the center of each edge. */
+    private static void decorate(SimpleContainer c) {
+        for (int i = 0; i < 54; i++) {
+            int col = i % 9;
+            boolean border = i < 9 || i >= 45 || col == 0 || col == 8;
+            if (border && c.getItem(i).isEmpty()) {
+                boolean accent = i == 4 || i == 49 || i == 13 || i == 40;
+                net.minecraft.world.item.Item paneItem = accent
+                        ? Items.STAINED_GLASS_PANE.cyan()
+                        : Items.STAINED_GLASS_PANE.black();
+                ItemStack pane = new ItemStack(paneItem);
+                pane.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                        Component.literal(" "));
+                c.getItems().set(i, pane);
+            }
+        }
+    }
+
+    private static ItemStack navItem(net.minecraft.world.item.Item item, String name) {
+        ItemStack s = new ItemStack(item);
+        s.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal(name)
+                .setStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW).withItalic(false)));
+        return s;
+    }
+
+    private static ItemStack namedVanilla(net.minecraft.world.item.Item item, String name) {
+        ItemStack s = new ItemStack(item);
+        s.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                Component.literal(name).setStyle(Style.EMPTY.withItalic(false)));
+        return s;
+    }
+}

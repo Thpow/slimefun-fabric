@@ -1,0 +1,958 @@
+{
+  "groups": {
+    "ore_chunks": {
+      "key": "ore_chunks",
+      "name": {
+        "text": "Ore Chunks",
+        "color": 16755200
+      },
+      "icon": {
+        "sf": "IRON_ORE_CHUNK"
+      }
+    }
+  },
+  "items": {
+    "IRON_ORE_CHUNK": {
+      "base": "PLAYER_HEAD",
+      "texture": "44cc1ccc75d0f724af8a5fe273edaf4c6d5951f9e4d038f9f16e4f2673ce3833",
+      "name": {
+        "text": "Iron Ore Chunk",
+        "color": 16777215
+      },
+      "lore": [
+        {
+          "text": "Use an Ore Crusher to turn this into Dust",
+          "color": 8355711,
+          "italic": false
+        }
+      ],
+      "class": "OreChunk"
+    },
+    "GOLD_ORE_CHUNK": {
+      "base": "PLAYER_HEAD",
+      "texture": "3184478b211439f3e2c509c3424ea5ff2fce73825c8bebf96cfccd103e4922eb",
+      "name": {
+        "text": "Gold Ore Chunk",
+        "color": 16777215
+      },
+      "lore": [
+        {
+          "text": "Use an Ore Crusher to turn this into Dust",
+          "color": 8355711,
+          "italic": false
+        }
+      ],
+      "class": "OreChunk"
+    },
+    "COPPER_ORE_CHUNK": {
+      "base": "PLAYER_HEAD",
+      "texture": "60d748757d6efddde852e0a4a1a9b92f2e4c58b1ea9a1731a32f6cedf2c23b36",
+      "name": {
+        "text": "Copper Ore Chunk",
+        "color": 16777215
+      },
+      "lore": [
+        {
+          "text": "Use an Ore Crusher to turn this into Dust",
+          "color": 8355711,
+          "italic": false
+        }
+      ],
+      "class": "OreChunk"
+    },
+    "TIN_ORE_CHUNK": {
+      "base": "PLAYER_HEAD",
+      "texture": "de2c955177ff65a2d55af17743755090a5a6b68b3586ccbc31a342dad9ef7799",
+      "name": {
+        "text": "Tin Ore Chunk",
+        "color": 16777215
+      },
+      "lore": [
+        {
+          "text": "Use an Ore Crusher to turn this into Dust",
+          "color": 8355711,
+          "italic": false
+        }
+      ],
+      "class": "OreChunk"
+    },
+    "SILVER_ORE_CHUNK": {
+      "base": "PLAYER_HEAD",
+      "texture": "dde8f949bbf3a42782c531fbf8de9dc2d8cd84dd7cb8f5d5328eeda83956aac8",
+      "name": {
+        "text": "Silver Ore Chunk",
+        "color": 16777215
+      },
+      "lore": [
+        {
+          "text": "Use an Ore Crusher to turn this into Dust",
+          "color": 8355711,
+          "italic": false
+        }
+      ],
+      "class": "OreChunk"
+    },
+    "ALUMINUM_ORE_CHUNK": {
+      "base": "PLAYER_HEAD",
+      "texture": "46732368c980b4c27495664bd50b5820cc37c573fb37a88f34c5d3a0dec66219",
+      "name": {
+        "text": "Aluminum Ore Chunk",
+        "color": 16777215
+      },
+      "lore": [
+        {
+          "text": "Use an Ore Crusher to turn this into Dust",
+          "color": 8355711,
+          "italic": false
+        }
+      ],
+      "class": "OreChunk"
+    },
+    "LEAD_ORE_CHUNK": {
+      "base": "PLAYER_HEAD",
+      "texture": "2333fcec07c89c5fdb886caf5e3ebf8c6a536dd662b31f91c1a6dbd913bc3db0",
+      "name": {
+        "text": "Lead Ore Chunk",
+        "color": 16777215
+      },
+      "lore": [
+        {
+          "text": "Use an Ore Crusher to turn this into Dust",
+          "color": 8355711,
+          "italic": false
+        }
+      ],
+      "class": "OreChunk"
+    },
+    "ZINC_ORE_CHUNK": {
+      "base": "PLAYER_HEAD",
+      "texture": "63f82f20266b4b8e0456110379f941fca16413846e231e8ac202dc2caf7ffb41",
+      "name": {
+        "text": "Zinc Ore Chunk",
+        "color": 16777215
+      },
+      "lore": [
+        {
+          "text": "Use an Ore Crusher to turn this into Dust",
+          "color": 8355711,
+          "italic": false
+        }
+      ],
+      "class": "OreChunk"
+    },
+    "MAGNESIUM_ORE_CHUNK": {
+      "base": "PLAYER_HEAD",
+      "texture": "e8c99d857a5b34331699ce6b5449d8d75f6c50b294ea1a29108f66ca086528bb",
+      "name": {
+        "text": "Magnesium Ore Chunk",
+        "color": 16777215
+      },
+      "lore": [
+        {
+          "text": "Use an Ore Crusher to turn this into Dust",
+          "color": 8355711,
+          "italic": false
+        }
+      ],
+      "class": "OreChunk"
+    },
+    "NICKEL_ORE_CHUNK": {
+      "base": "PLAYER_HEAD",
+      "texture": "3ba30df8316cdfe3c5b1ad7aa9775c94c3ad5e502ea1254efeb41344f7962381",
+      "name": {
+        "text": "Nickel Ore Chunk",
+        "color": 16777215
+      },
+      "lore": [
+        {
+          "text": "You can smelt this into an Ingot in a Smeltery",
+          "color": 8355711,
+          "italic": false
+        }
+      ],
+      "class": "OreChunk"
+    },
+    "COBALT_ORE_CHUNK": {
+      "base": "PLAYER_HEAD",
+      "texture": "ec54a54b1a49c29686be1c6e3e05dd068f85e994c8c893838cc5878b5446bc8a",
+      "name": {
+        "text": "Cobalt Ore Chunk",
+        "color": 16777215
+      },
+      "lore": [
+        {
+          "text": "You can smelt this into an Ingot in a Smeltery",
+          "color": 8355711,
+          "italic": false
+        }
+      ],
+      "class": "OreChunk"
+    }
+  },
+  "recipes": [
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "IRON_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "IRON_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "IRON_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "IRON_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ORE_CRUSHER",
+      "group": "ore_chunks",
+      "out": "IRON_DUST",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "IRON_ORE_CHUNK",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "GOLD_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "GOLD_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ORE_CRUSHER",
+      "group": "ore_chunks",
+      "out": "GOLD_DUST",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "GOLD_ORE_CHUNK",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "COPPER_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "COPPER_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "COPPER_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "COPPER_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "COPPER_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ORE_CRUSHER",
+      "group": "ore_chunks",
+      "out": "COPPER_DUST",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "COPPER_ORE_CHUNK",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "TIN_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "TIN_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "TIN_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ORE_CRUSHER",
+      "group": "ore_chunks",
+      "out": "TIN_DUST",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "TIN_ORE_CHUNK",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "SILVER_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "SILVER_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ORE_CRUSHER",
+      "group": "ore_chunks",
+      "out": "SILVER_DUST",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "SILVER_ORE_CHUNK",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "ALUMINUM_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "ALUMINUM_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "ALUMINUM_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "ALUMINUM_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ORE_CRUSHER",
+      "group": "ore_chunks",
+      "out": "ALUMINUM_DUST",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "ALUMINUM_ORE_CHUNK",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "LEAD_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "LEAD_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ORE_CRUSHER",
+      "group": "ore_chunks",
+      "out": "LEAD_DUST",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "LEAD_ORE_CHUNK",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "ZINC_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "ZINC_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "ZINC_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ORE_CRUSHER",
+      "group": "ore_chunks",
+      "out": "ZINC_DUST",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "ZINC_ORE_CHUNK",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "MAGNESIUM_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "MAGNESIUM_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "MAGNESIUM_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "MAGNESIUM_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ORE_CRUSHER",
+      "group": "ore_chunks",
+      "out": "MAGNESIUM_DUST",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "MAGNESIUM_ORE_CHUNK",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "NICKEL_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "NICKEL_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "SMELTERY",
+      "group": "ore_chunks",
+      "out": "NICKEL_INGOT",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "NICKEL_ORE_CHUNK",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ore_chunks",
+      "out": "COBALT_ORE_CHUNK",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "SMELTERY",
+      "group": "ore_chunks",
+      "out": "COBALT_INGOT",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "COBALT_ORE_CHUNK",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  ]
+}

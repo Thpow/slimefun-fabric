@@ -1,0 +1,2487 @@
+{
+ "id": "hotbarpets",
+ "name": "HotbarPets",
+ "description": "Pets that live in your hotbar and grant bonuses. Selected source-backed use, production and protection abilities are implemented by the Fabric port.",
+ "hotbarpet_behaviors": {
+  "HOTBAR_PET_DOLPHIN": {"action": "effect", "food": "ink_sac", "effect": "dolphins_grace", "duration": 900, "level": 2},
+  "HOTBAR_PET_SQUID": {"action": "effect", "food": "cod", "effect": "water_breathing", "duration": 1200, "level": 3},
+  "HOTBAR_PET_PIG": {"passive": "meal_bonus", "food": "carrot"},
+  "HOTBAR_PET_ZOMBIE": {"passive": "rotten_flesh", "food": "rotten_flesh"},
+  "HOTBAR_PET_PANDA": {"passive": "phantom_protection", "food": "bamboo"},
+  "HOTBAR_PET_GHAST": {"action": "fireball", "food": "fire_charge", "effect": "fire_resistance", "duration": 500, "level": 2},
+  "HOTBAR_PET_SHULKER": {"action": "levitation_arrow", "food": "chorus_fruit"},
+  "HOTBAR_PET_ENDER_MAN": {"action": "ender_pearl", "food": "end_stone"},
+  "HOTBAR_PET_CREEPER": {"action": "explode", "food": "gunpowder", "damage": "explosion"},
+  "HOTBAR_PET_MAGMA_CUBE": {"food": "quartz", "damage": "lava", "consume_chance": 0.3},
+  "HOTBAR_PET_SLIME": {"food": "glowstone_dust", "damage": "fall"},
+  "HOTBAR_PET_MRCOOKIESLIME": {"action": "effect", "food": "cookie", "effect": "regeneration", "duration": 160, "level": 3, "damage": "fall"},
+  "HOTBAR_PET_WITHER": {"food": "soul_sand", "damage": "wither"},
+  "HOTBAR_PET_WALSHRUS": {"food": "cod", "damage": "drown"},
+  "HOTBAR_PET_BLAZE": {"food": "quartz", "damage": "fire"},
+  "HOTBAR_PET_DRAGON": {"action": "dragon_fireball", "food": "ender_eye", "effect": "resistance", "duration": 500, "level": 1},
+  "HOTBAR_PET_BED": {"action": "sleep", "food": "white_wool"},
+  "HOTBAR_PET_ENDER_CHEST": {"action": "open_ender_chest", "food": "ender_pearl"},
+  "HOTBAR_PET_WORKBENCH": {"action": "open_workbench", "food": "oak_planks"},
+  "HOTBAR_PET_PURPLICIOUS_COW": {"action": "effect", "food": "golden_apple", "effect": "regeneration", "duration": 160, "level": 3},
+  "HOTBAR_PET_PATRIOT": {"action": "patriot", "food": "nether_wart"},
+  "HOTBAR_PET_EYAMAZ": {"food": "soul_sand", "reward": "pumpkin_pie"}
+ },
+ "items": {
+  "HOTBAR_PET_COW": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Cow Pet",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Cow Pet",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Farm Animal (Peaceful)",
+     "color": 43520
+    },
+    {
+     "text": "Favourite Food: Wheat",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Removes negative Potion Effects",
+     "color": 16777215
+    }
+   ],
+   "texture": "5d6c6eda942f7f5f71c3161c7306f4aed307d82895f9d2b07ab4525718edc5",
+   "pet_use": {
+    "action": "clear_negative",
+    "food": {
+     "item": "wheat"
+    }
+   }
+  },
+  "HOTBAR_PET_PIG": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Pig Pet",
+    "color": 16733695
+   },
+   "name_en": {
+    "text": "Pig Pet",
+    "color": 16733695
+   },
+   "lore_en": [
+    {
+     "text": "Farm Animal (Peaceful)",
+     "color": 43520
+    },
+    {
+     "text": "Favourite Food: Carrots",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Bonus Saturation when eating",
+     "color": 16777215
+    },
+    {
+     "text": "Allows you to eat poisonous Food",
+     "color": 16777215
+    }
+   ],
+   "texture": "621668ef7cb79dd9c22ce3d1f3f4cb6e2559893b6df4a469514e667c16aa4"
+  },
+  "HOTBAR_PET_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Chicken Pet",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Chicken Pet",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Farm Animal (Peaceful)",
+     "color": 43520
+    },
+    {
+     "text": "Favourite Food: Seeds",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Gives you Eggs over time...",
+     "color": 16777215
+    }
+   ],
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "pet_produce": {
+    "food": {
+     "item": "wheat_seeds"
+    },
+    "output": {
+     "item": "egg"
+    }
+   }
+  },
+  "HOTBAR_PET_MOOSHROOM": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Mooshroom Pet",
+    "color": 16733695
+   },
+   "name_en": {
+    "text": "Mooshroom Pet",
+    "color": 16733695
+   },
+   "lore_en": [
+    {
+     "text": "Farm Animal (Peaceful)",
+     "color": 43520
+    },
+    {
+     "text": "Favourite Food: Red Mushrooms",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Gives you Mushroom Stew over time...",
+     "color": 16777215
+    }
+   ],
+   "texture": "d0bc61b9757a7b83e03cd2507a2157913c2cf016e7c096a4d6cf1fe1b8db",
+   "pet_produce": {
+    "food": {
+     "item": "red_mushroom"
+    },
+    "output": {
+     "item": "mushroom_stew"
+    }
+   }
+  },
+  "HOTBAR_PET_GOLDEN_COW": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Golden Cow Pet",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Golden Cow Pet",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Farm Animal (Peaceful)",
+     "color": 43520
+    },
+    {
+     "text": "Favourite Food: Golden Carrots",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Gives you Golden Ingots over time...",
+     "color": 16777215
+    },
+    {
+     "text": "(That means you have a net gain of 1 golden nugget)",
+     "color": 16777215
+    }
+   ],
+   "texture": "8d103358d8f1bdaef1214bfa77c4da641433186bd4bc44d857c16811476fe",
+   "pet_produce": {
+    "food": {
+     "item": "golden_carrot"
+    },
+    "output": {
+     "item": "gold_ingot"
+    }
+   }
+  },
+  "HOTBAR_PET_FISH": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Fish Pet",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Fish Pet",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": "Animal (Peaceful)",
+     "color": 5635925
+    },
+    {
+     "text": "Favourite Food: Seeds",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Gives you Fish over time...",
+     "color": 16777215
+    }
+   ],
+   "texture": "6f99b580d45a784e7a964e7d3b1f97cece74911173bd21c1d7c56acdc385ed5",
+   "pet_produce": {
+    "food": {
+     "item": "wheat_seeds"
+    },
+    "output": {
+     "item": "cooked_cod"
+    }
+   }
+  },
+  "HOTBAR_PET_SQUID": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Squid Pet",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Squid Pet",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": "Animal (Peaceful)",
+     "color": 5635925
+    },
+    {
+     "text": "Favourite Food: Raw Cod",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Gives you Water Breathing",
+     "color": 16777215
+    }
+   ],
+   "texture": "01433be242366af126da434b8735df1eb5b3cb2cede39145974e9c483607bac"
+  },
+  "HOTBAR_PET_RABBIT": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Rabbit Pet",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Rabbit Pet",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": "Animal (Peaceful)",
+     "color": 5635925
+    },
+    {
+     "text": "Favourite Food: Carrots",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Gives you 30 seconds of Luck",
+     "color": 16777215
+    }
+   ],
+   "texture": "ff1559194a175935b8b4fea6614bec60bf81cf524af6f564333c555e657bc",
+   "pet_use": {
+    "action": "effect",
+    "effect": "luck",
+    "duration": 600,
+    "level": 2,
+    "food": {
+     "item": "carrot"
+    }
+   }
+  },
+  "HOTBAR_PET_DOLPHIN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Dolphin Pet",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Dolphin Pet",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": "Animal (Peaceful)",
+     "color": 5635925
+    },
+    {
+     "text": "Favourite Food: Ink Sacks",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Dolphin's Grace",
+     "color": 16777215
+    }
+   ],
+   "texture": "cefe7d803a45aa2af1993df2544a28df849a762663719bfefc58bf389ab7f5"
+  },
+  "HOTBAR_PET_PANDA": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "parts": [
+     {
+      "text": "Panda ",
+      "color": 5592405
+     },
+     {
+      "text": "Pet",
+      "color": 16777215
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Panda ",
+      "color": 5592405
+     },
+     {
+      "text": "Pet",
+      "color": 16777215
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": "Animal (Peaceful)",
+     "color": 5635925
+    },
+    {
+     "text": "Favourite Food: Bamboo",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This sleepy Panda protects you from Insomnia",
+     "color": 16777215
+    },
+    {
+     "text": "Phantoms will no longer chase you at night",
+     "color": 16777215
+    }
+   ],
+   "texture": "414ff627a6a6f35e1d717ebcb191e4c7f9097542db599e7108ae2c7dd3513e51"
+  },
+  "HOTBAR_PET_IRON_GOLEM": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Iron Golem Pet",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Iron Golem Pet",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": "Mob (Passive)",
+     "color": 16777045
+    },
+    {
+     "text": "Favourite Food: Iron Ingots",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Gives you Resistance",
+     "color": 16777215
+    }
+   ],
+   "texture": "89091d79ea0f59ef7ef94d7bba6e5f17f2f7d4572c44f90f76c4819a714",
+   "pet_use": {
+    "action": "effect",
+    "effect": "resistance",
+    "duration": 500,
+    "level": 1,
+    "food": {
+     "item": "iron_ingot"
+    }
+   }
+  },
+  "HOTBAR_PET_SLIME": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Slime Pet",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Slime Pet",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Mob (Passive)",
+     "color": 16777045
+    },
+    {
+     "text": "Favourite Food: Glowstone Dust",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Immune to Fall Damage",
+     "color": 16777215
+    }
+   ],
+   "texture": "16ad20fc2d579be250d3db659c832da2b478a73a698b7ea10d18c9162e4d9b5"
+  },
+  "HOTBAR_PET_SPIDER": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Spider Pet",
+    "color": 5592405
+   },
+   "name_en": {
+    "text": "Spider Pet",
+    "color": 5592405
+   },
+   "lore_en": [
+    {
+     "text": "Mob (Hostile)",
+     "color": 16733525
+    },
+    {
+     "text": "Favourite Food: Rotten Flesh",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Gives you Jump Boost",
+     "color": 16777215
+    }
+   ],
+   "texture": "f7a4c256f0df614231f8d55344c9de39389361a740c11facc0d299f676dd9a",
+   "pet_use": {
+    "action": "effect",
+    "effect": "jump_boost",
+    "duration": 1200,
+    "level": 4,
+    "food": {
+     "item": "rotten_flesh"
+    }
+   }
+  },
+  "HOTBAR_PET_GHAST": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Ghast Pet",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Ghast Pet",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Mob (Hostile)",
+     "color": 16733525
+    },
+    {
+     "text": "Favourite Food: Fire Charge",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Launches Fireballs",
+     "color": 16777215
+    }
+   ],
+   "texture": "8b6a72138d69fbbd2fea3fa251cabd87152e4f1c97e5f986bf685571db3cc0"
+  },
+  "HOTBAR_PET_SHULKER": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Shulker Pet",
+    "color": 16733695
+   },
+   "name_en": {
+    "text": "Shulker Pet",
+    "color": 16733695
+   },
+   "lore_en": [
+    {
+     "text": "Mob (Hostile)",
+     "color": 16733525
+    },
+    {
+     "text": "Favourite Food: Chorus Fruit",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Shoots arrows tipped with levitation",
+     "color": 16777215
+    }
+   ],
+   "texture": "b1d3534d21fe8499262de87affbeac4d25ffde35c8bdca069e61e1787ff2f"
+  },
+  "HOTBAR_PET_PHANTOM": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Phantom Pet",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Phantom Pet",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": "Mob (Hostile)",
+     "color": 16733525
+    },
+    {
+     "text": "Favourite Food: Beetroot",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Gives Slow Falling",
+     "color": 16777215
+    }
+   ],
+   "texture": "40b9189c3713f0dacac9b2bb6065090c52b0c90f108208e0a86be5885e99579a",
+   "pet_use": {
+    "action": "effect",
+    "effect": "slow_falling",
+    "duration": 250,
+    "level": 1,
+    "food": {
+     "item": "beetroot"
+    }
+   }
+  },
+  "HOTBAR_PET_ENDER_MAN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Enderman Pet",
+    "color": 5592405
+   },
+   "name_en": {
+    "text": "Enderman Pet",
+    "color": 5592405
+   },
+   "lore_en": [
+    {
+     "text": "Mob (Hostile)",
+     "color": 16733525
+    },
+    {
+     "text": "Favourite Food: End Stone",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Shoots an Ender Pearl",
+     "color": 16777215
+    }
+   ],
+   "texture": "7a59bb0a7a32965b3d90d8eafa899d1835f424509eadd4e6b709ada50b9cf"
+  },
+  "HOTBAR_PET_CREEPER": {
+   "base": "CREEPER_HEAD",
+   "name": {
+    "text": "Creeper Pet",
+    "color": 43520
+   },
+   "name_en": {
+    "text": "Creeper Pet",
+    "color": 43520
+   },
+   "lore_en": [
+    {
+     "text": "Mob (Hostile)",
+     "color": 16733525
+    },
+    {
+     "text": "Favourite Food: Gunpowder",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Immune to Explosions",
+     "color": 16777215
+    },
+    {
+     "text": "Right-Click: Explode",
+     "color": 16777215
+    }
+   ]
+  },
+  "HOTBAR_PET_MAGMA_CUBE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Magma Cube Pet",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Magma Cube Pet",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": "Mob (Hostile)",
+     "color": 16733525
+    },
+    {
+     "text": "Favourite Food: Nether Quartz",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Immune to Lava",
+     "color": 16777215
+    },
+    {
+     "text": "Quite hungry",
+     "color": 16777215
+    }
+   ],
+   "texture": "38957d5023c937c4c41aa2412d43410bda23cf79a9f6ab36b76fef2d7c429"
+  },
+  "HOTBAR_PET_BLAZE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Blaze Pet",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Blaze Pet",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Mob (Hostile)",
+     "color": 16733525
+    },
+    {
+     "text": "Favourite Food: Nether Quartz",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Immune to Fire",
+     "color": 16777215
+    }
+   ],
+   "texture": "62505be7796b7d78a717c3e65ea42bf211449fdb6d93f2b406a88ab71b70"
+  },
+  "HOTBAR_PET_ZOMBIE": {
+   "base": "ZOMBIE_HEAD",
+   "name": {
+    "text": "Zombie Pet",
+    "color": 43520
+   },
+   "name_en": {
+    "text": "Zombie Pet",
+    "color": 43520
+   },
+   "lore_en": [
+    {
+     "text": "Mob (Hostile)",
+     "color": 16733525
+    },
+    {
+     "text": "Favourite Food: Rotten Flesh",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Allows you to eat Rotten Flesh",
+     "color": 16777215
+    },
+    {
+     "text": "without getting Hunger",
+     "color": 16777215
+    }
+   ]
+  },
+  "HOTBAR_PET_DRAGON": {
+   "base": "DRAGON_HEAD",
+   "name": {
+    "text": "Ender Dragon Pet",
+    "color": 11141290
+   },
+   "name_en": {
+    "text": "Ender Dragon Pet",
+    "color": 11141290
+   },
+   "lore_en": [
+    {
+     "text": "Boss Mob (Hostile)",
+     "color": 11141120
+    },
+    {
+     "text": "Favourite Food: Eyes Of Ender",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Shoots Dragon Fireball & Gives Resistance",
+     "color": 16777215
+    }
+   ]
+  },
+  "HOTBAR_PET_WITHER": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Wither Pet",
+    "color": 5592405
+   },
+   "name_en": {
+    "text": "Wither Pet",
+    "color": 5592405
+   },
+   "lore_en": [
+    {
+     "text": "Boss Mob (Hostile)",
+     "color": 11141120
+    },
+    {
+     "text": "Favourite Food: Soul Sand",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Immune to Wither Effect",
+     "color": 16777215
+    }
+   ],
+   "texture": "cdf74e323ed41436965f5c57ddf2815d5332fe999e68fbb9d6cf5c8bd4139f"
+  },
+  "HOTBAR_PET_BED": {
+   "base": "RED_BED",
+   "name": {
+    "text": "Bed Pet",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Bed Pet",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Utility (Peaceful)",
+     "color": 5635925
+    },
+    {
+     "text": "Favourite Food: Wool",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Sleep",
+     "color": 16777215
+    }
+   ]
+  },
+  "HOTBAR_PET_ENDER_CHEST": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Ender Chest Pet",
+    "color": 11141290
+   },
+   "name_en": {
+    "text": "Ender Chest Pet",
+    "color": 11141290
+   },
+   "lore_en": [
+    {
+     "text": "Utility (Peaceful)",
+     "color": 5635925
+    },
+    {
+     "text": "Favourite Food: Ender Pearls",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Open",
+     "color": 16777215
+    }
+   ],
+   "texture": "a6cc486c2be1cb9dfcb2e53dd9a3e9a883bfadb27cb956f1896d602b4067"
+  },
+  "HOTBAR_PET_WORKBENCH": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Workbench Pet",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Workbench Pet",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Utility (Peaceful)",
+     "color": 5635925
+    },
+    {
+     "text": "Favourite Food: Wooden Planks",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Open",
+     "color": 16777215
+    }
+   ],
+   "texture": "4ad881d68547161aa7b2925e383778756bc67a75b444a586e515953ef83a9"
+  },
+  "HOTBAR_PET_PURPLICIOUS_COW": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Purplicious Cow Pet",
+    "color": 11141290
+   },
+   "name_en": {
+    "text": "Purplicious Cow Pet",
+    "color": 11141290
+   },
+   "lore_en": [
+    {
+     "text": "Special",
+     "color": 5592575
+    },
+    {
+     "text": "Favourite Food: Golden Apples",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-Click: Gives you Health Regeneration",
+     "color": 16777215
+    }
+   ],
+   "texture": "3e1fc63d303eb5f366aecae6d250d4e2d779a9f5ef8deaff5b3bc95307ff9"
+  },
+  "HOTBAR_PET_MRCOOKIESLIME": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "mrCookieSlime Pet",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "mrCookieSlime Pet",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Special",
+     "color": 5592575
+    },
+    {
+     "text": "Favourite Food: Cookies",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Immune to Fall Damage",
+     "color": 16777215
+    },
+    {
+     "text": "Right-Click: Gives you Health Regeneration",
+     "color": 16777215
+    }
+   ],
+   "texture": "16709d87e85d153bb883a23a5a883ee44ddb284d5318b780a16e82a9dac651"
+  },
+  "HOTBAR_PET_PATRIOT": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Patriot Pet",
+    "color": 11141290
+   },
+   "name_en": {
+    "text": "Patriot Pet",
+    "color": 11141290
+   },
+   "lore_en": [
+    {
+     "text": "Special",
+     "color": 5592575
+    },
+    {
+     "text": "Favourite Food: Nether Wart",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Gives Resistance, Regeneration, Strength, ",
+     "color": 16777215
+    },
+    {
+     "text": "and Saturation",
+     "color": 16777215
+    }
+   ],
+   "texture": "78a5646c8473e1bf45513be4e6e8656050671b65133c0048d484e1bf0b46295f"
+  },
+  "HOTBAR_PET_WALSHRUS": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Walshrus Pet",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Walshrus Pet",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": "Special",
+     "color": 5592575
+    },
+    {
+     "text": "Favourite Food: Raw Cod",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Cannot drown",
+     "color": 16777215
+    }
+   ],
+   "texture": "c966f0ebd77f1bcd656fa2dc3ef0303e26a6a3de498c3999d39fdcacc5f5ad"
+  },
+  "HOTBAR_PET_EYAMAZ": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Eyamaz Pet",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Eyamaz Pet",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": "Special",
+     "color": 5592575
+    },
+    {
+     "text": "Favourite Food: Souls",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Beware! Eyamaz makes a Soul Pie",
+     "color": 16777215
+    },
+    {
+     "text": "out of the Souls of everything you kill",
+     "color": 16777215
+    }
+   ],
+   "texture": "18474f7a6c139f1ccd735a4677c0453c4befedfc89feda49ea886eb18ddf6cdf"
+  }
+ },
+ "groups": {
+  "hotbarpets": {
+   "key": "hotbarpets",
+   "name": {
+    "text": "Hotbar Pets",
+    "color": 16733695
+   },
+   "icon": {
+    "sf": "HOTBAR_PET_PIG"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_COW",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COAL",
+     "count": 1
+    },
+    {
+     "item": "WHEAT",
+     "count": 1
+    },
+    {
+     "item": "COAL",
+     "count": 1
+    },
+    {
+     "item": "COOKED_BEEF",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "COOKED_BEEF",
+     "count": 1
+    },
+    {
+     "item": "COAL",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_16K",
+     "count": 1
+    },
+    {
+     "item": "COAL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_PIG",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "REDSTONE",
+     "count": 1
+    },
+    {
+     "item": "CARROT",
+     "count": 1
+    },
+    {
+     "item": "REDSTONE",
+     "count": 1
+    },
+    {
+     "item": "PORKCHOP",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "PORKCHOP",
+     "count": 1
+    },
+    {
+     "item": "REDSTONE",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_16K",
+     "count": 1
+    },
+    {
+     "item": "REDSTONE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "REDSTONE",
+     "count": 1
+    },
+    {
+     "item": "FEATHER",
+     "count": 1
+    },
+    {
+     "item": "REDSTONE",
+     "count": 1
+    },
+    {
+     "item": "COOKED_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "COOKED_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "REDSTONE",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_16K",
+     "count": 1
+    },
+    {
+     "item": "REDSTONE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_MOOSHROOM",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 1
+    },
+    {
+     "item": "COOKED_BEEF",
+     "count": 1
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 1
+    },
+    {
+     "item": "RED_MUSHROOM",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "BROWN_MUSHROOM",
+     "count": 1
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_16K",
+     "count": 1
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_GOLDEN_COW",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLDEN_CARROT",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "GOLDEN_CARROT",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "HOTBAR_PET_COW",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "GOLDEN_CARROT",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "GOLDEN_CARROT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_FISH",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "COD",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "COD",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "COD",
+     "count": 1
+    },
+    {
+     "item": "WATER_BUCKET",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_18K",
+     "count": 1
+    },
+    {
+     "item": "WATER_BUCKET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_SQUID",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COAL",
+     "count": 1
+    },
+    {
+     "item": "COD",
+     "count": 1
+    },
+    {
+     "item": "COAL",
+     "count": 1
+    },
+    {
+     "item": "WATER_BUCKET",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "WATER_BUCKET",
+     "count": 1
+    },
+    {
+     "item": "COD",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_16K",
+     "count": 1
+    },
+    {
+     "item": "COD",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_RABBIT",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLDEN_CARROT",
+     "count": 1
+    },
+    {
+     "item": "RABBIT_HIDE",
+     "count": 1
+    },
+    {
+     "item": "GOLDEN_CARROT",
+     "count": 1
+    },
+    {
+     "item": "RABBIT_HIDE",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "RABBIT_HIDE",
+     "count": 1
+    },
+    {
+     "item": "GOLDEN_CARROT",
+     "count": 1
+    },
+    {
+     "item": "RABBIT_FOOT",
+     "count": 1
+    },
+    {
+     "item": "GOLDEN_CARROT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_DOLPHIN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 1
+    },
+    {
+     "item": "COD",
+     "count": 1
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 1
+    },
+    {
+     "item": "SALMON",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "SALMON",
+     "count": 1
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 1
+    },
+    {
+     "item": "COD",
+     "count": 1
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_PANDA",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BAMBOO",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "BAMBOO",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "ACACIA_LEAVES",
+     "count": 1
+    },
+    {
+     "item": "BAMBOO",
+     "count": 1
+    },
+    {
+     "item": "ACACIA_LEAVES",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_IRON_GOLEM",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "PUMPKIN",
+     "count": 1
+    },
+    {
+     "item": "IRON_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_16K",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_SLIME",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SLIME_BALL",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "SLIME_BALL",
+     "count": 1
+    },
+    {
+     "item": "SLIME_BALL",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "SLIME_BALL",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_SPIDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COAL",
+     "count": 1
+    },
+    {
+     "item": "STRING",
+     "count": 1
+    },
+    {
+     "item": "COAL",
+     "count": 1
+    },
+    {
+     "item": "SPIDER_EYE",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "SPIDER_EYE",
+     "count": 1
+    },
+    {
+     "item": "STRING",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_16K",
+     "count": 1
+    },
+    {
+     "item": "STRING",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_GHAST",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GHAST_TEAR",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "GHAST_TEAR",
+     "count": 1
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "BLAZE_POWDER",
+     "count": 1
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_24K",
+     "count": 1
+    },
+    {
+     "item": "TNT",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_24K",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_SHULKER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "NETHER_WART",
+     "count": 1
+    },
+    {
+     "item": "SHULKER_SHELL",
+     "count": 1
+    },
+    {
+     "item": "NETHER_WART",
+     "count": 1
+    },
+    {
+     "item": "QUARTZ",
+     "count": 1
+    },
+    {
+     "item": "GLOWSTONE_DUST",
+     "count": 1
+    },
+    {
+     "item": "QUARTZ",
+     "count": 1
+    },
+    {
+     "item": "FEATHER",
+     "count": 1
+    },
+    {
+     "item": "SHULKER_SHELL",
+     "count": 1
+    },
+    {
+     "item": "FEATHER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_PHANTOM",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PHANTOM_MEMBRANE",
+     "count": 1
+    },
+    {
+     "item": "RABBIT_FOOT",
+     "count": 1
+    },
+    {
+     "item": "PHANTOM_MEMBRANE",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_6K",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "PHANTOM_MEMBRANE",
+     "count": 1
+    },
+    {
+     "item": "RABBIT_FOOT",
+     "count": 1
+    },
+    {
+     "item": "PHANTOM_MEMBRANE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_ENDER_MAN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "OBSIDIAN",
+     "count": 1
+    },
+    {
+     "item": "ENDER_PEARL",
+     "count": 1
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 1
+    },
+    {
+     "item": "ENDER_EYE",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "ENDER_EYE",
+     "count": 1
+    },
+    {
+     "item": "ENDER_PEARL",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_16K",
+     "count": 1
+    },
+    {
+     "item": "ENDER_PEARL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_CREEPER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "CREEPER_HEAD",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "GUNPOWDER",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "GUNPOWDER",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_MAGMA_CUBE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "REDSTONE",
+     "count": 1
+    },
+    {
+     "item": "MAGMA_CREAM",
+     "count": 1
+    },
+    {
+     "item": "REDSTONE",
+     "count": 1
+    },
+    {
+     "item": "BLAZE_POWDER",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "BLAZE_POWDER",
+     "count": 1
+    },
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    },
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_BLAZE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GLOWSTONE_DUST",
+     "count": 1
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 1
+    },
+    {
+     "item": "GLOWSTONE_DUST",
+     "count": 1
+    },
+    {
+     "item": "BLAZE_POWDER",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "BLAZE_POWDER",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_ZOMBIE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "ZOMBIE_HEAD",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "MOSSY_COBBLESTONE",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "MOSSY_COBBLESTONE",
+     "count": 1
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 1
+    },
+    {
+     "sf": "NECROTIC_SKULL",
+     "count": 1
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_DRAGON",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PRISMARINE_CRYSTALS",
+     "count": 1
+    },
+    {
+     "item": "DRAGON_BREATH",
+     "count": 1
+    },
+    {
+     "item": "PRISMARINE_CRYSTALS",
+     "count": 1
+    },
+    {
+     "sf": "ENDER_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "DRAGON_HEAD",
+     "count": 1
+    },
+    {
+     "sf": "ENDER_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "PRISMARINE_CRYSTALS",
+     "count": 1
+    },
+    {
+     "item": "DRAGON_BREATH",
+     "count": 1
+    },
+    {
+     "item": "PRISMARINE_CRYSTALS",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_WITHER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COAL",
+     "count": 1
+    },
+    {
+     "item": "WITHER_SKELETON_SKULL",
+     "count": 1
+    },
+    {
+     "item": "COAL",
+     "count": 1
+    },
+    {
+     "item": "SOUL_SAND",
+     "count": 1
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 1
+    },
+    {
+     "item": "SOUL_SAND",
+     "count": 1
+    },
+    {
+     "item": "SOUL_SAND",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_24K",
+     "count": 1
+    },
+    {
+     "item": "SOUL_SAND",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_BED",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "RED_BED",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "OAK_PLANKS",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_14K",
+     "count": 1
+    },
+    {
+     "item": "OAK_PLANKS",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_ENDER_CHEST",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "OBSIDIAN",
+     "count": 1
+    },
+    {
+     "item": "ENDER_EYE",
+     "count": 1
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 1
+    },
+    {
+     "item": "ENDER_PEARL",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "ENDER_PEARL",
+     "count": 1
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_16K",
+     "count": 1
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_WORKBENCH",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "OAK_PLANKS",
+     "count": 1
+    },
+    {
+     "item": "CRAFTING_TABLE",
+     "count": 1
+    },
+    {
+     "item": "OAK_PLANKS",
+     "count": 1
+    },
+    {
+     "item": "OAK_PLANKS",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "OAK_PLANKS",
+     "count": 1
+    },
+    {
+     "item": "OAK_PLANKS",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_16K",
+     "count": 1
+    },
+    {
+     "item": "OAK_PLANKS",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_PURPLICIOUS_COW",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COOKED_BEEF",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "COOKED_BEEF",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_MRCOOKIESLIME",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COOKIE",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "COOKIE",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_PATRIOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "REDSTONE",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    },
+    {
+     "item": "REDSTONE",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    },
+    {
+     "sf": "RAW_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_4K",
+     "count": 1
+    },
+    {
+     "item": "REDSTONE",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_4K",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_WALSHRUS",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COD",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "COD",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "hotbarpets",
+   "out": "HOTBAR_PET_EYAMAZ",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SOUL_SAND",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "SOUL_SAND",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_20K",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "peaceful_pets",
+   "id": 3540,
+   "name": "Peaceful Pets",
+   "cost": 10,
+   "items": [
+    "HOTBAR_PET_COW",
+    "HOTBAR_PET_PIG",
+    "HOTBAR_PET_CHICKEN",
+    "HOTBAR_PET_MOOSHROOM",
+    "HOTBAR_PET_GOLDEN_COW",
+    "HOTBAR_PET_FISH",
+    "HOTBAR_PET_SQUID",
+    "HOTBAR_PET_RABBIT",
+    "HOTBAR_PET_DOLPHIN",
+    "HOTBAR_PET_PANDA",
+    "HOTBAR_PET_IRON_GOLEM",
+    "HOTBAR_PET_SLIME",
+    "HOTBAR_PET_BED",
+    "HOTBAR_PET_ENDER_CHEST",
+    "HOTBAR_PET_WORKBENCH"
+   ]
+  },
+  {
+   "key": "hostile_pets",
+   "id": 3541,
+   "name": "Hostile Pets",
+   "cost": 12,
+   "items": [
+    "HOTBAR_PET_SPIDER",
+    "HOTBAR_PET_GHAST",
+    "HOTBAR_PET_SHULKER",
+    "HOTBAR_PET_PHANTOM",
+    "HOTBAR_PET_ENDER_MAN",
+    "HOTBAR_PET_CREEPER",
+    "HOTBAR_PET_MAGMA_CUBE",
+    "HOTBAR_PET_BLAZE",
+    "HOTBAR_PET_ZOMBIE"
+   ]
+  },
+  {
+   "key": "boss_special_pets",
+   "id": 3542,
+   "name": "Boss & Special Pets",
+   "cost": 15,
+   "items": [
+    "HOTBAR_PET_DRAGON",
+    "HOTBAR_PET_WITHER",
+    "HOTBAR_PET_PURPLICIOUS_COW",
+    "HOTBAR_PET_MRCOOKIESLIME",
+    "HOTBAR_PET_PATRIOT",
+    "HOTBAR_PET_WALSHRUS",
+    "HOTBAR_PET_EYAMAZ"
+   ]
+  }
+ ]
+}

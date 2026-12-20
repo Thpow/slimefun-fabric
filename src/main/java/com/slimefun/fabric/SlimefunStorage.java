@@ -1,0 +1,460 @@
+package com.slimefun.fabric;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.world.Container;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+
+/**
+ * Server-wide Slimefun save data: per-player unlocked researches and
+ * backpack contents keyed by their unique backpack id.
+ */
+public final class SlimefunStorage extends SavedData {
+
+    private static final Identifier ID = Identifier.fromNamespaceAndPath(SlimefunMod.MOD_ID, "storage");
+
+    public static final SavedDataType<SlimefunStorage> TYPE = new SavedDataType<>(
+            ID,
+            SlimefunStorage::new,
+            CompoundTag.CODEC.xmap(SlimefunStorage::fromTag, s -> s.data)
+                    .fieldOf("slimefun")
+                    .codec(),
+            net.minecraft.util.datafix.DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+
+    private CompoundTag data = new CompoundTag();
+
+    private static SlimefunStorage fromTag(CompoundTag tag) {
+        SlimefunStorage s = new SlimefunStorage();
+        s.data = tag;
+        return s;
+    }
+
+    public static SlimefunStorage get(MinecraftServer server) {
+        return server.getDataStorage().computeIfAbsent(TYPE);
+    }
+
+    // ---------------- researches ----------------
+
+    public Set<String> unlocked(UUID player) {
+        CompoundTag players = data.getCompoundOrEmpty("research");
+        String key = player.toString();
+        Set<String> set = new HashSet<>();
+        for (Tag t : players.getListOrEmpty(key)) {
+            t.asString().ifPresent(set::add);
+        }
+        return set;
+    }
+
+    public void unlock(UUID player, String research) {
+        CompoundTag players = data.getCompoundOrEmpty("research");
+        String key = player.toString();
+        ListTag list = players.getListOrEmpty(key);
+        list.add(net.minecraft.nbt.StringTag.valueOf(research));
+        players.put(key, list);
+        data.put("research", players);
+        setDirty();
+    }
+
+    public boolean isUnlocked(UUID player, String research) {
+        return unlocked(player).contains(research);
+    }
+
+    // ---------------- banned items ----------------
+
+    /** SF4 ban_item: item ids admins disabled via {@code /sf ban_item}. */
+    public Set<String> banned() {
+        Set<String> set = new HashSet<>();
+        for (Tag t : data.getListOrEmpty("banned")) {
+            t.asString().ifPresent(set::add);
+        }
+        return set;
+    }
+
+    public boolean isBanned(String sfId) {
+        return banned().contains(sfId);
+    }
+
+    public void setBanned(String sfId, boolean banned) {
+        Set<String> set = banned();
+        if (banned) {
+            set.add(sfId);
+        } else {
+            set.remove(sfId);
+        }
+        ListTag list = new ListTag();
+        for (String id : set) {
+            list.add(net.minecraft.nbt.StringTag.valueOf(id));
+        }
+        data.put("banned", list);
+        setDirty();
+    }
+
+    /** First-join tracking for the guide book gift. Returns true once per player. */
+    public boolean markJoined(UUID player) {
+        CompoundTag joined = data.getCompoundOrEmpty("joined");
+        String key = player.toString();
+        if (joined.contains(key)) {
+            return false;
+        }
+        joined.putBoolean(key, true);
+        data.put("joined", joined);
+        setDirty();
+        return true;
+    }
+
+    // ---------------- radiation exposure ----------------
+
+    public int exposure(UUID player) {
+        return data.getCompoundOrEmpty("radiation").getIntOr(player.toString(), 0);
+    }
+
+    public void setExposure(UUID player, int level) {
+        CompoundTag rad = data.getCompoundOrEmpty("radiation");
+        rad.putInt(player.toString(), level);
+        data.put("radiation", rad);
+        setDirty();
+    }
+
+    // ---------------- backpacks ----------------
+
+    /**
+     * Reads the backpack contents into the given list (index = slot).
+     * Missing/undersized backpacks are treated as empty.
+     */
+    public void readBackpack(UUID id, ItemStack[] out, int size) {
+        CompoundTag bags = data.getCompoundOrEmpty("backpacks");
+        Optional<CompoundTag> bag = bags.getCompound(id.toString());
+        if (bag.isEmpty()) {
+            return;
+        }
+        for (Tag t : bag.get().getListOrEmpty("items")) {
+            t.asCompound().ifPresent(slot -> {
+                int idx = slot.getIntOr("slot", -1);
+                if (idx < 0 || idx >= size || idx >= out.length) {
+                    return;
+                }
+                slot.getCompound("stack")
+                        .flatMap(st -> ItemStack.OPTIONAL_CODEC
+                                .parse(net.minecraft.nbt.NbtOps.INSTANCE, st)
+                                .result())
+                        .ifPresent(s -> out[idx] = s);
+            });
+        }
+    }
+
+    public void writeBackpack(UUID id, net.minecraft.world.Container container) {
+        ListTag items = new ListTag();
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack stack = container.getItem(i);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            CompoundTag slot = new CompoundTag();
+            slot.putInt("slot", i);
+            ItemStack.OPTIONAL_CODEC
+                    .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, stack)
+                    .result()
+                    .ifPresent(enc -> slot.put("stack", enc));
+            items.add(slot);
+        }
+        CompoundTag bags = data.getCompoundOrEmpty("backpacks");
+        CompoundTag bag = new CompoundTag();
+        bag.put("items", items);
+        bags.put(id.toString(), bag);
+        data.put("backpacks", bags);
+        setDirty();
+    }
+
+    public void deleteBackpack(UUID id) {
+        CompoundTag bags = data.getCompoundOrEmpty("backpacks");
+        if (bags.contains(id.toString())) {
+            bags.remove(id.toString());
+            setDirty();
+        }
+    }
+
+    public void readBlockInventory(String key, ItemStack[] out) {
+        Optional<CompoundTag> inventory = data.getCompoundOrEmpty("block_inventories").getCompound(key);
+        if (inventory.isEmpty()) {
+            return;
+        }
+        for (Tag t : inventory.get().getListOrEmpty("items")) {
+            t.asCompound().ifPresent(slot -> {
+                int idx = slot.getIntOr("slot", -1);
+                if (idx >= 0 && idx < out.length) {
+                    slot.getCompound("stack")
+                            .flatMap(st -> ItemStack.OPTIONAL_CODEC
+                                    .parse(net.minecraft.nbt.NbtOps.INSTANCE, st)
+                                    .result())
+                            .ifPresent(stack -> out[idx] = stack);
+                }
+            });
+        }
+    }
+
+    public void writeBlockInventory(String key, Container container) {
+        ListTag items = new ListTag();
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack stack = container.getItem(i);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            CompoundTag slot = new CompoundTag();
+            slot.putInt("slot", i);
+            ItemStack.OPTIONAL_CODEC
+                    .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, stack)
+                    .result()
+                    .ifPresent(encoded -> slot.put("stack", encoded));
+            items.add(slot);
+        }
+        CompoundTag inventories = data.getCompoundOrEmpty("block_inventories");
+        CompoundTag inventory = new CompoundTag();
+        inventory.put("items", items);
+        inventories.put(key, inventory);
+        data.put("block_inventories", inventories);
+        setDirty();
+    }
+
+    public void deleteBlockInventory(String key) {
+        CompoundTag inventories = data.getCompoundOrEmpty("block_inventories");
+        if (inventories.contains(key)) {
+            inventories.remove(key);
+            data.put("block_inventories", inventories);
+            setDirty();
+        }
+    }
+
+    // ---------------- placed slimefun blocks ----------------
+
+    private static String blockKey(String dim, int x, int y, int z) {
+        return dim + ";" + x + ";" + y + ";" + z;
+    }
+
+    public void putBlock(String dim, int x, int y, int z, String sfId) {
+        CompoundTag blocks = data.getCompoundOrEmpty("blocks");
+        blocks.putString(blockKey(dim, x, y, z), sfId);
+        data.put("blocks", blocks);
+        setDirty();
+    }
+
+    public String blockId(String dim, int x, int y, int z) {
+        return data.getCompoundOrEmpty("blocks").getStringOr(blockKey(dim, x, y, z), "");
+    }
+
+    public void putBlockOwner(String dim, int x, int y, int z, String uuid) {
+        CompoundTag owners = data.getCompoundOrEmpty("block_owners");
+        owners.putString(blockKey(dim, x, y, z), uuid);
+        data.put("block_owners", owners);
+        setDirty();
+    }
+
+    public String blockOwner(String dim, int x, int y, int z) {
+        return data.getCompoundOrEmpty("block_owners")
+                .getStringOr(blockKey(dim, x, y, z), "");
+    }
+
+    public void removeBlockOwner(String dim, int x, int y, int z) {
+        CompoundTag owners = data.getCompoundOrEmpty("block_owners");
+        owners.remove(blockKey(dim, x, y, z));
+        data.put("block_owners", owners);
+        setDirty();
+    }
+
+    // ---------------- GPS waypoints ----------------
+
+    public void addWaypoint(UUID player, String name, String dim, double x, double y, double z) {
+        CompoundTag gps = data.getCompoundOrEmpty("waypoints");
+        String key = player.toString();
+        ListTag list = gps.getListOrEmpty(key);
+        CompoundTag wp = new CompoundTag();
+        wp.putString("name", name);
+        wp.putString("dim", dim);
+        wp.putDouble("x", x);
+        wp.putDouble("y", y);
+        wp.putDouble("z", z);
+        list.add(wp);
+        gps.put(key, list);
+        data.put("waypoints", gps);
+        setDirty();
+    }
+
+    public ListTag waypoints(UUID player) {
+        return data.getCompoundOrEmpty("waypoints").getListOrEmpty(player.toString());
+    }
+
+    public void removeWaypoint(UUID player, int index) {
+        CompoundTag gps = data.getCompoundOrEmpty("waypoints");
+        String key = player.toString();
+        ListTag list = gps.getListOrEmpty(key);
+        if (index >= 0 && index < list.size()) {
+            list.remove(index);
+            gps.put(key, list);
+            data.put("waypoints", gps);
+            setDirty();
+        }
+    }
+
+    // ---------------- GEO resource supplies (per chunk) ----------------
+
+    /** @return the stored supply for a resource in a chunk, or -1 if not generated yet. */
+    public int geoSupply(String dim, int cx, int cz, String resource) {
+        return data.getCompoundOrEmpty("geo")
+                .getCompoundOrEmpty(dim + ";" + cx + ";" + cz)
+                .getIntOr(resource, -1);
+    }
+
+    public void setGeoSupply(String dim, int cx, int cz, String resource, int value) {
+        CompoundTag geo = data.getCompoundOrEmpty("geo");
+        String key = dim + ";" + cx + ";" + cz;
+        CompoundTag chunk = geo.getCompoundOrEmpty(key);
+        if (chunk.isEmpty()) {
+            chunk = new CompoundTag();
+            geo.put(key, chunk);
+            data.put("geo", geo);
+        }
+        chunk.putInt(resource, value);
+        setDirty();
+    }
+
+    public void removeBlock(String dim, int x, int y, int z) {
+        CompoundTag blocks = data.getCompoundOrEmpty("blocks");
+        if (blocks.contains(blockKey(dim, x, y, z))) {
+            blocks.remove(blockKey(dim, x, y, z));
+            setDirty();
+        }
+    }
+
+    // ---------------- ancient pedestal items ----------------
+
+    /** @return the item displayed on the pedestal, or null. */
+    public ItemStack pedestalItem(String dim, int x, int y, int z) {
+        CompoundTag p = data.getCompoundOrEmpty("pedestals").getCompoundOrEmpty(blockKey(dim, x, y, z));
+        return p.getCompound("item")
+                .flatMap(t -> ItemStack.OPTIONAL_CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, t).result())
+                .orElse(ItemStack.EMPTY);
+    }
+
+    public String pedestalDisplay(String dim, int x, int y, int z) {
+        return data.getCompoundOrEmpty("pedestals")
+                .getCompoundOrEmpty(blockKey(dim, x, y, z))
+                .getStringOr("display", "");
+    }
+
+    public void setPedestal(String dim, int x, int y, int z, ItemStack item, String displayUuid) {
+        CompoundTag ped = new CompoundTag();
+        ItemStack.OPTIONAL_CODEC
+                .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, item)
+                .result()
+                .ifPresent(t -> ped.put("item", t));
+        ped.putString("display", displayUuid);
+        CompoundTag peds = data.getCompoundOrEmpty("pedestals");
+        peds.put(blockKey(dim, x, y, z), ped);
+        data.put("pedestals", peds);
+        setDirty();
+    }
+
+    public void clearPedestal(String dim, int x, int y, int z) {
+        CompoundTag peds = data.getCompoundOrEmpty("pedestals");
+        if (peds.contains(blockKey(dim, x, y, z))) {
+            peds.remove(blockKey(dim, x, y, z));
+            setDirty();
+        }
+    }
+
+    // ---------------- electric machines & energy ----------------
+
+    /** @return the slimefun id tracked at {@code dim;x;y;z}, or {@code null}. */
+    public String idAt(String dim, int x, int y, int z) {
+        String id = data.getCompoundOrEmpty("blocks").getStringOr(blockKey(dim, x, y, z), "");
+        return id.isEmpty() ? null : id;
+    }
+
+        /** @return every tracked slimefun block as {@code "dim;x;y;z" -> slimefun_id}. */
+    public Map<String, String> blockMap() {
+        Map<String, String> out = new HashMap<>();
+        CompoundTag blocks = data.getCompoundOrEmpty("blocks");
+        for (String key : blocks.keySet()) {
+            out.put(key, blocks.getStringOr(key, ""));
+        }
+        return out;
+    }
+
+    /** Mutable per-position machine state (virtual inventory + progress + fuel). */
+    public CompoundTag machineState(String key) {
+        CompoundTag machines = data.getCompoundOrEmpty("machines");
+        if (!machines.contains(key)) {
+            CompoundTag state = new CompoundTag();
+            machines.put(key, state);
+            data.put("machines", machines);
+            setDirty();
+        }
+        return machines.getCompoundOrEmpty(key);
+    }
+
+    /** Move a machine's state tag to a new position key (android relocation). */
+    public void moveMachineState(String fromKey, String toKey) {
+        CompoundTag machines = data.getCompoundOrEmpty("machines");
+        if (machines.contains(fromKey)) {
+            machines.put(toKey, machines.getCompoundOrEmpty(fromKey));
+            machines.remove(fromKey);
+            setDirty();
+        }
+    }
+
+        /** Flags nested machine-state mutations for saving. */
+    public void touchMachines() {
+        setDirty();
+    }
+
+    /** Removes stored machine state when the block is broken. */
+    public void clearMachineState(String key) {
+        CompoundTag machines = data.getCompoundOrEmpty("machines");
+        if (machines.contains(key)) {
+            machines.remove(key);
+            setDirty();
+        }
+    }
+
+    /** SF4 /sf cleardata: wipes all placed-block data (player data is kept). */
+    public void clearBlockData() {
+        for (String key : new String[] {
+                "blocks", "block_owners", "machines", "charge", "geo", "pedestals",
+                "block_inventories"}) {
+            if (data.contains(key)) {
+                data.remove(key);
+            }
+        }
+        setDirty();
+    }
+
+    /** Energy charge stored on a capacitor. */
+    public int charge(String key) {
+        return data.getCompoundOrEmpty("charge").getIntOr(key, 0);
+    }
+
+    public void setCharge(String key, int amount) {
+        CompoundTag charge = data.getCompoundOrEmpty("charge");
+        charge.putInt(key, amount);
+        data.put("charge", charge);
+        setDirty();
+    }
+
+    public void clearCharge(String key) {
+        CompoundTag charge = data.getCompoundOrEmpty("charge");
+        if (charge.contains(key)) {
+            charge.remove(key);
+            setDirty();
+        }
+    }
+}

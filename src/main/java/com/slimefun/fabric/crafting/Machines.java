@@ -1,0 +1,469 @@
+package com.slimefun.fabric.crafting;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.slimefun.fabric.Researches;
+import com.slimefun.fabric.SlimefunData;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * Slimefun multiblock machines. Structures are read from
+ * {@code machines.json} (extracted from Slimefun4); detection follows
+ * {@code MultiBlockListener}: the 3x3 slice is centered on
+ * {@code clicked.relative(trigger)}, columns 0/2 sit at the same
+ * horizontal offset in opposite directions, tried on N/E (symmetric) or
+ * all four orientations.
+ */
+public final class Machines {
+
+    public enum Mode {
+        GRID, // positional 3x3 matching (crafting tables)
+        UNORDERED, // multiset matching (smelteries)
+        SINGLE, // first slot matching a 1-item recipe (grinders)
+        SPECIAL
+    }
+
+    /** Slimefun's MultiBlock.SUPPORTED_TAGS + the FLINT_AND_STEEL->FIRE conversion. */
+    private static final TagKey<Block>[] SUPPORTED_TAGS = new TagKey[] {
+        BlockTags.LOGS, BlockTags.WOODEN_TRAPDOORS, BlockTags.WOODEN_SLABS,
+        BlockTags.WOODEN_FENCES, BlockTags.FIRE
+    };
+
+    public record MachineDef(String name, String[] grid, String trigger, Mode mode, String recipeType) {
+
+        public boolean isSymmetric() {
+            return eq(grid[0], grid[2]) && eq(grid[3], grid[5]) && eq(grid[6], grid[8]);
+        }
+
+        private static boolean eq(String a, String b) {
+            return a == null ? b == null : a.equals(b);
+        }
+
+        /** Center of the 3x3 slice, relative to the clicked block. */
+        public BlockPos center(BlockPos clicked) {
+            return switch (trigger) {
+                case "UP" -> clicked.above();
+                case "DOWN" -> clicked.below();
+                default -> clicked;
+            };
+        }
+    }
+
+    private static final List<MachineDef> MACHINES = new ArrayList<>();
+
+    private static final Map<String, String[]> MODES = Map.ofEntries(
+            Map.entry("EnhancedCraftingTable", new String[] {"GRID", "ENHANCED_CRAFTING_TABLE"}),
+            Map.entry("ArmorForge", new String[] {"GRID", "ARMOR_FORGE"}),
+            Map.entry("MagicWorkbench", new String[] {"GRID", "MAGIC_WORKBENCH"}),
+            Map.entry("Smeltery", new String[] {"UNORDERED", "SMELTERY"}),
+            Map.entry("MakeshiftSmeltery", new String[] {"UNORDERED", "SMELTERY"}),
+            Map.entry("GrindStone", new String[] {"SINGLE", "GRIND_STONE"}),
+            Map.entry("OreCrusher", new String[] {"SINGLE", "ORE_CRUSHER"}),
+            Map.entry("Compressor", new String[] {"SINGLE", "COMPRESSOR"}),
+            Map.entry("PressureChamber", new String[] {"SINGLE", "PRESSURE_CHAMBER"}),
+            Map.entry("Juicer", new String[] {"SINGLE", "JUICER"}),
+            Map.entry("OreWasher", new String[] {"SPECIAL", "ORE_WASHER"}),
+            Map.entry("AutomatedPanningMachine", new String[] {"SPECIAL", "AUTOMATED_PANNING_MACHINE"}),
+            Map.entry("TableSaw", new String[] {"SPECIAL", "TABLE_SAW"}),
+            Map.entry("IndustrialMiner", new String[] {"SPECIAL", "INDUSTRIAL_MINER"}),
+            Map.entry("AdvancedIndustrialMiner", new String[] {"SPECIAL", "INDUSTRIAL_MINER"}));
+
+    private static final Direction[] AXES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+    private static final Direction[] AXES_SYMMETRIC = {Direction.NORTH, Direction.EAST};
+
+    public static void init() {
+        for (Map.Entry<String, JsonElement> e : SlimefunData.machines.entrySet()) {
+            String name = e.getKey();
+            String[] cfg = MODES.get(name);
+            if (cfg == null) {
+                continue;
+            }
+            JsonObject def = e.getValue().getAsJsonObject();
+            com.google.gson.JsonArray g = def.getAsJsonArray("grid");
+            String[] grid = new String[9];
+            for (int i = 0; i < 9; i++) {
+                JsonElement cell = g.get(i);
+                grid[i] = cell.isJsonNull() ? null : cell.getAsString();
+            }
+            MACHINES.add(new MachineDef(
+                    name, grid, def.get("trigger").getAsString(), Mode.valueOf(cfg[0]), cfg[1]));
+        }
+    }
+
+    public static List<MachineDef> all() {
+        return MACHINES;
+    }
+
+    public static MachineDef get(String name) {
+        for (MachineDef m : MACHINES) {
+            if (m.name().equals(name)) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    public static void register() {
+        UseBlockCallback.EVENT.register(Machines::onUse);
+    }
+
+    private static InteractionResult onUse(
+            Player player, Level level, net.minecraft.world.InteractionHand hand, BlockHitResult hitResult) {
+        if (level.isClientSide() || player.isShiftKeyDown()) {
+            return InteractionResult.PASS;
+        }
+
+        BlockPos clicked = hitResult.getBlockPos();
+        for (MachineDef machine : MACHINES) {
+            if (!structureMatches(level, machine.center(clicked), machine)) {
+                continue;
+            }
+            return interact(machine, player, level, clicked);
+        }
+        return InteractionResult.PASS;
+    }
+
+    /**
+     * Middle column must match first; then columns 0 and 2 must sit at the
+     * same horizontal offset in opposite directions (any of N/E for
+     * symmetric structures, all four otherwise).
+     */
+    public static boolean structureMatches(Level level, BlockPos center, MachineDef machine) {
+        String[] grid = machine.grid();
+        if (!columnMatches(level, center, grid[1], grid[4], grid[7])) {
+            return false;
+        }
+        for (Direction dir : machine.isSymmetric() ? AXES_SYMMETRIC : AXES) {
+            if (columnMatches(level, center.relative(dir), grid[0], grid[3], grid[6])
+                    && columnMatches(level, center.relative(dir.getOpposite()), grid[2], grid[5], grid[8])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean columnMatches(Level level, BlockPos at, String top, String mid, String bottom) {
+        return (mid == null || blockMatches(level.getBlockState(at), mid))
+                && (top == null || blockMatches(level.getBlockState(at.above()), top))
+                && (bottom == null || blockMatches(level.getBlockState(at.below()), bottom));
+    }
+
+    /** Slimefun tag semantics: exact block, or expected and actual sharing a supported tag. */
+    private static boolean blockMatches(BlockState actual, String material) {
+        Block expected = material.equals("FLINT_AND_STEEL") // smeltery ignition marker
+                ? Blocks.FIRE
+                : BuiltInRegistries.BLOCK.getValue(
+                        Identifier.withDefaultNamespace(material.toLowerCase()));
+        if (expected == Blocks.AIR) {
+            return true; // not a real block material -> wildcard
+        }
+        if (actual.is(expected)) {
+            return true;
+        }
+        BlockState expectedState = expected.defaultBlockState();
+        for (TagKey<Block> tag : SUPPORTED_TAGS) {
+            if (expectedState.is(tag) && actual.is(tag)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Position of the dispenser's grid slot for the matched orientation. */
+    public static BlockPos dispenserPos(BlockPos center, MachineDef machine, Level level) {
+        String[] grid = machine.grid();
+        for (int i = 0; i < 9; i++) {
+            if (!"DISPENSER".equals(grid[i])) {
+                continue;
+            }
+            for (Direction dir : machine.isSymmetric() ? AXES_SYMMETRIC : AXES) {
+                BlockPos col0 = center.relative(dir);
+                BlockPos col2 = center.relative(dir.getOpposite());
+                if (columnMatches(level, col0, grid[0], grid[3], grid[6])
+                        && columnMatches(level, col2, grid[2], grid[5], grid[8])) {
+                    return switch (i % 3) {
+                        case 0 -> col0.above(1 - i / 3);
+                        case 1 -> center.above(1 - i / 3);
+                        default -> col2.above(1 - i / 3);
+                    };
+                }
+            }
+        }
+        return null;
+    }
+
+    public static InteractionResult interact(
+            MachineDef machine, Player player, Level level, BlockPos clicked) {
+        return switch (machine.mode()) {
+            case GRID -> gridInteract(machine, player, level, clicked);
+            case UNORDERED -> unorderedInteract(machine, player, level, clicked);
+            case SINGLE -> singleInteract(machine, player, level, clicked);
+            case SPECIAL -> SpecialMachines.interact(machine, player, level, clicked);
+        };
+    }
+
+    private static DispenserBlockEntity dispenserAt(
+            MachineDef machine, Player player, Level level, BlockPos clicked) {
+        BlockPos center = machine.center(clicked);
+        BlockPos dispPos = dispenserPos(center, machine, level);
+        if (dispPos == null || !(level.getBlockEntity(dispPos) instanceof DispenserBlockEntity dispenser)) {
+            player.sendSystemMessage(Component.literal("This machine has no dispenser to load."));
+            return null;
+        }
+        return dispenser;
+    }
+
+    private static InteractionResult gridInteract(
+            MachineDef machine, Player player, Level level, BlockPos clicked) {
+        DispenserBlockEntity dispenser = dispenserAt(machine, player, level, clicked);
+        if (dispenser == null) {
+            return InteractionResult.FAIL;
+        }
+
+        SlimefunRecipes.GridRecipe recipe = SlimefunRecipes.matchGrid(machine.recipeType(), dispenser);
+        if (recipe == null) {
+            boolean empty = true;
+            for (int i = 0; i < dispenser.getContainerSize(); i++) {
+                empty &= dispenser.getItem(i).isEmpty();
+            }
+            player.sendSystemMessage(Component.literal(
+                    empty ? "The dispenser is empty." : "No recipe found for this pattern."));
+            return InteractionResult.FAIL;
+        }
+
+        if (!Researches.isUnlocked(player, recipe.out().sfId())) {
+            Researches.Research r = Researches.ofItem(recipe.out().sfId());
+            player.sendSystemMessage(Component.literal(
+                    "You have not researched this yet (" + r.name() + ", " + r.cost() + " XP levels)."));
+            return InteractionResult.FAIL;
+        }
+
+        ItemStack output = recipe.out().stack();
+        net.minecraft.world.Container out = findOutputInventory(level, dispenser, output);
+        if (out == null) {
+            player.sendSystemMessage(Component.literal("The machine inventory is full."));
+            return InteractionResult.FAIL;
+        }
+
+        // Slimefun consumes exactly one item from each non-empty slot.
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            ItemStack slot = dispenser.getItem(i);
+            if (!slot.isEmpty()) {
+                slot.shrink(1);
+            }
+        }
+        Machines.insertInto(out, output);
+        dispenser.setChanged();
+        level.playSound(null, dispenser.getBlockPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0f, 1.2f);
+        return InteractionResult.FAIL;
+    }
+
+    private static InteractionResult unorderedInteract(
+            MachineDef machine, Player player, Level level, BlockPos clicked) {
+        DispenserBlockEntity dispenser = dispenserAt(machine, player, level, clicked);
+        if (dispenser == null) {
+            return InteractionResult.FAIL;
+        }
+
+        SlimefunRecipes.GridRecipe recipe = SlimefunRecipes.matchUnordered(machine.recipeType(), dispenser);
+        if (recipe != null && Researches.isUnlocked(player, recipe.out().sfId())) {
+            return craftUnordered(machine, clicked, recipe.grid(), recipe.out().stack(), dispenser, player, level);
+        }
+
+        // 1-input default recipes (registerDefaultRecipes pairs) live in the single map.
+        SlimefunRecipes.SingleMatch match = SlimefunRecipes.matchSingle(machine.recipeType(), dispenser);
+        if (match == null
+                || !Researches.isUnlocked(player, match.recipe().out().sfId())) {
+            if (recipe != null || match != null) {
+                player.sendSystemMessage(Component.literal("You have not researched this yet."));
+            } else {
+                player.sendSystemMessage(Component.literal("This material cannot be processed."));
+            }
+            return InteractionResult.FAIL;
+        }
+        return craftUnordered(machine, clicked,
+                new Ingredient[] {match.recipe().in()},
+                match.recipe().out().stack(),
+                dispenser, player, level);
+    }
+
+    private static InteractionResult craftUnordered(
+            MachineDef machine, BlockPos clicked, Ingredient[] inputs, ItemStack output,
+            DispenserBlockEntity dispenser, Player player, Level level) {
+        net.minecraft.world.Container out = findOutputInventory(level, dispenser, output);
+        if (out == null) {
+            player.sendSystemMessage(Component.literal("The machine inventory is full."));
+            return InteractionResult.FAIL;
+        }
+
+        for (Ingredient in : inputs) {
+            if (in != null) {
+                removeFrom(dispenser, in, in.count());
+            }
+        }
+        Machines.insertInto(out, output);
+        dispenser.setChanged();
+        level.playSound(null, dispenser.getBlockPos(), SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1.0f, 1.0f);
+        if (machine.recipeType().equals("SMELTERY")) {
+            consumeFire(player, level, clicked);
+        }
+        return InteractionResult.FAIL;
+    }
+
+    /**
+     * Smeltery: 34% of crafts break the fire two blocks below the clicked
+     * block unless an adjacent IGNITION_CHAMBER dropper holds a flint&steel
+     * (which takes a durability hit instead and keeps the fire lit).
+     */
+    private static void consumeFire(Player player, Level level, BlockPos clicked) {
+        if (level.getRandom().nextInt(100) >= 34) {
+            return;
+        }
+        BlockPos below = clicked.below();
+        for (Direction face : new Direction[] {Direction.NORTH, Direction.EAST,
+                Direction.SOUTH, Direction.WEST}) {
+            BlockPos chamberPos = below.relative(face);
+            if (!"IGNITION_CHAMBER".equals(com.slimefun.fabric.SlimefunBlocks.idAt(level, chamberPos))) {
+                continue;
+            }
+            if (level.getBlockEntity(chamberPos)
+                    instanceof net.minecraft.world.level.block.entity.DropperBlockEntity dropper) {
+                for (int i = 0; i < dropper.getContainerSize(); i++) {
+                    ItemStack fas = dropper.getItem(i);
+                    if (fas.is(Items.FLINT_AND_STEEL)) {
+                        fas.setDamageValue(fas.getDamageValue() + 1);
+                        if (fas.getDamageValue() >= fas.getMaxDamage()) {
+                            dropper.setItem(i, ItemStack.EMPTY);
+                        }
+                        dropper.setChanged();
+                        return;
+                    }
+                }
+            }
+        }
+        BlockPos firePos = clicked.below(2);
+        if (level.getBlockState(firePos).is(Blocks.FIRE)) {
+            level.setBlock(firePos, Blocks.AIR.defaultBlockState(), 3);
+        }
+    }
+
+    private static InteractionResult singleInteract(
+            MachineDef machine, Player player, Level level, BlockPos clicked) {
+        DispenserBlockEntity dispenser = dispenserAt(machine, player, level, clicked);
+        if (dispenser == null) {
+            return InteractionResult.FAIL;
+        }
+
+        SlimefunRecipes.SingleMatch match = SlimefunRecipes.matchSingle(machine.recipeType(), dispenser);
+        if (match == null) {
+            player.sendSystemMessage(Component.literal("This material cannot be processed."));
+            return InteractionResult.FAIL;
+        }
+        if (!Researches.isUnlocked(player, match.recipe().out().sfId())) {
+            player.sendSystemMessage(Component.literal("You have not researched this yet."));
+            return InteractionResult.FAIL;
+        }
+
+        ItemStack output = match.recipe().out().stack();
+        net.minecraft.world.Container out = findOutputInventory(level, dispenser, output);
+        if (out == null) {
+            player.sendSystemMessage(Component.literal("The machine inventory is full."));
+            return InteractionResult.FAIL;
+        }
+
+        dispenser.getItem(match.slot()).shrink(1); // single-slot machines always consume exactly one
+        Machines.insertInto(out, output);
+        dispenser.setChanged();
+        level.playSound(null, dispenser.getBlockPos(), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
+        return InteractionResult.FAIL;
+    }
+
+    /** Removes up to {@code count} matching items across the dispenser's slots. */
+    private static void removeFrom(DispenserBlockEntity dispenser, Ingredient in, int count) {
+        for (int i = 0; i < dispenser.getContainerSize() && count > 0; i++) {
+            ItemStack slot = dispenser.getItem(i);
+            if (in.matchesIgnoreCount(slot)) {
+                int take = Math.min(count, slot.getCount());
+                slot.shrink(take);
+                count -= take;
+            }
+        }
+    }
+
+    /** Merges into matching stacks first, then the first empty slot. Returns the leftover. */
+    public static ItemStack insertInto(net.minecraft.world.Container container, ItemStack output) {
+        for (int i = 0; i < container.getContainerSize() && !output.isEmpty(); i++) {
+            ItemStack slot = container.getItem(i);
+            if (ItemStack.isSameItemSameComponents(slot, output) && slot.getCount() < slot.getMaxStackSize()) {
+                int move = Math.min(output.getCount(), slot.getMaxStackSize() - slot.getCount());
+                slot.grow(move);
+                output.shrink(move);
+            }
+        }
+        for (int i = 0; i < container.getContainerSize() && !output.isEmpty(); i++) {
+            if (container.getItem(i).isEmpty()) {
+                container.setItem(i, output.copyAndClear());
+            }
+        }
+        return output;
+    }
+
+    public static boolean canFit(net.minecraft.world.Container container, ItemStack output) {
+        int needed = output.getCount();
+        for (int i = 0; i < container.getContainerSize() && needed > 0; i++) {
+            ItemStack slot = container.getItem(i);
+            if (slot.isEmpty()) {
+                return true;
+            }
+            if (ItemStack.isSameItemSameComponents(slot, output)) {
+                needed -= slot.getMaxStackSize() - slot.getCount();
+            }
+        }
+        return needed <= 0;
+    }
+
+    private static final Direction[] OUTPUT_FACES = {
+        Direction.UP, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST
+    };
+
+    /**
+     * Finds the output inventory: an adjacent Slimefun OUTPUT_CHEST if it has
+     * room, else the dispenser itself if the product fits, else null.
+     */
+    public static net.minecraft.world.Container findOutputInventory(
+            Level level, DispenserBlockEntity dispenser, ItemStack output) {
+        for (Direction face : OUTPUT_FACES) {
+            BlockPos pos = dispenser.getBlockPos().relative(face);
+            if (!"OUTPUT_CHEST".equals(com.slimefun.fabric.SlimefunBlocks.idAt(level, pos))) {
+                continue;
+            }
+            if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container chest
+                    && canFit(chest, output)) {
+                return chest;
+            }
+        }
+        return canFit(dispenser, output) ? dispenser : null;
+    }
+}

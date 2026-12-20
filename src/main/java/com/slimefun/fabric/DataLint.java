@@ -1,0 +1,294 @@
+package com.slimefun.fabric;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+
+/**
+ * Post-load data validation: checks every item base, recipe reference, effect
+ * id, mob id, and mechanic annotation across core and all 37 addon packs
+ * against the real registries. Runs at init (logs every issue) and is
+ * re-checked by a GameTest so bad data fails the build instead of shipping.
+ */
+public final class DataLint {
+
+    private static final List<String> ERRORS = new ArrayList<>();
+
+    public static List<String> run() {
+        ERRORS.clear();
+        if (SlimefunData.items == null) {
+            ERRORS.add("SlimefunData.items was not loaded");
+            return ERRORS;
+        }
+        lintItems();
+        lintRecipes();
+        lintResearches();
+        lintElectric();
+        SlimefunMod.LOGGER.info("DataLint: {} issue(s) across {} items", ERRORS.size(),
+                SlimefunData.items.size());
+        return ERRORS;
+    }
+
+    public static List<String> errors() {
+        return ERRORS;
+    }
+
+    private static void lintItems() {
+        for (Map.Entry<String, JsonElement> e : SlimefunData.items.entrySet()) {
+            String id = e.getKey();
+            JsonObject d = e.getValue().getAsJsonObject();
+            String pack = Addons.addonOfItem(id);
+
+            // base must resolve to a real vanilla item
+            if (!d.has("base")) {
+                error(id, pack, "missing 'base'");
+            } else {
+                String base = d.get("base").getAsString();
+                if (vanillaItem(base) == null) {
+                    error(id, pack, "base '" + base + "' does not exist");
+                }
+            }
+
+            // effect ids must resolve
+            for (String key : new String[] {"effects", "armor_effects"}) {
+                if (!d.has(key)) {
+                    continue;
+                }
+                for (JsonElement el : d.getAsJsonArray(key)) {
+                    JsonObject fo = el.getAsJsonObject();
+                    String eff = fo.has("effect") ? fo.get("effect").getAsString()
+                            : fo.has("id") ? fo.get("id").getAsString() : null;
+                    if (eff == null || BuiltInRegistries.MOB_EFFECT.getValue(
+                            Identifier.withDefaultNamespace(eff.toLowerCase())) == null) {
+                        error(id, pack, key + ": unknown effect '" + eff + "'");
+                    }
+                }
+            }
+
+            // enchantment ids
+            for (String key : new String[] {"enchantments", "enchants"}) {
+                if (!d.has(key)) {
+                    continue;
+                }
+                JsonElement enc = d.get(key);
+                if (enc.isJsonArray()) {
+                    for (JsonElement el : enc.getAsJsonArray()) {
+                        checkEnchant(id, pack, key, el.getAsJsonObject().get("id").getAsString());
+                    }
+                } else if (enc.isJsonObject()) {
+                    for (String k : enc.getAsJsonObject().keySet()) {
+                        checkEnchant(id, pack, key, k);
+                    }
+                }
+            }
+
+            // entity refs
+            for (String key : new String[] {"release", "set_spawner"}) {
+                if (d.has(key) && !isEntity(d.get(key).getAsString())) {
+                    error(id, pack, key + ": unknown entity '" + d.get(key).getAsString() + "'");
+                }
+            }
+            if (d.has("capture")) {
+                JsonObject c = d.getAsJsonObject("capture");
+                if (c.has("into") && SlimefunItems.get(c.get("into").getAsString()) == null) {
+                    error(id, pack, "capture.into: unknown sf item '" + c.get("into").getAsString() + "'");
+                }
+                if (c.has("entities")) {
+                    for (JsonElement en : c.getAsJsonArray("entities")) {
+                        if (!isEntity(en.getAsString())) {
+                            error(id, pack, "capture.entities: unknown entity '" + en.getAsString() + "'");
+                        }
+                    }
+                }
+            }
+            if (d.has("soul_jar")) {
+                JsonObject sj = d.getAsJsonObject("soul_jar");
+                if (!isEntity(sj.get("mob").getAsString())) {
+                    error(id, pack, "soul_jar.mob: unknown entity '" + sj.get("mob").getAsString() + "'");
+                }
+                if (sj.has("filled") && SlimefunItems.get(sj.get("filled").getAsString()) == null) {
+                    error(id, pack, "soul_jar.filled: unknown sf item '" + sj.get("filled").getAsString() + "'");
+                }
+            }
+            if (d.has("soul_jar_souls")) {
+                JsonObject sj = d.getAsJsonObject("soul_jar_souls");
+                if (!isEntity(sj.get("mob").getAsString())) {
+                    error(id, pack, "soul_jar_souls.mob: unknown entity '" + sj.get("mob").getAsString() + "'");
+                }
+            }
+
+            // plantable: produce + on
+            if (d.has("plant")) {
+                JsonObject pl = d.getAsJsonObject("plant");
+                for (String key : new String[] {"produce", "into"}) {
+                    if (pl.has(key)) {
+                        for (JsonElement el : pl.getAsJsonArray(key)) {
+                            String itemId = el.isJsonObject()
+                                    ? el.getAsJsonObject().get("sf").getAsString()
+                                    : el.getAsString();
+                            if (SlimefunItems.get(itemId) == null && vanillaItem(itemId) == null) {
+                                error(id, pack, "plant." + key + ": unknown item '" + itemId + "'");
+                            }
+                        }
+                    }
+                }
+                if (pl.has("on")) {
+                    for (JsonElement el : pl.getAsJsonArray("on")) {
+                        String b = el.getAsString();
+                        if (BuiltInRegistries.BLOCK.getValue(
+                                Identifier.withDefaultNamespace(b.toLowerCase())) == null) {
+                            error(id, pack, "plant.on: unknown block '" + b + "'");
+                        }
+                    }
+                }
+            }
+
+            // lucky table
+            if (d.has("lucky")) {
+                for (JsonElement le : d.getAsJsonArray("lucky")) {
+                    JsonObject o = le.getAsJsonObject();
+                    if (o.has("item") && SlimefunItems.get(o.get("item").getAsString()) == null
+                            && vanillaItem(o.get("item").getAsString()) == null) {
+                        error(id, pack, "lucky.item: unknown item '" + o.get("item").getAsString() + "'");
+                    }
+                    if (o.has("mob") && !isEntity(o.get("mob").getAsString())) {
+                        error(id, pack, "lucky.mob: unknown entity '" + o.get("mob").getAsString() + "'");
+                    }
+                    if (o.has("effect") && BuiltInRegistries.MOB_EFFECT.getValue(
+                            Identifier.withDefaultNamespace(
+                                    o.get("effect").getAsString().toLowerCase())) == null) {
+                        error(id, pack, "lucky.effect: unknown effect '" + o.get("effect").getAsString() + "'");
+                    }
+                }
+            }
+
+            // pet / pet_use / pet_produce
+            for (String key : new String[] {"pet_produce", "produce"}) {
+                if (d.has(key)) {
+                    JsonElement p = d.get(key);
+                    if (p.isJsonObject() && p.getAsJsonObject().has("item")
+                            && SlimefunItems.get(p.getAsJsonObject().get("item").getAsString()) == null
+                            && vanillaItem(p.getAsJsonObject().get("item").getAsString()) == null) {
+                        error(id, pack, key + ".item: unknown item '"
+                                + p.getAsJsonObject().get("item").getAsString() + "'");
+                    }
+                }
+            }
+        }
+    }
+
+    private static void lintRecipes() {
+        if (SlimefunData.recipes == null) {
+            return;
+        }
+        for (JsonElement el : SlimefunData.recipes) {
+            JsonObject r = el.getAsJsonObject();
+            String type = r.has("type") ? r.get("type").getAsString() : "?";
+            String group = r.has("group") ? r.get("group").getAsString() : "?";
+            String label = type + "/" + group;
+
+            if (r.has("out") && r.get("out").isJsonPrimitive()) {
+                checkRef(label, "out", r.get("out").getAsString());
+            } else if (r.has("out") && r.get("out").isJsonObject()) {
+                JsonObject out = r.getAsJsonObject("out");
+                if (out.has("sf")) {
+                    checkRef(label, "out.sf", out.get("sf").getAsString());
+                } else if (out.has("item")) {
+                    checkRef(label, "out.item", out.get("item").getAsString());
+                }
+            }
+            if (r.has("grid")) {
+                for (JsonElement cell : r.getAsJsonArray("grid")) {
+                    if (cell.isJsonObject()) {
+                        JsonObject g = cell.getAsJsonObject();
+                        if (g.has("sf")) {
+                            checkRef(label, "grid.sf", g.get("sf").getAsString());
+                        } else if (g.has("item")) {
+                            checkRef(label, "grid.item", g.get("item").getAsString());
+                        }
+                    }
+                }
+            }
+            if (r.has("in")) {
+                checkRef(label, "in", r.get("in").getAsString());
+            }
+        }
+    }
+
+    private static void lintResearches() {
+        if (SlimefunData.researches == null) {
+            return;
+        }
+        for (JsonElement el : SlimefunData.researches) {
+            JsonObject r = el.getAsJsonObject();
+            String key = r.has("key") ? r.get("key").getAsString() : "?";
+            if (r.has("items")) {
+                for (JsonElement i : r.getAsJsonArray("items")) {
+                    if (SlimefunItems.get(i.getAsString()) == null
+                            && vanillaItem(i.getAsString()) == null) {
+                        error(key, "researches", "unknown item '" + i.getAsString() + "'");
+                    }
+                }
+            }
+        }
+    }
+
+    private static void lintElectric() {
+        if (SlimefunData.electric == null || !SlimefunData.electric.has("machineConfig")) {
+            return;
+        }
+        for (Map.Entry<String, JsonElement> e
+                : SlimefunData.electric.getAsJsonObject("machineConfig").entrySet()) {
+            if (SlimefunItems.get(e.getKey()) == null) {
+                error(e.getKey(), "electric", "machineConfig references unknown item");
+            }
+        }
+    }
+
+    private static void checkRef(String label, String field, String ref) {
+        if (SlimefunItems.get(ref) == null && vanillaItem(ref) == null) {
+            error(label + " " + field, "recipes", "unknown ref '" + ref + "'");
+        }
+    }
+
+    private static void checkEnchant(String id, String pack, String key, String ench) {
+        var access = SlimefunItems.registryAccess;
+        if (access == null) {
+            return;
+        }
+        boolean exists = access.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .get(net.minecraft.resources.ResourceKey.create(
+                        net.minecraft.core.registries.Registries.ENCHANTMENT,
+                        Identifier.withDefaultNamespace(ench.toLowerCase())))
+                .isPresent();
+        if (!exists) {
+            error(id, pack, key + ": unknown enchantment '" + ench + "'");
+        }
+    }
+
+    private static boolean isEntity(String id) {
+        return BuiltInRegistries.ENTITY_TYPE.getValue(
+                Identifier.withDefaultNamespace(id.toLowerCase())) != null;
+    }
+
+    private static Item vanillaItem(String id) {
+        return BuiltInRegistries.ITEM.getValue(
+                Identifier.withDefaultNamespace(id.toLowerCase()));
+    }
+
+    private static void error(String id, String pack, String detail) {
+        String msg = "[" + (pack != null ? pack : "core") + "] " + id + ": " + detail;
+        ERRORS.add(msg);
+        SlimefunMod.LOGGER.warn("DataLint {}", msg);
+    }
+}

@@ -1,0 +1,199 @@
+package com.slimefun.fabric.crafting;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.slimefun.fabric.SlimefunData;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+
+/**
+ * Recipes extracted from Slimefun4, keyed by recipe type.
+ * Grid recipes are positional 3x3 patterns; single recipes transform one slot.
+ */
+public final class SlimefunRecipes {
+
+    public record GridRecipe(String type, String group, Ingredient[] grid, Ingredient out) {}
+
+    public record SingleRecipe(String type, Ingredient in, Ingredient out) {}
+
+    private static final Map<String, List<GridRecipe>> GRID = new HashMap<>();
+    private static final Map<String, List<SingleRecipe>> SINGLE = new HashMap<>();
+    private static final List<GridRecipe> ALL_GRID = new ArrayList<>();
+
+    public static void init() {
+        // Built-in machine recipes (registerDefaultRecipes in Slimefun4) load
+        // first: they are the machine's intrinsic function and must win over
+        // same-input recipes that addon packs add on top.
+        Map<String, List<String>> defaultInputs = new HashMap<>();
+        for (Map.Entry<String, JsonElement> e : SlimefunData.machineDefaults.entrySet()) {
+            String type = machineType(e.getKey());
+            for (JsonElement el : e.getValue().getAsJsonArray()) {
+                JsonObject pair = el.getAsJsonObject();
+                Ingredient in = Ingredient.parse(pair.getAsJsonObject("in"));
+                Ingredient out = Ingredient.parse(pair.getAsJsonObject("out"));
+                if (in != null && out != null) {
+                    SINGLE.computeIfAbsent(type, k -> new ArrayList<>())
+                            .add(new SingleRecipe(type, in, out));
+                    defaultInputs.computeIfAbsent(type, k -> new ArrayList<>())
+                            .add(key(in));
+                }
+            }
+        }
+
+        for (JsonElement el : SlimefunData.recipes) {
+            JsonObject r = el.getAsJsonObject();
+            String type = r.get("type").getAsString();
+            String group = r.get("group").getAsString();
+            Ingredient[] grid = new Ingredient[9];
+            com.google.gson.JsonArray g = r.getAsJsonArray("grid");
+            for (int i = 0; i < 9; i++) {
+                JsonElement s = g.get(i);
+                grid[i] = s.isJsonNull() ? null : Ingredient.parse(s.getAsJsonObject());
+            }
+            Ingredient out;
+            if (r.get("out").isJsonPrimitive()) {
+                int outCount = r.has("outCount") ? r.get("outCount").getAsInt() : 1;
+                out = Ingredient.sf(r.get("out").getAsString(), outCount);
+            } else {
+                out = Ingredient.parse(r.getAsJsonObject("out"));
+            }
+            if (out == null) {
+                continue;
+            }
+            GridRecipe recipe = new GridRecipe(type, group, grid, out);
+            ALL_GRID.add(recipe);
+
+            int nonNull = 0;
+            Ingredient only = null;
+            for (Ingredient ing : grid) {
+                if (ing != null) {
+                    nonNull++;
+                    only = ing;
+                }
+            }
+            // A single-input recipe that collides with a machine default stays
+            // guide-visible (ALL_GRID) but never machine-matchable — the default
+            // (e.g. Smeltery dust->ingot) is the machine's canonical function.
+            if (nonNull == 1
+                    && defaultInputs.getOrDefault(type, List.of()).contains(key(only))) {
+                continue;
+            }
+            GRID.computeIfAbsent(type, k -> new ArrayList<>()).add(recipe);
+            if (nonNull == 1) {
+                SINGLE.computeIfAbsent(type, k -> new ArrayList<>()).add(new SingleRecipe(type, only, out));
+            }
+        }
+    }
+
+    private static String key(Ingredient in) {
+        return in.sfId() != null ? "sf:" + in.sfId() : "item:" + in.item();
+    }
+
+    private static String machineType(String machineClass) {
+        return switch (machineClass) {
+            case "GrindStone" -> "GRIND_STONE";
+            case "OreCrusher" -> "ORE_CRUSHER";
+            case "Compressor" -> "COMPRESSOR";
+            case "Smeltery" -> "SMELTERY";
+            case "OreWasher" -> "ORE_WASHER";
+            case "PressureChamber" -> "PRESSURE_CHAMBER";
+            case "Juicer" -> "JUICER";
+            default -> machineClass;
+        };
+    }
+
+    public static int count() {
+        return ALL_GRID.size();
+    }
+
+    public static List<GridRecipe> gridRecipes(String type) {
+        return GRID.getOrDefault(type, List.of());
+    }
+
+    public static List<SingleRecipe> singleRecipes(String type) {
+        return SINGLE.getOrDefault(type, List.of());
+    }
+
+    /** Mutable view for machine tables that inject single-slot recipes at init. */
+    public static List<SingleRecipe> singleRecipesMutable(String type) {
+        return SINGLE.computeIfAbsent(type, k -> new ArrayList<>());
+    }
+
+    public static List<GridRecipe> allGrid() {
+        return ALL_GRID;
+    }
+
+    /** @return the grid recipe matching the dispenser's 9 slots exactly, or null. */
+    public static GridRecipe matchGrid(String type, DispenserBlockEntity dispenser) {
+        for (GridRecipe recipe : gridRecipes(type)) {
+            if (matches(dispenser, recipe)) {
+                return recipe;
+            }
+        }
+        return null;
+    }
+
+    /** @return the index and recipe for the first slot matching a single-item recipe, or null. */
+    public static SingleMatch matchSingle(String type, DispenserBlockEntity dispenser) {
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            ItemStack slot = dispenser.getItem(i);
+            if (slot.isEmpty()) {
+                continue;
+            }
+            for (SingleRecipe recipe : singleRecipes(type)) {
+                if (recipe.in().matchesIgnoreCount(slot)) {
+                    return new SingleMatch(recipe, i);
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Smeltery-style matching: every non-null recipe input must exist
+     * somewhere in the dispenser (position and counts are ignored).
+     */
+    public static GridRecipe matchUnordered(String type, DispenserBlockEntity dispenser) {
+        outer:
+        for (GridRecipe recipe : gridRecipes(type)) {
+            for (Ingredient in : recipe.grid()) {
+                if (in == null) {
+                    continue;
+                }
+                boolean found = false;
+                for (int i = 0; i < dispenser.getContainerSize(); i++) {
+                    if (in.matchesIgnoreCount(dispenser.getItem(i))) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    continue outer;
+                }
+            }
+            return recipe;
+        }
+        return null;
+    }
+
+    public record SingleMatch(SingleRecipe recipe, int slot) {}
+
+    private static boolean matches(DispenserBlockEntity dispenser, GridRecipe recipe) {
+        Ingredient[] grid = recipe.grid();
+        for (int i = 0; i < 9; i++) {
+            ItemStack slot = dispenser.getItem(i);
+            if (grid[i] == null) {
+                if (!slot.isEmpty()) {
+                    return false;
+                }
+            } else if (!grid[i].matches(slot)) {
+                return false;
+            }
+        }
+        return true;
+    }
+}

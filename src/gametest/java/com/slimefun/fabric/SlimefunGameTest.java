@@ -1,0 +1,834 @@
+package com.slimefun.fabric;
+
+import com.slimefun.fabric.crafting.AncientAltar;
+import com.slimefun.fabric.crafting.Ingredient;
+import com.slimefun.fabric.crafting.Machines;
+import com.slimefun.fabric.crafting.SlimefunRecipes;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+
+public final class SlimefunGameTest {
+
+    /**
+     * Builds the real multiblock (dispenser below, crafting table on top),
+     * loads the three-log pattern, and crafts Grandma's Walking Stick
+     * through the actual interaction path.
+     */
+    @GameTest(maxTicks = 40)
+    public void enhancedCraftingTableCraftsWalkingStick(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 2, 1);
+        helper.setBlock(tablePos.below(), Blocks.DISPENSER);
+        helper.setBlock(tablePos, Blocks.CRAFTING_TABLE);
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(tablePos.below(), DispenserBlockEntity.class);
+        dispenser.setItem(1, new ItemStack(Items.OAK_LOG));
+        dispenser.setItem(4, new ItemStack(Items.OAK_LOG));
+        dispenser.setItem(7, new ItemStack(Items.OAK_LOG));
+
+        BlockPos absTable = helper.absolutePos(tablePos);
+        Machines.MachineDef ect = Machines.get("EnhancedCraftingTable");
+        helper.assertTrue(ect != null, "EnhancedCraftingTable machine should be registered");
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), ect.center(absTable), ect),
+                "dispenser-below-table should be an Enhanced Crafting Table");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+
+        boolean crafted = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("GRANDMAS_WALKING_STICK".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                crafted = true;
+            }
+        }
+        helper.assertTrue(crafted, "The crafted walking stick should end up in the dispenser");
+        helper.assertTrue(dispenser.getItem(1).isEmpty(), "Input logs should have been consumed");
+        helper.succeed();
+    }
+
+    /** Grind Stone structure detection + single-item processing (bone -> 4 bone meal). */
+    @GameTest(maxTicks = 40)
+    public void grindStoneCrushesBone(GameTestHelper helper) {
+        Machines.MachineDef grind = Machines.get("GrindStone");
+        helper.assertTrue(grind != null, "GrindStone machine should be registered");
+
+        BlockPos fencePos = new BlockPos(1, 2, 1);
+        helper.setBlock(fencePos.below(), Blocks.DISPENSER);
+        helper.setBlock(fencePos, Blocks.OAK_FENCE);
+
+        BlockPos absFence = helper.absolutePos(fencePos);
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), grind.center(absFence), grind),
+                "fence-above-dispenser should be a Grind Stone");
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(fencePos.below(), DispenserBlockEntity.class);
+        dispenser.setItem(3, new ItemStack(Items.BONE));
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(grind, player, helper.getLevel(), absFence);
+
+        ItemStack result = ItemStack.EMPTY;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if (dispenser.getItem(i).is(Items.BONE_MEAL)) {
+                result = dispenser.getItem(i);
+            }
+        }
+        helper.assertTrue(
+                result.is(Items.BONE_MEAL) && result.getCount() == 4,
+                "one bone should produce 4 bone meal, got " + result);
+        helper.succeed();
+    }
+
+    /** Makeshift Smeltery: unordered inputs in the facing-up dispenser. */
+    @GameTest(maxTicks = 40)
+    public void smelterySmeltsIronDust(GameTestHelper helper) {
+        Machines.MachineDef smeltery = Machines.get("MakeshiftSmeltery");
+        helper.assertTrue(smeltery != null, "MakeshiftSmeltery machine should be registered");
+
+        // dispenser with fire below, bricks flanking, fence on top (clicked)
+        BlockPos dispPos = new BlockPos(1, 1, 1);
+        helper.setBlock(dispPos.below(), Blocks.FIRE);
+        helper.setBlock(dispPos, Blocks.DISPENSER);
+        helper.setBlock(dispPos.north(), Blocks.BRICKS);
+        helper.setBlock(dispPos.south(), Blocks.BRICKS);
+        helper.setBlock(dispPos.above(), Blocks.OAK_FENCE);
+
+        DispenserBlockEntity dispenser = helper.getBlockEntity(dispPos, DispenserBlockEntity.class);
+        dispenser.setItem(0, SlimefunItems.stack("IRON_DUST"));
+
+        BlockPos absFence = helper.absolutePos(dispPos.above());
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), smeltery.center(absFence), smeltery),
+                "fence/dispenser/fire column should be a Makeshift Smeltery");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(smeltery, player, helper.getLevel(), absFence);
+
+        boolean gotIngot = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if (dispenser.getItem(i).is(Items.IRON_INGOT)) {
+                gotIngot = true;
+            }
+        }
+        helper.assertTrue(gotIngot, "iron dust should smelt to an iron ingot");
+        helper.succeed();
+    }
+
+    /** A locked research blocks the craft until it is unlocked. */
+    @GameTest(maxTicks = 40)
+    public void researchGatesCrafting(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 2, 1);
+        helper.setBlock(tablePos.below(), Blocks.DISPENSER);
+        helper.setBlock(tablePos, Blocks.CRAFTING_TABLE);
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(tablePos.below(), DispenserBlockEntity.class);
+        dispenser.setItem(1, new ItemStack(Items.OAK_LOG));
+        dispenser.setItem(4, new ItemStack(Items.OAK_LOG));
+        dispenser.setItem(7, new ItemStack(Items.OAK_LOG));
+
+        BlockPos absTable = helper.absolutePos(tablePos);
+        Machines.MachineDef ect = Machines.get("EnhancedCraftingTable");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            helper.assertFalse(
+                    "GRANDMAS_WALKING_STICK".equals(SlimefunItems.idOf(dispenser.getItem(i))),
+                    "locked research must block the craft");
+        }
+
+        Researches.unlockAll(player);
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+
+        boolean crafted = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("GRANDMAS_WALKING_STICK".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                crafted = true;
+            }
+        }
+        helper.assertTrue(crafted, "unlocking the research must allow the craft");
+        helper.succeed();
+    }
+
+    /** Backpack contents survive a write/read round trip in SlimefunStorage. */
+    @GameTest(maxTicks = 20)
+    public void backpackRoundTrip(GameTestHelper helper) {
+        java.util.UUID bagId = java.util.UUID.randomUUID();
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+
+        net.minecraft.world.SimpleContainer bag = new net.minecraft.world.SimpleContainer(9);
+        bag.setItem(3, SlimefunItems.stack("FORTUNE_COOKIE"));
+        bag.setItem(7, new ItemStack(Items.DIAMOND, 13));
+        storage.writeBackpack(bagId, bag);
+
+        ItemStack[] contents = new ItemStack[9];
+        storage.readBackpack(bagId, contents, 9);
+        helper.assertTrue(
+                "FORTUNE_COOKIE".equals(SlimefunItems.idOf(contents[3])),
+                "backpack slot 3 should hold the fortune cookie");
+        helper.assertTrue(
+                contents[7] != null && contents[7].is(Items.DIAMOND) && contents[7].getCount() == 13,
+                "backpack slot 7 should hold 13 diamonds");
+        helper.succeed();
+    }
+
+    /** Placed slimefun blocks keep their id in world storage. */
+    @GameTest(maxTicks = 20)
+    public void blockTracking(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        String dim = helper.getLevel().dimension().identifier().toString();
+
+        storage.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), "OUTPUT_CHEST");
+        helper.assertTrue(
+                "OUTPUT_CHEST".equals(storage.blockId(dim, abs.getX(), abs.getY(), abs.getZ())),
+                "block id should persist");
+        storage.removeBlock(dim, abs.getX(), abs.getY(), abs.getZ());
+        helper.assertTrue(
+                storage.blockId(dim, abs.getX(), abs.getY(), abs.getZ()).isEmpty(),
+                "block id should be removed on break");
+        helper.succeed();
+    }
+
+    /** Slimefun items keep their id in custom_data; plain vanilla items never match. */
+    @GameTest(maxTicks = 20)
+    public void slimefunItemIdRoundTrip(GameTestHelper helper) {
+        ItemStack cookie = SlimefunItems.stack("FORTUNE_COOKIE");
+        helper.assertTrue("FORTUNE_COOKIE".equals(SlimefunItems.idOf(cookie)),
+                "A crafted Slimefun item should carry its id");
+        helper.assertTrue(cookie.getItem() == Items.COOKIE,
+                "Slimefun items use a vanilla base item for vanilla clients");
+        helper.assertTrue(SlimefunItems.idOf(new ItemStack(Items.COOKIE)) == null,
+                "A plain vanilla cookie must not be mistaken for a Slimefun item");
+
+        Ingredient vanilla = Ingredient.of(Items.COOKIE, 1);
+        helper.assertTrue(!vanilla.matches(cookie),
+                "A Slimefun item must not satisfy a vanilla-cookie ingredient");
+        Ingredient sf = Ingredient.sf("FORTUNE_COOKIE", 1);
+        helper.assertTrue(sf.matches(cookie), "Slimefun ingredient should match by id");
+        helper.succeed();
+    }
+
+    /** Power Suit installation and charge are persisted in visible lore, not hidden item data. */
+    @GameTest(maxTicks = 20)
+    public void powerSuitModulesUseVisibleLoreAndCorrectSlots(GameTestHelper helper) {
+        ItemStack chest = SlimefunItems.stack("POWER_SUIT_CHESTPLATE");
+        ItemStack heatSinks = SlimefunItems.stack("HEAT_SINKS");
+        ItemStack aquaMask = SlimefunItems.stack("AQUAMASK");
+        var originalIdentity = chest.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag();
+
+        helper.assertTrue(PowerSuitMechanics.install(chest, heatSinks),
+                "Heat Sinks should install on a chest suit piece");
+        helper.assertFalse(PowerSuitMechanics.install(chest, aquaMask),
+                "AquaMask must not install on a chest suit piece");
+        helper.assertTrue(chest.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
+                        .copyTag().equals(originalIdentity),
+                "module installation must not add hidden module state");
+        helper.assertTrue(chest.getOrDefault(
+                        net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY)
+                        .lines().stream().anyMatch(line ->
+                                line.getString().equals("Installed Power Suit Module: HEAT_SINKS")),
+                "installed module should be represented by visible lore");
+
+        PowerSuitMechanics.setCharge(chest, 125);
+        helper.assertTrue(PowerSuitMechanics.charge(chest) == 125,
+                "visible charge lore should round-trip");
+        PowerSuitMechanics.setCharge(chest, 5000);
+        helper.assertTrue(PowerSuitMechanics.charge(chest) == 1000,
+                "charge should clamp to the upstream 1000 J capacity");
+        helper.assertTrue(PowerSuitMechanics.isAllowed(
+                        "AUXILIARY_GENERATOR", net.minecraft.world.entity.EquipmentSlot.FEET),
+                "the auxiliary generator may be installed anywhere");
+        helper.succeed();
+    }
+
+    /** Cargo network: input node pulls from its attached chest, output node
+     *  deposits into its own, routed through manager + connector discovery. */
+    @GameTest(maxTicks = 40)
+    public void cargoRoutesItems(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+
+        // input: chest at (1,1,1), wall-head node east of it facing EAST (mounted on chest)
+        BlockPos srcChest = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos inNode = helper.absolutePos(new BlockPos(2, 1, 1));
+        BlockPos manager = helper.absolutePos(new BlockPos(4, 1, 1));
+        BlockPos outNode = helper.absolutePos(new BlockPos(6, 1, 1));
+        BlockPos dstChest = helper.absolutePos(new BlockPos(7, 1, 1));
+
+        helper.getLevel().setBlockAndUpdate(srcChest, Blocks.CHEST.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(dstChest, Blocks.CHEST.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(inNode,
+                Blocks.PLAYER_WALL_HEAD.defaultBlockState().setValue(
+                        net.minecraft.world.level.block.state.properties.BlockStateProperties
+                                .HORIZONTAL_FACING, net.minecraft.core.Direction.EAST));
+        helper.getLevel().setBlockAndUpdate(outNode,
+                Blocks.PLAYER_WALL_HEAD.defaultBlockState().setValue(
+                        net.minecraft.world.level.block.state.properties.BlockStateProperties
+                                .HORIZONTAL_FACING, net.minecraft.core.Direction.WEST));
+
+        var chest = (net.minecraft.world.Container) helper.getLevel().getBlockEntity(srcChest);
+        chest.setItem(0, new ItemStack(Items.DIAMOND, 7));
+
+        java.util.function.BiConsumer<BlockPos, String> reg = (pos, id) -> {
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), id);
+            storage.putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(), player.getUUID().toString());
+        };
+        reg.accept(inNode, "CARGO_NODE_INPUT");
+        reg.accept(outNode, "CARGO_NODE_OUTPUT");
+        reg.accept(manager, "CARGO_MANAGER");
+
+        String managerKey = dim + ";" + manager.getX() + ";" + manager.getY() + ";" + manager.getZ();
+        com.slimefun.fabric.cargo.CargoNet.tickManager(storage, player.level().getServer(), managerKey);
+
+        var dst = (net.minecraft.world.Container) helper.getLevel().getBlockEntity(dstChest);
+        boolean moved = false;
+        for (int i = 0; i < dst.getContainerSize(); i++) {
+            if (dst.getItem(i).is(Items.DIAMOND) && dst.getItem(i).getCount() == 7) {
+                moved = true;
+            }
+        }
+        helper.assertTrue(moved, "cargo network should move the diamond stack to the output chest");
+        helper.succeed();
+    }
+
+    /** GPS complexity uses tier multiplier on transmitter Y, owned blocks only. */
+    @GameTest(maxTicks = 20)
+    public void gpsComplexity(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+
+        storage.putBlock(dim, 0, 300, 0, "GPS_TRANSMITTER_4");
+        storage.putBlockOwner(dim, 0, 300, 0, player.getUUID().toString());
+        storage.putBlock(dim, 5, 300, 5, "GPS_TRANSMITTER_4");
+        storage.putBlockOwner(dim, 5, 300, 5, java.util.UUID.randomUUID().toString());
+        // Transmitters only count when powered by the energy network.
+        storage.machineState(dim + ";0;300;0").putBoolean("powered", true);
+        storage.machineState(dim + ";5;300;5").putBoolean("powered", true);
+
+        int complexity = com.slimefun.fabric.gps.Gps.complexity(storage, player.getUUID());
+        helper.assertTrue(complexity == 64 * 300 + 2100,
+                "complexity should be 64*y+2100 for a T4 at y=300, got " + complexity);
+        helper.succeed();
+    }
+
+    /** Waypoints persist and are removed correctly. */
+    @GameTest(maxTicks = 20)
+    public void waypointLifecycle(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+
+        storage.addWaypoint(player.getUUID(), "home",
+                helper.getLevel().dimension().identifier().toString(), 10, 64, 10);
+        helper.assertTrue(storage.waypoints(player.getUUID()).size() == 1,
+                "waypoint should be stored");
+        storage.removeWaypoint(player.getUUID(), 0);
+        helper.assertTrue(storage.waypoints(player.getUUID()).isEmpty(),
+                "waypoint should be removed");
+        helper.succeed();
+    }
+
+    /** The catalog actually loaded: hundreds of items and grid recipes. */
+    @GameTest(maxTicks = 20)
+    public void catalogLoaded(GameTestHelper helper) {
+        helper.assertTrue(SlimefunItems.count() > 400, "expected 400+ Slimefun items");
+        helper.assertTrue(SlimefunRecipes.count() > 250, "expected 250+ grid recipes");
+        helper.assertTrue(Machines.all().size() >= 10, "expected 10+ multiblock machines");
+        helper.succeed();
+    }
+
+    /** Altar pedestal items may be arranged at any rotation of the ring. */
+    @GameTest(maxTicks = 20)
+    public void ancientAltarRotationalMatch(GameTestHelper helper) {
+        int[] ring = {0, 1, 2, 5, 8, 7, 6, 3};
+        SlimefunRecipes.GridRecipe target = null;
+        for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.gridRecipes("ANCIENT_ALTAR")) {
+            if (r.grid()[4] != null) {
+                target = r;
+                break;
+            }
+        }
+        helper.assertTrue(target != null, "expected at least one Ancient Altar recipe");
+        ItemStack catalyst = target.grid()[4].stack();
+        for (int rot = 0; rot < 8; rot++) {
+            List<ItemStack> inputs = new ArrayList<>();
+            for (int j = 0; j < 8; j++) {
+                Ingredient in = target.grid()[ring[(rot + j) % 8]];
+                inputs.add(in == null ? ItemStack.EMPTY : in.stack());
+            }
+            helper.assertTrue(AncientAltar.matchAltar(catalyst, inputs) != null,
+                    "pedestal ring rotated by " + rot + " should still match");
+        }
+        helper.succeed();
+    }
+
+    /** Extracted enchantment data lands on the item stacks. */
+    @GameTest(maxTicks = 20)
+    public void enchantmentsApplied(GameTestHelper helper) {
+        ItemStack stick = SlimefunItems.stack("GRANDPAS_WALKING_STICK");
+        var enchants = stick.get(net.minecraft.core.component.DataComponents.ENCHANTMENTS);
+        helper.assertTrue(enchants != null && !enchants.isEmpty(),
+                "Grandpa's Walking Stick should carry Knockback");
+        helper.succeed();
+    }
+
+    /** Soulbound items are detected by id; vanilla items are not. */
+    @GameTest(maxTicks = 20)
+    public void soulboundItemsFlagged(GameTestHelper helper) {
+        helper.assertTrue(SoulboundKeep.isSoulbound(SlimefunItems.stack("SOULBOUND_SWORD")),
+                "SOULBOUND_SWORD should be soulbound");
+        helper.assertTrue(!SoulboundKeep.isSoulbound(new ItemStack(Items.IRON_SWORD)),
+                "a vanilla sword must not be soulbound");
+        helper.succeed();
+    }
+
+    /** Android script interpreter: START-DIG_FORWARD-REPEAT on a miner
+     *  android breaks the block in front of it. */
+    @GameTest(maxTicks = 20)
+    public void androidScriptExecutes(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos android = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos dirt = helper.absolutePos(new BlockPos(2, 1, 1));
+
+        helper.getLevel().setBlockAndUpdate(dirt, Blocks.DIRT.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(android,
+                Blocks.PLAYER_HEAD.defaultBlockState().setValue(
+                        net.minecraft.world.level.block.SkullBlock.ROTATION, 12));
+        storage.putBlock(dim, android.getX(), android.getY(), android.getZ(),
+                "PROGRAMMABLE_ANDROID_MINER");
+
+        String key = dim + ";" + android.getX() + ";" + android.getY() + ";" + android.getZ();
+        var st = storage.machineState(key);
+        st.putString("script", "START-DIG_FORWARD-REPEAT");
+        st.putString("rotation", "EAST");
+        st.putInt("fuel", 100);
+        st.putBoolean("paused", false);
+
+        com.slimefun.fabric.androids.Androids.tick(storage, player.level().getServer(), key,
+                "PROGRAMMABLE_ANDROID_MINER");
+
+        helper.assertTrue(helper.getLevel().getBlockState(dirt).isAir(),
+                "DIG_FORWARD should break the block in front of the android");
+        helper.assertTrue(st.getIntOr("index", -1) == 1,
+                "script index should advance to 1");
+
+        // Freshly placed androids start paused (SF4 onPlace sets paused=true).
+        BlockPos fresh = helper.absolutePos(new BlockPos(1, 1, 3));
+        helper.getLevel().setBlockAndUpdate(fresh,
+                Blocks.PLAYER_HEAD.defaultBlockState());
+        storage.putBlock(dim, fresh.getX(), fresh.getY(), fresh.getZ(),
+                "PROGRAMMABLE_ANDROID_MINER");
+        String fk = dim + ";" + fresh.getX() + ";" + fresh.getY() + ";" + fresh.getZ();
+        var fst = storage.machineState(fk);
+        fst.putInt("fuel", 100);
+        com.slimefun.fabric.androids.Androids.tick(storage, player.level().getServer(), fk,
+                "PROGRAMMABLE_ANDROID_MINER");
+        helper.assertTrue(fst.getBooleanOr("paused", false),
+                "a newly placed android should be paused by default");
+
+        // rotation stored + applied by a turn instruction
+        st.putString("script", "START-TURN_LEFT-REPEAT");
+        st.putInt("index", 0);
+        com.slimefun.fabric.androids.Androids.tick(storage, player.level().getServer(), key,
+                "PROGRAMMABLE_ANDROID_MINER");
+        helper.assertTrue("NORTH".equals(st.getStringOr("rotation", "")),
+                "TURN_LEFT should rotate EAST to NORTH");
+        helper.succeed();
+    }
+
+    /** Auto crafter: a selected vanilla recipe crafts from the chest below. */
+    @GameTest(maxTicks = 20)
+    public void autoCrafterCrafts(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos crafter = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos chest = helper.absolutePos(new BlockPos(1, 1, 1));
+
+        helper.getLevel().setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(crafter,
+                Blocks.PLAYER_HEAD.defaultBlockState().setValue(
+                        net.minecraft.world.level.block.SkullBlock.ROTATION, 4));
+        storage.putBlock(dim, crafter.getX(), crafter.getY(), crafter.getZ(),
+                "VANILLA_AUTO_CRAFTER");
+
+        var inv = (net.minecraft.world.Container) helper.getLevel().getBlockEntity(chest);
+        inv.setItem(0, new ItemStack(Items.IRON_INGOT, 9));
+
+        String key = dim + ";" + crafter.getX() + ";" + crafter.getY() + ";" + crafter.getZ();
+        var st = storage.machineState(key);
+        // select the vanilla iron_block recipe
+        st.putString("recipe", "v:minecraft:iron_block");
+
+        boolean crafted = com.slimefun.fabric.electric.AutoCrafters.tick(
+                storage, helper.getLevel(), key, "VANILLA_AUTO_CRAFTER", st);
+        helper.assertTrue(crafted, "crafter should craft iron_block from 9 iron ingots");
+        int ingots = 0;
+        boolean hasBlock = false;
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (s.is(Items.IRON_INGOT)) {
+                ingots += s.getCount();
+            }
+            if (s.is(Items.IRON_BLOCK)) {
+                hasBlock = true;
+            }
+        }
+        helper.assertTrue(ingots == 0, "ingredients should be consumed");
+        helper.assertTrue(hasBlock, "result should appear in the chest below");
+        helper.succeed();
+    }
+
+    /** The addon consumer loads slimefun-addon.json from the classpath. */
+    @GameTest(maxTicks = 20)
+    public void addonJsonLoaded(GameTestHelper helper) {
+        helper.assertTrue(SlimefunItems.get("TEST_ADDON_ITEM") != null,
+                "embedded slimefun-addon.json item should be registered");
+        helper.assertTrue(SlimefunRecipes.gridRecipes("ENHANCED_CRAFTING_TABLE").stream()
+                        .anyMatch(r -> "TEST_ADDON_ITEM".equals(r.out().sfId())),
+                "addon recipe should be registered");
+        helper.succeed();
+    }
+
+    /** GEO resources: lazy per-chunk supply generation + consumption. */
+    @GameTest(maxTicks = 20)
+    public void geoResourceSupplies(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        var level = helper.getLevel();
+        var table = com.slimefun.fabric.gps.GeoResources.all();
+        helper.assertTrue(table.size() >= 4, "vanilla geo resources should be loaded");
+        helper.assertTrue(table.get("oil") != null && !table.get("oil").geoMiner(),
+                "oil must not be geo-miner obtainable");
+        // Supply generates once, then persists; consume decrements it.
+        int supply = com.slimefun.fabric.gps.GeoResources.supply(level, pos, "salt");
+        int again = com.slimefun.fabric.gps.GeoResources.supply(level, pos, "salt");
+        helper.assertTrue(supply == again, "supply should be generated once then persisted");
+        if (supply > 0) {
+            helper.assertTrue(com.slimefun.fabric.gps.GeoResources.consume(level, pos, "salt", 1),
+                    "consume should succeed while supply remains");
+            helper.assertTrue(com.slimefun.fabric.gps.GeoResources.supply(level, pos, "salt")
+                            == supply - 1, "consumed unit should be deducted");
+        }
+        // Addon GEO_MINER outputs register as minable resources.
+        helper.assertTrue(table.values().stream().anyMatch(r -> "TEST_ADDON_ITEM".equals(r.itemId())),
+                "addon GEO_MINER outputs should register as resources");
+        helper.succeed();
+    }
+
+    /** Non-player destruction (wither/piston/explosion) via Level.destroyBlock:
+     * slimefun blocks drop their sf item and all storage is cleared;
+     * wither-proof blocks survive wither block-eating. */
+    @GameTest(maxTicks = 40)
+    public void nonPlayerBlockDestruction(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(player.level().getServer());
+        String dim = level.dimension().identifier().toString();
+
+        // A slimefun block destroyed without drops loses all state.
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.DISPENSER
+                .defaultBlockState());
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "TRASH_CAN_BLOCK");
+        helper.assertTrue(level.destroyBlock(pos, false, null),
+                "destroyBlock should remove the slimefun block");
+        helper.assertTrue(storage.blockId(dim, pos.getX(), pos.getY(), pos.getZ()).isEmpty(),
+                "slimefun block data should be cleared on destruction");
+        helper.assertTrue(level.getBlockState(pos).isAir(), "block should be air after destruction");
+
+        // Wither-proof blocks are immune to wither destruction.
+        BlockPos proof = helper.absolutePos(new BlockPos(2, 1, 1));
+        level.setBlockAndUpdate(proof, net.minecraft.world.level.block.Blocks.OBSIDIAN
+                .defaultBlockState());
+        storage.putBlock(dim, proof.getX(), proof.getY(), proof.getZ(), "WITHER_PROOF_OBSIDIAN");
+        var wither = new net.minecraft.world.entity.boss.wither.WitherBoss(
+                net.minecraft.world.entity.EntityTypes.WITHER, level);
+        level.destroyBlock(proof, true, wither);
+        helper.assertTrue(level.getBlockState(proof)
+                        .is(net.minecraft.world.level.block.Blocks.OBSIDIAN),
+                "wither-proof block should survive wither destruction");
+        helper.assertTrue("WITHER_PROOF_OBSIDIAN".equals(
+                        storage.blockId(dim, proof.getX(), proof.getY(), proof.getZ())),
+                "wither-proof block data should be intact");
+        helper.succeed();
+    }
+
+    /** Slimefun blocks are unmovable: a piston facing one never extends. */
+    @GameTest(maxTicks = 40)
+    public void pistonCannotMoveSlimefunBlocks(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(player.level().getServer());
+        String dim = level.dimension().identifier().toString();
+
+        BlockPos piston = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos sf = helper.absolutePos(new BlockPos(2, 1, 1));
+        BlockPos buttonPos = helper.absolutePos(new BlockPos(1, 1, 2));
+
+        level.setBlockAndUpdate(sf, net.minecraft.world.level.block.Blocks.PLAYER_HEAD
+                .defaultBlockState());
+        storage.putBlock(dim, sf.getX(), sf.getY(), sf.getZ(), "ANCIENT_PEDESTAL");
+        level.setBlockAndUpdate(piston, net.minecraft.world.level.block.Blocks.PISTON
+                .defaultBlockState().setValue(
+                        net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,
+                        net.minecraft.core.Direction.EAST));
+
+        var resolver = new net.minecraft.world.level.block.piston.PistonStructureResolver(
+                level, piston, net.minecraft.core.Direction.EAST, true);
+        helper.assertTrue(!resolver.resolve(),
+                "piston resolver should refuse a slimefun block");
+
+        // Cleanup for the next structure reuse.
+        storage.removeBlock(dim, sf.getX(), sf.getY(), sf.getZ());
+        helper.succeed();
+    }
+
+    /** MAGICIAN_TALISMAN (chance 100) adds one extra applicable enchant. */
+    @GameTest(maxTicks = 40)
+    public void magicianTalismanAddsBonusEnchant(GameTestHelper helper) {
+        Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        // put the talisman in the player inventory so Talisman.trigger finds it
+        var stack = SlimefunItems.stack("MAGICIAN_TALISMAN");
+        player.getInventory().setItem(0, stack);
+
+        var enchants = new java.util.ArrayList<
+                net.minecraft.world.item.enchantment.EnchantmentInstance>();
+        int before = enchants.size();
+        com.slimefun.fabric.Talismans.onEnchant(
+                player, new net.minecraft.world.item.ItemStack(
+                        net.minecraft.world.item.Items.IRON_SWORD),
+                enchants);
+        helper.assertTrue(enchants.size() > before,
+                "magician talisman should add a bonus enchantment");
+        helper.assertTrue(player.getInventory().getItem(0).isEmpty()
+                        || !"MAGICIAN_TALISMAN".equals(
+                                SlimefunItems.idOf(player.getInventory().getItem(0))),
+                "magician talisman should be consumed on trigger");
+        helper.succeed();
+    }
+
+    /** Data integrity: every item base, recipe ref, effect id, mob id and
+     *  mechanic annotation across core and all addon packs must resolve.
+     *  Catches the whole bug class (slime-ball fallbacks, dead refs, broken
+     *  annotations) at build time instead of in-game. */
+    @GameTest(maxTicks = 20)
+    public void dataLintHasNoErrors(GameTestHelper helper) {
+        java.util.List<String> errors = com.slimefun.fabric.DataLint.run();
+        helper.assertTrue(errors.isEmpty(),
+                "DataLint found " + errors.size() + " issue(s): "
+                        + String.join(" | ", errors.subList(0, Math.min(8, errors.size()))));
+        helper.succeed();
+    }
+
+    /** Juicer: real multiblock craft — grapes must become GRAPE_JUICE, never a
+     *  fallback item (regression for "juicer makes slimeballs"). */
+    @GameTest(maxTicks = 40)
+    public void juicerSqueezesGrapesIntoGrapeJuice(GameTestHelper helper) {
+        Machines.MachineDef juicer = Machines.get("Juicer");
+        helper.assertTrue(juicer != null, "Juicer machine should be registered");
+
+        BlockPos fencePos = new BlockPos(1, 2, 1);
+        helper.setBlock(fencePos.below(), Blocks.DISPENSER);
+        helper.setBlock(fencePos, Blocks.NETHER_BRICK_FENCE);
+        helper.setBlock(fencePos.above(), Blocks.GLASS);
+
+        BlockPos absFence = helper.absolutePos(fencePos);
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), juicer.center(absFence), juicer),
+                "glass/nether-fence/dispenser column should be a Juicer");
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(fencePos.below(), DispenserBlockEntity.class);
+        dispenser.setItem(4, SlimefunItems.stack("GRAPE"));
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(juicer, player, helper.getLevel(), absFence);
+
+        ItemStack result = ItemStack.EMPTY;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("GRAPE_JUICE".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                result = dispenser.getItem(i);
+            }
+        }
+        helper.assertTrue("GRAPE_JUICE".equals(SlimefunItems.idOf(result)),
+                "grapes should produce GRAPE_JUICE, got " + result);
+        helper.assertTrue(result.getItem() != Items.SLIME_BALL
+                        || "SLIME_BALL".equals(SlimefunItems.idOf(result)),
+                "juicer output must never be a slimeball fallback");
+        helper.succeed();
+    }
+
+    /** Every registered item stacks to itself with its id intact — no empty
+     *  stacks and no silent fallback identities. */
+    @GameTest(maxTicks = 200)
+    public void everyItemStackRoundTrips(GameTestHelper helper) {
+        int failures = 0;
+        StringBuilder bad = new StringBuilder();
+        for (SlimefunItems.SfItem def : SlimefunItems.all()) {
+            try {
+                ItemStack stack = SlimefunItems.stack(def.id());
+                if (stack.isEmpty() || !def.id().equals(SlimefunItems.idOf(stack))) {
+                    failures++;
+                    if (bad.length() < 300) {
+                        bad.append(def.id()).append(' ');
+                    }
+                }
+            } catch (RuntimeException e) {
+                failures++;
+                if (bad.length() < 300) {
+                    bad.append(def.id()).append("(throw) ");
+                }
+            }
+        }
+        helper.assertTrue(failures == 0,
+                failures + " item(s) failed stack round-trip: " + bad);
+        helper.succeed();
+    }
+
+    /** Every Slimefun recipe output in every pack resolves to a real stack
+     *  carrying the output's own id — covers all machine types at once. */
+    @GameTest(maxTicks = 200)
+    public void allSfRecipeOutputsRoundTrip(GameTestHelper helper) {
+        int failures = 0;
+        StringBuilder bad = new StringBuilder();
+        for (com.google.gson.JsonElement el : SlimefunData.recipes) {
+            com.google.gson.JsonObject r = el.getAsJsonObject();
+            if (!r.has("out")) {
+                continue;
+            }
+            String out = null;
+            if (r.get("out").isJsonPrimitive()) {
+                out = r.get("out").getAsString();
+            } else if (r.get("out").isJsonObject()
+                    && r.getAsJsonObject("out").has("sf")) {
+                out = r.getAsJsonObject("out").get("sf").getAsString();
+            }
+            if (out == null || SlimefunItems.get(out) == null) {
+                continue; // vanilla outputs are covered by DataLint
+            }
+            try {
+                ItemStack stack = SlimefunItems.stack(out);
+                if (stack.isEmpty() || !out.equals(SlimefunItems.idOf(stack))) {
+                    failures++;
+                    if (bad.length() < 300) {
+                        bad.append(out).append(' ');
+                    }
+                }
+            } catch (RuntimeException e) {
+                failures++;
+                if (bad.length() < 300) {
+                    bad.append(out).append("(throw) ");
+                }
+            }
+        }
+        helper.assertTrue(failures == 0,
+                failures + " recipe output(s) failed round-trip: " + bad);
+        helper.succeed();
+    }
+
+    /** Lucky blocks: a real survival break must consume the block and roll the
+     *  table — never drop the lucky block item or a bare vanilla player head. */
+    @GameTest(maxTicks = 200)
+    public void luckyBlockBreakSuppressesSelfDrop(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = level.dimension().identifier().toString();
+        int outcomes = 0;
+        for (int n = 0; n < 6; n++) {
+            BlockPos rel = new BlockPos(1 + n, 1, 1);
+            BlockPos abs = helper.absolutePos(rel);
+            level.setBlockAndUpdate(abs, Blocks.PLAYER_HEAD.defaultBlockState());
+            storage.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), "LUCKY_BLOCK");
+            // Drive the same break pipeline ServerPlayerGameMode runs:
+            // BEFORE event -> destroyBlock (dropResources + mixin) -> AFTER event.
+            var state = level.getBlockState(abs);
+            var be = level.getBlockEntity(abs);
+            net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.invoker()
+                    .beforeBlockBreak(level, player, abs, state, be);
+            level.destroyBlock(abs, true, player);
+            net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.invoker()
+                    .afterBlockBreak(level, player, abs, state, be);
+            helper.assertTrue(level.getBlockState(abs).isAir(),
+                    "lucky block should be consumed on break");
+            var box = new net.minecraft.world.phys.AABB(abs).inflate(4);
+            boolean itemOrMob = false;
+            for (net.minecraft.world.entity.item.ItemEntity drop :
+                    level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            box)) {
+                String id = SlimefunItems.idOf(drop.getItem());
+                helper.assertTrue(!"LUCKY_BLOCK".equals(id),
+                        "lucky block must not drop itself");
+                helper.assertTrue(id != null || !drop.getItem().is(Items.PLAYER_HEAD),
+                        "lucky block must not drop a bare vanilla player head");
+                itemOrMob = true;
+            }
+            boolean mob = !level.getEntitiesOfClass(
+                    net.minecraft.world.entity.Mob.class, box).isEmpty();
+            if (itemOrMob || mob || player.totalExperience > 0
+                    || !player.getActiveEffects().isEmpty()) {
+                outcomes++;
+            }
+        }
+        helper.assertTrue(outcomes > 0,
+                "breaking lucky blocks should roll the table at least once in 6 tries");
+        helper.succeed();
+    }
+
+    /** Explosions destroy blocks via BlockBehaviour.onExplosionHit, not
+     *  dropResources — an exploded Slimefun block must drop its Slimefun item,
+     *  never the vanilla base block, and its stored state must be cleared. */
+    @GameTest(maxTicks = 100)
+    public void explosionDropsSlimefunItemNotVanillaBase(GameTestHelper helper) {
+        var level = helper.getLevel();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos abs = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlockAndUpdate(abs, Blocks.DISPENSER.defaultBlockState());
+        storage.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), "TRASH_CAN_BLOCK");
+        level.explode(null, abs.getX() + 0.5, abs.getY() + 0.5, abs.getZ() + 0.5,
+                4.0f, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+        helper.assertTrue(level.getBlockState(abs).isAir(),
+                "explosion should destroy the slimefun block");
+        helper.assertTrue(storage.blockId(dim, abs.getX(), abs.getY(), abs.getZ()).isEmpty(),
+                "explosion should clear slimefun block data");
+        boolean sfDrop = false;
+        for (net.minecraft.world.entity.item.ItemEntity drop :
+                level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(abs).inflate(6))) {
+            String id = SlimefunItems.idOf(drop.getItem());
+            helper.assertTrue(id != null || !drop.getItem().is(Items.DISPENSER),
+                    "explosion must not drop the vanilla base block");
+            if ("TRASH_CAN_BLOCK".equals(id)) {
+                sfDrop = true;
+            }
+        }
+        helper.assertTrue(sfDrop, "explosion should drop the slimefun item");
+        helper.succeed();
+    }
+}

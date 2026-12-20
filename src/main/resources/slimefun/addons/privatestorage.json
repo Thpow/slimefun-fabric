@@ -1,0 +1,2015 @@
+{
+ "id": "privatestorage",
+ "name": "PrivateStorage",
+ "description": "Expandable chests and private safes (12 public chests, 12 private safes). NOTE: chest storage/locking mechanics are not implemented in this port - items register and craft but act as decorative blocks.",
+ "items": {
+  "PRIVATE_SAFE_OAK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Oak Safe",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Oak Safe",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "2x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can only be opened by you",
+     "color": 16777215
+    }
+   ],
+   "texture": "58c1988e33dcdfeffd619b92ab9f47cf5c3c6d7ddad42637d3eaaab2757"
+  },
+  "PRIVATE_SAFE_BIRCH": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Birch Safe",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Birch Safe",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "2x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can only be opened by you",
+     "color": 16777215
+    }
+   ],
+   "texture": "27f7cb2d4ec0e0c61e79a06cf04b0d16105f77da96913a689a4dc95277b9373b"
+  },
+  "PRIVATE_SAFE_SPRUCE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Spruce Safe",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Spruce Safe",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "2x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can only be opened by you",
+     "color": 16777215
+    }
+   ],
+   "texture": "2ef5b0a453051157bd64bcd8c720d06fe78ebc48553c4c0e5b9931265b1ae75c"
+  },
+  "PRIVATE_SAFE_JUNGLE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Jungle Safe",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Jungle Safe",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "2x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can only be opened by you",
+     "color": 16777215
+    }
+   ],
+   "texture": "b132212a6e603307896e7a43565972657040136f6a84ab1a8829ef0061239cc5"
+  },
+  "PRIVATE_SAFE_ACACIA": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Acacia Safe",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Acacia Safe",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "2x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can only be opened by you",
+     "color": 16777215
+    }
+   ],
+   "texture": "8668cdd8b4478c99ee634506a8cf2279214db66f505dd9af259aee7fea1edf0e"
+  },
+  "PRIVATE_SAFE_DARK_OAK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Dark Oak Safe",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Dark Oak Safe",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "2x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can only be opened by you",
+     "color": 16777215
+    }
+   ],
+   "texture": "6c38c9b2fd11c9b020813a8710a67fbeac56b61e9235f5d7d89ed9b7a159d445"
+  },
+  "PRIVATE_SAFE_IRON": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Iron Safe",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Iron Safe",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "3x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can only be opened by you",
+     "color": 16777215
+    }
+   ],
+   "texture": "e8e5544af7f5489cc27491ca68fa92384b8ea5cf20b5c8198adb7bfd12bc2bc2"
+  },
+  "PRIVATE_SAFE_GOLD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Golden Safe",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Golden Safe",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "4x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can only be opened by you",
+     "color": 16777215
+    }
+   ],
+   "texture": "452ceed064835ea232e656a73f82ed761827859c913449314b8fd21b3d11d6"
+  },
+  "PRIVATE_SAFE_DIAMOND": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Diamond Safe",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Diamond Safe",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "5x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can only be opened by you",
+     "color": 16777215
+    }
+   ],
+   "texture": "3adbcfb288215a8d153ddfddb36bd2ed7a37add35662f8633f711d2dfceb417c"
+  },
+  "PRIVATE_SAFE_EMERALD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Emerald Safe",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Emerald Safe",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "6x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can only be opened by you",
+     "color": 16777215
+    }
+   ],
+   "texture": "6ad35ebdb125fba421298d42c202c77c75b42cc99c94939f637640ac181f"
+  },
+  "PRIVATE_SAFE_OBSIDIAN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Obsidian Safe",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Obsidian Safe",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "4x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": "Withstands Explosions",
+     "color": 5636090
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can only be opened by you",
+     "color": 16777215
+    }
+   ],
+   "texture": "855be873652cbfdf4d88fa81276d248d2b7eef7a6d4f3edcc92fe57585bf4d"
+  },
+  "PRIVATE_SAFE_STEEL": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Steel Safe",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Steel Safe",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "5x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": "Withstands Explosions",
+     "color": 5636090
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can only be opened by you",
+     "color": 16777215
+    }
+   ],
+   "texture": "69cb3d19db529a215cf62697591cc13fb8c786a8f27b7528c32ac2986b9670c4"
+  },
+  "OAK_CHEST": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Oak chest",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Oak chest",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "2x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can be opened by anyone",
+     "color": 16777215
+    },
+    {
+     "text": "who can open Chests in your Area",
+     "color": 16777215
+    }
+   ],
+   "texture": "58c1988e33dcdfeffd619b92ab9f47cf5c3c6d7ddad42637d3eaaab2757"
+  },
+  "BIRCH_CHEST": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Birch chest",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Birch chest",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "2x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can be opened by anyone",
+     "color": 16777215
+    },
+    {
+     "text": "who can open Chests in your Area",
+     "color": 16777215
+    }
+   ],
+   "texture": "27f7cb2d4ec0e0c61e79a06cf04b0d16105f77da96913a689a4dc95277b9373b"
+  },
+  "SPRUCE_CHEST": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Spruce chest",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Spruce chest",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "2x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can be opened by anyone",
+     "color": 16777215
+    },
+    {
+     "text": "who can open Chests in your Area",
+     "color": 16777215
+    }
+   ],
+   "texture": "2ef5b0a453051157bd64bcd8c720d06fe78ebc48553c4c0e5b9931265b1ae75c"
+  },
+  "JUNGLE_CHEST": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Jungle chest",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Jungle chest",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "2x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can be opened by anyone",
+     "color": 16777215
+    },
+    {
+     "text": "who can open Chests in your Area",
+     "color": 16777215
+    }
+   ],
+   "texture": "b132212a6e603307896e7a43565972657040136f6a84ab1a8829ef0061239cc5"
+  },
+  "ACACIA_CHEST": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Acacia chest",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Acacia chest",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "2x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can be opened by anyone",
+     "color": 16777215
+    },
+    {
+     "text": "who can open Chests in your Area",
+     "color": 16777215
+    }
+   ],
+   "texture": "8668cdd8b4478c99ee634506a8cf2279214db66f505dd9af259aee7fea1edf0e"
+  },
+  "DARK_OAK_CHEST": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Dark Oak chest",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Dark Oak chest",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "2x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can be opened by anyone",
+     "color": 16777215
+    },
+    {
+     "text": "who can open Chests in your Area",
+     "color": 16777215
+    }
+   ],
+   "texture": "6c38c9b2fd11c9b020813a8710a67fbeac56b61e9235f5d7d89ed9b7a159d445"
+  },
+  "IRON_CHEST": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Iron chest",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Iron chest",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "3x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can be opened by anyone",
+     "color": 16777215
+    },
+    {
+     "text": "who can open Chests in your Area",
+     "color": 16777215
+    }
+   ],
+   "texture": "e8e5544af7f5489cc27491ca68fa92384b8ea5cf20b5c8198adb7bfd12bc2bc2"
+  },
+  "GOLDEN_CHEST": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Golden chest",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Golden chest",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "4x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can be opened by anyone",
+     "color": 16777215
+    },
+    {
+     "text": "who can open Chests in your Area",
+     "color": 16777215
+    }
+   ],
+   "texture": "452ceed064835ea232e656a73f82ed761827859c913449314b8fd21b3d11d6"
+  },
+  "DIAMOND_CHEST": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Diamond chest",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Diamond chest",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "5x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can be opened by anyone",
+     "color": 16777215
+    },
+    {
+     "text": "who can open Chests in your Area",
+     "color": 16777215
+    }
+   ],
+   "texture": "3adbcfb288215a8d153ddfddb36bd2ed7a37add35662f8633f711d2dfceb417c"
+  },
+  "EMERALD_CHEST": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Emerald chest",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Emerald chest",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "6x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can be opened by anyone",
+     "color": 16777215
+    },
+    {
+     "text": "who can open Chests in your Area",
+     "color": 16777215
+    }
+   ],
+   "texture": "6ad35ebdb125fba421298d42c202c77c75b42cc99c94939f637640ac181f"
+  },
+  "OBSIDIAN_CHEST": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Obsidian chest",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Obsidian chest",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "4x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": "Withstands Explosions",
+     "color": 5636090
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can be opened by anyone",
+     "color": 16777215
+    },
+    {
+     "text": "who can open Chests in your Area",
+     "color": 16777215
+    }
+   ],
+   "texture": "855be873652cbfdf4d88fa81276d248d2b7eef7a6d4f3edcc92fe57585bf4d"
+  },
+  "STEEL_CHEST": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Steel chest",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Steel chest",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "5x9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": "Withstands Explosions",
+     "color": 5636090
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This Chest can be opened by anyone",
+     "color": 16777215
+    },
+    {
+     "text": "who can open Chests in your Area",
+     "color": 16777215
+    }
+   ],
+   "texture": "69cb3d19db529a215cf62697591cc13fb8c786a8f27b7528c32ac2986b9670c4"
+  }
+ },
+ "groups": {
+  "privatestorage": {
+   "key": "privatestorage",
+   "name": {
+    "text": "PrivateStorage",
+    "color": 16755200
+   },
+   "icon": {
+    "sf": "PRIVATE_SAFE_IRON"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "PRIVATE_SAFE_OAK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "PRIVATE_SAFE_BIRCH",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "PRIVATE_SAFE_SPRUCE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "PRIVATE_SAFE_JUNGLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "PRIVATE_SAFE_ACACIA",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "PRIVATE_SAFE_DARK_OAK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "DARK_OAK_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "DARK_OAK_LOG",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "DARK_OAK_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "DARK_OAK_LOG",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "PRIVATE_SAFE_IRON",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "CHEST",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "PRIVATE_SAFE_GOLD",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_10K",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_10K",
+     "count": 1
+    },
+    {
+     "sf": "PRIVATE_SAFE_IRON",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_10K",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_10K",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "PRIVATE_SAFE_DIAMOND",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "GLASS",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "sf": "PRIVATE_SAFE_GOLD",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "GLASS",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "PRIVATE_SAFE_EMERALD",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "GLASS",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "sf": "PRIVATE_SAFE_DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "GLASS",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "PRIVATE_SAFE_OBSIDIAN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "PRIVATE_SAFE_IRON",
+     "count": 1
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "PRIVATE_SAFE_STEEL",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "PRIVATE_SAFE_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "GOLD_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "OAK_CHEST",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 1
+    },
+    {
+     "item": "CHEST",
+     "count": 1
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "BIRCH_CHEST",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 1
+    },
+    {
+     "item": "CHEST",
+     "count": 1
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "SPRUCE_CHEST",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 1
+    },
+    {
+     "item": "CHEST",
+     "count": 1
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "JUNGLE_CHEST",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 1
+    },
+    {
+     "item": "CHEST",
+     "count": 1
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "ACACIA_CHEST",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 1
+    },
+    {
+     "item": "CHEST",
+     "count": 1
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "DARK_OAK_CHEST",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "DARK_OAK_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "DARK_OAK_LOG",
+     "count": 1
+    },
+    {
+     "item": "CHEST",
+     "count": 1
+    },
+    {
+     "item": "DARK_OAK_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "DARK_OAK_LOG",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "IRON_CHEST",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "CHEST",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "GOLDEN_CHEST",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_8K",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_8K",
+     "count": 1
+    },
+    {
+     "sf": "IRON_CHEST",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_8K",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_8K",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "DIAMOND_CHEST",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "GLASS",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "sf": "GOLDEN_CHEST",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "GLASS",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "EMERALD_CHEST",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "GLASS",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "sf": "DIAMOND_CHEST",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "GLASS",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "OBSIDIAN_CHEST",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "IRON_CHEST",
+     "count": 1
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "privatestorage",
+   "out": "STEEL_CHEST",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "OBSIDIAN_CHEST",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "IRON_NUGGET",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "wooden_safes",
+   "id": 3500,
+   "name": "Magical Storage",
+   "cost": 8,
+   "items": [
+    "PRIVATE_SAFE_OAK",
+    "PRIVATE_SAFE_BIRCH",
+    "PRIVATE_SAFE_SPRUCE",
+    "PRIVATE_SAFE_JUNGLE",
+    "PRIVATE_SAFE_ACACIA",
+    "PRIVATE_SAFE_DARK_OAK"
+   ]
+  },
+  {
+   "key": "metal_safes",
+   "id": 3501,
+   "name": "Upgraded Storage",
+   "cost": 16,
+   "items": [
+    "PRIVATE_SAFE_IRON",
+    "PRIVATE_SAFE_GOLD",
+    "PRIVATE_SAFE_DIAMOND"
+   ]
+  },
+  {
+   "key": "gem_safes",
+   "id": 3502,
+   "name": "Top Tier Storage",
+   "cost": 20,
+   "items": [
+    "PRIVATE_SAFE_EMERALD"
+   ]
+  },
+  {
+   "key": "hardened_safes",
+   "id": 3503,
+   "name": "Hardened Storage",
+   "cost": 24,
+   "items": [
+    "PRIVATE_SAFE_OBSIDIAN",
+    "PRIVATE_SAFE_STEEL"
+   ]
+  },
+  {
+   "key": "wooden_chests",
+   "id": 3504,
+   "name": "Top Tier Storage",
+   "cost": 20,
+   "items": [
+    "OAK_CHEST",
+    "BIRCH_CHEST",
+    "SPRUCE_CHEST",
+    "JUNGLE_CHEST",
+    "ACACIA_CHEST",
+    "DARK_OAK_CHEST"
+   ]
+  },
+  {
+   "key": "metal_chests",
+   "id": 3505,
+   "name": "Improved Storage",
+   "cost": 16,
+   "items": [
+    "IRON_CHEST",
+    "GOLDEN_CHEST",
+    "DIAMOND_CHEST",
+    "EMERALD_CHEST"
+   ]
+  },
+  {
+   "key": "hardened_chests",
+   "id": 3506,
+   "name": "Hardened Storage",
+   "cost": 24,
+   "items": [
+    "OBSIDIAN_CHEST",
+    "STEEL_CHEST"
+   ]
+  }
+ ]
+}

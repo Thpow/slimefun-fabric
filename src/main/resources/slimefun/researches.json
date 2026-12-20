@@ -1,0 +1,2556 @@
+[
+ {
+  "key": "walking_sticks",
+  "id": 0,
+  "name": "Walking Sticks",
+  "cost": 1,
+  "items": [
+   "GRANDMAS_WALKING_STICK",
+   "GRANDPAS_WALKING_STICK"
+  ]
+ },
+ {
+  "key": "portable_crafter",
+  "id": 1,
+  "name": "Portable Crafter",
+  "cost": 1,
+  "items": [
+   "PORTABLE_CRAFTER"
+  ]
+ },
+ {
+  "key": "fortune_cookie",
+  "id": 2,
+  "name": "Fortune Cookie",
+  "cost": 1,
+  "items": [
+   "FORTUNE_COOKIE"
+  ]
+ },
+ {
+  "key": "portable_dustbin",
+  "id": 4,
+  "name": "Portable Dustbin",
+  "cost": 2,
+  "items": [
+   "PORTABLE_DUSTBIN"
+  ]
+ },
+ {
+  "key": "meat_jerky",
+  "id": 5,
+  "name": "Jerkys",
+  "cost": 2,
+  "items": [
+   "BEEF_JERKY",
+   "FISH_JERKY",
+   "RABBIT_JERKY",
+   "MUTTON_JERKY",
+   "CHICKEN_JERKY",
+   "PORK_JERKY"
+  ]
+ },
+ {
+  "key": "armor_forge",
+  "id": 6,
+  "name": "Armor Crafting",
+  "cost": 2,
+  "items": [
+   "ARMOR_FORGE"
+  ]
+ },
+ {
+  "key": "glowstone_armor",
+  "id": 7,
+  "name": "Glowstone Armor",
+  "cost": 3,
+  "items": [
+   "GLOWSTONE_HELMET",
+   "GLOWSTONE_CHESTPLATE",
+   "GLOWSTONE_LEGGINGS",
+   "GLOWSTONE_BOOTS"
+  ]
+ },
+ {
+  "key": "lumps",
+  "id": 8,
+  "name": "Lumps and Magic",
+  "cost": 3,
+  "items": [
+   "MAGIC_LUMP_1",
+   "MAGIC_LUMP_2",
+   "MAGIC_LUMP_3",
+   "ENDER_LUMP_1",
+   "ENDER_LUMP_2",
+   "ENDER_LUMP_3"
+  ]
+ },
+ {
+  "key": "ender_backpack",
+  "id": 9,
+  "name": "Ender Backpack",
+  "cost": 4,
+  "items": [
+   "ENDER_BACKPACK"
+  ]
+ },
+ {
+  "key": "ender_armor",
+  "id": 10,
+  "name": "Ender Armor",
+  "cost": 4,
+  "items": [
+   "ENDER_HELMET",
+   "ENDER_CHESTPLATE",
+   "ENDER_LEGGINGS",
+   "ENDER_BOOTS"
+  ]
+ },
+ {
+  "key": "magic_eye_of_ender",
+  "id": 11,
+  "name": "Magic Eye of Ender",
+  "cost": 4,
+  "items": [
+   "MAGIC_EYE_OF_ENDER"
+  ]
+ },
+ {
+  "key": "magic_sugar",
+  "id": 12,
+  "name": "Magic Sugar",
+  "cost": 4,
+  "items": [
+   "MAGIC_SUGAR"
+  ]
+ },
+ {
+  "key": "monster_jerky",
+  "id": 13,
+  "name": "Monster Jerky",
+  "cost": 5,
+  "items": [
+   "MONSTER_JERKY"
+  ]
+ },
+ {
+  "key": "slime_armor",
+  "id": 14,
+  "name": "Slime Armor",
+  "cost": 5,
+  "items": [
+   "SLIME_HELMET",
+   "SLIME_CHESTPLATE",
+   "SLIME_LEGGINGS",
+   "SLIME_BOOTS"
+  ]
+ },
+ {
+  "key": "sword_of_beheading",
+  "id": 15,
+  "name": "Sword of Beheading",
+  "cost": 6,
+  "items": [
+   "SWORD_OF_BEHEADING"
+  ]
+ },
+ {
+  "key": "basic_circuit_board",
+  "id": 16,
+  "name": "Electric Work",
+  "cost": 8,
+  "items": [
+   "BASIC_CIRCUIT_BOARD"
+  ]
+ },
+ {
+  "key": "advanced_circuit_board",
+  "id": 17,
+  "name": "Advanced Electricity",
+  "cost": 9,
+  "items": [
+   "ADVANCED_CIRCUIT_BOARD"
+  ]
+ },
+ {
+  "key": "smeltery",
+  "id": 18,
+  "name": "Hot Smelting",
+  "cost": 10,
+  "items": [
+   "SMELTERY"
+  ]
+ },
+ {
+  "key": "steel",
+  "id": 19,
+  "name": "Steel Age",
+  "cost": 11,
+  "items": [
+   "STEEL_INGOT"
+  ]
+ },
+ {
+  "key": "misc_power_items",
+  "id": 20,
+  "name": "Important Power-Related Items",
+  "cost": 12,
+  "items": [
+   "SULFATE",
+   "POWER_CRYSTAL"
+  ]
+ },
+ {
+  "key": "battery",
+  "id": 21,
+  "name": "Your first Battery",
+  "cost": 10,
+  "items": [
+   "BATTERY"
+  ]
+ },
+ {
+  "key": "steel_plate",
+  "id": 22,
+  "name": "Steel Plating",
+  "cost": 14,
+  "items": [
+   "STEEL_PLATE"
+  ]
+ },
+ {
+  "key": "steel_thruster",
+  "id": 23,
+  "name": "Steel Thruster",
+  "cost": 14,
+  "items": [
+   "STEEL_THRUSTER"
+  ]
+ },
+ {
+  "key": "parachute",
+  "id": 24,
+  "name": "Parachute",
+  "cost": 15,
+  "items": [
+   "PARACHUTE"
+  ]
+ },
+ {
+  "key": "grappling_hook",
+  "id": 25,
+  "name": "Grappling Hook",
+  "cost": 15,
+  "items": [
+   "GRAPPLING_HOOK",
+   "HOOK",
+   "CHAIN"
+  ]
+ },
+ {
+  "key": "jetpacks",
+  "id": 26,
+  "name": "Jetpacks",
+  "cost": 22,
+  "items": [
+   "DURALUMIN_JETPACK",
+   "BILLON_JETPACK",
+   "SOLDER_JETPACK",
+   "STEEL_JETPACK",
+   "DAMASCUS_STEEL_JETPACK",
+   "REINFORCED_ALLOY_JETPACK"
+  ]
+ },
+ {
+  "key": "multitools",
+  "id": 27,
+  "name": "Multi Tools",
+  "cost": 18,
+  "items": [
+   "DURALUMIN_MULTI_TOOL",
+   "SOLDER_MULTI_TOOL",
+   "BILLON_MULTI_TOOL",
+   "STEEL_MULTI_TOOL",
+   "DAMASCUS_STEEL_MULTI_TOOL",
+   "REINFORCED_ALLOY_MULTI_TOOL"
+  ]
+ },
+ {
+  "key": "solar_panel_and_helmet",
+  "id": 28,
+  "name": "Solar Power",
+  "cost": 17,
+  "items": [
+   "SOLAR_PANEL",
+   "SOLAR_HELMET"
+  ]
+ },
+ {
+  "key": "elemental_staff",
+  "id": 29,
+  "name": "Elemental Staves",
+  "cost": 17,
+  "items": [
+   "STAFF_ELEMENTAL"
+  ]
+ },
+ {
+  "key": "grind_stone",
+  "id": 30,
+  "name": "Grind Stone",
+  "cost": 4,
+  "items": [
+   "GRIND_STONE"
+  ]
+ },
+ {
+  "key": "cactus_armor",
+  "id": 31,
+  "name": "Cactus Suit",
+  "cost": 5,
+  "items": [
+   "CACTUS_BOOTS",
+   "CACTUS_CHESTPLATE",
+   "CACTUS_HELMET",
+   "CACTUS_LEGGINGS"
+  ]
+ },
+ {
+  "key": "gold_pan",
+  "id": 32,
+  "name": "Gold Pan",
+  "cost": 5,
+  "items": [
+   "GOLD_PAN"
+  ]
+ },
+ {
+  "key": "magical_book_cover",
+  "id": 33,
+  "name": "Magical Book Binding",
+  "cost": 5,
+  "items": [
+   "MAGICAL_BOOK_COVER"
+  ]
+ },
+ {
+  "key": "slimefun_metals",
+  "id": 34,
+  "name": "New Metals",
+  "cost": 6,
+  "items": [
+   "COPPER_INGOT",
+   "TIN_INGOT",
+   "SILVER_INGOT",
+   "LEAD_INGOT",
+   "ALUMINUM_INGOT",
+   "ZINC_INGOT",
+   "MAGNESIUM_INGOT"
+  ]
+ },
+ {
+  "key": "ore_crusher",
+  "id": 35,
+  "name": "Ore Doubling",
+  "cost": 6,
+  "items": [
+   "ORE_CRUSHER"
+  ]
+ },
+ {
+  "key": "bronze",
+  "id": 36,
+  "name": "Bronze Creation",
+  "cost": 8,
+  "items": [
+   "BRONZE_INGOT"
+  ]
+ },
+ {
+  "key": "alloys",
+  "id": 37,
+  "name": "Advanced Alloys",
+  "cost": 12,
+  "items": [
+   "BILLON_INGOT",
+   "DURALUMIN_INGOT",
+   "ALUMINUM_BRASS_INGOT",
+   "ALUMINUM_BRONZE_INGOT",
+   "SOLDER_INGOT",
+   "CORINTHIAN_BRONZE_INGOT",
+   "BRASS_INGOT"
+  ]
+ },
+ {
+  "key": "compressor_and_carbon",
+  "id": 38,
+  "name": "Carbon Creation",
+  "cost": 9,
+  "items": [
+   "COMPRESSOR",
+   "CARBON"
+  ]
+ },
+ {
+  "key": "gilded_iron_armor",
+  "id": 40,
+  "name": "Gilded Iron Armor",
+  "cost": 16,
+  "items": [
+   "GILDED_IRON_HELMET",
+   "GILDED_IRON_CHESTPLATE",
+   "GILDED_IRON_LEGGINGS",
+   "GILDED_IRON_BOOTS"
+  ]
+ },
+ {
+  "key": "synthetic_diamond",
+  "id": 41,
+  "name": "Synthetic Diamonds",
+  "cost": 10,
+  "items": [
+   "COMPRESSED_CARBON",
+   "CARBON_CHUNK",
+   "SYNTHETIC_DIAMOND"
+  ]
+ },
+ {
+  "key": "pressure_chamber",
+  "id": 42,
+  "name": "Pressure Chamber",
+  "cost": 14,
+  "items": [
+   "PRESSURE_CHAMBER"
+  ]
+ },
+ {
+  "key": "synthetic_sapphire",
+  "id": 43,
+  "name": "Synthetic Sapphires",
+  "cost": 16,
+  "items": [
+   "SYNTHETIC_SAPPHIRE"
+  ]
+ },
+ {
+  "key": "damascus_steel",
+  "id": 45,
+  "name": "Damascus Steel",
+  "cost": 17,
+  "items": [
+   "DAMASCUS_STEEL_INGOT"
+  ]
+ },
+ {
+  "key": "damascus_steel_armor",
+  "id": 46,
+  "name": "Damascus Steel Armor",
+  "cost": 18,
+  "items": [
+   "DAMASCUS_STEEL_HELMET",
+   "DAMASCUS_STEEL_CHESTPLATE",
+   "DAMASCUS_STEEL_LEGGINGS",
+   "DAMASCUS_STEEL_BOOTS"
+  ]
+ },
+ {
+  "key": "reinforced_alloy",
+  "id": 47,
+  "name": "Reinforced Alloy",
+  "cost": 22,
+  "items": [
+   "HARDENED_METAL_INGOT",
+   "REINFORCED_ALLOY_INGOT"
+  ]
+ },
+ {
+  "key": "carbonado",
+  "id": 48,
+  "name": "Black Diamonds",
+  "cost": 26,
+  "items": [
+   "RAW_CARBONADO",
+   "CARBONADO"
+  ]
+ },
+ {
+  "key": "magic_workbench",
+  "id": 50,
+  "name": "Magic Workbench",
+  "cost": 12,
+  "items": [
+   "MAGIC_WORKBENCH"
+  ]
+ },
+ {
+  "key": "wind_staff",
+  "id": 51,
+  "name": "Wind Staff",
+  "cost": 17,
+  "items": [
+   "STAFF_ELEMENTAL_WIND"
+  ]
+ },
+ {
+  "key": "reinforced_armor",
+  "id": 52,
+  "name": "Reinforced Armor",
+  "cost": 26,
+  "items": [
+   "REINFORCED_ALLOY_HELMET",
+   "REINFORCED_ALLOY_CHESTPLATE",
+   "REINFORCED_ALLOY_LEGGINGS",
+   "REINFORCED_ALLOY_BOOTS"
+  ]
+ },
+ {
+  "key": "ore_washer",
+  "id": 53,
+  "name": "Ore Washer",
+  "cost": 5,
+  "items": [
+   "ORE_WASHER",
+   "STONE_CHUNK",
+   "SIFTED_ORE"
+  ]
+ },
+ {
+  "key": "gold_carats",
+  "id": 54,
+  "name": "Pure Gold",
+  "cost": 7,
+  "items": [
+   "GOLD_4K",
+   "GOLD_6K",
+   "GOLD_8K",
+   "GOLD_10K",
+   "GOLD_12K",
+   "GOLD_14K",
+   "GOLD_16K",
+   "GOLD_18K",
+   "GOLD_20K",
+   "GOLD_22K",
+   "GOLD_24K"
+  ]
+ },
+ {
+  "key": "silicon",
+  "id": 55,
+  "name": "Silicon Valley",
+  "cost": 12,
+  "items": [
+   "SILICON",
+   "FERROSILICON"
+  ]
+ },
+ {
+  "key": "fire_staff",
+  "id": 56,
+  "name": "Fire Staff",
+  "cost": 2,
+  "items": [
+   "STAFF_ELEMENTAL_FIRE"
+  ]
+ },
+ {
+  "key": "smelters_pickaxe",
+  "id": 57,
+  "name": "Smelters Pickaxe",
+  "cost": 17,
+  "items": [
+   "SMELTERS_PICKAXE"
+  ]
+ },
+ {
+  "key": "common_talisman",
+  "id": 58,
+  "name": "Common Talisman",
+  "cost": 14,
+  "items": [
+   "COMMON_TALISMAN"
+  ]
+ },
+ {
+  "key": "anvil_talisman",
+  "id": 59,
+  "name": "Talisman of the Anvil",
+  "cost": 18,
+  "items": [
+   "ANVIL_TALISMAN"
+  ]
+ },
+ {
+  "key": "miner_talisman",
+  "id": 60,
+  "name": "Talisman of the Miner",
+  "cost": 18,
+  "items": [
+   "MINER_TALISMAN"
+  ]
+ },
+ {
+  "key": "hunter_talisman",
+  "id": 61,
+  "name": "Talisman of the Hunter",
+  "cost": 18,
+  "items": [
+   "HUNTER_TALISMAN"
+  ]
+ },
+ {
+  "key": "lava_talisman",
+  "id": 62,
+  "name": "Talisman of the Lava Walker",
+  "cost": 18,
+  "items": [
+   "LAVA_TALISMAN"
+  ]
+ },
+ {
+  "key": "water_talisman",
+  "id": 63,
+  "name": "Talisman of the Water Breather",
+  "cost": 18,
+  "items": [
+   "WATER_TALISMAN"
+  ]
+ },
+ {
+  "key": "angel_talisman",
+  "id": 64,
+  "name": "Talisman of the Angel",
+  "cost": 18,
+  "items": [
+   "ANGEL_TALISMAN"
+  ]
+ },
+ {
+  "key": "fire_talisman",
+  "id": 65,
+  "name": "Talisman of the Firefighter",
+  "cost": 18,
+  "items": [
+   "FIRE_TALISMAN"
+  ]
+ },
+ {
+  "key": "lava_crystal",
+  "id": 67,
+  "name": "Firey Situation",
+  "cost": 14,
+  "items": [
+   "LAVA_CRYSTAL"
+  ]
+ },
+ {
+  "key": "magician_talisman",
+  "id": 68,
+  "name": "Talisman of the Magician",
+  "cost": 20,
+  "items": [
+   "MAGICIAN_TALISMAN"
+  ]
+ },
+ {
+  "key": "traveller_talisman",
+  "id": 69,
+  "name": "Talisman of the Traveller",
+  "cost": 20,
+  "items": [
+   "TRAVELLER_TALISMAN"
+  ]
+ },
+ {
+  "key": "warrior_talisman",
+  "id": 70,
+  "name": "Talisman of the Warrior",
+  "cost": 20,
+  "items": [
+   "WARRIOR_TALISMAN"
+  ]
+ },
+ {
+  "key": "knight_talisman",
+  "id": 71,
+  "name": "Talisman of the Knight",
+  "cost": 20,
+  "items": [
+   "KNIGHT_TALISMAN"
+  ]
+ },
+ {
+  "key": "gilded_iron",
+  "id": 72,
+  "name": "Shiny Iron",
+  "cost": 11,
+  "items": [
+   "GILDED_IRON"
+  ]
+ },
+ {
+  "key": "synthetic_emerald",
+  "id": 73,
+  "name": "Fake Gem",
+  "cost": 17,
+  "items": [
+   "SYNTHETIC_EMERALD"
+  ]
+ },
+ {
+  "key": "chainmail_armor",
+  "id": 74,
+  "name": "Chainmail Armor",
+  "cost": 8,
+  "items": [
+   "CHAIN_HELMET",
+   "CHAIN_CHESTPLATE",
+   "CHAIN_LEGGINGS",
+   "CHAIN_BOOTS"
+  ]
+ },
+ {
+  "key": "whirlwind_talisman",
+  "id": 75,
+  "name": "Talisman of the Whirlwind",
+  "cost": 19,
+  "items": [
+   "WHIRLWIND_TALISMAN"
+  ]
+ },
+ {
+  "key": "wizard_talisman",
+  "id": 76,
+  "name": "Talisman of the Wizard",
+  "cost": 22,
+  "items": [
+   "WIZARD_TALISMAN"
+  ]
+ },
+ {
+  "key": "lumber_axe",
+  "id": 77,
+  "name": "Lumber Axe",
+  "cost": 21,
+  "items": [
+   "LUMBER_AXE"
+  ]
+ },
+ {
+  "key": "hazmat_suit",
+  "id": 79,
+  "name": "Hazmat Suit",
+  "cost": 21,
+  "items": [
+   "SCUBA_HELMET",
+   "HAZMAT_CHESTPLATE",
+   "HAZMAT_LEGGINGS",
+   "RUBBER_BOOTS"
+  ]
+ },
+ {
+  "key": "uranium",
+  "id": 80,
+  "name": "Radioactive",
+  "cost": 30,
+  "items": [
+   "TINY_URANIUM",
+   "SMALL_URANIUM",
+   "URANIUM"
+  ]
+ },
+ {
+  "key": "crushed_ore",
+  "id": 81,
+  "name": "Ore Purification",
+  "cost": 25,
+  "items": [
+   "CRUSHED_ORE",
+   "PULVERIZED_ORE",
+   "PURE_ORE_CLUSTER"
+  ]
+ },
+ {
+  "key": "redstone_alloy",
+  "id": 84,
+  "name": "Redstone Alloy",
+  "cost": 16,
+  "items": [
+   "REDSTONE_ALLOY"
+  ]
+ },
+ {
+  "key": "carbonado_tools",
+  "id": 85,
+  "name": "Top Tier Machines",
+  "cost": 24,
+  "items": [
+   "CARBONADO_MULTI_TOOL",
+   "CARBONADO_JETPACK",
+   "CARBONADO_JETBOOTS"
+  ]
+ },
+ {
+  "key": "first_aid",
+  "id": 86,
+  "name": "First Aid",
+  "cost": 2,
+  "items": [
+   "CLOTH",
+   "RAG",
+   "BANDAGE",
+   "SPLINT",
+   "CAN",
+   "VITAMINS",
+   "MEDICINE"
+  ]
+ },
+ {
+  "key": "gold_armor",
+  "id": 87,
+  "name": "Shiny Armor",
+  "cost": 13,
+  "items": [
+   "GOLD_12K_HELMET",
+   "GOLD_12K_CHESTPLATE",
+   "GOLD_12K_LEGGINGS",
+   "GOLD_12K_BOOTS"
+  ]
+ },
+ {
+  "key": "night_vision_googles",
+  "id": 89,
+  "name": "Night Vision Goggles",
+  "cost": 10,
+  "items": [
+   "NIGHT_VISION_GOGGLES"
+  ]
+ },
+ {
+  "key": "pickaxe_of_containment",
+  "id": 90,
+  "name": "Pickaxe of Containment",
+  "cost": 14,
+  "items": [
+   "PICKAXE_OF_CONTAINMENT",
+   "BROKEN_SPAWNER"
+  ]
+ },
+ {
+  "key": "table_saw",
+  "id": 92,
+  "name": "Table Saw",
+  "cost": 4,
+  "items": [
+   "TABLE_SAW"
+  ]
+ },
+ {
+  "key": "slime_steel_armor",
+  "id": 93,
+  "name": "Slimy Steel Armor",
+  "cost": 27,
+  "items": [
+   "SLIME_STEEL_HELMET",
+   "SLIME_STEEL_CHESTPLATE",
+   "SLIME_STEEL_LEGGINGS",
+   "SLIME_STEEL_BOOTS"
+  ]
+ },
+ {
+  "key": "blade_of_vampires",
+  "id": 94,
+  "name": "Blade of Vampires",
+  "cost": 26,
+  "items": [
+   "BLADE_OF_VAMPIRES"
+  ]
+ },
+ {
+  "key": "water_staff",
+  "id": 96,
+  "name": "Water Staff",
+  "cost": 8,
+  "items": [
+   "STAFF_ELEMENTAL_WATER"
+  ]
+ },
+ {
+  "key": "24k_gold_block",
+  "id": 97,
+  "name": "Golden City",
+  "cost": 19,
+  "items": [
+   "GOLD_24K_BLOCK"
+  ]
+ },
+ {
+  "key": "composter",
+  "id": 99,
+  "name": "Composting Dirt",
+  "cost": 3,
+  "items": [
+   "COMPOSTER"
+  ]
+ },
+ {
+  "key": "farmer_shoes",
+  "id": 100,
+  "name": "Farmer Shoes",
+  "cost": 4,
+  "items": [
+   "FARMER_SHOES"
+  ]
+ },
+ {
+  "key": "explosive_tools",
+  "id": 101,
+  "name": "Explosive Tools",
+  "cost": 30,
+  "items": [
+   "EXPLOSIVE_PICKAXE",
+   "EXPLOSIVE_SHOVEL"
+  ]
+ },
+ {
+  "key": "automated_panning_machine",
+  "id": 102,
+  "name": "Automated Gold Pan",
+  "cost": 17,
+  "items": [
+   "AUTOMATED_PANNING_MACHINE"
+  ]
+ },
+ {
+  "key": "boots_of_the_stomper",
+  "id": 103,
+  "name": "Boots of the Stomper",
+  "cost": 19,
+  "items": [
+   "BOOTS_OF_THE_STOMPER"
+  ]
+ },
+ {
+  "key": "pickaxe_of_the_seeker",
+  "id": 104,
+  "name": "Pickaxe of the Seeker",
+  "cost": 19,
+  "items": [
+   "PICKAXE_OF_THE_SEEKER"
+  ]
+ },
+ {
+  "key": "backpacks",
+  "id": 105,
+  "name": "Backpacks",
+  "cost": 15,
+  "items": [
+   "LARGE_BACKPACK",
+   "MEDIUM_BACKPACK",
+   "SMALL_BACKPACK"
+  ]
+ },
+ {
+  "key": "woven_backpack",
+  "id": 106,
+  "name": "Woven Backpack",
+  "cost": 19,
+  "items": [
+   "WOVEN_BACKPACK"
+  ]
+ },
+ {
+  "key": "crucible",
+  "id": 107,
+  "name": "Crucible",
+  "cost": 13,
+  "items": [
+   "CRUCIBLE"
+  ]
+ },
+ {
+  "key": "gilded_backpack",
+  "id": 108,
+  "name": "Gilded Backpack",
+  "cost": 22,
+  "items": [
+   "GILDED_BACKPACK"
+  ]
+ },
+ {
+  "key": "armored_jetpack",
+  "id": 111,
+  "name": "Armored Jetpack",
+  "cost": 27,
+  "items": [
+   "ARMORED_JETPACK"
+  ]
+ },
+ {
+  "key": "ender_talismans",
+  "id": 112,
+  "name": "Ender Talismans",
+  "cost": 28,
+  "items": []
+ },
+ {
+  "key": "nickel_and_cobalt",
+  "id": 115,
+  "name": "Even more Ores",
+  "cost": 10,
+  "items": [
+   "NICKEL_INGOT",
+   "COBALT_INGOT"
+  ]
+ },
+ {
+  "key": "magnet",
+  "id": 116,
+  "name": "Magnetic Metals",
+  "cost": 16,
+  "items": [
+   "MAGNET"
+  ]
+ },
+ {
+  "key": "infused_magnet",
+  "id": 117,
+  "name": "Infused Magnets",
+  "cost": 18,
+  "items": [
+   "INFUSED_MAGNET"
+  ]
+ },
+ {
+  "key": "cobalt_pickaxe",
+  "id": 118,
+  "name": "Speedy Pickaxe",
+  "cost": 14,
+  "items": [
+   "COBALT_PICKAXE"
+  ]
+ },
+ {
+  "key": "essence_of_afterlife",
+  "id": 119,
+  "name": "Necromancy",
+  "cost": 19,
+  "items": [
+   "NECROTIC_SKULL",
+   "ESSENCE_OF_AFTERLIFE"
+  ]
+ },
+ {
+  "key": "bound_backpack",
+  "id": 120,
+  "name": "Soulbound Storage",
+  "cost": 22,
+  "items": [
+   "BOUND_BACKPACK"
+  ]
+ },
+ {
+  "key": "jetboots",
+  "id": 121,
+  "name": "Jet Boots",
+  "cost": 25,
+  "items": [
+   "DURALUMIN_JETBOOTS",
+   "BILLON_JETBOOTS",
+   "SOLDER_JETBOOTS",
+   "STEEL_JETBOOTS",
+   "DAMASCUS_STEEL_JETBOOTS",
+   "REINFORCED_ALLOY_JETBOOTS"
+  ]
+ },
+ {
+  "key": "armored_jetboots",
+  "id": 122,
+  "name": "Armored Jet Boots",
+  "cost": 27,
+  "items": [
+   "ARMORED_JETBOOTS"
+  ]
+ },
+ {
+  "key": "seismic_axe",
+  "id": 123,
+  "name": "Seismic Axe",
+  "cost": 29,
+  "items": [
+   "SEISMIC_AXE"
+  ]
+ },
+ {
+  "key": "pickaxe_of_vein_mining",
+  "id": 124,
+  "name": "Pickaxe of Vein Mining",
+  "cost": 29,
+  "items": [
+   "PICKAXE_OF_VEIN_MINING"
+  ]
+ },
+ {
+  "key": "bound_weapons",
+  "id": 125,
+  "name": "Soulbound Weapons",
+  "cost": 29,
+  "items": [
+   "SOULBOUND_SWORD",
+   "SOULBOUND_BOW",
+   "SOULBOUND_TRIDENT"
+  ]
+ },
+ {
+  "key": "bound_tools",
+  "id": 126,
+  "name": "Soulbound Tools",
+  "cost": 29,
+  "items": [
+   "SOULBOUND_PICKAXE",
+   "SOULBOUND_AXE",
+   "SOULBOUND_SHOVEL",
+   "SOULBOUND_HOE"
+  ]
+ },
+ {
+  "key": "bound_armor",
+  "id": 127,
+  "name": "Soulbound Armor",
+  "cost": 29,
+  "items": [
+   "SOULBOUND_HELMET",
+   "SOULBOUND_CHESTPLATE",
+   "SOULBOUND_LEGGINGS",
+   "SOULBOUND_BOOTS"
+  ]
+ },
+ {
+  "key": "juicer",
+  "id": 129,
+  "name": "Delicious Drinks",
+  "cost": 29,
+  "items": [
+   "JUICER",
+   "APPLE_JUICE",
+   "MELON_JUICE",
+   "CARROT_JUICE",
+   "PUMPKIN_JUICE",
+   "SWEET_BERRY_JUICE",
+   "GLOW_BERRY_JUICE"
+  ]
+ },
+ {
+  "key": "repaired_spawner",
+  "id": 130,
+  "name": "Repairing Spawners",
+  "cost": 15,
+  "items": [
+   "REINFORCED_SPAWNER"
+  ]
+ },
+ {
+  "key": "enhanced_furnace",
+  "id": 132,
+  "name": "Enhanced Furnace",
+  "cost": 7,
+  "items": [
+   "ENHANCED_FURNACE",
+   "ENHANCED_FURNACE_2"
+  ]
+ },
+ {
+  "key": "more_enhanced_furnaces",
+  "id": 133,
+  "name": "Better Furnaces",
+  "cost": 18,
+  "items": [
+   "ENHANCED_FURNACE_3",
+   "ENHANCED_FURNACE_4",
+   "ENHANCED_FURNACE_5",
+   "ENHANCED_FURNACE_6",
+   "ENHANCED_FURNACE_7"
+  ]
+ },
+ {
+  "key": "high_tier_enhanced_furnaces",
+  "id": 134,
+  "name": "High Tier Furnace",
+  "cost": 29,
+  "items": [
+   "ENHANCED_FURNACE_8",
+   "ENHANCED_FURNACE_9",
+   "ENHANCED_FURNACE_10",
+   "ENHANCED_FURNACE_11"
+  ]
+ },
+ {
+  "key": "reinforced_furnace",
+  "id": 135,
+  "name": "Reinforced Furnace",
+  "cost": 32,
+  "items": [
+   "REINFORCED_FURNACE"
+  ]
+ },
+ {
+  "key": "carbonado_furnace",
+  "id": 136,
+  "name": "Carbonado Edged Furnace",
+  "cost": 35,
+  "items": [
+   "CARBONADO_EDGED_FURNACE"
+  ]
+ },
+ {
+  "key": "electric_motor",
+  "id": 137,
+  "name": "Heating up",
+  "cost": 32,
+  "items": [
+   "ELECTRO_MAGNET",
+   "ELECTRIC_MOTOR",
+   "HEATING_COIL"
+  ]
+ },
+ {
+  "key": "block_placer",
+  "id": 138,
+  "name": "Block Placer",
+  "cost": 17,
+  "items": [
+   "BLOCK_PLACER"
+  ]
+ },
+ {
+  "key": "scroll_of_dimensional_teleposition",
+  "id": 142,
+  "name": "Turning things around",
+  "cost": 38,
+  "items": [
+   "SCROLL_OF_DIMENSIONAL_TELEPOSITION"
+  ]
+ },
+ {
+  "key": "special_bows",
+  "id": 143,
+  "name": "Robin Hood",
+  "cost": 22,
+  "items": [
+   "EXPLOSIVE_BOW",
+   "ICY_BOW"
+  ]
+ },
+ {
+  "key": "tome_of_knowledge_sharing",
+  "id": 144,
+  "name": "Sharing with friends",
+  "cost": 30,
+  "items": [
+   "TOME_OF_KNOWLEDGE_SHARING"
+  ]
+ },
+ {
+  "key": "flask_of_knowledge",
+  "id": 145,
+  "name": "XP Storage",
+  "cost": 13,
+  "items": [
+   "FLASK_OF_KNOWLEDGE"
+  ]
+ },
+ {
+  "key": "hardened_glass",
+  "id": 146,
+  "name": "Withstanding Explosions",
+  "cost": 15,
+  "items": [
+   "REINFORCED_PLATE",
+   "HARDENED_GLASS"
+  ]
+ },
+ {
+  "key": "golden_apple_juice",
+  "id": 149,
+  "name": "Golden potion",
+  "cost": 24,
+  "items": [
+   "GOLDEN_APPLE_JUICE"
+  ]
+ },
+ {
+  "key": "cooler",
+  "id": 150,
+  "name": "Portable Beverages",
+  "cost": 24,
+  "items": [
+   "COOLING_UNIT",
+   "COOLER"
+  ]
+ },
+ {
+  "key": "ancient_altar",
+  "id": 151,
+  "name": "Ancient Altar",
+  "cost": 15,
+  "items": [
+   "ANCIENT_PEDESTAL",
+   "ANCIENT_ALTAR"
+  ]
+ },
+ {
+  "key": "wither_proof_obsidian",
+  "id": 152,
+  "name": "Wither-Proof Obsidian",
+  "cost": 21,
+  "items": [
+   "WITHER_PROOF_OBSIDIAN"
+  ]
+ },
+ {
+  "key": "ancient_runes",
+  "id": 155,
+  "name": "Elemental Runes",
+  "cost": 15,
+  "items": [
+   "BLANK_RUNE",
+   "ANCIENT_RUNE_EARTH",
+   "ANCIENT_RUNE_WATER",
+   "ANCIENT_RUNE_AIR",
+   "ANCIENT_RUNE_FIRE"
+  ]
+ },
+ {
+  "key": "special_runes",
+  "id": 156,
+  "name": "Purple Runes",
+  "cost": 18,
+  "items": [
+   "ANCIENT_RUNE_ENDER",
+   "ANCIENT_RUNE_RAINBOW"
+  ]
+ },
+ {
+  "key": "infernal_bonemeal",
+  "id": 157,
+  "name": "Infernal Bonemeal",
+  "cost": 12,
+  "items": [
+   "INFERNAL_BONEMEAL"
+  ]
+ },
+ {
+  "key": "rainbow_blocks",
+  "id": 158,
+  "name": "Rainbow Blocks",
+  "cost": 24,
+  "items": [
+   "RAINBOW_CLAY",
+   "RAINBOW_GLASS",
+   "RAINBOW_GLASS_PANE",
+   "RAINBOW_WOOL",
+   "RAINBOW_CONCRETE",
+   "RAINBOW_GLAZED_TERRACOTTA"
+  ]
+ },
+ {
+  "key": "infused_hopper",
+  "id": 159,
+  "name": "Infused Hopper",
+  "cost": 22,
+  "items": [
+   "INFUSED_HOPPER"
+  ]
+ },
+ {
+  "key": "wither_proof_glass",
+  "id": 160,
+  "name": "Wither-Proof Glass",
+  "cost": 20,
+  "items": [
+   "WITHER_PROOF_GLASS"
+  ]
+ },
+ {
+  "key": "duct_tape",
+  "id": 161,
+  "name": "Duct Tape",
+  "cost": 14,
+  "items": [
+   "DUCT_TAPE"
+  ]
+ },
+ {
+  "key": "plastic_sheet",
+  "id": 162,
+  "name": "Plastic",
+  "cost": 25,
+  "items": [
+   "PLASTIC_SHEET"
+  ]
+ },
+ {
+  "key": "android_memory_core",
+  "id": 163,
+  "name": "Memory Core",
+  "cost": 28,
+  "items": [
+   "ANDROID_MEMORY_CORE"
+  ]
+ },
+ {
+  "key": "oil",
+  "id": 164,
+  "name": "Oil",
+  "cost": 30,
+  "items": [
+   "BUCKET_OF_OIL",
+   "OIL_PUMP"
+  ]
+ },
+ {
+  "key": "fuel",
+  "id": 165,
+  "name": "Fuel",
+  "cost": 30,
+  "items": [
+   "BUCKET_OF_FUEL",
+   "REFINERY"
+  ]
+ },
+ {
+  "key": "hologram_projector",
+  "id": 166,
+  "name": "Holograms",
+  "cost": 36,
+  "items": [
+   "HOLOGRAM_PROJECTOR"
+  ]
+ },
+ {
+  "key": "capacitors",
+  "id": 167,
+  "name": "Tier 1 Capacitors",
+  "cost": 25,
+  "items": [
+   "SMALL_CAPACITOR",
+   "MEDIUM_CAPACITOR",
+   "BIG_CAPACITOR"
+  ]
+ },
+ {
+  "key": "high_tier_capacitors",
+  "id": 168,
+  "name": "Tier 2 Capacitors",
+  "cost": 32,
+  "items": [
+   "LARGE_CAPACITOR",
+   "CARBONADO_EDGED_CAPACITOR"
+  ]
+ },
+ {
+  "key": "solar_generators",
+  "id": 169,
+  "name": "Solar Power Plant",
+  "cost": 14,
+  "items": [
+   "SOLAR_GENERATOR"
+  ]
+ },
+ {
+  "key": "electric_furnaces",
+  "id": 170,
+  "name": "Powered Furnace",
+  "cost": 15,
+  "items": [
+   "ELECTRIC_FURNACE"
+  ]
+ },
+ {
+  "key": "electric_ore_grinding",
+  "id": 171,
+  "name": "Crushing and Grinding",
+  "cost": 20,
+  "items": [
+   "ELECTRIC_ORE_GRINDER",
+   "ELECTRIC_INGOT_PULVERIZER"
+  ]
+ },
+ {
+  "key": "heated_pressure_chamber",
+  "id": 172,
+  "name": "Heated Pressure Chamber",
+  "cost": 22,
+  "items": [
+   "HEATED_PRESSURE_CHAMBER"
+  ]
+ },
+ {
+  "key": "coal_generator",
+  "id": 173,
+  "name": "Coal Generator",
+  "cost": 14,
+  "items": [
+   "COAL_GENERATOR"
+  ]
+ },
+ {
+  "key": "bio_reactor",
+  "id": 173,
+  "name": "Bio-Reactor",
+  "cost": 18,
+  "items": [
+   "BIO_REACTOR"
+  ]
+ },
+ {
+  "key": "auto_enchanting",
+  "id": 174,
+  "name": "Automatic Enchanting and Disenchanting",
+  "cost": 24,
+  "items": [
+   "AUTO_ENCHANTER",
+   "AUTO_DISENCHANTER"
+  ]
+ },
+ {
+  "key": "auto_anvil",
+  "id": 175,
+  "name": "Automatic Anvil",
+  "cost": 34,
+  "items": [
+   "AUTO_ANVIL",
+   "AUTO_ANVIL_2"
+  ]
+ },
+ {
+  "key": "multimeter",
+  "id": 176,
+  "name": "Power Measurement",
+  "cost": 10,
+  "items": [
+   "MULTIMETER"
+  ]
+ },
+ {
+  "key": "gps_setup",
+  "id": 177,
+  "name": "Basic GPS Setup",
+  "cost": 28,
+  "items": [
+   "GPS_TRANSMITTER",
+   "GPS_CONTROL_PANEL",
+   "GPS_MARKER_TOOL"
+  ]
+ },
+ {
+  "key": "gps_emergency_transmitter",
+  "id": 178,
+  "name": "GPS Emergency Waypoint",
+  "cost": 30,
+  "items": [
+   "GPS_EMERGENCY_TRANSMITTER"
+  ]
+ },
+ {
+  "key": "programmable_androids",
+  "id": 179,
+  "name": "Programmable Androids",
+  "cost": 50,
+  "items": [
+   "PROGRAMMABLE_ANDROID",
+   "PROGRAMMABLE_ANDROID_FARMER",
+   "PROGRAMMABLE_ANDROID_BUTCHER",
+   "PROGRAMMABLE_ANDROID_FISHERMAN",
+   "PROGRAMMABLE_ANDROID_MINER",
+   "PROGRAMMABLE_ANDROID_WOODCUTTER"
+  ]
+ },
+ {
+  "key": "android_interfaces",
+  "id": 180,
+  "name": "Android Interfaces",
+  "cost": 26,
+  "items": [
+   "ANDROID_INTERFACE_FUEL",
+   "ANDROID_INTERFACE_ITEMS"
+  ]
+ },
+ {
+  "key": "geo_scanner",
+  "id": 181,
+  "name": "GEO-Scans",
+  "cost": 30,
+  "items": [
+   "GPS_GEO_SCANNER",
+   "PORTABLE_GEO_SCANNER"
+  ]
+ },
+ {
+  "key": "combustion_reactor",
+  "id": 182,
+  "name": "Combustion Reactor",
+  "cost": 38,
+  "items": [
+   "COMBUSTION_REACTOR"
+  ]
+ },
+ {
+  "key": "teleporter",
+  "id": 183,
+  "name": "Teleporter Base Components",
+  "cost": 42,
+  "items": [
+   "GPS_TELEPORTATION_MATRIX",
+   "GPS_TELEPORTER_PYLON"
+  ]
+ },
+ {
+  "key": "teleporter_activation_plates",
+  "id": 184,
+  "name": "Teleporter Activation",
+  "cost": 36,
+  "items": [
+   "GPS_ACTIVATION_DEVICE_PERSONAL",
+   "GPS_ACTIVATION_DEVICE_SHARED"
+  ]
+ },
+ {
+  "key": "better_solar_generators",
+  "id": 185,
+  "name": "Upgraded Solar Generators",
+  "cost": 28,
+  "items": [
+   "SOLAR_GENERATOR_2",
+   "SOLAR_GENERATOR_3"
+  ]
+ },
+ {
+  "key": "better_gps_transmitters",
+  "id": 186,
+  "name": "Upgraded Transmitters",
+  "cost": 36,
+  "items": [
+   "GPS_TRANSMITTER_2",
+   "GPS_TRANSMITTER_3"
+  ]
+ },
+ {
+  "key": "elevator",
+  "id": 187,
+  "name": "Elevators",
+  "cost": 28,
+  "items": [
+   "ELEVATOR_PLATE"
+  ]
+ },
+ {
+  "key": "energized_solar_generator",
+  "id": 188,
+  "name": "Full-Time Solar Power",
+  "cost": 44,
+  "items": [
+   "SOLAR_GENERATOR_4"
+  ]
+ },
+ {
+  "key": "energized_gps_transmitter",
+  "id": 189,
+  "name": "Top Tier Transmitter",
+  "cost": 44,
+  "items": [
+   "GPS_TRANSMITTER_4"
+  ]
+ },
+ {
+  "key": "energy_regulator",
+  "id": 190,
+  "name": "Energy Networks 101",
+  "cost": 6,
+  "items": [
+   "ENERGY_REGULATOR"
+  ]
+ },
+ {
+  "key": "butcher_androids",
+  "id": 191,
+  "name": "Butcher Androids",
+  "cost": 32,
+  "items": [
+   "PROGRAMMABLE_ANDROID_BUTCHER"
+  ]
+ },
+ {
+  "key": "organic_food",
+  "id": 192,
+  "name": "Organic Food",
+  "cost": 25,
+  "items": [
+   "FOOD_FABRICATOR",
+   "ORGANIC_FOOD_WHEAT",
+   "ORGANIC_FOOD_CARROT",
+   "ORGANIC_FOOD_POTATO",
+   "ORGANIC_FOOD_SEEDS",
+   "ORGANIC_FOOD_BEETROOT",
+   "ORGANIC_FOOD_MELON",
+   "ORGANIC_FOOD_APPLE",
+   "ORGANIC_FOOD_SWEET_BERRIES",
+   "ORGANIC_FOOD_KELP",
+   "ORGANIC_FOOD_COCOA",
+   "ORGANIC_FOOD_SEAGRASS"
+  ]
+ },
+ {
+  "key": "auto_breeder",
+  "id": 193,
+  "name": "Automated Feeding",
+  "cost": 25,
+  "items": [
+   "AUTO_BREEDER"
+  ]
+ },
+ {
+  "key": "advanced_android",
+  "id": 194,
+  "name": "Advanced Androids",
+  "cost": 60,
+  "items": [
+   "PROGRAMMABLE_ANDROID_2"
+  ]
+ },
+ {
+  "key": "advanced_butcher_android",
+  "id": 195,
+  "name": "Advanced Androids - Butcher",
+  "cost": 30,
+  "items": [
+   "PROGRAMMABLE_ANDROID_2_BUTCHER"
+  ]
+ },
+ {
+  "key": "advanced_fisherman_android",
+  "id": 196,
+  "name": "Advanced Androids - Fisherman",
+  "cost": 30,
+  "items": [
+   "PROGRAMMABLE_ANDROID_2_FISHERMAN"
+  ]
+ },
+ {
+  "key": "animal_growth_accelerator",
+  "id": 197,
+  "name": "Animal Growth Manipulation",
+  "cost": 32,
+  "items": [
+   "ANIMAL_GROWTH_ACCELERATOR"
+  ]
+ },
+ {
+  "key": "xp_collector",
+  "id": 198,
+  "name": "XP Collector",
+  "cost": 36,
+  "items": [
+   "XP_COLLECTOR"
+  ]
+ },
+ {
+  "key": "organic_fertilizer",
+  "id": 199,
+  "name": "Organic Fertilizer",
+  "cost": 36,
+  "items": [
+   "FOOD_COMPOSTER",
+   "FERTILIZER_WHEAT",
+   "FERTILIZER_CARROT",
+   "FERTILIZER_POTATO",
+   "FERTILIZER_SEEDS",
+   "FERTILIZER_BEETROOT",
+   "FERTILIZER_MELON",
+   "FERTILIZER_APPLE",
+   "FERTILIZER_SWEET_BERRIES",
+   "FERTILIZER_KELP",
+   "FERTILIZER_COCOA",
+   "FERTILIZER_SEAGRASS"
+  ]
+ },
+ {
+  "key": "crop_growth_accelerator",
+  "id": 200,
+  "name": "Crop Growth Acceleration",
+  "cost": 40,
+  "items": [
+   "CROP_GROWTH_ACCELERATOR"
+  ]
+ },
+ {
+  "key": "better_crop_growth_accelerator",
+  "id": 201,
+  "name": "Upgraded Crop Growth Accelerator",
+  "cost": 44,
+  "items": [
+   "CROP_GROWTH_ACCELERATOR_2"
+  ]
+ },
+ {
+  "key": "reactor_essentials",
+  "id": 202,
+  "name": "Reactor Essentials",
+  "cost": 36,
+  "items": [
+   "REACTOR_COLLANT_CELL",
+   "NEPTUNIUM",
+   "PLUTONIUM"
+  ]
+ },
+ {
+  "key": "nuclear_reactor",
+  "id": 203,
+  "name": "Nuclear Power Plant",
+  "cost": 48,
+  "items": [
+   "NUCLEAR_REACTOR"
+  ]
+ },
+ {
+  "key": "freezer",
+  "id": 204,
+  "name": "Mr Freeze",
+  "cost": 20,
+  "items": [
+   "FREEZER"
+  ]
+ },
+ {
+  "key": "cargo_basics",
+  "id": 205,
+  "name": "Cargo Basics",
+  "cost": 30,
+  "items": [
+   "CARGO_MOTOR",
+   "CARGO_MANAGER",
+   "CARGO_NODE"
+  ]
+ },
+ {
+  "key": "cargo_nodes",
+  "id": 206,
+  "name": "Cargo Setup",
+  "cost": 30,
+  "items": [
+   "CARGO_NODE_INPUT",
+   "CARGO_NODE_OUTPUT"
+  ]
+ },
+ {
+  "key": "electric_ingot_machines",
+  "id": 207,
+  "name": "Electric Ingot Fabrication",
+  "cost": 18,
+  "items": [
+   "ELECTRIC_GOLD_PAN",
+   "ELECTRIC_DUST_WASHER",
+   "ELECTRIC_INGOT_FACTORY"
+  ]
+ },
+ {
+  "key": "medium_tier_electric_ingot_machines",
+  "id": 208,
+  "name": "Fast Ingot Fabrication",
+  "cost": 25,
+  "items": [
+   "ELECTRIC_GOLD_PAN_2",
+   "ELECTRIC_DUST_WASHER_2",
+   "ELECTRIC_INGOT_FACTORY_2",
+   "ELECTRIC_ORE_GRINDER_2"
+  ]
+ },
+ {
+  "key": "high_tier_electric_ingot_machines",
+  "id": 209,
+  "name": "Super Fast Ingot Fabrication",
+  "cost": 32,
+  "items": [
+   "ELECTRIC_GOLD_PAN_3",
+   "ELECTRIC_DUST_WASHER_3",
+   "ELECTRIC_INGOT_FACTORY_3",
+   "ELECTRIC_ORE_GRINDER_3"
+  ]
+ },
+ {
+  "key": "better_food_fabricator",
+  "id": 211,
+  "name": "Upgraded Food Fabrication",
+  "cost": 28,
+  "items": [
+   "FOOD_FABRICATOR_2",
+   "FOOD_COMPOSTER_2"
+  ]
+ },
+ {
+  "key": "reactor_access_port",
+  "id": 212,
+  "name": "Reactor Interaction",
+  "cost": 18,
+  "items": [
+   "REACTOR_ACCESS_PORT"
+  ]
+ },
+ {
+  "key": "fluid_pump",
+  "id": 213,
+  "name": "Fluid Pump",
+  "cost": 28,
+  "items": [
+   "FLUID_PUMP"
+  ]
+ },
+ {
+  "key": "better_freezer",
+  "id": 214,
+  "name": "Upgraded Freezer",
+  "cost": 29,
+  "items": [
+   "FREEZER_2",
+   "FREEZER_3"
+  ]
+ },
+ {
+  "key": "boosted_uranium",
+  "id": 215,
+  "name": "Never-Ending Circle",
+  "cost": 30,
+  "items": [
+   "BOOSTED_URANIUM"
+  ]
+ },
+ {
+  "key": "trash_can",
+  "id": 216,
+  "name": "Trash",
+  "cost": 8,
+  "items": [
+   "TRASH_CAN_BLOCK"
+  ]
+ },
+ {
+  "key": "advanced_output_node",
+  "id": 217,
+  "name": "Advanced Output Node",
+  "cost": 24,
+  "items": [
+   "CARGO_NODE_OUTPUT_ADVANCED"
+  ]
+ },
+ {
+  "key": "carbon_press",
+  "id": 218,
+  "name": "Carbon Press",
+  "cost": 28,
+  "items": [
+   "CARBON_PRESS"
+  ]
+ },
+ {
+  "key": "electric_smeltery",
+  "id": 219,
+  "name": "Electric Smeltery",
+  "cost": 28,
+  "items": [
+   "ELECTRIC_SMELTERY"
+  ]
+ },
+ {
+  "key": "better_electric_furnace",
+  "id": 220,
+  "name": "Upgraded Electric Furnace",
+  "cost": 20,
+  "items": [
+   "ELECTRIC_FURNACE_2",
+   "ELECTRIC_FURNACE_3"
+  ]
+ },
+ {
+  "key": "better_carbon_press",
+  "id": 221,
+  "name": "Upgraded Carbon Press",
+  "cost": 26,
+  "items": [
+   "CARBON_PRESS_2"
+  ]
+ },
+ {
+  "key": "empowered_android",
+  "id": 222,
+  "name": "Empowered Androids",
+  "cost": 60,
+  "items": [
+   "PROGRAMMABLE_ANDROID_3"
+  ]
+ },
+ {
+  "key": "empowered_butcher_android",
+  "id": 223,
+  "name": "Empowered Androids - Butcher",
+  "cost": 30,
+  "items": [
+   "PROGRAMMABLE_ANDROID_3_BUTCHER"
+  ]
+ },
+ {
+  "key": "empowered_fisherman_android",
+  "id": 224,
+  "name": "Empowered Androids - Fisherman",
+  "cost": 30,
+  "items": [
+   "PROGRAMMABLE_ANDROID_3_FISHERMAN"
+  ]
+ },
+ {
+  "key": "high_tier_carbon_press",
+  "id": 225,
+  "name": "Ultimate Carbon Press",
+  "cost": 32,
+  "items": [
+   "CARBON_PRESS_3"
+  ]
+ },
+ {
+  "key": "wither_assembler",
+  "id": 226,
+  "name": "Automated Wither Killer",
+  "cost": 35,
+  "items": [
+   "WITHER_ASSEMBLER"
+  ]
+ },
+ {
+  "key": "better_heated_pressure_chamber",
+  "id": 227,
+  "name": "Upgraded Heated Pressure Chamber",
+  "cost": 20,
+  "items": [
+   "HEATED_PRESSURE_CHAMBER_2"
+  ]
+ },
+ {
+  "key": "elytra",
+  "id": 228,
+  "name": "Elytras",
+  "cost": 20,
+  "items": [
+   "ELYTRA_SCALE",
+   "ELYTRA"
+  ]
+ },
+ {
+  "key": "special_elytras",
+  "id": 229,
+  "name": "Special Elytras",
+  "cost": 30,
+  "items": [
+   "INFUSED_ELYTRA",
+   "SOULBOUND_ELYTRA"
+  ]
+ },
+ {
+  "key": "electric_crucible",
+  "id": 230,
+  "name": "Electrified Crucible",
+  "cost": 26,
+  "items": [
+   "ELECTRIFIED_CRUCIBLE"
+  ]
+ },
+ {
+  "key": "better_electric_crucibles",
+  "id": 231,
+  "name": "Hot Crucibles",
+  "cost": 30,
+  "items": [
+   "ELECTRIFIED_CRUCIBLE_2",
+   "ELECTRIFIED_CRUCIBLE_3"
+  ]
+ },
+ {
+  "key": "advanced_electric_smeltery",
+  "id": 232,
+  "name": "Advanced Electric Smeltery",
+  "cost": 28,
+  "items": [
+   "ELECTRIC_SMELTERY_2"
+  ]
+ },
+ {
+  "key": "advanced_farmer_android",
+  "id": 233,
+  "name": "Advanced Androids - Farmer",
+  "cost": 30,
+  "items": [
+   "PROGRAMMABLE_ANDROID_2_FARMER"
+  ]
+ },
+ {
+  "key": "lava_generator",
+  "id": 234,
+  "name": "Lava Generator",
+  "cost": 16,
+  "items": [
+   "LAVA_GENERATOR"
+  ]
+ },
+ {
+  "key": "nether_ice",
+  "id": 235,
+  "name": "Nether Ice Coolant",
+  "cost": 45,
+  "items": [
+   "NETHER_ICE",
+   "ENRICHED_NETHER_ICE",
+   "NETHER_ICE_COOLANT_CELL"
+  ]
+ },
+ {
+  "key": "nether_star_reactor",
+  "id": 236,
+  "name": "Nether Star Reactor",
+  "cost": 60,
+  "items": [
+   "NETHERSTAR_REACTOR"
+  ]
+ },
+ {
+  "key": "blistering_ingots",
+  "id": 237,
+  "name": "Blistering Radioactivity",
+  "cost": 38,
+  "items": [
+   "BLISTERING_INGOT",
+   "BLISTERING_INGOT_2",
+   "BLISTERING_INGOT_3"
+  ]
+ },
+ {
+  "key": "automatic_ignition_chamber",
+  "id": 239,
+  "name": "Automatic Ignition Chamber",
+  "cost": 12,
+  "items": [
+   "IGNITION_CHAMBER"
+  ]
+ },
+ {
+  "key": "output_chest",
+  "id": 240,
+  "name": "Basic machinery output chest",
+  "cost": 20,
+  "items": [
+   "OUTPUT_CHEST"
+  ]
+ },
+ {
+  "key": "copper_wire",
+  "id": 241,
+  "name": "Thinned-down Conductivity",
+  "cost": 15,
+  "items": [
+   "COPPER_WIRE"
+  ]
+ },
+ {
+  "key": "radiant_backpack",
+  "id": 242,
+  "name": "Radiant Backpack",
+  "cost": 25,
+  "items": [
+   "RADIANT_BACKPACK"
+  ]
+ },
+ {
+  "key": "auto_drier",
+  "id": 243,
+  "name": "A Dry Day",
+  "cost": 15,
+  "items": [
+   "AUTO_DRIER"
+  ]
+ },
+ {
+  "key": "diet_cookie",
+  "id": 244,
+  "name": "Diet Cookie",
+  "cost": 3,
+  "items": [
+   "DIET_COOKIE"
+  ]
+ },
+ {
+  "key": "storm_staff",
+  "id": 245,
+  "name": "Storm Staff",
+  "cost": 30,
+  "items": [
+   "STAFF_ELEMENTAL_STORM"
+  ]
+ },
+ {
+  "key": "soulbound_rune",
+  "id": 246,
+  "name": "Soulbound Rune",
+  "cost": 60,
+  "items": [
+   "ANCIENT_RUNE_SOULBOUND"
+  ]
+ },
+ {
+  "key": "geo_miner",
+  "id": 247,
+  "name": "GEO-Miner",
+  "cost": 24,
+  "items": [
+   "GEO_MINER"
+  ]
+ },
+ {
+  "key": "lightning_rune",
+  "id": 248,
+  "name": "Lightning Rune",
+  "cost": 24,
+  "items": [
+   "ANCIENT_RUNE_LIGHTNING"
+  ]
+ },
+ {
+  "key": "totem_of_undying",
+  "id": 249,
+  "name": "Totem of Undying",
+  "cost": 36,
+  "items": [
+   "TOTEM_OF_UNDYING"
+  ]
+ },
+ {
+  "key": "charging_bench",
+  "id": 250,
+  "name": "Charging Bench",
+  "cost": 8,
+  "items": [
+   "CHARGING_BENCH"
+  ]
+ },
+ {
+  "key": "nether_gold_pan",
+  "id": 251,
+  "name": "Nether Gold Pan",
+  "cost": 8,
+  "items": [
+   "NETHER_GOLD_PAN"
+  ]
+ },
+ {
+  "key": "electric_press",
+  "id": 252,
+  "name": "Electric Press",
+  "cost": 16,
+  "items": [
+   "ELECTRIC_PRESS",
+   "ELECTRIC_PRESS_2"
+  ]
+ },
+ {
+  "key": "magnesium_generator",
+  "id": 253,
+  "name": "Power from Magnesium",
+  "cost": 20,
+  "items": [
+   "MAGNESIUM_SALT",
+   "MAGNESIUM_GENERATOR"
+  ]
+ },
+ {
+  "key": "kelp_cookie",
+  "id": 254,
+  "name": "Tasty Kelp",
+  "cost": 4,
+  "items": [
+   "KELP_COOKIE"
+  ]
+ },
+ {
+  "key": "makeshift_smeltery",
+  "id": 255,
+  "name": "Improvised Smeltery",
+  "cost": 6,
+  "items": [
+   "MAKESHIFT_SMELTERY"
+  ]
+ },
+ {
+  "key": "tree_growth_accelerator",
+  "id": 256,
+  "name": "Faster Trees",
+  "cost": 18,
+  "items": [
+   "TREE_GROWTH_ACCELERATOR"
+  ]
+ },
+ {
+  "key": "industrial_miner",
+  "id": 95,
+  "name": "Industrial Mining",
+  "cost": 28,
+  "items": [
+   "INDUSTRIAL_MINER"
+  ]
+ },
+ {
+  "key": "advanced_industrial_miner",
+  "id": 98,
+  "name": "Better Mining",
+  "cost": 36,
+  "items": [
+   "ADVANCED_INDUSTRIAL_MINER"
+  ]
+ },
+ {
+  "key": "magical_zombie_pills",
+  "id": 257,
+  "name": "De-Zombification",
+  "cost": 22,
+  "items": [
+   "MAGICAL_ZOMBIE_PILLS"
+  ]
+ },
+ {
+  "key": "auto_brewer",
+  "id": 258,
+  "name": "Industrial Brewery",
+  "cost": 30,
+  "items": [
+   "AUTO_BREWER"
+  ]
+ },
+ {
+  "key": "enchantment_rune",
+  "id": 259,
+  "name": "Ancient Enchanting",
+  "cost": 24,
+  "items": [
+   "MAGICAL_GLASS",
+   "ANCIENT_RUNE_ENCHANTMENT"
+  ]
+ },
+ {
+  "key": "lead_clothing",
+  "id": 260,
+  "name": "Lead Clothing",
+  "cost": 14,
+  "items": [
+   "REINFORCED_CLOTH"
+  ]
+ },
+ {
+  "key": "tape_measure",
+  "id": 261,
+  "name": "Tape Measure",
+  "cost": 7,
+  "items": [
+   "TAPE_MEASURE"
+  ]
+ },
+ {
+  "key": "iron_golem_assembler",
+  "id": 262,
+  "name": "Automated Iron Golems",
+  "cost": 30,
+  "items": [
+   "IRON_GOLEM_ASSEMBLER"
+  ]
+ },
+ {
+  "key": "shulker_shell",
+  "id": 263,
+  "name": "Synthetic Shulkers",
+  "cost": 30,
+  "items": [
+   "SYNTHETIC_SHULKER_SHELL"
+  ]
+ },
+ {
+  "key": "villager_rune",
+  "id": 264,
+  "name": "Reset Villager Trades",
+  "cost": 26,
+  "items": [
+   "ANCIENT_RUNE_VILLAGERS",
+   "STRANGE_NETHER_GOO"
+  ]
+ },
+ {
+  "key": "climbing_pick",
+  "id": 265,
+  "name": "Block Raider",
+  "cost": 20,
+  "items": [
+   "CLIMBING_PICK"
+  ]
+ },
+ {
+  "key": "even_higher_tier_capacitors",
+  "id": 266,
+  "name": "Tier 3 Capacitors",
+  "cost": 40,
+  "items": [
+   "ENERGIZED_CAPACITOR"
+  ]
+ },
+ {
+  "key": "caveman_talisman",
+  "id": 267,
+  "name": "Talisman of the Caveman",
+  "cost": 20,
+  "items": [
+   "CAVEMAN_TALISMAN"
+  ]
+ },
+ {
+  "key": "elytra_cap",
+  "id": 268,
+  "name": "Crash Gear",
+  "cost": 20,
+  "items": [
+   "ELYTRA_CAP"
+  ]
+ },
+ {
+  "key": "energy_connectors",
+  "id": 269,
+  "name": "Wired Connections",
+  "cost": 12,
+  "items": [
+   "ENERGY_CONNECTOR"
+  ]
+ },
+ {
+  "key": "bee_armor",
+  "id": 270,
+  "name": "Bee Armor",
+  "cost": 24,
+  "items": [
+   "BEE_HELMET",
+   "BEE_WINGS",
+   "BEE_LEGGINGS",
+   "BEE_BOOTS"
+  ]
+ },
+ {
+  "key": "wise_talisman",
+  "id": 271,
+  "name": "Talisman of the Wise",
+  "cost": 20,
+  "items": [
+   "WISE_TALISMAN"
+  ]
+ },
+ {
+  "key": "book_binder",
+  "id": 272,
+  "name": "Enchantment Book Binding",
+  "cost": 26,
+  "items": [
+   "BOOK_BINDER"
+  ]
+ },
+ {
+  "key": "auto_crafting",
+  "id": 273,
+  "name": "Automatic Crafting",
+  "cost": 30,
+  "items": [
+   "CRAFTING_MOTOR",
+   "VANILLA_AUTO_CRAFTER",
+   "ENHANCED_AUTO_CRAFTER",
+   "ARMOR_AUTO_CRAFTER"
+  ]
+ },
+ {
+  "key": "produce_collector",
+  "id": 274,
+  "name": "Automatic Milking",
+  "cost": 20,
+  "items": [
+   "PRODUCE_COLLECTOR"
+  ]
+ },
+ {
+  "key": "improved_generators",
+  "id": 275,
+  "name": "Improved Generators",
+  "cost": 24,
+  "items": [
+   "COAL_GENERATOR_2",
+   "LAVA_GENERATOR_2"
+  ]
+ },
+ {
+  "key": "ingredients_and_cheese",
+  "id": 276,
+  "name": "Slimefun Cuisine",
+  "cost": 5,
+  "items": [
+   "SALT",
+   "WHEAT_FLOUR",
+   "HEAVY_CREAM",
+   "CHEESE",
+   "BUTTER"
+  ]
+ },
+ {
+  "key": "medium_tier_auto_enchanting",
+  "id": 277,
+  "name": "Fast Automatic Enchanting and Disenchanting",
+  "cost": 48,
+  "items": [
+   "AUTO_ENCHANTER_2",
+   "AUTO_DISENCHANTER_2"
+  ]
+ },
+ {
+  "key": "portable_teleporter",
+  "id": 278,
+  "name": "Teleportation from Anywhere",
+  "cost": 42,
+  "items": [
+   "PORTABLE_TELEPORTER"
+  ]
+ },
+ {
+  "key": "trident",
+  "id": 279,
+  "name": "Trident",
+  "cost": 20,
+  "items": [
+   "TRIDENT"
+  ]
+ },
+ {
+  "key": "farmer_talisman",
+  "id": 280,
+  "name": "Talisman of the Farmer",
+  "cost": 18,
+  "items": [
+   "FARMER_TALISMAN"
+  ]
+ },
+ {
+  "key": "rainbow_armor",
+  "id": 281,
+  "name": "I wanna see the rainbow high in the sky",
+  "cost": 22,
+  "items": [
+   "RAINBOW_HELMET",
+   "RAINBOW_CHESTPLATE",
+   "RAINBOW_LEGGINGS",
+   "RAINBOW_BOOTS"
+  ]
+ }
+]

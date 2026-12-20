@@ -1,0 +1,90 @@
+{
+ "oil": {
+  "item": "BUCKET_OF_OIL",
+  "name": "Oil",
+  "deviation": 8,
+  "geoMiner": false,
+  "biomes": {
+   "minecraft:beach": 6,
+   "minecraft:stony_shore": 6,
+   "minecraft:river": 16,
+   "minecraft:swamp": 20,
+   "minecraft:ice_spikes": 24,
+   "minecraft:frozen_ocean": 24,
+   "minecraft:frozen_river": 24,
+   "minecraft:frozen_peaks": 24,
+   "minecraft:snowy_slopes": 24,
+   "minecraft:badlands": 40,
+   "minecraft:wooded_badlands": 40,
+   "minecraft:eroded_badlands": 40,
+   "minecraft:desert": 45,
+   "minecraft:ocean": 64,
+   "minecraft:cold_ocean": 64,
+   "minecraft:warm_ocean": 64,
+   "minecraft:lukewarm_ocean": 64,
+   "minecraft:deep_ocean": 72,
+   "minecraft:deep_cold_ocean": 72,
+   "minecraft:deep_lukewarm_ocean": 72,
+   "minecraft:windswept_hills": 20,
+   "minecraft:windswept_gravelly_hills": 20,
+   "minecraft:jagged_peaks": 20,
+   "minecraft:snowy_plains": 16,
+   "minecraft:snowy_taiga": 16,
+   "minecraft:mushroom_fields": 20
+  }
+ },
+ "nether_ice": {
+  "item": "NETHER_ICE",
+  "name": "Nether Ice",
+  "deviation": 6,
+  "geoMiner": true,
+  "biomes": {
+   "minecraft:nether_wastes": 32,
+   "minecraft:soul_sand_valley": 32,
+   "minecraft:crimson_forest": 48,
+   "minecraft:warped_forest": 48,
+   "minecraft:basalt_deltas": 64
+  }
+ },
+ "uranium": {
+  "item": "SMALL_URANIUM",
+  "name": "Uranium",
+  "deviation": 2,
+  "geoMiner": true,
+  "biomes": {
+   "minecraft:desert": 5,
+   "minecraft:beach": 5,
+   "minecraft:stony_shore": 5,
+   "minecraft:jagged_peaks": 8,
+   "minecraft:stony_peaks": 8,
+   "minecraft:windswept_hills": 8,
+   "minecraft:windswept_gravelly_hills": 8,
+   "minecraft:badlands": 12,
+   "minecraft:eroded_badlands": 12,
+   "minecraft:wooded_badlands": 12,
+   "minecraft:dripstone_caves": 12,
+   "minecraft:basalt_deltas": 16
+  }
+ },
+ "salt": {
+  "item": "SALT",
+  "name": "Salt",
+  "deviation": 18,
+  "geoMiner": true,
+  "biomes": {
+   "minecraft:swamp": 20,
+   "minecraft:beach": 40,
+   "minecraft:windswept_gravelly_hills": 40,
+   "minecraft:stony_shore": 40,
+   "minecraft:stony_peaks": 40,
+   "minecraft:dripstone_caves": 40,
+   "minecraft:ocean": 60,
+   "minecraft:cold_ocean": 60,
+   "minecraft:warm_ocean": 60,
+   "minecraft:lukewarm_ocean": 60,
+   "minecraft:deep_ocean": 60,
+   "minecraft:deep_cold_ocean": 60,
+   "minecraft:deep_lukewarm_ocean": 60
+  }
+ }
+}

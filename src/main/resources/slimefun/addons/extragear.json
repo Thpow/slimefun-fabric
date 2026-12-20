@@ -1,0 +1,3242 @@
+{
+ "id": "extragear",
+ "name": "ExtraGear",
+ "description": "Swords and armor sets forged from Slimefun ingots, with built-in enchantments. Crafted in the Enhanced Crafting Table (swords) and the Armor Forge (armor).",
+ "items": {
+  "COPPER_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Copper Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Copper Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "smite",
+     "lvl": 2
+    }
+   ]
+  },
+  "TIN_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Tin Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Tin Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 1
+    }
+   ]
+  },
+  "SILVER_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Silver Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Silver Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 2
+    }
+   ]
+  },
+  "ALUMINUM_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Aluminum Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Aluminum Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "bane_of_arthropods",
+     "lvl": 3
+    }
+   ]
+  },
+  "LEAD_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Lead Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Lead Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 3
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 8
+    }
+   ]
+  },
+  "ZINC_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Zinc Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Zinc Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 2
+    }
+   ]
+  },
+  "MAGNESIUM_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Magnesium Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Magnesium Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 2
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 5
+    }
+   ]
+  },
+  "STEEL_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Steel Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Steel Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 5
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 6
+    }
+   ]
+  },
+  "BRONZE_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Bronze Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Bronze Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 3
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 6
+    }
+   ]
+  },
+  "DURALUMIN_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Duralumin Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Duralumin Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 3
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 6
+    }
+   ]
+  },
+  "BILLON_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Billon Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Billon Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 4
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 5
+    }
+   ]
+  },
+  "BRASS_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Brass Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Brass Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "smite",
+     "lvl": 4
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 6
+    }
+   ]
+  },
+  "ALUMINUM_BRASS_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Aluminum Brass Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Aluminum Brass Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "bane_of_arthropods",
+     "lvl": 4
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 4
+    }
+   ]
+  },
+  "ALUMINUM_BRONZE_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Aluminum Bronze Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Aluminum Bronze Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "bane_of_arthropods",
+     "lvl": 4
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 5
+    }
+   ]
+  },
+  "CORINTHIAN_BRONZE_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Corinthian Bronze Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Corinthian Bronze Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 5
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 5
+    }
+   ]
+  },
+  "SOLDER_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Solder Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Solder Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 4
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 6
+    }
+   ]
+  },
+  "DAMASCUS_STEEL_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Damascus Steel Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Damascus Steel Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 6
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 7
+    }
+   ]
+  },
+  "HARDENED_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Hardened Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Hardened Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 7
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 10
+    }
+   ]
+  },
+  "REINFORCED_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Reinforced Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Reinforced Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 8
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 8
+    }
+   ]
+  },
+  "FERROSILICON_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Ferrosilicon Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Ferrosilicon Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "smite",
+     "lvl": 8
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 4
+    }
+   ]
+  },
+  "GILDED_IRON_SWORD": {
+   "base": "GOLDEN_SWORD",
+   "name": {
+    "text": "Gilded Iron Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Gilded Iron Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "bane_of_arthropods",
+     "lvl": 8
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 10
+    }
+   ]
+  },
+  "NICKEL_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Nickel Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Nickel Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 6
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 5
+    }
+   ]
+  },
+  "COBALT_SWORD": {
+   "base": "IRON_SWORD",
+   "name": {
+    "text": "Cobalt Sword",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Cobalt Sword",
+    "color": 16777215
+   },
+   "class": "SlimefunItem",
+   "enchantments": [
+    {
+     "id": "sharpness",
+     "lvl": 7
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 7
+    }
+   ]
+  },
+  "COPPER_HELMET": {
+   "base": "LEATHER_HELMET",
+   "name": {
+    "text": "Copper Helmet",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Copper Helmet",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    }
+   ]
+  },
+  "COPPER_CHESTPLATE": {
+   "base": "LEATHER_CHESTPLATE",
+   "name": {
+    "text": "Copper Chestplate",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Copper Chestplate",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    }
+   ]
+  },
+  "COPPER_LEGGINGS": {
+   "base": "LEATHER_LEGGINGS",
+   "name": {
+    "text": "Copper Leggings",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Copper Leggings",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    }
+   ]
+  },
+  "COPPER_BOOTS": {
+   "base": "LEATHER_BOOTS",
+   "name": {
+    "text": "Copper Boots",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Copper Boots",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    }
+   ]
+  },
+  "TIN_HELMET": {
+   "base": "IRON_HELMET",
+   "name": {
+    "text": "Tin Helmet",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Tin Helmet",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "blast_protection",
+     "lvl": 3
+    }
+   ]
+  },
+  "TIN_CHESTPLATE": {
+   "base": "IRON_CHESTPLATE",
+   "name": {
+    "text": "Tin Chestplate",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Tin Chestplate",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "blast_protection",
+     "lvl": 3
+    }
+   ]
+  },
+  "TIN_LEGGINGS": {
+   "base": "IRON_LEGGINGS",
+   "name": {
+    "text": "Tin Leggings",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Tin Leggings",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "blast_protection",
+     "lvl": 3
+    }
+   ]
+  },
+  "TIN_BOOTS": {
+   "base": "IRON_BOOTS",
+   "name": {
+    "text": "Tin Boots",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Tin Boots",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "blast_protection",
+     "lvl": 3
+    }
+   ]
+  },
+  "SILVER_HELMET": {
+   "base": "IRON_HELMET",
+   "name": {
+    "text": "Silver Helmet",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Silver Helmet",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 2
+    }
+   ]
+  },
+  "SILVER_CHESTPLATE": {
+   "base": "IRON_CHESTPLATE",
+   "name": {
+    "text": "Silver Chestplate",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Silver Chestplate",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 2
+    }
+   ]
+  },
+  "SILVER_LEGGINGS": {
+   "base": "IRON_LEGGINGS",
+   "name": {
+    "text": "Silver Leggings",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Silver Leggings",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 2
+    }
+   ]
+  },
+  "SILVER_BOOTS": {
+   "base": "IRON_BOOTS",
+   "name": {
+    "text": "Silver Boots",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Silver Boots",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 2
+    }
+   ]
+  },
+  "ALUMINUM_HELMET": {
+   "base": "IRON_HELMET",
+   "name": {
+    "text": "Aluminum Helmet",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Aluminum Helmet",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 2
+    }
+   ]
+  },
+  "ALUMINUM_CHESTPLATE": {
+   "base": "IRON_CHESTPLATE",
+   "name": {
+    "text": "Aluminum Chestplate",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Aluminum Chestplate",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 2
+    }
+   ]
+  },
+  "ALUMINUM_LEGGINGS": {
+   "base": "IRON_LEGGINGS",
+   "name": {
+    "text": "Aluminum Leggings",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Aluminum Leggings",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 2
+    }
+   ]
+  },
+  "ALUMINUM_BOOTS": {
+   "base": "IRON_BOOTS",
+   "name": {
+    "text": "Aluminum Boots",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Aluminum Boots",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 2
+    }
+   ]
+  },
+  "LEAD_HELMET": {
+   "base": "IRON_HELMET",
+   "name": {
+    "text": "Lead Helmet",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Lead Helmet",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 3
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 8
+    }
+   ]
+  },
+  "LEAD_CHESTPLATE": {
+   "base": "IRON_CHESTPLATE",
+   "name": {
+    "text": "Lead Chestplate",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Lead Chestplate",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 3
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 8
+    }
+   ]
+  },
+  "LEAD_LEGGINGS": {
+   "base": "IRON_LEGGINGS",
+   "name": {
+    "text": "Lead Leggings",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Lead Leggings",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 3
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 8
+    }
+   ]
+  },
+  "LEAD_BOOTS": {
+   "base": "IRON_BOOTS",
+   "name": {
+    "text": "Lead Boots",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Lead Boots",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 3
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 8
+    }
+   ]
+  },
+  "ZINC_HELMET": {
+   "base": "IRON_HELMET",
+   "name": {
+    "text": "Zinc Helmet",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Zinc Helmet",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 3
+    }
+   ]
+  },
+  "ZINC_CHESTPLATE": {
+   "base": "IRON_CHESTPLATE",
+   "name": {
+    "text": "Zinc Chestplate",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Zinc Chestplate",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 3
+    }
+   ]
+  },
+  "ZINC_LEGGINGS": {
+   "base": "IRON_LEGGINGS",
+   "name": {
+    "text": "Zinc Leggings",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Zinc Leggings",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 3
+    }
+   ]
+  },
+  "ZINC_BOOTS": {
+   "base": "IRON_BOOTS",
+   "name": {
+    "text": "Zinc Boots",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Zinc Boots",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 3
+    }
+   ]
+  },
+  "MAGNESIUM_HELMET": {
+   "base": "IRON_HELMET",
+   "name": {
+    "text": "Magnesium Helmet",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Magnesium Helmet",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 2
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 5
+    }
+   ]
+  },
+  "MAGNESIUM_CHESTPLATE": {
+   "base": "IRON_CHESTPLATE",
+   "name": {
+    "text": "Magnesium Chestplate",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Magnesium Chestplate",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 2
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 5
+    }
+   ]
+  },
+  "MAGNESIUM_LEGGINGS": {
+   "base": "IRON_LEGGINGS",
+   "name": {
+    "text": "Magnesium Leggings",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Magnesium Leggings",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 2
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 5
+    }
+   ]
+  },
+  "MAGNESIUM_BOOTS": {
+   "base": "IRON_BOOTS",
+   "name": {
+    "text": "Magnesium Boots",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Magnesium Boots",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 2
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 5
+    }
+   ]
+  },
+  "STEEL_HELMET": {
+   "base": "IRON_HELMET",
+   "name": {
+    "text": "Steel Helmet",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Steel Helmet",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 3
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 4
+    }
+   ]
+  },
+  "STEEL_CHESTPLATE": {
+   "base": "IRON_CHESTPLATE",
+   "name": {
+    "text": "Steel Chestplate",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Steel Chestplate",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 3
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 4
+    }
+   ]
+  },
+  "STEEL_LEGGINGS": {
+   "base": "IRON_LEGGINGS",
+   "name": {
+    "text": "Steel Leggings",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Steel Leggings",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 3
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 4
+    }
+   ]
+  },
+  "STEEL_BOOTS": {
+   "base": "IRON_BOOTS",
+   "name": {
+    "text": "Steel Boots",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Steel Boots",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 3
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 4
+    }
+   ]
+  },
+  "COBALT_HELMET": {
+   "base": "IRON_HELMET",
+   "name": {
+    "text": "Cobalt Helmet",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Cobalt Helmet",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 7
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 7
+    }
+   ]
+  },
+  "COBALT_CHESTPLATE": {
+   "base": "IRON_CHESTPLATE",
+   "name": {
+    "text": "Cobalt Chestplate",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Cobalt Chestplate",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 7
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 7
+    }
+   ]
+  },
+  "COBALT_LEGGINGS": {
+   "base": "IRON_LEGGINGS",
+   "name": {
+    "text": "Cobalt Leggings",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Cobalt Leggings",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 7
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 7
+    }
+   ]
+  },
+  "COBALT_BOOTS": {
+   "base": "IRON_BOOTS",
+   "name": {
+    "text": "Cobalt Boots",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Cobalt Boots",
+    "color": 16777215
+   },
+   "class": "SlimefunArmorPiece",
+   "enchantments": [
+    {
+     "id": "protection",
+     "lvl": 7
+    },
+    {
+     "id": "unbreaking",
+     "lvl": 7
+    }
+   ]
+  }
+ },
+ "groups": {
+  "extragear": {
+   "key": "extragear",
+   "name": {
+    "text": "ExtraGear",
+    "color": 16755200
+   },
+   "icon": {
+    "item": "DIAMOND_SWORD"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "COPPER_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "TIN_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "SILVER_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "ALUMINUM_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "LEAD_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "ZINC_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "MAGNESIUM_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "STEEL_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "BRONZE_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "BRONZE_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "BRONZE_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "DURALUMIN_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "DURALUMIN_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "DURALUMIN_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "BILLON_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "BILLON_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "BILLON_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "BRASS_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "BRASS_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "BRASS_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "ALUMINUM_BRASS_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "ALUMINUM_BRASS_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "ALUMINUM_BRASS_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "ALUMINUM_BRONZE_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "ALUMINUM_BRONZE_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "ALUMINUM_BRONZE_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "CORINTHIAN_BRONZE_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "SOLDER_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SOLDER_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "SOLDER_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "DAMASCUS_STEEL_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "HARDENED_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "HARDENED_METAL_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "HARDENED_METAL_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "REINFORCED_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "REINFORCED_ALLOY_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "REINFORCED_ALLOY_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "FERROSILICON_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "FERROSILICON",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "FERROSILICON",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "GILDED_IRON_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "GILDED_IRON",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "GILDED_IRON",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "NICKEL_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "NICKEL_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "NICKEL_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extragear",
+   "out": "COBALT_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "COPPER_HELMET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "COPPER_CHESTPLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "COPPER_LEGGINGS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "COPPER_BOOTS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "TIN_HELMET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "TIN_CHESTPLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "TIN_LEGGINGS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "TIN_BOOTS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "SILVER_HELMET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "SILVER_CHESTPLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "SILVER_LEGGINGS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "SILVER_BOOTS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "ALUMINUM_HELMET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "ALUMINUM_CHESTPLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "ALUMINUM_LEGGINGS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "ALUMINUM_BOOTS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ALUMINUM_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "LEAD_HELMET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "LEAD_CHESTPLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "LEAD_LEGGINGS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "LEAD_BOOTS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "ZINC_HELMET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "ZINC_CHESTPLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "ZINC_LEGGINGS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "ZINC_BOOTS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ZINC_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "MAGNESIUM_HELMET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "MAGNESIUM_CHESTPLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "MAGNESIUM_LEGGINGS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "MAGNESIUM_BOOTS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "STEEL_HELMET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "STEEL_CHESTPLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "STEEL_LEGGINGS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "STEEL_BOOTS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "COBALT_HELMET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "COBALT_CHESTPLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "COBALT_LEGGINGS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ARMOR_FORGE",
+   "group": "extragear",
+   "out": "COBALT_BOOTS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "copper_gear",
+   "id": 3440,
+   "name": "Copper Gear",
+   "cost": 8,
+   "items": [
+    "COPPER_SWORD",
+    "COPPER_HELMET",
+    "COPPER_CHESTPLATE",
+    "COPPER_LEGGINGS",
+    "COPPER_BOOTS"
+   ]
+  },
+  {
+   "key": "tin_gear",
+   "id": 3441,
+   "name": "Tin Gear",
+   "cost": 8,
+   "items": [
+    "TIN_SWORD",
+    "TIN_HELMET",
+    "TIN_CHESTPLATE",
+    "TIN_LEGGINGS",
+    "TIN_BOOTS"
+   ]
+  },
+  {
+   "key": "silver_gear",
+   "id": 3442,
+   "name": "Silver Gear",
+   "cost": 8,
+   "items": [
+    "SILVER_SWORD",
+    "SILVER_HELMET",
+    "SILVER_CHESTPLATE",
+    "SILVER_LEGGINGS",
+    "SILVER_BOOTS"
+   ]
+  },
+  {
+   "key": "aluminum_gear",
+   "id": 3443,
+   "name": "Aluminum Gear",
+   "cost": 8,
+   "items": [
+    "ALUMINUM_SWORD",
+    "ALUMINUM_HELMET",
+    "ALUMINUM_CHESTPLATE",
+    "ALUMINUM_LEGGINGS",
+    "ALUMINUM_BOOTS"
+   ]
+  },
+  {
+   "key": "lead_gear",
+   "id": 3444,
+   "name": "Lead Gear",
+   "cost": 8,
+   "items": [
+    "LEAD_SWORD",
+    "LEAD_HELMET",
+    "LEAD_CHESTPLATE",
+    "LEAD_LEGGINGS",
+    "LEAD_BOOTS"
+   ]
+  },
+  {
+   "key": "zinc_gear",
+   "id": 3445,
+   "name": "Zinc Gear",
+   "cost": 8,
+   "items": [
+    "ZINC_SWORD",
+    "ZINC_HELMET",
+    "ZINC_CHESTPLATE",
+    "ZINC_LEGGINGS",
+    "ZINC_BOOTS"
+   ]
+  },
+  {
+   "key": "magnesium_gear",
+   "id": 3446,
+   "name": "Magnesium Gear",
+   "cost": 8,
+   "items": [
+    "MAGNESIUM_SWORD",
+    "MAGNESIUM_HELMET",
+    "MAGNESIUM_CHESTPLATE",
+    "MAGNESIUM_LEGGINGS",
+    "MAGNESIUM_BOOTS"
+   ]
+  },
+  {
+   "key": "steel_gear",
+   "id": 3447,
+   "name": "Steel Gear",
+   "cost": 8,
+   "items": [
+    "STEEL_SWORD",
+    "STEEL_HELMET",
+    "STEEL_CHESTPLATE",
+    "STEEL_LEGGINGS",
+    "STEEL_BOOTS"
+   ]
+  },
+  {
+   "key": "cobalt_gear",
+   "id": 3448,
+   "name": "Cobalt Gear",
+   "cost": 8,
+   "items": [
+    "COBALT_SWORD",
+    "COBALT_HELMET",
+    "COBALT_CHESTPLATE",
+    "COBALT_LEGGINGS",
+    "COBALT_BOOTS"
+   ]
+  },
+  {
+   "key": "alloy_swords",
+   "id": 3449,
+   "name": "Alloy Swords",
+   "cost": 10,
+   "items": [
+    "BRONZE_SWORD",
+    "DURALUMIN_SWORD",
+    "BILLON_SWORD",
+    "BRASS_SWORD",
+    "ALUMINUM_BRASS_SWORD",
+    "ALUMINUM_BRONZE_SWORD",
+    "CORINTHIAN_BRONZE_SWORD",
+    "SOLDER_SWORD"
+   ]
+  },
+  {
+   "key": "advanced_swords",
+   "id": 3450,
+   "name": "Advanced Swords",
+   "cost": 15,
+   "items": [
+    "DAMASCUS_STEEL_SWORD",
+    "HARDENED_SWORD",
+    "REINFORCED_SWORD",
+    "FERROSILICON_SWORD",
+    "GILDED_IRON_SWORD",
+    "NICKEL_SWORD"
+   ]
+  }
+ ]
+}
