@@ -1178,4 +1178,91 @@ public final class SlimefunGameTest {
         });
     }
 
+    /** SlimeTinker Tool Table: the real block interaction opens the upstream-style
+     *  chest UI, valid head/binder/rod parts assemble into a material-composed
+     *  vanilla-based tool whose composition is visible in name and lore. */
+    @GameTest(maxTicks = 60)
+    public void tinkerToolTableAssemblesVisibleMaterialTool(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos table = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(table, Blocks.SMITHING_TABLE.defaultBlockState());
+        SlimefunStorage.get(level.getServer()).putBlock(
+                level.dimension().identifier().toString(), table.getX(), table.getY(), table.getZ(),
+                "TINKERS_TABLE");
+
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(table),
+                        net.minecraft.core.Direction.UP, table, false));
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
+                "tool table interaction should open the workstation UI, got " + result);
+        helper.assertTrue(player.containerMenu instanceof TinkerTableMenu,
+                "tool table interaction should open TinkerTableMenu, got "
+                        + player.containerMenu.getClass().getName());
+        TinkerTableMenu menu = (TinkerTableMenu) player.containerMenu;
+
+        helper.assertFalse(menu.getSlot(TinkerTableMenu.INPUT_HEAD).mayPlace(new ItemStack(Items.IRON_INGOT)),
+                "head slot should reject non-part items");
+        menu.getSlot(TinkerTableMenu.INPUT_HEAD).set(SlimefunItems.stack("PART_HEAD_PICKIRON"));
+        menu.getSlot(TinkerTableMenu.INPUT_BINDING).set(SlimefunItems.stack("PART_BINDING_STRING"));
+        menu.getSlot(TinkerTableMenu.INPUT_ROD).set(SlimefunItems.stack("PART_ROD_IRON"));
+        menu.clicked(TinkerTableMenu.CRAFT_BUTTON, 0,
+                net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+
+        ItemStack output = menu.getSlot(TinkerTableMenu.OUTPUT_SLOT).getItem();
+        helper.assertTrue("TOOL_PICKAXE".equals(SlimefunItems.idOf(output)),
+                "assembled pickaxe should carry TOOL_PICKAXE identity, got " + SlimefunItems.idOf(output));
+        helper.assertTrue(output.is(Items.STONE_PICKAXE),
+                "assembled pickaxe should use the upstream stone pickaxe base");
+        helper.assertTrue("Iron-String-Iron Pick".equals(output.getHoverName().getString()),
+                "assembled pickaxe should use upstream material-composed visible name, got "
+                        + output.getHoverName().getString());
+        helper.assertTrue("IRON".equals(TinkerTools.materialFromVisibleLore(output, 'H')),
+                "head material should be readable from visible lore");
+        helper.assertTrue("STRING".equals(TinkerTools.materialFromVisibleLore(output, 'B')),
+                "binder material should be readable from visible lore");
+        helper.assertTrue("IRON".equals(TinkerTools.materialFromVisibleLore(output, 'R')),
+                "rod material should be readable from visible lore");
+        helper.assertTrue(menu.getSlot(TinkerTableMenu.INPUT_HEAD).getItem().isEmpty()
+                        && menu.getSlot(TinkerTableMenu.INPUT_BINDING).getItem().isEmpty()
+                        && menu.getSlot(TinkerTableMenu.INPUT_ROD).getItem().isEmpty(),
+                "crafting should consume one of each input part");
+
+        // Upstream explosive-tool branch: a hardened-metal rod swaps the output
+        // template identity while retaining the correct vanilla tool base.
+        menu.getSlot(TinkerTableMenu.OUTPUT_SLOT).set(ItemStack.EMPTY);
+        menu.getSlot(TinkerTableMenu.INPUT_HEAD).set(SlimefunItems.stack("PART_HEAD_PICKIRON"));
+        menu.getSlot(TinkerTableMenu.INPUT_BINDING).set(SlimefunItems.stack("PART_BINDING_STRING"));
+        menu.getSlot(TinkerTableMenu.INPUT_ROD).set(SlimefunItems.stack("PART_ROD_HARDENED_METAL"));
+        menu.clicked(TinkerTableMenu.CRAFT_BUTTON, 0,
+                net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+        ItemStack explosive = menu.getSlot(TinkerTableMenu.OUTPUT_SLOT).getItem();
+        helper.assertTrue("TOOL_PICKAXE_EXP".equals(SlimefunItems.idOf(explosive)),
+                "hardened rod should select upstream explosive tool template, got "
+                        + SlimefunItems.idOf(explosive));
+        helper.assertTrue(explosive.is(Items.STONE_PICKAXE),
+                "explosive pickaxe should still use the stone pickaxe base");
+
+        // Upstream ToolTable#onBreak drops stored inputs and output contents.
+        menu.getSlot(TinkerTableMenu.INPUT_HEAD).set(SlimefunItems.stack("PART_HEAD_PICKIRON"));
+        player.setPos(table.getX() + 0.5, table.getY() + 1.0, table.getZ() + 2.5);
+        player.gameMode.destroyBlock(table);
+        boolean storedPartDropped = false;
+        boolean storedOutputDropped = false;
+        for (net.minecraft.world.entity.item.ItemEntity drop :
+                level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(table).inflate(2))) {
+            String dropId = SlimefunItems.idOf(drop.getItem());
+            storedPartDropped |= "PART_HEAD_PICKIRON".equals(dropId);
+            storedOutputDropped |= "TOOL_PICKAXE_EXP".equals(dropId);
+        }
+        helper.assertTrue(storedPartDropped, "breaking the table should drop its stored input part");
+        helper.assertTrue(storedOutputDropped, "breaking the table should drop its stored output tool");
+        helper.succeed();
+    }
+
 }

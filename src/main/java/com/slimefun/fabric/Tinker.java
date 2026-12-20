@@ -21,9 +21,10 @@ import net.minecraft.world.phys.BlockHitResult;
  * The upstream addon uses a fueled, multiblock GUI with a persistent molten
  * metal tank, alloying, and casts. Here the controller performs a single
  * source-defined melting recipe on the held item, while the Spout applies an
- * exact source-defined liquid-and-cast recipe from the two hands. Other
- * SlimeTinker stations are intentionally left without fabricated behavior:
- * their upstream operations depend on custom tool data and workstation GUIs.
+ * exact source-defined liquid-and-cast recipe from the two hands. The Tool
+ * Table uses the upstream slot layout and assembles material-specific parts
+ * into a visible-composition Tinker's tool. Other SlimeTinker stations are
+ * intentionally left without fabricated behavior pending their own ports.
  */
 public final class Tinker {
 
@@ -38,6 +39,15 @@ public final class Tinker {
 
     public static void register() {
         UseBlockCallback.EVENT.register(Tinker::onUseBlock);
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register(
+                (level, player, pos, state, blockEntity) -> {
+            if (!level.isClientSide() && level instanceof ServerLevel serverLevel
+                    && "TINKERS_TABLE".equals(SlimefunBlocks.idAt(level, pos))) {
+                TinkerTableMenu.dropContents(serverLevel, pos,
+                        com.slimefun.fabric.electric.Electric.posKey(
+                                level.dimension().identifier().toString(), pos));
+            }
+        });
     }
 
     private static InteractionResult onUseBlock(Player player, Level level,
@@ -56,6 +66,12 @@ public final class Tinker {
                 return meltFromRecipe(sp, sl, held);
             case "SPOUT":
                 return castFromRecipe(sp, sl);
+            case "TINKERS_TABLE":
+                TinkerTableMenu.open(sp,
+                        com.slimefun.fabric.electric.Electric.posKey(
+                                level.dimension().identifier().toString(), hit.getBlockPos()),
+                        "Tinker's Tool Table");
+                return InteractionResult.SUCCESS;
             default:
                 return InteractionResult.PASS;
         }
