@@ -5445,4 +5445,34 @@ public final class SlimefunGameTest {
         helper.assertTrue(!GalactifunStargate.active(level, controller), "deactivation should remove the portal cells");
         helper.succeed();
     }
+
+    /** FoxyMachines forcefield geometry: the dome uses a two-block shell near radius 32. */
+    @GameTest(maxTicks = 20)
+    public void foxymobForcefieldShellGeometry(GameTestHelper helper) {
+        BlockPos center = helper.absolutePos(new BlockPos(4, 4, 4));
+        helper.assertTrue(FoxyDome.onShell(center, center.offset(32, 0, 0)),
+                "radius 32 should be part of the forcefield shell");
+        helper.assertTrue(FoxyDome.onShell(center, center.offset(31, 0, 0)),
+                "radius 31 should be part of the forcefield shell");
+        helper.assertTrue(!FoxyDome.onShell(center, center.offset(30, 0, 0)),
+                "radius 30 should be inside the shell");
+        helper.assertTrue(!FoxyDome.onShell(center, center.offset(33, 0, 0)),
+                "radius 33 should be outside the shell");
+        helper.succeed();
+    }
+
+    /** FoxyMachines mob definitions map to vanilla entities with visible names and upstream health. */
+    @GameTest(maxTicks = 20)
+    public void foxymobVanillaPixieQueenComposition(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
+        var queen = FoxyMobs.spawn(level, "PIXIE_QUEEN", pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        helper.assertTrue(queen instanceof net.minecraft.world.entity.monster.Vex,
+                "Pixie Queen should use a vanilla Vex");
+        helper.assertTrue(queen.hasCustomName() && queen.getCustomName().getString().equals("Pixie Queen"),
+                "Pixie Queen identity should be visible to vanilla clients");
+        helper.assertTrue(queen.getMaxHealth() == 800,
+                "Pixie Queen should keep upstream 800 health");
+        helper.succeed();
+    }
 }
