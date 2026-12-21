@@ -69,12 +69,135 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                 java.util.List.of("HUMAN", "ANIMAL", "VOID")));
         SPELLS.put("OVIPAROUS", new SpellDef("OVIPAROUS", 20, true, 10, true, 5, true,
                 java.util.List.of("MECHANICAL", "ANIMAL", "PHILOSOPHICAL")));
+        SPELLS.put("PUSH", new SpellDef("PUSH", 100, true, 30, false, 5, true,
+                java.util.List.of("MECHANICAL", "HUMAN", "CELESTIAL")));
+        SPELLS.put("VACUUM", new SpellDef("VACUUM", 100, true, 30, false, 10, true,
+                java.util.List.of("MECHANICAL", "HUMAN", "VOID")));
+        SPELLS.put("GRAVITY", new SpellDef("GRAVITY", 300, true, 0, false, 25, false,
+                java.util.List.of("MECHANICAL", "ALCHEMICAL", "CELESTIAL")));
+    }
+
+    /** Ticking-spell parameters from upstream makeTickingSpell: spell id ->
+     *  {numberOfTicks, tickIntervalTicks, ticksMultiplied, intervalMultiplied}.
+     *  Multiplied values scale with stave tier (xN for counts, /N for intervals
+     *  per upstream SpellCore#getNumberOfTicks/getTickInterval). */
+    private static final java.util.Map<String, int[]> TICKING = java.util.Map.of(
+            "PUSH", new int[]{5, 20, 0, 0},
+            "VACUUM", new int[]{5, 20, 0, 0},
+            "GRAVITY", new int[]{1, 20, 0, 0});
+
+    /** Knockback per push/pull tick: upstream makeDamagingSpell(0,false,0.2,true). */
+    private static double knockback(int tier) {
+        return 0.2 * tier;
+    }
+
+    /** Active ticking spells: one entry per running cast. */
+    private static final java.util.List<Ticker> TICKERS = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+
+    private static final class Ticker {
+        final String spell;
+        final java.util.UUID caster;
+        final int tier;
+        int ticksLeft;
+        long nextTickMillis;
+        final long intervalMillis;
+        Ticker(String spell, java.util.UUID caster, int tier, int ticks, long intervalMillis) {
+            this.spell = spell;
+            this.caster = caster;
+            this.tier = tier;
+            this.ticksLeft = ticks;
+            this.intervalMillis = intervalMillis;
+            this.nextTickMillis = System.currentTimeMillis();
+        }
+    }
+
+    /** Flight grants from GRAVITY: player uuid -> expiry millis. */
+    private static final java.util.Map<java.util.UUID, Long> FLIGHT_EXPIRY = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static void tickTickers(net.minecraft.server.MinecraftServer server) {
+        long now = System.currentTimeMillis();
+        java.util.List<Ticker> finished = new java.util.ArrayList<>();
+        synchronized (TICKERS) {
+            for (Ticker t : new java.util.ArrayList<>(TICKERS)) {
+                if (now < t.nextTickMillis) continue;
+                var player = server.getPlayerList().getPlayer(t.caster);
+                if (player == null) {
+                    finished.add(t);
+                    continue;
+                }
+                tickEffect(t, player);
+                t.ticksLeft--;
+                t.nextTickMillis = now + t.intervalMillis;
+                if (t.ticksLeft <= 0) {
+                    finished.add(t);
+                }
+            }
+            TICKERS.removeAll(finished);
+        }
+        for (Ticker t : finished) {
+            var player = server.getPlayerList().getPlayer(t.caster);
+            if (player != null) afterTicks(t, player);
+        }
+        // gravity flight expiry
+        for (var en : FLIGHT_EXPIRY.entrySet()) {
+            if (now > en.getValue()) {
+                var player = server.getPlayerList().getPlayer(en.getKey());
+                if (player != null && !player.isCreative() && !player.isSpectator()) {
+                    player.getAbilities().mayfly = false;
+                    player.getAbilities().flying = false;
+                    player.onUpdateAbilities();
+                }
+                FLIGHT_EXPIRY.remove(en.getKey());
+            }
+        }
+    }
+
+    private static void tickEffect(Ticker t, net.minecraft.server.level.ServerPlayer sp) {
+        switch (t.spell) {
+            case "PUSH", "VACUUM" -> pushPull(sp, t.spell.equals("PUSH") ? 1 : -1, knockback(t.tier));
+            case "GRAVITY" -> {
+                var look = sp.getLookAngle();
+                sp.setDeltaMovement(look.x, look.y + 5, look.z);
+                sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(sp));
+            }
+            default -> { }
+        }
+    }
+
+    private static void afterTicks(Ticker t, net.minecraft.server.level.ServerPlayer sp) {
+        switch (t.spell) {
+            case "PUSH", "VACUUM" -> pushPull(sp, t.spell.equals("PUSH") ? 1 : -1, knockback(t.tier) * 3);
+            case "GRAVITY" -> {
+                // upstream: grants survival flight for 30s x stave tier
+                sp.getAbilities().mayfly = true;
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                FLIGHT_EXPIRY.put(sp.getUUID(), System.currentTimeMillis() + t.tier * 30_000L);
+            }
+            default -> { }
+        }
+    }
+
+    /** upstream GeneralUtils.pushEntity/pullEntity: velocity along (entity - source) or its inverse. */
+    private static void pushPull(net.minecraft.server.level.ServerPlayer sp, int direction, double amount) {
+        double range = 30;
+        var level = sp.level();
+        var box = new net.minecraft.world.phys.AABB(sp.blockPosition()).inflate(range, 2, range);
+        for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box)) {
+            if (entity.getUUID().equals(sp.getUUID())) continue;
+            var vec = entity.position().subtract(sp.position());
+            double len = Math.max(0.1, Math.sqrt(vec.x * vec.x + vec.z * vec.z));
+            double scale = amount * direction / len;
+            entity.push(vec.x * scale, 0.2 * direction * Math.abs(amount), vec.z * scale);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, entity.getX(), entity.getY() + 1, entity.getZ(), 10, .3, .3, .3, 0);
+        }
     }
 
     /** Slot line prefix — upstream stave lore: "<SLOT_NAME>" then "Spell: X" / "Crysta: N".
      *  Port format keeps one line: "Right Click / <SPELL> / Crysta: <n>". */
     static final String SLOT_PREFIX = "Right Click / ";
     @Override public void onInitialize() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(CrystamaeHistoriaMagic::tickTickers);
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!(player instanceof ServerPlayer sp) || hand != InteractionHand.MAIN_HAND || !Addons.isEnabled("crystamaehistoria")) return InteractionResult.PASS;
             return useMachine(sp, hit.getBlockPos());
@@ -369,6 +492,12 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                     chicken.setDeltaMovement(0, 1, 0);
                     level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, chicken.getX(), chicken.getY() + 1, chicken.getZ(), 3, .3, .3, .3, 0);
                 }
+            }
+            case "PUSH", "VACUUM", "GRAVITY" -> {
+                int[] tp = TICKING.get(spell.id());
+                int ticks = tp[2] == 1 ? tp[0] * tier : tp[0];
+                long interval = (long) ((tp[3] == 1 ? tp[1] / (double) tier : tp[1]) * 50L);
+                TICKERS.add(new Ticker(spell.id(), sp.getUUID(), tier, ticks, interval));
             }
             case "CALL_LIGHTNING" -> {
                 // upstream: strikes lightning at the targeted block within range

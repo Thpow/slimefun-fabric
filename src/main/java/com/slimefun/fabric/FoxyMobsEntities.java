@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 
 /** Vanilla-client compositions for FoxyMachines custom mobs and boss drops. */
@@ -66,9 +66,9 @@ public final class FoxyMobsEntities implements ModInitializer {
             if (damage != null) damage.setBaseValue(id.equals("PIXIE_QUEEN") ? 28 : 24);
             if (id.equals("PIXIE_QUEEN")) vex.setGlowingTag(true);
         } else if (entity instanceof Wolf wolf) {
-            wolf.setAngry(true);
-            wolf.setRemainingPersistentAngerTime(Integer.MAX_VALUE);
-            wolf.setSecondsOnFire(1_000_000);
+            wolf.startPersistentAngerTimer();
+            wolf.setPersistentAngerEndTime(Long.MAX_VALUE);
+            wolf.igniteForTicks(1_000_000);
             var damage = wolf.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
             if (damage != null) damage.setBaseValue(26);
         } else if (entity instanceof Skeleton skeleton && id.equals("HEADLESS_HORSEMAN")) {

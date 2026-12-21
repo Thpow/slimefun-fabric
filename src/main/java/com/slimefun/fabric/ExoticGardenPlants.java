@@ -71,7 +71,7 @@ public final class ExoticGardenPlants implements ModInitializer {
         if (!definition.isJsonObject()) {
             return false;
         }
-        String pack = SlimefunData.itemPack.get(id);
+        String pack = Addons.addonOfItem(id);
         if (!"exoticgarden".equals(pack)) {
             return false;
         }
@@ -81,7 +81,7 @@ public final class ExoticGardenPlants implements ModInitializer {
     }
 
     /** Returns null on a failed 6% roll; otherwise uniformly chooses a pool entry. */
-    static Item chooseGrassDrop(Random random, List<Item> pool) {
+    static Item chooseGrassDrop(net.minecraft.util.RandomSource random, List<Item> pool) {
         if (pool.isEmpty() || random.nextDouble() >= GRASS_DROP_CHANCE) {
             return null;
         }

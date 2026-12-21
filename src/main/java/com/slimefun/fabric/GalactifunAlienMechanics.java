@@ -123,26 +123,27 @@ public final class GalactifunAlienMechanics {
             mob.addTag(ALIEN_TAG);
             if (species.trait() == Trait.POWERED_CREEPER
                     && mob instanceof net.minecraft.world.entity.monster.Creeper creeper) {
-                creeper.setPowered(true);
+                var tagOutput = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+                        net.minecraft.util.ProblemReporter.DISCARDING, creeper.registryAccess());
+                tagOutput.putBoolean("powered", true);
+                creeper.load(net.minecraft.world.level.storage.TagValueInput.create(
+                        net.minecraft.util.ProblemReporter.DISCARDING, creeper.registryAccess(), tagOutput.buildResult()));
             } else if (species.trait() == Trait.PHANTOM_SIZE
                     && mob instanceof net.minecraft.world.entity.monster.Phantom phantom) {
                 phantom.setPhantomSize(100);
             } else if (species.trait() == Trait.MARTIAN
-                    && mob instanceof net.minecraft.world.entity.monster.ZombieVillager martian) {
+                    && mob instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager martian) {
                 martian.setCanPickUpLoot(false);
-                var equipment = martian.getEquipment();
-                if (equipment != null) {
-                    equipment.set(net.minecraft.world.entity.EquipmentSlot.HEAD,
-                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
-                    equipment.set(net.minecraft.world.entity.EquipmentSlot.CHEST,
-                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
-                    equipment.set(net.minecraft.world.entity.EquipmentSlot.LEGS,
-                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_LEGGINGS));
-                    equipment.set(net.minecraft.world.entity.EquipmentSlot.FEET,
-                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_BOOTS));
-                    equipment.set(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
-                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
-                }
+                martian.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+                martian.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+                martian.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_LEGGINGS));
+                martian.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_BOOTS));
+                martian.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
             }
             if (level.addFreshEntity(mob)) spawned++;
         }

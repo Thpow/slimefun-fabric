@@ -97,7 +97,7 @@ public final class InfinityStorageMechanics implements ModInitializer {
                 state.putInt("stored_count", deposit.stored());
                 held.setCount(deposit.remainingInput());
                 storage.touchMachines();
-                serverPlayer.sendSystemMessage(Component.literal("Stored total: " + newCount));
+                serverPlayer.sendSystemMessage(Component.literal("Stored total: " + deposit.stored()));
                 return InteractionResult.SUCCESS;
             } else {
                 serverPlayer.sendSystemMessage(Component.literal("Storage unit already holds a different item type!"));
