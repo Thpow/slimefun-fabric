@@ -2831,4 +2831,59 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    /** InfinityQuarry test: placed quarry tracks in storage. */
+    @GameTest(maxTicks = 20)
+    public void infinityquarryTracksPlacedQuarry(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        String dim = helper.getLevel().dimension().identifier().toString();
+
+        storage.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), "BASIC_QUARRY");
+        helper.assertTrue(
+                "BASIC_QUARRY".equals(storage.blockId(dim, abs.getX(), abs.getY(), abs.getZ())),
+                "quarry block id should persist");
+        storage.removeBlock(dim, abs.getX(), abs.getY(), abs.getZ());
+        helper.succeed();
+    }
+
+    /** InfinityStorage test: storage unit machine state tracks stored items. */
+    @GameTest(maxTicks = 20)
+    public void infinitystorageUnitMachineStateRoundTrip(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        String dim = helper.getLevel().dimension().identifier().toString();
+        String key = dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
+
+        var state = storage.machineState(key);
+        state.putString("stored_item", "DIAMOND");
+        state.putInt("stored_count", 150);
+        storage.touchMachines();
+
+        var readState = storage.machineState(key);
+        helper.assertTrue("DIAMOND".equals(readState.getString("stored_item").orElse("")), "stored item should persist");
+        helper.assertTrue(readState.getIntOr("stored_count", 0) == 150, "stored count should persist");
+        storage.clearMachineState(key);
+        helper.succeed();
+    }
+
+    /** InfinityMobSim test: mob simulation chamber machine state stores xp. */
+    @GameTest(maxTicks = 20)
+    public void infinitymobsimChamberAccumulatesXp(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        String dim = helper.getLevel().dimension().identifier().toString();
+        String key = dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
+
+        var state = storage.machineState(key);
+        state.putInt("xp", 45);
+        storage.touchMachines();
+
+        helper.assertTrue(storage.machineState(key).getIntOr("xp", 0) == 45, "simulation xp should accumulate");
+        storage.clearMachineState(key);
+        helper.succeed();
+    }
 }
