@@ -402,11 +402,15 @@ public final class RelicDrops implements SlimefunAddon {
 
     /** Resolve a reward id that may be a slimefun item or a vanilla item (BOOKSHELF, CLAY...). */
     static ItemStack rewardStack(String id, int amount) {
-        ItemStack stack = SlimefunItems.stack(id);
-        if (!stack.isEmpty()) {
-            stack = stack.copy();
-            stack.setCount(amount);
-            return stack;
+        try {
+            ItemStack stack = SlimefunItems.stack(id);
+            if (!stack.isEmpty()) {
+                stack = stack.copy();
+                stack.setCount(amount);
+                return stack;
+            }
+        } catch (IllegalArgumentException unknown) {
+            // not a slimefun id — try vanilla below
         }
         Item vanilla = BuiltInRegistries.ITEM.getValue(
                 Identifier.withDefaultNamespace(id.toLowerCase(java.util.Locale.ROOT)));
