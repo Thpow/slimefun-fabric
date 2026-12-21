@@ -73,6 +73,13 @@ public final class DataLint {
                     error(id, pack, "invalid assembly6: " + ex.getMessage());
                 }
             }
+            if (d.has("infinityWorkbench") || id.equals("INFINITY_FORGE")) {
+                try {
+                    InfinityExpansionMechanics.validate(id, d.getAsJsonObject("infinityWorkbench"));
+                } catch (RuntimeException ex) {
+                    error(id, pack, "invalid infinityWorkbench: " + ex.getMessage());
+                }
+            }
 
             // base must resolve to a real vanilla item
             if (!d.has("base")) {

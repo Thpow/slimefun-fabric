@@ -3187,4 +3187,75 @@ public final class SlimefunGameTest {
         helper.assertTrue(!GalactifunStargate.active(level, controller), "deactivation should remove the portal cells");
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 60)
+    public void infinityexpansionWorkbenchCrafts6x6Recipe(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.nbt.CompoundTag state = new net.minecraft.nbt.CompoundTag();
+        state.putInt("joules", InfinityExpansionMechanics.COST);
+        var book = InfinityExpansionMechanics.book();
+        String shape = book.getAsJsonObject("recipes").get("INFINITE_MACHINE_CIRCUIT")
+                .getAsString().replace(" ", "");
+        var key = book.getAsJsonObject("key");
+        for (int i = 0; i < shape.length(); i++) {
+            char symbol = shape.charAt(i);
+            if (symbol != '.') {
+                InfinityExpansionMechanics.write(state, "in", i,
+                        SlimefunItems.stack(key.get(String.valueOf(symbol)).getAsString()));
+            }
+        }
+        helper.assertTrue(InfinityExpansionMechanics.craft(state),
+                "charged workbench should craft an exact 6x6 recipe");
+        helper.assertTrue("INFINITE_MACHINE_CIRCUIT".equals(SlimefunItems.idOf(
+                InfinityExpansionMechanics.read(state, "out", 0))),
+                "workbench should output the recipe result");
+        helper.assertTrue(state.getIntOr("joules", -1) == 0,
+                "successful workbench craft should consume its entire 10 MJ charge");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void infinityexpansionInfinityQuarryProducesUpstreamBatch(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.nbt.CompoundTag qState = new net.minecraft.nbt.CompoundTag();
+        helper.assertTrue(InfinityExpansionMechanics.tick(level, "INFINITY_QUARRY", qState, 10),
+                "powered infinity quarry should work on its configured interval");
+        ItemStack output = InfinityExpansionMechanics.read(qState, "out", 0);
+        helper.assertTrue(!output.isEmpty() && output.getCount() == 64,
+                "infinity quarry should produce the upstream 64-item batch");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void infinityexpansionConstructorAccumulatesAndOutputs(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.nbt.CompoundTag state = new net.minecraft.nbt.CompoundTag();
+        InfinityExpansionMechanics.write(state, "in", 0, SlimefunItems.stack("INFINITE_INGOT", 64));
+        helper.assertTrue(InfinityExpansionMechanics.tick(level, "INFINITY_CONSTRUCTOR", state, 1),
+                "constructor should consume its first 64 inputs");
+        InfinityExpansionMechanics.write(state, "in", 0, SlimefunItems.stack("INFINITE_INGOT", 36));
+        helper.assertTrue(InfinityExpansionMechanics.tick(level, "INFINITY_CONSTRUCTOR", state, 2),
+                "constructor should consume the remaining inputs");
+        helper.assertTrue("INFINITY_SINGULARITY".equals(SlimefunItems.idOf(
+                InfinityExpansionMechanics.read(state, "out", 0))),
+                "100 infinite ingots should produce an infinity singularity");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void infinityexpansionChargerUpdatesVisibleChargeLore(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.nbt.CompoundTag state = new net.minecraft.nbt.CompoundTag();
+        InfinityExpansionMechanics.write(state, "in", 0, SlimefunItems.stack("DURALUMIN_JETPACK"));
+        helper.assertTrue(InfinityExpansionMechanics.tick(level, "ADVANCED_CHARGER", state, 1),
+                "advanced charger should charge a rechargeable Slimefun item");
+        ItemStack charged = InfinityExpansionMechanics.read(state, "in", 0);
+        helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(charged) > 0,
+                "charger should increase item charge");
+        helper.assertTrue(charged.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                .anyMatch(line -> line.getString().contains("J")),
+                "charge must be visible to vanilla clients in item lore");
+        helper.succeed();
+    }
 }
