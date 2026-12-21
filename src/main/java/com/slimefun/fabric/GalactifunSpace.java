@@ -58,7 +58,7 @@ public final class GalactifunSpace {
     public record Planet(String id, String dimension, String display, net.minecraft.world.item.Item icon,
             double gravityRatio, int cold, int heat, int radiation, boolean oxygenRequired, long distKm) {}
 
-    private static final List<Planet> PLANETS = new ArrayList<>();
+    static final List<Planet> PLANETS = new ArrayList<>();
     private static final Map<String, Planet> BY_DIM = new HashMap<>();
 
     static {
@@ -140,8 +140,10 @@ public final class GalactifunSpace {
     private GalactifunSpace() {}
 
     public static void register() {
+        GalactifunKnowledge.load();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             tickLaunches(server);
+            GalactifunKnowledge.tick();
             for (ServerLevel level : server.getAllLevels()) {
                 tickPads(level);
                 if (server.getTickCount() % 20 == 0) {
@@ -165,6 +167,19 @@ public final class GalactifunSpace {
             }
             if (ROCKETS.containsKey(id)) {
                 openRocketSelector(serverPlayer, level, hit.getBlockPos(), id);
+                return InteractionResult.FAIL;
+            }
+            if ("GF_PLANETARY_ANALYZER".equals(id) || "GF_OBSERVATORY".equals(id)) {
+                Planet current = BY_DIM.get(level.dimension().identifier().toString());
+                if (current == null) {
+                    serverPlayer.sendSystemMessage(Component.literal("You must be on a planet to use this!"));
+                    return InteractionResult.FAIL;
+                }
+                if ("GF_PLANETARY_ANALYZER".equals(id)) {
+                    GalactifunKnowledge.analyze(serverPlayer, current);
+                } else {
+                    GalactifunKnowledge.observe(serverPlayer, current);
+                }
                 return InteractionResult.FAIL;
             }
             return InteractionResult.PASS;
@@ -493,9 +508,33 @@ public final class GalactifunSpace {
                 ItemStack icon = new ItemStack(planet.icon());
                 icon.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
                         Component.literal(planet.display()));
+                List<Component> loreLines = new ArrayList<>();
+                loreLines.add(Component.literal("Fuel: " + cost));
+                // upstream: planet details are gated by the player's knowledge level
+                String knowledge = GalactifunKnowledge.levelOf(player.getUUID(), planet.id());
+                if (!"NONE".equals(knowledge)) {
+                    loreLines.add(Component.literal("Gravity ratio: " + planet.gravityRatio()));
+                    StringBuilder env = new StringBuilder();
+                    if (planet.cold() > 0) {
+                        env.append("Cold ").append(planet.cold()).append(' ');
+                    }
+                    if (planet.heat() > 0) {
+                        env.append("Heat ").append(planet.heat()).append(' ');
+                    }
+                    if (planet.radiation() > 0) {
+                        env.append("Radiation ").append(planet.radiation()).append(' ');
+                    }
+                    if (planet.oxygenRequired()) {
+                        env.append("No oxygen");
+                    }
+                    if (!env.isEmpty()) {
+                        loreLines.add(Component.literal(env.toString().trim()));
+                    }
+                } else {
+                    loreLines.add(Component.literal("Unknown world — visit or observe to learn more"));
+                }
                 icon.set(net.minecraft.core.component.DataComponents.LORE,
-                        new net.minecraft.world.item.component.ItemLore(List.of(
-                                Component.literal("Fuel: " + cost))));
+                        new net.minecraft.world.item.component.ItemLore(loreLines));
                 icons.setItem(slot++, icon);
                 if (slot >= 27) {
                     break;
@@ -646,6 +685,10 @@ public final class GalactifunSpace {
             if (entity instanceof ServerPlayer sp) {
                 sp.teleportTo(launch.destLevel, chestPos.getX() + 0.5, chestPos.getY() + 1, chestPos.getZ() + 0.5,
                         java.util.Set.of(), sp.getYRot(), sp.getXRot(), true);
+                Planet landed = BY_DIM.get(launch.destLevel.dimension().identifier().toString());
+                if (landed != null) {
+                    GalactifunKnowledge.bumpBasic(sp.getUUID(), landed.id());
+                }
             } else {
                 Entity copy = entity;
                 copy.teleportTo(launch.destLevel, chestPos.getX() + 0.5, chestPos.getY() + 1, chestPos.getZ() + 0.5,

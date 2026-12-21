@@ -2060,6 +2060,37 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void galactifunAnalyzerScanCompletesToBasicKnowledge(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        GalactifunSpace.Planet moon = GalactifunSpace.planetById("the_moon");
+        helper.assertTrue(moon != null, "moon planet registered");
+        GalactifunKnowledge.analyze(player, moon);
+        helper.assertTrue(GalactifunKnowledge.scanActive(player.getUUID(), "the_moon"),
+                "scan should be active after analyzer use");
+        GalactifunKnowledge.debugCompleteScans();
+        GalactifunKnowledge.tick();
+        helper.assertValueEqual(GalactifunKnowledge.levelOf(player.getUUID(), "the_moon"), "BASIC",
+                "completed scan grants BASIC knowledge");
+        helper.assertTrue(!GalactifunKnowledge.scanActive(player.getUUID(), "the_moon"),
+                "scan cleared after completion");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunLandingBumpsKnowledgeToBasic(GameTestHelper helper) {
+        // the bump logic itself: NONE -> BASIC, never downgrade
+        java.util.UUID id = java.util.UUID.randomUUID();
+        GalactifunKnowledge.bumpBasic(id, "mars");
+        helper.assertValueEqual(GalactifunKnowledge.levelOf(id, "mars"), "BASIC",
+                "landing on unknown world grants BASIC");
+        GalactifunKnowledge.set(id, "mars", "ADVANCED");
+        GalactifunKnowledge.bumpBasic(id, "mars");
+        helper.assertValueEqual(GalactifunKnowledge.levelOf(id, "mars"), "ADVANCED",
+                "bump never downgrades existing knowledge");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void tinkerSolderRodToolCannotBeDropped(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
