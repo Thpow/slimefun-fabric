@@ -859,6 +859,7 @@ public final class TinkerTraitTick {
     public static void tick(net.minecraft.server.MinecraftServer server) {
         for (ServerLevel level : server.getAllLevels()) {
             MagmaRevert.tick(level);
+            TinkerTraitPlayerDamaged.tickWolves(level);
         }
         if (server.getTickCount() % TinkerTraits.TICK_RATE != 0) {
             return;

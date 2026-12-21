@@ -2150,6 +2150,16 @@ public final class SlimefunGameTest {
         }
         if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
             living.hurtTime = 0;
+            try {
+                var cooldown = net.minecraft.world.entity.LivingEntity.class.getDeclaredField("damageCooldownTime");
+                cooldown.setAccessible(true);
+                cooldown.setInt(living, 0);
+                var lastHurt = net.minecraft.world.entity.LivingEntity.class.getDeclaredField("lastHurt");
+                lastHurt.setAccessible(true);
+                lastHurt.setFloat(living, 0);
+            } catch (ReflectiveOperationException e) {
+                throw new RuntimeException(e);
+            }
         }
     }
 
@@ -2163,6 +2173,110 @@ public final class SlimefunGameTest {
             out.append(line.getString()).append('\n');
         }
         return out.toString();
+    }
+
+
+    private float hurtAndMeasure(net.minecraft.server.level.ServerPlayer player,
+            net.minecraft.world.damagesource.DamageSource source, float amount) {
+        float before = player.getHealth();
+        player.hurtServer((net.minecraft.server.level.ServerLevel) player.level(), source, amount);
+        clearInvulnerability(player);
+        return before - player.getHealth();
+    }
+
+    private void wearChest(net.minecraft.server.level.ServerPlayer player, String plates, String links) {
+        ItemStack chest = TinkerTools.buildArmour(
+                SlimefunItems.stack(plates),
+                SlimefunItems.stack("PART_GAMBESON_STRING"),
+                SlimefunItems.stack(links));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+    }
+
+    /** SlimeTinker player-damaged traits: a slime tool binding halves fall
+     *  damage compared to an iron binding control. */
+    @GameTest(maxTicks = 60)
+    public void tinkerSlimeBindingHalvesFallDamage(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var sources = player.damageSources();
+
+        ItemStack ironTool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ironTool);
+        float control = hurtAndMeasure(player, sources.fall(), 8.0f);
+        player.setHealth(player.getMaxHealth());
+
+        ItemStack slimeTool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_SLIME"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, slimeTool);
+        float slime = hurtAndMeasure(player, sources.fall(), 8.0f);
+
+        helper.assertTrue(control > 0, "control fall damage should hurt");
+        helper.assertTrue(slime > 0 && slime < control,
+                "slime binding should halve fall damage (control=" + control + ", slime=" + slime + ")");
+        helper.assertTrue(Math.abs(slime - control / 2) < 0.75f,
+                "slime binding damage should be about half the control");
+        helper.succeed();
+    }
+
+    /** SlimeTinker player-damaged traits: titanium links cancel fire damage
+     *  entirely while aluminium links do not. */
+    @GameTest(maxTicks = 60)
+    public void tinkerTitaniumLinksCancelFireDamage(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var sources = player.damageSources();
+
+        wearChest(player, "PART_PLATES_CHESTPLATEALUMINUM", "PART_LINKS_ALUMINUM");
+        float control = hurtAndMeasure(player, sources.inFire(), 6.0f);
+        player.setHealth(player.getMaxHealth());
+
+        wearChest(player, "PART_PLATES_CHESTPLATEALUMINUM", "PART_LINKS_TITANIUM");
+        float titanium = hurtAndMeasure(player, sources.inFire(), 6.0f);
+
+        helper.assertTrue(control > 0, "aluminium links should not cancel fire damage");
+        helper.assertTrue(titanium == 0, "titanium links should fully cancel fire damage, got " + titanium);
+        helper.succeed();
+    }
+
+    /** SlimeTinker player-damaged traits: a slime gambeson reduces fall damage
+     *  by 25% compared to a string gambeson on otherwise identical armour.
+     *  Fall damage bypasses armour, so the composed damageMod is measured
+     *  directly. */
+    @GameTest(maxTicks = 60)
+    public void tinkerSlimeGambesonReducesFallDamage(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var sources = player.damageSources();
+
+        ItemStack controlChest = TinkerTools.buildArmour(
+                SlimefunItems.stack("PART_PLATES_CHESTPLATESTEEL"),
+                SlimefunItems.stack("PART_GAMBESON_STRING"),
+                SlimefunItems.stack("PART_LINKS_ALUMINUM"));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, controlChest);
+        float control = hurtAndMeasure(player, sources.fall(), 8.0f);
+        player.setHealth(player.getMaxHealth());
+
+        ItemStack slimeChest = TinkerTools.buildArmour(
+                SlimefunItems.stack("PART_PLATES_CHESTPLATESTEEL"),
+                SlimefunItems.stack("PART_GAMBESON_SLIME"),
+                SlimefunItems.stack("PART_LINKS_ALUMINUM"));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, slimeChest);
+        float slime = hurtAndMeasure(player, sources.fall(), 8.0f);
+
+        helper.assertTrue(control > 0, "control fall damage should hurt");
+        helper.assertTrue(slime > 0 && slime < control,
+                "slime gambeson should reduce fall damage (control=" + control + ", slime=" + slime + ")");
+        helper.assertTrue(Math.abs(slime - control * 0.75f) < 0.75f,
+                "slime gambeson should take about 75% of the control damage");
+        helper.succeed();
     }
 
 }

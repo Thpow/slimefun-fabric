@@ -52,6 +52,7 @@ public final class TinkerTraits {
         public int gravity;
         public int anniversary;
         public int daxiPlatesSeen;
+        public int infinity;
         // entity event data
         public net.minecraft.world.entity.LivingEntity damagedEntity;
         public net.minecraft.world.entity.Entity damager;
@@ -105,6 +106,7 @@ public final class TinkerTraits {
         }
         TinkerTraitTick.register(HANDLERS);
         TinkerTraitEntityDamage.register(HANDLERS);
+        TinkerTraitPlayerDamaged.register(HANDLERS);
     }
 
     private TinkerTraits() {}
