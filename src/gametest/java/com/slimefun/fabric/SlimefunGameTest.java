@@ -2518,4 +2518,92 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 100)
+    public void galactifunAssemblyRocket(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(player.level().getServer());
+        var relative = new BlockPos(1, 2, 1);
+        helper.setBlock(relative, Blocks.CRAFTING_TABLE);
+        var pos = helper.absolutePos(relative);
+        player.setPos(pos.getX(), pos.getY(), pos.getZ() + 2);
+        String dim = player.level().dimension().identifier().toString();
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, pos);
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "GF_ASSEMBLY_TABLE");
+        var menu = new GalactifunAssembly(1, player.getInventory(), key);
+        var click = net.minecraft.world.inventory.ContainerInput.PICKUP;
+        menu.clicked(7, 0, click, player);
+        helper.assertTrue(!menu.getSlot(43).mayPickup(player) && !menu.getSlot(43).getItem().isEmpty(),
+                "book must show a read-only result");
+        menu.clicked(7, 1, click, player);
+        String[] rows = {"..nn..", "..hh..", ".huuh.", "htllth", "htttth", "h.ee.h"};
+        String[] ids = {"NOSE_CONE", "HEAVY_DUTY_SHEET", "ADVANCED_PROCESSING_UNIT", "FUEL_TANK",
+                "LIFE_SUPPORT_MODULE", "ROCKET_ENGINE"};
+        for (int i = 0; i < 36; i++) {
+            int index = "nhutle".indexOf(rows[i / 6].charAt(i % 6));
+            if (index >= 0) menu.getSlot(i / 6 * 9 + i % 6).set(SlimefunItems.stack("GF_" + ids[index]));
+        }
+        menu.clicked(16, 0, click, player);
+        helper.assertTrue(menu.getSlot(43).getItem().isEmpty(), "unpowered assembly");
+        helper.assertTrue(GalactifunMachines.tick(storage, key, "GF_ASSEMBLY_TABLE")
+                && !GalactifunMachines.tick(storage, key, "GF_ASSEMBLY_TABLE"), "charge only once");
+        menu.getSlot(0).set(new ItemStack(net.minecraft.world.item.Items.STONE));
+        menu.clicked(16, 0, click, player);
+        helper.assertTrue(storage.charge(key) == 2048 && menu.getSlot(47).hasItem(), "wrong shape consumed power or engine");
+        menu.getSlot(0).set(ItemStack.EMPTY);
+        menu.clicked(16, 0, click, player);
+        helper.assertTrue("GF_ROCKET_TIER_ONE".equals(SlimefunItems.idOf(menu.getSlot(43).getItem()))
+                && storage.charge(key) == 0 && !menu.getSlot(47).hasItem(), "rocket assembly failed");
+        storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void galactifunOxygenFiller(GameTestHelper helper) {
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String key = "gf-filler:" + helper.absolutePos(BlockPos.ZERO);
+        var inv = new com.slimefun.fabric.electric.MachineContainer(storage, key);
+        var suit = SlimefunItems.stack("GF_SPACE_SUIT_CHEST");
+        GalactifunMechanics.setOxygen(suit, 3598);
+        inv.setItem(1, suit);
+        helper.assertTrue(!GalactifunMachines.tick(storage, key, "GF_OXYGEN_FILLER"), "filled without oxygen");
+        inv.setItem(0, SlimefunItems.stack("GF_ATMOSPHERIC_GAS_OXYGEN", 3));
+        helper.assertTrue(GalactifunMachines.tick(storage, key, "GF_OXYGEN_FILLER")
+                && GalactifunMechanics.oxygen(inv.getItem(1)) == 3599, "wrong oxygen rate");
+        GalactifunMachines.tick(storage, key, "GF_OXYGEN_FILLER");
+        helper.assertTrue(GalactifunMechanics.oxygen(inv.getItem(2)) == 3600 && inv.getItem(0).getCount() == 1
+                && inv.getItem(1).isEmpty(), "full suit or remaining gas lost");
+        storage.clearMachineState(key);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void galactifunCanisterCycle(GameTestHelper helper) {
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String key = "gf-gas:" + helper.absolutePos(BlockPos.ZERO);
+        var inv = new com.slimefun.fabric.electric.MachineContainer(storage, key);
+        inv.setItem(0, new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
+        for (int i = 3; i < 8; i++) inv.setItem(i, new ItemStack(net.minecraft.world.item.Items.STONE, 64));
+        for (int i = 0; i < 19; i++) GalactifunMachines.tick(storage, key, "GF_ELECTROLYZER");
+        helper.assertTrue(!GalactifunMachines.tick(storage, key, "GF_ELECTROLYZER") && inv.getItem(2).isEmpty()
+                && !inv.getItem(0).isEmpty(), "partial output when blocked");
+        inv.setItem(3, ItemStack.EMPTY);
+        GalactifunMachines.tick(storage, key, "GF_ELECTROLYZER");
+        helper.assertTrue("GF_ATMOSPHERIC_GAS_WATER".equals(SlimefunItems.idOf(inv.getItem(2)))
+                && inv.getItem(3).is(net.minecraft.world.item.Items.BUCKET), "missing water gas or bucket");
+        inv.setItem(1, inv.removeItemNoUpdate(2));
+        inv.setItem(0, inv.removeItemNoUpdate(3));
+        for (int i = 0; i < 20; i++) GalactifunMachines.tick(storage, key, "GF_CHEMICAL_REACTOR");
+        helper.assertTrue(inv.getItem(2).is(net.minecraft.world.item.Items.WATER_BUCKET), "bucket not refilled");
+        inv.setItem(0, SlimefunItems.stack("GF_ATMOSPHERIC_GAS_HYDROGEN", 2));
+        inv.setItem(1, SlimefunItems.stack("GF_ATMOSPHERIC_GAS_NITROGEN"));
+        helper.assertTrue(!GalactifunMachines.tick(storage, key, "GF_CHEMICAL_REACTOR"), "short hydrogen accepted");
+        inv.setItem(0, SlimefunItems.stack("GF_ATMOSPHERIC_GAS_HYDROGEN", 4));
+        for (int i = 0; i < 20; i++) GalactifunMachines.tick(storage, key, "GF_CHEMICAL_REACTOR");
+        helper.assertTrue("GF_ATMOSPHERIC_GAS_AMMONIA".equals(SlimefunItems.idOf(inv.getItem(3)))
+                && inv.getItem(0).getCount() == 1 && inv.getItem(1).isEmpty(), "wrong ammonia stoichiometry");
+        storage.clearMachineState(key);
+        helper.succeed();
+    }
 }

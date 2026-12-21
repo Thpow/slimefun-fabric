@@ -66,6 +66,13 @@ public final class DataLint {
             String id = e.getKey();
             JsonObject d = e.getValue().getAsJsonObject();
             String pack = Addons.addonOfItem(id);
+            if (d.has("assembly6") || id.equals("GF_ASSEMBLY_TABLE")) {
+                try {
+                    GalactifunAssembly.parse(d.getAsJsonObject("assembly6"));
+                } catch (RuntimeException ex) {
+                    error(id, pack, "invalid assembly6: " + ex.getMessage());
+                }
+            }
 
             // base must resolve to a real vanilla item
             if (!d.has("base")) {

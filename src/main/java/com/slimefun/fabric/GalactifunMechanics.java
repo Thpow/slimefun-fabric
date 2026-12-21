@@ -253,9 +253,7 @@ public final class GalactifunMechanics implements ModInitializer {
     }
 
     /**
-     * Update chest-piece oxygen within its upstream capacity. The source profile
-     * consumes one oxygen per second; environment-triggered consumption and the
-     * powered Oxygen Filler are deliberately not approximated here.
+     * Update chest-piece oxygen within its upstream capacity.
      */
     public static int setOxygen(ItemStack suit, int oxygen) {
         SuitSpec spec = suitSpec(suit);
@@ -280,6 +278,11 @@ public final class GalactifunMechanics implements ModInitializer {
         }
         suit.set(DataComponents.LORE, new ItemLore(lore));
         return bounded;
+    }
+
+    static int oxygenCapacity(ItemStack suit) {
+        SuitSpec spec = suitSpec(suit);
+        return spec == null ? 0 : spec.oxygenCapacity();
     }
 
     private static SuitSpec suitSpec(ItemStack stack) {
