@@ -1,4 +1,4 @@
-package com.slimefun.fabric;
+﻿package com.slimefun.fabric;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,7 +11,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -20,26 +19,27 @@ public final class GalactifunAlienMechanics {
     private static final int MAX_ALIENS_PER_PLAYER = 4;
     private static final String ALIEN_TAG = "slimefun_galactifun_alien";
     private static final List<Species> VENUS = List.of(
-            species("FIRESTORM", "Firestorm", "blaze", 40, 10, Light.ANY, 0),
-            species("SKYWHALE", "Skywhale", "phantom", 100, 3, Light.BRIGHT, 100));
+            species("FIRESTORM", "Firestorm", "blaze", 40, 10, Light.ANY, 0, Trait.NONE),
+            species("SKYWHALE", "Skywhale", "phantom", 100, 3, Light.BRIGHT, 100, Trait.PHANTOM_SIZE));
     private static final List<Species> MARS = List.of(
-            species("MARTIAN", "§4Martian", "zombie_villager", 32, 1, Light.ANY, 0));
+            species("MARTIAN", "Martian", "zombie_villager", 32, 1, Light.ANY, 0, Trait.MARTIAN));
     private static final List<Species> MOON = List.of(
-            species("MUTANT_CREEPER", "Mutant Creeper", "creeper", 40, 5, Light.DARK, 0));
+            species("MUTANT_CREEPER", "Mutant Creeper", "creeper", 40, 5, Light.DARK, 0, Trait.POWERED_CREEPER));
     private static final List<Species> TITAN = List.of(
-            species("LEECH", "§eLeech", "silverfish", 10, 1, Light.DARK, 0),
-            species("TITAN", "Titan", "illusioner", 32, 5, Light.DARK, 0),
-            species("TITAN_KING", "Titan King", "illusioner", 300, .1, Light.DARK, 0),
-            species("SKYWHALE", "§fSkywhale", "phantom", 100, 3, Light.BRIGHT, 100));
+            species("LEECH", "Leech", "silverfish", 10, 1, Light.DARK, 0, Trait.NONE),
+            species("TITAN", "Titan", "illusioner", 32, 5, Light.DARK, 0, Trait.NONE),
+            species("TITAN_KING", "Titan King", "evoker", 300, .1, Light.DARK, 0, Trait.NONE),
+            species("SKYWHALE", "Skywhale", "phantom", 100, 3, Light.BRIGHT, 100, Trait.PHANTOM_SIZE));
 
     enum Light { ANY, DARK, BRIGHT }
+    enum Trait { NONE, POWERED_CREEPER, PHANTOM_SIZE, MARTIAN }
     record Species(String id, String name, String entity, double health,
-            double chance, Light light, int heightOffset) {}
+            double chance, Light light, int heightOffset, Trait trait) {}
     private GalactifunAlienMechanics() {}
 
     private static Species species(String id, String name, String entity, double health,
-            double chance, Light light, int heightOffset) {
-        return new Species(id, name, entity, health, chance, light, heightOffset);
+            double chance, Light light, int heightOffset, Trait trait) {
+        return new Species(id, name, entity, health, chance, light, heightOffset, trait);
     }
 
     /** Call once per 100 ticks per dimension from the Galactifun space tick loop. */
@@ -100,38 +100,56 @@ public final class GalactifunAlienMechanics {
             }
         }
         for (LevelChunk chunk : chunks) {
-                int cx = chunk.getPos().x(), cz = chunk.getPos().z();
-                if (spawned >= remaining || random.nextDouble() * 100 > species.chance()) continue;
-                int x = (cx << 4) + random.nextInt(16), z = (cz << 4) + random.nextInt(16);
-                BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                        new BlockPos(x, level.getMinY(), z));
-                int light = level.getBrightness(LightLayer.BLOCK, pos);
-                if (!level.getBlockState(pos).isAir() || !lightAllowed(species.light(), light)) continue;
-                var type = BuiltInRegistries.ENTITY_TYPE.getValue(
-                        net.minecraft.resources.Identifier.withDefaultNamespace(species.entity()));
-                Entity created = type.create(level, EntitySpawnReason.NATURAL);
-                if (!(created instanceof Mob mob)) continue;
-                mob.setPos(x + .5, pos.getY() + species.heightOffset(), z + .5);
-                var health = mob.getAttribute(Attributes.MAX_HEALTH);
-                if (health != null) {
-                    health.setBaseValue(species.health());
-                    mob.setHealth((float) species.health());
-                }
-                mob.setCustomName(Component.literal(species.name()));
-                mob.setCustomNameVisible(true);
-                mob.addTag(ALIEN_TAG);
-                // Upstream Alien#spawn uses removeWhenFarAway(true), so aliens
-                // follow vanilla despawn rules once players leave the area.
-                if (species.id().equals("SKYWHALE") && mob instanceof net.minecraft.world.entity.monster.Phantom phantom) {
-                    phantom.setPhantomSize(100);
-                }
-                if (level.addFreshEntity(mob)) spawned++;
+            int cx = chunk.getPos().x(), cz = chunk.getPos().z();
+            if (spawned >= remaining || random.nextDouble() * 100 > species.chance()) continue;
+            int x = (cx << 4) + random.nextInt(16), z = (cz << 4) + random.nextInt(16);
+            BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    new BlockPos(x, level.getMinY(), z));
+            // Upstream Block#getLightLevel reports effective sky or block light.
+            int light = level.getMaxLocalRawBrightness(pos);
+            if (!level.getBlockState(pos).isAir() || !lightAllowed(species.light(), light)) continue;
+            var type = BuiltInRegistries.ENTITY_TYPE.getValue(
+                    net.minecraft.resources.Identifier.withDefaultNamespace(species.entity()));
+            Entity created = type.create(level, EntitySpawnReason.NATURAL);
+            if (!(created instanceof Mob mob)) continue;
+            mob.setPos(x + .5, pos.getY() + species.heightOffset(), z + .5);
+            var health = mob.getAttribute(Attributes.MAX_HEALTH);
+            if (health != null) {
+                health.setBaseValue(species.health());
+                mob.setHealth((float) species.health());
             }
+            mob.setCustomName(Component.literal(species.name()));
+            mob.setCustomNameVisible(true);
+            mob.addTag(ALIEN_TAG);
+            if (species.trait() == Trait.POWERED_CREEPER
+                    && mob instanceof net.minecraft.world.entity.monster.Creeper creeper) {
+                creeper.setPowered(true);
+            } else if (species.trait() == Trait.PHANTOM_SIZE
+                    && mob instanceof net.minecraft.world.entity.monster.Phantom phantom) {
+                phantom.setPhantomSize(100);
+            } else if (species.trait() == Trait.MARTIAN
+                    && mob instanceof net.minecraft.world.entity.monster.ZombieVillager martian) {
+                martian.setCanPickUpLoot(false);
+                var equipment = martian.getEquipment();
+                if (equipment != null) {
+                    equipment.set(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+                    equipment.set(net.minecraft.world.entity.EquipmentSlot.CHEST,
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+                    equipment.set(net.minecraft.world.entity.EquipmentSlot.LEGS,
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_LEGGINGS));
+                    equipment.set(net.minecraft.world.entity.EquipmentSlot.FEET,
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_BOOTS));
+                    equipment.set(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+                }
+            }
+            if (level.addFreshEntity(mob)) spawned++;
+        }
         return spawned;
     }
 
-    private static boolean lightAllowed(Light rule, int light) {
+    static boolean lightAllowed(Light rule, int light) {
         return rule == Light.ANY || (rule == Light.DARK ? light <= 7 : light > 7);
     }
-
 }
