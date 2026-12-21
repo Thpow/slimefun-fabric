@@ -5861,7 +5861,6 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 40)
     @GameTest
     public void supremeTieredGearIsUnbreakable(GameTestHelper helper) {
         // upstream config.yml: 60 thornium/magic/rare/epic/legendary/supreme-line
@@ -5879,6 +5878,7 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
     public void supremeGearIsSoulbound(GameTestHelper helper) {
         var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
         var sword = SlimefunItems.stack("SUPREME_SWORD_SUPREME");
