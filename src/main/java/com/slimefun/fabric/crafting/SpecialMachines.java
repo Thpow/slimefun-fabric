@@ -56,6 +56,7 @@ public final class SpecialMachines {
     public static void register() {
         if (registered) return;
         registered = true;
+        CoreMiner.register();
         if (Machines.get("TableSaw") == null) {
             Machines.all().add(new Machines.MachineDef("TableSaw", new String[]{null, null, null,
                     "SMOOTH_STONE_SLAB", "STONECUTTER", "SMOOTH_STONE_SLAB", null, "IRON_BLOCK", null},
@@ -96,7 +97,7 @@ public final class SpecialMachines {
             case "AutomatedPanningMachine" -> pan(player, level, clicked);
             case "TableSaw" -> tableSaw(player, level, clicked);
             case "IndustrialMiner", "AdvancedIndustrialMiner" ->
-                    Miners.interact(machine, player, level, clicked);
+                    CoreMiner.start(machine, player, level, clicked);
             default -> InteractionResult.PASS;
         };
     }

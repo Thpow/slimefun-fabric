@@ -2624,4 +2624,46 @@ public final class SlimefunGameTest {
             helper.succeed();
         });
     }
+
+    @GameTest(maxTicks = 130)
+    public void coreIndustrialMinerRawCopper(GameTestHelper helper) {
+        coreMine(helper, false);
+    }
+
+    @GameTest(maxTicks = 130)
+    public void coreAdvancedMinerSilkAndBucket(GameTestHelper helper) {
+        coreMine(helper, true);
+    }
+
+    private static void coreMine(GameTestHelper helper, boolean advanced) {
+        com.slimefun.fabric.crafting.SpecialMachines.register();
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(2, 3, 2));
+        var def = Machines.get(advanced ? "AdvancedIndustrialMiner" : "IndustrialMiner");
+        level.setBlockAndUpdate(pos, Blocks.BLAST_FURNACE.defaultBlockState());
+        level.setBlockAndUpdate(pos.above(), Blocks.CHEST.defaultBlockState());
+        for (var side : List.of(pos.west(), pos.east())) {
+            level.setBlockAndUpdate(side, (advanced ? Blocks.DIAMOND_BLOCK : Blocks.IRON_BLOCK).defaultBlockState());
+            level.setBlockAndUpdate(side.above(), Blocks.PISTON.defaultBlockState().setValue(
+                    net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, net.minecraft.core.Direction.UP));
+        }
+        int offset = advanced ? -5 : -3;
+        var ore = pos.offset(offset, -1, offset);
+        var old = List.of(level.getBlockState(ore), level.getBlockState(ore.below()));
+        level.setBlockAndUpdate(ore, Blocks.ANCIENT_DEBRIS.defaultBlockState());
+        level.setBlockAndUpdate(ore.below(), Blocks.DEEPSLATE_COPPER_ORE.defaultBlockState());
+        var chest = (net.minecraft.world.Container) level.getBlockEntity(pos.above());
+        chest.setItem(0, new ItemStack(advanced ? Items.LAVA_BUCKET : Items.OAK_LOG));
+        helper.assertTrue(Machines.structureMatches(level, pos.above(), def), "miner structure");
+        Machines.interact(def, helper.makeMockPlayer(GameType.SURVIVAL), level, pos);
+        helper.runAfterDelay(94, () -> {
+            boolean mined = level.isEmptyBlock(ore.below()) && level.getBlockState(ore).is(Blocks.ANCIENT_DEBRIS);
+            level.setBlockAndUpdate(ore, old.get(0));
+            level.setBlockAndUpdate(ore.below(), old.get(1));
+            level.removeBlock(pos, false);
+            helper.assertTrue(mined && chest.countItem(advanced ? Items.DEEPSLATE_COPPER_ORE : Items.RAW_COPPER) == 1
+                    && chest.countItem(Items.BUCKET) == (advanced ? 1 : 0), "miner drops and bucket");
+            helper.succeed();
+        });
+    }
 }
