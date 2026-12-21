@@ -45,6 +45,12 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                 java.util.List.of("ELEMENTAL", "ALCHEMICAL", "VOID")));
         SPELLS.put("CALL_LIGHTNING", new SpellDef("CALL_LIGHTNING", 50, true, 100, false, 5, true,
                 java.util.List.of("ELEMENTAL", "MECHANICAL", "HISTORICAL")));
+        SPELLS.put("ESCAPE_ROPE", new SpellDef("ESCAPE_ROPE", 3600, true, 0, false, 30, false,
+                java.util.List.of("HISTORICAL", "CELESTIAL", "VOID")));
+        SPELLS.put("BRIGHT", new SpellDef("BRIGHT", 2000, true, 0, false, 10, false,
+                java.util.List.of("ALCHEMICAL", "HISTORICAL", "CELESTIAL")));
+        SPELLS.put("GROW_UP", new SpellDef("GROW_UP", 360, false, 5, true, 50, true,
+                java.util.List.of("MECHANICAL", "ANIMAL", "VOID")));
     }
 
     /** Slot line prefix — upstream stave lore: "<SLOT_NAME>" then "Spell: X" / "Crysta: N".
@@ -149,7 +155,7 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                 var box = new net.minecraft.world.phys.AABB(sp.blockPosition()).inflate(range);
                 for (var player : level.getEntitiesOfClass(ServerPlayer.class, box)) {
                     var effect = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.parse("minecraft:regeneration"));
-                    effect.ifPresent(holder -> player.addEffect(new net.minecraft.world.effect.MobEffectInstance(holder, 200, tier - 1)));
+                    effect.ifPresent(holder -> player.addEffect(new net.minecraft.world.effect.MobEffectInstance(holder, 200, tier)));
                     level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, player.getX(), player.getY() + 1, player.getZ(), 5, .4, .4, .4, 0);
                 }
             }
@@ -170,6 +176,41 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                     }
                 }
                 level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, sp.getX(), sp.getY() + 1, sp.getZ(), 20, effectRange / 2, effectRange / 2, effectRange / 2, 0);
+            }
+            case "ESCAPE_ROPE" -> {
+                // upstream: teleport to the highest block at the caster's x/z + 2
+                net.minecraft.core.BlockPos top = level.getHeightmapPos(
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, sp.blockPosition());
+                sp.teleportTo(top.getX() + 0.5, top.getY() + 2, top.getZ() + 0.5);
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.NOTE, sp.getX(), sp.getY() + 1, sp.getZ(), 5, .4, .4, .4, 0);
+            }
+            case "BRIGHT" -> {
+                // upstream: clears thunder and storm
+                if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+                    var weather = sl.getWeatherData();
+                    weather.setRaining(false);
+                    weather.setThundering(false);
+                    weather.setRainTime(0);
+                    weather.setThunderTime(0);
+                    weather.setClearWeatherTime(6000);
+                    weather.setDirty();
+                }
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.FALLING_NECTAR, sp.getX(), sp.getY() + 1, sp.getZ(), 30, .5, .5, .5, 0);
+            }
+            case "GROW_UP" -> {
+                // upstream: babies become adults; slimes and phantoms grow one size
+                double range = spell.range(tier);
+                var box = new net.minecraft.world.phys.AABB(sp.blockPosition()).inflate(range);
+                for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box)) {
+                    if (entity instanceof net.minecraft.world.entity.AgeableMob ageable && ageable.isBaby()) {
+                        ageable.setAge(0);
+                        level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, entity.getX(), entity.getY() + 1, entity.getZ(), 3, .3, .3, .3, 0);
+                    } else if (entity instanceof net.minecraft.world.entity.monster.cubemob.Slime slime) {
+                        slime.setSize(slime.getSize() + 1, true);
+                    } else if (entity instanceof net.minecraft.world.entity.monster.Phantom phantom) {
+                        phantom.setPhantomSize(phantom.getPhantomSize() + 1);
+                    }
+                }
             }
             case "CALL_LIGHTNING" -> {
                 // upstream: strikes lightning at the targeted block within range

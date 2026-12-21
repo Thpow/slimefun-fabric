@@ -4812,4 +4812,26 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest(maxTicks = 30)
+    public void crystamaeEscapeRopeFixedCostAndTeleport(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.setGameMode(GameType.SURVIVAL);
+        // ESCAPE_ROPE: cost is NOT multiplied (30 flat even at tier 3) and teleports up
+        ItemStack stave = SlimefunItems.stack("CRY_STAVE_3");
+        stave.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(
+                List.of(net.minecraft.network.chat.Component.literal("Right Click / ESCAPE_ROPE / Crysta: 60"))));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stave);
+        double yBefore = player.getY();
+        net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT
+                .invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(result.consumesAction(), "ESCAPE_ROPE should cast at tier 3 with 60 crysta");
+        helper.assertTrue(stave.get(net.minecraft.core.component.DataComponents.LORE).lines().getFirst().getString().endsWith(": 30"),
+                "ESCAPE_ROPE cost is fixed 30 (not tier-multiplied), lore: "
+                        + stave.get(net.minecraft.core.component.DataComponents.LORE).lines().getFirst().getString());
+        helper.assertTrue(player.getY() >= yBefore, "escape rope teleports upward to the surface");
+        helper.succeed();
+    }
+
 }
