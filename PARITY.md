@@ -62,11 +62,13 @@ placement, and broken-spawner unplaceability now match upstream through visible
 
 ## Cross-cutting gaps (touch many packs)
 
-- **Protection/claim hooks**: upstream checks (WorldGuard etc.) are skipped everywhere.
+- **Protection/claim hooks**: intentional deviation — upstream hooks target Bukkit
+  region plugins (WorldGuard, GriefPrevention) that do not exist in this Fabric
+  server-side context; vanilla spawn protection and vanilla permission checks apply
+  naturally through the vanilla interaction paths the port uses.
 - **Protection of mechanic registration**: `fabric.mod.json` `main` = SlimefunMod,
   SimpleMaterialGenerators, HotbarPet, SlimeChem, VillagerUtil; `slimefun:addon` =
   GeneticChickengineering, MobCapturer, RelicsOfCthonia. Everything else is manually
   invoked from `SlimefunMod.onInitialize` — check there before assuming unregistered.
 - **Resource pack**: 24 addon namespaces have no item models (they use skull/fallback
   rendering). Merging more upstream packs requires per-pack license/compat review.
-- **Rate limits**: subagent fan-out hits free-tier limits; batch sizes of ~3 work best.
