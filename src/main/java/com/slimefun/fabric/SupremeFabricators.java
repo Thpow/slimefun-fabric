@@ -57,14 +57,6 @@ final class SupremeFabricators {
 
         GridRecipe match(Container grid) {
             outer: for (var recipe : recipes) {
-                if (recipe.out().sfId().equals("SUPREME_SWORD_SUPREME")) {
-                    for (int i = 0; i < 9; i++) {
-                        var stack = grid.getItem(i);
-                        var need = recipe.grid()[i];
-                        boolean m = need == null ? stack.isEmpty() : need.matches(stack);
-                        System.out.println("SWORD_SUPREME test slot " + i + ": need=" + (need != null ? need.sfId() : "null") + ", stack=" + SlimefunItems.idOf(stack) + ", matches=" + m);
-                    }
-                }
                 for (int i = 0; i < 9; i++) {
                     var stack = grid.getItem(i);
                     var need = recipe.grid()[i];
