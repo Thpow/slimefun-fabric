@@ -1,7 +1,7 @@
 {
   "id": "litexpansion",
   "name": "LiteXpansion",
-  "description": "LiteXpansion: IC2-style industrial addon. Manual Mill recipes map to Grind Stone, Metal Forge/Refined Smeltery recipes map to Enhanced Crafting Table/Smeltery. MFE/MFSU act as capacitors. UU-Crafter mirrors the UU-Matter recipes as machine recipes.",
+  "description": "LiteXpansion: IC2-style industrial addon. Manual Mill recipes map to Grind Stone, Metal Forge/Refined Smeltery recipes map to Enhanced Crafting Table/Smeltery. MFE/MFSU act as capacitors. UU-Crafter mirrors the UU-Matter recipes as machine recipes. Deviations: solar panels and fuel generators are not active energy providers; the Macerator, Recycler, Mass Fabricator, and other powered IC2 machines do not run as powered machines.",
   "items": {
     "ELECTRIC_CHESTPLATE": {
       "base": "LEATHER_CHESTPLATE",
