@@ -2602,10 +2602,16 @@ public final class SlimefunGameTest {
         String key = "gf-gas:" + helper.absolutePos(BlockPos.ZERO);
         var inv = new com.slimefun.fabric.electric.MachineContainer(storage, key);
         inv.setItem(0, new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
-        for (int i = 3; i < 8; i++) inv.setItem(i, new ItemStack(net.minecraft.world.item.Items.STONE, 64));
-        for (int i = 0; i < 19; i++) GalactifunMachines.tick(storage, key, "GF_ELECTROLYZER");
-        helper.assertTrue(!GalactifunMachines.tick(storage, key, "GF_ELECTROLYZER") && inv.getItem(2).isEmpty()
-                && !inv.getItem(0).isEmpty(), "partial output when blocked");
+        helper.assertTrue(GalactifunMachines.tick(storage, key, "GF_ELECTROLYZER")
+                && inv.getItem(0).isEmpty(), "electrolyzer must consume its input when the operation starts");
+        for (int i = 2; i < 8; i++) inv.setItem(i, new ItemStack(net.minecraft.world.item.Items.STONE, 64));
+        for (int i = 1; i < 19; i++) {
+            helper.assertTrue(GalactifunMachines.tick(storage, key, "GF_ELECTROLYZER"),
+                    "powered electrolysis stopped before completion");
+        }
+        helper.assertTrue(!GalactifunMachines.tick(storage, key, "GF_ELECTROLYZER") && inv.getItem(2).isEmpty(),
+                "electrolyzer outputed while every output slot was blocked");
+        inv.setItem(2, ItemStack.EMPTY);
         inv.setItem(3, ItemStack.EMPTY);
         GalactifunMachines.tick(storage, key, "GF_ELECTROLYZER");
         helper.assertTrue("GF_ATMOSPHERIC_GAS_WATER".equals(SlimefunItems.idOf(inv.getItem(2)))
@@ -2614,13 +2620,18 @@ public final class SlimefunGameTest {
         inv.setItem(0, inv.removeItemNoUpdate(3));
         for (int i = 0; i < 20; i++) GalactifunMachines.tick(storage, key, "GF_CHEMICAL_REACTOR");
         helper.assertTrue(inv.getItem(2).is(net.minecraft.world.item.Items.WATER_BUCKET), "bucket not refilled");
-        inv.setItem(0, SlimefunItems.stack("GF_ATMOSPHERIC_GAS_HYDROGEN", 2));
-        inv.setItem(1, SlimefunItems.stack("GF_ATMOSPHERIC_GAS_NITROGEN"));
-        helper.assertTrue(!GalactifunMachines.tick(storage, key, "GF_CHEMICAL_REACTOR"), "short hydrogen accepted");
-        inv.setItem(0, SlimefunItems.stack("GF_ATMOSPHERIC_GAS_HYDROGEN", 4));
+        inv.setItem(0, SlimefunItems.stack("GF_ATMOSPHERIC_GAS_NITROGEN"));
+        inv.setItem(1, SlimefunItems.stack("GF_ATMOSPHERIC_GAS_HYDROGEN", 2));
+        for (int i = 0; i < 19; i++) {
+            helper.assertTrue(GalactifunMachines.tick(storage, key, "GF_CHEMICAL_REACTOR"),
+                    "chemical reactor must draw power on MachineBlock idle ticks");
+        }
+        helper.assertTrue(!GalactifunMachines.tick(storage, key, "GF_CHEMICAL_REACTOR")
+                && inv.getItem(1).getCount() == 2, "short hydrogen accepted");
+        inv.setItem(1, SlimefunItems.stack("GF_ATMOSPHERIC_GAS_HYDROGEN", 4));
         for (int i = 0; i < 20; i++) GalactifunMachines.tick(storage, key, "GF_CHEMICAL_REACTOR");
         helper.assertTrue("GF_ATMOSPHERIC_GAS_AMMONIA".equals(SlimefunItems.idOf(inv.getItem(3)))
-                && inv.getItem(0).getCount() == 1 && inv.getItem(1).isEmpty(), "wrong ammonia stoichiometry");
+                && inv.getItem(1).getCount() == 1 && inv.getItem(0).isEmpty(), "wrong ammonia stoichiometry");
         storage.clearMachineState(key);
         helper.succeed();
     }
