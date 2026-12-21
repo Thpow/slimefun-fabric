@@ -124,6 +124,7 @@ public final class SlimefunMod implements ModInitializer {
         new InfinityQuarryMechanics().onInitialize();
         new InfinityStorageMechanics().onInitialize();
         new InfinityMobSimMechanics().onInitialize();
+        SupremeMechanics.register();
         new SupremeGearMechanics().onInitialize();
         new CrystamaeHistoriaMagic().onInitialize();
         SfcalcMechanics.register();
