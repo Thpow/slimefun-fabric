@@ -1,7 +1,7 @@
 {
  "id": "foxymachines",
  "name": "FoxyMachines",
- "description": "Machines, tools, weapons and bosses. Implemented: Electric Wind Staff (charged dash), Electric Fire Staff + II (charged small/large fireballs), Healing Bow (arrow hit heals the entity), Acri Arcum (2x glowing arrows, blindness + armor-bypass share on hit), Berry Bush Trimmer (trim bushes, no contact damage, shear wear). NOTE: ghost blocks (200+ auto-generated variants) are omitted; chunk loading, forcefield dome, improvement forge, potion mixer, gold refinery, custom mobs/bosses, wands (fill/sponge/position selector), remote controller, sword abilities and the sacrificial altar ritual are not implemented in this port - items register and craft but are cosmetic. Mob/altar drops map to MOB_DROP, Poseidon's fishing to GOLD_PAN, altar quests to ANCIENT_ALTAR.",
+ "description": "Machines, tools, weapons and bosses. Implemented: Electric Wind Staff (charged dash), Electric Fire Staff + II (charged small/large fireballs), Healing Bow (arrow hit heals the entity), Acri Arcum (2x glowing arrows, blindness + armor-bypass share on hit), Berry Bush Trimmer (trim bushes, no contact damage, shear wear), Custom Mobs & Bosses, Sacrificial Altar ritual, Forcefield Dome, Chunk Loaders. NOTE: ghost blocks (200+ auto-generated variants) are omitted; improvement forge, potion mixer, gold refinery, wands (fill/sponge/position selector), remote controller, and sword abilities are not implemented in this port - items register and craft but are cosmetic.",
  "items": {
   "ELECTRIC_WIND_STAFF": {
    "base": "BLAZE_ROD",
