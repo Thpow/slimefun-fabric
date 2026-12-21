@@ -123,11 +123,7 @@ public final class GalactifunAlienMechanics {
             mob.addTag(ALIEN_TAG);
             if (species.trait() == Trait.POWERED_CREEPER
                     && mob instanceof net.minecraft.world.entity.monster.Creeper creeper) {
-                var tagOutput = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
-                        net.minecraft.util.ProblemReporter.DISCARDING, creeper.registryAccess());
-                tagOutput.putBoolean("powered", true);
-                creeper.load(net.minecraft.world.level.storage.TagValueInput.create(
-                        net.minecraft.util.ProblemReporter.DISCARDING, creeper.registryAccess(), tagOutput.buildResult()));
+                applyPowered(level, creeper);
             } else if (species.trait() == Trait.PHANTOM_SIZE
                     && mob instanceof net.minecraft.world.entity.monster.Phantom phantom) {
                 phantom.setPhantomSize(100);
@@ -148,6 +144,24 @@ public final class GalactifunAlienMechanics {
             if (level.addFreshEntity(mob)) spawned++;
         }
         return spawned;
+    }
+
+    /**
+     * Vanilla's powered-creeper path is lightning: Creeper#thunderHit sets the
+     * powered entity-data flag. The NBT round-trip does not apply on a fresh
+     * entity because the read path reloads default shared state.
+     */
+    public static void applyPowered(ServerLevel level, net.minecraft.world.entity.monster.Creeper creeper) {
+        // Vanilla Creeper#thunderHit is the only public powered-creeper path, but
+        // it chains Entity#thunderHit which deals lightning damage; upstream's
+        // mutant creeper spawns at full health, so restore it after the strike.
+        float health = creeper.getHealth();
+        var bolt = new net.minecraft.world.entity.LightningBolt(
+                net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT, level);
+        creeper.thunderHit(level, bolt);
+        if (creeper.isPowered()) {
+            creeper.setHealth(health);
+        }
     }
 
     public static boolean lightAllowed(Light rule, int light) {

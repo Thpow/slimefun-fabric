@@ -683,6 +683,12 @@ public final class Electric {
         if (com.slimefun.fabric.ChemReactions.isMachine(id)) {
             return com.slimefun.fabric.ChemReactions.tick(id, state, level.getRandom());
         }
+        // Upstream-special-only machines are not recipe-driven; their typed
+        // recipes in data are guide displays. Matching them as machine recipes
+        // would consume inputs before the special logic (zot charging) runs.
+        if ("ZotOverloader".equals(classOf(id))) {
+            return MachineSpecials.tick(storage, level, pos, id, cfg, state);
+        }
 
         int active = state.getIntOr("active", -1);
         if (active >= 0) {

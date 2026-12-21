@@ -5211,16 +5211,10 @@ public final class SlimefunGameTest {
         creeper.setHealth((float) creeperSpec.health());
         creeper.setCustomName(net.minecraft.network.chat.Component.literal(creeperSpec.name()));
         creeper.setCustomNameVisible(true);
-        {
-            var tagOutput = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
-                    net.minecraft.util.ProblemReporter.DISCARDING, creeper.registryAccess());
-            tagOutput.putBoolean("powered", true);
-            creeper.load(net.minecraft.world.level.storage.TagValueInput.create(
-                    net.minecraft.util.ProblemReporter.DISCARDING, creeper.registryAccess(), tagOutput.buildResult()));
-        }
-        helper.assertTrue(creeper.isPowered() && creeper.getHealth() == 40
-                        && creeper.isCustomNameVisible(),
-                "Mutant Creeper should spawn powered with its configured health and visible name");
+        GalactifunAlienMechanics.applyPowered(level, creeper);
+        helper.assertTrue(creeper.isPowered(), "Mutant Creeper should be powered");
+        helper.assertTrue(creeper.getHealth() == 40, "Mutant Creeper should have its configured health");
+        helper.assertTrue(creeper.isCustomNameVisible(), "Mutant Creeper should show its name");
 
         var martian = (net.minecraft.world.entity.monster.zombie.ZombieVillager)
                 net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(

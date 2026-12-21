@@ -95,7 +95,7 @@ public final class ChemReactions {
             }
             if (before != input.getCount()) {
                 writeSlot(in, i, input);
-                state.put("in", in);
+                state.put("in", compact(in));
             }
             return true;
         }
@@ -233,7 +233,19 @@ public final class ChemReactions {
                 writeSlot(in, i, stack);
             }
         }
-        state.put("in", in);
+        state.put("in", compact(in));
+    }
+
+    private static ListTag compact(ListTag list) {
+        ListTag out = new ListTag();
+        for (net.minecraft.nbt.Tag tag : list) {
+            CompoundTag compound = tag.asCompound().orElse(new CompoundTag());
+            if (!compound.isEmpty()
+                    && !Electric.decodeStack(compound).isEmpty()) {
+                out.add(compound);
+            }
+        }
+        return out;
     }
 
     // ---------------- cyclotron / isotope enrichment ----------------
