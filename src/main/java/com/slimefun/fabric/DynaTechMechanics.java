@@ -83,9 +83,7 @@ import net.minecraft.world.phys.Vec3;
  *   <li>Barbed Wire — yanks whitelisted hostile entities toward the wire.</li>
  *   <li>Wireless Charger — charges gadget items of players within 16 blocks.</li>
  *   <li>Wireless Energy Point — pulls charge from its bound Wireless Energy
- *       Bank; bind by left-clicking the bank while holding the point (the
- *       upstream right-click gesture is unavailable because the bank's machine
- *       menu opens first). Bound location is visible item lore.</li>
+ *       Bank; bind by clicking the bank while holding the point.</li>
  *   <li>Wireless Item Output — pulls item stacks from its bound Wireless Item
  *       Input's buffer into its own output; bound the same way, 8 J/stack.</li>
  * </ul>
@@ -126,6 +124,9 @@ public final class DynaTechMechanics implements ModInitializer {
     private static final String WIRELESS_ENERGY_POINT = "DYNATECH_WIRELESS_ENERGY_POINT";
     private static final String WIRELESS_ITEM_INPUT = "DYNATECH_WIRELESS_ITEM_INPUT";
     private static final String WIRELESS_ITEM_OUTPUT = "DYNATECH_WIRELESS_ITEM_OUTPUT";
+    private static final String TESSERACT = "DYNATECH_TESSERACT";
+    private static final String BINDER = "DYNATECH_TESSERACT_BINDER";
+    private static final String PAIR = "tesseract-pair-location";
 
     /** DynaTech handhelds that must never be placed as their vanilla blocks. */
     private static final Set<String> UNPLACEABLE = Set.of(
@@ -135,7 +136,7 @@ public final class DynaTechMechanics implements ModInitializer {
     /** Machines this file ticks itself (not driven by MachineSpecials). */
     private static final Set<String> TICKED = Set.of(
             WEATHER_CONTROLLER, ANTIGRAVITY_BUBBLE, POTION_SPRINKLER, BARBED_WIRE,
-            WIRELESS_CHARGER, BANDAID_MANAGER, WIRELESS_ENERGY_POINT, WIRELESS_ITEM_OUTPUT);
+            WIRELESS_CHARGER, BANDAID_MANAGER, WIRELESS_ENERGY_POINT, WIRELESS_ITEM_OUTPUT, TESSERACT);
 
     // ---------------- lore keys ----------------
 
@@ -234,6 +235,11 @@ public final class DynaTechMechanics implements ModInitializer {
     /** Registers this addon-only mechanic when wired as a Fabric entrypoint. */
     public static void register() {
         loadConfiguration();
+        // Handle tools before Electric opens the machine menu.
+        var phase = Identifier.fromNamespaceAndPath("slimefun", "dynatech_tools");
+        UseBlockCallback.EVENT.addPhaseOrdering(phase, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+        UseBlockCallback.EVENT.register(phase, DynaTechMechanics::useTool);
+        DynaTechAutomation.register();
         UseBlockCallback.EVENT.register(DynaTechMechanics::onUseBlock);
         UseItemCallback.EVENT.register(DynaTechMechanics::onUseItem);
         AttackBlockCallback.EVENT.register(DynaTechMechanics::onAttackBlock);
@@ -260,6 +266,33 @@ public final class DynaTechMechanics implements ModInitializer {
 
     // ================= interactions =================
 
+    private static InteractionResult useTool(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        if (!(player instanceof ServerPlayer sp) || player.isSpectator()) return InteractionResult.PASS;
+        ItemStack held = player.getItemInHand(hand);
+        String id = SlimefunItems.idOf(held);
+        BlockPos pos = hit.getBlockPos();
+        if (WIRELESS_ENERGY_POINT.equals(id) || WIRELESS_ITEM_OUTPUT.equals(id)) {
+            return onAttackBlock(player, level, hand, pos, hit.getDirection());
+        }
+        if (!BINDER.equals(id) && !DynaTechAutomation.isUpgrade(id)) return InteractionResult.PASS;
+        String target = SlimefunBlocks.idAt(level, pos);
+        if (target == null || !usable(player, level, id) || !usable(player, level, target)) return InteractionResult.FAIL;
+        String key = Electric.posKey(dimKey(level), pos);
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        if (!BINDER.equals(id)) return DynaTechAutomation.install(storage, key, target, id, held, hit.getDirection());
+        if (!TESSERACT.equals(target)) return InteractionResult.FAIL;
+        if (!player.isShiftKeyDown()) {
+            upsertLoreLine(held, LOCATION_LORE_PREFIX, LOCATION_LORE_PREFIX + key);
+        } else {
+            String source = locationLore(held);
+            if (source.equals(key) || !TESSERACT.equals(storage.blockMap().get(source))) return InteractionResult.FAIL;
+            storage.machineState(key).putString(PAIR, source);
+            storage.touchMachines();
+            sp.sendSystemMessage(Component.literal("Tesseract Connected!"));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
     private static InteractionResult onUseBlock(
             Player player, Level level, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
@@ -276,11 +309,11 @@ public final class DynaTechMechanics implements ModInitializer {
                     level.dimension().identifier().toString(),
                     hit.getBlockPos().immutable(),
                     hit.getBlockPos().relative(hit.getDirection()),
-                    heldId, locationLore(held), level.getGameTime() + 40));
+                    heldId, locationLore(held), level.getServer().getTickCount() + 1));
             return InteractionResult.PASS;
         }
 
-        if (UNPLACEABLE.contains(heldId)) {
+        if (heldId != null && UNPLACEABLE.contains(heldId)) {
             if (!usable(player, level, heldId)) {
                 return InteractionResult.FAIL;
             }
@@ -372,9 +405,8 @@ public final class DynaTechMechanics implements ModInitializer {
     }
 
     /**
-     * Wireless binding: upstream right-clicks the bank/input with the item;
-     * that click opens the machine menu here, so the port binds on left-click
-     * (punch) instead. The bound location is stored in visible item lore and
+     * Wireless binding: accept both upstream right-click and legacy punch.
+     * The bound location is stored in visible item lore and
      * copied into machineState when the block is placed.
      */
     private static InteractionResult onAttackBlock(
@@ -392,7 +424,7 @@ public final class DynaTechMechanics implements ModInitializer {
         if (!energyLink && !itemLink) {
             return InteractionResult.PASS;
         }
-        if (!usable(player, level, heldId)) {
+        if (player.isSpectator() || !usable(player, level, heldId) || !usable(player, level, targetId)) {
             return InteractionResult.FAIL;
         }
         String key = dimKey(level) + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
@@ -626,6 +658,7 @@ public final class DynaTechMechanics implements ModInitializer {
         resolvePendingBinds(server, tick);
         if (tick % Electric.TICK_INTERVAL == 0) {
             tickMachines(server);
+            DynaTechAutomation.tick(server);
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                 feedFromPicnicBaskets(server, p);
                 applyItemBands(p);
@@ -661,7 +694,7 @@ public final class DynaTechMechanics implements ModInitializer {
         }
     }
 
-    private static void tickMachines(MinecraftServer server) {
+    static void tickMachines(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
         Set<String> bubbleKeys = new HashSet<>();
@@ -692,7 +725,7 @@ public final class DynaTechMechanics implements ModInitializer {
                 case BARBED_WIRE -> tickBarbedWire(storage, blocks, key, level, pos, state);
                 case WIRELESS_CHARGER -> tickWirelessCharger(storage, blocks, key, level, pos, state);
                 case BANDAID_MANAGER -> tickBandaidManager(storage, blocks, key, state);
-                case WIRELESS_ENERGY_POINT -> tickWirelessPoint(storage, blocks, key, level, state);
+                case WIRELESS_ENERGY_POINT, TESSERACT -> tickWirelessPoint(storage, blocks, key, level, state, TESSERACT.equals(id));
                 case WIRELESS_ITEM_OUTPUT -> tickWirelessItemOutput(storage, blocks, key, state);
                 default -> { }
             }
@@ -1065,19 +1098,37 @@ public final class DynaTechMechanics implements ModInitializer {
      * pools into its local network.
      */
     private static void tickWirelessPoint(SlimefunStorage storage, Map<String, String> blocks,
-            String key, ServerLevel level, CompoundTag state) {
-        String link = state.getStringOr("wireless-location", "");
-        if (link.isEmpty() || !WIRELESS_ENERGY_BANK.equals(blocks.get(link))) {
+            String key, ServerLevel level, CompoundTag state, boolean tesseract) {
+        String link = state.getStringOr(tesseract ? PAIR : "wireless-location", "");
+        String source = tesseract ? TESSERACT : WIRELESS_ENERGY_BANK;
+        if (link.equals(key) || !source.equals(blocks.get(link)) || SlimefunItems.disabledFor(level.getServer(), source)) {
             return;
         }
         ServerLevel bankLevel = levelFor(level.getServer(), link);
         if (bankLevel == null || !bankLevel.isLoaded(Electric.blockPos(link))) {
             return;
         }
+        if (tesseract) {
+            // EnergyUtils moves whole stacks only into vacant slots, independently of charge.
+            ListTag in = storage.machineState(link).getListOrEmpty("in");
+            ListTag out = state.getListOrEmpty("out");
+            int slot = 0;
+            for (int i = 0; i < in.size(); i++) {
+                CompoundTag item = in.getCompoundOrEmpty(i);
+                if (item.isEmpty()) continue;
+                while (slot < 6 && !out.getCompoundOrEmpty(slot).isEmpty()) slot++;
+                if (slot == 6) break;
+                if (slot == out.size()) out.add(item);
+                else out.set(slot, item);
+                in.set(i, new CompoundTag());
+                state.put("out", out);
+                slot++;
+            }
+        }
         int bankCharge = storage.charge(link);
         int pointCharge = storage.charge(key);
         int moved = Math.min(WIRELESS_POINT_RATE,
-                Math.min(bankCharge, WIRELESS_POINT_CAPACITY - pointCharge));
+                Math.min(bankCharge, (tesseract ? 65535 : WIRELESS_POINT_CAPACITY) - pointCharge));
         if (moved > 0) {
             storage.setCharge(link, bankCharge - moved);
             storage.setCharge(key, pointCharge + moved);
