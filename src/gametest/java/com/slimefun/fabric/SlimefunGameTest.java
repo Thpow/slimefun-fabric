@@ -5209,4 +5209,28 @@ public final class SlimefunGameTest {
         helper.assertTrue(InfinityStorageSpec.CAPACITY.get("INFINITY_STORAGE") == 1_600_000_000, "infinity capacity");
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 40)
+    public void supremeArmorSlotEffects(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, SlimefunItems.stack("SUPREME_HELMET_SUPREME"));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, SlimefunItems.stack("SUPREME_CHESTPLATE_SUPREME"));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, SlimefunItems.stack("SUPREME_LEGGINGS_SUPREME"));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, SlimefunItems.stack("SUPREME_BOOTS_SUPREME"));
+        SupremeMechanics.applyArmor(player);
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION)
+                && player.hasEffect(net.minecraft.world.effect.MobEffects.CONDUIT_POWER)
+                && player.hasEffect(net.minecraft.world.effect.MobEffects.WATER_BREATHING), "helmet effects missing");
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE)
+                && player.hasEffect(net.minecraft.world.effect.MobEffects.SATURATION), "chestplate effects missing");
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.SPEED)
+                && player.hasEffect(net.minecraft.world.effect.MobEffects.HASTE)
+                && player.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION), "leggings effects missing");
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.DOLPHINS_GRACE)
+                && player.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE), "boots effects missing");
+        helper.assertTrue(player.getEffect(net.minecraft.world.effect.MobEffects.RESISTANCE).getAmplifier() == 2,
+                "Supreme armor should apply amplifier II");
+        helper.succeed();
+    }
 }
