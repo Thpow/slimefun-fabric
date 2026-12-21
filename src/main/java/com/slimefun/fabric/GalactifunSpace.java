@@ -1,0 +1,661 @@
+package com.slimefun.fabric;
+
+import com.slimefun.fabric.electric.Electric;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * Galactifun space-travel core loop, verified against upstream:
+ * <ul>
+ *   <li>{@code Rocket}: fuel range gating, world selection, coordinate input,
+ *       200-tick launch with countdown messages, entities within 5 blocks are
+ *       carried, landing chest receives remaining fuel + rocket + cargo.</li>
+ *   <li>{@code LaunchPadCore}: slot layout (fuel slot 33, cargo slots),
+ *       per-tick fuel/cargo loading into the rocket block above.</li>
+ *   <li>{@code Atmosphere}/{@code AtmosphericEffect}: cold damage + freeze,
+ *       heat fire ticks, radiation wither, reduced by suit protection.</li>
+ *   <li>{@code WorldManager#tickOxygen}: one oxygen per second per suit piece
+ *       order, doubling suffocation damage when breathless.</li>
+ *   <li>{@code Gravity}: jump-boost level derived from log(ratio)/log(1.45).</li>
+ * </ul>
+ * Deviations: planetary terrain uses patched overworld noise with per-planet
+ * surface blocks instead of upstream's custom worldgen; distances are static
+ * orbit values instead of live orbital positions; the launch armor-stand
+ * animation, knowledge levels and protection hooks are not yet ported; the
+ * fuel-type efficiencies and capacities match upstream exactly.
+ */
+public final class GalactifunSpace {
+
+    private static final double KM_PER_FUEL = 2_000_000;
+
+    public record Planet(String id, String dimension, String display, net.minecraft.world.item.Item icon,
+            double gravityRatio, int cold, int heat, int radiation, boolean oxygenRequired, long distKm) {}
+
+    private static final List<Planet> PLANETS = new ArrayList<>();
+    private static final Map<String, Planet> BY_DIM = new HashMap<>();
+
+    static {
+        register(new Planet("earth", "minecraft:overworld", "Earth", Items.GRASS_BLOCK,
+                1.0, 0, 0, 0, false, 0));
+        register(new Planet("earth_orbit", "slimefun:earth_orbit", "Earth Orbit", Items.END_CRYSTAL,
+                0, 0, 0, 3, true, 40_000));
+        register(new Planet("the_moon", "slimefun:the_moon", "The Moon", Items.ANDESITE,
+                1.62 / 9.81, 1, 0, 0, true, 382_500));
+        register(new Planet("mars", "slimefun:mars", "Mars", Items.RED_SAND,
+                3.711 / 9.81, 2, 0, 0, true, 227_943_824));
+        register(new Planet("venus", "slimefun:venus", "Venus", Items.DYED_TERRACOTTA.black(),
+                8.87 / 9.81, 0, 10, 0, true, 108_860_000));
+        register(new Planet("io", "slimefun:io", "Io", Items.LAVA_BUCKET,
+                1.796 / 9.81, 0, 2, 1, true, 778_762_621L));
+        register(new Planet("europa", "slimefun:europa", "Europa", Items.ICE,
+                1.315 / 9.81, 4, 0, 2, true, 778_340_821L + 670_900));
+        register(new Planet("titan", "slimefun:titan", "Titan", Items.SAND,
+                1.352 / 9.81, 6, 0, 0, true, 1_428_200_000L));
+        register(new Planet("enceladus", "slimefun:enceladus", "Enceladus", Items.SNOW_BLOCK,
+                0.0113, 3, 0, 0, true, 1_427_237_948L));
+    }
+
+    private static void register(Planet planet) {
+        PLANETS.add(planet);
+        BY_DIM.put(planet.dimension(), planet);
+    }
+
+    /** Rocket tiers: fuel capacity / storage capacity / ion flag. */
+    private record RocketSpec(int fuelCapacity, int storageCapacity, boolean ion) {}
+
+    private static final Map<String, RocketSpec> ROCKETS = Map.of(
+            "GF_ROCKET_TIER_ONE", new RocketSpec(10, 9, false),
+            "GF_ROCKET_TIER_TWO", new RocketSpec(100, 18, false),
+            "GF_ROCKET_TIER_THREE", new RocketSpec(500, 36, false),
+            "GF_ION_ROCKET", new RocketSpec(500, 18, true));
+
+    /** Upstream ChemicalRocket/IonRocket fuel efficiencies. */
+    private static final Map<String, Double> CHEMICAL_FUELS = Map.of(
+            "BUCKET_OF_OIL", 0.5,
+            "GF_ATMOSPHERIC_GAS_HYDROCARBONS", 0.5,
+            "BUCKET_OF_FUEL", 1.0,
+            "GF_ATMOSPHERIC_GAS_HYDROGEN", 3.5,
+            "GF_ATMOSPHERIC_GAS_AMMONIA", 4.0,
+            "GF_ATMOSPHERIC_GAS_METHANE", 6.0);
+
+    private static double fuelEfficiency(String fuelType, boolean ion) {
+        if (ion) {
+            return "GF_ATMOSPHERIC_GAS_ARGON".equals(fuelType) ? 18.0 : 0;
+        }
+        return CHEMICAL_FUELS.getOrDefault(fuelType, 0.0);
+    }
+
+    /** Pending launches keyed by rocket block key. */
+    private static final List<Launch> LAUNCHES = new ArrayList<>();
+    private static final Map<UUID, Long> SUFFOCATION = new HashMap<>();
+
+    static final class Launch {
+        final String rocketKey;
+        final String rocketId;
+        final ServerLevel destLevel;
+        final BlockPos destPos;
+        int ticks;
+        final List<ItemStack> cargo;
+        final ItemStack fuelLeft;
+
+        Launch(String rocketKey, String rocketId, ServerLevel destLevel, BlockPos destPos,
+                int ticks, List<ItemStack> cargo, ItemStack fuelLeft) {
+            this.rocketKey = rocketKey;
+            this.rocketId = rocketId;
+            this.destLevel = destLevel;
+            this.destPos = destPos;
+            this.ticks = ticks;
+            this.cargo = cargo;
+            this.fuelLeft = fuelLeft;
+        }
+    }
+
+    private GalactifunSpace() {}
+
+    public static void register() {
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            tickLaunches(server);
+            for (ServerLevel level : server.getAllLevels()) {
+                tickPads(level);
+                if (server.getTickCount() % 20 == 0) {
+                    tickAtmosphere(level);
+                }
+            }
+        });
+
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (level.isClientSide() || hand != net.minecraft.world.InteractionHand.MAIN_HAND
+                    || !(player instanceof ServerPlayer serverPlayer)) {
+                return InteractionResult.PASS;
+            }
+            String id = SlimefunBlocks.idAt(level, hit.getBlockPos());
+            if (id == null) {
+                return InteractionResult.PASS;
+            }
+            if ("GF_LAUNCH_PAD_CORE".equals(id)) {
+                openPad(serverPlayer, level, hit.getBlockPos());
+                return InteractionResult.FAIL;
+            }
+            if (ROCKETS.containsKey(id)) {
+                openRocketSelector(serverPlayer, level, hit.getBlockPos(), id);
+                return InteractionResult.FAIL;
+            }
+            return InteractionResult.PASS;
+        });
+    }
+
+    // ---- rocket block state ----
+
+    static CompoundTag rocketState(Level level, BlockPos pos) {
+        String key = level.dimension().identifier() + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+        return SlimefunStorage.get(level.getServer()).machineState(key);
+    }
+
+    private static String keyOf(Level level, BlockPos pos) {
+        return level.dimension().identifier() + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+    }
+
+    // ---- pad ticking: fuel + cargo loading (upstream LaunchPadCore#tick) ----
+
+    private static void tickPads(ServerLevel level) {
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        for (Map.Entry<String, String> entry : storage.blockMap().entrySet()) {
+            if (!"GF_LAUNCH_PAD_CORE".equals(entry.getValue()) || !entry.getKey().startsWith(dim + ";")) {
+                continue;
+            }
+            BlockPos padPos = parsePos(entry.getKey());
+            BlockPos rocketPos = padPos.above();
+            String rocketId = SlimefunBlocks.idAt(level, rocketPos);
+            if (rocketId == null || !ROCKETS.containsKey(rocketId)) {
+                continue;
+            }
+            RocketSpec spec = ROCKETS.get(rocketId);
+            CompoundTag state = rocketState(level, rocketPos);
+            if (state.getBooleanOr("launching", false)) {
+                continue;
+            }
+            CompoundTag padState = rocketState(level, padPos);
+
+            // fuel loading: consume one fuel item per tick up to capacity
+            int fuel = state.getIntOr("fuel", 0);
+            String fuelType = state.getStringOr("fuelType", "");
+            if (fuel < spec.fuelCapacity()) {
+                ItemStack fuelItem = padSlot(padState, 33);
+                String itemId = SlimefunItems.idOf(fuelItem);
+                if (!fuelItem.isEmpty() && itemId != null
+                        && (fuelType.isEmpty() || fuelType.equals(itemId))
+                        && fuelEfficiency(itemId, spec.ion()) > 0) {
+                    fuelItem.shrink(1);
+                    writePadSlot(padState, 33, fuelItem);
+                    state.putInt("fuel", fuel + 1);
+                    if (fuelType.isEmpty()) {
+                        state.putString("fuelType", itemId);
+                    }
+                    storage.touchMachines();
+                }
+            }
+
+            // cargo loading: one item per tick up to storage capacity
+            int[] cargoSlots = {27, 28, 29, 30, 36, 37, 38, 39, 45, 46, 47, 48};
+            ListTag cargo = state.getListOrEmpty("cargo");
+            if (cargo.size() < spec.storageCapacity()) {
+                for (int slot : cargoSlots) {
+                    ItemStack item = padSlot(padState, slot);
+                    if (item.isEmpty()) {
+                        continue;
+                    }
+                    ItemStack one = item.copyWithCount(1);
+                    item.shrink(1);
+                    writePadSlot(padState, slot, item);
+                    cargo.add(Electric.encodeStack(one));
+                    state.put("cargo", cargo);
+                    storage.touchMachines();
+                    break;
+                }
+            }
+        }
+    }
+
+    private static BlockPos parsePos(String key) {
+        String[] parts = key.split(";");
+        return new BlockPos(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
+    }
+
+    private static ItemStack padSlot(CompoundTag padState, int slot) {
+        ListTag items = padState.getListOrEmpty("items");
+        return slot < items.size() ? Electric.decodeStack(items.getCompoundOrEmpty(slot)) : ItemStack.EMPTY;
+    }
+
+    private static void writePadSlot(CompoundTag padState, int slot, ItemStack stack) {
+        ListTag items = padState.getListOrEmpty("items");
+        while (items.size() <= slot) {
+            items.add(new CompoundTag());
+        }
+        items.set(slot, Electric.encodeStack(stack));
+        padState.put("items", items);
+    }
+
+    // ---- atmosphere / gravity / oxygen (upstream tickOxygen + AlienWorld#tickWorld) ----
+
+    private static void tickAtmosphere(ServerLevel level) {
+        Planet planet = BY_DIM.get(level.dimension().identifier().toString());
+        if (planet == null || "earth".equals(planet.id())) {
+            return;
+        }
+        for (ServerPlayer player : level.players()) {
+            if (!player.isAlive() || player.isCreative() || player.isSpectator()) {
+                continue;
+            }
+            tickPlayer(player, planet);
+        }
+    }
+
+    /** One 20-tick atmosphere step for a single player on a planet. Package-private
+     *  for behavioral tests: the GameTest harness cannot create datapack dimensions,
+     *  so tests exercise this directly (dimension wiring is verified on a real server,
+     *  where world/dimensions/slimefun/* generates). */
+    static void tickPlayer(ServerPlayer player, Planet planet) {
+        // gravity: jump boost from log ratio, slow falling for zero gravity
+        if (planet.gravityRatio() == 0) {
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, false, false, false));
+        } else if (planet.gravityRatio() != 1.0) {
+            int lvl = (int) (Math.log(planet.gravityRatio()) / Math.log(1.45)) * -1;
+            player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 200, Math.max(0, lvl - 1), false, false, false));
+        }
+
+        // atmospheric effects reduced by matching suit resistance stat
+        applyAtmosphericEffect(player, planet.cold() - suitStat(player, "cold_resistance"), EffectKind.COLD);
+        applyAtmosphericEffect(player, planet.heat() - suitStat(player, "heat_resistance"), EffectKind.HEAT);
+        applyAtmosphericEffect(player, planet.radiation() - suitStat(player, "radiation_resistance"), EffectKind.RADIATION);
+
+        // oxygen: one per second across the suit; doubling damage without
+        if (planet.oxygenRequired()) {
+            if (!consumeOxygen(player)) {
+                long damage = SUFFOCATION.merge(player.getUUID(), 2L, (a, b) -> a * b);
+                player.sendSystemMessage(Component.literal("You have run out of oxygen!"));
+                player.setHealth(Math.max(player.getHealth() - damage, 0));
+            } else {
+                SUFFOCATION.remove(player.getUUID());
+            }
+        }
+    }
+
+    static Planet planetById(String id) {
+        for (Planet planet : PLANETS) {
+            if (planet.id().equals(id)) {
+                return planet;
+            }
+        }
+        return null;
+    }
+
+    private enum EffectKind { COLD, HEAT, RADIATION }
+
+    private static void applyAtmosphericEffect(ServerPlayer player, int level, EffectKind kind) {
+        if (level <= 0) {
+            return;
+        }
+        switch (kind) {
+            case COLD -> {
+                player.hurtServer((ServerLevel) player.level(), player.damageSources().freeze(), level * 2.0f);
+                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, Math.min(200, level), false, false, false));
+                player.setTicksFrozen(Math.min(player.getTicksRequiredToFreeze() + 150 * level, 400));
+            }
+            case HEAT -> {
+                player.igniteForTicks(Math.min(240 * level, 1000));
+                if (level > 3) {
+                    player.removeEffect(MobEffects.FIRE_RESISTANCE);
+                }
+            }
+            case RADIATION -> player.addEffect(new MobEffectInstance(MobEffects.WITHER, 200, Math.min(200, level - 1), false, false, false));
+        }
+    }
+
+    /** Upstream SpaceSuitProfile#getStat: summed per-stat upgrade values across
+     *  all four worn pieces. */
+    private static int suitStat(ServerPlayer player, String stat) {
+        int total = 0;
+        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[]{
+                net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+            total += GalactifunMechanics.stat(player.getItemBySlot(slot), stat);
+        }
+        return total;
+    }
+
+    /** Upstream SpaceSuitProfile#consumeOxygen: one oxygen per 20-tick breath,
+     *  stored on the chestplate's visible lore. */
+    private static boolean consumeOxygen(ServerPlayer player) {
+        ItemStack chest = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        String id = SlimefunItems.idOf(chest);
+        if (id == null || !id.startsWith("GF_SPACE_SUIT")) {
+            return false;
+        }
+        return GalactifunMechanics.consumeOxygen(chest, 1);
+    }
+
+    // ---- pad + selector GUIs ----
+
+    private static void openPad(ServerPlayer player, Level level, BlockPos pos) {
+        CompoundTag padState = rocketState(level, pos);
+        player.openMenu(new SimpleMenuProvider((containerId, inventory, p) -> new ChestMenu(
+                net.minecraft.world.inventory.MenuType.GENERIC_9x6, containerId, inventory,
+                new PadContainer(padState, SlimefunStorage.get(level.getServer())), 6) {
+            @Override
+            public void clicked(int slotId, int button, ContainerInput type, net.minecraft.world.entity.player.Player clicker) {
+                if (slotId >= 0 && slotId < 54 && !isPadInputSlot(slotId)) {
+                    return; // decoration slots are inert
+                }
+                super.clicked(slotId, button, type, clicker);
+            }
+        }, Component.literal("Launch Pad")));
+    }
+
+    private static boolean isPadInputSlot(int slot) {
+        if (slot == 33) {
+            return true;
+        }
+        for (int s : new int[]{27, 28, 29, 30, 36, 37, 38, 39, 45, 46, 47, 48}) {
+            if (s == slot) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Container mirroring pad slots into machine state (visible contents persist). */
+    private static final class PadContainer implements net.minecraft.world.Container {
+        private final CompoundTag state;
+        private final SlimefunStorage storage;
+
+        PadContainer(CompoundTag state, SlimefunStorage storage) {
+            this.state = state;
+            this.storage = storage;
+        }
+
+        @Override
+        public int getContainerSize() {
+            return 54;
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return false;
+        }
+
+        @Override
+        public ItemStack getItem(int slot) {
+            return padSlot(state, slot);
+        }
+
+        @Override
+        public ItemStack removeItem(int slot, int amount) {
+            ItemStack stack = padSlot(state, slot);
+            ItemStack split = stack.split(amount);
+            writePadSlot(state, slot, stack);
+            storage.touchMachines();
+            return split;
+        }
+
+        @Override
+        public ItemStack removeItemNoUpdate(int slot) {
+            ItemStack stack = padSlot(state, slot);
+            writePadSlot(state, slot, ItemStack.EMPTY);
+            storage.touchMachines();
+            return stack;
+        }
+
+        @Override
+        public void setItem(int slot, ItemStack stack) {
+            writePadSlot(state, slot, stack);
+            storage.touchMachines();
+        }
+
+        @Override
+        public void setChanged() {
+            storage.touchMachines();
+        }
+
+        @Override
+        public boolean stillValid(net.minecraft.world.entity.player.Player player) {
+            return true;
+        }
+
+        @Override
+        public void clearContent() {}
+    }
+
+    private static void openRocketSelector(ServerPlayer player, Level level, BlockPos pos, String rocketId) {
+        CompoundTag state = rocketState(level, pos);
+        if (state.getBooleanOr("launching", false)) {
+            player.sendSystemMessage(Component.literal("The rocket is already launching!"));
+            return;
+        }
+        Planet current = BY_DIM.get(level.dimension().identifier().toString());
+        if (current == null) {
+            player.sendSystemMessage(Component.literal("You cannot travel to space from this world!"));
+            return;
+        }
+        int fuel = state.getIntOr("fuel", 0);
+        if (fuel == 0) {
+            player.sendSystemMessage(Component.literal("The rocket has no fuel!"));
+            return;
+        }
+        String fuelType = state.getStringOr("fuelType", "");
+        double eff = fuelEfficiency(fuelType, ROCKETS.get(rocketId).ion());
+        if (eff <= 0) {
+            return;
+        }
+        double maxKm = fuel * KM_PER_FUEL * eff;
+
+        var menu = new SimpleMenuProvider((containerId, inventory, p) -> {
+            net.minecraft.world.SimpleContainer icons = new net.minecraft.world.SimpleContainer(27);
+            int slot = 0;
+            List<Planet> entries = new ArrayList<>();
+            for (Planet planet : PLANETS) {
+                if (planet.id().equals(current.id())) {
+                    continue;
+                }
+                long dist = Math.abs(planet.distKm() - current.distKm());
+                if (dist > maxKm) {
+                    continue;
+                }
+                entries.add(planet);
+                int cost = (int) Math.ceil(dist / (KM_PER_FUEL * eff));
+                ItemStack icon = new ItemStack(planet.icon());
+                icon.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                        Component.literal(planet.display()));
+                icon.set(net.minecraft.core.component.DataComponents.LORE,
+                        new net.minecraft.world.item.component.ItemLore(List.of(
+                                Component.literal("Fuel: " + cost))));
+                icons.setItem(slot++, icon);
+                if (slot >= 27) {
+                    break;
+                }
+            }
+            return new ChestMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x3, containerId,
+                    inventory, icons, 3) {
+                @Override
+                public void clicked(int slotId, int button, ContainerInput type, net.minecraft.world.entity.player.Player clicker) {
+                    if (slotId >= 0 && slotId < entries.size() && clicker instanceof ServerPlayer sp) {
+                        Planet destination = entries.get(slotId);
+                        sp.closeContainer();
+                        beginCoordinatePrompt(sp, level, pos, rocketId, destination, eff, fuel);
+                        return;
+                    }
+                    if (slotId < 27) {
+                        return;
+                    }
+                    super.clicked(slotId, button, type, clicker);
+                }
+            };
+        }, Component.literal("Select Destination"));
+        player.openMenu(menu);
+    }
+
+    private static void beginCoordinatePrompt(ServerPlayer player, Level level, BlockPos pos,
+            String rocketId, Planet destination, double eff, int fuel) {
+        player.sendSystemMessage(Component.literal(
+                "Please enter destination coordinates in the form of <x> <z> (i.e. -123 456) or type in anything else to cancel:"));
+        Planet current = BY_DIM.get(level.dimension().identifier().toString());
+        ChatInput.await(player, text -> {
+            if (!text.trim().matches("-?\\d+ -?\\d+")) {
+                player.sendSystemMessage(Component.literal("Launch cancelled"));
+                return;
+            }
+            String[] coords = text.trim().split(" ");
+            int x = Integer.parseInt(coords[0]);
+            int z = Integer.parseInt(coords[1]);
+            var server = player.level().getServer();
+            ResourceKey<Level> dimKey = ResourceKey.create(Registries.DIMENSION,
+                    Identifier.parse(destination.dimension()));
+            ServerLevel destLevel = server.getLevel(dimKey);
+            if (destLevel == null) {
+                player.sendSystemMessage(Component.literal("Destination world unavailable"));
+                return;
+            }
+            int usedFuel = (int) Math.ceil(Math.abs(destination.distKm() - current.distKm()) / (KM_PER_FUEL * eff));
+            scheduleLaunch(player, level, pos, rocketId, destLevel, x, z, usedFuel);
+        });
+    }
+
+    private static void scheduleLaunch(ServerPlayer player, Level level, BlockPos pos, String rocketId,
+            ServerLevel destLevel, int x, int z, int usedFuel) {
+        CompoundTag state = rocketState(level, pos);
+        state.putBoolean("launching", true);
+        SlimefunStorage.get(level.getServer()).touchMachines();
+
+        int fuel = state.getIntOr("fuel", 0);
+        String fuelType = state.getStringOr("fuelType", "");
+        ItemStack fuelLeft = SlimefunItems.stack(fuelType);
+        fuelLeft.setCount(Math.max(0, fuel - usedFuel));
+        List<ItemStack> cargo = new ArrayList<>();
+        for (var tag : state.getListOrEmpty("cargo")) {
+            if (tag instanceof CompoundTag compound) {
+                cargo.add(Electric.decodeStack(compound));
+            }
+        }
+
+        // countdown messages (upstream launch-msgs at 40-tick intervals)
+        String key = keyOf(level, pos);
+        int surfaceY = destLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        BlockPos destPos = new BlockPos(x, Math.max(surfaceY + 1, destLevel.getMinY() + 5), z);
+        LAUNCHES.add(new Launch(key, rocketId, destLevel, destPos, 200, cargo, fuelLeft));
+        for (int delay : new int[]{40, 80, 120, 160}) {
+            final int d = delay;
+            serverLater(level.getServer(), delay, () -> player.sendSystemMessage(
+                    Component.literal("Launching in " + (200 - d) / 20 + "...")));
+        }
+        player.sendSystemMessage(Component.literal("Initiating launch sequence..."));
+    }
+
+    /** Simple server-tick scheduler for countdown steps. */
+    private static final List<long[]> TASKS = new ArrayList<>();
+    private static final List<Runnable> TASK_RUNNABLES = new ArrayList<>();
+
+    private static void serverLater(net.minecraft.server.MinecraftServer server, int delayTicks, Runnable runnable) {
+        TASKS.add(new long[]{server.getTickCount() + delayTicks});
+        TASK_RUNNABLES.add(runnable);
+    }
+
+    private static void tickLaunches(net.minecraft.server.MinecraftServer server) {
+        long now = server.getTickCount();
+        for (int i = TASKS.size() - 1; i >= 0; i--) {
+            if (TASKS.get(i)[0] <= now) {
+                TASK_RUNNABLES.get(i).run();
+                TASKS.remove(i);
+                TASK_RUNNABLES.remove(i);
+            }
+        }
+        List<Launch> done = new ArrayList<>();
+        for (Launch launch : LAUNCHES) {
+            if (--launch.ticks > 0) {
+                continue;
+            }
+            done.add(launch);
+        }
+        for (Launch launch : done) {
+            LAUNCHES.remove(launch);
+            executeLaunch(server, launch);
+        }
+    }
+
+    static void executeLaunch(net.minecraft.server.MinecraftServer server, Launch launch) {
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        String[] parts = launch.rocketKey.split(";");
+        ResourceKey<Level> dimKey = ResourceKey.create(Registries.DIMENSION, Identifier.parse(parts[0]));
+        ServerLevel origin = server.getLevel(dimKey);
+        if (origin == null) {
+            return;
+        }
+        BlockPos rocketPos = new BlockPos(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
+
+        // landing chest with remaining fuel, the rocket item and cargo
+        BlockPos chestPos = launch.destPos;
+        if (!launch.destLevel.getBlockState(chestPos).is(Blocks.CHEST)) {
+            launch.destLevel.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
+        }
+        var chestEntity = launch.destLevel.getBlockEntity(chestPos);
+        if (chestEntity instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+            if (!launch.fuelLeft.isEmpty() && launch.fuelLeft.getCount() > 0) {
+                chest.setItem(0, launch.fuelLeft);
+            }
+            chest.setItem(1, SlimefunItems.stack(launch.rocketId));
+            int slot = 2;
+            for (ItemStack item : launch.cargo) {
+                if (slot < 27) {
+                    chest.setItem(slot++, item);
+                }
+            }
+        }
+
+        // carry entities within 5 blocks of the rocket (upstream radius^2 = 25)
+        for (Entity entity : origin.getEntities((Entity) null,
+                new net.minecraft.world.phys.AABB(rocketPos).inflate(5))) {
+            if (!(entity instanceof LivingEntity) && !(entity instanceof net.minecraft.world.entity.item.ItemEntity)) {
+                continue;
+            }
+            if (entity instanceof ServerPlayer sp) {
+                sp.teleportTo(launch.destLevel, chestPos.getX() + 0.5, chestPos.getY() + 1, chestPos.getZ() + 0.5,
+                        java.util.Set.of(), sp.getYRot(), sp.getXRot(), true);
+            } else {
+                Entity copy = entity;
+                copy.teleportTo(launch.destLevel, chestPos.getX() + 0.5, chestPos.getY() + 1, chestPos.getZ() + 0.5,
+                        java.util.Set.of(), entity.getYRot(), entity.getXRot(), true);
+            }
+        }
+
+        // the rocket block is consumed by the launch
+        origin.setBlockAndUpdate(rocketPos, Blocks.AIR.defaultBlockState());
+        storage.removeBlock(parts[0], Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
+        storage.clearMachineState(launch.rocketKey);
+    }
+}

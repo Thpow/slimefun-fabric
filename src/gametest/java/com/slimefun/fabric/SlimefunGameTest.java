@@ -1948,6 +1948,136 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 30)
+    public void zzDiagnoseDimensions(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var registry = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DIMENSION);
+        StringBuilder registered = new StringBuilder("DIMREGISTRY:");
+        for (var key : registry.keySet()) {
+            if (key.getNamespace().equals("slimefun")) {
+                registered.append(' ').append(key);
+            }
+        }
+        System.out.println(registered);
+        StringBuilder levels = new StringBuilder("LEVELS:");
+        for (var lvl : server.getAllLevels()) {
+            levels.append(' ').append(lvl.dimension().identifier());
+        }
+        System.out.println(levels);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 200)
+    public void galactifunPadFuelsRocketAbove(GameTestHelper helper) {
+        BlockPos pad = new BlockPos(1, 2, 1);
+        helper.setBlock(pad, Blocks.DISPENSER);
+        helper.setBlock(pad.above(), Blocks.HONEYCOMB_BLOCK);
+        var level = helper.getLevel();
+        var absPad = helper.absolutePos(pad);
+        var absRocket = helper.absolutePos(pad.above());
+        var storage0 = SlimefunStorage.get(level.getServer());
+        String dim0 = level.dimension().identifier().toString();
+        storage0.putBlock(dim0, absPad.getX(), absPad.getY(), absPad.getZ(), "GF_LAUNCH_PAD_CORE");
+        storage0.putBlock(dim0, absRocket.getX(), absRocket.getY(), absRocket.getZ(), "GF_ROCKET_TIER_ONE");
+        // insert fuel in pad slot 33 as the GUI container would
+        var storage = SlimefunStorage.get(level.getServer());
+        String padKey = level.dimension().identifier() + ";" + absPad.getX() + ";" + absPad.getY() + ";" + absPad.getZ();
+        var padState = storage.machineState(padKey);
+        var items = new net.minecraft.nbt.ListTag();
+        while (items.size() <= 33) {
+            items.add(new net.minecraft.nbt.CompoundTag());
+        }
+        items.set(33, com.slimefun.fabric.electric.Electric.encodeStack(
+                SlimefunItems.stack("BUCKET_OF_FUEL")));
+        padState.put("items", items);
+        storage.touchMachines();
+
+        helper.runAtTickTime(30, () -> {
+            var rocketState = GalactifunSpace.rocketState(level, absRocket);
+            int fuel = rocketState.getIntOr("fuel", 0);
+            helper.assertTrue(fuel >= 1, "pad should load fuel into rocket, got " + fuel);
+            helper.assertValueEqual(rocketState.getStringOr("fuelType", ""), "BUCKET_OF_FUEL", "fuel type");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60)
+    public void galactifunMoonSuffocatesUnprotectedPlayer(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setHealth(20.0f);
+        var moon = GalactifunSpace.planetById("the_moon");
+        helper.assertTrue(moon != null, "moon planet def should exist");
+        GalactifunSpace.tickPlayer(player, moon);
+        helper.assertTrue(player.getHealth() < 20.0f,
+                "unprotected player should suffocate, health " + player.getHealth());
+        float afterFirst = player.getHealth();
+        GalactifunSpace.tickPlayer(player, moon);
+        helper.assertTrue(player.getHealth() < afterFirst,
+                "suffocation damage should keep climbing: " + afterFirst + " -> " + player.getHealth());
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void galactifunSpaceSuitOxygenPreventsSuffocation(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setHealth(20.0f);
+        ItemStack chest = SlimefunItems.stack("GF_SPACE_SUIT_CHEST");
+        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>(
+                chest.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines());
+        lines.add(net.minecraft.network.chat.Component.literal("Oxygen: 3600/3600"));
+        chest.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lines));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        var moon = GalactifunSpace.planetById("the_moon");
+        for (int i = 0; i < 3; i++) {
+            GalactifunSpace.tickPlayer(player, moon);
+        }
+        int oxygen = GalactifunMechanics.oxygen(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST));
+        helper.assertTrue(oxygen < 3600, "suit oxygen should drain, still " + oxygen);
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.JUMP_BOOST),
+                "moon gravity should grant jump boost");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void galactifunZeroGravityGivesSlowFalling(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        GalactifunSpace.tickPlayer(player, GalactifunSpace.planetById("earth_orbit"));
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING),
+                "zero gravity should give slow falling");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void galactifunLaunchLandsChestWithRocketAndCargo(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos rocket = new BlockPos(1, 2, 1);
+        helper.setBlock(rocket, Blocks.HONEYCOMB_BLOCK);
+        var absRocket = helper.absolutePos(rocket);
+        var storageX = SlimefunStorage.get(level.getServer());
+        storageX.putBlock(level.dimension().identifier().toString(), absRocket.getX(), absRocket.getY(), absRocket.getZ(), "GF_ROCKET_TIER_ONE");
+        String rocketKey = level.dimension().identifier() + ";" + absRocket.getX() + ";"
+                + absRocket.getY() + ";" + absRocket.getZ();
+        java.util.List<ItemStack> cargo = new java.util.ArrayList<>();
+        cargo.add(SlimefunItems.stack("GF_METHANE_ICE"));
+        ItemStack fuelLeft = SlimefunItems.stack("BUCKET_OF_FUEL");
+        fuelLeft.setCount(3);
+        BlockPos dest = new BlockPos(10, 80, 10);
+        GalactifunSpace.executeLaunch(level.getServer(), new GalactifunSpace.Launch(
+                rocketKey, "GF_ROCKET_TIER_ONE", level, dest, 0, cargo, fuelLeft));
+        helper.assertTrue(level.getBlockState(dest).is(Blocks.CHEST), "landing chest should exist");
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(dest);
+        helper.assertValueEqual(SlimefunItems.idOf(chest.getItem(1)), "GF_ROCKET_TIER_ONE", "chest holds rocket");
+        helper.assertValueEqual(SlimefunItems.idOf(chest.getItem(0)), "BUCKET_OF_FUEL", "chest holds fuel");
+        helper.assertValueEqual(SlimefunItems.idOf(chest.getItem(2)), "GF_METHANE_ICE", "chest holds cargo");
+        helper.assertTrue(SlimefunBlocks.idAt(level, absRocket) == null, "rocket block consumed");
+        helper.succeed();
+    }
+
     private static float attackZombieOnce(GameTestHelper helper, net.minecraft.server.level.ServerPlayer player,
             ItemStack weapon, BlockPos rel) {
         var level = helper.getLevel();

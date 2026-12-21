@@ -1,7 +1,7 @@
 {
  "id": "galactifun",
  "name": "Galactifun",
- "description": "Galactifun: rockets, space suits, gases and planetary machinery. Alien worlds do not exist in this port: world-gen resources are geo-mineable instead, and the Atmospheric Harvester extracts a specific gas from a thematically matching catalyst block (leaves -> oxygen, ice -> water, etc.) instead of passively generating gases by planet. The Chemical Reactor and Electrolyzer have their real recipe sets; Assembly Table 6x6 recipes are condensed into 9-cell approximations (display only). GalactifunMechanics contains an isolated, source-verified suit equip/upgrade/oxygen-state implementation, but this data-only addon is not wired to initialize it. Planet travel, rocket launches, planetary hazards, oxygen breathing/filler processing, stargates, protection fields, relic structures and the observatory remain unimplemented.",
+ "description": "Galactifun: rockets, space suits, gases and planetary machinery. Alien worlds do not exist in this port: world-gen resources are geo-mineable instead, and the Atmospheric Harvester extracts a specific gas from a thematically matching catalyst block instead of passively generating gases by planet. The space-travel core loop is ported: eight planet dimensions (data-driven noise generation with per-planet surface blocks), per-planet gravity (jump boost/slow falling), cold/heat/radiation atmospheric effects reduced by suit upgrade stats, suit oxygen drain with doubling suffocation damage, launch pad fuel+cargo loading, rocket tier fuel capacities/efficiencies matching upstream exactly, world selection with chat coordinate input, the 200-tick launch countdown, entity carry-over within 5 blocks and the landing chest with remaining fuel/rocket/cargo. Deviations: planetary terrain uses patched overworld noise instead of upstream custom worldgen; distances are static orbit values instead of live orbital positions; the launch armor-stand animation, knowledge levels, stargates, relic structures and protection hooks are not yet ported. Assembly Table, Oxygen Filler and powered gas machinery remain in progress. GameTest harness note: datapack dimensions only generate on real servers (the gametest framework uses a fixed dimension set), so atmosphere behavior is tested through the per-player tick path directly.",
  "items": {
   "GF_MOON_DUST": {
    "base": "LIGHT_GRAY_CONCRETE_POWDER",
@@ -1054,11 +1054,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1070,11 +1070,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1112,11 +1112,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1128,11 +1128,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1244,11 +1244,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1260,11 +1260,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1302,11 +1302,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1318,11 +1318,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1448,11 +1448,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1464,11 +1464,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1515,11 +1515,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1531,11 +1531,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1579,11 +1579,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1595,11 +1595,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1641,11 +1641,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1657,11 +1657,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1703,11 +1703,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1719,11 +1719,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1762,11 +1762,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1778,11 +1778,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1825,11 +1825,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1841,11 +1841,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1888,11 +1888,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1904,11 +1904,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1951,11 +1951,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1967,11 +1967,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -2013,11 +2013,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -2029,11 +2029,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -2075,11 +2075,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -2091,11 +2091,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -2137,11 +2137,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -2153,11 +2153,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -2199,11 +2199,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -2215,11 +2215,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -2261,11 +2261,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -2277,11 +2277,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
