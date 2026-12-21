@@ -606,7 +606,7 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-    /** MAGICIAN_TALISMAN (chance 100) adds one extra applicable enchant. */
+    /** MAGICIAN_TALISMAN adds one extra applicable enchant without being consumed. */
     @GameTest(maxTicks = 40)
     public void magicianTalismanAddsBonusEnchant(GameTestHelper helper) {
         Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
@@ -618,16 +618,18 @@ public final class SlimefunGameTest {
         var enchants = new java.util.ArrayList<
                 net.minecraft.world.item.enchantment.EnchantmentInstance>();
         int before = enchants.size();
-        com.slimefun.fabric.Talismans.onEnchant(
+        com.slimefun.fabric.Talismans.onEnchantForTest(
                 player, new net.minecraft.world.item.ItemStack(
                         net.minecraft.world.item.Items.IRON_SWORD),
-                enchants);
+                enchants, 0);
         helper.assertTrue(enchants.size() > before,
                 "magician talisman should add a bonus enchantment");
-        helper.assertTrue(player.getInventory().getItem(0).isEmpty()
-                        || !"MAGICIAN_TALISMAN".equals(
-                                SlimefunItems.idOf(player.getInventory().getItem(0))),
-                "magician talisman should be consumed on trigger");
+        helper.assertTrue("MAGICIAN_TALISMAN".equals(
+                        SlimefunItems.idOf(player.getInventory().getItem(0))),
+                "magician talisman is non-consumable upstream");
+        helper.assertTrue(com.slimefun.fabric.Talismans.info("MAGICIAN_TALISMAN").chance() == 80
+                        && !com.slimefun.fabric.Talismans.info("MAGICIAN_TALISMAN").consume(),
+                "magician metadata should match upstream (80%, non-consumable)");
         helper.succeed();
     }
 
@@ -2777,4 +2779,63 @@ public final class SlimefunGameTest {
             helper.succeed();
         });
     }
+
+
+    @GameTest(maxTicks = 40)
+    public void coreauditTalismanActiveEffectPreventsConsumption(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        ItemStack talisman = SlimefunItems.stack("LAVA_TALISMAN");
+        int startCount = talisman.getCount();
+        player.getInventory().setItem(0, talisman);
+        var effect = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT
+                .get(net.minecraft.resources.Identifier.withDefaultNamespace("fire_resistance"))
+                .orElseThrow();
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect, 3600, 4));
+
+        helper.assertTrue(!com.slimefun.fabric.Talismans.triggerForTest(player, "LAVA_TALISMAN", 0),
+                "an active granted effect must block activation");
+        helper.assertTrue(player.getInventory().getItem(0).getCount() == startCount,
+                "blocked activation must not consume the talisman");
+
+        player.removeEffect(effect);
+        helper.assertTrue(com.slimefun.fabric.Talismans.triggerForTest(player, "LAVA_TALISMAN", 0),
+                "talisman activates once the effect has expired");
+        helper.assertTrue(player.getInventory().getItem(0).getCount() == startCount - 1,
+                "successful lava activation consumes exactly one");
+        helper.assertTrue(player.hasEffect(effect), "successful activation applies fire resistance");
+        helper.assertTrue(!com.slimefun.fabric.Talismans.triggerForTest(player, "LAVA_TALISMAN", 0),
+                "the freshly applied effect immediately blocks another activation");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditTalismanChanceBoundary(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.getInventory().setItem(0, SlimefunItems.stack("ANGEL_TALISMAN"));
+        helper.assertTrue(com.slimefun.fabric.Talismans.triggerForTest(player, "ANGEL_TALISMAN", 75),
+                "upstream's `roll > chance` check allows a roll equal to the chance");
+        helper.assertTrue(!com.slimefun.fabric.Talismans.triggerForTest(player, "ANGEL_TALISMAN", 76),
+                "rolls above the chance must fail");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditMagicianBooksExcludedByDefault(GameTestHelper helper) {
+        Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        ItemStack talisman = SlimefunItems.stack("MAGICIAN_TALISMAN");
+        player.getInventory().setItem(0, talisman);
+        var enchants = new java.util.ArrayList<
+                net.minecraft.world.item.enchantment.EnchantmentInstance>();
+        com.slimefun.fabric.Talismans.onEnchantForTest(
+                player, new ItemStack(Items.BOOK), enchants, 0);
+        helper.assertTrue(enchants.isEmpty(),
+                "upstream default allow-enchantment-books=false gives books no bonus enchant");
+        helper.assertTrue(player.getInventory().getItem(0).getCount() == talisman.getCount(),
+                "no applicable enchant means the magician talisman never triggers");
+        helper.succeed();
+    }
+
 }

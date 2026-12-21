@@ -74,10 +74,10 @@
   ]
  },
  "MAGICIAN_TALISMAN": {
-  "consume": true,
-  "cancelEvent": true,
-  "suffix": "",
-  "chance": 100,
+  "consume": false,
+  "cancelEvent": false,
+  "suffix": "magician",
+  "chance": 80,
   "effects": []
  },
  "TRAVELLER_TALISMAN": {

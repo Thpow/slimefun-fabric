@@ -56,7 +56,7 @@ public final class Talismans {
             "lapis_ore", "redstone_ore", "deepslate_coal_ore", "deepslate_copper_ore",
             "deepslate_diamond_ore", "deepslate_emerald_ore", "deepslate_gold_ore",
             "deepslate_iron_ore", "deepslate_lapis_ore", "deepslate_redstone_ore",
-            "nether_gold_ore", "nether_quartz_ore", "ancient_debris", "gilded_blackstone");
+            "nether_gold_ore", "nether_quartz_ore", "gilded_blackstone");
     // farmer_talisman_triggers.json: #minecraft:crops + beetroots, carrots,
     // potatoes, wheat, cocoa, sweet_berry_bush, melon
     private static final Set<String> FARMER_TRIGGERS = Set.of(
@@ -108,15 +108,35 @@ public final class Talismans {
      * Returns true when the talisman activated.
      */
     public static boolean trigger(ServerPlayer player, String id) {
+        return trigger(player, id, RANDOM.nextInt(100), true);
+    }
+
+    /** Deterministic entry point used by GameTests. */
+    static boolean triggerForTest(ServerPlayer player, String id, int roll) {
+        return trigger(player, id, roll, true);
+    }
+
+    private static boolean trigger(ServerPlayer player, String id, int roll, boolean sendMessage) {
         TalismanInfo info = data.get(id);
-        if (info == null || RANDOM.nextInt(100) >= info.chance()) {
+        // Upstream uses `nextInt(100) > chance` (not >=); keep that exact edge behavior.
+        if (info == null || roll > info.chance()) {
             return false;
+        }
+        // Talisman.canEffectsBeApplied: an active instance of any granted potion
+        // effect prevents activation entirely (and prevents consumption).
+        for (Effect eff : info.effects()) {
+            var type = BuiltInRegistries.MOB_EFFECT.get(Identifier.withDefaultNamespace(eff.id())).orElse(null);
+            if (type != null && player.hasEffect(type)) {
+                return false;
+            }
         }
         Hit hit = find(player.getInventory(), id);
         if (hit == null) {
             hit = find(player.getEnderChestInventory(), "ENDER_" + id);
         }
-        if (hit == null || !Researches.isUnlocked(player, hit.endVariant() ? "ENDER_" + id : id)) {
+        // Upstream checks canUse on the parent talisman even when activating
+        // the ender-infused variant.
+        if (hit == null || !Researches.isUnlocked(player, id)) {
             return false;
         }
         for (Effect eff : info.effects()) {
@@ -128,6 +148,13 @@ public final class Talismans {
         if (info.consume()) {
             hit.container().getItem(hit.slot()).shrink(1);
         }
+        if (sendMessage) {
+            sendMessage(player, id);
+        }
+        return true;
+    }
+
+    private static void sendMessage(ServerPlayer player, String id) {
         // talismans.use-actionbar (default): activation text on the actionbar,
         // keyed by the talisman's message suffix (the id minus "_TALISMAN").
         String suffix = id.endsWith("_TALISMAN")
@@ -137,7 +164,6 @@ public final class Talismans {
         if (msg != null && player.connection != null) {
             player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(msg));
         }
-        return true;
     }
 
     /** messages.talisman.* (English). */
@@ -230,7 +256,7 @@ public final class Talismans {
                     continue;
                 }
                 ItemStack stack = drop.getItem();
-                if (stack.is(Items.SADDLE)) {
+                if (isExcludedDeathDrop(killed, stack)) {
                     continue;
                 }
                 killed.spawnAtLocation((ServerLevel) world, stack.copy());
@@ -256,6 +282,41 @@ public final class Talismans {
         });
     }
 
+    /**
+     * Upstream TalismanListener.getExtraDrops filtering: equipment, chested-horse
+     * contents/chest item, and non-ravager saddles are not doubled.
+     */
+    private static boolean isExcludedDeathDrop(LivingEntity killed, ItemStack stack) {
+        if (stack.is(Items.SADDLE) && !(killed instanceof net.minecraft.world.entity.monster.Ravager)) {
+            return true;
+        }
+        for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.VALUES) {
+            if (sameDrop(stack, killed.getItemBySlot(slot))) {
+                return true;
+            }
+        }
+        if (killed instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse horse
+                && horse.hasChest()) {
+            if (stack.is(Items.CHEST)) {
+                return true;
+            }
+            int size = horse.getInventorySize();
+            for (int slot = net.minecraft.world.entity.animal.equine.AbstractHorse.INVENTORY_SLOT_OFFSET;
+                    slot < net.minecraft.world.entity.animal.equine.AbstractHorse.INVENTORY_SLOT_OFFSET + size;
+                    slot++) {
+                if (sameDrop(stack, horse.getSlot(slot).get())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean sameDrop(ItemStack a, ItemStack b) {
+        return !a.isEmpty() && !b.isEmpty() && a.getCount() == b.getCount()
+                && ItemStack.isSameItemSameComponents(a, b);
+    }
+
     /** Miner/farmer double-drops, called from BlockDropsMixin after vanilla drops. */
     public static void onBlockDrops(ServerLevel level, net.minecraft.core.BlockPos pos,
             net.minecraft.world.level.block.state.BlockState state,
@@ -267,7 +328,8 @@ public final class Talismans {
         String key = blockKey(state);
         String talisman = MINER_TRIGGERS.contains(key) ? "MINER_TALISMAN"
                 : FARMER_TRIGGERS.contains(key) ? "FARMER_TALISMAN" : null;
-        if (talisman == null || hasSilkTouch(tool) || !trigger(p, talisman)) {
+        if (talisman == null || hasSilkTouch(tool)
+                || !trigger(p, talisman, RANDOM.nextInt(100), false)) {
             return;
         }
         int fortune = enchantLevel(tool, "fortune");
@@ -276,14 +338,19 @@ public final class Talismans {
             int amount = Math.max(RANDOM.nextInt(fortune + 2) - 1, 1);
             dropAmount = (key.equals("lapis_ore") ? 4 + RANDOM.nextInt(5) : 1) * (amount + 1);
         }
+        boolean doubled = false;
         for (ItemStack drop : net.minecraft.world.level.block.Block.getDrops(
                 state, level, pos, be, entity, tool)) {
-            if (!drop.getItem().toString().contains("block") && !(drop.getItem() instanceof net.minecraft.world.item.BlockItem)) {
+            if (!(drop.getItem() instanceof net.minecraft.world.item.BlockItem)) {
                 int amount = Math.max(1, dropAmount * 2 - drop.getCount());
                 ItemStack extra = drop.copy();
                 extra.setCount(amount);
                 net.minecraft.world.level.block.Block.popResource(level, pos, extra);
+                doubled = true;
             }
+        }
+        if (doubled) {
+            sendMessage(p, talisman);
         }
     }
 
@@ -307,20 +374,31 @@ public final class Talismans {
      * table (TalismanListener.onEnchant port). Called from EnchantTalismanMixin.
      */
     public static void onEnchant(Player player, ItemStack item, java.util.List<EnchantmentInstance> list) {
+        onEnchant(player, item, list, null);
+    }
+
+    /** Deterministic entry point used by GameTests. */
+    static void onEnchantForTest(Player player, ItemStack item,
+            java.util.List<EnchantmentInstance> list, int roll) {
+        onEnchant(player, item, list, roll);
+    }
+
+    private static void onEnchant(Player player, ItemStack item,
+            java.util.List<EnchantmentInstance> list, Integer forcedRoll) {
         if (!(player instanceof ServerPlayer p) || list == null) {
             return;
         }
         var access = p.level().registryAccess();
         var enchantments = access.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
 
-        // Magician: add one random applicable enchantment (consumed on use).
-        if (trigger(p, "MAGICIAN_TALISMAN")) {
-            java.util.List<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>> pool =
-                    new java.util.ArrayList<>();
-            boolean isBook = item.is(Items.BOOK);
+        // Magician: upstream first builds one entry per enchantment level and
+        // only rolls/consumes the talisman when an applicable entry exists.
+        // Enchantment books are excluded by the default allow-enchantment-books=false.
+        java.util.List<EnchantmentInstance> pool = new java.util.ArrayList<>();
+        if (!item.is(Items.BOOK)) {
             for (var ref : enchantments.listElements().toList()) {
                 var ench = ref.value();
-                if (!isBook && !ench.canEnchant(item)) {
+                if (!ench.canEnchant(item)) {
                     continue;
                 }
                 boolean conflict = false;
@@ -333,14 +411,14 @@ public final class Talismans {
                     }
                 }
                 if (!conflict) {
-                    pool.add(ref);
+                    for (int level = 1; level <= ench.getMaxLevel(); level++) {
+                        pool.add(new EnchantmentInstance(ref, level));
+                    }
                 }
             }
-            if (!pool.isEmpty()) {
-                var pick = pool.get(RANDOM.nextInt(pool.size()));
-                int lvl = 1 + RANDOM.nextInt(Math.max(1, pick.value().getMaxLevel()));
-                list.add(new EnchantmentInstance(pick, lvl));
-            }
+        }
+        if (!pool.isEmpty() && triggerRolled(p, "MAGICIAN_TALISMAN", forcedRoll)) {
+            list.add(pool.get(RANDOM.nextInt(pool.size())));
         }
 
         // Wizard: fortune 3-5, 40% downgrade of each existing level>1 enchant
@@ -349,7 +427,8 @@ public final class Talismans {
                 .map(k -> k.identifier().getPath().equals("silk_touch")).orElse(false));
         var fortune = enchantments.getOrThrow(
                 net.minecraft.world.item.enchantment.Enchantments.FORTUNE);
-        if (!hasSilk && fortune.value().canEnchant(item) && trigger(p, "WIZARD_TALISMAN")) {
+        if (!hasSilk && fortune.value().canEnchant(item)
+                && triggerRolled(p, "WIZARD_TALISMAN", forcedRoll)) {
             for (int i = 0; i < list.size(); i++) {
                 EnchantmentInstance e = list.get(i);
                 if (e.level() > 1 && RANDOM.nextInt(100) < 40) {
@@ -358,6 +437,10 @@ public final class Talismans {
             }
             list.add(new EnchantmentInstance(fortune, 3 + RANDOM.nextInt(3)));
         }
+    }
+
+    private static boolean triggerRolled(ServerPlayer player, String id, Integer forcedRoll) {
+        return trigger(player, id, forcedRoll == null ? RANDOM.nextInt(100) : forcedRoll, true);
     }
 
     private static String blockKey(net.minecraft.world.level.block.state.BlockState state) {
@@ -384,7 +467,6 @@ public final class Talismans {
             returnedAcc.slimefun$setBaseDamage(firedAcc.slimefun$getBaseDamage());
             returnedAcc.slimefun$setPierceLevel(fired.getPierceLevel());
             returned.pickup = fired.pickup;
-            returned.setCritArrow(fired.isCritArrow());
         }
         level.addFreshEntity(copy);
         projectile.remove(Entity.RemovalReason.DISCARDED);
