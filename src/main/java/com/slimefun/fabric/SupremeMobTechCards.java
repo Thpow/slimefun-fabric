@@ -41,6 +41,9 @@ public final class SupremeMobTechCards implements ModInitializer {
     public static final String COLLECTOR_II = "SUPREME_MOB_TECH_COLLECTOR_MACHINE_II";
     public static final String COLLECTOR_III = "SUPREME_MOB_TECH_COLLECTOR_MACHINE_III";
     public static final String TECH_GENERATOR = "SUPREME_TECH_GENERATOR";
+    public static final String TECH_ROBOTIC_I = "SUPREME_TECH_ROBOTIC";
+    public static final String TECH_ROBOTIC_II = "SUPREME_TECH_ROBOTIC_II";
+    public static final String TECH_ROBOTIC_III = "SUPREME_TECH_ROBOTIC_III";
 
     private static final String EMPTY_MOBTECH = "SUPREME_EMPTY_MOBTECH";
     private static final float TOOL_USE_CHARGE = 50.0f;
@@ -215,6 +218,9 @@ public final class SupremeMobTechCards implements ModInitializer {
         if (COLLECTOR_I.equals(id) || COLLECTOR_II.equals(id) || COLLECTOR_III.equals(id)) {
             return tickCollector(level, pos, id, state);
         }
+        if (TECH_ROBOTIC_I.equals(id) || TECH_ROBOTIC_II.equals(id) || TECH_ROBOTIC_III.equals(id)) {
+            return tickTechRobotic(id, state);
+        }
         return false;
     }
 
@@ -282,6 +288,177 @@ public final class SupremeMobTechCards implements ModInitializer {
     }
 
     // ------------------------------------------------------------------
+    // TechRobotic machines
+
+    /**
+     * TechRobotic consumes 64/32/16 same-tier robotic MobTech and produces one
+     * item of the next tier after 60 seconds. The port stores the tier in the
+     * visible custom name/lore (with metadata only as a machine convenience);
+     * unsuffixed extracted-pack heads represent tier I.
+     */
+    public static boolean tickTechRobotic(String machineId, CompoundTag state) {
+        CompoundTag encodedOutput = state.getCompoundOrEmpty("supreme_robotic_output");
+        if (encodedOutput.isEmpty()) {
+            ItemStack input = input(state, 0);
+            MobTechInfo tech = mobTechInfo(input);
+            if (tech == null || !isRobotic(tech.type()) || tech.tier() < 1 || tech.tier() >= 9) {
+                return false;
+            }
+            int required = roboticAmount(machineId);
+            if (input.getCount() < required) {
+                return false;
+            }
+            ItemStack output = buildTieredMobTech(input, tech, tech.tier() + 1);
+            input.shrink(required);
+            input(state, 0, input);
+            state.put("supreme_robotic_output", Electric.encodeStack(output));
+            state.putInt("supreme_robotic_progress", 60 * 2);
+            return false; // setup tick, matching upstream
+        }
+
+        int remaining = state.getIntOr("supreme_robotic_progress", 60 * 2) - 1;
+        if (remaining > 0) {
+            state.putInt("supreme_robotic_progress", remaining);
+            state.putInt("progress", 120 - remaining);
+            state.putInt("progress_max", 120);
+            return true;
+        }
+        if (!pushOutput(state, Electric.decodeStack(encodedOutput))) {
+            state.putInt("supreme_robotic_progress", 1);
+            return true;
+        }
+        state.remove("supreme_robotic_output");
+        state.putInt("supreme_robotic_progress", 0);
+        state.putInt("progress", 0);
+        return true;
+    }
+
+    public static int roboticAmount(String machineId) {
+        return TECH_ROBOTIC_III.equals(machineId) ? 16
+                : TECH_ROBOTIC_II.equals(machineId) ? 32 : 64;
+    }
+
+    private static boolean isRobotic(MobTechType type) {
+        return type == MobTechType.ROBOTIC_ACCELERATION
+                || type == MobTechType.ROBOTIC_CLONING
+                || type == MobTechType.ROBOTIC_EFFICIENCY;
+    }
+
+    /** Item-aware MobTech inspection. Visible tier suffix wins over id defaults. */
+    public static MobTechInfo mobTechInfo(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        MobTechInfo base = mobTechInfo(SlimefunItems.idOf(stack));
+        if (base == null) {
+            return null;
+        }
+        int visibleTier = visibleTier(stack);
+        if (visibleTier >= 0) {
+            return new MobTechInfo(base.type(), visibleTier);
+        }
+        return base;
+    }
+
+    private static int visibleTier(ItemStack stack) {
+        String name = stack.getHoverName().getString();
+        for (int tier = 9; tier >= 1; tier--) {
+            if (name.endsWith(" " + roman(tier))) {
+                return tier;
+            }
+        }
+        return -1;
+    }
+
+    /** Builds an upgraded MobTech whose tier is visible in name and explanatory lore. */
+    public static ItemStack buildTieredMobTech(ItemStack input, MobTechInfo info, int newTier) {
+        ItemStack out = input.copy();
+        out.setCount(1);
+        String baseName = out.getHoverName().getString();
+        for (int tier = 9; tier >= 1; tier--) {
+            String suffix = " " + roman(tier);
+            if (baseName.endsWith(suffix)) {
+                baseName = baseName.substring(0, baseName.length() - suffix.length());
+                break;
+            }
+        }
+        out.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal(baseName + " " + roman(newTier))
+                        .withStyle(tierColor(newTier)));
+
+        java.util.List<net.minecraft.network.chat.Component> lore = new java.util.ArrayList<>();
+        lore.add(net.minecraft.network.chat.Component.literal(radioactivityLore(info.type()))
+                .withStyle(net.minecraft.ChatFormatting.GRAY));
+        lore.add(net.minecraft.network.chat.Component.literal(typeLore(info.type(), newTier))
+                .withStyle(net.minecraft.ChatFormatting.GRAY));
+        lore.add(net.minecraft.network.chat.Component.literal(amountLore(info.type(), newTier))
+                .withStyle(net.minecraft.ChatFormatting.GRAY));
+        lore.add(net.minecraft.network.chat.Component.literal("Supreme Component")
+                .withStyle(net.minecraft.ChatFormatting.DARK_AQUA));
+        out.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lore));
+
+        var data = out.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+        data.putInt("mob_tech_tier", newTier);
+        data.putString("mob_tech_type", info.type().name());
+        out.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(data));
+        return out;
+    }
+
+    private static String roman(int tier) {
+        return switch (tier) {
+            case 1 -> "I"; case 2 -> "II"; case 3 -> "III"; case 4 -> "IV";
+            case 5 -> "V"; case 6 -> "VI"; case 7 -> "VII"; case 8 -> "VIII";
+            case 9 -> "IX"; default -> "";
+        };
+    }
+
+    private static net.minecraft.ChatFormatting tierColor(int tier) {
+        return switch (tier) {
+            case 1 -> net.minecraft.ChatFormatting.GRAY;
+            case 2 -> net.minecraft.ChatFormatting.DARK_GREEN;
+            case 3 -> net.minecraft.ChatFormatting.GREEN;
+            case 4 -> net.minecraft.ChatFormatting.DARK_BLUE;
+            case 5 -> net.minecraft.ChatFormatting.BLUE;
+            case 6 -> net.minecraft.ChatFormatting.GOLD;
+            case 7 -> net.minecraft.ChatFormatting.YELLOW;
+            case 8 -> net.minecraft.ChatFormatting.DARK_RED;
+            case 9 -> net.minecraft.ChatFormatting.DARK_PURPLE;
+            default -> net.minecraft.ChatFormatting.DARK_GRAY;
+        };
+    }
+
+    private static String radioactivityLore(MobTechType type) {
+        return switch (type) {
+            case MUTATION_BERSERK, MUTATION_LUCK -> "Very deadly";
+            case ROBOTIC_CLONING, ROBOTIC_ACCELERATION, ROBOTIC_EFFICIENCY -> "High";
+            default -> "Low";
+        };
+    }
+
+    private static String typeLore(MobTechType type, int tier) {
+        return switch (type) {
+            case MUTATION_BERSERK, ROBOTIC_ACCELERATION ->
+                    (tier + 1) + "x increase speed " + (tier + 1) + "0% increase energy";
+            case MUTATION_LUCK, ROBOTIC_CLONING ->
+                    "+" + (tier >= 9 ? 4 : tier >= 6 ? 3 : tier >= 4 ? 2 : 1) + " stack clone";
+            case MUTATION_INTELLIGENCE, ROBOTIC_EFFICIENCY -> (tier + 1) + "0% decrease energy";
+            default -> "Increases processing speed";
+        };
+    }
+
+    private static String amountLore(MobTechType type, int tier) {
+        return switch (type) {
+            case MUTATION_BERSERK, ROBOTIC_ACCELERATION, MUTATION_INTELLIGENCE, ROBOTIC_EFFICIENCY ->
+                    "Value process (" + (tier + 1) + " * amount stack * 0.15625)";
+            case MUTATION_LUCK, ROBOTIC_CLONING -> "Value process (64x per stack)";
+            default -> "Value process (amount stack * 0.15625)";
+        };
+    }
+
+    // ------------------------------------------------------------------
     // TechGenerator
 
     /** TechGenerator tick. Catalyst cards remain in input slot zero. */
@@ -311,7 +488,7 @@ public final class SupremeMobTechCards implements ModInitializer {
         int step = 1; // speed 1
         for (int slot = 1; slot <= 4; slot++) {
             ItemStack stack = input(state, slot);
-            MobTechInfo tech = mobTechInfo(SlimefunItems.idOf(stack));
+            MobTechInfo tech = mobTechInfo(stack);
             if (tech == null) {
                 continue;
             }
@@ -343,7 +520,7 @@ public final class SupremeMobTechCards implements ModInitializer {
         int consumption = baseConsumption;
         for (int slot = 1; slot <= 4; slot++) {
             ItemStack stack = input(state, slot);
-            MobTechInfo tech = mobTechInfo(SlimefunItems.idOf(stack));
+            MobTechInfo tech = mobTechInfo(stack);
             if (tech == null) {
                 continue;
             }
@@ -371,7 +548,7 @@ public final class SupremeMobTechCards implements ModInitializer {
         // further copies at tiers IV/VI/IX (upstream tier numbers 4/6/9).
         for (int slot = 1; slot <= 4; slot++) {
             ItemStack input = input(state, slot);
-            MobTechInfo tech = mobTechInfo(SlimefunItems.idOf(input));
+            MobTechInfo tech = mobTechInfo(input);
             if (tech == null || (tech.type() != MobTechType.ROBOTIC_CLONING
                     && tech.type() != MobTechType.MUTATION_LUCK)) {
                 continue;

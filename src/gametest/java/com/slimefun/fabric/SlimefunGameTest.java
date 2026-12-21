@@ -3049,4 +3049,31 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Tech Robotic I consumes exactly 64 tier-I robotic MobTech and emits one
+     *  visibly named tier-II result after 60 seconds (120 half-second ticks). */
+    @GameTest(maxTicks = 40)
+    public void supremegearTechRoboticUpgradesMobTechTier(GameTestHelper helper) {
+        var state = new net.minecraft.nbt.CompoundTag();
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 64));
+        helper.assertTrue(!SupremeMobTechCards.tickTechRobotic(
+                        SupremeMobTechCards.TECH_ROBOTIC_I, state),
+                "the setup tick only starts the upgrade and does not consume energy");
+        helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty(),
+                "Tech Robotic I should consume all 64 tier-I inputs");
+        for (int i = 0; i < 120; i++) {
+            helper.assertTrue(SupremeMobTechCards.tickTechRobotic(
+                            SupremeMobTechCards.TECH_ROBOTIC_I, state),
+                    "active robotic tick " + i + " should consume energy");
+        }
+        ItemStack out = SupremeMobTechCards.output(state, 0);
+        helper.assertTrue("SUPREME_ACCELERATION_BEE".equals(SlimefunItems.idOf(out)),
+                "robotic output should keep the same MobTech family, got " + out);
+        helper.assertTrue(out.getHoverName().getString().endsWith(" II"),
+                "upgraded tier must be visible in the item name, got " + out.getHoverName().getString());
+        var info = SupremeMobTechCards.mobTechInfo(out);
+        helper.assertTrue(info != null && info.tier() == 2,
+                "upgraded output should parse as tier II");
+        helper.succeed();
+    }
+
 }
