@@ -18,6 +18,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /** Server-side vanilla-mob implementation of Galactifun's alien species. */
 public final class GalactifunAlienMechanics {
     private static final int MAX_ALIENS_PER_PLAYER = 4;
+    private static final String ALIEN_TAG = "slimefun_galactifun_alien";
     private static final List<Species> VENUS = List.of(
             species("FIRESTORM", "Firestorm", "blaze", 40, 10, Light.ANY, 0),
             species("SKYWHALE", "Skywhale", "phantom", 100, 3, Light.BRIGHT, 100));
@@ -31,7 +32,7 @@ public final class GalactifunAlienMechanics {
             species("TITAN_KING", "Titan King", "illusioner", 300, .1, Light.DARK, 0),
             species("SKYWHALE", "§fSkywhale", "phantom", 100, 3, Light.BRIGHT, 100));
 
-    private enum Light { ANY, DARK, BRIGHT }
+    enum Light { ANY, DARK, BRIGHT }
     record Species(String id, String name, String entity, double health,
             double chance, Light light, int heightOffset) {}
     private GalactifunAlienMechanics() {}
@@ -79,8 +80,7 @@ public final class GalactifunAlienMechanics {
     static int alienCount(ServerLevel level) {
         int count = 0;
         for (Entity entity : level.getAllEntities()) {
-            if (entity instanceof Mob mob && mob.getCustomName() != null
-                    && isAlienName(mob.getCustomName().getString())) count++;
+            if (entity instanceof Mob mob && mob.getTags().contains(ALIEN_TAG)) count++;
         }
         return count;
     }
@@ -119,7 +119,9 @@ public final class GalactifunAlienMechanics {
                 }
                 mob.setCustomName(Component.literal(species.name()));
                 mob.setCustomNameVisible(true);
-                mob.setPersistenceRequired();
+                mob.addTag(ALIEN_TAG);
+                // Upstream Alien#spawn uses removeWhenFarAway(true), so aliens
+                // follow vanilla despawn rules once players leave the area.
                 if (species.id().equals("SKYWHALE") && mob instanceof net.minecraft.world.entity.monster.Phantom phantom) {
                     phantom.setPhantomSize(100);
                 }
@@ -132,12 +134,4 @@ public final class GalactifunAlienMechanics {
         return rule == Light.ANY || (rule == Light.DARK ? light <= 7 : light > 7);
     }
 
-    private static boolean isAlienName(String name) {
-        for (List<Species> roster : List.of(VENUS, MARS, MOON, TITAN)) {
-            for (Species species : roster) {
-                if (species.name().equals(name)) return true;
-            }
-        }
-        return false;
-    }
 }

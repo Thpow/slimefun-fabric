@@ -5161,4 +5161,22 @@ public final class SlimefunGameTest {
                 "installed upgrade should be stored on the machine");
         helper.succeed();
     }
+
+    /** Exercise the spawn-loop's cap and light predicates without requiring
+     *  the datapack planet dimensions to be loaded by the GameTest server. */
+    @GameTest(maxTicks = 20)
+    public void galactifunAlienSpawnRules(GameTestHelper helper) {
+        var dark = GalactifunAlienMechanics.speciesFor("slimefun:the_moon").getFirst();
+        var skywhale = GalactifunAlienMechanics.speciesFor("slimefun:venus").get(1);
+        helper.assertTrue(dark.chance() == 5 && dark.health() == 40,
+                "Mutant Creeper should retain upstream health and per-chunk chance");
+        helper.assertTrue(GalactifunAlienMechanics.lightAllowed(dark.light(), 7)
+                        && !GalactifunAlienMechanics.lightAllowed(dark.light(), 8),
+                "dark aliens should use the upstream zombie light threshold");
+        helper.assertTrue(GalactifunAlienMechanics.lightAllowed(skywhale.light(), 8)
+                        && !GalactifunAlienMechanics.lightAllowed(skywhale.light(), 7)
+                        && skywhale.heightOffset() == 100,
+                "Skywhale should require bright light and spawn 100 blocks above the surface");
+        helper.succeed();
+    }
 }
