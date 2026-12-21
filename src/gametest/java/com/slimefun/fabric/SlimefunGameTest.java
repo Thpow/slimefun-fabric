@@ -4742,4 +4742,73 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest(maxTicks = 30)
+    public void crystamaeSpellBatchLaunchTeleportMist(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.setGameMode(GameType.SURVIVAL);
+
+        // LAUNCH: velocity set along look direction, cost 15 at tier 1
+        ItemStack stave = SlimefunItems.stack("CRY_STAVE_1");
+        stave.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(
+                List.of(net.minecraft.network.chat.Component.literal("Right Click / LAUNCH / Crysta: 30"))));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stave);
+        net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT
+                .invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(result.consumesAction(), "LAUNCH should cast");
+        helper.assertTrue(player.getDeltaMovement().length() > 1.0, "LAUNCH must set velocity, got " + player.getDeltaMovement().length());
+        helper.assertTrue(stave.get(net.minecraft.core.component.DataComponents.LORE).lines().getFirst().getString().endsWith(": 15"),
+                "LAUNCH tier1 cost is 15, lore: " + stave.get(net.minecraft.core.component.DataComponents.LORE).lines().getFirst().getString());
+
+        // TELEPORT: player displaced horizontally up to 20 blocks
+        ItemStack stave2 = SlimefunItems.stack("CRY_STAVE_1");
+        stave2.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(
+                List.of(net.minecraft.network.chat.Component.literal("Right Click / TELEPORT / Crysta: 20"))));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stave2);
+        var before = player.position();
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        double moved = player.position().distanceTo(before);
+        helper.assertTrue(moved > 3.0, "TELEPORT should displace the player horizontally, moved " + moved);
+
+        // HEALING_MIST: regeneration applied to caster
+        ItemStack stave3 = SlimefunItems.stack("CRY_STAVE_2");
+        stave3.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(
+                List.of(net.minecraft.network.chat.Component.literal("Right Click / HEALING_MIST / Crysta: 100"))));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stave3);
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        var regen = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.parse("minecraft:regeneration"));
+        helper.assertTrue(regen.isPresent() && player.hasEffect(regen.get()), "HEALING_MIST must apply regeneration");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 30)
+    public void crystamaeBasinImbuesSpellByElementTrio(GameTestHelper helper) throws ReflectiveOperationException {
+        // basin with MECHANICAL+CELESTIAL+VOID dominance must produce a LAUNCH plate
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.setGameMode(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        storage.putBlock(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(), "CRY_LIQUEFACTION_BASIN_1");
+        String key = "cry_basin:" + level.dimension().identifier() + ";" + pos.asLong();
+        var contents = storage.machineState(key);
+        contents.putInt("MECHANICAL", 10);
+        contents.putInt("CELESTIAL", 10);
+        contents.putInt("VOID", 10);
+        storage.touchMachines();
+        ItemStack plate = SlimefunItems.stack("CRY_SPELL_PLATE_1");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, plate);
+        var m = CrystamaeHistoriaMagic.class.getDeclaredMethod("useMachine", net.minecraft.server.level.ServerPlayer.class, BlockPos.class);
+        m.setAccessible(true);
+        var result = (net.minecraft.world.InteractionResult) m.invoke(null, player, pos);
+        helper.assertTrue(result.consumesAction(), "basin should imbue the plate");
+        ItemStack out = player.getMainHandItem().isEmpty() ? player.getInventory().getItem(0) : player.getMainHandItem();
+        String lore = out.get(net.minecraft.core.component.DataComponents.LORE) == null ? ""
+                : out.get(net.minecraft.core.component.DataComponents.LORE).lines().toString();
+        helper.assertTrue(lore.contains("LAUNCH"), "MECHANICAL+CELESTIAL+VOID must imbue LAUNCH, lore: " + lore);
+        helper.succeed();
+    }
+
 }

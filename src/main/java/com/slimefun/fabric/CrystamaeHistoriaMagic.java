@@ -11,9 +11,45 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
 
-/** Right-click Heal plate, following InstancePlate and tier1/Heal. */
+/** Stave spell casting, following upstream InstancePlate/InstanceStave/SpellType.
+ *  Spell semantics per upstream tier1 spell classes: cost/cooldown scaling verified
+ *  against SpellCoreBuilder(cooldownSeconds, cooldownDivided, range, rangeMultiplied,
+ *  crystaCost, crystaMultiplied). */
 public final class CrystamaeHistoriaMagic implements ModInitializer {
-    static final String SLOT = "Right Click / Heal / Crysta: ";
+    /** Upstream SpellType tier1 parameters for the implemented instant/ simple spells. */
+    record SpellDef(String id, double cooldownSeconds, boolean cooldownDivided, double range,
+                    boolean rangeMultiplied, int crystaCost, boolean crystaMultiplied,
+                    java.util.List<String> recipeElements) {
+        double cost(int tier) { return crystaMultiplied ? crystaCost * tier : crystaCost; }
+        long cooldownMillis(int tier) {
+            double cd = cooldownDivided ? cooldownSeconds / tier : cooldownSeconds;
+            return (long) (cd * 1000);
+        }
+        double range(int tier) { return rangeMultiplied ? range * tier : range; }
+    }
+
+    static final java.util.Map<String, SpellDef> SPELLS = new java.util.LinkedHashMap<>();
+    static {
+        // upstream tier1 recipes: RecipeSpell(tier, element1, element2, element3)
+        SPELLS.put("HEAL", new SpellDef("HEAL", 10, true, 0, false, 10, true,
+                java.util.List.of("HUMAN", "CELESTIAL", "PHILOSOPHICAL")));
+        SPELLS.put("LAUNCH", new SpellDef("LAUNCH", 60, false, 5, true, 15, true,
+                java.util.List.of("MECHANICAL", "CELESTIAL", "VOID")));
+        SPELLS.put("TELEPORT", new SpellDef("TELEPORT", 20, true, 20, false, 5, true,
+                java.util.List.of("ELEMENTAL", "HISTORICAL", "VOID")));
+        SPELLS.put("SQUALL", new SpellDef("SQUALL", 2000, true, 0, false, 10, true,
+                java.util.List.of("ALCHEMICAL", "HISTORICAL", "VOID")));
+        SPELLS.put("HEALING_MIST", new SpellDef("HEALING_MIST", 100, true, 10, false, 10, true,
+                java.util.List.of("CELESTIAL", "VOID", "PHILOSOPHICAL")));
+        SPELLS.put("CHILL_WIND", new SpellDef("CHILL_WIND", 120, true, 7, false, 25, true,
+                java.util.List.of("ELEMENTAL", "ALCHEMICAL", "VOID")));
+        SPELLS.put("CALL_LIGHTNING", new SpellDef("CALL_LIGHTNING", 50, true, 100, false, 5, true,
+                java.util.List.of("ELEMENTAL", "MECHANICAL", "HISTORICAL")));
+    }
+
+    /** Slot line prefix — upstream stave lore: "<SLOT_NAME>" then "Spell: X" / "Crysta: N".
+     *  Port format keeps one line: "Right Click / <SPELL> / Crysta: <n>". */
+    static final String SLOT_PREFIX = "Right Click / ";
     @Override public void onInitialize() {
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!(player instanceof ServerPlayer sp) || hand != InteractionHand.MAIN_HAND || !Addons.isEnabled("crystamaehistoria")) return InteractionResult.PASS;
@@ -31,28 +67,122 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
             var lines = new ArrayList<>(stave.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
             for (int i = 0; i < lines.size(); i++) {
                 String line = lines.get(i).getString();
-                if (!line.startsWith(SLOT)) continue;
+                if (!line.startsWith(SLOT_PREFIX)) continue;
+                // format: "Right Click / <SPELL_ID> / Crysta: <charge>"
+                String rest = line.substring(SLOT_PREFIX.length());
+                int sep = rest.indexOf(" / Crysta: ");
+                if (sep < 0) continue;
+                SpellDef spell = SPELLS.get(rest.substring(0, sep).toUpperCase(java.util.Locale.ROOT).replace(" ", "_"));
+                if (spell == null) continue;
                 int charge;
-                try { charge = Integer.parseInt(line.substring(SLOT.length())); }
+                try { charge = Integer.parseInt(rest.substring(sep + " / Crysta: ".length())); }
                 catch (NumberFormatException ex) { return InteractionResult.FAIL; }
                 long now = System.currentTimeMillis();
                 var data = stave.get(DataComponents.CUSTOM_DATA);
-                if (charge < 10 * tier || data.copyTag().getLongOr("cry_right_ready", 0L) > now) return InteractionResult.FAIL;
-                sp.heal(2 * tier);
-                sp.level().sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, sp.getX(), sp.getY()+1, sp.getZ(), 10, .4,.4,.4,0);
-                lines.set(i, Component.literal(SLOT + (charge - 10 * tier)));
+                // upstream InstancePlate.tryCastSpell: crysta check, then cooldown check
+                if (charge < spell.cost(tier) || data.copyTag().getLongOr("cry_right_ready", 0L) > now) return InteractionResult.FAIL;
+                castSpell(spell, sp, tier);
+                lines.set(i, Component.literal(SLOT_PREFIX + spell.id() + " / Crysta: " + (charge - (int) spell.cost(tier))));
                 stave.set(DataComponents.LORE, new ItemLore(lines));
-                stave.set(DataComponents.CUSTOM_DATA, data.update(tag -> tag.putLong("cry_right_ready", now + 10000L / tier)));
+                stave.set(DataComponents.CUSTOM_DATA, data.update(tag -> tag.putLong("cry_right_ready", now + spell.cooldownMillis(tier))));
                 return InteractionResult.SUCCESS;
             }
             return InteractionResult.PASS;
         });
     }
 
-    private static final String PLATE = "Heal / Crysta: ";
+    private static final String PLATE_PREFIX = "Spell: ";
     private static final java.util.Map<String,Integer> VALUES = java.util.Map.of(
             "COMMON",1,"UNCOMMON",3,"RARE",10,"EPIC",25,"MYTHICAL",50,"UNIQUE",2);
     private static final java.util.List<String> ELEMENTS = java.util.List.of("ELEMENTAL","MECHANICAL","ALCHEMICAL","HISTORICAL","HUMAN","ANIMAL","CELESTIAL","VOID","PHILOSOPHICAL");
+
+    /** Upstream-faithful instant spell effects (tier1). Ticking/projectile spells are
+     *  simplified to their instant core effect — deviations documented in the pack. */
+    static void castSpell(SpellDef spell, ServerPlayer sp, int tier) {
+        var level = sp.level();
+        switch (spell.id()) {
+            case "HEAL" -> {
+                sp.heal((float) (2 * tier));
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, sp.getX(), sp.getY() + 1, sp.getZ(), 10, .4, .4, .4, 0);
+            }
+            case "LAUNCH" -> {
+                // upstream: player velocity = eye direction * range (no protection)
+                var dir = sp.getLookAngle().scale(spell.range(tier));
+                sp.setDeltaMovement(dir);
+                sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(sp));
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, sp.getX(), sp.getY(), sp.getZ(), 10, .3, .3, .3, 0);
+            }
+            case "TELEPORT" -> {
+                // upstream: horizontal direction * range, then scan upwards up to 10 for air
+                var look = sp.getLookAngle();
+                var flat = new net.minecraft.world.phys.Vec3(look.x, 0, look.z).normalize().scale(spell.range(tier));
+                var target = sp.position().add(flat);
+                net.minecraft.core.BlockPos tp = net.minecraft.core.BlockPos.containing(target);
+                boolean found = false;
+                for (int attempt = 0; attempt < 10; attempt++) {
+                    if (level.getBlockState(tp).isAir() && level.getBlockState(tp.above()).isAir()) { found = true; break; }
+                    tp = tp.above();
+                }
+                if (found) {
+                    sp.teleportTo(tp.getX() + 0.5, tp.getY(), tp.getZ() + 0.5);
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, sp.getX(), sp.getY() + 1, sp.getZ(), 10, .3, .3, .3, 0);
+                } else {
+                    sp.sendSystemMessage(Component.literal("No suitable location to teleport to."));
+                }
+            }
+            case "SQUALL" -> {
+                // upstream: world thundering + storm
+                if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+                    var weather = sl.getWeatherData();
+                    weather.setClearWeatherTime(0);
+                    weather.setRaining(true);
+                    weather.setThundering(true);
+                    weather.setRainTime(6000);
+                    weather.setThunderTime(6000);
+                    weather.setDirty();
+                }
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, sp.getX(), sp.getY() + 1, sp.getZ(), 30, .5, .5, .5, 0);
+            }
+            case "HEALING_MIST" -> {
+                // upstream: players in range get REGENERATION (amplifier scales with tier) 10s
+                double range = spell.range(tier);
+                var box = new net.minecraft.world.phys.AABB(sp.blockPosition()).inflate(range);
+                for (var player : level.getEntitiesOfClass(ServerPlayer.class, box)) {
+                    var effect = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.parse("minecraft:regeneration"));
+                    effect.ifPresent(holder -> player.addEffect(new net.minecraft.world.effect.MobEffectInstance(holder, 200, tier - 1)));
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, player.getX(), player.getY() + 1, player.getZ(), 5, .4, .4, .4, 0);
+                }
+            }
+            case "CHILL_WIND" -> {
+                // upstream ticking spell simplified to its instant core: entities in
+                // effectRange=range*0.75 freeze; fully frozen entities get slowness+mining fatigue
+                double range = spell.range(tier);
+                double effectRange = range * 0.75;
+                var box = new net.minecraft.world.phys.AABB(sp.blockPosition().above()).inflate(effectRange);
+                for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box)) {
+                    if (entity.getUUID().equals(sp.getUUID())) continue;
+                    entity.setTicksFrozen(Math.min(entity.getTicksRequiredToFreeze(), entity.getTicksFrozen() + 20));
+                    if (entity.getTicksFrozen() >= entity.getTicksRequiredToFreeze()) {
+                        var slow = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.parse("minecraft:slowness"));
+                        var fatigue = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.parse("minecraft:mining_fatigue"));
+                        slow.ifPresent(h -> entity.addEffect(new net.minecraft.world.effect.MobEffectInstance(h, 20, 3)));
+                        fatigue.ifPresent(h -> entity.addEffect(new net.minecraft.world.effect.MobEffectInstance(h, 20, 3)));
+                    }
+                }
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, sp.getX(), sp.getY() + 1, sp.getZ(), 20, effectRange / 2, effectRange / 2, effectRange / 2, 0);
+            }
+            case "CALL_LIGHTNING" -> {
+                // upstream: strikes lightning at the targeted block within range
+                var hit = sp.pick(spell.range(tier), 0, false);
+                var pos = net.minecraft.core.BlockPos.containing(hit.getLocation());
+                net.minecraft.world.entity.LightningBolt lightning = new net.minecraft.world.entity.LightningBolt(
+                        net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT, level);
+                lightning.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+                level.addFreshEntity(lightning);
+            }
+            default -> { }
+        }
+    }
 
     static InteractionResult useMachine(ServerPlayer player, net.minecraft.core.BlockPos pos) {
         var level = player.level();
@@ -62,11 +192,12 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
         if ("CRY_STAVE_CONFIGURATOR".equals(machine) && id != null && id.matches("CRY_STAVE_[123]") && held.getCount() == 1) {
             ItemStack plate = player.getOffhandItem();
             var lines = new ArrayList<>(held.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-            if (lines.stream().anyMatch(l -> l.getString().startsWith(SLOT))) return InteractionResult.FAIL;
+            if (lines.stream().anyMatch(l -> l.getString().startsWith(SLOT_PREFIX))) return InteractionResult.FAIL;
             if (!"CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(plate))) return InteractionResult.FAIL;
             int charge = plateCharge(plate);
-            if (charge < 0) return InteractionResult.FAIL;
-            lines.add(Component.literal(SLOT + charge));
+            String spellId = plateSpell(plate);
+            if (charge < 0 || spellId == null) return InteractionResult.FAIL;
+            lines.add(Component.literal(SLOT_PREFIX + spellId + " / Crysta: " + charge));
             held.set(DataComponents.LORE, new ItemLore(lines));
             plate.shrink(1);
             return InteractionResult.SUCCESS;
@@ -96,12 +227,20 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
         var top = ELEMENTS.stream().filter(contents::contains).sorted(java.util.Comparator.comparingInt((String e) -> contents.getIntOr(e,0)).reversed()).limit(3).toList();
         if (top.size() < 3) return InteractionResult.FAIL;
         int previous = recharge ? plateCharge(held) : 0;
+        // upstream RecipeSpell: the dominant element trio determines the spell imbued
+        SpellDef matched = null;
+        for (SpellDef def : SPELLS.values()) {
+            if (top.containsAll(def.recipeElements()) && def.recipeElements().containsAll(top)) {
+                matched = def;
+                break;
+            }
+        }
+        if (matched == null || previous < 0 || previous > Integer.MAX_VALUE - total) return InteractionResult.FAIL;
         storage.clearMachineState(key);
         storage.touchMachines();
-        if (!top.containsAll(java.util.List.of("HUMAN","CELESTIAL","PHILOSOPHICAL")) || previous < 0 || previous > Integer.MAX_VALUE-total) return InteractionResult.FAIL;
         var output = SlimefunItems.stack("CRY_CHARGED_PLATE_1");
         var lore = new ArrayList<>(output.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-        lore.add(Component.literal(PLATE + (previous + total)));
+        lore.add(Component.literal(PLATE_PREFIX + matched.id() + " / Crysta: " + (previous + total)));
         output.set(DataComponents.LORE,new ItemLore(lore));
         held.shrink(1);
         if (held.isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND,output);
@@ -113,12 +252,30 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
         return "cry_basin:" + level.dimension().identifier() + ";" + pos.asLong();
     }
 
+    /** Plate lore format: "Spell: <ID> / Crysta: <charge>". */
     private static int plateCharge(ItemStack plate) {
-        for (var line : plate.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines()) {
+        for (var line : plate.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines()) {
             String text = line.getString();
-            if (text.startsWith(PLATE)) try { return Integer.parseInt(text.substring(PLATE.length())); }
-            catch (NumberFormatException ignored) { return -1; }
+            if (text.startsWith(PLATE_PREFIX)) {
+                int sep = text.indexOf(" / Crysta: ");
+                if (sep < 0) return -1;
+                try { return Integer.parseInt(text.substring(sep + " / Crysta: ".length())); }
+                catch (NumberFormatException ignored) { return -1; }
+            }
         }
         return -1;
+    }
+
+    private static String plateSpell(ItemStack plate) {
+        for (var line : plate.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines()) {
+            String text = line.getString();
+            if (text.startsWith(PLATE_PREFIX)) {
+                int sep = text.indexOf(" / Crysta: ");
+                if (sep < 0) return null;
+                String id = text.substring(PLATE_PREFIX.length(), sep);
+                return SPELLS.containsKey(id) ? id : null;
+            }
+        }
+        return null;
     }
 }
