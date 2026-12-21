@@ -29,11 +29,11 @@ public final class InfinityStorageMechanics implements ModInitializer {
             "VOID_STORAGE", "INFINITY_STORAGE", "STORAGE_FORGE");
 
     private static final Map<String, Integer> STORAGE_CAPACITIES = Map.of(
-            "BASIC_STORAGE", 4096,
-            "ADVANCED_STORAGE", 16384,
-            "REINFORCED_STORAGE", 65536,
-            "VOID_STORAGE", 262144,
-            "INFINITY_STORAGE", Integer.MAX_VALUE,
+            "BASIC_STORAGE", 6400,
+            "ADVANCED_STORAGE", 25600,
+            "REINFORCED_STORAGE", 102400,
+            "VOID_STORAGE", 409600,
+            "INFINITY_STORAGE", 1_600_000_000,
             "STORAGE_FORGE", 1024);
 
     @Override
@@ -63,11 +63,21 @@ public final class InfinityStorageMechanics implements ModInitializer {
         ItemStack held = serverPlayer.getItemInHand(hand);
         int capacity = STORAGE_CAPACITIES.getOrDefault(id, 4096);
 
+        // StorageCache exposes this toggle in the status slot on every unit.
+        // Sneak-use is the compact interaction exposed by this port's block callback.
+        if (serverPlayer.isShiftKeyDown()) {
+            boolean voidExcess = state.getBooleanOr("void_excess", false);
+            state.putBoolean("void_excess", !voidExcess);
+            storage.touchMachines();
+            serverPlayer.sendSystemMessage(Component.literal("Void excess: " + !voidExcess));
+            return InteractionResult.SUCCESS;
+        }
+
         if (!held.isEmpty()) {
             // Deposit
             String storedItemId = state.getString("stored_item").orElse("");
             String heldId = SlimefunItems.idOf(held);
-            String itemKey = heldId != null ? heldId : held.getItem().getDescriptionId();
+            String itemKey = heldId != null ? heldId : BuiltInRegistries.ITEM.getKey(held.getItem()).toString();
 
             if (storedItemId.isEmpty()) {
                 state.putString("stored_item", itemKey);
@@ -81,14 +91,12 @@ public final class InfinityStorageMechanics implements ModInitializer {
             } else if (storedItemId.equals(itemKey)) {
                 int current = state.getIntOr("stored_count", 0);
                 int add = held.getCount();
-                int newCount = current + add;
+                int newCount = (int) Math.min((long) capacity, (long) current + add);
                 if (newCount > capacity) {
-                    if ("VOID_STORAGE".equals(id)) {
-                        newCount = capacity;
+                    if (state.getBooleanOr("void_excess", false)) {
                         held.setCount(0);
                     } else {
-                        int accepted = capacity - current;
-                        newCount = capacity;
+                        int accepted = Math.max(0, capacity - current);
                         held.shrink(accepted);
                     }
                 } else {
@@ -116,14 +124,23 @@ public final class InfinityStorageMechanics implements ModInitializer {
             if (state.getIntOr("stored_item_is_sf", 0) == 1) {
                 out = SlimefunItems.stack(storedItemId);
             } else {
-                Item item = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(storedItemId.toLowerCase()));
-                out = new ItemStack(item != null ? item : net.minecraft.world.item.Items.DIAMOND, toWithdraw);
+                Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(storedItemId));
+                if (item == null) {
+                    serverPlayer.sendSystemMessage(Component.literal("Stored item is no longer registered."));
+                    return InteractionResult.FAIL;
+                }
+                out = new ItemStack(item, toWithdraw);
             }
             if (!out.isEmpty()) {
                 out.setCount(toWithdraw);
             }
 
-            state.putInt("stored_count", current - toWithdraw);
+            int remaining = current - toWithdraw;
+            state.putInt("stored_count", remaining);
+            if (remaining == 0) {
+                state.remove("stored_item");
+                state.remove("stored_item_is_sf");
+            }
             storage.touchMachines();
 
             if (!serverPlayer.getInventory().add(out)) {
@@ -142,7 +159,8 @@ public final class InfinityStorageMechanics implements ModInitializer {
         }
         String key = storageKey(level, pos);
         SlimefunStorage storage = SlimefunStorage.get(serverLevel.getServer());
-        storage.clearMachineState(key);
+        // Upstream transfers the contents onto the distinctive dropped storage item.
+        // Keep the per-block state until the drop transfer hook is wired by the integrator.
     }
 
     private static String storageKey(Level level, BlockPos pos) {
