@@ -342,34 +342,45 @@ public final class Electric {
             return;
         }
 
-        int pool = 0, capacity = 0;
+        long supply = 0;
         for (String cap : net.capacitors()) {
-            pool += storage.charge(cap);
-            capacity += CAPACITORS.get(electric.get(cap));
+            supply += storage.charge(cap);
         }
-        int stored = pool;
 
         // Generation.
-        int produced = 0;
+        List<String> providers = new ArrayList<>();
         for (String pos : net.generators()) {
             ServerLevel level = levelFor(server, pos);
             if (level == null || !level.isLoaded(blockPos(pos))) {
                 continue;
             }
-            produced += tickGenerator(storage, level, pos, electric.get(pos));
+            String id = electric.get(pos);
+            int generated = tickGenerator(storage, level, pos, id);
+            if (id.equals(com.slimefun.fabric.SlimefunBlocks.idAt(level, blockPos(pos)))) {
+                providers.add(pos);
+                supply += generated;
+                if (GENERATORS.get(id).capacity() > 0) supply += storage.charge(pos);
+            }
         }
-        pool = Math.min(capacity, pool + produced);
+        supply = Math.min(Integer.MAX_VALUE, supply);
+        int remaining = (int) supply;
 
-        // Consumption (machines run only if the pool can pay the tick's energy).
-        int demand = 0;
+        // EnergyNet fills local buffers even when machines are idle or stalled.
+        long demand = 0;
         for (String pos : net.consumers()) {
             ServerLevel level = levelFor(server, pos);
             if (level == null || !level.isLoaded(blockPos(pos))) {
                 continue;
             }
             MachineCfg cfg = MACHINES.get(electric.get(pos));
-            demand += cfg.energy();
-            if (pool < cfg.energy()) {
+            int charge = storage.charge(pos);
+            int space = Math.max(0, cfg.capacity() - charge);
+            demand = Math.min(Integer.MAX_VALUE, demand + space);
+            int transfer = Math.min(space, remaining);
+            remaining -= transfer;
+            charge += transfer;
+            if (transfer > 0) storage.setCharge(pos, charge);
+            if (charge < cfg.energy()) {
                 storage.machineState(pos).putBoolean("powered", false);
                 continue; // stalled
             }
@@ -381,13 +392,12 @@ public final class Electric {
             }
             long t0 = System.nanoTime();
             if (tickMachine(storage, level, pos, electric.get(pos), cfg)) {
-                pool -= cfg.energy();
+                storage.setCharge(pos, charge - cfg.energy());
             }
             TICK_TIMINGS.merge(electric.get(pos), System.nanoTime() - t0, Long::sum);
         }
 
-        // Write the pool back across capacitors.
-        int remaining = pool;
+        // EnergyNet.storeRemainingEnergy fills capacitors before providers.
         for (String cap : net.capacitors()) {
             int capMax = CAPACITORS.get(electric.get(cap));
             int storedCharge = Math.min(capMax, remaining);
@@ -395,8 +405,13 @@ public final class Electric {
             remaining -= storedCharge;
         }
 
+        for (String pos : providers) {
+            int stored = Math.min(remaining, GENERATORS.get(electric.get(pos)).capacity());
+            storage.setCharge(pos, stored);
+            remaining -= stored;
+        }
+
         // SF4 HologramOwner on EnergyRegulator: floating net-status readout.
-        long supply = produced + stored;
         String text;
         if (regulators.size() > 1) {
             text = "Found more than one Energy Regulator";

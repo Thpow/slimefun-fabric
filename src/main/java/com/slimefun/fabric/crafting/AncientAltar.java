@@ -62,6 +62,11 @@ public final class AncientAltar {
         }
         BlockPos pos = hitResult.getBlockPos();
         String id = SlimefunBlocks.idAt(level, pos);
+        if (("ANCIENT_PEDESTAL".equals(id) || "ANCIENT_ALTAR".equals(id))
+                && RITUALS.stream().anyMatch(r -> r.dim().equals(level.dimension())
+                        && (r.altar().equals(pos) || r.pedestals().contains(pos)))) {
+            return InteractionResult.FAIL;
+        }
         if ("ANCIENT_PEDESTAL".equals(id)) {
             return usePedestal(player, level, pos);
         }
@@ -185,9 +190,10 @@ public final class AncientAltar {
 
     /** Rotational match: the 8 pedestal items may start at any offset of the ring. */
     public static SlimefunRecipes.GridRecipe matchAltar(ItemStack catalyst, List<ItemStack> inputs) {
+        if (inputs.size() != 8 || inputs.stream().anyMatch(ItemStack::isEmpty)) return null;
         for (SlimefunRecipes.GridRecipe recipe : SlimefunRecipes.gridRecipes("ANCIENT_ALTAR")) {
             Ingredient cat = recipe.grid()[4];
-            if (cat == null || !cat.matchesIgnoreCount(catalyst)) {
+            if (cat == null || !cat.matches(catalyst)) {
                 continue;
             }
             int[] ring = {0, 1, 2, 5, 8, 7, 6, 3}; // AltarRecipe's pedestal order
@@ -196,7 +202,7 @@ public final class AncientAltar {
                 for (int j = 0; j < 8; j++) {
                     Ingredient in = recipe.grid()[ring[(rot + j) % 8]];
                     ItemStack actual = inputs.get(j);
-                    if (in == null ? !actual.isEmpty() : !in.matchesIgnoreCount(actual)) {
+                    if (in == null || !in.matches(actual)) {
                         ok = false;
                         break;
                     }

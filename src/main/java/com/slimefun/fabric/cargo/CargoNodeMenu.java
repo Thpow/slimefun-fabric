@@ -206,6 +206,10 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
 
         void rebuildDisplays() {
             CompoundTag st = state();
+            if (!st.contains("filter_type")) {
+                st.putString("filter_type", "whitelist");
+                dirty();
+            }
             for (int i = 0; i < 54; i++) {
                 displays.setItem(i, new ItemStack(Items.STAINED_GLASS_PANE.gray()));
             }
