@@ -31,7 +31,7 @@ public final class GalactifunAlienMechanics {
             species("TITAN_KING", "Titan King", "illusioner", 300, .1, Light.DARK, 0),
             species("SKYWHALE", "§fSkywhale", "phantom", 100, 3, Light.BRIGHT, 100));
 
-    private enum Light { ANY, DARK, BRIGHT }
+    enum Light { ANY, DARK, BRIGHT }
     record Species(String id, String name, String entity, double health,
             double chance, Light light, int heightOffset) {}
     private GalactifunAlienMechanics() {}
@@ -119,7 +119,8 @@ public final class GalactifunAlienMechanics {
                 }
                 mob.setCustomName(Component.literal(species.name()));
                 mob.setCustomNameVisible(true);
-                mob.setPersistenceRequired();
+                // Upstream Alien#spawn uses removeWhenFarAway(true), so aliens
+                // follow vanilla despawn rules once players leave the area.
                 if (species.id().equals("SKYWHALE") && mob instanceof net.minecraft.world.entity.monster.Phantom phantom) {
                     phantom.setPhantomSize(100);
                 }
