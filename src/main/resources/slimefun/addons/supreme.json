@@ -1,7 +1,7 @@
 {
   "id": "supreme",
   "name": "Supreme",
-  "description": "Supreme expansion: resource cores, alloy components, tiered fabricator machines, quarries, mob-tech cards and god-tier gear. Fabricators, tech mutation/robotic, mob-tech processing, quarries and card generation are approximated with core classes; Thornium armor effects and tiered gear enchantments match upstream. Unimplemented mechanics are listed in item lore.",
+  "description": "Supreme: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Guide workbench recipes remain available. Quarries use per-block timers and the container directly below. Tech generators accept one upgrade stack; mob-tech tiers use lore. Collectors target exact vanilla species. Uses default settings and core electric menus, without Bukkit sounds or custom status panels.",
   "items": {
     "SUPREME_ADAMANTIUM_HELMET": {
       "base": "DIAMOND_HELMET",
@@ -28,7 +28,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [],
       "enchantments": [
         {
           "id": "protection",
@@ -77,7 +76,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [],
       "enchantments": [
         {
           "id": "protection",
@@ -126,7 +124,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [],
       "enchantments": [
         {
           "id": "protection",
@@ -607,7 +604,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"dolphins_grace","duration":600,"level":1},{"id":"fire_resistance","duration":600,"level":1}],
       "enchantments": [
         {
           "id": "protection",
@@ -656,7 +652,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"dolphins_grace","duration":600,"level":1},{"id":"fire_resistance","duration":600,"level":1}],
       "enchantments": [
         {
           "id": "protection",
@@ -705,7 +700,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"dolphins_grace","duration":600,"level":2},{"id":"fire_resistance","duration":600,"level":2}],
       "enchantments": [
         {
           "id": "protection",
@@ -754,7 +748,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"dolphins_grace","duration":600,"level":2},{"id":"fire_resistance","duration":600,"level":2}],
       "enchantments": [
         {
           "id": "protection",
@@ -803,7 +796,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"dolphins_grace","duration":600,"level":3},{"id":"fire_resistance","duration":600,"level":3}],
       "enchantments": [
         {
           "id": "protection",
@@ -852,7 +844,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"dolphins_grace","duration":600,"level":3},{"id":"fire_resistance","duration":600,"level":3}],
       "enchantments": [
         {
           "id": "protection",
@@ -901,7 +892,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"resistance","duration":600,"level":1},{"id":"strength","duration":600,"level":1},{"id":"saturation","duration":600,"level":1}],
       "enchantments": [
         {
           "id": "protection",
@@ -946,7 +936,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"resistance","duration":600,"level":1},{"id":"strength","duration":600,"level":1},{"id":"saturation","duration":600,"level":1}],
       "enchantments": [
         {
           "id": "protection",
@@ -991,7 +980,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"resistance","duration":600,"level":2},{"id":"strength","duration":600,"level":2},{"id":"saturation","duration":600,"level":2}],
       "enchantments": [
         {
           "id": "protection",
@@ -1036,7 +1024,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"resistance","duration":600,"level":2},{"id":"strength","duration":600,"level":2},{"id":"saturation","duration":600,"level":2}],
       "enchantments": [
         {
           "id": "protection",
@@ -1081,7 +1068,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"resistance","duration":600,"level":3},{"id":"strength","duration":600,"level":3},{"id":"saturation","duration":600,"level":3}],
       "enchantments": [
         {
           "id": "protection",
@@ -1126,7 +1112,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"resistance","duration":600,"level":3},{"id":"strength","duration":600,"level":3},{"id":"saturation","duration":600,"level":3}],
       "enchantments": [
         {
           "id": "protection",
@@ -1171,7 +1156,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"night_vision","duration":600,"level":1},{"id":"conduit_power","duration":600,"level":1},{"id":"water_breathing","duration":600,"level":1}],
       "enchantments": [
         {
           "id": "protection",
@@ -1224,7 +1208,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"night_vision","duration":600,"level":1},{"id":"conduit_power","duration":600,"level":1},{"id":"water_breathing","duration":600,"level":1}],
       "enchantments": [
         {
           "id": "protection",
@@ -1277,7 +1260,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"night_vision","duration":600,"level":2},{"id":"conduit_power","duration":600,"level":2},{"id":"water_breathing","duration":600,"level":2}],
       "enchantments": [
         {
           "id": "protection",
@@ -1330,7 +1312,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"night_vision","duration":600,"level":2},{"id":"conduit_power","duration":600,"level":2},{"id":"water_breathing","duration":600,"level":2}],
       "enchantments": [
         {
           "id": "protection",
@@ -1383,7 +1364,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"night_vision","duration":600,"level":3},{"id":"conduit_power","duration":600,"level":3},{"id":"water_breathing","duration":600,"level":3}],
       "enchantments": [
         {
           "id": "protection",
@@ -1436,7 +1416,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"night_vision","duration":600,"level":3},{"id":"conduit_power","duration":600,"level":3},{"id":"water_breathing","duration":600,"level":3}],
       "enchantments": [
         {
           "id": "protection",
@@ -1489,7 +1468,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"speed","duration":600,"level":1},{"id":"haste","duration":600,"level":1},{"id":"regeneration","duration":600,"level":1}],
       "enchantments": [
         {
           "id": "protection",
@@ -1534,7 +1512,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"speed","duration":600,"level":1},{"id":"haste","duration":600,"level":1},{"id":"regeneration","duration":600,"level":1}],
       "enchantments": [
         {
           "id": "protection",
@@ -1579,7 +1556,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"speed","duration":600,"level":2},{"id":"haste","duration":600,"level":2},{"id":"regeneration","duration":600,"level":2}],
       "enchantments": [
         {
           "id": "protection",
@@ -1624,7 +1600,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"speed","duration":600,"level":2},{"id":"haste","duration":600,"level":2},{"id":"regeneration","duration":600,"level":2}],
       "enchantments": [
         {
           "id": "protection",
@@ -1669,7 +1644,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"speed","duration":600,"level":3},{"id":"haste","duration":600,"level":3},{"id":"regeneration","duration":600,"level":3}],
       "enchantments": [
         {
           "id": "protection",
@@ -1714,7 +1688,6 @@
         }
       ],
       "class": "SlimefunArmorPiece",
-      "armor_effects": [{"id":"speed","duration":600,"level":3},{"id":"haste","duration":600,"level":3},{"id":"regeneration","duration":600,"level":3}],
       "enchantments": [
         {
           "id": "protection",
