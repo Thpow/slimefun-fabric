@@ -4763,6 +4763,61 @@ public final class SlimefunGameTest {
 
 
     @GameTest(maxTicks = 60)
+    public void privateStorageSafeOwnerLock(GameTestHelper helper) {
+        // upstream SlimefunChest: private safes open only for their owner; anyone
+        // may open public chests; private safes can only be broken by the owner
+        net.minecraft.server.level.ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        owner.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(owner);
+        var level = helper.getLevel();
+        String dim = level.dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(pos, Blocks.PLAYER_HEAD.defaultBlockState());
+        var storage = SlimefunStorage.get(level.getServer());
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "PRIVATE_SAFE_OAK");
+        storage.putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(), owner.getUUID().toString());
+
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos),
+                net.minecraft.core.Direction.UP, pos, false);
+
+        // owner opens — a chest menu replaces the default inventory menu
+        var ownerMenuBefore = owner.containerMenu;
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                owner, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
+                "owner interact should succeed, got " + result);
+        helper.assertTrue(owner.containerMenu instanceof net.minecraft.world.inventory.ChestMenu,
+                "owner should get a ChestMenu, got " + owner.containerMenu.getClass().getSimpleName());
+
+        // contents written through the menu persist into storage
+        var menu = (net.minecraft.world.inventory.ChestMenu) owner.containerMenu;
+        menu.getContainer().setItem(0, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+        menu.getContainer().setChanged();
+
+        // a second player is denied
+        net.minecraft.server.level.ServerPlayer intruder = helper.makeMockServerPlayerInLevel();
+        intruder.setGameMode(GameType.SURVIVAL);
+        var intruderMenuBefore = intruder.containerMenu;
+        var denied = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                intruder, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(!(intruder.containerMenu instanceof net.minecraft.world.inventory.ChestMenu),
+                "intruder must not get a ChestMenu");
+        helper.assertTrue(intruder.containerMenu == intruderMenuBefore,
+                "intruder menu must be unchanged");
+
+        // intruder cannot break the safe
+        boolean canBreak = net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.invoker()
+                .beforeBlockBreak(level, intruder, pos, level.getBlockState(pos), level.getBlockEntity(pos));
+        helper.assertTrue(!canBreak, "intruder must not break a private safe");
+        // owner can
+        boolean ownerCan = net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.invoker()
+                .beforeBlockBreak(level, owner, pos, level.getBlockState(pos), level.getBlockEntity(pos));
+        helper.assertTrue(ownerCan, "owner must be able to break their safe");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
     public void crystamaeSummonBatchSpawnsTemporaryMobs(GameTestHelper helper) {
         // upstream FlameSprite/AirSprite/HolyCow/SpawnFiends/SummonGolem: instant,
         // count = stave level, temporary mobs around the caster
