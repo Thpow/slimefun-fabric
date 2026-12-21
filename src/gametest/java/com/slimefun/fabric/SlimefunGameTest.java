@@ -5862,6 +5862,23 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    @GameTest
+    public void supremeTieredGearIsUnbreakable(GameTestHelper helper) {
+        // upstream config.yml: 60 thornium/magic/rare/epic/legendary/supreme-line
+        // gear pieces are unbreakable:true — applied at item construction.
+        for (String id : new String[]{"SUPREME_SWORD_SUPREME", "SUPREME_HELMET_THORNIUM",
+                "SUPREME_PICKAXE_LEGENDARY", "SUPREME_BOOTS_MAGIC"}) {
+            ItemStack stack = SlimefunItems.stack(id);
+            helper.assertTrue(stack.has(net.minecraft.core.component.DataComponents.UNBREAKABLE),
+                    id + " should be unbreakable (upstream config)");
+        }
+        // basic-material lines are breakable upstream (unbreakable:false)
+        ItemStack basic = SlimefunItems.stack("SUPREME_ADAMANTIUM_SWORD");
+        helper.assertTrue(!basic.has(net.minecraft.core.component.DataComponents.UNBREAKABLE),
+                "adamantium sword should be breakable upstream");
+        helper.succeed();
+    }
+
     public void supremeGearIsSoulbound(GameTestHelper helper) {
         var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
         var sword = SlimefunItems.stack("SUPREME_SWORD_SUPREME");

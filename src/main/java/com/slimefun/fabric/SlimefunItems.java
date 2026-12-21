@@ -47,7 +47,8 @@ public final class SlimefunItems {
             List<Effect> armorEffects,
             String itemClass,
             int radioactive,
-            String edible) {
+            String edible,
+            boolean unbreakable) {
 
         /** A potion-style effect granted when this item is consumed or worn. */
         public record Effect(String id, int duration, int level) {}
@@ -129,6 +130,7 @@ public final class SlimefunItems {
                 }
             }
             String itemClass = def.has("class") ? def.get("class").getAsString() : null;
+            boolean unbreakable = def.has("unbreakable") && def.get("unbreakable").getAsBoolean();
             int radioactive = def.has("radioactive")
                     ? def.get("radioactive").getAsInt() : 0;
             String edible = null;
@@ -139,7 +141,7 @@ public final class SlimefunItems {
             }
             ITEMS.put(id, new SfItem(
                     id, base, name, lore, texture, enchants, effects, armorEffects,
-                    itemClass, radioactive, edible));
+                    itemClass, radioactive, edible, unbreakable));
         }
     }
 
@@ -210,6 +212,9 @@ public final class SlimefunItems {
 
         if (def.texture() != null && def.base() == Items.PLAYER_HEAD) {
             stack.set(DataComponents.PROFILE, headProfile(def.texture()));
+        }
+        if (def.unbreakable()) {
+            stack.set(DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE);
         }
         Integer modelData = MODEL_DATA.get(id);
         if (modelData != null) {

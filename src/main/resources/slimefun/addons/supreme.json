@@ -583,6 +583,7 @@
    ]
   },
   "SUPREME_BOOTS_THORNIUM": {
+   "unbreakable": true,
    "base": "NETHERITE_BOOTS",
    "name": {
     "text": "Thornium boots",
@@ -653,6 +654,7 @@
    ]
   },
   "SUPREME_BOOTS_MAGIC": {
+   "unbreakable": true,
    "base": "NETHERITE_BOOTS",
    "name": {
     "text": "Magic Boots",
@@ -723,6 +725,7 @@
    ]
   },
   "SUPREME_BOOTS_RARE": {
+   "unbreakable": true,
    "base": "NETHERITE_BOOTS",
    "name": {
     "text": "Rare Boots",
@@ -793,6 +796,7 @@
    ]
   },
   "SUPREME_BOOTS_EPIC": {
+   "unbreakable": true,
    "base": "NETHERITE_BOOTS",
    "name": {
     "text": "Epic Boots",
@@ -863,6 +867,7 @@
    ]
   },
   "SUPREME_BOOTS_LEGENDARY": {
+   "unbreakable": true,
    "base": "NETHERITE_BOOTS",
    "name": {
     "text": "Legendary Boots",
@@ -933,6 +938,7 @@
    ]
   },
   "SUPREME_BOOTS_SUPREME": {
+   "unbreakable": true,
    "base": "NETHERITE_BOOTS",
    "name": {
     "text": "Supreme Boots",
@@ -1003,6 +1009,7 @@
    ]
   },
   "SUPREME_CHESTPLATE_THORNIUM": {
+   "unbreakable": true,
    "base": "NETHERITE_CHESTPLATE",
    "name": {
     "text": "Thornium Chestplate",
@@ -1079,6 +1086,7 @@
    ]
   },
   "SUPREME_CHESTPLATE_MAGIC": {
+   "unbreakable": true,
    "base": "NETHERITE_CHESTPLATE",
    "name": {
     "text": "Magic Chestplate",
@@ -1155,6 +1163,7 @@
    ]
   },
   "SUPREME_CHESTPLATE_RARE": {
+   "unbreakable": true,
    "base": "NETHERITE_CHESTPLATE",
    "name": {
     "text": "Rare Chestplate",
@@ -1231,6 +1240,7 @@
    ]
   },
   "SUPREME_CHESTPLATE_EPIC": {
+   "unbreakable": true,
    "base": "NETHERITE_CHESTPLATE",
    "name": {
     "text": "Epic Chestplate",
@@ -1307,6 +1317,7 @@
    ]
   },
   "SUPREME_CHESTPLATE_LEGENDARY": {
+   "unbreakable": true,
    "base": "NETHERITE_CHESTPLATE",
    "name": {
     "text": "Legendary Chestplate",
@@ -1383,6 +1394,7 @@
    ]
   },
   "SUPREME_CHESTPLATE_SUPREME": {
+   "unbreakable": true,
    "base": "NETHERITE_CHESTPLATE",
    "name": {
     "text": "Supreme Chestplate",
@@ -1459,6 +1471,7 @@
    ]
   },
   "SUPREME_HELMET_THORNIUM": {
+   "unbreakable": true,
    "base": "NETHERITE_HELMET",
    "name": {
     "text": "Thornium Helmet",
@@ -1543,6 +1556,7 @@
    ]
   },
   "SUPREME_HELMET_MAGIC": {
+   "unbreakable": true,
    "base": "NETHERITE_HELMET",
    "name": {
     "text": "Magic Helmet",
@@ -1627,6 +1641,7 @@
    ]
   },
   "SUPREME_HELMET_RARE": {
+   "unbreakable": true,
    "base": "NETHERITE_HELMET",
    "name": {
     "text": "Rare Helmet",
@@ -1711,6 +1726,7 @@
    ]
   },
   "SUPREME_HELMET_EPIC": {
+   "unbreakable": true,
    "base": "NETHERITE_HELMET",
    "name": {
     "text": "Epic Helmet",
@@ -1795,6 +1811,7 @@
    ]
   },
   "SUPREME_HELMET_LEGENDARY": {
+   "unbreakable": true,
    "base": "NETHERITE_HELMET",
    "name": {
     "text": "Legendary Helmet",
@@ -1879,6 +1896,7 @@
    ]
   },
   "SUPREME_HELMET_SUPREME": {
+   "unbreakable": true,
    "base": "NETHERITE_HELMET",
    "name": {
     "text": "Supreme Helmet",
@@ -1963,6 +1981,7 @@
    ]
   },
   "SUPREME_LEGGINGS_THORNIUM": {
+   "unbreakable": true,
    "base": "NETHERITE_LEGGINGS",
    "name": {
     "text": "Thornium Leggings",
@@ -2039,6 +2058,7 @@
    ]
   },
   "SUPREME_LEGGINGS_MAGIC": {
+   "unbreakable": true,
    "base": "NETHERITE_LEGGINGS",
    "name": {
     "text": "Magic Leggings",
@@ -2115,6 +2135,7 @@
    ]
   },
   "SUPREME_LEGGINGS_RARE": {
+   "unbreakable": true,
    "base": "NETHERITE_LEGGINGS",
    "name": {
     "text": "Rare Leggings",
@@ -2191,6 +2212,7 @@
    ]
   },
   "SUPREME_LEGGINGS_EPIC": {
+   "unbreakable": true,
    "base": "NETHERITE_LEGGINGS",
    "name": {
     "text": "Epic Leggings",
@@ -2267,6 +2289,7 @@
    ]
   },
   "SUPREME_LEGGINGS_LEGENDARY": {
+   "unbreakable": true,
    "base": "NETHERITE_LEGGINGS",
    "name": {
     "text": "Legendary Leggings",
@@ -2343,6 +2366,7 @@
    ]
   },
   "SUPREME_LEGGINGS_SUPREME": {
+   "unbreakable": true,
    "base": "NETHERITE_LEGGINGS",
    "name": {
     "text": "Supreme Leggings",
@@ -2531,6 +2555,7 @@
    ]
   },
   "SUPREME_BOW_THORNIUM": {
+   "unbreakable": true,
    "base": "BOW",
    "name": {
     "text": "Thornium Bow",
@@ -2575,6 +2600,7 @@
    ]
   },
   "SUPREME_BOW_MAGIC": {
+   "unbreakable": true,
    "base": "BOW",
    "name": {
     "text": "Magic Bow",
@@ -2619,6 +2645,7 @@
    ]
   },
   "SUPREME_BOW_RARE": {
+   "unbreakable": true,
    "base": "BOW",
    "name": {
     "text": "Rare Bow",
@@ -2663,6 +2690,7 @@
    ]
   },
   "SUPREME_BOW_EPIC": {
+   "unbreakable": true,
    "base": "BOW",
    "name": {
     "text": "Epic Bow",
@@ -2711,6 +2739,7 @@
    ]
   },
   "SUPREME_BOW_LEGENDARY": {
+   "unbreakable": true,
    "base": "BOW",
    "name": {
     "text": "Legendary Bow",
@@ -2759,6 +2788,7 @@
    ]
   },
   "SUPREME_BOW_SUPREME": {
+   "unbreakable": true,
    "base": "BOW",
    "name": {
     "text": "Supreme Bow",
@@ -2807,6 +2837,7 @@
    ]
   },
   "SUPREME_SHIELD_THORNIUM": {
+   "unbreakable": true,
    "base": "SHIELD",
    "name": {
     "text": "Thornium Shield",
@@ -2851,6 +2882,7 @@
    ]
   },
   "SUPREME_SHIELD_MAGIC": {
+   "unbreakable": true,
    "base": "SHIELD",
    "name": {
     "text": "Magic Shield",
@@ -2895,6 +2927,7 @@
    ]
   },
   "SUPREME_SHIELD_RARE": {
+   "unbreakable": true,
    "base": "SHIELD",
    "name": {
     "text": "Rare Shield",
@@ -2939,6 +2972,7 @@
    ]
   },
   "SUPREME_SHIELD_EPIC": {
+   "unbreakable": true,
    "base": "SHIELD",
    "name": {
     "text": "Epic Shield",
@@ -2983,6 +3017,7 @@
    ]
   },
   "SUPREME_SHIELD_LEGENDARY": {
+   "unbreakable": true,
    "base": "SHIELD",
    "name": {
     "text": "Legendary Shield",
@@ -3027,6 +3062,7 @@
    ]
   },
   "SUPREME_SHIELD_SUPREME": {
+   "unbreakable": true,
    "base": "SHIELD",
    "name": {
     "text": "Supreme Shield",
@@ -3071,6 +3107,7 @@
    ]
   },
   "SUPREME_SWORD_THORNIUM": {
+   "unbreakable": true,
    "base": "NETHERITE_SWORD",
    "name": {
     "text": "Thornium Sword",
@@ -3115,6 +3152,7 @@
    ]
   },
   "SUPREME_SWORD_MAGIC": {
+   "unbreakable": true,
    "base": "NETHERITE_SWORD",
    "name": {
     "text": "Magic Sword",
@@ -3159,6 +3197,7 @@
    ]
   },
   "SUPREME_SWORD_RARE": {
+   "unbreakable": true,
    "base": "NETHERITE_SWORD",
    "name": {
     "text": "Rare Sword",
@@ -3203,6 +3242,7 @@
    ]
   },
   "SUPREME_SWORD_EPIC": {
+   "unbreakable": true,
    "base": "NETHERITE_SWORD",
    "name": {
     "text": "Epic Sword",
@@ -3247,6 +3287,7 @@
    ]
   },
   "SUPREME_SWORD_LEGENDARY": {
+   "unbreakable": true,
    "base": "NETHERITE_SWORD",
    "name": {
     "text": "Legendary Sword",
@@ -3291,6 +3332,7 @@
    ]
   },
   "SUPREME_SWORD_SUPREME": {
+   "unbreakable": true,
    "base": "NETHERITE_SWORD",
    "name": {
     "text": "Supreme Sword",
@@ -7037,6 +7079,7 @@
    ]
   },
   "SUPREME_AXE_THORNIUM": {
+   "unbreakable": true,
    "base": "NETHERITE_AXE",
    "name": {
     "text": "Thornium Axe",
@@ -7081,6 +7124,7 @@
    ]
   },
   "SUPREME_AXE_MAGIC": {
+   "unbreakable": true,
    "base": "NETHERITE_AXE",
    "name": {
     "text": "Magic Axe",
@@ -7125,6 +7169,7 @@
    ]
   },
   "SUPREME_AXE_RARE": {
+   "unbreakable": true,
    "base": "NETHERITE_AXE",
    "name": {
     "text": "Rare Axe",
@@ -7169,6 +7214,7 @@
    ]
   },
   "SUPREME_AXE_EPIC": {
+   "unbreakable": true,
    "base": "NETHERITE_AXE",
    "name": {
     "text": "Epic Axe",
@@ -7213,6 +7259,7 @@
    ]
   },
   "SUPREME_AXE_LEGENDARY": {
+   "unbreakable": true,
    "base": "NETHERITE_AXE",
    "name": {
     "text": "Legendary Axe",
@@ -7257,6 +7304,7 @@
    ]
   },
   "SUPREME_AXE_SUPREME": {
+   "unbreakable": true,
    "base": "NETHERITE_AXE",
    "name": {
     "text": "Supreme Axe",
@@ -7301,6 +7349,7 @@
    ]
   },
   "SUPREME_PICKAXE_THORNIUM": {
+   "unbreakable": true,
    "base": "NETHERITE_PICKAXE",
    "name": {
     "text": "Thornium Pickaxe",
@@ -7345,6 +7394,7 @@
    ]
   },
   "SUPREME_PICKAXE_MAGIC": {
+   "unbreakable": true,
    "base": "NETHERITE_PICKAXE",
    "name": {
     "text": "Magic Pickaxe",
@@ -7389,6 +7439,7 @@
    ]
   },
   "SUPREME_PICKAXE_RARE": {
+   "unbreakable": true,
    "base": "NETHERITE_PICKAXE",
    "name": {
     "text": "Rare Pickaxe",
@@ -7433,6 +7484,7 @@
    ]
   },
   "SUPREME_PICKAXE_EPIC": {
+   "unbreakable": true,
    "base": "NETHERITE_PICKAXE",
    "name": {
     "text": "Epic Pickaxe",
@@ -7477,6 +7529,7 @@
    ]
   },
   "SUPREME_PICKAXE_LEGENDARY": {
+   "unbreakable": true,
    "base": "NETHERITE_PICKAXE",
    "name": {
     "text": "Legendary Pickaxe",
@@ -7521,6 +7574,7 @@
    ]
   },
   "SUPREME_PICKAXE_SUPREME": {
+   "unbreakable": true,
    "base": "NETHERITE_PICKAXE",
    "name": {
     "text": "Supreme Pickaxe",
@@ -7565,6 +7619,7 @@
    ]
   },
   "SUPREME_SHOVEL_THORNIUM": {
+   "unbreakable": true,
    "base": "NETHERITE_SHOVEL",
    "name": {
     "text": "Thornium Shovel",
@@ -7605,6 +7660,7 @@
    ]
   },
   "SUPREME_SHOVEL_MAGIC": {
+   "unbreakable": true,
    "base": "NETHERITE_SHOVEL",
    "name": {
     "text": "Magic Shovel",
@@ -7649,6 +7705,7 @@
    ]
   },
   "SUPREME_SHOVEL_RARE": {
+   "unbreakable": true,
    "base": "NETHERITE_SHOVEL",
    "name": {
     "text": "Rare Shovel",
@@ -7693,6 +7750,7 @@
    ]
   },
   "SUPREME_SHOVEL_EPIC": {
+   "unbreakable": true,
    "base": "NETHERITE_SHOVEL",
    "name": {
     "text": "Supreme Shovel Epic",
@@ -7723,6 +7781,7 @@
    ]
   },
   "SUPREME_SHOVEL_LEGENDARY": {
+   "unbreakable": true,
    "base": "NETHERITE_SHOVEL",
    "name": {
     "text": "Legendary Shovel",
@@ -7767,6 +7826,7 @@
    ]
   },
   "SUPREME_SHOVEL_SUPREME": {
+   "unbreakable": true,
    "base": "NETHERITE_SHOVEL",
    "name": {
     "text": "Supreme Shovel",
