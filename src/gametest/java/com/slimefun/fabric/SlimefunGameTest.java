@@ -4905,9 +4905,9 @@ public final class SlimefunGameTest {
         var inputs = new net.minecraft.nbt.ListTag();
         var poison = new ItemStack(net.minecraft.world.item.Items.POTION);
         poison.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
-                net.minecraft.world.item.alchemy.PotionContents.EMPTY.withEffects(java.util.List.of(
+                net.minecraft.world.item.alchemy.PotionContents.EMPTY.withEffectAdded(
                         new net.minecraft.world.effect.MobEffectInstance(
-                                net.minecraft.world.effect.MobEffects.POISON, 180, 0))));
+                                net.minecraft.world.effect.MobEffects.POISON, 180, 0)));
         inputs.add(com.slimefun.fabric.electric.Electric.encodeStack(poison));
         inputs.add(com.slimefun.fabric.electric.Electric.encodeStack(poison.copy()));
         state.put("in", inputs);
@@ -4922,8 +4922,8 @@ public final class SlimefunGameTest {
                 net.minecraft.world.item.alchemy.PotionContents.EMPTY);
         helper.assertTrue(output.getHoverName().getString().equals("Combined Potion"),
                 "mixer should name the completed potion");
-        helper.assertTrue(contents.getAllEffects().stream().anyMatch(
-                        effect -> effect.getEffect().value() == net.minecraft.world.effect.MobEffects.POISON),
+        helper.assertTrue(java.util.stream.StreamSupport.stream(contents.getAllEffects().spliterator(), false).anyMatch(
+                        effect -> effect.getEffect() == net.minecraft.world.effect.MobEffects.POISON),
                 "mixer should preserve the input effect");
         helper.assertTrue(com.slimefun.fabric.electric.Electric.decodeStack(
                         state.getListOrEmpty("in").getCompoundOrEmpty(0)).isEmpty(),

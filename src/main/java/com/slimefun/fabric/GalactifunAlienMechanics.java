@@ -80,7 +80,7 @@ public final class GalactifunAlienMechanics {
     static int alienCount(ServerLevel level) {
         int count = 0;
         for (Entity entity : level.getAllEntities()) {
-            if (entity instanceof Mob mob && mob.getTags().contains(ALIEN_TAG)) count++;
+            if (entity instanceof Mob mob && mob.entityTags().contains(ALIEN_TAG)) count++;
         }
         return count;
     }
@@ -130,7 +130,7 @@ public final class GalactifunAlienMechanics {
         return spawned;
     }
 
-    private static boolean lightAllowed(Light rule, int light) {
+    public static boolean lightAllowed(Light rule, int light) {
         return rule == Light.ANY || (rule == Light.DARK ? light <= 7 : light > 7);
     }
 

@@ -1192,7 +1192,7 @@ public final class NetworksMechanics implements ModInitializer {
             if (scan.usable()) charge = power(storage, scan);
         }
         SimpleContainer icons = new SimpleContainer(9);
-        icons.setItem(4, icon(new ItemStack(Items.GREEN_STAINED_GLASS_PANE), "Status",
+        icons.setItem(4, icon(new ItemStack(Items.STAINED_GLASS_PANE.green()), "Status",
                 "Current Network Charge: " + charge + "j"));
         player.openMenu(new SimpleMenuProvider((sync, inv, p) -> new NodeMenu(
                 MenuType.GENERIC_9x1, sync, inv, icons, 9, Set.of(), null),
