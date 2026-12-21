@@ -458,9 +458,29 @@ public final class TinkerTraitEntityDamage {
     }
 
     static void linksSegganesson(TinkerTraits.Friend friend) {
-        // Soul storage rides in visible-adjacent state upstream (hidden PDC);
-        // souls bonus damage is small and depends on kill tracking not yet
-        // ported — deviation documented in the pack description.
+        // upstream: attacking a monster adds souls/10000 to the damage mod and
+        // killing blows increment the hidden soul count. Verbatim port including
+        // the upstream Math.max(souls + 1, 10000) quirk (kills jump the counter
+        // straight to 10000) — documented in the pack description.
+        if (!(friend.damagedEntity instanceof net.minecraft.world.entity.monster.Monster)) {
+            return;
+        }
+        ItemStack armor = friend.activeStack;
+        if (armor.isEmpty()) {
+            return;
+        }
+        net.minecraft.world.item.component.CustomData data = armor.get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        net.minecraft.nbt.CompoundTag tag = data == null ? new net.minecraft.nbt.CompoundTag()
+                : data.copyTag();
+        long souls = tag.getLong("tinker_souls").orElse(0L);
+        friend.damageMod += souls / 10000.0;
+        if (friend.initialDamage >= ((net.minecraft.world.entity.LivingEntity) friend.damagedEntity).getHealth()) {
+            souls = Math.max(souls + 1, 10000L);
+            tag.putLong("tinker_souls", souls);
+            armor.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                    net.minecraft.world.item.component.CustomData.of(tag));
+        }
     }
 
     static void linksScrap(TinkerTraits.Friend friend) {

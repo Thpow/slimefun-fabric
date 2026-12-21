@@ -2616,6 +2616,35 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** SlimeTinker segganesson links: killing blows store souls, souls boost
+     *  damage against monsters (upstream linksSegganesson, incl. its 10000 jump). */
+    @GameTest(maxTicks = 120)
+    public void tinkerSegganessonLinksSoulsBoostMonsterDamage(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        ItemStack chest = TinkerTools.buildArmour(
+                SlimefunItems.stack("PART_PLATES_CHESTPLATESTEEL"),
+                SlimefunItems.stack("PART_GAMBESON_STRING"),
+                SlimefunItems.stack("PART_LINKS_SEGGANESSON"));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        ItemStack sword = new ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+        float base = attackZombieOnce(helper, player, sword, new BlockPos(1, 2, 1));
+        // Seed souls as if many kills happened (verifies the damage-bonus half).
+        ItemStack equipped = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        net.minecraft.world.item.component.CustomData data = equipped.get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        net.minecraft.nbt.CompoundTag tag = data == null ? new net.minecraft.nbt.CompoundTag()
+                : data.copyTag();
+        tag.putLong("tinker_souls", 10000L);
+        equipped.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(tag));
+        float boosted = attackZombieOnce(helper, player, sword, new BlockPos(2, 2, 1));
+        helper.assertTrue(boosted > base * 1.5f,
+                "souls should boost monster damage: base=" + base + " boosted=" + boosted);
+        helper.succeed();
+    }
+
     private java.util.List<ItemStack> breakAndCollect(net.minecraft.server.level.ServerPlayer player,
             GameTestHelper helper, BlockPos rel, net.minecraft.world.level.block.Block block) {
         var level = helper.getLevel();
