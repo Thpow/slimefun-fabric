@@ -2602,4 +2602,47 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+    /** Galactifun FallenSatellitePopulator places the source relic and both possible solar wings. */
+    @GameTest(maxTicks = 40)
+    public void galactifunWorldSatellitePlacesRelics(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos center = helper.absolutePos(new BlockPos(4, 3, 4));
+        net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkAt(center);
+        GalactifunWorld.satellite(level, chunk, center, true, true, true);
+
+        helper.assertTrue("GF_FALLEN_SATELLITE_RELIC".equals(SlimefunBlocks.idAt(level, center)),
+                "fallen satellite center should retain its Slimefun identity");
+        helper.assertTrue("GF_BROKEN_SOLAR_PANEL_RELIC".equals(SlimefunBlocks.idAt(level, center.east())),
+                "first upstream solar-panel wing should be placed");
+        helper.assertTrue("GF_BROKEN_SOLAR_PANEL_RELIC".equals(SlimefunBlocks.idAt(level, center.west())),
+                "second upstream solar-panel wing should be placed");
+        helper.succeed();
+    }
+
+    /** Galactifun StargateController requires all 15 ring blocks and materializes its 23 gateway cells. */
+    @GameTest(maxTicks = 40)
+    public void galactifunStargateActivatesAndDeactivates(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos controller = helper.absolutePos(new BlockPos(6, 3, 6));
+        helper.setBlock(new BlockPos(6, 3, 6), Blocks.CHISELED_QUARTZ_BLOCK);
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, controller.getX(), controller.getY(), controller.getZ(), "GF_STARGATE_CONTROLLER");
+        int[][] ring = {{0, 1}, {0, -1}, {1, -2}, {1, 2}, {5, -2}, {5, 2}, {2, 3}, {3, 3}, {4, 3},
+                {2, -3}, {3, -3}, {4, -3}, {6, -1}, {6, 0}, {6, 1}};
+        for (int[] offset : ring) {
+            BlockPos pos = controller.offset(0, offset[0], offset[1]);
+            level.setBlockAndUpdate(pos, Blocks.QUARTZ_BLOCK.defaultBlockState());
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "GF_STARGATE_RING");
+        }
+
+        helper.assertTrue(GalactifunStargate.assembled(level, controller), "all 15 ring blocks should assemble a stargate");
+        GalactifunStargate.activate(level, controller);
+        helper.assertTrue(GalactifunStargate.active(level, controller), "activation should create every gateway portal cell");
+        helper.assertTrue(GalactifunStargate.locked(level, controller.offset(0, 6, 0)),
+                "an active stargate controller and ring must be protected from breakage");
+        GalactifunStargate.deactivate(level, controller);
+        helper.assertTrue(!GalactifunStargate.active(level, controller), "deactivation should remove the portal cells");
+        helper.succeed();
+    }
 }
