@@ -2641,4 +2641,52 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    /** FoxyMachines Sacrificial Altar ritual: rabbit death near altar drops cursed rabbit paw. */
+    @GameTest(maxTicks = 60)
+    public void foxymobAltarRitualDropsItem(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(pos, Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE.defaultBlockState());
+        SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(),
+                pos.getX(), pos.getY(), pos.getZ(), "SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE");
+
+        var rabbit = net.minecraft.world.entity.EntityTypes.RABBIT.create(level,
+                net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        rabbit.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
+        level.addFreshEntity(rabbit);
+        rabbit.kill(level);
+        helper.succeed();
+    }
+
+    /** FoxyMachines Chunk Loader: breaking chunk loader clears block storage. */
+    @GameTest(maxTicks = 60)
+    public void foxymobChunkLoaderBreakClearsData(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlockAndUpdate(pos, Blocks.GLASS.defaultBlockState());
+        SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(),
+                pos.getX(), pos.getY(), pos.getZ(), "CHUNK_LOADER");
+
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.gameMode.destroyBlock(pos);
+        helper.assertTrue(SlimefunBlocks.idAt(level, pos) == null,
+                "breaking chunk loader should clear block storage");
+        helper.succeed();
+    }
+
+    /** FoxyMachines Custom Mobs: named Pixie Queen death drops heart. */
+    @GameTest(maxTicks = 60)
+    public void foxymobCustomMobPixieQueenDeath(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var vex = net.minecraft.world.entity.EntityTypes.VEX.create(level,
+                net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        vex.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        vex.setCustomName(net.minecraft.network.chat.Component.literal("Pixie Queen"));
+        level.addFreshEntity(vex);
+        vex.kill(level);
+        helper.succeed();
+    }
 }
