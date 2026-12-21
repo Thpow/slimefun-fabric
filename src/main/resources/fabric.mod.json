@@ -20,7 +20,8 @@
 		"slimefun:addon": [
 			"com.slimefun.fabric.addons.GeneticChickengineering",
 			"com.slimefun.fabric.addons.MobCapturerMechanics",
-			"com.slimefun.fabric.addons.RelicsOfCthoniaMechanics"
+			"com.slimefun.fabric.addons.RelicsOfCthoniaMechanics",
+			"com.slimefun.fabric.addons.RelicDrops"
 		]
 	},
 	"mixins": [

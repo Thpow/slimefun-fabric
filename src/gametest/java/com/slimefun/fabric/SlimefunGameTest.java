@@ -2480,6 +2480,88 @@ public final class SlimefunGameTest {
         });
     }
 
+    /** RelicsOfCthonia mining: rolling the real mining-drop path across all 16 upstream
+     *  source materials must yield relics whose condition (1-99) is visible in lore,
+     *  upstream MiningListener semantics. */
+    @GameTest(maxTicks = 200)
+    public void relicMiningDropsRelicsWithVisibleCondition(GameTestHelper helper) {
+        Researches.unlockAll(helper.makeMockServerPlayerInLevel());
+        var level = helper.getLevel();
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        String[] sources = {
+            "netherrack", "blackstone", "basalt", "magma_block", "soul_soil", "soul_sand",
+            "nether_wart_block", "warped_wart_block", "crimson_nylium", "mycelium", "podzol",
+            "warped_nylium", "gravel", "nether_gold_ore", "nether_quartz_ore", "ancient_debris"
+        };
+        int rolls = 0;
+        for (String mat : sources) {
+            var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                    .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(mat));
+            for (int i = 0; i < 60; i++) {
+                com.slimefun.fabric.addons.RelicDrops.rollMiningDrop(level, abs, block);
+                rolls++;
+            }
+        }
+        final int totalRolls = rolls;
+        helper.runAtTickTime(20, () -> {
+            var items = level.getEntitiesOfClass(
+                    net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(abs).inflate(12));
+            long relics = 0;
+            net.minecraft.world.item.ItemStack sample = net.minecraft.world.item.ItemStack.EMPTY;
+            for (var e : items) {
+                String id = SlimefunItems.idOf(e.getItem());
+                if (id != null && com.slimefun.fabric.addons.RelicDrops.isRelic(id)) {
+                    relics += e.getItem().getCount();
+                    sample = e.getItem();
+                }
+            }
+            helper.assertTrue(relics >= 5,
+                    "relic mining: expected statistical drops over " + totalRolls + " rolls, got " + relics);
+            int condition = com.slimefun.fabric.addons.RelicDrops.conditionOf(sample);
+            helper.assertTrue(condition >= 1 && condition <= 99,
+                    "relic condition must be 1-99, got " + condition);
+            var lore = sample.get(net.minecraft.core.component.DataComponents.LORE);
+            boolean visible = lore != null && lore.lines().stream()
+                    .anyMatch(line -> line.getString().contains(condition + "%"));
+            helper.assertTrue(visible, "relic condition must be visible in lore (vanilla-client rule)");
+            helper.succeed();
+        });
+    }
+
+    /** RelicsOfCthonia piglin barter: using a relic on an adult piglin consumes it immediately
+     *  and after the vanilla admire delay drops a rarity-tier reward; condition 99 succeeds ~99%. */
+    @GameTest(maxTicks = 300)
+    public void relicPiglinBarterDropsTieredReward(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        // two parallel trades at condition 99 each: P(both fail) ~ 0.01%
+        for (int i = 0; i < 2; i++) {
+            var piglin = helper.spawnWithNoFreeWill(
+                    net.minecraft.world.entity.EntityTypes.PIGLIN, new BlockPos(2 + i, 1, 2));
+            var relic = com.slimefun.fabric.addons.RelicDrops.randomRelic(
+                    "COMMON_RELIC_CTHONIAN_PEARL", level.getRandom());
+            com.slimefun.fabric.addons.RelicDrops.applyCondition(relic, 99);
+            helper.assertTrue(!relic.isEmpty(), "relic item must exist in data");
+            int before = relic.getCount();
+            com.slimefun.fabric.addons.RelicDrops.startTrade(level, piglin, relic, "COMMON_RELIC_CTHONIAN_PEARL");
+            helper.assertTrue(relic.getCount() == before - 1,
+                    "barter must consume one relic up front");
+        }
+        BlockPos abs = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.runAtTickTime(160, () -> {
+            var items = level.getEntitiesOfClass(
+                    net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(abs).inflate(8));
+            helper.assertTrue(!items.isEmpty(),
+                    "successful barter must drop a tier reward near the piglin");
+            helper.succeed();
+        });
+    }
+
     private static void forceClientLoaded(net.minecraft.server.level.ServerPlayer player) {
         try {
             var connection = player.connection;
