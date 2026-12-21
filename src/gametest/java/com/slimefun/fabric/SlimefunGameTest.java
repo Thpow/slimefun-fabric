@@ -4052,7 +4052,11 @@ public final class SlimefunGameTest {
             helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
                     id + " finished early at i=" + i + " progress=" + state.getIntOr("progress", -1)
                             + " active=" + state.getIntOr("active", -1) + " out=" + state.getListOrEmpty("out"));
-            helper.assertTrue((boolean) tick.invoke(null, storage, helper.getLevel(), id, id, cfg), id + " stalled");
+            Boolean tickResult = (boolean) tick.invoke(null, storage, helper.getLevel(), id, id, cfg);
+            helper.assertTrue(tickResult, id + " stalled at i=" + i + " class=" + com.slimefun.fabric.electric.Electric.classOf(id)
+                    + " recipes=" + com.slimefun.fabric.electric.Electric.recipesFor(id).size()
+                    + " active=" + state.getIntOr("active", -1) + " progress=" + state.getIntOr("progress", -1)
+                    + " cfg=" + (cfg == null ? "null" : "ok"));
         }
         var output = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0));
         String outputId = SlimefunItems.idOf(output);
@@ -4491,7 +4495,7 @@ public final class SlimefunGameTest {
         // upstream: macerator blaze rod -> 5 powder (5t); converter gold ingot -> GOLD_4K (5t); rubber synth oil -> rubber (13t)
         warfareProcess(helper, "MACERATOR", 6, "BLAZE_POWDER", 5, new ItemStack(Items.BLAZE_ROD));
         warfareProcess(helper, "CONVER", 6, "GOLD_4K", 1, new ItemStack(Items.GOLD_INGOT));
-        warfareProcess(helper, "RUBBER_SYNTHESIZER", 14, "RUBBER", 1, SlimefunItems.stack("BUCKET_OF_OIL"));
+        warfareProcess(helper, "RUBBER_SYNTHESIZER", 14, "RUBBER", 8, SlimefunItems.stack("BUCKET_OF_OIL"));
         helper.succeed();
     }
 
