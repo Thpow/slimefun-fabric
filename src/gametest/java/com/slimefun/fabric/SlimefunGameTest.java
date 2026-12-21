@@ -5834,4 +5834,23 @@ public final class SlimefunGameTest {
         dummy.discard();
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 40)
+    public void supremeGearIsSoulbound(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var sword = SlimefunItems.stack("SUPREME_SWORD_SUPREME");
+        var helmet = SlimefunItems.stack("SUPREME_HELMET_SUPREME");
+        var vanilla = new ItemStack(Items.IRON_PICKAXE);
+        player.getInventory().setItem(0, sword);
+        player.getInventory().setItem(1, helmet);
+        player.getInventory().setItem(2, vanilla);
+
+        SupremeGear.stashOnDeath(player);
+
+        helper.assertTrue(player.getInventory().getItem(0).isEmpty()
+                && player.getInventory().getItem(1).isEmpty(), "Supreme gear was not removed for death restoration");
+        helper.assertTrue(ItemStack.isSameItem(player.getInventory().getItem(2), vanilla),
+                "non-Supreme item was incorrectly preserved");
+        helper.succeed();
+    }
 }
