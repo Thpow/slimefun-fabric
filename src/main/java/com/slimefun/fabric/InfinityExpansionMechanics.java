@@ -129,7 +129,10 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
         return false;
     }
 
-    // Quarries.setup appends to the weighted pool after registering each tier.
+    // Quarries.setup builds one weighted pool in order: coal twice, then the
+    // enabled overworld ores; quartz/netherite/netherrack are appended before
+    // Advanced, and coal is appended before Void and Infinity. The default
+    // upstream config enables each resource below.
     private static final Item[] ORES = {Items.COAL, Items.COAL, Items.IRON_INGOT, Items.GOLD_INGOT,
             Items.COPPER_INGOT, Items.COPPER_INGOT, Items.REDSTONE, Items.LAPIS_LAZULI, Items.EMERALD,
             Items.DIAMOND, Items.QUARTZ, Items.NETHERITE_INGOT, Items.NETHERRACK, Items.NETHERRACK,
@@ -146,6 +149,8 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
         var random = level.getRandom();
         if (random.nextInt(tier.chance) != 0) return Items.COBBLESTONE;
         Item boost = OSCILLATORS.get(identity(read(state, "in", 0)));
+        // Upstream rolls an oscillator only after the quarry's success roll;
+        // the bundled config gives every oscillator a 50% activation chance.
         if (boost != null && random.nextDouble() < .5) return boost;
         int index = random.nextInt(tier.pool);
         return index >= 10 && index < 14 && !level.dimension().equals(Level.NETHER) ? Items.COBBLESTONE : ORES[index];
