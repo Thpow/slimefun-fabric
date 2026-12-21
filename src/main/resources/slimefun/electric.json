@@ -377,6 +377,18 @@
       "energy": 32,
       "speed": 1,
       "class": "ClayFoodChalking"
+    },
+    "BLOCKREDUCER": {
+      "capacity": 192,
+      "energy": 64,
+      "speed": 1,
+      "class": "BlockReducer"
+    },
+    "BLOCKEXPANDER": {
+      "capacity": 192,
+      "energy": 64,
+      "speed": 1,
+      "class": "BlockExpander"
     }
   },
   "generators": {

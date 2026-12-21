@@ -4437,4 +4437,31 @@ public final class SlimefunGameTest {
                 && !player.hasEffect(net.minecraft.world.effect.MobEffects.STRENGTH), "wrong Supreme leggings effects");
         helper.succeed();
     }
+
+    @GameTest
+    public void sfcalcRecursivelyExpandsRawMaterials(GameTestHelper helper) {
+        java.util.Map<String, Long> result = SfcalcMechanics.calculate("BEEF_JERKY", 1);
+        // BEEF_JERKY <- 1 SALT + 1 COOKED_BEEF; SALT <- 2 SAND (upstream SFCalc semantics)
+        helper.assertTrue(result.getOrDefault("minecraft:sand", 0L) == 2,
+                "expected 2 sand, got " + result);
+        helper.assertTrue(result.getOrDefault("minecraft:cooked_beef", 0L) == 1,
+                "expected 1 cooked beef, got " + result);
+        helper.assertTrue(result.getOrDefault("sf:SALT", 0L) == 0,
+                "intermediate salt must net out, got " + result);
+        // cycle safety: mutual-recipe inputs must terminate
+        java.util.Map<String, Long> big = SfcalcMechanics.calculate("BEEF_JERKY", 5);
+        helper.assertTrue(big.getOrDefault("minecraft:sand", 0L) == 10,
+                "scaled craft expected 10 sand, got " + big);
+        helper.succeed();
+    }
+
+
+    @GameTest
+    public void miniblocksReducerAndExpanderConvertBlocks(GameTestHelper helper) {
+        // upstream: registerRecipe(1) stone -> STONEMINIBLOCK and reverse, energy 64 cap 192 speed 1
+        warfareProcess(helper, "BLOCKREDUCER", 2, "STONEMINIBLOCK", 1, new ItemStack(Items.STONE));
+        warfareProcess(helper, "BLOCKEXPANDER", 2, "STONE", 1, SlimefunItems.stack("STONEMINIBLOCK"));
+        helper.succeed();
+    }
+
 }
