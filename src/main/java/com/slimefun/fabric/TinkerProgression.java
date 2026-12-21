@@ -353,7 +353,14 @@ public final class TinkerProgression {
         };
     }
 
-    private static void rewriteLore(ItemStack stack, Progress progress) {
+    public static void rewriteLore(ItemStack stack, Progress progress) {
+        ItemLore oldLore = stack.get(DataComponents.LORE);
+        List<Component> extra = oldLore != null && oldLore.lines().size() > 12
+                ? oldLore.lines().subList(12, oldLore.lines().size()) : List.of();
+        rewriteLore(stack, progress, extra);
+    }
+
+    public static void rewriteLore(ItemStack stack, Progress progress, List<Component> extraLines) {
         List<Component> replacement;
         if (isTool(stack)) {
             replacement = TinkerTools.toolLore(
@@ -368,10 +375,9 @@ public final class TinkerProgression {
                     nullToEmpty(TinkerTools.materialFromVisibleLore(stack, 'L')),
                     progress.level(), progress.exp(), progress.requiredExp(), progress.modSlots());
         }
-        ItemLore oldLore = stack.get(DataComponents.LORE);
-        if (oldLore != null && oldLore.lines().size() > 12) {
+        if (!extraLines.isEmpty()) {
             replacement = new ArrayList<>(replacement);
-            replacement.addAll(oldLore.lines().subList(12, oldLore.lines().size()));
+            replacement.addAll(extraLines);
         }
         stack.set(DataComponents.LORE, new ItemLore(replacement));
     }

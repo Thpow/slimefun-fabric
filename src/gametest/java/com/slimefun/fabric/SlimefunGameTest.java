@@ -1398,4 +1398,83 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** SlimeTinker Modification Station: real GUI crafting consumes a free
+     *  modifier slot, stores partial material progress visibly, then completes
+     *  the redstone level when enough material is supplied. */
+    @GameTest(maxTicks = 70)
+    public void tinkerModificationStationStoresVisibleProgressAndLevels(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos station = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(station, Blocks.GRINDSTONE.defaultBlockState());
+        SlimefunStorage.get(level.getServer()).putBlock(
+                level.dimension().identifier().toString(), station.getX(), station.getY(), station.getZ(),
+                "TINKERS_MOD_STATION");
+
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(station),
+                        net.minecraft.core.Direction.UP, station, false));
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
+                "modification station interaction should open its UI, got " + result);
+        helper.assertTrue(player.containerMenu instanceof TinkerModificationMenu,
+                "modification station should open TinkerModificationMenu");
+        TinkerModificationMenu menu = (TinkerModificationMenu) player.containerMenu;
+
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        TinkerProgression.addExp(tool, 100, player);
+        helper.assertTrue(TinkerProgression.progress(tool).modSlots() == 1,
+                "tool setup should provide one free modification slot");
+        menu.getSlot(TinkerModificationMenu.INPUT_TOOL).set(tool);
+        menu.getSlot(TinkerModificationMenu.INPUT_MOD).set(new ItemStack(Items.REDSTONE, 64));
+        menu.clicked(TinkerModificationMenu.MOD_BUTTON, 0,
+                net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+
+        ItemStack partial = menu.getSlot(TinkerModificationMenu.OUTPUT_SLOT).getItem();
+        TinkerMods.ModState partialState = TinkerMods.state(partial, "REDSTONE");
+        helper.assertTrue(partialState.level() == 0 && partialState.progress() == 64,
+                "64 redstone should be stored as visible partial progress, got level "
+                        + partialState.level() + " progress " + partialState.progress());
+        helper.assertTrue(TinkerProgression.progress(partial).modSlots() == 0,
+                "starting a new modification should consume the free slot");
+        helper.assertTrue(menu.getSlot(TinkerModificationMenu.INPUT_MOD).getItem().isEmpty(),
+                "all 64 redstone should be consumed as partial progress");
+        helper.assertTrue(loreText(partial).contains("Redstone Level 0 - (64/128)"),
+                "partial modification state should be visible in lore, got: " + loreText(partial));
+
+        // Return the tool and supply the remaining 64: upstream reaches level 1
+        // exactly and resets the progress numerator for the next tier.
+        menu.getSlot(TinkerModificationMenu.OUTPUT_SLOT).set(ItemStack.EMPTY);
+        menu.getSlot(TinkerModificationMenu.INPUT_TOOL).set(partial);
+        menu.getSlot(TinkerModificationMenu.INPUT_MOD).set(new ItemStack(Items.REDSTONE, 64));
+        menu.clicked(TinkerModificationMenu.MOD_BUTTON, 0,
+                net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+        ItemStack leveled = menu.getSlot(TinkerModificationMenu.OUTPUT_SLOT).getItem();
+        TinkerMods.ModState leveledState = TinkerMods.state(leveled, "REDSTONE");
+        helper.assertTrue(leveledState.level() == 1 && leveledState.progress() == 0,
+                "the second 64 redstone should complete level 1, got level "
+                        + leveledState.level() + " progress " + leveledState.progress());
+        helper.assertTrue(loreText(leveled).contains("Redstone Level 1 - (0/256)"),
+                "leveled modification state should be visible in lore, got: " + loreText(leveled));
+        helper.succeed();
+    }
+
+    private static String loreText(ItemStack stack) {
+        var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
+        if (lore == null) {
+            return "";
+        }
+        StringBuilder out = new StringBuilder();
+        for (net.minecraft.network.chat.Component line : lore.lines()) {
+            out.append(line.getString()).append('\n');
+        }
+        return out.toString();
+    }
+
 }

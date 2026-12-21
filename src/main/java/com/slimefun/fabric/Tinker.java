@@ -48,6 +48,11 @@ public final class Tinker {
                 TinkerTableMenu.dropContents(serverLevel, pos,
                         com.slimefun.fabric.electric.Electric.posKey(
                                 level.dimension().identifier().toString(), pos));
+            } else if (!level.isClientSide() && level instanceof ServerLevel serverLevel2
+                    && "TINKERS_MOD_STATION".equals(SlimefunBlocks.idAt(level, pos))) {
+                TinkerModificationMenu.dropContents(serverLevel2, pos,
+                        com.slimefun.fabric.electric.Electric.posKey(
+                                level.dimension().identifier().toString(), pos));
             }
         });
     }
@@ -79,6 +84,12 @@ public final class Tinker {
                         com.slimefun.fabric.electric.Electric.posKey(
                                 level.dimension().identifier().toString(), hit.getBlockPos()),
                         "Tinker's Armour Table");
+                return InteractionResult.SUCCESS;
+            case "TINKERS_MOD_STATION":
+                TinkerModificationMenu.open(sp,
+                        com.slimefun.fabric.electric.Electric.posKey(
+                                level.dimension().identifier().toString(), hit.getBlockPos()),
+                        "Tinker's Modification Station");
                 return InteractionResult.SUCCESS;
             default:
                 return InteractionResult.PASS;
