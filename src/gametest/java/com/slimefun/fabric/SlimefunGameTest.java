@@ -4817,6 +4817,72 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 80)
+    public void exoticTreeBonemealGrowthAndHarvest(GameTestHelper helper) {
+        // upstream: bonemealing an exotic sapling pastes the fruit-tree schematic;
+        // fruit skull positions are tagged with the fruit id and harvest drops the fruit
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        String dim = level.dimension().identifier().toString();
+        var storage = SlimefunStorage.get(level.getServer());
+
+        BlockPos sapling = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(sapling, Blocks.OAK_SAPLING.defaultBlockState());
+        storage.putBlock(dim, sapling.getX(), sapling.getY(), sapling.getZ(), "LEMON_SAPLING");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new ItemStack(net.minecraft.world.item.Items.BONE_MEAL, 4));
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(sapling),
+                net.minecraft.core.Direction.UP, sapling, false);
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
+                "bonemeal on lemon sapling should grow the tree, got " + result);
+        helper.assertTrue(player.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND).getCount() == 3,
+                "one bonemeal must be consumed");
+
+        // the paste places logs above the sapling and tags fruit skulls nearby
+        boolean anyLog = false;
+        boolean anyFruit = false;
+        BlockPos fruitPos = null;
+        for (int dx = -5; dx <= 5 && !anyFruit; dx++) {
+            for (int dy = 0; dy <= 10; dy++) {
+                for (int dz = -5; dz <= 5; dz++) {
+                    BlockPos scan = sapling.offset(dx, dy, dz);
+                    var state = level.getBlockState(scan);
+                    if (state.is(net.minecraft.tags.BlockTags.LOGS)) {
+                        anyLog = true;
+                    }
+                    if ("LEMON".equals(storage.blockId(dim, scan.getX(), scan.getY(), scan.getZ()))) {
+                        anyFruit = true;
+                        fruitPos = scan.immutable();
+                    }
+                }
+            }
+        }
+        helper.assertTrue(anyLog, "lemon tree paste must place log blocks");
+        helper.assertTrue(anyFruit, "lemon tree paste must tag at least one fruit skull");
+
+        // harvest: clicking the fruit skull drops the fruit and removes the block
+        if (fruitPos != null) {
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            long before = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    player.getBoundingBox().inflate(40)).size();
+            var harvest = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                    player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(
+                            net.minecraft.world.phys.Vec3.atCenterOf(fruitPos),
+                            net.minecraft.core.Direction.UP, fruitPos, false));
+            helper.assertTrue(harvest == net.minecraft.world.InteractionResult.SUCCESS,
+                    "fruit harvest should succeed, got " + harvest);
+            helper.assertTrue(level.getBlockState(fruitPos).isAir(),
+                    "harvested fruit skull must be removed");
+        }
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 60)
     public void crystamaeSummonBatchSpawnsTemporaryMobs(GameTestHelper helper) {
         // upstream FlameSprite/AirSprite/HolyCow/SpawnFiends/SummonGolem: instant,
@@ -4874,6 +4940,11 @@ public final class SlimefunGameTest {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Researches.unlockAll(player);
         player.setGameMode(GameType.SURVIVAL);
+        // lift the caster well above the structure floor so the radius-3 spawn
+        // ring is reliably open air (arrows spawning inside solid blocks die on
+        // their first collision tick — structure-size dependent flake)
+        player.teleportTo(player.getX(), player.getY() + 25, player.getZ());
+        player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
         ItemStack stave = SlimefunItems.stack("CRY_STAVE_1");
         stave.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(
                 List.of(net.minecraft.network.chat.Component.literal("Right Click / FAN_OF_ARROWS / Crysta: 100"))));

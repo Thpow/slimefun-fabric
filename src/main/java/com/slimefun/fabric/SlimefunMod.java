@@ -143,6 +143,7 @@ public final class SlimefunMod implements ModInitializer {
         StorageMechanics.register();
         new ColoredEnderChestsMechanics().onInitialize();
         new PrivateStorageMechanics().onInitialize();
+        new ExoticTrees().onInitialize();
         new FluffyMachinesMechanics().onInitialize();
         new ExtraToolsMechanics().onInitialize();
         new TranscendenceMechanics().onInitialize();
