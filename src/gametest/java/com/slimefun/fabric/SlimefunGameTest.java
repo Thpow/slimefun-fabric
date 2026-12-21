@@ -3724,4 +3724,21 @@ public final class SlimefunGameTest {
         storage.clearMachineState(key);
         helper.succeed();
     }
+
+    /** Galactifun alien spawn loop: species are dimension-routed to the verified
+     *  upstream planet rosters. */
+    @GameTest(maxTicks = 20)
+    public void galactifunAlienRostersAndMechanics(GameTestHelper helper) {
+        helper.assertTrue(GalactifunAlienMechanics.speciesFor("slimefun:venus").size() == 2,
+                "Venus should have Firestorm and Skywhale");
+        helper.assertTrue(GalactifunAlienMechanics.speciesFor("slimefun:mars").size() == 1,
+                "Mars should have Martian");
+        helper.assertTrue(GalactifunAlienMechanics.speciesFor("slimefun:the_moon").size() == 1,
+                "Moon should have Mutant Creeper");
+        helper.assertTrue(GalactifunAlienMechanics.speciesFor("slimefun:titan").size() == 4,
+                "Titan should have Leech, Titan, Titan King and Skywhale");
+        helper.assertTrue(GalactifunAlienMechanics.speciesFor("minecraft:overworld").isEmpty(),
+                "Earth must not use an alien roster");
+        helper.succeed();
+    }
 }
