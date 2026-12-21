@@ -53,6 +53,18 @@ public final class Tinker {
                 TinkerModificationMenu.dropContents(serverLevel2, pos,
                         com.slimefun.fabric.electric.Electric.posKey(
                                 level.dimension().identifier().toString(), pos));
+            } else if (!level.isClientSide() && level instanceof ServerLevel serverLevel3
+                    && "TINKERS_REPAIR_BENCH".equals(SlimefunBlocks.idAt(level, pos))) {
+                TinkerStationMenu.dropContents(serverLevel3, pos,
+                        com.slimefun.fabric.electric.Electric.posKey(
+                                level.dimension().identifier().toString(), pos),
+                        TinkerStationMenu.Kind.REPAIR);
+            } else if (!level.isClientSide() && level instanceof ServerLevel serverLevel4
+                    && "TINKERS_SWAPPING_STATION".equals(SlimefunBlocks.idAt(level, pos))) {
+                TinkerStationMenu.dropContents(serverLevel4, pos,
+                        com.slimefun.fabric.electric.Electric.posKey(
+                                level.dimension().identifier().toString(), pos),
+                        TinkerStationMenu.Kind.SWAP);
             }
         });
     }
@@ -90,6 +102,18 @@ public final class Tinker {
                         com.slimefun.fabric.electric.Electric.posKey(
                                 level.dimension().identifier().toString(), hit.getBlockPos()),
                         "Tinker's Modification Station");
+                return InteractionResult.SUCCESS;
+            case "TINKERS_REPAIR_BENCH":
+                TinkerStationMenu.open(TinkerStationMenu.Kind.REPAIR, sp,
+                        com.slimefun.fabric.electric.Electric.posKey(
+                                level.dimension().identifier().toString(), hit.getBlockPos()),
+                        "Tinker's Repair Bench");
+                return InteractionResult.SUCCESS;
+            case "TINKERS_SWAPPING_STATION":
+                TinkerStationMenu.open(TinkerStationMenu.Kind.SWAP, sp,
+                        com.slimefun.fabric.electric.Electric.posKey(
+                                level.dimension().identifier().toString(), hit.getBlockPos()),
+                        "Tinker's Swapping Station");
                 return InteractionResult.SUCCESS;
             default:
                 return InteractionResult.PASS;

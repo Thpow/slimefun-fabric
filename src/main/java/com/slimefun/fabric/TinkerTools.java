@@ -190,7 +190,7 @@ public final class TinkerTools {
         return tool;
     }
 
-    private static Component assembledName(String head, String binder, String rod, String type) {
+    public static Component assembledName(String head, String binder, String rod, String type) {
         return Component.empty()
                 .append(colored(titleCase(head), TinkerMaterials.color(head)))
                 .append(Component.literal("-"))

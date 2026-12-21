@@ -1465,6 +1465,109 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** SlimeTinker Swapping Station: a replacement head part swaps the visible
+     *  material composition and name while preserving level/lore, and consumes
+     *  both inputs exactly as upstream. */
+    @GameTest(maxTicks = 60)
+    public void tinkerSwappingStationSwapsVisibleMaterialPart(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos station = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(station, Blocks.GRINDSTONE.defaultBlockState());
+        SlimefunStorage.get(level.getServer()).putBlock(
+                level.dimension().identifier().toString(), station.getX(), station.getY(), station.getZ(),
+                "TINKERS_SWAPPING_STATION");
+
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(station),
+                        net.minecraft.core.Direction.UP, station, false));
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
+                "swapping station interaction should open its UI, got " + result);
+
+        TinkerStationMenu menu = (TinkerStationMenu) player.containerMenu;
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        TinkerProgression.addExp(tool, 100, player);
+        menu.getSlot(TinkerStationMenu.INPUT_A).set(tool);
+        menu.getSlot(TinkerStationMenu.INPUT_B).set(SlimefunItems.stack("PART_HEAD_PICKGOLD"));
+        menu.clicked(TinkerStationMenu.BUTTON, 0,
+                net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+
+        ItemStack swapped = menu.getSlot(TinkerStationMenu.OUTPUT_SLOT).getItem();
+        helper.assertTrue(!swapped.isEmpty(), "swap should produce an output tool");
+        helper.assertTrue("GOLD".equals(TinkerTools.materialFromVisibleLore(swapped, 'H')),
+                "head material should be gold after swap, got "
+                        + TinkerTools.materialFromVisibleLore(swapped, 'H'));
+        helper.assertTrue("IRON".equals(TinkerTools.materialFromVisibleLore(swapped, 'R')),
+                "rod material should remain iron after swap");
+        helper.assertTrue(swapped.getHoverName().getString().startsWith("Gold-String-Iron Pick"),
+                "name should reflect new composition, got " + swapped.getHoverName().getString());
+        helper.assertTrue(TinkerProgression.progress(swapped).level() == 1,
+                "level should be preserved through the swap, got "
+                        + TinkerProgression.progress(swapped).level());
+        helper.assertTrue(menu.getSlot(TinkerStationMenu.INPUT_A).getItem().isEmpty()
+                && menu.getSlot(TinkerStationMenu.INPUT_B).getItem().isEmpty(),
+                "both inputs should be consumed");
+        helper.succeed();
+    }
+
+    /** SlimeTinker Repair Bench: matching repair kit removes one third of max
+     *  durability damage; mismatched kit is refused without consuming anything. */
+    @GameTest(maxTicks = 60)
+    public void tinkerRepairBenchRepairsWithMatchingKit(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos station = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(station, Blocks.GRINDSTONE.defaultBlockState());
+        SlimefunStorage.get(level.getServer()).putBlock(
+                level.dimension().identifier().toString(), station.getX(), station.getY(), station.getZ(),
+                "TINKERS_REPAIR_BENCH");
+
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(station),
+                        net.minecraft.core.Direction.UP, station, false));
+        TinkerStationMenu menu = (TinkerStationMenu) player.containerMenu;
+
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        tool.setDamageValue(120);
+        menu.getSlot(TinkerStationMenu.INPUT_A).set(tool);
+        // Wrong material first: gold kit on iron-headed tool must be refused.
+        menu.getSlot(TinkerStationMenu.INPUT_B).set(SlimefunItems.stack("PART_REPAIR_KIT_GOLD"));
+        menu.clicked(TinkerStationMenu.BUTTON, 0,
+                net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+        helper.assertTrue(menu.getSlot(TinkerStationMenu.OUTPUT_SLOT).getItem().isEmpty(),
+                "mismatched kit must not produce output");
+        helper.assertTrue(!menu.getSlot(TinkerStationMenu.INPUT_B).getItem().isEmpty(),
+                "mismatched kit must not be consumed");
+
+        // Matching iron kit: stone pickaxe max damage 131, one third is 43.
+        menu.getSlot(TinkerStationMenu.INPUT_B).set(SlimefunItems.stack("PART_REPAIR_KIT_IRON"));
+        menu.clicked(TinkerStationMenu.BUTTON, 0,
+                net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+        ItemStack repaired = menu.getSlot(TinkerStationMenu.OUTPUT_SLOT).getItem();
+        helper.assertTrue(!repaired.isEmpty(), "matching kit should produce a repaired tool");
+        int expected = Math.max(120 - tool.getMaxDamage() / 3, 0);
+        helper.assertTrue(repaired.getDamageValue() == expected,
+                "damage should drop by one third of max durability: expected " + expected
+                        + " got " + repaired.getDamageValue());
+        helper.assertTrue(menu.getSlot(TinkerStationMenu.INPUT_B).getItem().isEmpty(),
+                "repair kit should be consumed");
+        helper.succeed();
+    }
+
     private static String loreText(ItemStack stack) {
         var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
         if (lore == null) {

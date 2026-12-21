@@ -303,4 +303,13 @@ public final class SlimefunItems {
         String id = data.copyTag().getStringOr(ID_KEY, "");
         return id.isEmpty() ? null : id;
     }
+
+    /** Replace the Slimefun id stored on this stack, preserving any other custom data. */
+    public static void setId(ItemStack stack, String id) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        net.minecraft.nbt.CompoundTag tag = data != null
+                ? data.copyTag().copy() : new net.minecraft.nbt.CompoundTag();
+        tag.putString(ID_KEY, id);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
 }
