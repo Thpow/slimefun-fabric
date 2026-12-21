@@ -3450,4 +3450,114 @@ public final class SlimefunGameTest {
             helper.succeed();
         });
     }
+
+    private static String coreauditPlace(GameTestHelper helper, BlockPos pos, String id) {
+        var level = helper.getLevel();
+        String dim = level.dimension().identifier().toString();
+        SlimefunStorage.get(level.getServer()).putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), id);
+        return com.slimefun.fabric.electric.Electric.posKey(dim, pos);
+    }
+
+    @GameTest
+    public void coreauditEnergyBuffers(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(3, 2, 3));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        String gen = coreauditPlace(helper, center.west(), "COAL_GENERATOR");
+        String machine = coreauditPlace(helper, center.east(), "ELECTRIC_FURNACE");
+        storage.machineState(gen).putInt("fuelLeft", 1);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(storage.charge(machine) == 8, "idle machine buffers generation without a capacitor");
+        int capacity = com.slimefun.fabric.electric.Electric.machine("ELECTRIC_FURNACE").capacity();
+        storage.setCharge(machine, capacity - 2);
+        String cap = coreauditPlace(helper, center.north(), "SMALL_CAPACITOR");
+        storage.setCharge(cap, 127);
+        storage.setCharge(gen, 10);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(storage.charge(machine) == capacity && storage.charge(cap) == 128
+                && storage.charge(gen) == 7, "fill machine, capacitor, then provider without losing charge");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void coreauditCargoChannelFilter(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 3));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        for (var dir : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.EAST)) {
+            level.setBlockAndUpdate(center.relative(dir, 3), Blocks.CHEST.defaultBlockState());
+            level.setBlockAndUpdate(center.relative(dir, 2), Blocks.PLAYER_WALL_HEAD.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,
+                            dir.getOpposite()));
+        }
+        var input = storage.machineState("cargo:" + coreauditPlace(helper, center.west(2), "CARGO_NODE_INPUT"));
+        var output = storage.machineState("cargo:" + coreauditPlace(helper, center.east(2), "CARGO_NODE_OUTPUT"));
+        var src = (net.minecraft.world.Container) level.getBlockEntity(center.west(3));
+        var dst = (net.minecraft.world.Container) level.getBlockEntity(center.east(3));
+        src.setItem(0, new ItemStack(Items.DIRT));
+        src.setItem(1, new ItemStack(Items.DIAMOND, 3));
+        input.putString("filter_type", "whitelist");
+        input.putBoolean("filter_lore", false);
+        input.putInt("channel", 15);
+        output.putInt("channel", 15);
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        route.run();
+        helper.assertTrue(dst.isEmpty(), "empty whitelist blocks transfers");
+        var filter = new net.minecraft.nbt.ListTag();
+        filter.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.DIAMOND)));
+        input.put("filter", filter);
+        output.putInt("channel", 0);
+        route.run();
+        helper.assertTrue(dst.isEmpty(), "channels 0 and 15 must stay isolated");
+        output.putInt("channel", 15);
+        route.run();
+        helper.assertTrue(dst.getItem(0).is(Items.DIAMOND) && dst.getItem(0).getCount() == 3
+                && src.getItem(0).is(Items.DIRT), "ignoring lore must still compare vanilla materials");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 330)
+    public void coreauditAltarLocksRing(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos altar = helper.absolutePos(new BlockPos(4, 2, 4));
+        level.setBlockAndUpdate(altar, Blocks.ENCHANTING_TABLE.defaultBlockState());
+        coreauditPlace(helper, altar, "ANCIENT_ALTAR");
+        var recipe = SlimefunRecipes.gridRecipes("ANCIENT_ALTAR").stream()
+                .filter(r -> "REINFORCED_SPAWNER".equals(r.out().sfId())).findFirst().orElseThrow();
+        int[] ring = {0, 1, 2, 5, 8, 7, 6, 3};
+        int[][] offsets = {{2,-2},{3,0},{2,2},{0,3},{-2,2},{-3,0},{-2,-2},{0,-3}};
+        List<ItemStack> inputs = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            var p = altar.offset(offsets[i][0], 0, offsets[i][1]);
+            level.setBlockAndUpdate(p, Blocks.DISPENSER.defaultBlockState());
+            coreauditPlace(helper, p, "ANCIENT_PEDESTAL");
+            inputs.add(recipe.grid()[ring[i]].stack());
+            storage.setPedestal(dim, p.getX(), p.getY(), p.getZ(), inputs.get(i), "");
+        }
+        var catalyst = recipe.grid()[4].stack();
+        helper.assertTrue(AncientAltar.matchAltar(catalyst, inputs.subList(0, 7)) == null, "reject short ring");
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        java.util.function.Consumer<BlockPos> use = pos -> net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT
+                .invoker().interact(player, level, hand, new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
+        player.setItemInHand(hand, catalyst.copy());
+        use.accept(altar);
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "first ritual starts");
+        player.setItemInHand(hand, catalyst.copy());
+        use.accept(altar);
+        helper.assertTrue(!player.getMainHandItem().isEmpty(), "ring cannot start two rituals");
+        var p = altar.offset(2, 0, -2);
+        use.accept(p);
+        helper.assertTrue(!storage.pedestalItem(dim, p.getX(), p.getY(), p.getZ()).isEmpty(), "reserved pedestal");
+        helper.runAfterDelay(300, () -> {
+            helper.assertTrue(storage.pedestalItem(dim, p.getX(), p.getY(), p.getZ()).isEmpty(), "ritual consumes ring");
+            helper.succeed();
+        });
+    }
 }

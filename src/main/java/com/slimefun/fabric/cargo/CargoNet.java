@@ -169,24 +169,26 @@ public final class CargoNet {
         return nodeState(storage, nodeKey).getIntOr("channel", 0);
     }
 
-    /** Item passes the node's filter (empty filter accepts everything). */
+    /** Basic outputs have no filter. Missing mode (legacy nodes) defaults to deny-list. */
     private static boolean passesFilter(SlimefunStorage storage, String nodeKey, ItemStack stack) {
+        if ("CARGO_NODE_OUTPUT".equals(storage.blockMap().get(nodeKey))) return true;
         CompoundTag state = nodeState(storage, nodeKey);
         ListTag filter = state.getListOrEmpty("filter");
-        if (filter.isEmpty()) {
-            return true;
-        }
         boolean strict = state.getBooleanOr("filter_lore", true);
-        String type = state.getStringOr("filter_type", "whitelist");
+        String type = state.getStringOr("filter_type", filter.isEmpty() ? "blacklist" : "whitelist");
         boolean match = false;
         for (Tag t : filter) {
             ItemStack f = Electric.decodeStack(t.asCompound().orElse(new CompoundTag()));
             if (f.isEmpty()) {
                 continue;
             }
-            if (strict ? ItemStack.isSameItemSameComponents(f, stack)
-                    : ItemStack.isSameItem(f, stack)
-                    || java.util.Objects.equals(SlimefunItems.idOf(f), SlimefunItems.idOf(stack))) {
+            if (!ItemStack.isSameItem(f, stack)) continue;
+            String id = SlimefunItems.idOf(f);
+            if (!java.util.Objects.equals(id, SlimefunItems.idOf(stack))) continue;
+            var name = net.minecraft.core.component.DataComponents.CUSTOM_NAME;
+            var lore = net.minecraft.core.component.DataComponents.LORE;
+            if (id != null || (java.util.Objects.equals(f.get(name), stack.get(name))
+                    && (!strict || java.util.Objects.equals(f.get(lore), stack.get(lore))))) {
                 match = true;
                 break;
             }

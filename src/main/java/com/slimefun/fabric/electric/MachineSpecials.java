@@ -61,7 +61,7 @@ final class MachineSpecials {
             Electric.MachineCfg cfg, CompoundTag state) {
         String kind = Electric.classOf(id);
         return switch (kind) {
-            case "ElectricFurnace" -> runTimed(state, 10, () -> furnace(level, state));
+            case "ElectricFurnace" -> furnace(level, state);
             case "ElectricGoldPan" -> runTimed(state, 3, () -> pan(state));
             case "ElectricDustWasher" -> runTimed(state, 5, () -> dustWash(state));
             case "AutoDrier" -> runTimed(state, 6, () -> drier(state));
@@ -375,7 +375,7 @@ final class MachineSpecials {
 
     // ---------------- machines ----------------
 
-    private static void furnace(ServerLevel level, CompoundTag state) {
+    private static boolean furnace(ServerLevel level, CompoundTag state) {
         List<ItemStack> ins = inputs(state);
         var rm = level.getServer().getRecipeManager();
         for (ItemStack in : ins) {
@@ -383,13 +383,16 @@ final class MachineSpecials {
                     net.minecraft.world.item.crafting.RecipeType.SMELTING,
                     new net.minecraft.world.item.crafting.SingleRecipeInput(in), level);
             if (found.isPresent()) {
-                ItemStack result = found.get().value()
-                        .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(in));
-                take(state, s -> s == in || ItemStack.isSameItemSameComponents(s, in), 1);
-                give(state, result);
-                return;
+                return runTimed(state, 10, () -> {
+                    ItemStack result = found.get().value()
+                            .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(in));
+                    take(state, s -> ItemStack.isSameItemSameComponents(s, in), 1);
+                    give(state, result);
+                });
             }
         }
+        state.putInt("progress", 0);
+        return false;
     }
 
     private static void pan(CompoundTag state) {
