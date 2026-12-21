@@ -3888,4 +3888,77 @@ public final class SlimefunGameTest {
                 "the chopping counter should emit chopped banana");
         helper.succeed();
     }
+
+    /** Supreme Thornium helmet: worn piece applies night vision, conduit power,
+     *  and water breathing for 600 ticks. Amplifier is 0-based (level 1 in data). */
+    @GameTest(maxTicks = 40)
+    public void supremegearThorniumHelmetAppliesEffects(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                SlimefunItems.stack("SUPREME_HELMET_THORNIUM"));
+        helper.runAtTickTime(20, () -> {
+            var night = player.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+            var conduit = player.getEffect(net.minecraft.world.effect.MobEffects.CONDUIT_POWER);
+            var water = player.getEffect(net.minecraft.world.effect.MobEffects.WATER_BREATHING);
+            helper.assertTrue(night != null && night.getAmplifier() == 0 && night.getDuration() <= 600
+                            && night.getDuration() > 500,
+                    "thornium helmet night vision, got " + night);
+            helper.assertTrue(conduit != null && conduit.getAmplifier() == 0,
+                    "thornium helmet conduit power");
+            helper.assertTrue(water != null && water.getAmplifier() == 0,
+                    "thornium helmet water breathing");
+            helper.succeed();
+        });
+    }
+
+    /** Supreme tier helmet uses amplifier 2 (data level 3) and does not grant
+     *  chestplate effects — effects are per piece, not a set bonus. */
+    @GameTest(maxTicks = 40)
+    public void supremegearSupremeHelmetAmplifierAndNoSetBonus(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                SlimefunItems.stack("SUPREME_HELMET_SUPREME"));
+        helper.runAtTickTime(20, () -> {
+            var night = player.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+            helper.assertTrue(night != null && night.getAmplifier() == 2,
+                    "supreme helmet amplifier should be 2, got " + night);
+            helper.assertTrue(!player.hasEffect(net.minecraft.world.effect.MobEffects.STRENGTH),
+                    "helmet alone must not grant chestplate strength");
+            helper.succeed();
+        });
+    }
+
+    /** Supreme Thornium boots apply dolphin's grace and fire resistance only. */
+    @GameTest(maxTicks = 40)
+    public void supremegearThorniumBootsApplyEffects(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,
+                SlimefunItems.stack("SUPREME_BOOTS_THORNIUM"));
+        helper.runAtTickTime(20, () -> {
+            helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.DOLPHINS_GRACE),
+                    "thornium boots dolphin's grace");
+            helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE),
+                    "thornium boots fire resistance");
+            helper.assertTrue(!player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION),
+                    "boots must not grant helmet effects");
+            helper.succeed();
+        });
+    }
+
+    /** Basic adamantium helmet has no potion effects (upstream skips adamantium/aurum/titanium). */
+    @GameTest(maxTicks = 40)
+    public void supremegearBasicHelmetHasNoEffects(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                SlimefunItems.stack("SUPREME_ADAMANTIUM_HELMET"));
+        helper.runAtTickTime(20, () -> {
+            helper.assertTrue(!player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION),
+                    "basic helmet must not apply thornium effects");
+            helper.succeed();
+        });
+    }
 }
