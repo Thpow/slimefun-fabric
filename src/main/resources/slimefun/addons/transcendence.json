@@ -1,7 +1,7 @@
 {
  "id": "transcendence",
  "name": "TranscEndence",
- "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). The oscillator/annihilator/cycler/stabilizer/overloader machines and daxi effects are not implemented.",
+ "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). Implemented: nanobot crafter multiblock recipes; quirp annihilator/cycler/stabilizer as standard electric machines (1024 J cap, 256 J/t, 8 s crafts, upstream recipes); quirp oscillator and zot overloader as custom End-only machines (TransMachines) — oscillator emits a random quirp every ~5 s for 128 J with polarizer-affined spin chances (vertical/horizontal polarizer in an input slot, affinity 40), overloader charges zots with visible-lore charge (1 quirp same spin / 16 off-spin per point, 1024 J per point, 1000 points to charge into tier-2 zots); daxi consume-once permanent effects with death refund. Deviations: oscillator/overloader use the standard 2-input/6-output machine GUI instead of upstream's custom chest menu layouts (zot goes in one input slot, quirps in the other); oscillator production cadence is per-block rather than one global upstream decrement counter; daxi armor-stand summon animation and unstable-ingot instability/insta-death mechanic are not ported.",
  "items": {
   "TE_INFO": {
    "base": "WRITTEN_BOOK",
@@ -2196,5 +2196,183 @@
     "ZOT_OVERLOADER"
    ]
   }
- ]
+ ],
+ "electric": {
+  "machineConfig": {
+   "QUIRP_ANNIHILATOR": {
+    "capacity": 1024,
+    "energy": 256,
+    "speed": 1,
+    "class": "QuirpAnnihilator"
+   },
+   "QUIRP_CYCLER": {
+    "capacity": 1024,
+    "energy": 256,
+    "speed": 1,
+    "class": "QuirpCycler"
+   },
+   "STABILIZER": {
+    "capacity": 1024,
+    "energy": 256,
+    "speed": 1,
+    "class": "Stabilizer"
+   }
+  },
+  "machineRecipes": {
+   "QuirpAnnihilator": [
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_UP"
+      },
+      {
+       "sf": "QUIRP_DOWN"
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRPCONDENSATE"
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_LEFT"
+      },
+      {
+       "sf": "QUIRP_RIGHT"
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRPCONDENSATE"
+      }
+     ]
+    }
+   ],
+   "QuirpCycler": [
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_UP"
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRP_RIGHT"
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_RIGHT"
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRP_DOWN"
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_DOWN"
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRP_LEFT"
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_LEFT"
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRP_UP"
+      }
+     ]
+    }
+   ],
+   "Stabilizer": [
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "UNSTABLEINGOT"
+      },
+      {
+       "sf": "QUIRPCONDENSATE"
+      }
+     ],
+     "out": [
+      {
+       "sf": "UNSTABLEINGOT2"
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "UNSTABLEINGOT2"
+      },
+      {
+       "sf": "QUIRPCONDENSATE"
+      }
+     ],
+     "out": [
+      {
+       "sf": "UNSTABLEINGOT3"
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "UNSTABLEINGOT3"
+      },
+      {
+       "sf": "QUIRPCONDENSATE"
+      }
+     ],
+     "out": [
+      {
+       "sf": "UNSTABLEINGOT4"
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "UNSTABLEINGOT4"
+      },
+      {
+       "sf": "QUIRPCONDENSATE"
+      }
+     ],
+     "out": [
+      {
+       "sf": "STABLEINGOT"
+      }
+     ]
+    }
+   ]
+  }
+ }
 }
