@@ -51,6 +51,10 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                 java.util.List.of("ALCHEMICAL", "HISTORICAL", "CELESTIAL")));
         SPELLS.put("GROW_UP", new SpellDef("GROW_UP", 360, false, 5, true, 50, true,
                 java.util.List.of("MECHANICAL", "ANIMAL", "VOID")));
+        SPELLS.put("HEARTHSTONE", new SpellDef("HEARTHSTONE", 300, true, 0, false, 25, false,
+                java.util.List.of("MECHANICAL", "HUMAN", "PHILOSOPHICAL")));
+        SPELLS.put("BLOOD_MAGICS", new SpellDef("BLOOD_MAGICS", 100, true, 7, false, 20, false,
+                java.util.List.of("ALCHEMICAL", "HISTORICAL", "PHILOSOPHICAL")));
     }
 
     /** Slot line prefix — upstream stave lore: "<SLOT_NAME>" then "Spell: X" / "Crysta: N".
@@ -210,6 +214,29 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                     } else if (entity instanceof net.minecraft.world.entity.monster.Phantom phantom) {
                         phantom.setPhantomSize(phantom.getPhantomSize() + 1);
                     }
+                }
+            }
+            case "HEARTHSTONE" -> {
+                // upstream: ticking 10s cast then teleport to bed spawn — port casts
+                // instantly (deviation documented in pack description)
+                var respawnConfig = sp.getRespawnConfig();
+                net.minecraft.core.BlockPos bed = respawnConfig != null ? respawnConfig.respawnData().pos() : null;
+                if (bed != null && respawnConfig.respawnData().dimension().equals(level.dimension())) {
+                    sp.teleportTo(bed.getX() + 0.5, bed.getY() + 1, bed.getZ() + 0.5);
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.DRIPPING_HONEY, sp.getX(), sp.getY() + 1, sp.getZ(), 10, .4, .4, .4, 0);
+                } else {
+                    sp.sendSystemMessage(Component.literal("You have no bed to return to."));
+                }
+            }
+            case "BLOOD_MAGICS" -> {
+                // upstream: damages all living entities in range for 2x tier, bypassing armor
+                double range = spell.range(tier);
+                var box = new net.minecraft.world.phys.AABB(sp.blockPosition()).inflate(range);
+                for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box)) {
+                    if (entity.getUUID().equals(sp.getUUID())) continue;
+                    entity.hurtServer((net.minecraft.server.level.ServerLevel) level,
+                            sp.damageSources().magic(), (float) (2 * tier));
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.DAMAGE_INDICATOR, entity.getX(), entity.getY() + 1, entity.getZ(), 5, .3, .3, .3, 0);
                 }
             }
             case "CALL_LIGHTNING" -> {
