@@ -1,6 +1,5 @@
 package com.slimefun.fabric;
 
-import com.google.gson.JsonObject;
 import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import com.slimefun.fabric.crafting.SlimefunRecipes.GridRecipe;
@@ -33,16 +32,8 @@ public final class KitchenMechanics {
 
     private KitchenMechanics() {}
 
-    /** After recipe loading, before Electric.init/register so counters receive their own menus. */
+    /** Registers the server-side food preparation and Kitchen multiblock handlers. */
     public static void register() {
-        for (String station : POWER.keySet()) {
-            JsonObject cfg = new JsonObject();
-            cfg.addProperty("class", "KitchenCounter");
-            cfg.addProperty("capacity", 2500);
-            cfg.addProperty("energy", 50);
-            cfg.addProperty("speed", 1);
-            SlimefunData.electric.getAsJsonObject("machineConfig").add("CLT_COUNTER_" + station, cfg);
-        }
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> hand == InteractionHand.MAIN_HAND
                 ? interact(player, level, hit.getBlockPos()) : InteractionResult.PASS);
     }

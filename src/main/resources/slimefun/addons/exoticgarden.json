@@ -1,7 +1,7 @@
 {
  "id": "exoticgarden",
  "name": "ExoticGarden",
- "description": "Exotic Garden: berries, plants, fruit trees, juices, food and magical resource plants. Kitchen multiblock recipes are mapped to the Enhanced Crafting Table; plant/harvest mechanics are represented as INTERACT entries (grass breaking, bush/tree harvesting, essence harvest) and are guide documentation only.",
+  "description": "Exotic Garden: berries, plants, fruit trees, juices, food and magical resource plants. The Kitchen multiblock executes its source-defined dispenser-input/furnace-output cooking loop. Plant/harvest mechanics are represented as INTERACT entries (grass breaking, bush/tree harvesting, essence harvest) and are guide documentation only.",
  "items": {
   "KITCHEN": {
    "base": "CAULDRON",
