@@ -1,7 +1,7 @@
 {
  "id": "slimefunorechunks",
  "name": "SlimefunOreChunks",
- "description": "Adds ore chunks for every Slimefun metal, mined by the GEO Miner and crushed or smelted into dusts/ingots. The actual GEO resource supply distribution is not implemented; chunks only drop via GEO_MINER guide wiring.",
+ "description": "Adds ore chunks for every Slimefun metal, mined by the GEO Miner and crushed or smelted into dusts/ingots. Overworld GEO supplies use each upstream amplifier's exact [2a, 18+4a) range and are zero in other dimensions.",
  "items": {
   "IRON_ORE_CHUNK": {
    "base": "PLAYER_HEAD",
