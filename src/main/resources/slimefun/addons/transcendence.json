@@ -1,7 +1,7 @@
 {
  "id": "transcendence",
  "name": "TranscEndence",
- "description": "End-game particle physics: quirps, zots and daxis (data port of Sfiguz7's TranscEndence). Daxis apply consume-once effects, persist them across reconnects, and refund stable blocks on death. Deviations: oscillator/annihilator/cycler/stabilizer/overloader machine behavior is not implemented; upstream TranscEndence Java source is unavailable in the local upstream checkout, so these machine behaviors were not inferred from item data.",
+ "description": "End-game particle physics: quirps, zots and daxis (data port of Sfiguz7's TranscEndence). Daxis apply consume-once effects, persist them across reconnects, and refund stable blocks on death. Deviations: the upstream machine behaviors for the Quirp Oscillator, Quirp Annihilator, Quirp Cycler, Stabilizer, and Zot Overloader are not implemented yet; corresponding upstream Java sources are available in the local checkout.",
  "items": {
   "TE_INFO": {
    "base": "WRITTEN_BOOK",
