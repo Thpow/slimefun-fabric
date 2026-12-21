@@ -55,6 +55,14 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                 java.util.List.of("MECHANICAL", "HUMAN", "PHILOSOPHICAL")));
         SPELLS.put("BLOOD_MAGICS", new SpellDef("BLOOD_MAGICS", 100, true, 7, false, 20, false,
                 java.util.List.of("ALCHEMICAL", "HISTORICAL", "PHILOSOPHICAL")));
+        SPELLS.put("BREAK", new SpellDef("BREAK", 10, true, 50, true, 5, true,
+                java.util.List.of("ELEMENTAL", "MECHANICAL", "ALCHEMICAL")));
+        SPELLS.put("ENDERMANS_VEIL", new SpellDef("ENDERMANS_VEIL", 20, true, 20, false, 20, true,
+                java.util.List.of("ELEMENTAL", "HISTORICAL", "PHILOSOPHICAL")));
+        SPELLS.put("SHROUD", new SpellDef("SHROUD", 40, true, 10, true, 5, true,
+                java.util.List.of("ALCHEMICAL", "HUMAN", "VOID")));
+        SPELLS.put("PHILOSOPHERS_STONE", new SpellDef("PHILOSOPHERS_STONE", 10, true, 50, true, 5, true,
+                java.util.List.of("ELEMENTAL", "ALCHEMICAL", "PHILOSOPHICAL")));
     }
 
     /** Slot line prefix — upstream stave lore: "<SLOT_NAME>" then "Spell: X" / "Crysta: N".
@@ -237,6 +245,84 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                     entity.hurtServer((net.minecraft.server.level.ServerLevel) level,
                             sp.damageSources().magic(), (float) (2 * tier));
                     level.sendParticles(net.minecraft.core.particles.ParticleTypes.DAMAGE_INDICATOR, entity.getX(), entity.getY() + 1, entity.getZ(), 5, .3, .3, .3, 0);
+                }
+            }
+            case "BREAK" -> {
+                // upstream: breaks the exact block the caster targets within range
+                var hit = sp.pick(spell.range(tier), 0, false);
+                if (hit instanceof net.minecraft.world.phys.BlockHitResult blockHit) {
+                    var pos = blockHit.getBlockPos();
+                    if (!level.getBlockState(pos).isAir() && level.getBlockState(pos).getDestroySpeed(level, pos) >= 0) {
+                        level.destroyBlock(pos, true, sp);
+                    }
+                }
+            }
+            case "ENDERMANS_VEIL" -> {
+                // upstream: random teleport within +/- range horizontally (enderman-style)
+                double range = spell.range(tier);
+                var random = level.getRandom();
+                for (int attempt = 0; attempt < 10; attempt++) {
+                    double dx = (random.nextDouble() * 2 - 1) * range;
+                    double dz = (random.nextDouble() * 2 - 1) * range;
+                    var target = net.minecraft.core.BlockPos.containing(sp.getX() + dx, sp.getY(), sp.getZ() + dz);
+                    // scan upward for air like upstream tryIncreaseY
+                    for (int up = 0; up < 10 && !level.getBlockState(target).isAir(); up++) {
+                        target = target.above();
+                    }
+                    if (level.getBlockState(target).isAir() && level.getBlockState(target.above()).isAir()) {
+                        sp.teleportTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5);
+                        level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, sp.getX(), sp.getY() + 1, sp.getZ(), 10, .3, .3, .3, 0);
+                        break;
+                    }
+                }
+            }
+            case "SHROUD" -> {
+                // upstream: blindness 20s + wither 10s on all living entities in range
+                double range = spell.range(tier);
+                var box = new net.minecraft.world.phys.AABB(sp.blockPosition()).inflate(range);
+                for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box)) {
+                    if (entity.getUUID().equals(sp.getUUID())) continue;
+                    var blindness = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.parse("minecraft:blindness"));
+                    var wither = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.parse("minecraft:wither"));
+                    blindness.ifPresent(h -> entity.addEffect(new net.minecraft.world.effect.MobEffectInstance(h, 400, 0)));
+                    wither.ifPresent(h -> entity.addEffect(new net.minecraft.world.effect.MobEffectInstance(h, 200, 0)));
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.ITEM_SLIME, entity.getX(), entity.getY() + 1, entity.getZ(), 2, .3, .3, .3, 0);
+                }
+            }
+            case "PHILOSOPHERS_STONE" -> {
+                // upstream: transmutes the targeted block into a random material —
+                // 5% rare metal blocks, 35% ores, 60% common stone-type materials
+                var hit = sp.pick(spell.range(tier), 0, false);
+                if (hit instanceof net.minecraft.world.phys.BlockHitResult blockHit) {
+                    var pos = blockHit.getBlockPos();
+                    var state = level.getBlockState(pos);
+                    if (!state.isAir() && state.getDestroySpeed(level, pos) >= 0) {
+                        var random = level.getRandom();
+                        int roll = random.nextInt(100);
+                        net.minecraft.world.level.block.Block result;
+                        if (roll > 95) {
+                            var rare = new net.minecraft.world.level.block.Block[] {
+                                net.minecraft.world.level.block.Blocks.RAW_COPPER_BLOCK, net.minecraft.world.level.block.Blocks.IRON_BLOCK,
+                                net.minecraft.world.level.block.Blocks.EMERALD_BLOCK, net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK,
+                                net.minecraft.world.level.block.Blocks.GOLD_BLOCK};
+                            result = rare[random.nextInt(rare.length)];
+                        } else if (roll > 60) {
+                            var uncommon = new net.minecraft.world.level.block.Block[] {
+                                net.minecraft.world.level.block.Blocks.COAL_ORE, net.minecraft.world.level.block.Blocks.IRON_ORE,
+                                net.minecraft.world.level.block.Blocks.COPPER_ORE, net.minecraft.world.level.block.Blocks.GOLD_ORE,
+                                net.minecraft.world.level.block.Blocks.REDSTONE_ORE, net.minecraft.world.level.block.Blocks.LAPIS_ORE,
+                                net.minecraft.world.level.block.Blocks.DIAMOND_ORE, net.minecraft.world.level.block.Blocks.EMERALD_ORE};
+                            result = uncommon[random.nextInt(uncommon.length)];
+                        } else {
+                            var common = new net.minecraft.world.level.block.Block[] {
+                                net.minecraft.world.level.block.Blocks.STONE, net.minecraft.world.level.block.Blocks.COBBLESTONE,
+                                net.minecraft.world.level.block.Blocks.DIRT, net.minecraft.world.level.block.Blocks.GRAVEL,
+                                net.minecraft.world.level.block.Blocks.SAND, net.minecraft.world.level.block.Blocks.ANDESITE,
+                                net.minecraft.world.level.block.Blocks.DIORITE, net.minecraft.world.level.block.Blocks.GRANITE};
+                            result = common[random.nextInt(common.length)];
+                        }
+                        level.setBlockAndUpdate(pos, result.defaultBlockState());
+                    }
                 }
             }
             case "CALL_LIGHTNING" -> {
