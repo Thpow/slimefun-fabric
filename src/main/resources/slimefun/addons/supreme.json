@@ -1,7 +1,7 @@
 {
   "id": "supreme",
   "name": "Supreme",
-  "description": "Supreme expansion: resource cores, alloy components, tiered fabricator machines, quarries, mob-tech cards and god-tier gear. Thornium armor effects/tiered gear enchantments match upstream; god-tier soulbound, unbreakable and protective-armor behavior is implemented by SupremeGearAbilities. MobTech handheld capture, nearby-mob collectors and Tech Generator card processing match upstream; simple MobTech keeps this pack's unsuffixed item ids instead of upstream's _0 registration ids. Fabricators, tech mutation/robotic progression and quarries remain approximated with core classes; unimplemented mechanics are listed in item lore.",
+  "description": "Supreme expansion: resource cores, alloy components, tiered fabricator machines, quarries, mob-tech cards and god-tier gear. Thornium armor effects/tiered gear enchantments match upstream; god-tier soulbound, unbreakable and protective-armor behavior is implemented by SupremeGearAbilities. MobTech handheld capture, nearby-mob collectors, Tech Generator card processing and Tech Robotic upgrades match upstream; MobTech tiers use visible item names/lore rather than separate upstream suffixed item ids, and simple MobTech keeps this pack's unsuffixed ids. Fabricators, tech mutation and quarries remain approximated with core classes; unimplemented mechanics are listed in item lore.",
   "items": {
     "SUPREME_ADAMANTIUM_HELMET": {
       "base": "DIAMOND_HELMET",
@@ -4117,7 +4117,8 @@
         "text": "Tech Generator",
         "color": 5636090
       },
-      "class": "SlimefunItem"
+      "class": "SlimefunItem",
+      "radioactive": 1
     },
     "SUPREME_TECH_MUTATION_I": {
       "base": "SLIME_BLOCK",
@@ -4165,7 +4166,8 @@
         "text": "Tech Robotic",
         "color": 5636090
       },
-      "class": "SlimefunItem"
+      "class": "SlimefunItem",
+      "radioactive": 5
     },
     "SUPREME_TECH_ROBOTIC_II": {
       "base": "POLISHED_BLACKSTONE",
@@ -4177,7 +4179,8 @@
         "text": "Tech Robotic II",
         "color": 5636090
       },
-      "class": "SlimefunItem"
+      "class": "SlimefunItem",
+      "radioactive": 5
     },
     "SUPREME_TECH_ROBOTIC_III": {
       "base": "POLISHED_BLACKSTONE",
@@ -4189,7 +4192,8 @@
         "text": "Tech Robotic III",
         "color": 5636090
       },
-      "class": "SlimefunItem"
+      "class": "SlimefunItem",
+      "radioactive": 5
     },
     "SUPREME_SUPREME_NUGGET": {
       "base": "PLAYER_HEAD",
@@ -7487,7 +7491,8 @@
         "text": "Common Bee",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 1
     },
     "SUPREME_BERSERK_BEE": {
       "base": "PLAYER_HEAD",
@@ -7500,7 +7505,8 @@
         "text": "Berserk Mutant Bee",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 10
     },
     "SUPREME_ACCELERATION_BEE": {
       "base": "PLAYER_HEAD",
@@ -7513,7 +7519,8 @@
         "text": "Robotic Bee Accelerator",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 3
     },
     "SUPREME_INTELLIGENCE_BEE": {
       "base": "PLAYER_HEAD",
@@ -7526,7 +7533,8 @@
         "text": "Intelligent Mutant Bee",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 10
     },
     "SUPREME_EFFICIENCY_BEE": {
       "base": "PLAYER_HEAD",
@@ -7539,7 +7547,8 @@
         "text": "Efficient Robotic Bee",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 3
     },
     "SUPREME_LUCK_BEE": {
       "base": "PLAYER_HEAD",
@@ -7552,7 +7561,8 @@
         "text": "Lucky Mutant Bee",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 10
     },
     "SUPREME_CLONING_BEE": {
       "base": "PLAYER_HEAD",
@@ -7565,7 +7575,8 @@
         "text": "Cloner Robotic Bee",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 3
     },
     "SUPREME_SIMPLE_GOLEM": {
       "base": "PLAYER_HEAD",
@@ -7578,7 +7589,8 @@
         "text": "Common Golem",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 1
     },
     "SUPREME_BERSERK_GOLEM": {
       "base": "PLAYER_HEAD",
@@ -7591,7 +7603,8 @@
         "text": "Berserk Mutant Golem",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 10
     },
     "SUPREME_ACCELERATION_GOLEM": {
       "base": "PLAYER_HEAD",
@@ -7604,7 +7617,8 @@
         "text": "Robotic Accelerator Golem",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 3
     },
     "SUPREME_INTELLIGENCE_GOLEM": {
       "base": "PLAYER_HEAD",
@@ -7617,7 +7631,8 @@
         "text": "Intelligent Mutant Golem",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 10
     },
     "SUPREME_EFFICIENCY_GOLEM": {
       "base": "PLAYER_HEAD",
@@ -7630,7 +7645,8 @@
         "text": "Efficient Robotic Golem",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 3
     },
     "SUPREME_LOCK_GOLEM": {
       "base": "PLAYER_HEAD",
@@ -7643,7 +7659,8 @@
         "text": "Lucky Mutant Golem",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 10
     },
     "SUPREME_CLONING_GOLEM": {
       "base": "PLAYER_HEAD",
@@ -7656,7 +7673,8 @@
         "text": "Cloner Robotic Golem",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 3
     },
     "SUPREME_SIMPLE_ZOMBIE": {
       "base": "PLAYER_HEAD",
@@ -7669,7 +7687,8 @@
         "text": "Common Zombie",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 1
     },
     "SUPREME_BERSERK_ZOMBIE": {
       "base": "PLAYER_HEAD",
@@ -7682,7 +7701,8 @@
         "text": "Berserk Mutant Zombie",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 10
     },
     "SUPREME_ACCELERATION_ZOMBIE": {
       "base": "PLAYER_HEAD",
@@ -7695,7 +7715,8 @@
         "text": "Robotic Zombie Accelerator",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 3
     },
     "SUPREME_INTELLIGENCE_ZOMBIE": {
       "base": "PLAYER_HEAD",
@@ -7708,7 +7729,8 @@
         "text": "Intelligent Mutant Zombie",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 10
     },
     "SUPREME_EFFICIENCY_ZOMBIE": {
       "base": "PLAYER_HEAD",
@@ -7721,7 +7743,8 @@
         "text": "Efficient Robotic Zombie",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 3
     },
     "SUPREME_LUCK_ZOMBIE": {
       "base": "PLAYER_HEAD",
@@ -7734,7 +7757,8 @@
         "text": "Lucky Mutant Zombie",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 10
     },
     "SUPREME_CLONING_ZOMBIE": {
       "base": "PLAYER_HEAD",
@@ -7747,7 +7771,8 @@
         "text": "Cloner Robotic Zombie",
         "color": 5636090
       },
-      "group": "supreme_main"
+      "group": "supreme_main",
+      "radioactive": 3
     }
   },
   "groups": {
