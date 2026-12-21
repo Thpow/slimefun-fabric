@@ -43,7 +43,7 @@ placement, and broken-spawner unplaceability now match upstream through visible
 | luckyblocks | Slimefun-Addon-Community/LuckyBlocks | **Done** | break→weighted roll, no self-drop (GameTest-covered). Gap: worldgen spawns |
 | miniblocks | TheRealEzCoins/MiniBlocks | Partial | block reducer/expander recipes; placement of mini heads is cosmetic |
 | mobcapturer | Slimefun-Addon-Community/MobCapturer | Mostly done | cannon hitscan + pellet + NBT-faithful eggs. Gaps: upstream protection/claim hooks, ignore-list config |
-| networks | Sefiraat/Networks | Mostly done | controller scan, grid GUIs, cell/import/export/trash/greedy/monitor/vacuum. Gaps: network power/capacitors, grabber/pusher, wireless, control X/V, auto-crafters + blueprints, quantum storage, remotes, probe/crayon/configurator, crafting-grid crafting |
+| networks | Sefiraat/Networks | Mostly done | controller scan, grid GUIs, cell/import/export/trash/greedy/monitor/vacuum, network power/capacitors, grabber/pusher (incl. vanilla variants), wireless TX/RX, recipe encoder + auto-crafters, crafting-grid crafting. Gaps: control X/V, quantum storage, remotes, probe/crayon/configurator polish |
 | potionexpansion | Slimefun-Addon-Community/PotionExpansion | Done | sight potions show ore paths via particles |
 | privatestorage | Slimefun-Addon-Community/PrivateStorage | Mostly done | StorageMechanics: persisted inventories + owner checks for safes/chests. Gap: verify all 24 tiers |
 | relicsofcthonia | FN-FAL113/RelicsOfCthonia | Partial | offhand uses + voiders work. Gaps: drop-condition RNG, piglin bartering, holocron protection checks |
