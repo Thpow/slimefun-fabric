@@ -13,6 +13,7 @@ public final class GalactifunMachines {
     private static final String REACTOR = "GF_CHEMICAL_REACTOR";
     private static final String FILLER = "GF_OXYGEN_FILLER";
     private static final String OXYGEN = "GF_ATMOSPHERIC_GAS_OXYGEN";
+    private static final int REACTOR_OUTPUT_TICKS = 20;
 
     private GalactifunMachines() {}
 
@@ -33,7 +34,7 @@ public final class GalactifunMachines {
         MachineContainer inventory = new MachineContainer(storage, key);
         if (FILLER.equals(id)) return fill(inventory);
         CompoundTag state = storage.machineState(key);
-        boolean worked = process(inventory, state, REACTOR.equals(id));
+        boolean worked = REACTOR.equals(id) ? react(inventory, state) : electrolyze(inventory, state);
         storage.touchMachines();
         return worked;
     }
@@ -58,46 +59,139 @@ public final class GalactifunMachines {
         return false;
     }
 
-    // InfinityLib MachineBlock.addRecipe takes OUTPUT first. The seven synthesis recipes
-    // in BaseItems are exactly the inverse of Electrolyzer's non-dust conversions.
-    private static boolean process(MachineContainer inv, CompoundTag state, boolean reverse) {
-        ItemStack first = inv.getItem(0), second = inv.getItem(1);
-        if (!first.isEmpty() || !second.isEmpty()) {
-            for (var recipe : Electric.recipesFor(ELECTROLYZER)) {
-                String source = recipe.in().getFirst().sfId();
-                if (reverse && ("GF_MOON_DUST".equals(source) || "GF_MARS_DUST".equals(source))) continue;
-                List<Ingredient> inputs = reverse ? recipe.out() : recipe.in();
-                int slot = match(inputs, first, second) ? 0 : match(inputs, second, first) ? 1 : -1;
-                if (slot < 0) continue;
-                String operation = source == null ? recipe.in().getFirst().item().toString() : source;
-                int ticks = recipe.seconds() * 2;
-                int progress = operation.equals(state.getStringOr("gf_operation", ""))
-                        ? state.getIntOr("progress", 0) : 0;
-                state.putString("gf_operation", operation);
-                state.putInt("progress_max", ticks);
-                if (progress + 1 < ticks) {
-                    state.putInt("progress", progress + 1);
-                    return true;
-                }
-                List<Ingredient> outputs = reverse ? recipe.in() : recipe.out();
-                if (!output(inv, outputs.stream().map(Ingredient::stack).toList())) return false;
-                inv.removeItem(slot, inputs.getFirst().count());
-                if (inputs.size() == 2) inv.removeItem(1 - slot, inputs.getLast().count());
-                state.putInt("progress", 0);
+    private static boolean electrolyze(MachineContainer inv, CompoundTag state) {
+        var recipes = Electric.recipesFor(ELECTROLYZER);
+        int active = state.getIntOr("gf_recipe", -1);
+        if (active >= 0) {
+            if (active >= recipes.size()) {
+                clearOperation(state);
+                return false;
+            }
+            Electric.MRecipe recipe = recipes.get(active);
+            int ticks = recipe.seconds() * 2;
+            int progress = state.getIntOr("progress", 0) + 1;
+            state.putInt("progress_max", ticks);
+            if (progress < ticks) {
+                state.putInt("progress", progress);
                 return true;
             }
+            state.putInt("progress", ticks);
+            if (!output(inv, recipe.out().stream().map(Ingredient::stack).toList())) return false;
+            clearOperation(state);
+            return true;
         }
-        state.remove("gf_operation");
-        state.putInt("progress", 0);
+
+        for (int i = 0; i < recipes.size(); i++) {
+            Electric.MRecipe recipe = recipes.get(i);
+            if (recipe.in().size() != 1) continue;
+            Ingredient input = recipe.in().getFirst();
+            int slot = inputSlot(inv, input);
+            if (slot < 0) continue;
+            List<ItemStack> products = recipe.out().stream().map(Ingredient::stack).toList();
+            if (!canOutput(inv, products)) return false;
+            inv.removeItem(slot, input.count());
+            state.putInt("gf_recipe", i);
+            state.putInt("progress", 1);
+            state.putInt("progress_max", recipe.seconds() * 2);
+            return true;
+        }
+        clearOperation(state);
         return false;
     }
 
-    private static boolean match(List<Ingredient> inputs, ItemStack a, ItemStack b) {
-        return inputs.getFirst().matches(a) && (inputs.size() == 1 || inputs.getLast().matches(b));
+    // InfinityLib MachineBlock.addRecipe takes OUTPUT first. The seven synthesis recipes
+    // in BaseItems are exactly the inverse of Electrolyzer's non-dust conversions.
+    private static boolean react(MachineContainer inv, CompoundTag state) {
+        clearOperation(state);
+        int phase = state.getIntOr("gf_reactor_phase", 0) + 1;
+        if (phase < REACTOR_OUTPUT_TICKS) {
+            state.putInt("gf_reactor_phase", phase);
+            return true;
+        }
+        state.putInt("gf_reactor_phase", 0);
+        for (var recipe : Electric.recipesFor(ELECTROLYZER)) {
+            String source = recipe.in().getFirst().sfId();
+            if ("GF_MOON_DUST".equals(source) || "GF_MARS_DUST".equals(source)) continue;
+            List<Ingredient> inputs = recipe.out();
+            if (!hasAll(inv, inputs)) continue;
+            ItemStack product = recipe.in().getFirst().stack();
+            if (!pushPartial(inv, product)) return false;
+            for (Ingredient input : inputs) consume(inv, input);
+            return true;
+        }
+        return false;
+    }
+
+    private static void clearOperation(CompoundTag state) {
+        state.remove("gf_recipe");
+        state.remove("gf_operation");
+        state.remove("progress");
+        state.remove("progress_max");
+    }
+
+    private static int inputSlot(MachineContainer inv, Ingredient input) {
+        for (int slot = 0; slot < 2; slot++) {
+            if (input.matches(inv.getItem(slot))) return slot;
+        }
+        return -1;
+    }
+
+    private static boolean hasAll(MachineContainer inv, List<Ingredient> inputs) {
+        for (Ingredient input : inputs) {
+            int available = 0;
+            for (int slot = 0; slot < 2; slot++) {
+                ItemStack stack = inv.getItem(slot);
+                if (input.matchesIgnoreCount(stack)) available += stack.getCount();
+            }
+            if (available < input.count()) return false;
+        }
+        return true;
+    }
+
+    private static void consume(MachineContainer inv, Ingredient input) {
+        int remaining = input.count();
+        for (int slot = 0; slot < 2 && remaining > 0; slot++) {
+            ItemStack stack = inv.getItem(slot);
+            if (!input.matchesIgnoreCount(stack)) continue;
+            int amount = Math.min(remaining, stack.getCount());
+            inv.removeItem(slot, amount);
+            remaining -= amount;
+        }
+    }
+
+    private static boolean pushPartial(MachineContainer inv, ItemStack product) {
+        ItemStack remaining = product.copy();
+        for (int slot = 2; slot < 8 && !remaining.isEmpty(); slot++) {
+            ItemStack current = inv.getItem(slot);
+            if (current.isEmpty() || !ItemStack.isSameItemSameComponents(current, remaining)) continue;
+            int amount = Math.min(remaining.getCount(), current.getMaxStackSize() - current.getCount());
+            if (amount <= 0) continue;
+            current.grow(amount);
+            inv.setItem(slot, current);
+            remaining.shrink(amount);
+        }
+        for (int slot = 2; slot < 8 && !remaining.isEmpty(); slot++) {
+            if (!inv.getItem(slot).isEmpty()) continue;
+            int amount = Math.min(remaining.getCount(), remaining.getMaxStackSize());
+            inv.setItem(slot, remaining.copyWithCount(amount));
+            remaining.shrink(amount);
+        }
+        return remaining.getCount() < product.getCount();
+    }
+
+    private static boolean canOutput(MachineContainer inv, List<ItemStack> products) {
+        return planOutput(inv, products) != null;
     }
 
     /** Plan the complete batch on detached stacks before changing any inventory slot. */
     private static boolean output(MachineContainer inv, List<ItemStack> products) {
+        ItemStack[] slots = planOutput(inv, products);
+        if (slots == null) return false;
+        for (int i = 0; i < slots.length; i++) inv.setItem(i + 2, slots[i]);
+        return true;
+    }
+
+    private static ItemStack[] planOutput(MachineContainer inv, List<ItemStack> products) {
         ItemStack[] slots = new ItemStack[6];
         for (int i = 0; i < slots.length; i++) slots[i] = inv.getItem(i + 2);
         for (ItemStack product : products) {
@@ -114,9 +208,8 @@ public final class GalactifunMachines {
                 slots[i] = product.copyWithCount(n);
                 remaining -= n;
             }
-            if (remaining > 0) return false;
+            if (remaining > 0) return null;
         }
-        for (int i = 0; i < slots.length; i++) inv.setItem(i + 2, slots[i]);
-        return true;
+        return slots;
     }
 }

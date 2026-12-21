@@ -9,6 +9,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,7 +28,11 @@ import net.minecraft.world.item.Items;
 public final class GalactifunAssembly extends AbstractContainerMenu {
     static final String TABLE = "GF_ASSEMBLY_TABLE";
     private static final int BOOK = 7, CRAFT = 16, OUTPUT = 43;
-    private final SimpleContainer contents = new SimpleContainer(54);
+    private static final ItemStack BOOK_BUTTON = button(new ItemStack(Items.BOOK),
+            "Recipes: click to cycle, right-click to return");
+    private static final ItemStack CRAFT_BUTTON = button(new ItemStack(Items.CRAFTING_TABLE),
+            "Assemble / exit preview");
+    private final AssemblyContainer contents;
     private final String key;
     private final List<Pattern> recipes;
     private int preview = -1;
@@ -84,6 +89,7 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
         super(MenuType.GENERIC_9x6, sync);
         this.key = key;
         recipes = parse(SlimefunData.items.getAsJsonObject(TABLE).getAsJsonObject("assembly6"));
+        contents = new AssemblyContainer(SlimefunStorage.get(inv.player.level().getServer()), key);
         for (int i = 0; i < 54; i++) {
             final int index = i;
             addSlot(new Slot(contents, i, 0, 0) {
@@ -105,13 +111,11 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
             });
         }
         for (int i = 0; i < 36; i++) addSlot(new Slot(inv, (i + 9) % 36, 0, 0));
-        button(BOOK, new ItemStack(Items.BOOK), "Recipes: click to cycle, right-click to return");
-        button(CRAFT, new ItemStack(Items.CRAFTING_TABLE), "Assemble / exit preview");
     }
 
-    private void button(int slot, ItemStack stack, String label) {
+    private static ItemStack button(ItemStack stack, String label) {
         stack.set(DataComponents.CUSTOM_NAME, Component.literal(label));
-        contents.setItem(slot, stack);
+        return stack;
     }
 
     @Override public boolean stillValid(Player player) {
@@ -138,7 +142,6 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
             player.sendSystemMessage(Component.literal("Assembly requires " + cost + " J"));
             return;
         }
-        if (!contents.getItem(OUTPUT).isEmpty()) return;
         next: for (Pattern pattern : recipes) {
             for (int i = 0; i < 36; i++) {
                 ItemStack stack = contents.getItem(i / 6 * 9 + i % 6);
@@ -147,31 +150,125 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
                     if (!stack.isEmpty()) continue next;
                 } else {
                     if (stack.isEmpty() || !cell.matchesIgnoreCount(stack)) {
-                        SlimefunMod.LOGGER.info("Mismatch at cell {}: expected {}, found {}", i, cell.sfId(), SlimefunItems.idOf(stack));
                         continue next;
                     }
                 }
             }
-            if (!Researches.isUnlocked(player, pattern.id())) return;
+            if (!Researches.isUnlocked(player, pattern.id())) {
+                player.sendSystemMessage(Component.literal(
+                        "You don't have the required research to assemble " + pattern.id() + "."));
+                return;
+            }
+            ItemStack result = SlimefunItems.stack(pattern.id());
+            ItemStack existing = contents.getItem(OUTPUT);
+            if (existing.isEmpty()) {
+                contents.setItem(OUTPUT, result);
+            } else if (ItemStack.isSameItemSameComponents(existing, result)
+                    && existing.getCount() + result.getCount() <= existing.getMaxStackSize()) {
+                ItemStack merged = existing.copy();
+                merged.grow(result.getCount());
+                contents.setItem(OUTPUT, merged);
+            } else {
+                player.sendSystemMessage(Component.literal("Not enough room in the assembly output."));
+                return;
+            }
             for (int i = 0; i < 36; i++) contents.removeItem(i / 6 * 9 + i % 6, 1);
             storage.setCharge(key, 0);
-            contents.setItem(OUTPUT, SlimefunItems.stack(pattern.id()));
             return;
         }
+        player.sendSystemMessage(Component.literal("Invalid assembly recipe."));
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) {
-        if (preview >= 0 || index >= 54 || !getSlot(index).mayPickup(player)) return ItemStack.EMPTY;
-        ItemStack stack = contents.getItem(index), original = stack.copy();
-        if (!moveItemStackTo(stack, 54, 90, true)) return ItemStack.EMPTY;
-        if (stack.isEmpty()) contents.setItem(index, ItemStack.EMPTY);
+        if (preview >= 0 || index < 0 || index >= slots.size()) return ItemStack.EMPTY;
+        Slot slot = getSlot(index);
+        if (!slot.hasItem()) return ItemStack.EMPTY;
+        ItemStack stack = slot.getItem(), original = stack.copy();
+        if (index < 54) {
+            if (!slot.mayPickup(player) || !moveItemStackTo(stack, 54, 90, true)) return ItemStack.EMPTY;
+        } else if (!moveItemStackTo(stack, 0, 54, false)) {
+            return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+        else slot.setChanged();
         return original;
     }
 
     @Override public void removed(Player player) {
+        contents.setChanged();
         super.removed(player);
-        contents.removeItemNoUpdate(BOOK);
-        contents.removeItemNoUpdate(CRAFT);
-        clearContainer(player, contents);
+    }
+
+    private static final class AssemblyContainer extends SimpleContainer {
+        private final SlimefunStorage storage;
+        private final String key;
+        private String fingerprint;
+        private boolean loading;
+
+        AssemblyContainer(SlimefunStorage storage, String key) {
+            super(54);
+            this.storage = storage;
+            this.key = key;
+        }
+
+        private ListTag stored() {
+            return storage.machineState(key).getListOrEmpty("assembly");
+        }
+
+        private void sync() {
+            ListTag current = stored();
+            String currentFingerprint = current.toString();
+            if (currentFingerprint.equals(fingerprint)) return;
+            loading = true;
+            for (int i = 0; i < 54; i++) {
+                super.setItem(i, i < current.size()
+                        ? Electric.decodeStack(current.getCompoundOrEmpty(i)) : ItemStack.EMPTY);
+            }
+            loading = false;
+            fingerprint = currentFingerprint;
+        }
+
+        private void save() {
+            ListTag current = new ListTag();
+            for (int i = 0; i < 54; i++) current.add(Electric.encodeStack(super.getItem(i)));
+            storage.machineState(key).put("assembly", current);
+            fingerprint = current.toString();
+            storage.touchMachines();
+        }
+
+        @Override public ItemStack getItem(int slot) {
+            if (slot == BOOK) return BOOK_BUTTON.copy();
+            if (slot == CRAFT) return CRAFT_BUTTON.copy();
+            sync();
+            return super.getItem(slot);
+        }
+
+        @Override public void setItem(int slot, ItemStack stack) {
+            if (slot == BOOK || slot == CRAFT) return;
+            sync();
+            super.setItem(slot, stack);
+        }
+
+        @Override public ItemStack removeItem(int slot, int amount) {
+            if (slot == BOOK || slot == CRAFT) return ItemStack.EMPTY;
+            sync();
+            return super.removeItem(slot, amount);
+        }
+
+        @Override public ItemStack removeItemNoUpdate(int slot) {
+            if (slot == BOOK || slot == CRAFT) return ItemStack.EMPTY;
+            sync();
+            return super.removeItemNoUpdate(slot);
+        }
+
+        @Override public void clearContent() {
+            sync();
+            super.clearContent();
+        }
+
+        @Override public void setChanged() {
+            super.setChanged();
+            if (!loading) save();
+        }
     }
 }
