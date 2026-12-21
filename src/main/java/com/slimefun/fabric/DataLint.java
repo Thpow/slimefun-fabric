@@ -297,6 +297,44 @@ public final class DataLint {
                 error(e.getKey(), "electric", "machineConfig references unknown item");
             }
         }
+        // Dead-machine detection (bug class): a typed machine recipe whose machine
+        // item exists but has no machineConfig entry is INERT — the machine consumes
+        // nothing and never runs. Warning-level until burn-down completes; flip to
+        // error() once the list is empty.
+        java.util.Set<String> configured = new java.util.HashSet<>(
+                SlimefunData.electric.getAsJsonObject("machineConfig").keySet());
+        java.util.Set<String> deadTypes = new java.util.TreeSet<>();
+        // types that are legitimately non-electric: multiblock machine types,
+        // mob-drop/barter pseudo-types etc.
+        java.util.Set<String> nonElectric = java.util.Set.of(
+                "ENHANCED_CRAFTING_TABLE", "MAGIC_WORKBENCH", "ARMOR_FORGE", "ORE_CRUSHER",
+                "COMPRESSOR", "PRESSURE_CHAMBER", "SMELTERY", "GRIND_STONE", "ORE_WASHER",
+                "JUICER", "GOLD_PAN", "GEO_MINER", "OIL_PUMP", "ANCIENT_ALTAR", "FOOD_FABRICATOR",
+                "FREEZER", "REFINERY", "HEATED_PRESSURE_CHAMBER", "FOOD_COMPOSTER", "AUTO_ENCHANTER",
+                "AUTO_DISENCHANTER", "AUTO_ANVIL", "BOOK_BINDER", "XP_COLLECTOR", "PRODUCE_COLLECTOR",
+                "REACTOR", "NUCLEAR_REACTOR", "NETHER_STAR_REACTOR", "MULTIBLOCK", "MOB_DROP",
+                "KILLING", "BARTER", "VANILLA_CRAFTING_TABLE", "FURNACE", "BLAST_FURNACE", "SMOKER",
+                "SMITHING_TABLE", "GRINDSTONE", "ANVIL", "BREWING_STAND", "CAULDRON", "COMPOSTER");
+        if (SlimefunData.recipes != null) {
+            for (JsonElement el : SlimefunData.recipes) {
+                com.google.gson.JsonObject r = el.getAsJsonObject();
+                if (!r.has("type")) {
+                    continue;
+                }
+                String type = r.get("type").getAsString();
+                if (!configured.contains(type) && !nonElectric.contains(type) && SlimefunItems.get(type) != null
+                        && type.chars().allMatch(ch -> ch == '_' || Character.isUpperCase(ch) || Character.isDigit(ch))) {
+                    deadTypes.add(type);
+                }
+            }
+        }
+        for (String type : deadTypes) {
+            SlimefunMod.LOGGER.warn("DataLint DEAD_MACHINE {}: typed recipes exist but machineConfig"
+                    + " does not activate it — machine is inert", type);
+        }
+        if (!deadTypes.isEmpty()) {
+            SlimefunMod.LOGGER.warn("DataLint: {} dead machine types (see DEAD_MACHINE warnings)", deadTypes.size());
+        }
     }
 
     private static void checkRef(String label, String field, String ref) {

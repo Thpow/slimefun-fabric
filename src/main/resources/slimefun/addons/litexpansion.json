@@ -2072,7 +2072,8 @@
         null
       ],
       "out": "RUBBER",
-      "outCount": 8
+      "outCount": 8,
+      "seconds": 7
     },
     {
       "type": "ENHANCED_CRAFTING_TABLE",
@@ -3007,7 +3008,8 @@
       "out": {
         "item": "BLAZE_POWDER",
         "count": 5
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3026,7 +3028,8 @@
         null
       ],
       "out": "COAL_DUST",
-      "outCount": 9
+      "outCount": 9,
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3047,7 +3050,8 @@
       "out": {
         "item": "REDSTONE",
         "count": 9
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3068,7 +3072,8 @@
       "out": {
         "item": "QUARTZ",
         "count": 4
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3089,7 +3094,8 @@
       "out": {
         "item": "BONE_MEAL",
         "count": 9
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3110,7 +3116,8 @@
       "out": {
         "item": "BONE_MEAL",
         "count": 4
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3131,7 +3138,8 @@
       "out": {
         "item": "CLAY_BALL",
         "count": 4
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3152,7 +3160,8 @@
       "out": {
         "item": "SAND",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3173,7 +3182,8 @@
       "out": {
         "item": "GLOWSTONE_DUST",
         "count": 4
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3194,7 +3204,8 @@
       "out": {
         "item": "FLINT",
         "count": 2
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3215,7 +3226,8 @@
       "out": {
         "item": "SNOWBALL",
         "count": 4
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3236,7 +3248,8 @@
       "out": {
         "item": "QUARTZ",
         "count": 4
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3257,7 +3270,8 @@
       "out": {
         "item": "SAND",
         "count": 4
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3278,7 +3292,8 @@
       "out": {
         "item": "COBBLESTONE",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3299,7 +3314,8 @@
       "out": {
         "item": "GRAVEL",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3320,7 +3336,8 @@
       "out": {
         "item": "GRAVEL",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3341,7 +3358,8 @@
       "out": {
         "item": "GRAVEL",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3362,7 +3380,8 @@
       "out": {
         "item": "STRING",
         "count": 4
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3380,7 +3399,8 @@
         null,
         null
       ],
-      "out": "COAL_DUST"
+      "out": "COAL_DUST",
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3399,7 +3419,8 @@
         null
       ],
       "out": "IRON_DUST",
-      "outCount": 2
+      "outCount": 2,
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3418,7 +3439,8 @@
         null
       ],
       "out": "COAL_DUST",
-      "outCount": 2
+      "outCount": 2,
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3437,7 +3459,8 @@
         null
       ],
       "out": "LAPIS_DUST",
-      "outCount": 2
+      "outCount": 2,
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3456,7 +3479,8 @@
         null
       ],
       "out": "GOLD_DUST",
-      "outCount": 2
+      "outCount": 2,
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3475,7 +3499,8 @@
         null
       ],
       "out": "REDSTONE_DUST",
-      "outCount": 2
+      "outCount": 2,
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3494,7 +3519,8 @@
         null
       ],
       "out": "DIAMOND_DUST",
-      "outCount": 2
+      "outCount": 2,
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3513,7 +3539,8 @@
         null
       ],
       "out": "EMERALD_DUST",
-      "outCount": 2
+      "outCount": 2,
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3532,7 +3559,8 @@
         null
       ],
       "out": "QUARTZ_DUST",
-      "outCount": 2
+      "outCount": 2,
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3551,7 +3579,8 @@
         null
       ],
       "out": "GOLD_DUST",
-      "outCount": 2
+      "outCount": 2,
+      "seconds": 3
     },
     {
       "type": "MACERATOR",
@@ -3570,7 +3599,8 @@
         null
       ],
       "out": "ANCIENT_DEBRIS_DUST",
-      "outCount": 2
+      "outCount": 2,
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3588,7 +3618,8 @@
         null,
         null
       ],
-      "out": "COPPER_INGOT"
+      "out": "COPPER_INGOT",
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3606,7 +3637,8 @@
         null,
         null
       ],
-      "out": "COPPER_INGOT"
+      "out": "COPPER_INGOT",
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3624,7 +3656,8 @@
         null,
         null
       ],
-      "out": "COPPER_INGOT"
+      "out": "COPPER_INGOT",
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3642,7 +3675,8 @@
         null,
         null
       ],
-      "out": "COPPER_INGOT"
+      "out": "COPPER_INGOT",
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3660,7 +3694,8 @@
         null,
         null
       ],
-      "out": "GOLD_4K"
+      "out": "GOLD_4K",
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3681,7 +3716,8 @@
       "out": {
         "item": "GOLD_INGOT",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3702,7 +3738,8 @@
       "out": {
         "item": "GOLD_INGOT",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3723,7 +3760,8 @@
       "out": {
         "item": "GOLD_INGOT",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3744,7 +3782,8 @@
       "out": {
         "item": "GOLD_INGOT",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3765,7 +3804,8 @@
       "out": {
         "item": "GOLD_INGOT",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3786,7 +3826,8 @@
       "out": {
         "item": "GOLD_INGOT",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3807,7 +3848,8 @@
       "out": {
         "item": "GOLD_INGOT",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3828,7 +3870,8 @@
       "out": {
         "item": "GOLD_INGOT",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3849,7 +3892,8 @@
       "out": {
         "item": "GOLD_INGOT",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3870,7 +3914,8 @@
       "out": {
         "item": "GOLD_INGOT",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "CONVER",
@@ -3891,7 +3936,8 @@
       "out": {
         "item": "GOLD_BLOCK",
         "count": 1
-      }
+      },
+      "seconds": 3
     },
     {
       "type": "ENHANCED_CRAFTING_TABLE",

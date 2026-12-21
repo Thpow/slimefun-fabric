@@ -4468,7 +4468,7 @@ public final class SlimefunGameTest {
     @GameTest
     public void claytechCobbleGeneratorProducesWithoutInput(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream: no input, 1 tick per cobblestone, energy 50 cap 256
-        warfareProcess(helper, "CT_CLAY_COBBLESTONE_GENERATOR", 2, "COBBLESTONE", 1, ItemStack.EMPTY);
+        warfareProcess(helper, "CT_CLAY_COBBLESTONE_GENERATOR", 1, "COBBLESTONE", 1, ItemStack.EMPTY);
         helper.succeed();
     }
 
@@ -4482,6 +4482,16 @@ public final class SlimefunGameTest {
                 new ItemStack(Items.OAK_SAPLING), SlimefunItems.stack("MAGIC_LUMP_3"));
         warfareProcess(helper, "AV_PLANT_INFUSION_CHAMBER", 60, "AV_EVIL_MAGIC_PLANT", 1,
                 new ItemStack(Items.OAK_SAPLING), SlimefunItems.stack("AV_CONDENSED_SOUL"));
+        helper.succeed();
+    }
+
+
+    @GameTest
+    public void litexpansionMachinesProcess(GameTestHelper helper) throws ReflectiveOperationException {
+        // upstream: macerator blaze rod -> 5 powder (5t); converter gold ingot -> GOLD_4K (5t); rubber synth oil -> rubber (13t)
+        warfareProcess(helper, "MACERATOR", 6, "BLAZE_POWDER", 5, new ItemStack(Items.BLAZE_ROD));
+        warfareProcess(helper, "CONVER", 6, "GOLD_4K", 1, new ItemStack(Items.GOLD_INGOT));
+        warfareProcess(helper, "RUBBER_SYNTHESIZER", 14, "RUBBER", 1, SlimefunItems.stack("BUCKET_OF_OIL"));
         helper.succeed();
     }
 

@@ -97,6 +97,10 @@ final class MachineSpecials {
             case "AnimalGrowthAccelerator" -> animalGrowth(level, pos, state);
             case "AutoBreeder" -> autoBreed(level, pos, state);
             case "AutoBrewer" -> runTimed(state, 30, () -> brew(level, state));
+            // ClayTech cobblestone generator: no input, continuous cobblestone
+            // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
+            case "ClayCobbleGenerator" -> runTimed(state, 1,
+                    () -> give(state, new ItemStack(Items.COBBLESTONE)));
             default -> false;
         };
     }

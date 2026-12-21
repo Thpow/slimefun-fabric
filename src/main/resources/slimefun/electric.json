@@ -407,6 +407,24 @@
       "energy": 32,
       "speed": 1,
       "class": "AVPlantInfusion"
+    },
+    "MACERATOR": {
+      "capacity": 3845,
+      "energy": 769,
+      "speed": 1,
+      "class": "LitexMacerator"
+    },
+    "CONVER": {
+      "capacity": 3845,
+      "energy": 769,
+      "speed": 1,
+      "class": "LitexConverter"
+    },
+    "RUBBER_SYNTHESIZER": {
+      "capacity": 3845,
+      "energy": 769,
+      "speed": 1,
+      "class": "LitexRubberSynth"
     }
   },
   "generators": {
@@ -2109,19 +2127,6 @@
         "out": [
           {
             "sf": "MAGNESIUM_SALT",
-            "count": 1
-          }
-        ]
-      }
-    ],
-    "ClayCobbleGenerator": [
-      {
-        "seconds": 1,
-        "passive": true,
-        "in": [],
-        "out": [
-          {
-            "item": "COBBLESTONE",
             "count": 1
           }
         ]

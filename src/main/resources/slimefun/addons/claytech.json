@@ -6716,28 +6716,6 @@
       "seconds": 1
     },
     {
-      "type": "CT_CLAY_COBBLESTONE_GENERATOR",
-      "group": "ct_machines",
-      "grid": [
-        {
-          "item": "WATER_BUCKET"
-        },
-        {
-          "item": "LAVA_BUCKET"
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ],
-      "out": {
-        "item": "COBBLESTONE"
-      }
-    },
-    {
       "type": "CT_CLAY_ELECTRIC_WATER_PUMP",
       "group": "ct_machines",
       "grid": [
