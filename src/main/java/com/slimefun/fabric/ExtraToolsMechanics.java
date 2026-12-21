@@ -182,7 +182,7 @@ public final class ExtraToolsMechanics implements ModInitializer {
      * Electric's network traversal this is six-directional and bounded to 200
      * tracked electrical blocks; a regulator is required for a valid net.
      */
-    private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
+    static List<String> networkCapacitors(Map<String, String> blocks, String start) {
         Set<String> electrical = new HashSet<>();
         Set<String> capacitors = new HashSet<>();
         Set<String> seen = new HashSet<>();

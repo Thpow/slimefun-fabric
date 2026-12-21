@@ -1,7 +1,7 @@
 {
  "id": "soundmuffler",
  "name": "SoundMuffler",
- "description": "Adds the Sound Muffler, a block that muffles all sound in an 8 block radius. Implemented: outgoing sound packets (positioned + entity sounds) are filtered per-player against enabled mufflers; right-click opens the volume/enable menu, sneak-right-click toggles it. Volume 0 mutes, 1-100 replaces the sound volume (upstream parity). Gap: energy consumption (352 J capacity, 8 J/tick) is not wired - the muffler works without power.",
+ "description": "Sound Muffler muffles all sound in an 8 block radius. Right-click opens volume/enable menu, sneak-right-click toggles. Volume 0 mutes, 1-100 scales packet volume. Consumes 8 J/tick when enabled (352 J capacity, upstream parity). Outgoing positioned+entity sound packets filtered per-player.",
  "items": {
   "SOUND_MUFFLER": {
    "base": "WHITE_CONCRETE",
@@ -93,6 +93,16 @@
    ]
   }
  ],
+ "electric": {
+  "machineConfig": {
+   "SOUND_MUFFLER": {
+    "capacity": 352,
+    "energy": 8,
+    "speed": 1,
+    "class": "SoundMufflerMachine"
+   }
+  }
+ },
  "researches": [
   {
    "key": "sound_muffler",
