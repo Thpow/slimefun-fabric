@@ -90,7 +90,10 @@ public final class Electric {
                 JsonObject r = el.getAsJsonObject();
                 List<Ingredient> ins = ingredients(r.getAsJsonArray("in"));
                 List<Ingredient> outs = ingredients(r.getAsJsonArray("out"));
-                if (!ins.isEmpty() && !outs.isEmpty()) {
+                // empty-input recipes are legitimate: passive producers (cobblestone
+                // generators etc.) run continuously with no input — matchesMultiset
+                // of an empty want-list trivially matches.
+                if (!outs.isEmpty() && (!ins.isEmpty() || r.has("passive"))) {
                     list.add(new MRecipe(r.get("seconds").getAsInt(), ins, outs));
                 }
             }

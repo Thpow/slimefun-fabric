@@ -1103,52 +1103,6 @@
       ]
     },
     {
-      "type": "AV_PLANT_INFUSION_CHAMBER",
-      "group": "av_general",
-      "out": "AV_GOOD_MAGIC_PLANT",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "OAK_SAPLING",
-          "count": 1
-        },
-        {
-          "sf": "MAGIC_LUMP_3",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "AV_PLANT_INFUSION_CHAMBER",
-      "group": "av_general",
-      "out": "AV_EVIL_MAGIC_PLANT",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "OAK_SAPLING",
-          "count": 1
-        },
-        {
-          "sf": "AV_CONDENSED_SOUL",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
       "type": "GRIND_STONE",
       "group": "av_general",
       "out": "AV_GOOD_ESSENCE",
@@ -1230,26 +1184,6 @@
           "sf": "HEATING_COIL",
           "count": 1
         }
-      ]
-    },
-    {
-      "type": "AV_EXP_CRYSTALLIZER",
-      "group": "av_general",
-      "out": "AV_EXP_CRYSTAL",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-          "count": 4
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
       ]
     },
     {
@@ -2235,6 +2169,71 @@
           "count": 1
         }
       ]
+    },
+    {
+      "type": "AV_EXP_CRYSTALLIZER",
+      "group": "av_electric",
+      "grid": [
+        {
+          "sf": "FILLED_FLASK_OF_KNOWLEDGE",
+          "count": 2
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "AV_EXP_CRYSTAL",
+      "outCount": 1,
+      "seconds": 5
+    },
+    {
+      "type": "AV_PLANT_INFUSION_CHAMBER",
+      "group": "av_electric",
+      "grid": [
+        {
+          "item": "OAK_SAPLING"
+        },
+        {
+          "sf": "MAGIC_LUMP_3"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "AV_GOOD_MAGIC_PLANT",
+      "outCount": 1,
+      "seconds": 30
+    },
+    {
+      "type": "AV_PLANT_INFUSION_CHAMBER",
+      "group": "av_electric",
+      "grid": [
+        {
+          "item": "OAK_SAPLING"
+        },
+        {
+          "sf": "AV_CONDENSED_SOUL"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "AV_EVIL_MAGIC_PLANT",
+      "outCount": 1,
+      "seconds": 30
     }
   ],
   "electric": {

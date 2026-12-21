@@ -4464,4 +4464,25 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest
+    public void claytechCobbleGeneratorProducesWithoutInput(GameTestHelper helper) throws ReflectiveOperationException {
+        // upstream: no input, 1 tick per cobblestone, energy 50 cap 256
+        warfareProcess(helper, "CT_CLAY_COBBLESTONE_GENERATOR", 2, "COBBLESTONE", 1, ItemStack.EMPTY);
+        helper.succeed();
+    }
+
+
+    @GameTest
+    public void alchimiaVitaeElectricMachines(GameTestHelper helper) throws ReflectiveOperationException {
+        // upstream: crystallizer 10t cap64 e16; infusion chamber 60t cap128 e32
+        warfareProcess(helper, "AV_EXP_CRYSTALLIZER", 10, "AV_EXP_CRYSTAL", 1,
+                SlimefunItems.stack("FILLED_FLASK_OF_KNOWLEDGE", 2));
+        warfareProcess(helper, "AV_PLANT_INFUSION_CHAMBER", 60, "AV_GOOD_MAGIC_PLANT", 1,
+                new ItemStack(Items.OAK_SAPLING), SlimefunItems.stack("MAGIC_LUMP_3"));
+        warfareProcess(helper, "AV_PLANT_INFUSION_CHAMBER", 60, "AV_EVIL_MAGIC_PLANT", 1,
+                new ItemStack(Items.OAK_SAPLING), SlimefunItems.stack("AV_CONDENSED_SOUL"));
+        helper.succeed();
+    }
+
 }

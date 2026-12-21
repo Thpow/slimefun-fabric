@@ -389,6 +389,24 @@
       "energy": 64,
       "speed": 1,
       "class": "BlockExpander"
+    },
+    "CT_CLAY_COBBLESTONE_GENERATOR": {
+      "capacity": 256,
+      "energy": 50,
+      "speed": 1,
+      "class": "ClayCobbleGenerator"
+    },
+    "AV_EXP_CRYSTALLIZER": {
+      "capacity": 64,
+      "energy": 16,
+      "speed": 1,
+      "class": "AVExpCrystallizer"
+    },
+    "AV_PLANT_INFUSION_CHAMBER": {
+      "capacity": 128,
+      "energy": 32,
+      "speed": 1,
+      "class": "AVPlantInfusion"
     }
   },
   "generators": {
@@ -2091,6 +2109,19 @@
         "out": [
           {
             "sf": "MAGNESIUM_SALT",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "ClayCobbleGenerator": [
+      {
+        "seconds": 1,
+        "passive": true,
+        "in": [],
+        "out": [
+          {
+            "item": "COBBLESTONE",
             "count": 1
           }
         ]
