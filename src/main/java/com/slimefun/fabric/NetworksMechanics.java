@@ -267,6 +267,10 @@ public final class NetworksMechanics implements ModInitializer {
                 openMonitor(player, serverLevel, storage, key);
                 return InteractionResult.FAIL;
             }
+            case "NTW_POWER_DISPLAY" -> {
+                openPowerDisplay(player, storage, key);
+                return InteractionResult.FAIL;
+            }
             case "NTW_GREEDY_BLOCK" -> {
                 openGreedy(player, storage, key);
                 return InteractionResult.FAIL;
@@ -1176,6 +1180,23 @@ public final class NetworksMechanics implements ModInitializer {
         player.openMenu(new SimpleMenuProvider(
                 (syncId, inv, p) -> new ChestMenu(MenuType.GENERIC_9x6, syncId, inv, container, 6),
                 Component.literal("Network Cell")));
+    }
+
+    /** NetworkPowerDisplay's upstream status item exposes the current charge in lore. */
+    private static void openPowerDisplay(Player player, SlimefunStorage storage, String key) {
+        ServerLevel level = levelFor(player.level().getServer(), key);
+        BlockPos pos = parseKey(key);
+        int charge = 0;
+        if (level != null && pos != null) {
+            Scan scan = scanNetwork(storage.blockMap(), dimensionOf(key), pos);
+            if (scan.usable()) charge = power(storage, scan);
+        }
+        SimpleContainer icons = new SimpleContainer(9);
+        icons.setItem(4, icon(new ItemStack(Items.GREEN_STAINED_GLASS_PANE), "Status",
+                "Current Network Charge: " + charge + "j"));
+        player.openMenu(new SimpleMenuProvider((sync, inv, p) -> new NodeMenu(
+                MenuType.GENERIC_9x1, sync, inv, icons, 9, Set.of(), null),
+                Component.literal("Network Power")));
     }
 
     private static void openImporter(Player player, SlimefunStorage storage, String key) {
