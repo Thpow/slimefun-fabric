@@ -2115,6 +2115,53 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
+    public void tinkerHappyPiglinNeverTargetsCalmingPlayer(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        net.minecraft.world.entity.monster.piglin.Piglin piglin =
+                new net.minecraft.world.entity.monster.piglin.Piglin(
+                        net.minecraft.world.entity.EntityTypes.PIGLIN, level);
+        piglin.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        level.addFreshEntity(piglin);
+        // stand-in attackable target (mock players fail 26.3 target validation)
+        net.minecraft.world.entity.monster.zombie.Zombie target =
+                new net.minecraft.world.entity.monster.zombie.Zombie(level);
+        target.setPos(pos.getX() + 1.5, pos.getY(), pos.getZ() + 0.5);
+        level.addFreshEntity(target);
+        // untagged control: targeting works
+        piglin.setTarget(target);
+        helper.assertTrue(piglin.getTargetUnchecked() == target, "untagged piglin should target");
+        piglin.setTarget(null);
+        // tagged: target is cancelled (upstream EntityTargetLivingEntityEvent cancel)
+        piglin.addTag("slimefun_happy_piglin_" + target.getUUID());
+        piglin.setTarget(target);
+        helper.assertTrue(piglin.getTargetUnchecked() == null, "tagged piglin must not target tagged entity");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void tinkerSilverLevelUpAddsRandomEnchantments(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKSILVER"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        int levels = 0;
+        for (int i = 0; i < 300; i++) {
+            TinkerProgression.addExp(tool, 25, player);
+            var ench = tool.getOrDefault(net.minecraft.core.component.DataComponents.ENCHANTMENTS,
+                    net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+            if (!ench.isEmpty()) {
+                levels = 1;
+                break;
+            }
+        }
+        helper.assertTrue(levels == 1, "silver head level-up should add random enchantments");
+        helper.succeed();
+    }
+
     private static float attackZombieOnce(GameTestHelper helper, net.minecraft.server.level.ServerPlayer player,
             ItemStack weapon, BlockPos rel) {
         var level = helper.getLevel();

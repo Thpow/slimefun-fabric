@@ -825,6 +825,8 @@ public final class TinkerTraitTick {
     private static void calmPiglins(Player player) {
         for (Entity entity : nearby(player, 5)) {
             if (entity instanceof Piglin piglin) {
+                // upstream: PersistentDataAPI ARMOUR_HAPPY_PIGLIN + target cancelled on retarget
+                piglin.addTag("slimefun_happy_piglin_" + player.getUUID());
                 piglin.setTarget(null);
             }
         }
