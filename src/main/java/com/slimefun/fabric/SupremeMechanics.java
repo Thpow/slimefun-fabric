@@ -34,6 +34,7 @@ public final class SupremeMechanics {
             EquipmentSlot.FEET, List.of(MobEffects.DOLPHINS_GRACE, MobEffects.FIRE_RESISTANCE));
 
     public static void register() {
+        SupremeGear.register();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) applyArmor(player);
         });
