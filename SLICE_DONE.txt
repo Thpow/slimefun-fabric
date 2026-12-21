@@ -1,11 +1,52 @@
-DynaTech remaining mechanics slice
+SLIMEFUNWARFARE SLICE COMPLETE
 
-Verified upstream Tesseract, WirelessEnergyBank, WirelessEnergyPoint, TesseractBinder,
-AutoInputUpgrade, AutoOutputUpgrade, and EnergyUtils implementations. Confirmed the
-existing port implements tesseract pairing and item/energy transfer, wireless bank to
-point energy transfer, and auto input/output installation and ticking. Preserved the
-previously ported mechanics without rewriting them.
+Finished (verified against ../upstream/slimefunwarfare):
+1. Machines verified/ported:
+   - BULLET_PRESS: verified already ported in slimefunwarfare.json (cap 32, 16 J/t, speed 1, all 5 recipes at 10s).
+   - EXPLOSIVE_SYNTHESIZER: verified already ported in slimefunwarfare.json (cap 128, 64 J/t, speed 1, all 3 recipes at 5s).
+   - BOOMINATOR_9000: verified already ported in slimefunwarfare.json (cap 2048, 1024 J/t, speed 1, BOOSTED_URANIUM -> ENRICHED_URANIUM at 600s).
+   - ELEMENTAL_REACTOR: verified already ported in slimefunwarfare.json (prod 16384, cap 32768, kind ElementalReactor, UNPATENTABLIUM 14400s / SEGGANESSON 3600s).
+   - AIR_LIQUEFIER: fixed slimefunwarfare.json from generic Freezer class to dedicated AirLiquefier class + 5s CAN -> LIQUID_AIR recipe (no longer runs Freezer ice recipes).
+   - ION_EXCHANGE_SEPARATOR: fixed slimefunwarfare.json from ElectricDustWasher to IonExchangeSeparator class; ported in WarfareMachines.java (128 J/t real EnergyNet capacitor draw, 600 SF ticks, MONAZITE -> uniform random choice of the 8 rare-earth ingots plus MATERIAL_BASTNAESITE_INGOT if registered).
+   - ELEMENT_FORGE: ported multiblock in WarfareMachines.java (Netherite corners, down-facing piston, Nether Brick walls, hopper, smithing table, dispenser; positional 3x3 UNPATENTABLIUM recipe; research gate; OUTPUT_CHEST support; piston extend + 10-tick retract + PISTON_CONTRACT sound).
 
-Added a behavioral GameTest for Auto Input Upgrade installation, consumption, and
-stored machine state. Existing DynaTech transfer test remains in place. Gradle was not
-run, per slice instructions.
+2. World & item mechanics ported:
+   - METEOR_ATTRACTOR: 1-minute per-player cooldown, 10-30 min random delay, +-100 block drop radius, power 4.0f explosion, 2-tick delayed Osmium (75%) / Segganesson (25%) meteor placement tracked in SlimefunStorage.
+   - OSMIUM_METEOR / SEGGANESSON_METEOR: Silk Touch drops meteor block via SlimefunBlockDropMixin; non-Silk Touch drops 1 OSMIUM_DUST / SEGGANESSON + Fortune bonus (independent 50% rolls) without self-drop duplication.
+   - RADIO: right-click prompts via ChatInput.await, stores encryption key in visible lore (no hidden custom_data), intercepts chat when held in main hand, swallows messages equal to key, exact upstream XOR+20 cipher, broadcasts decrypted per-radio message to online holders.
+   - Missing Power Suit modules (all 11 now implemented, visible lore matching PowerSuitMechanics):
+     - NANOFIBER_CUSHION (FEET, 5 J): cancels fall damage and drains 5 J.
+     - MINI_JETS (FEET, 8 J): grants creative flight, drains 8 J/s while flying, revokes flight when depleted/unequipped, spawns SOUL_FIRE_FLAME particles every 4 ticks.
+     - REACTION_WHEELS (LEGS, 5 J): grants Speed III + drains 5 J on sprint start, removes Speed on sprint stop.
+   - MODULE_MANIPULATOR: 45-slot ChestMenu with upstream slot layout (install compatible module across all 11, pop-uninstall last module, refresh installed-modules book, return leftover items on close).
+   - DUMMY: Husk tagged slimefun_dummy, NoAI, persistent, 1024 HP, 0 armor/toughness, cancels damage + action bar readout, right-click removes and drops 1 DUMMY.
+   - ENERGY_BLADE: 2500 J max charge in visible lore (charge_capacity added in slimefunwarfare.json along with GUN_ENERGY_RIFLE), cancels hit below 5 J, drains 5 J per hit.
+
+3. Verification of existing features (not rewritten):
+   - Guns/bullets/Energy Rifle, grenades, nuclear bomb (power 4 TNT deviation documented), and base Power Suit 8 modules verified against upstream sources.
+
+4. Tests added (prefixed "warfare" in SlimefunGameTest.java):
+   - warfareAirLiquefier
+   - warfareElementForge
+   - warfareIonExchangeSeparator
+   - warfareMeteorAttractorAndDrops
+   - warfareRadioCipherAndKey
+   - warfarePowerSuitExtraModules
+   - warfareEnergyBladeAndDummy
+
+5. Integrator wiring needed (shared startup files intentionally untouched):
+   - Register com.slimefun.fabric.WarfareMachines (implements ModInitializer) in fabric.mod.json main entrypoints AFTER com.slimefun.fabric.SlimefunMod (or call new WarfareMachines().onInitialize() in SlimefunMod after ChatInput is registered).
+
+6. Documented non-slice / mixin deviations:
+   - Protection hooks omitted (no Bukkit region plugins in Fabric).
+   - Enderman Power Suit helmet pacification and Reinforced Concrete explosion resistance require mixins not wired in this slice.
+   - Pyro Powder dropped-item combustion explosion not wired.
+   - Element Forge legacy iron-block corner config defaults to false (Netherite blocks).
+   - Note: Gradle build NOT run per worker instructions; integrator verifies centrally.
+
+Files touched:
+- src/main/java/com/slimefun/fabric/WarfareMachines.java (new)
+- src/main/java/com/slimefun/fabric/WarfareMachinesItems.java (new)
+- src/main/resources/slimefun/addons/slimefunwarfare.json (description, AirLiquefier/IonExchangeSeparator configs, charge_capacity on ENERGY_BLADE & GUN_ENERGY_RIFLE)
+- src/gametest/java/com/slimefun/fabric/SlimefunGameTest.java (7 warfare* GameTests appended)
+- SLICE_DONE.txt (new)

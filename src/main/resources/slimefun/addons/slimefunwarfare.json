@@ -1,7 +1,7 @@
 {
  "id": "slimefunwarfare",
  "name": "SlimefunWarfare",
- "description": "Guns, explosives, power suits and exotic materials. Bullet Press, Explosive Synthesizer, Boominator and Elemental Reactor use dedicated recipes and fuels with standard Fabric electric menus. Existing core crafting alternatives remain. Air Liquefier and Ion Exchange Separator use core machines. BORAX is crushed from stone; rare earths use Enhanced Crafting Table recipes.",
+ "description": "Guns, explosives, power suits and exotic materials. Bullet Press, Air Liquefier, Explosive Synthesizer, Boominator 9000, Ion Exchange Separator, Element Forge and Elemental Reactor follow upstream recipes/durations (with existing core crafting alternatives kept); Meteor Attractor drops Osmium/Segganesson Meteors with Silk Touch/Fortune drops; Radio encrypts chat using visible-lore keys; Power Suit modules (all 11 incl. Nanofiber Cushion, Mini Jets, Reaction Wheels) and Module Manipulator work; Dummy and Energy Blade work. Deviations: protection hooks omitted (no Bukkit region plugins); Enderman helmet pacification and Reinforced Concrete blast resistance require mixins not wired in this slice; Pyro Powder dropped-item combustion not wired; Element Forge uses Netherite corners (legacy iron config false); Nuke uses power 4 TNT blast; BORAX is crushed from stone; rare earths also retain Enhanced Crafting Table recipes.",
  "items": {
   "PYRO_POWDER": {
    "base": "REDSTONE",
@@ -2800,10 +2800,12 @@
     "energy_cost": 5,
     "max_charge": 2500,
     "energy_fire": true
-   }
+   },
+   "charge_capacity": 2500
   },
   "ENERGY_BLADE": {
    "base": "DIAMOND_SWORD",
+   "charge_capacity": 2500,
    "name": {
     "text": "Energy Blade",
     "color": 5636090
@@ -6371,6 +6373,9 @@
     {"seconds":10,"in":[{"sf":"GOLD_12K"}],"out":[{"sf":"GOLD_BULLET","count":9}]},
     {"seconds":10,"in":[{"sf":"PYRO_POWDER"}],"out":[{"sf":"TRINITROBULLETENE_BULLET"}]}
    ],
+   "AirLiquefier": [
+    {"seconds":5,"in":[{"sf":"CAN"}],"out":[{"sf":"LIQUID_AIR"}]}
+   ],
    "ExplosiveSynthesizer": [
     {"seconds":5,"in":[{"sf":"PURIFIED_LIQUID_NITROGEN"},{"item":"COAL"}],"out":[{"sf":"AZIDOAZIDE_AZIDE","count":2}]},
     {"seconds":5,"in":[{"sf":"LIQUID_NITROGEN"},{"item":"DRIED_KELP"}],"out":[{"sf":"NITROGEN_TRIIODIDE","count":2}]},
@@ -6397,7 +6402,7 @@
     "capacity": 128,
     "energy": 64,
     "speed": 1,
-    "class": "Freezer"
+    "class": "AirLiquefier"
    },
    "EXPLOSIVE_SYNTHESIZER": {
     "capacity": 128,
@@ -6415,7 +6420,7 @@
     "capacity": 512,
     "energy": 128,
     "speed": 1,
-    "class": "ElectricDustWasher"
+    "class": "IonExchangeSeparator"
    }
   },
   "generators": {
