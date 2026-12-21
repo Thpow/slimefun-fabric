@@ -49,6 +49,10 @@ public final class TinkerMaterials {
 
     private TinkerMaterials() {}
 
+    public static MaterialInfo materialInfo(String id) {
+        return MATERIALS.get(id);
+    }
+
     public static boolean isMaterial(String id) {
         return MATERIALS.containsKey(id);
     }

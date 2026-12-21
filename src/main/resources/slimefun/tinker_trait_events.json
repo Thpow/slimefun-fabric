@@ -1,0 +1,1788 @@
+{
+ "CORE_ALUMINUM_BRASS_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headAluBrass"
+  }
+ ],
+ "CORE_ALUMINUM_BRASS_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksAluBrass"
+  }
+ ],
+ "CORE_ALUMINUM_BRASS_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateAluBrass"
+  }
+ ],
+ "CORE_ALUMINUM_BRASS_ROD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.rodAlubrass"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.rodAluBrass"
+  }
+ ],
+ "CORE_ALUMINUM_BRONZE_HEAD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headAlubronze"
+  }
+ ],
+ "CORE_ALUMINUM_BRONZE_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksAluBronze"
+  }
+ ],
+ "CORE_ALUMINUM_BRONZE_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateAluBronze"
+  }
+ ],
+ "CORE_ALUMINUM_BRONZE_ROD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.rodAluBronze"
+  }
+ ],
+ "CORE_ALUMINUM_HEAD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.headAluminum"
+  }
+ ],
+ "CORE_ALUMINUM_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateAluminum"
+  },
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateAluminum"
+  }
+ ],
+ "CORE_ALUMINUM_ROD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.rodAluminum"
+  },
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.rodAluminum"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.rodAluminum"
+  }
+ ],
+ "CORE_ANNIVERSARIUM_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateAnniversary"
+  }
+ ],
+ "CORE_BILLON_HEAD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headBillon"
+  }
+ ],
+ "CORE_BILLON_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksBillon"
+  }
+ ],
+ "CORE_BILLON_PLATES": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.plateBillon"
+  }
+ ],
+ "CORE_BILLON_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodBillon"
+  }
+ ],
+ "CORE_BOOMERITE_HEAD": [
+  {
+   "event": "INTERACT",
+   "handler": "InteractionEvents.headBoomerite"
+  }
+ ],
+ "CORE_BOOMERITE_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateBoomerite"
+  }
+ ],
+ "CORE_BRASS_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headBrass"
+  },
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headBrass"
+  }
+ ],
+ "CORE_BRASS_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksBrass"
+  }
+ ],
+ "CORE_BRASS_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateBrass"
+  },
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.plateBrass"
+  }
+ ],
+ "CORE_BRASS_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodBrass"
+  }
+ ],
+ "CORE_BRONZE_HEAD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headBronze"
+  }
+ ],
+ "CORE_BRONZE_LINKS": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.linksBrass"
+  }
+ ],
+ "CORE_BRONZE_PLATES": [
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.plateBronze"
+  }
+ ],
+ "CORE_BRONZE_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodBronze"
+  }
+ ],
+ "CORE_COBALT_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.charged"
+  }
+ ],
+ "CORE_COBALT_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksCobalt"
+  }
+ ],
+ "CORE_COBALT_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateCobalt"
+  }
+ ],
+ "CORE_COBALT_ROD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.charged"
+  }
+ ],
+ "CORE_COPPER_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headCopper"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headCopper"
+  }
+ ],
+ "CORE_COPPER_LINKS": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.linksCopper"
+  }
+ ],
+ "CORE_COPPER_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateCopper"
+  },
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.plateCopper"
+  }
+ ],
+ "CORE_CORINTHIAN_BRONZE_HEAD": [
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headCorbronze"
+  }
+ ],
+ "CORE_CORINTHIAN_BRONZE_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksCorBronze"
+  }
+ ],
+ "CORE_CORINTHIAN_BRONZE_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateCorBronze"
+  }
+ ],
+ "CORE_CORINTHIAN_BRONZE_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodCorbronze"
+  }
+ ],
+ "CORE_CRIMSON_ROOT_BINDER": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.binderCrimsonRoot"
+  }
+ ],
+ "CORE_CRIMSON_ROOT_GAMBESON": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.gambesonCrimsonRoots"
+  }
+ ],
+ "CORE_CRINGLEIUM_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksCringleium"
+  }
+ ],
+ "CORE_DAMASCUS_STEEL_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headDamsteel"
+  }
+ ],
+ "CORE_DAMASCUS_STEEL_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksDamSteel"
+  }
+ ],
+ "CORE_DAMASCUS_STEEL_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateDamSteel"
+  }
+ ],
+ "CORE_DAMASCUS_STEEL_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodDamsteel"
+  }
+ ],
+ "CORE_DURALUMIN_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headDuralium"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headDuralium"
+  },
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headDuralium"
+  }
+ ],
+ "CORE_DURALUMIN_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksDuralium"
+  }
+ ],
+ "CORE_DURALUMIN_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateDuralium"
+  }
+ ],
+ "CORE_FERROSILICON_HEAD": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.headFerrosilicon"
+  }
+ ],
+ "CORE_FERROSILICON_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.brightBurn"
+  }
+ ],
+ "CORE_FERROSILICON_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateFerrosilicon"
+  }
+ ],
+ "CORE_GOLD_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headGold"
+  },
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headGold"
+  }
+ ],
+ "CORE_GOLD_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksGold"
+  }
+ ],
+ "CORE_GOLD_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateGold"
+  }
+ ],
+ "CORE_GOLD_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodGold"
+  }
+ ],
+ "CORE_HARDENED_METAL_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headHard"
+  }
+ ],
+ "CORE_HARDENED_METAL_LINKS": [
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.linksHardened"
+  }
+ ],
+ "CORE_HARDENED_METAL_PLATES": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.plateHardened"
+  }
+ ],
+ "CORE_HARDENED_METAL_ROD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.explosive"
+  }
+ ],
+ "CORE_IRON_LINKS": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.linksIron"
+  }
+ ],
+ "CORE_IRON_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateIron"
+  }
+ ],
+ "CORE_IRON_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodIron"
+  }
+ ],
+ "CORE_LEAD_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headLead"
+  }
+ ],
+ "CORE_LEAD_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksLead"
+  }
+ ],
+ "CORE_LEAD_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateLead"
+  }
+ ],
+ "CORE_LEAD_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodLead"
+  }
+ ],
+ "CORE_LEATHER_BINDER": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.binderLeather"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.binderLeather"
+  }
+ ],
+ "CORE_LEATHER_GAMBESON": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.gambesonLeather"
+  }
+ ],
+ "CORE_LOVE_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksLove"
+  }
+ ],
+ "CORE_MAGNESIUM_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headMagnesium"
+  }
+ ],
+ "CORE_MAGNESIUM_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksMagnesium"
+  }
+ ],
+ "CORE_MAGNESIUM_PLATES": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.plateMagnesium"
+  },
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateMagnesium"
+  }
+ ],
+ "CORE_MAGNESIUM_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodMagnesium"
+  }
+ ],
+ "CORE_NICEINIUM_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headNice"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headNice"
+  }
+ ],
+ "CORE_NICKEL_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.charged"
+  }
+ ],
+ "CORE_NICKEL_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksNickel"
+  }
+ ],
+ "CORE_NICKEL_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateNickel"
+  }
+ ],
+ "CORE_NICKEL_ROD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.charged"
+  }
+ ],
+ "CORE_REDSTONE_ALLOY_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksRedstoneAlloy"
+  }
+ ],
+ "CORE_REDSTONE_ALLOY_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateRedstoneAlloy"
+  }
+ ],
+ "CORE_REDSTONE_ALLOY_ROD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.rodRedstoneAlloy"
+  }
+ ],
+ "CORE_REINFORCED_ALLOY_HEAD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.explosive"
+  }
+ ],
+ "CORE_REINFORCED_ALLOY_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksReinforced"
+  }
+ ],
+ "CORE_REINFORCED_ALLOY_ROD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.explosive"
+  }
+ ],
+ "CORE_SEFIRITE_PLATES": [
+  {
+   "event": "INTERACT",
+   "handler": "InteractionEvents.headSefirite"
+  }
+ ],
+ "CORE_SILICON_BINDER": [
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.bindSilicon"
+  }
+ ],
+ "CORE_SILICON_GAMBESON": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.gambesonSilicon"
+  }
+ ],
+ "CORE_SILVER_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateSilver"
+  }
+ ],
+ "CORE_SILVER_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodSilver"
+  }
+ ],
+ "CORE_SLIME_BINDER": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.bindSlime"
+  }
+ ],
+ "CORE_SLIME_GAMBESON": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.gambesonSlime"
+  }
+ ],
+ "CORE_SMITHIUM_HEAD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.headSmithium"
+  }
+ ],
+ "CORE_SMITHIUM_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.platesSmithium"
+  }
+ ],
+ "CORE_SMITHIUM_ROD": [
+  {
+   "event": "INTERACT",
+   "handler": "InteractionEvents.rodSmithium"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.rodSmithium"
+  }
+ ],
+ "CORE_SOLDER_HEAD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.headSolder"
+  },
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headSolder"
+  }
+ ],
+ "CORE_SOLDER_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateSolder"
+  }
+ ],
+ "CORE_STEEL_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headSteel"
+  }
+ ],
+ "CORE_STEEL_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksSteel"
+  }
+ ],
+ "CORE_STEEL_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateSteel"
+  }
+ ],
+ "CORE_STEEL_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodSteel"
+  }
+ ],
+ "CORE_TIN_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headTin"
+  },
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headTin"
+  }
+ ],
+ "CORE_TIN_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksTin"
+  }
+ ],
+ "CORE_TIN_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateTin"
+  }
+ ],
+ "CORE_TIN_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodTin"
+  }
+ ],
+ "CORE_TWISTING_VINE_BINDER": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.binderTwistingVine"
+  }
+ ],
+ "CORE_TWISTING_VINE_GAMBESON": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.gambesonTwistingWines"
+  }
+ ],
+ "CORE_VINE_BINDER": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.binderVine"
+  }
+ ],
+ "CORE_VINE_GAMBESON": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.gambesonVine"
+  }
+ ],
+ "CORE_WARPED_ROOT_BINDER": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.bindWarpedRoot"
+  }
+ ],
+ "CORE_WARPED_ROOT_GAMBESON": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.gambesonWarpedRoots"
+  }
+ ],
+ "CORE_WEEPING_VINE_BINDER": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.binderWeepingVine"
+  }
+ ],
+ "CORE_WEEPING_VINE_GAMBESON": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.gambesonWeepingVines"
+  }
+ ],
+ "CORE_ZINC_HEAD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headZinc"
+  }
+ ],
+ "CORE_ZINC_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksZinc"
+  }
+ ],
+ "CORE_ZINC_PLATES": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.plateZinc"
+  }
+ ],
+ "CORE_ZINC_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodZinc"
+  }
+ ],
+ "DYN_GHOSTLY_ESSENCE_BINDING": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.bindGhostly"
+  }
+ ],
+ "DYN_GHOSTLY_ESSENCE_GAMBESON": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.gambesonGhostly"
+  }
+ ],
+ "DYN_GHOSTLY_ESSENCE_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksGhostly"
+  }
+ ],
+ "DYN_GHOSTLY_ESSENCE_ROD": [
+  {
+   "event": "INTERACT",
+   "handler": "InteractionEvents.rodGhostly"
+  }
+ ],
+ "DYN_STAINLESS_STEEL_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headStainlessSteel"
+  }
+ ],
+ "DYN_STAINLESS_STEEL_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksStainlessSteel"
+  }
+ ],
+ "DYN_STAINLESS_STEEL_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateStainlessSteel"
+  }
+ ],
+ "DYN_STAINLESS_STEEL_ROD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.rodStainlessSteel"
+  }
+ ],
+ "DYN_STAR_DUST_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headStarDust"
+  }
+ ],
+ "DYN_STAR_DUST_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.brightBurn"
+  }
+ ],
+ "DYN_STAR_DUST_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateStardust"
+  }
+ ],
+ "DYN_STAR_DUST_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodStarDust"
+  }
+ ],
+ "DYN_TESSERACT_HEAD": [
+  {
+   "event": "INTERACT",
+   "handler": "InteractionEvents.headTessMat"
+  }
+ ],
+ "DYN_TESSERACT_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.hyperbolic"
+  },
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.hyperbolic"
+  }
+ ],
+ "DYN_TESSERACT_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.hyperbolic"
+  },
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.hyperbolic"
+  }
+ ],
+ "DYN_VEX_GEM_BINDING": [
+  {
+   "event": "INTERACT",
+   "handler": "InteractionEvents.bindVex"
+  }
+ ],
+ "DYN_VEX_GEM_GAMBESON": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.gambesonVex"
+  }
+ ],
+ "INFINITY_ADAMANTITE_HEAD": [
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headAdamantite"
+  },
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headAdamantite"
+  }
+ ],
+ "INFINITY_ADAMANTITE_LINKS": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.linksAdamantite"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.linksAdamantite"
+  }
+ ],
+ "INFINITY_ADAMANTITE_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateAdamantite"
+  }
+ ],
+ "INFINITY_ADAMANTITE_ROD": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.rodAdamantite"
+  }
+ ],
+ "INFINITY_ALUMINUM_SINGULARITY_HEAD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.headSingAluminum"
+  }
+ ],
+ "INFINITY_ALUMINUM_SINGULARITY_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateSingAluminium"
+  },
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateSingAluminium"
+  }
+ ],
+ "INFINITY_ALUMINUM_SINGULARITY_ROD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.rodSingAluminum"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.rodSingAluminum"
+  },
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.rodSingAluminum"
+  }
+ ],
+ "INFINITY_COPPER_SINGULARITY_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headSingCopper"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headSingCopper"
+  }
+ ],
+ "INFINITY_COPPER_SINGULARITY_LINKS": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.linksSingCopper"
+  }
+ ],
+ "INFINITY_COPPER_SINGULARITY_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateSingCopper"
+  },
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.plateSingCopper"
+  }
+ ],
+ "INFINITY_EARTH_SINGULARITY_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headEarth"
+  }
+ ],
+ "INFINITY_EARTH_SINGULARITY_LINKS": [
+  {
+   "event": "INTERACT",
+   "handler": "InteractionEvents.linksEarth"
+  }
+ ],
+ "INFINITY_EARTH_SINGULARITY_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateEarth"
+  }
+ ],
+ "INFINITY_EARTH_SINGULARITY_ROD": [
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.rodEarth"
+  }
+ ],
+ "INFINITY_FORTUNE_SINGULARITY_HEAD": [
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headFortune"
+  }
+ ],
+ "INFINITY_FORTUNE_SINGULARITY_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateAluBronze"
+  }
+ ],
+ "INFINITY_FORTUNE_SINGULARITY_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateFortune"
+  }
+ ],
+ "INFINITY_FORTUNE_SINGULARITY_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodFortune"
+  }
+ ],
+ "INFINITY_GOLD_SINGULARITY_HEAD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headSingGold"
+  },
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headSingGold"
+  }
+ ],
+ "INFINITY_GOLD_SINGULARITY_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksSingGold"
+  }
+ ],
+ "INFINITY_GOLD_SINGULARITY_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateSingGold"
+  }
+ ],
+ "INFINITY_GOLD_SINGULARITY_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodSingGold"
+  }
+ ],
+ "INFINITY_INFINITY_HEAD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.headInfinity"
+  }
+ ],
+ "INFINITY_INFINITY_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksInfinity"
+  }
+ ],
+ "INFINITY_INFINITY_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateInfinity"
+  },
+  {
+   "event": "INTERACT",
+   "handler": "InteractionEvents.plateInfinity"
+  }
+ ],
+ "INFINITY_INFINITY_ROD": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.rodInfinity"
+  }
+ ],
+ "INFINITY_INFINITY_SINGULARITY_HEAD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.headSingInfinity"
+  },
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headSingInfinity"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headSingInfinity"
+  }
+ ],
+ "INFINITY_INFINITY_SINGULARITY_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksSingInfinity"
+  }
+ ],
+ "INFINITY_INFINITY_SINGULARITY_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateSingInfinity"
+  }
+ ],
+ "INFINITY_IRON_SINGULARITY_LINKS": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.linksSingIron"
+  }
+ ],
+ "INFINITY_IRON_SINGULARITY_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateSingIron"
+  }
+ ],
+ "INFINITY_IRON_SINGULARITY_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodSingIron"
+  }
+ ],
+ "INFINITY_LEAD_SINGULARITY_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headSingLead"
+  }
+ ],
+ "INFINITY_LEAD_SINGULARITY_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksSingLead"
+  }
+ ],
+ "INFINITY_LEAD_SINGULARITY_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateSingLead"
+  }
+ ],
+ "INFINITY_LEAD_SINGULARITY_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodSingLead"
+  }
+ ],
+ "INFINITY_MAGIC_SINGULARITY_HEAD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headMagic"
+  }
+ ],
+ "INFINITY_MAGIC_SINGULARITY_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksMagic"
+  }
+ ],
+ "INFINITY_MAGIC_SINGULARITY_PLATES": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.plateMagic"
+  }
+ ],
+ "INFINITY_MAGIC_SINGULARITY_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodMagic"
+  }
+ ],
+ "INFINITY_MAGNESIUM_SINGULARITY_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headSingMagnesium"
+  }
+ ],
+ "INFINITY_MAGNESIUM_SINGULARITY_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksSingMagnesium"
+  }
+ ],
+ "INFINITY_MAGNESIUM_SINGULARITY_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateSingMagnesium"
+  },
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.plateSingMagnesium"
+  }
+ ],
+ "INFINITY_MAGNESIUM_SINGULARITY_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodSingMagnesium"
+  }
+ ],
+ "INFINITY_MAGNONIUM_HEAD": [
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headMagnonium"
+  }
+ ],
+ "INFINITY_MAGNONIUM_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksMagnonium"
+  }
+ ],
+ "INFINITY_MAGNONIUM_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksAluBrass"
+  }
+ ],
+ "INFINITY_MAGNONIUM_ROD": [
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headCorbronze"
+  }
+ ],
+ "INFINITY_MAGSTEEL_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headMagSteel"
+  }
+ ],
+ "INFINITY_MAGSTEEL_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksMagSteel"
+  }
+ ],
+ "INFINITY_MAGSTEEL_PLATES": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.linksCopper"
+  }
+ ],
+ "INFINITY_MAGSTEEL_ROD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headMagnesium"
+  }
+ ],
+ "INFINITY_METAL_SINGULARITY_HEAD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headMetal"
+  },
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headMetal"
+  }
+ ],
+ "INFINITY_METAL_SINGULARITY_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksMetal"
+  }
+ ],
+ "INFINITY_METAL_SINGULARITY_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateMetal"
+  }
+ ],
+ "INFINITY_METAL_SINGULARITY_ROD": [
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.rodMetal"
+  },
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.rodMetal"
+  }
+ ],
+ "INFINITY_MYTHRIL_HEAD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.headMythril"
+  },
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headMythril"
+  }
+ ],
+ "INFINITY_MYTHRIL_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksMythril"
+  }
+ ],
+ "INFINITY_MYTHRIL_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.brightBurn"
+  }
+ ],
+ "INFINITY_MYTHRIL_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodMythril"
+  }
+ ],
+ "INFINITY_REINFORCED_DRACONIUM_HEAD": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.headReinforcedDraconium"
+  },
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headReinforcedDraconium"
+  }
+ ],
+ "INFINITY_SILVER_SINGULARITY_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateSingSilver"
+  }
+ ],
+ "INFINITY_SILVER_SINGULARITY_ROD": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.rodSingSilver"
+  }
+ ],
+ "INFINITY_TIN_SINGULARITY_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headSingTin"
+  },
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headSingTin"
+  }
+ ],
+ "INFINITY_TIN_SINGULARITY_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksSingTin"
+  }
+ ],
+ "INFINITY_TIN_SINGULARITY_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateSingTin"
+  }
+ ],
+ "INFINITY_TIN_SINGULARITY_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodSingTin"
+  }
+ ],
+ "INFINITY_TITANIUM_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksTitanium"
+  }
+ ],
+ "INFINITY_TITANIUM_PLATES": [
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.linksHardened"
+  }
+ ],
+ "INFINITY_VOID_HEAD": [
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headVoid"
+  }
+ ],
+ "INFINITY_VOID_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksVoid"
+  }
+ ],
+ "INFINITY_VOID_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateVoid"
+  }
+ ],
+ "INFINITY_VOID_ROD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.rodVoid"
+  }
+ ],
+ "INFINITY_ZINC_SINGULARITY_HEAD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headSingZinc"
+  }
+ ],
+ "INFINITY_ZINC_SINGULARITY_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksSingZinc"
+  }
+ ],
+ "INFINITY_ZINC_SINGULARITY_PLATES": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.plateSingZinc"
+  }
+ ],
+ "INFINITY_ZINC_SINGULARITY_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodSingZinc"
+  }
+ ],
+ "LITE_ADVANCED_ALLOY_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headAdvancedAlloy"
+  }
+ ],
+ "LITE_ADVANCED_ALLOY_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateCorBronze"
+  }
+ ],
+ "LITE_ADVANCED_ALLOY_ROD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.rodAdvancedAlloy"
+  }
+ ],
+ "LITE_CARBON_MESH_BINDING": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.bindCarbonMesh"
+  },
+  {
+   "event": "TICK",
+   "handler": "TickEvents.bindCarbonMesh"
+  }
+ ],
+ "LITE_CARBON_MESH_GAMBESON": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.gambesonCarbonMesh"
+  }
+ ],
+ "LITE_IRIDIUM_HEAD": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.headIridium"
+  }
+ ],
+ "LITE_IRIDIUM_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksIridium"
+  },
+  {
+   "event": "INTERACT",
+   "handler": "InteractionEvents.linksIridium"
+  }
+ ],
+ "LITE_IRIDIUM_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateIridium"
+  }
+ ],
+ "LITE_IRIDIUM_ROD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.rodIridium"
+  }
+ ],
+ "LITE_MAG_THOR_HEAD": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.headMagThor"
+  }
+ ],
+ "LITE_MAG_THOR_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksMagThor"
+  }
+ ],
+ "LITE_MAG_THOR_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateMagThor"
+  }
+ ],
+ "LITE_MAG_THOR_ROD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headDamsteel"
+  }
+ ],
+ "LITE_MIXED_METAL_HEAD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headMixedMetal"
+  }
+ ],
+ "LITE_MIXED_METAL_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksMixedMetal"
+  }
+ ],
+ "LITE_MIXED_METAL_PLATES": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.linksAdamantite"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.linksAdamantite"
+  }
+ ],
+ "LITE_MIXED_METAL_ROD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headBrass"
+  },
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headBrass"
+  }
+ ],
+ "LITE_REFINED_IRON_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headRefinedIron"
+  }
+ ],
+ "LITE_REFINED_IRON_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksRefinedIron"
+  }
+ ],
+ "LITE_REFINED_IRON_PLATES": [
+  {
+   "event": "INTERACT",
+   "handler": "InteractionEvents.plateRefinedIron"
+  }
+ ],
+ "LITE_REFINED_IRON_ROD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.rodRefinedIron"
+  },
+  {
+   "event": "INTERACT",
+   "handler": "InteractionEvents.rodRefinedIron"
+  },
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodRefinedIron"
+  }
+ ],
+ "LITE_RUBBER_BINDING": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.bindRubber"
+  }
+ ],
+ "LITE_RUBBER_GAMBESON": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.gambesonRubber"
+  }
+ ],
+ "LITE_SCRAP_HEAD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.headScrap"
+  },
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headScrap"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headScrap"
+  }
+ ],
+ "LITE_SCRAP_LINKS": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.linksScrap"
+  },
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksScrap"
+  }
+ ],
+ "LITE_SCRAP_PLATES": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateScrap"
+  },
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.plateScrap"
+  }
+ ],
+ "LITE_SCRAP_ROD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headCopper"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headCopper"
+  }
+ ],
+ "NTW_UTLIMANINIUM": [
+  {
+   "event": "INTERACT",
+   "handler": "InteractionEvents.linksUltimaninium"
+  }
+ ],
+ "SFW_OSMIUM_HEAD": [
+  {
+   "event": "DURABILITY",
+   "handler": "DurabilityEvents.explosive"
+  }
+ ],
+ "SFW_OSMIUM_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksOsmium"
+  }
+ ],
+ "SFW_OSMIUM_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateOsmium"
+  },
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateOsmium"
+  }
+ ],
+ "SFW_OSMIUM_ROD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.rodOsmium"
+  }
+ ],
+ "SFW_OSMIUM_SUPERALLOY_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headOsmiumSuperalloy"
+  },
+  {
+   "event": "TICK",
+   "handler": "TickEvents.headOsmiumSuperalloy"
+  }
+ ],
+ "SFW_OSMIUM_SUPERALLOY_LINKS": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.linksOsmiumSuperalloy"
+  }
+ ],
+ "SFW_OSMIUM_SUPERALLOY_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateOsmiumSuperalloy"
+  }
+ ],
+ "SFW_OSMIUM_SUPERALLOY_ROD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headHard"
+  }
+ ],
+ "SFW_REINFORCED_SLIMESTEEL_HEAD": [
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headReinforcedSlimesteel"
+  }
+ ],
+ "SFW_REINFORCED_SLIMESTEEL_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.linksReinforcedSlimesteel"
+  }
+ ],
+ "SFW_REINFORCED_SLIMESTEEL_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateReinforcedSlimesteel"
+  },
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateReinforcedSlimesteel"
+  }
+ ],
+ "SFW_REINFORCED_SLIMESTEEL_ROD": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.rodReinforcedSlimesteel"
+  }
+ ],
+ "SFW_SEGGANESSON_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headSegganesson"
+  }
+ ],
+ "SFW_SEGGANESSON_LINKS": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.linksSegganesson"
+  }
+ ],
+ "SFW_SEGGANESSON_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateSegganesson"
+  }
+ ],
+ "SFW_SEGGANESSON_ROD": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.rodSegganesson"
+  }
+ ],
+ "SFW_SLIMESTEEL_BINDING": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.bindSlimesteel"
+  },
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.bindSlimesteel"
+  }
+ ],
+ "SFW_SLIMESTEEL_GAMBESON": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.gambesonSlimeSteel"
+  }
+ ],
+ "SFW_UNPATENTABLIUM_HEAD": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headUnpatentabilum"
+  },
+  {
+   "event": "BLOCK_BREAK",
+   "handler": "BlockBreakEvents.headUnpatentabilum"
+  }
+ ],
+ "SFW_UNPATENTABLIUM_LINKS": [
+  {
+   "event": "PLAYER_DAMAGED",
+   "handler": "PlayerDamagedEvents.plateMetal"
+  }
+ ],
+ "SFW_UNPATENTABLIUM_PLATES": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateUnpatentabilum"
+  }
+ ],
+ "TNS_DAXI_ABSORPTION": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateDaxiAbsorption"
+  }
+ ],
+ "TNS_DAXI_FORTITUDE": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateDaxiFortitude"
+  }
+ ],
+ "TNS_DAXI_REGENERATION": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateDaxiRegeneration"
+  }
+ ],
+ "TNS_DAXI_SATURATION": [
+  {
+   "event": "TICK",
+   "handler": "TickEvents.plateDaxiSaturation"
+  }
+ ],
+ "TNS_DAXI_STRENGTH": [
+  {
+   "event": "ENTITY_DAMAGED",
+   "handler": "EntityDamageEvents.headDaxiStrength"
+  }
+ ]
+}

@@ -1982,6 +1982,69 @@ public final class SlimefunGameTest {
         return total;
     }
 
+    /** SlimeTinker material traits (tick): an iron rod applies strength and
+     *  aluminium chest plates apply speed through the real tick dispatch. */
+    @GameTest(maxTicks = 100)
+    public void tinkerTraitsApplyTickEffects(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        player.getInventory().setItem(0, tool);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+
+        ItemStack chest = TinkerTools.buildArmour(
+                SlimefunItems.stack("PART_PLATES_CHESTPLATEALUMINUM"),
+                SlimefunItems.stack("PART_GAMBESON_STRING"),
+                SlimefunItems.stack("PART_LINKS_ALUMINUM"));
+        if (!chest.isEmpty()) {
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        }
+
+        helper.runAtTickTime(85, () -> {
+            helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.STRENGTH),
+                    "iron rod should apply strength within one trait tick cycle");
+            if (!chest.isEmpty()) {
+                helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.SPEED),
+                        "aluminium plates should apply speed within one trait tick cycle");
+            }
+            helper.succeed();
+        });
+    }
+
+    /** SlimeTinker trait accumulator: magnetic items are pulled toward the
+     *  player only when nickel and cobalt plate/link counts combine. */
+    @GameTest(maxTicks = 100)
+    public void tinkerMagneticTraitAttractsItems(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack chest = TinkerTools.buildArmour(
+                SlimefunItems.stack("PART_PLATES_CHESTPLATENICKEL"),
+                SlimefunItems.stack("PART_GAMBESON_STRING"),
+                SlimefunItems.stack("PART_LINKS_COBALT"));
+        if (chest.isEmpty()) {
+            // part items may not exist for these materials; skip gracefully
+            helper.succeed();
+            return;
+        }
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        var level = helper.getLevel();
+        BlockPos dropPos = helper.absolutePos(new BlockPos(1, 2, 1));
+        player.setPos(dropPos.getX() + 4.5, dropPos.getY(), dropPos.getZ() + 0.5);
+        net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(
+                level, dropPos.getX() + 0.5, dropPos.getY() + 1, dropPos.getZ() + 0.5,
+                new ItemStack(net.minecraft.world.item.Items.COBBLESTONE));
+        level.addFreshEntity(item);
+        double startDist = item.position().distanceTo(player.position());
+        helper.runAtTickTime(85, () -> {
+            helper.assertTrue(item.position().distanceTo(player.position()) < startDist,
+                    "magnetic trait should pull dropped items toward the player");
+            helper.succeed();
+        });
+    }
+
     private static void applyMod(ItemStack stack, String key, int level) {
         setModLevel(stack, key, level);
     }

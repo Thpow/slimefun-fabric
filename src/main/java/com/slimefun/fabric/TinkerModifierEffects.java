@@ -33,12 +33,12 @@ public final class TinkerModifierEffects {
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTickCount() % TICK_RATE != 0) {
-                return;
+            if (server.getTickCount() % TICK_RATE == 0) {
+                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                    tickHaste(player);
+                }
             }
-            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                tickHaste(player);
-            }
+            TinkerTraitTick.tick(server);
         });
 
         // Upstream BlockBreakListener: broken tools cannot break blocks when the
