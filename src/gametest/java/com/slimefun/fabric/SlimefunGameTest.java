@@ -3067,12 +3067,14 @@ public final class SlimefunGameTest {
         helper.assertTrue(!menu.getSlot(43).mayPickup(player) && !menu.getSlot(43).getItem().isEmpty(),
                 "book must show a read-only result");
         menu.clicked(7, 1, click, player);
-        String[] rows = {"..nn..", "..hh..", ".huuh.", "htllth", "htttth", "h.ee.h"};
-        String[] ids = {"NOSE_CONE", "HEAVY_DUTY_SHEET", "ADVANCED_PROCESSING_UNIT", "FUEL_TANK",
-                "LIFE_SUPPORT_MODULE", "ROCKET_ENGINE"};
+        String[] rows = {"..nn..", "..HH..", ".HUUH.", "HtMMtH", "HttttH", "H.11.H"};
+        String[] ids = {"GF_NOSE_CONE", "GF_HEAVY_DUTY_SHEET", "GF_ADVANCED_PROCESSING_UNIT", "GF_FUEL_TANK",
+                "GF_LIFE_SUPPORT_MODULE", "GF_ROCKET_ENGINE"};
         for (int i = 0; i < 36; i++) {
-            int index = "nhutle".indexOf(rows[i / 6].charAt(i % 6));
-            if (index >= 0) menu.getSlot(i / 6 * 9 + i % 6).set(SlimefunItems.stack("GF_" + ids[index]));
+            char c = rows[i / 6].charAt(i % 6);
+            if (c == '.') continue;
+            String sfId = c == 'n' ? ids[0] : c == 'H' ? ids[1] : c == 'U' ? ids[2] : c == 't' ? ids[3] : c == 'M' ? ids[4] : ids[5];
+            menu.getSlot(i / 6 * 9 + i % 6).set(SlimefunItems.stack(sfId));
         }
         menu.clicked(16, 0, click, player);
         helper.assertTrue(menu.getSlot(43).getItem().isEmpty(), "unpowered assembly");
