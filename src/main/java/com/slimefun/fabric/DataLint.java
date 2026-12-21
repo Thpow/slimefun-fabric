@@ -296,6 +296,15 @@ public final class DataLint {
             if (SlimefunItems.get(e.getKey()) == null) {
                 error(e.getKey(), "electric", "machineConfig references unknown item");
             }
+            // Electric.init reads all four fields with no null tolerance — a missing
+            // one crashes server startup (NPE), so this must fail the build.
+            if (e.getValue().isJsonObject()) {
+                for (String field : new String[] {"capacity", "energy", "speed", "class"}) {
+                    if (!e.getValue().getAsJsonObject().has(field)) {
+                        error(e.getKey(), "electric", "machineConfig missing required field '" + field + "'");
+                    }
+                }
+            }
         }
         // Dead-machine detection (bug class): a typed machine recipe whose machine
         // item exists but has no machineConfig entry is INERT — the machine consumes

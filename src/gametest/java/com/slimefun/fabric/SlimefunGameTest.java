@@ -4522,4 +4522,96 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    /** Transcendence container machines: annihilator condenses opposite quirps,
+     *  cycler rotates quirp spin, stabilizer upgrades unstable ingots. All 8t upstream. */
+    @GameTest
+    public void transcendenceContainerMachines(GameTestHelper helper) throws ReflectiveOperationException {
+        warfareProcess(helper, "QUIRP_ANNIHILATOR", 8, "QUIRPCONDENSATE", 1,
+                SlimefunItems.stack("QUIRP_UP"), SlimefunItems.stack("QUIRP_DOWN"));
+        warfareProcess(helper, "QUIRP_CYCLER", 8, "QUIRP_RIGHT", 1,
+                SlimefunItems.stack("QUIRP_UP"));
+        warfareProcess(helper, "STABILIZER", 8, "UNSTABLEINGOT2", 1,
+                SlimefunItems.stack("UNSTABLEINGOT"), SlimefunItems.stack("QUIRPCONDENSATE"));
+        helper.succeed();
+    }
+
+
+    /** TranscEndence oscillator: End-only random quirp generation; inert in the overworld. */
+    @GameTest(maxTicks = 400)
+    public void transcendenceOscillatorEndOnly(GameTestHelper helper) throws ReflectiveOperationException {
+        var electric = com.slimefun.fabric.electric.Electric.class;
+        var tick = electric.getDeclaredMethod("tickMachine", SlimefunStorage.class,
+                net.minecraft.server.level.ServerLevel.class, String.class, String.class,
+                com.slimefun.fabric.electric.Electric.MachineCfg.class);
+        tick.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        storage.clearMachineState("QUIRP_OSCILLATOR");
+        var state = storage.machineState("QUIRP_OSCILLATOR");
+        var cfg = com.slimefun.fabric.electric.Electric.machine("QUIRP_OSCILLATOR");
+        helper.assertTrue(cfg != null, "oscillator machineConfig missing");
+        // overworld: must stay inert even after many ticks
+        for (int i = 0; i < 12; i++) {
+            tick.invoke(null, storage, helper.getLevel(), "QUIRP_OSCILLATOR", "QUIRP_OSCILLATOR", cfg);
+        }
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
+                "oscillator must not generate outside the End");
+        // end: produces a quirp within 6 machine ticks (5s cycle)
+        var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
+        helper.assertTrue(end != null, "test server has no end dimension");
+        boolean produced = false;
+        for (int i = 0; i < 12 && !produced; i++) {
+            tick.invoke(null, storage, end, "QUIRP_OSCILLATOR", "QUIRP_OSCILLATOR", cfg);
+            produced = !state.getListOrEmpty("out").isEmpty();
+        }
+        helper.assertTrue(produced, "oscillator must generate quirps in the End");
+        var outStack = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0));
+        String outId = SlimefunItems.idOf(outStack);
+        helper.assertTrue(outId != null && outId.startsWith("QUIRP_"), "oscillator output must be a quirp, got " + outId);
+        helper.succeed();
+    }
+
+    /** TranscEndence zot overloader: matching-spin quirps cost 1 per charge point,
+     *  off-spin cost 16; charge visible in lore; End-only. */
+    @GameTest(maxTicks = 200)
+    public void transcendenceZotOverloaderCharges(GameTestHelper helper) throws ReflectiveOperationException {
+        var electric = com.slimefun.fabric.electric.Electric.class;
+        var tick = electric.getDeclaredMethod("tickMachine", SlimefunStorage.class,
+                net.minecraft.server.level.ServerLevel.class, String.class, String.class,
+                com.slimefun.fabric.electric.Electric.MachineCfg.class);
+        tick.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        storage.clearMachineState("ZOT_OVERLOADER");
+        var state = storage.machineState("ZOT_OVERLOADER");
+        var cfg = com.slimefun.fabric.electric.Electric.machine("ZOT_OVERLOADER");
+        helper.assertTrue(cfg != null, "zot overloader machineConfig missing");
+        var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
+        helper.assertTrue(end != null, "test server has no end dimension");
+        // load: zot up (single) + 4 matching quirps
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ZOT_UP")));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("QUIRP_UP", 4)));
+        state.put("in", in);
+        // 2 ticks -> 2 charge points, 2 quirps consumed
+        tick.invoke(null, storage, end, "ZOT_OVERLOADER", "ZOT_OVERLOADER", cfg);
+        tick.invoke(null, storage, end, "ZOT_OVERLOADER", "ZOT_OVERLOADER", cfg);
+        var zotAfter = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(0));
+        int charge = com.slimefun.fabric.electric.MachineSpecialsZotAccess.charge(zotAfter);
+        helper.assertTrue(charge == 2, "zot charge should be 2 after 2 fed ticks, got " + charge);
+        var quirpsAfter = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(1));
+        helper.assertTrue(quirpsAfter.getCount() == 2, "2 quirps should be consumed, left " + quirpsAfter.getCount());
+        // overworld inert
+        storage.clearMachineState("ZOT_OVERLOADER");
+        var state2 = storage.machineState("ZOT_OVERLOADER");
+        var in2 = new net.minecraft.nbt.ListTag();
+        in2.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ZOT_UP")));
+        in2.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("QUIRP_UP", 4)));
+        state2.put("in", in2);
+        tick.invoke(null, storage, helper.getLevel(), "ZOT_OVERLOADER", "ZOT_OVERLOADER", cfg);
+        var zotOw = com.slimefun.fabric.electric.Electric.decodeStack(state2.getListOrEmpty("in").getCompoundOrEmpty(0));
+        helper.assertTrue(com.slimefun.fabric.electric.MachineSpecialsZotAccess.charge(zotOw) == 0,
+                "overloader must be inert outside the End");
+        helper.succeed();
+    }
+
 }

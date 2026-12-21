@@ -625,6 +625,18 @@
           "id": "mending",
           "lvl": 7
         }
+      ],
+      "armor_effects": [
+        {
+          "effect": "dolphins_grace",
+          "duration": 600,
+          "level": 1
+        },
+        {
+          "effect": "fire_resistance",
+          "duration": 600,
+          "level": 1
+        }
       ]
     },
     "SUPREME_BOOTS_MAGIC": {
@@ -672,6 +684,18 @@
         {
           "id": "mending",
           "lvl": 10
+        }
+      ],
+      "armor_effects": [
+        {
+          "effect": "dolphins_grace",
+          "duration": 600,
+          "level": 1
+        },
+        {
+          "effect": "fire_resistance",
+          "duration": 600,
+          "level": 1
         }
       ]
     },
@@ -721,6 +745,18 @@
           "id": "mending",
           "lvl": 10
         }
+      ],
+      "armor_effects": [
+        {
+          "effect": "dolphins_grace",
+          "duration": 600,
+          "level": 2
+        },
+        {
+          "effect": "fire_resistance",
+          "duration": 600,
+          "level": 2
+        }
       ]
     },
     "SUPREME_BOOTS_EPIC": {
@@ -768,6 +804,18 @@
         {
           "id": "mending",
           "lvl": 15
+        }
+      ],
+      "armor_effects": [
+        {
+          "effect": "dolphins_grace",
+          "duration": 600,
+          "level": 2
+        },
+        {
+          "effect": "fire_resistance",
+          "duration": 600,
+          "level": 2
         }
       ]
     },
@@ -817,6 +865,18 @@
           "id": "mending",
           "lvl": 20
         }
+      ],
+      "armor_effects": [
+        {
+          "effect": "dolphins_grace",
+          "duration": 600,
+          "level": 3
+        },
+        {
+          "effect": "fire_resistance",
+          "duration": 600,
+          "level": 3
+        }
       ]
     },
     "SUPREME_BOOTS_SUPREME": {
@@ -865,6 +925,18 @@
           "id": "mending",
           "lvl": 20
         }
+      ],
+      "armor_effects": [
+        {
+          "effect": "dolphins_grace",
+          "duration": 600,
+          "level": 3
+        },
+        {
+          "effect": "fire_resistance",
+          "duration": 600,
+          "level": 3
+        }
       ]
     },
     "SUPREME_CHESTPLATE_THORNIUM": {
@@ -908,6 +980,23 @@
         {
           "id": "thorns",
           "lvl": 5
+        }
+      ],
+      "armor_effects": [
+        {
+          "effect": "resistance",
+          "duration": 600,
+          "level": 1
+        },
+        {
+          "effect": "strength",
+          "duration": 600,
+          "level": 1
+        },
+        {
+          "effect": "saturation",
+          "duration": 600,
+          "level": 1
         }
       ]
     },
@@ -953,6 +1042,23 @@
           "id": "thorns",
           "lvl": 7
         }
+      ],
+      "armor_effects": [
+        {
+          "effect": "resistance",
+          "duration": 600,
+          "level": 1
+        },
+        {
+          "effect": "strength",
+          "duration": 600,
+          "level": 1
+        },
+        {
+          "effect": "saturation",
+          "duration": 600,
+          "level": 1
+        }
       ]
     },
     "SUPREME_CHESTPLATE_RARE": {
@@ -996,6 +1102,23 @@
         {
           "id": "thorns",
           "lvl": 9
+        }
+      ],
+      "armor_effects": [
+        {
+          "effect": "resistance",
+          "duration": 600,
+          "level": 2
+        },
+        {
+          "effect": "strength",
+          "duration": 600,
+          "level": 2
+        },
+        {
+          "effect": "saturation",
+          "duration": 600,
+          "level": 2
         }
       ]
     },
@@ -1041,6 +1164,23 @@
           "id": "thorns",
           "lvl": 11
         }
+      ],
+      "armor_effects": [
+        {
+          "effect": "resistance",
+          "duration": 600,
+          "level": 2
+        },
+        {
+          "effect": "strength",
+          "duration": 600,
+          "level": 2
+        },
+        {
+          "effect": "saturation",
+          "duration": 600,
+          "level": 2
+        }
       ]
     },
     "SUPREME_CHESTPLATE_LEGENDARY": {
@@ -1085,6 +1225,23 @@
           "id": "thorns",
           "lvl": 13
         }
+      ],
+      "armor_effects": [
+        {
+          "effect": "resistance",
+          "duration": 600,
+          "level": 3
+        },
+        {
+          "effect": "strength",
+          "duration": 600,
+          "level": 3
+        },
+        {
+          "effect": "saturation",
+          "duration": 600,
+          "level": 3
+        }
       ]
     },
     "SUPREME_CHESTPLATE_SUPREME": {
@@ -1128,6 +1285,23 @@
         {
           "id": "thorns",
           "lvl": 20
+        }
+      ],
+      "armor_effects": [
+        {
+          "effect": "resistance",
+          "duration": 600,
+          "level": 3
+        },
+        {
+          "effect": "strength",
+          "duration": 600,
+          "level": 3
+        },
+        {
+          "effect": "saturation",
+          "duration": 600,
+          "level": 3
         }
       ]
     },
@@ -1181,6 +1355,23 @@
           "id": "aqua_affinity",
           "lvl": 5
         }
+      ],
+      "armor_effects": [
+        {
+          "effect": "night_vision",
+          "duration": 600,
+          "level": 1
+        },
+        {
+          "effect": "conduit_power",
+          "duration": 600,
+          "level": 1
+        },
+        {
+          "effect": "water_breathing",
+          "duration": 600,
+          "level": 1
+        }
       ]
     },
     "SUPREME_HELMET_MAGIC": {
@@ -1232,6 +1423,23 @@
         {
           "id": "aqua_affinity",
           "lvl": 7
+        }
+      ],
+      "armor_effects": [
+        {
+          "effect": "night_vision",
+          "duration": 600,
+          "level": 1
+        },
+        {
+          "effect": "conduit_power",
+          "duration": 600,
+          "level": 1
+        },
+        {
+          "effect": "water_breathing",
+          "duration": 600,
+          "level": 1
         }
       ]
     },
@@ -1285,6 +1493,23 @@
           "id": "aqua_affinity",
           "lvl": 10
         }
+      ],
+      "armor_effects": [
+        {
+          "effect": "night_vision",
+          "duration": 600,
+          "level": 2
+        },
+        {
+          "effect": "conduit_power",
+          "duration": 600,
+          "level": 2
+        },
+        {
+          "effect": "water_breathing",
+          "duration": 600,
+          "level": 2
+        }
       ]
     },
     "SUPREME_HELMET_EPIC": {
@@ -1336,6 +1561,23 @@
         {
           "id": "aqua_affinity",
           "lvl": 20
+        }
+      ],
+      "armor_effects": [
+        {
+          "effect": "night_vision",
+          "duration": 600,
+          "level": 2
+        },
+        {
+          "effect": "conduit_power",
+          "duration": 600,
+          "level": 2
+        },
+        {
+          "effect": "water_breathing",
+          "duration": 600,
+          "level": 2
         }
       ]
     },
@@ -1389,6 +1631,23 @@
           "id": "aqua_affinity",
           "lvl": 25
         }
+      ],
+      "armor_effects": [
+        {
+          "effect": "night_vision",
+          "duration": 600,
+          "level": 3
+        },
+        {
+          "effect": "conduit_power",
+          "duration": 600,
+          "level": 3
+        },
+        {
+          "effect": "water_breathing",
+          "duration": 600,
+          "level": 3
+        }
       ]
     },
     "SUPREME_HELMET_SUPREME": {
@@ -1441,6 +1700,23 @@
           "id": "aqua_affinity",
           "lvl": 50
         }
+      ],
+      "armor_effects": [
+        {
+          "effect": "night_vision",
+          "duration": 600,
+          "level": 3
+        },
+        {
+          "effect": "conduit_power",
+          "duration": 600,
+          "level": 3
+        },
+        {
+          "effect": "water_breathing",
+          "duration": 600,
+          "level": 3
+        }
       ]
     },
     "SUPREME_LEGGINGS_THORNIUM": {
@@ -1484,6 +1760,23 @@
         {
           "id": "thorns",
           "lvl": 5
+        }
+      ],
+      "armor_effects": [
+        {
+          "effect": "speed",
+          "duration": 600,
+          "level": 1
+        },
+        {
+          "effect": "haste",
+          "duration": 600,
+          "level": 1
+        },
+        {
+          "effect": "regeneration",
+          "duration": 600,
+          "level": 1
         }
       ]
     },
@@ -1529,6 +1822,23 @@
           "id": "thorns",
           "lvl": 7
         }
+      ],
+      "armor_effects": [
+        {
+          "effect": "speed",
+          "duration": 600,
+          "level": 1
+        },
+        {
+          "effect": "haste",
+          "duration": 600,
+          "level": 1
+        },
+        {
+          "effect": "regeneration",
+          "duration": 600,
+          "level": 1
+        }
       ]
     },
     "SUPREME_LEGGINGS_RARE": {
@@ -1572,6 +1882,23 @@
         {
           "id": "thorns",
           "lvl": 9
+        }
+      ],
+      "armor_effects": [
+        {
+          "effect": "speed",
+          "duration": 600,
+          "level": 2
+        },
+        {
+          "effect": "haste",
+          "duration": 600,
+          "level": 2
+        },
+        {
+          "effect": "regeneration",
+          "duration": 600,
+          "level": 2
         }
       ]
     },
@@ -1617,6 +1944,23 @@
           "id": "thorns",
           "lvl": 11
         }
+      ],
+      "armor_effects": [
+        {
+          "effect": "speed",
+          "duration": 600,
+          "level": 2
+        },
+        {
+          "effect": "haste",
+          "duration": 600,
+          "level": 2
+        },
+        {
+          "effect": "regeneration",
+          "duration": 600,
+          "level": 2
+        }
       ]
     },
     "SUPREME_LEGGINGS_LEGENDARY": {
@@ -1661,6 +2005,23 @@
           "id": "thorns",
           "lvl": 13
         }
+      ],
+      "armor_effects": [
+        {
+          "effect": "speed",
+          "duration": 600,
+          "level": 3
+        },
+        {
+          "effect": "haste",
+          "duration": 600,
+          "level": 3
+        },
+        {
+          "effect": "regeneration",
+          "duration": 600,
+          "level": 3
+        }
       ]
     },
     "SUPREME_LEGGINGS_SUPREME": {
@@ -1704,6 +2065,23 @@
         {
           "id": "thorns",
           "lvl": 20
+        }
+      ],
+      "armor_effects": [
+        {
+          "effect": "speed",
+          "duration": 600,
+          "level": 3
+        },
+        {
+          "effect": "haste",
+          "duration": 600,
+          "level": 3
+        },
+        {
+          "effect": "regeneration",
+          "duration": 600,
+          "level": 3
         }
       ]
     },
@@ -4888,11 +5266,11 @@
       "base": "PLAYER_HEAD",
       "texture": "a991f3b73ebb9dec91eddc8361ca2fecf5280d2c733eda9ecb695f83d1580",
       "name": {
-        "text": "Bétula Supremo",
+        "text": "B\u00e9tula Supremo",
         "color": 5635925
       },
       "name_en": {
-        "text": "Bétula Supremo",
+        "text": "B\u00e9tula Supremo",
         "color": 5635925
       }
     },
@@ -4912,11 +5290,11 @@
       "base": "PLAYER_HEAD",
       "texture": "e6669fe2dbf78792a3e191622a8ed1f9eb803f8826c9b949d0dc15a51c59391",
       "name": {
-        "text": "Acácia Suprema",
+        "text": "Ac\u00e1cia Suprema",
         "color": 5635925
       },
       "name_en": {
-        "text": "Acácia Suprema",
+        "text": "Ac\u00e1cia Suprema",
         "color": 5635925
       }
     },
