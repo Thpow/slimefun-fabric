@@ -540,7 +540,10 @@ public final class TinkerTraitPlayerDamaged {
     }
 
     static void headReinforcedDraconium(TinkerTraits.Friend friend) {
-        // Draconic stacks depend on FoxyMachines dragon mechanics; not yet ported.
+        // upstream: vanilla EnderDragon attacks increment draconic stacks (15s falloff)
+        if (friend.damager instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon) {
+            TinkerTraits.Draconic.increment(friend.player.getUUID());
+        }
     }
 
     static void plateSingInfinity(TinkerTraits.Friend friend) {

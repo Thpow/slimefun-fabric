@@ -267,11 +267,12 @@ public final class TinkerTraitEntityDamage {
     }
 
     static void headReinforcedDraconium(TinkerTraits.Friend friend) {
-        // Draconic stacks are a FoxyMachines/dragon mechanic not yet ported; the
-        // damage bonus only applies with stacks present, so currently a no-op
-        // (deviation documented in the pack description).
         if (!(friend.damagedEntity instanceof EnderDragon)) {
             return;
+        }
+        int stacks = TinkerTraits.Draconic.activeStacks(friend.player.getUUID());
+        if (stacks > 0) {
+            friend.damageMod += 0.1 * stacks;
         }
     }
 

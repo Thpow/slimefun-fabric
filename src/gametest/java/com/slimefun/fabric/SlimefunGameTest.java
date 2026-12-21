@@ -2162,6 +2162,45 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void tinkerDraconiumHeadScalesWithDraconicStacks(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_SWORDREINFORCED_DRACONIUM"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        float baseDamage = attackDragonOnce(helper, player, tool, new BlockPos(1, 2, 1));
+        TinkerTraits.Draconic.increment(player.getUUID());
+        TinkerTraits.Draconic.increment(player.getUUID());
+        float stackedDamage = attackDragonOnce(helper, player, tool, new BlockPos(2, 2, 1));
+        helper.assertTrue(stackedDamage > baseDamage,
+                "draconic stacks should boost dragon damage: " + baseDamage + " -> " + stackedDamage);
+        helper.succeed();
+    }
+
+    private static float attackDragonOnce(GameTestHelper helper, net.minecraft.server.level.ServerPlayer player,
+            ItemStack weapon, BlockPos rel) {
+        var level = helper.getLevel();
+        net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon =
+                new net.minecraft.world.entity.boss.enderdragon.EnderDragon(
+                        net.minecraft.world.entity.EntityTypes.ENDER_DRAGON, level);
+        BlockPos pos = helper.absolutePos(rel);
+        dragon.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        dragon.setNoAi(true);
+        level.addFreshEntity(dragon);
+        player.getInventory().setItem(0, weapon.copy());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, weapon.copy());
+        player.resetAttackStrengthTicker();
+        for (int i = 0; i < 30; i++) {
+            player.tick();
+        }
+        float before = dragon.getHealth();
+        clearInvulnerability(dragon);
+        player.attack(dragon);
+        return before - dragon.getHealth();
+    }
+
     private static float attackZombieOnce(GameTestHelper helper, net.minecraft.server.level.ServerPlayer player,
             ItemStack weapon, BlockPos rel) {
         var level = helper.getLevel();
