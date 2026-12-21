@@ -737,7 +737,20 @@ public final class TinkerTraitPlayerDamaged {
     }
 
     static void linksIridium(TinkerTraits.Friend friend) {
-        // Unconventional charge accumulation not yet ported (deviation documented).
+        // upstream: damage taken accumulates into a hidden store, drained into
+        // rechargeable items on interact (hidden PDC upstream, custom_data here).
+        ItemStack armor = friend.activeStack;
+        if (armor.isEmpty()) {
+            return;
+        }
+        net.minecraft.world.item.component.CustomData data = armor.get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        net.minecraft.nbt.CompoundTag tag = data == null ? new net.minecraft.nbt.CompoundTag()
+                : data.copyTag();
+        int stored = tag.getInt("tinker_unconventional").orElse(0);
+        tag.putInt("tinker_unconventional", stored + (int) friend.initialDamage);
+        armor.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(tag));
     }
 
     static void linksScrap(TinkerTraits.Friend friend) {

@@ -22,6 +22,17 @@ public final class SlimefunData {
     public static JsonObject electric;
     public static JsonObject talismans;
 
+    /** Upstream Rechargeable capacity lookup: {@code charge_capacity} item field. */
+    public static float chargeCapacity(String itemId) {
+        if (items != null && items.has(itemId)) {
+            com.google.gson.JsonObject def = items.getAsJsonObject(itemId);
+            if (def.has("charge_capacity")) {
+                return def.get("charge_capacity").getAsFloat();
+            }
+        }
+        return 0;
+    }
+
     public static void init() {
         items = loadObject("items.json");
         groups = loadObject("groups.json");

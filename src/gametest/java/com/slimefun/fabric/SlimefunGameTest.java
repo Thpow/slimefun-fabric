@@ -2573,6 +2573,49 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** SlimeTinker iridium links: damage taken accumulates a hidden charge store,
+     *  and right-clicking drains it into rechargeable items (upstream linksIridium). */
+    @GameTest(maxTicks = 80)
+    public void tinkerIridiumLinksStoreAndRechargeInventory(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        ItemStack chest = TinkerTools.buildArmour(
+                SlimefunItems.stack("PART_PLATES_CHESTPLATESTEEL"),
+                SlimefunItems.stack("PART_GAMBESON_STRING"),
+                SlimefunItems.stack("PART_LINKS_IRIDIUM"));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        ItemStack jetpack = SlimefunItems.stack("DURALUMIN_JETPACK");
+        player.getInventory().setItem(0, jetpack);
+        var sources = helper.getLevel().damageSources();
+        clearInvulnerability(player);
+        player.hurtServer(helper.getLevel(), sources.fall(), 10.0f);
+        net.minecraft.world.item.component.CustomData data = player.getItemBySlot(
+                net.minecraft.world.entity.EquipmentSlot.CHEST).get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        int stored = data == null ? 0 : data.copyTag().getInt("tinker_unconventional").orElse(0);
+        helper.assertTrue(stored > 0, "iridium links should store damage taken, stored=" + stored);
+        helper.assertTrue(com.slimefun.fabric.ItemCharge.getCharge(
+                player.getInventory().getItem(0)) == 0, "jetpack should start uncharged");
+        try {
+            var m = TinkerModifierEffects.class.getDeclaredMethod("runInteractTraits",
+                    net.minecraft.server.level.ServerPlayer.class);
+            m.setAccessible(true);
+            m.invoke(null, player);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+        float charge = com.slimefun.fabric.ItemCharge.getCharge(player.getInventory().getItem(0));
+        helper.assertTrue(charge > 0, "interact should drain the store into the jetpack, charge=" + charge);
+        net.minecraft.world.item.component.CustomData afterData = player.getItemBySlot(
+                net.minecraft.world.entity.EquipmentSlot.CHEST).get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        int afterStored = afterData == null ? 0 : afterData.copyTag().getInt("tinker_unconventional").orElse(0);
+        helper.assertTrue(afterStored < stored,
+                "store should drain: " + stored + " -> " + afterStored);
+        helper.succeed();
+    }
+
     private java.util.List<ItemStack> breakAndCollect(net.minecraft.server.level.ServerPlayer player,
             GameTestHelper helper, BlockPos rel, net.minecraft.world.level.block.Block block) {
         var level = helper.getLevel();
