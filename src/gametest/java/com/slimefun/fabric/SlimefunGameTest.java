@@ -2091,6 +2091,31 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void galactifunOrbitalDistancesMatchUpstreamGeometry(GameTestHelper helper) {
+        GalactifunSpace.Planet earth = GalactifunSpace.planetById("earth");
+        GalactifunSpace.Planet moon = GalactifunSpace.planetById("the_moon");
+        GalactifunSpace.Planet mars = GalactifunSpace.planetById("mars");
+        GalactifunSpace.Planet io = GalactifunSpace.planetById("io");
+        long now = System.currentTimeMillis();
+        // moon-earth distance is bounded by the moon's orbit radius regardless of time
+        double moonDist = GalactifunSpace.distanceBetween(earth, moon, now);
+        helper.assertTrue(moonDist > 0 && moonDist <= 382_500 * 2,
+                "earth-moon distance within orbit geometry: " + moonDist);
+        // same-parent pair never exceeds sum of orbit radii and never zero-ish apart over time
+        double marsEarth = GalactifunSpace.distanceBetween(earth, mars, now);
+        helper.assertTrue(marsEarth > 50_000_000 && marsEarth < 400_000_000L,
+                "earth-mars distance within solar geometry: " + marsEarth);
+        // jupiter moons are far from earth (jupiter system scale)
+        double ioDist = GalactifunSpace.distanceBetween(earth, io, now);
+        helper.assertTrue(ioDist > 300_000_000L, "earth-io distance is jupiter-system scale: " + ioDist);
+        // distance is reflexive-symmetric
+        double reversed = GalactifunSpace.distanceBetween(io, earth, now);
+        helper.assertTrue(Math.abs(reversed - ioDist) < 1.0,
+                "distance symmetric: " + ioDist + " vs " + reversed);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void tinkerSolderRodToolCannotBeDropped(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);

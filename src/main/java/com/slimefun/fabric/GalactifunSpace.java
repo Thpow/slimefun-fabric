@@ -56,35 +56,133 @@ public final class GalactifunSpace {
     private static final double KM_PER_FUEL = 2_000_000;
 
     public record Planet(String id, String dimension, String display, net.minecraft.world.item.Item icon,
-            double gravityRatio, int cold, int heat, int radiation, boolean oxygenRequired, long distKm) {}
+            double gravityRatio, int cold, int heat, int radiation, boolean oxygenRequired, long distKm,
+            double orbitKm, double orbitDays, String parent) {
+        /** Upstream Orbit#position: angle advances in real time. */
+        double orbitAngle(long nowMillis) {
+            if (orbitDays == 0) {
+                return 0;
+            }
+            long period = (long) (orbitDays * 35.0 / 365.25 * 1_200_000.0);
+            if (period <= 0) {
+                return 0;
+            }
+            return ((nowMillis % period) * Math.PI * 2) / period;
+        }
+    }
+
+    /** Virtual system parents (upstream StarSystem/PlanetaryObject chain): not
+     *  travel destinations, only anchors for moon orbits. */
 
     static final List<Planet> PLANETS = new ArrayList<>();
     private static final Map<String, Planet> BY_DIM = new HashMap<>();
 
     static {
         register(new Planet("earth", "minecraft:overworld", "Earth", Items.GRASS_BLOCK,
-                1.0, 0, 0, 0, false, 0));
+                1.0, 0, 0, 0, false, 0, 149_600_000, 365.25, "sun"));
         register(new Planet("earth_orbit", "slimefun:earth_orbit", "Earth Orbit", Items.END_CRYSTAL,
-                0, 0, 0, 3, true, 40_000));
+                0, 0, 0, 3, true, 40_000, 24_000, 1, "earth"));
         register(new Planet("the_moon", "slimefun:the_moon", "The Moon", Items.ANDESITE,
-                1.62 / 9.81, 1, 0, 0, true, 382_500));
+                1.62 / 9.81, 1, 0, 0, true, 382_500, 382_500, 27, "earth"));
         register(new Planet("mars", "slimefun:mars", "Mars", Items.RED_SAND,
-                3.711 / 9.81, 2, 0, 0, true, 227_943_824));
+                3.711 / 9.81, 2, 0, 0, true, 227_943_824, 227_943_824, 687, "sun"));
         register(new Planet("venus", "slimefun:venus", "Venus", Items.DYED_TERRACOTTA.black(),
-                8.87 / 9.81, 0, 10, 0, true, 108_860_000));
+                8.87 / 9.81, 0, 10, 0, true, 108_860_000, 108_860_000, 225, "sun"));
         register(new Planet("io", "slimefun:io", "Io", Items.LAVA_BUCKET,
-                1.796 / 9.81, 0, 2, 1, true, 778_762_621L));
+                1.796 / 9.81, 0, 2, 1, true, 778_762_621L, 421_800, 2, "jupiter"));
         register(new Planet("europa", "slimefun:europa", "Europa", Items.ICE,
-                1.315 / 9.81, 4, 0, 2, true, 778_340_821L + 670_900));
+                1.315 / 9.81, 4, 0, 2, true, 778_340_821L + 670_900, 671_100, 3, "jupiter"));
         register(new Planet("titan", "slimefun:titan", "Titan", Items.SAND,
-                1.352 / 9.81, 6, 0, 0, true, 1_428_200_000L));
+                1.352 / 9.81, 6, 0, 0, true, 1_428_200_000L, 1_200_000, 16, "saturn"));
         register(new Planet("enceladus", "slimefun:enceladus", "Enceladus", Items.SNOW_BLOCK,
-                0.0113, 3, 0, 0, true, 1_427_237_948L));
+                0.0113, 3, 0, 0, true, 1_427_237_948L, 237_948, 1.4, "saturn"));
     }
 
     private static void register(Planet planet) {
         PLANETS.add(planet);
         BY_DIM.put(planet.dimension(), planet);
+    }
+
+
+
+    private static Planet planetOrNull(String id) {
+        for (Planet planet : PLANETS) {
+            if (planet.id().equals(id)) {
+                return planet;
+            }
+        }
+        return null;
+    }
+
+    /** Orbit node for distance math: planets and virtual parents share one chain. */
+    private record OrbitNode(double orbitKm, double orbitDays, String parent) {
+        double angle(long nowMillis) {
+            if (orbitDays == 0) {
+                return 0;
+            }
+            long period = (long) (orbitDays * 35.0 / 365.25 * 1_200_000.0);
+            if (period <= 0) {
+                return 0;
+            }
+            return ((nowMillis % period) * Math.PI * 2) / period;
+        }
+    }
+
+    private static final Map<String, OrbitNode> ORBITS = new HashMap<>(Map.of(
+            "sun", new OrbitNode(0, 0, null),
+            "jupiter", new OrbitNode(778_340_821.0, 4333, "sun"),
+            "saturn", new OrbitNode(1_490_500_000.0, 10_759, "sun")));
+
+    private static OrbitNode node(Planet planet) {
+        return ORBITS.computeIfAbsent(planet.id(),
+                k -> new OrbitNode(planet.orbitKm(), planet.orbitDays(), planet.parent()));
+    }
+
+    private static OrbitNode nodeById(String id) {
+        Planet planet = planetOrNull(id);
+        if (planet != null) {
+            return node(planet);
+        }
+        return ORBITS.get(id);
+    }
+
+    /** Upstream UniversalObject#distanceTo with live orbital positions: same parent
+     *  uses the law of cosines on the current angles, otherwise the deeper object
+     *  climbs its parent chain adding orbit radii. */
+    public static double distanceBetween(Planet a, Planet b, long nowMillis) {
+        return distanceNodes(node(a), node(b), nowMillis);
+    }
+
+    private static double distanceNodes(OrbitNode a, OrbitNode b, long nowMillis) {
+        if (a == b) {
+            return 0;
+        }
+        int da = depth(a);
+        int db = depth(b);
+        if (da < db) {
+            return b.orbitKm() + distanceNodes(a, nodeById(b.parent()), nowMillis);
+        }
+        if (da > db) {
+            return a.orbitKm() + distanceNodes(nodeById(a.parent()), b, nowMillis);
+        }
+        if (a.parent().equals(b.parent())) {
+            double cosAngle = Math.cos(a.angle(nowMillis) - b.angle(nowMillis));
+            return Math.sqrt(a.orbitKm() * a.orbitKm() + b.orbitKm() * b.orbitKm()
+                    - 2 * a.orbitKm() * b.orbitKm() * cosAngle);
+        }
+        return a.orbitKm() + b.orbitKm()
+                + distanceNodes(nodeById(a.parent()), nodeById(b.parent()), nowMillis);
+    }
+
+    private static int depth(OrbitNode node) {
+        if (node == null || node.parent() == null) {
+            return 0;
+        }
+        OrbitNode parent = nodeById(node.parent());
+        if (parent == null || parent == node) {
+            return 0;
+        }
+        return 1 + depth(parent);
     }
 
     /** Rocket tiers: fuel capacity / storage capacity / ion flag. */
@@ -499,7 +597,7 @@ public final class GalactifunSpace {
                 if (planet.id().equals(current.id())) {
                     continue;
                 }
-                long dist = Math.abs(planet.distKm() - current.distKm());
+                long dist = (long) distanceBetween(planet, current, System.currentTimeMillis());
                 if (dist > maxKm) {
                     continue;
                 }
@@ -581,7 +679,7 @@ public final class GalactifunSpace {
                 player.sendSystemMessage(Component.literal("Destination world unavailable"));
                 return;
             }
-            int usedFuel = (int) Math.ceil(Math.abs(destination.distKm() - current.distKm()) / (KM_PER_FUEL * eff));
+            int usedFuel = (int) Math.ceil(distanceBetween(destination, current, System.currentTimeMillis()) / (KM_PER_FUEL * eff));
             scheduleLaunch(player, level, pos, rocketId, destLevel, x, z, usedFuel);
         });
     }
