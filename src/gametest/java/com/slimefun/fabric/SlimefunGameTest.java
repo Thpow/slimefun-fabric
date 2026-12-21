@@ -2555,4 +2555,103 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    /** ColoredEnderChests: right-clicking a colored ender chest opens its shared menu. */
+    @GameTest(maxTicks = 40)
+    public void coloredEnderChestInteracts(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        BlockPos pos = new BlockPos(1, 1, 1);
+        net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
+        level.setBlock(pos, Blocks.ENDER_CHEST.defaultBlockState(), 3);
+        com.slimefun.fabric.SlimefunStorage.get(level.getServer()).putBlock(
+                level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
+                "COLORED_ENDER_CHEST_SMALL_0_0_0");
+        net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT
+                .invoker().interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(1, 1, 1),
+                                net.minecraft.core.Direction.UP, pos, false));
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
+                "colored ender chest interact should succeed, got " + result);
+        helper.succeed();
+    }
+
+    /** ClayTech: wielding Blind Sword and hitting a player victim applies blindness. */
+    @GameTest(maxTicks = 40)
+    public void claytechBlindSwordAppliesBlindness(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer attacker = helper.makeMockServerPlayerInLevel();
+        net.minecraft.server.level.ServerPlayer victim = helper.makeMockServerPlayerInLevel();
+        attacker.setGameMode(GameType.SURVIVAL);
+        victim.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(attacker);
+        forceClientLoaded(victim);
+        ItemStack sword = SlimefunItems.stack("CT_BLIND_SWORD");
+        attacker.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword);
+        com.slimefun.fabric.Researches.unlockAll(attacker);
+
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.invoker().afterDamage(
+                victim, attacker.damageSources().playerAttack(attacker), 5.0f, 5.0f, false);
+        helper.assertTrue(victim.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS),
+                "Blind Sword should apply blindness to victim player");
+        helper.succeed();
+    }
+
+    /** MobCapturer: firing mob cannon consumes pellet and attempts capture. */
+    @GameTest(maxTicks = 40)
+    public void mobcapturerCannonFires(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, SlimefunItems.stack("MOB_CANNON"));
+        player.getInventory().add(SlimefunItems.stack("MOB_CAPTURING_PELLET"));
+        com.slimefun.fabric.Researches.unlockAll(player);
+
+        net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT
+                .invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.CONSUME,
+                "Mob cannon use should consume, got " + result);
+        helper.succeed();
+    }
+
+    /** RelicsOfCthonia: using healing potion relic offhand restores health. */
+    @GameTest(maxTicks = 40)
+    public void relicsOfCthoniaHeals(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.setHealth(10.0f);
+        ItemStack relic = SlimefunItems.stack("COMMON_RELIC_HEALING_POTION");
+        player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, relic);
+
+        net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT
+                .invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.OFF_HAND);
+        helper.assertTrue(player.getHealth() > 10.0f,
+                "Healing potion relic should restore health, current health: " + player.getHealth());
+        helper.succeed();
+    }
+
+    /** Cultivation: right-clicking a planted seed with crop sticks adds sticks. */
+    @GameTest(maxTicks = 40)
+    public void cultivationCropSticksAddsSticks(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
+        BlockPos pos = new BlockPos(1, 1, 1);
+        level.setBlock(pos.below(), Blocks.DIRT.defaultBlockState(), 3);
+        level.setBlock(pos, Blocks.PLAYER_HEAD.defaultBlockState(), 3);
+        com.slimefun.fabric.SlimefunStorage.get(level.getServer()).putBlock(
+                level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
+                "CLT_PLANT_LIGHT");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, SlimefunItems.stack("CLT_CROP_STICKS"));
+
+        net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT
+                .invoker().interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(1, 1, 1),
+                                net.minecraft.core.Direction.UP, pos, false));
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
+                "Crop sticks interact should succeed, got " + result);
+        helper.succeed();
+    }
 }
