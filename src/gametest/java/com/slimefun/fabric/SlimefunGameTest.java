@@ -966,6 +966,67 @@ public final class SlimefunGameTest {
         });
     }
 
+    /** Hammer breaks stone to gravel, iron ore to iron dust. */
+    @GameTest(maxTicks = 20)
+    public void hammerBreaksBlocks(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, SlimefunItems.stack("HAMMER"));
+        BlockPos stone = helper.absolutePos(new BlockPos(1, 1, 1));
+        helper.getLevel().setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+        
+        // Trigger BEFORE event as in player break
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(helper.getLevel(), player, stone, Blocks.STONE.defaultBlockState(), null);
+        helper.getLevel().destroyBlock(stone, true, player);
+        
+        var box = new net.minecraft.world.phys.AABB(stone).inflate(2);
+        boolean gravel = false;
+        for (net.minecraft.world.entity.item.ItemEntity drop : helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) {
+            if (drop.getItem().is(Items.GRAVEL)) {
+                gravel = true;
+            }
+        }
+        helper.assertTrue(gravel, "Hammer should drop gravel from stone");
+        helper.succeed();
+    }
+
+    /** Cobblestone generator consumes energy net charge to output cobblestone. */
+    @GameTest(maxTicks = 60)
+    public void cobblestoneGeneratorGenerates(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos genPos = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos regPos = helper.absolutePos(new BlockPos(1, 1, 2));
+        BlockPos capPos = helper.absolutePos(new BlockPos(1, 1, 3));
+
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.DISPENSER);
+        helper.setBlock(new BlockPos(1, 1, 2), Blocks.DISPENSER);
+        helper.setBlock(new BlockPos(1, 1, 3), Blocks.DISPENSER);
+
+        storage.putBlock(dim, genPos.getX(), genPos.getY(), genPos.getZ(), "COBBLESTONE_GENERATOR");
+        storage.putBlock(dim, regPos.getX(), regPos.getY(), regPos.getZ(), "ENERGY_REGULATOR");
+        storage.putBlock(dim, capPos.getX(), capPos.getY(), capPos.getZ(), "SMALL_CAPACITOR");
+        storage.setCharge(dim + ";" + capPos.getX() + ";" + capPos.getY() + ";" + capPos.getZ(), 100);
+
+        // Run multiple ticks to allow for generation
+        for (int i = 0; i < 10; i++) {
+            ExtraToolsMechanics.tick(player.level().getServer());
+        }
+
+        net.minecraft.nbt.CompoundTag state = storage.machineState(dim + ";" + genPos.getX() + ";" + genPos.getY() + ";" + genPos.getZ());
+        net.minecraft.nbt.ListTag output = state.getListOrEmpty("out");
+        boolean cobble = false;
+        for (int i = 0; i < output.size(); i++) {
+            ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(output.getCompoundOrEmpty(i));
+            if (s.is(Items.COBBLESTONE)) {
+                cobble = true;
+            }
+        }
+        helper.assertTrue(cobble, "Generator should produce cobblestone");
+        helper.succeed();
+    }
+
     /** Broken Spawners are unplaceable upstream even though their vanilla base
      *  is a spawner item. */
     @GameTest(maxTicks = 20)
@@ -981,8 +1042,8 @@ public final class SlimefunGameTest {
         var hit = new net.minecraft.world.phys.BlockHitResult(
                 net.minecraft.world.phys.Vec3.atCenterOf(base),
                 net.minecraft.core.Direction.UP, base, false);
-        ((net.minecraft.server.level.ServerPlayer) player).gameMode.useItemOn(
-                (net.minecraft.server.level.ServerPlayer) player, level,
+        player.gameMode.useItemOn(
+                player, level,
                 player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, hit);
         helper.assertFalse(level.getBlockState(base.above()).is(Blocks.SPAWNER),
                 "broken spawner must not place a spawner block");
