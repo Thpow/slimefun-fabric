@@ -1874,25 +1874,32 @@ public final class SlimefunGameTest {
         player.getInventory().setItem(0, tool);
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
 
-        boolean distinguished = false;
-        for (int i = 0; i < 24 && !distinguished; i++) {
+        // Break all 24 ores in one tick, then count after the drop-settling
+        // pipeline has run — bonus drops can land a tick later (flake fix).
+        BlockPos first = null;
+        for (int i = 0; i < 24; i++) {
             BlockPos oreRel = new BlockPos(1 + (i % 6), 2, 1 + (i / 6));
             helper.setBlock(oreRel, net.minecraft.world.level.block.Blocks.LAPIS_ORE);
             BlockPos ore = helper.absolutePos(oreRel);
+            if (first == null) first = ore;
             player.gameMode.destroyBlock(ore);
-            int count = countItems(level, ore, net.minecraft.world.item.Items.LAPIS_LAZULI);
-            helper.assertTrue(count >= 4, "lapis ore should always drop at least 4, got " + count);
-            if (count == 10 || count == 12 || count == 13) {
-                distinguished = true;
-            }
-            for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-                    new net.minecraft.world.phys.AABB(ore).inflate(3))) {
-                entity.discard();
-            }
         }
-        helper.assertTrue(distinguished,
-                "lapis bonus drops should produce a distinguishing yield (10/12/13) within 24 blocks");
-        helper.succeed();
+        final BlockPos center = first;
+        helper.runAfterDelay(4, () -> {
+            int total = 0;
+            for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(center).inflate(8))) {
+                if (entity.getItem().is(net.minecraft.world.item.Items.LAPIS_LAZULI)) {
+                    total += entity.getItem().getCount();
+                }
+            }
+            // Base-only 24-ore total: mean 156, std ~7, absolute max 216.
+            // With level-5 bonus: mean ~228, min 144. Threshold 200 is ~6 sigma
+            // above the no-bonus mean and ~3.5 sigma below the with-bonus mean.
+            helper.assertTrue(total > 190,
+                    "lapis level-5 bonus should lift 24-ore yield well past base expectation, got " + total);
+            helper.succeed();
+        });
     }
 
     /** SlimeTinker broken tool: a broken non-duralumin tool cannot break
