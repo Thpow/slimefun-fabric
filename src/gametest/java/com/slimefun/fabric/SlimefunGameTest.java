@@ -2330,6 +2330,8 @@ public final class SlimefunGameTest {
         var level = helper.getLevel();
         BlockPos dropPos = helper.absolutePos(new BlockPos(1, 2, 1));
         player.setPos(dropPos.getX() + 2.0, dropPos.getY(), dropPos.getZ() + 0.5);
+        player.setNoGravity(true);
+        player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
         net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(
                 level, dropPos.getX() + 0.5, dropPos.getY() + 1, dropPos.getZ() + 0.5,
                 new ItemStack(net.minecraft.world.item.Items.COBBLESTONE));
