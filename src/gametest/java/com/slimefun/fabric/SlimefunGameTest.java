@@ -4762,6 +4762,77 @@ public final class SlimefunGameTest {
     }
 
 
+    @GameTest(maxTicks = 60)
+    public void crystamaeSummonBatchSpawnsTemporaryMobs(GameTestHelper helper) {
+        // upstream FlameSprite/AirSprite/HolyCow/SpawnFiends/SummonGolem: instant,
+        // count = stave level, temporary mobs around the caster
+        for (var entry : java.util.Map.of(
+                "FLAME_SPRITE", net.minecraft.world.entity.monster.Blaze.class,
+                "HOLY_COW", net.minecraft.world.entity.animal.cow.Cow.class,
+                "SPAWN_FIENDS", net.minecraft.world.entity.monster.Phantom.class).entrySet()) {
+            net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            Researches.unlockAll(player);
+            player.setGameMode(GameType.SURVIVAL);
+            ItemStack stave = SlimefunItems.stack("CRY_STAVE_2");
+            stave.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(
+                    List.of(net.minecraft.network.chat.Component.literal("Right Click / " + entry.getKey() + " / Crysta: 200"))));
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stave);
+            net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT
+                    .invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+            helper.assertTrue(result.consumesAction(), entry.getKey() + " should cast");
+            var box = player.getBoundingBox().inflate(12);
+            long count = helper.getLevel().getEntitiesOfClass(entry.getValue(), box).size();
+            helper.assertTrue(count >= 2, entry.getKey() + " tier2 must summon at least 2 mobs, got " + count);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void crystamaeAncientDefenceShell(GameTestHelper helper) {
+        // upstream: hollow red-stained-glass sphere shell at radius 5 replacing air
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack stave = SlimefunItems.stack("CRY_STAVE_1");
+        stave.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(
+                List.of(net.minecraft.network.chat.Component.literal("Right Click / ANCIENT_DEFENCE / Crysta: 200"))));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stave);
+        net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT
+                .invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(result.consumesAction(), "ANCIENT_DEFENCE should cast");
+        var glass = net.minecraft.world.level.block.Blocks.STAINED_GLASS.red();
+        var box = player.getBoundingBox().inflate(8);
+        final boolean[] found = {false};
+        net.minecraft.core.BlockPos.betweenClosedStream(net.minecraft.core.BlockPos.containing(box.minX, box.minY, box.minZ),
+                net.minecraft.core.BlockPos.containing(box.maxX, box.maxY, box.maxZ)).forEach(pos -> {
+            if (helper.getLevel().getBlockState(pos).is(glass)) {
+                found[0] = true;
+            }
+        });
+        helper.assertTrue(found[0], "ANCIENT_DEFENCE must place red stained glass shell blocks");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 30)
+    public void crystamaeFanOfArrowsFiresRing(GameTestHelper helper) {
+        // upstream: ring of arrows around the caster at radius 3 fired outward
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack stave = SlimefunItems.stack("CRY_STAVE_1");
+        stave.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(
+                List.of(net.minecraft.network.chat.Component.literal("Right Click / FAN_OF_ARROWS / Crysta: 100"))));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stave);
+        var box = player.getBoundingBox().inflate(30);
+        long before = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.Arrow.class, box).size();
+        net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT
+                .invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(result.consumesAction(), "FAN_OF_ARROWS should cast");
+        long after = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.Arrow.class, box).size();
+        helper.assertTrue(after > before, "FAN_OF_ARROWS must spawn arrows, delta " + (after - before));
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 30)
     public void crystamaeSpellBatchLaunchTeleportMist(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();

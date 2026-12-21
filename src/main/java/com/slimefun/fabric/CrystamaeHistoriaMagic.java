@@ -104,6 +104,43 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
         // upstream Compass: (10,false,20,true,10,true) ticking elements MECHANICAL/ALCHEMICAL/HUMAN
         SPELLS.put("COMPASS", new SpellDef("COMPASS", 10, false, 20, true, 10, true,
                 java.util.List.of("MECHANICAL", "ALCHEMICAL", "HUMAN")));
+        // summon batch — upstream all instant, count = stave level, temporary mobs
+        SPELLS.put("FLAME_SPRITE", new SpellDef("FLAME_SPRITE", 5, true, 0, false, 25, true,
+                java.util.List.of("ELEMENTAL", "ANIMAL", "VOID")));
+        SPELLS.put("AIR_SPRITE", new SpellDef("AIR_SPRITE", 5, true, 0, false, 25, true,
+                java.util.List.of("ELEMENTAL", "ANIMAL", "CELESTIAL")));
+        SPELLS.put("HOLY_COW", new SpellDef("HOLY_COW", 5, true, 0, false, 25, true,
+                java.util.List.of("ANIMAL", "CELESTIAL", "VOID")));
+        SPELLS.put("SUMMON_GOLEM", new SpellDef("SUMMON_GOLEM", 5, true, 0, false, 15, true,
+                java.util.List.of("MECHANICAL", "HUMAN", "ANIMAL")));
+        SPELLS.put("SPAWN_FIENDS", new SpellDef("SPAWN_FIENDS", 5, true, 0, false, 25, true,
+                java.util.List.of("ANIMAL", "VOID", "PHILOSOPHICAL")));
+        SPELLS.put("TIME_COMPRESSION", new SpellDef("TIME_COMPRESSION", 40, true, 10, false, 25, true,
+                java.util.List.of("HISTORICAL", "ANIMAL", "VOID")));
+        SPELLS.put("TIME_DILATION", new SpellDef("TIME_DILATION", 40, true, 10, false, 25, true,
+                java.util.List.of("HISTORICAL", "ANIMAL", "CELESTIAL")));
+        SPELLS.put("KNOWLEDGE_SHARE", new SpellDef("KNOWLEDGE_SHARE", 360, true, 15, false, 10, true,
+                java.util.List.of("HISTORICAL", "HUMAN", "CELESTIAL")));
+        SPELLS.put("HARVEST_MOON", new SpellDef("HARVEST_MOON", 40, true, 5, true, 30, true,
+                java.util.List.of("ELEMENTAL", "HUMAN", "ANIMAL")));
+        SPELLS.put("BATTERING_RAM", new SpellDef("BATTERING_RAM", 5, true, 3, true, 25, true,
+                java.util.List.of("ELEMENTAL", "ALCHEMICAL", "ANIMAL")));
+        SPELLS.put("PHANTOMS_FLIGHT", new SpellDef("PHANTOMS_FLIGHT", 5, true, 0, false, 30, true,
+                java.util.List.of("HUMAN", "ANIMAL", "PHILOSOPHICAL")));
+        SPELLS.put("RAVAGE", new SpellDef("RAVAGE", 5, true, 0, false, 25, true,
+                java.util.List.of("MECHANICAL", "ALCHEMICAL", "ANIMAL")));
+        SPELLS.put("REMNANT_OF_WAR", new SpellDef("REMNANT_OF_WAR", 5, true, 0, false, 25, true,
+                java.util.List.of("HISTORICAL", "HUMAN", "VOID")));
+        SPELLS.put("ABSTRACT_VOID", new SpellDef("ABSTRACT_VOID", 25, false, 7, true, 10, true,
+                java.util.List.of("MECHANICAL", "VOID", "PHILOSOPHICAL")));
+        SPELLS.put("PRISM", new SpellDef("PRISM", 25, true, 0, false, 75, true,
+                java.util.List.of("ALCHEMICAL", "HISTORICAL", "HUMAN")));
+        SPELLS.put("LAVA_LAKE", new SpellDef("LAVA_LAKE", 60, true, 4, true, 25, true,
+                java.util.List.of("ELEMENTAL", "ALCHEMICAL", "HISTORICAL")));
+        SPELLS.put("TUNNEL_BORE", new SpellDef("TUNNEL_BORE", 50, true, 1, true, 30, true,
+                java.util.List.of("ELEMENTAL", "ALCHEMICAL", "ANIMAL")));
+        SPELLS.put("EASTER_EGG", new SpellDef("EASTER_EGG", 600, false, 5, false, 1, true,
+                java.util.List.of("ANIMAL", "CELESTIAL", "PHILOSOPHICAL")));
     }
 
     /** Ticking-spell parameters from upstream makeTickingSpell: spell id ->
@@ -119,6 +156,7 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
         static {
             // upstream Compass: makeTickingSpell(handler, 10 ticks multiplied, 20 interval fixed)
             TICKING.put("COMPASS", new int[]{10, 20, 1, 0});
+            TICKING.put("KNOWLEDGE_SHARE", new int[]{5, 2, 0, 0});
         }
 
     /** Knockback per push/pull tick: upstream makeDamagingSpell(0,false,0.2,true). */
@@ -203,6 +241,19 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                         .lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
                         .getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
                 server.overworld().clockManager().addTicks(clock, 50 * t.tier);
+            }
+            case "KNOWLEDGE_SHARE" -> {
+                // upstream: drains up to 50*tier of the caster's xp per tick wave,
+                // scattering 5-xp orbs 20 blocks above random points in range
+                int exp = Math.min(sp.totalExperience, 50 * t.tier);
+                int waves = exp / 5;
+                for (int i = 0; i < waves; i++) {
+                    double xo = java.util.concurrent.ThreadLocalRandom.current().nextDouble(-15, 15);
+                    double zo = java.util.concurrent.ThreadLocalRandom.current().nextDouble(-15, 15);
+                    var orb = new net.minecraft.world.entity.ExperienceOrb(sp.level(), sp.getX() + xo, sp.getY() + 20, sp.getZ() + zo, 5);
+                    sp.level().addFreshEntity(orb);
+                    sp.giveExperiencePoints(-5);
+                }
             }
             case "COMPASS" -> {
                 // upstream: scans a cube of range around the caster for the block type
@@ -442,6 +493,328 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                     }
                 }
                 scheduleBlockRemoval(level, removed, 100);
+            }
+            case "FLAME_SPRITE", "AIR_SPRITE", "HOLY_COW", "SPAWN_FIENDS" -> {
+                // upstream: stave-level temporary hostile/passive mobs, 30s default
+                // (fiends 180s), BoringGoal/FiendGoal combat vs owner's target
+                net.minecraft.world.entity.EntityType<?> type = switch (spell.id()) {
+                    case "FLAME_SPRITE" -> net.minecraft.world.entity.EntityTypes.BLAZE;
+                    case "AIR_SPRITE" -> net.minecraft.world.entity.EntityTypes.VEX;
+                    case "SPAWN_FIENDS" -> net.minecraft.world.entity.EntityTypes.PHANTOM;
+                    default -> net.minecraft.world.entity.EntityTypes.COW;
+                };
+                int seconds = spell.id().equals("SPAWN_FIENDS") ? 180 : 30;
+                for (int i = 0; i < tier; i++) {
+                    double ox = (java.util.concurrent.ThreadLocalRandom.current().nextDouble(-3, 3));
+                    double oz = (java.util.concurrent.ThreadLocalRandom.current().nextDouble(-3, 3));
+                    var entity = type.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+                    if (!(entity instanceof net.minecraft.world.entity.Mob mob)) {
+                        continue;
+                    }
+                    mob.setPos(sp.getX() + ox, sp.getY(), sp.getZ() + oz);
+                    if (mob instanceof net.minecraft.world.entity.monster.Phantom phantom) {
+                        phantom.setPhantomSize(2);
+                        // upstream: fiends do not burn in daylight
+                        mob.setPersistenceRequired();
+                    }
+                    var particleType = switch (spell.id()) {
+                        case "FLAME_SPRITE" -> net.minecraft.core.particles.ParticleTypes.FLAME;
+                        case "AIR_SPRITE" -> net.minecraft.core.particles.ParticleTypes.CLOUD;
+                        default -> net.minecraft.core.particles.ParticleTypes.HEART;
+                    };
+                    CrystaSpellObjects.summonTemporaryMob(mob, sp.getUUID(), level, seconds, view -> {
+                        if (view.mob() != null) {
+                            level.sendParticles(particleType, view.mob().getX(), view.mob().getY() + 0.5,
+                                    view.mob().getZ(), 2, 0.2, 0.2, 0.2, 0.0);
+                            // deviation: upstream uses custom goals; we retarget the mob
+                            // at the caster's last attack target each tick
+                            var attacker = sp.getLastHurtMob();
+                            if (attacker != null && attacker.isAlive() && view.mob() != attacker) {
+                                view.mob().setTarget(attacker);
+                            }
+                        }
+                    });
+                }
+            }
+            case "ABSTRACT_VOID" -> {
+                // upstream: every living entity in range swaps position with another
+                // random victim's location
+                double range = spell.range(tier);
+                var area = sp.getBoundingBox().inflate(range);
+                java.util.List<net.minecraft.world.entity.LivingEntity> victims = level.getEntitiesOfClass(
+                        net.minecraft.world.entity.LivingEntity.class, area,
+                        e -> e.isAlive() && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand));
+                java.util.List<net.minecraft.world.phys.Vec3> spots = new java.util.ArrayList<>();
+                for (var v : victims) {
+                    spots.add(v.position());
+                }
+                for (var v : victims) {
+                    if (!spots.isEmpty()) {
+                        var spot = spots.remove(java.util.concurrent.ThreadLocalRandom.current().nextInt(spots.size()));
+                        v.teleportTo(spot.x, spot.y, spot.z);
+                    }
+                }
+            }
+            case "PRISM" -> {
+                // upstream: myriad positive effects amp-scaled for 30s*tier-equivalent
+                // (absorption/conduit/resistance/dolphins-grace/haste/health-boost/hero/strength)
+                int dur = 30 * 20 * tier;
+                net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>[] effects = new net.minecraft.core.Holder[]{
+                        net.minecraft.world.effect.MobEffects.ABSORPTION,
+                        net.minecraft.world.effect.MobEffects.CONDUIT_POWER,
+                        net.minecraft.world.effect.MobEffects.RESISTANCE,
+                        net.minecraft.world.effect.MobEffects.DOLPHINS_GRACE,
+                        net.minecraft.world.effect.MobEffects.HASTE,
+                        net.minecraft.world.effect.MobEffects.HEALTH_BOOST,
+                        net.minecraft.world.effect.MobEffects.HERO_OF_THE_VILLAGE,
+                        net.minecraft.world.effect.MobEffects.STRENGTH};
+                for (var effect : effects) {
+                    sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect, dur, 0));
+                }
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.WITCH,
+                        sp.getX(), sp.getY() + 1, sp.getZ(), 40, 0.5, 1, 0.5, 0.0);
+            }
+            case "LAVA_LAKE" -> {
+                // upstream: replaces air with lava in a size*size square around the cast point,
+                // nether brick platform under the caster, both removed after 5-6 minutes
+                double size = spell.range(tier);
+                var basePos = sp.blockPosition();
+                java.util.List<net.minecraft.core.BlockPos> removals = new java.util.ArrayList<>();
+                var standing = basePos;
+                if (level.getBlockState(standing).isAir()) {
+                    level.setBlock(standing, net.minecraft.world.level.block.Blocks.NETHER_BRICKS.defaultBlockState(), 3);
+                    removals.add(standing.immutable());
+                    sp.teleportTo(sp.getX(), sp.getY() + 1, sp.getZ());
+                }
+                for (double x = -size; x < size; x++) {
+                    for (double z = -size; z < size; z++) {
+                        var pos = basePos.offset((int) x, 0, (int) z);
+                        if (level.getBlockState(pos).isAir()) {
+                            level.setBlock(pos, net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState(), 3);
+                            removals.add(pos.immutable());
+                        }
+                    }
+                }
+                scheduleBlockRemoval(level, removals, 5 * 60 * 20);
+            }
+            case "TUNNEL_BORE" -> {
+                // upstream: invisible no-gravity endermite flying forward at 2x speed, digging a
+                // tunnel along its path for range*20 ticks (deviation: resistance for invulnerable)
+                var dir = sp.getLookAngle();
+                var bore = net.minecraft.world.entity.EntityTypes.ENDERMITE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+                if (bore != null) {
+                    bore.setPos(sp.getX(), sp.getY() + spell.range(tier), sp.getZ());
+                    bore.setNoGravity(true);
+                    bore.setInvisible(true);
+                    bore.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.RESISTANCE, 20 * 60 * 20, 254));
+                    bore.setDeltaMovement(dir.scale(0.5));
+                    var horizontal = new net.minecraft.world.phys.Vec3(dir.x, 0, dir.z).normalize();
+                    CrystaSpellObjects.summonTemporaryMob(bore, sp.getUUID(), level, (int) spell.range(tier),
+                            view -> {
+                                if (view.mob() == null) {
+                                    return;
+                                }
+                                view.mob().setDeltaMovement(horizontal.scale(0.5));
+                                var ahead = view.mob().blockPosition().offset(
+                                        (int) Math.round(horizontal.x), 0, (int) Math.round(horizontal.z));
+                                for (int dy = 0; dy < 3; dy++) {
+                                    var dig = ahead.above(dy);
+                                    var state = level.getBlockState(dig);
+                                    if (!state.isAir() && state.getDestroySpeed(level, dig) >= 0
+                                            && state.getDestroySpeed(level, dig) < 50) {
+                                        level.destroyBlock(dig, true, sp);
+                                    }
+                                }
+                            });
+                }
+            }
+            case "EASTER_EGG" -> {
+                // upstream: flings random spawn-egg display items around the caster;
+                // deviation: real dropped egg items instead of display entities
+                net.minecraft.world.item.Item[] eggs = {
+                        net.minecraft.world.item.Items.CHICKEN_SPAWN_EGG, net.minecraft.world.item.Items.COW_SPAWN_EGG,
+                        net.minecraft.world.item.Items.PIG_SPAWN_EGG, net.minecraft.world.item.Items.SHEEP_SPAWN_EGG,
+                        net.minecraft.world.item.Items.ZOMBIE_SPAWN_EGG, net.minecraft.world.item.Items.CREEPER_SPAWN_EGG,
+                        net.minecraft.world.item.Items.RABBIT_SPAWN_EGG, net.minecraft.world.item.Items.BEE_SPAWN_EGG};
+                for (var egg : eggs) {
+                    var drop = new net.minecraft.world.entity.item.ItemEntity(level,
+                            sp.getX(), sp.getY() + 1, sp.getZ(), new net.minecraft.world.item.ItemStack(egg));
+                    drop.setDeltaMovement(
+                            java.util.concurrent.ThreadLocalRandom.current().nextDouble(-0.5, 0.6),
+                            0.5,
+                            java.util.concurrent.ThreadLocalRandom.current().nextDouble(-0.5, 0.6));
+                    drop.setPickUpDelay(40);
+                    level.addFreshEntity(drop);
+                }
+            }
+            case "BATTERING_RAM" -> {
+                // upstream: invulnerable no-gravity goat summon with forward velocity 2x look dir,
+                // lifetime = range seconds, rams entities out of the way
+                var pos = sp.position().add(sp.getLookAngle().add(0, 1, 0));
+                var goat = net.minecraft.world.entity.EntityTypes.GOAT.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+                if (goat != null) {
+                    goat.setPos(pos.x, pos.y, pos.z);
+                    goat.setNoGravity(true);
+                    // deviation: 26.3 has no setInvulnerable — resistance 255 approximates it
+                    goat.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.RESISTANCE, 20 * 60 * 20, 254));
+                    goat.setDeltaMovement(sp.getLookAngle().scale(2));
+                    CrystaSpellObjects.summonTemporaryMob(goat, sp.getUUID(), level, (int) spell.range(tier),
+                            view -> {
+                                if (view.mob() != null) {
+                                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,
+                                            view.mob().getX(), view.mob().getY() + 0.5, view.mob().getZ(), 2, 0.3, 0.3, 0.3, 0.0);
+                                }
+                            });
+                }
+            }
+            case "PHANTOMS_FLIGHT" -> {
+                // upstream: invisible invulnerable bat carrying the caster, tier*300 seconds,
+                // spore-blossom particles per tick
+                double bx = sp.getX() + java.util.concurrent.ThreadLocalRandom.current().nextDouble(-3, 3);
+                double bz = sp.getZ() + java.util.concurrent.ThreadLocalRandom.current().nextDouble(-3, 3);
+                var bat = net.minecraft.world.entity.EntityTypes.BAT.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+                if (bat != null) {
+                    bat.setPos(bx, sp.getY(), bz);
+                    bat.setInvisible(true);
+                    bat.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.RESISTANCE, 20 * 60 * 20, 254));
+                    CrystaSpellObjects.summonTemporaryMob(bat, sp.getUUID(), level, tier * 300,
+                            view -> {
+                                if (view.mob() != null) {
+                                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPORE_BLOSSOM_AIR,
+                                            view.mob().getX(), view.mob().getY(), view.mob().getZ(), 2, 0.5, 0.5, 0.5, 0.0);
+                                }
+                            });
+                    sp.startRiding(bat);
+                }
+            }
+            case "RAVAGE" -> {
+                // upstream: ravager summon 300s with positive effects, angry-villager tick particles
+                double rx = sp.getX() + java.util.concurrent.ThreadLocalRandom.current().nextDouble(-3, 3);
+                double rz = sp.getZ() + java.util.concurrent.ThreadLocalRandom.current().nextDouble(-3, 3);
+                var ravager = net.minecraft.world.entity.EntityTypes.RAVAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+                if (ravager != null) {
+                    ravager.setPos(rx, sp.getY(), rz);
+                    ravager.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.SPEED, 300 * 20, 1));
+                    ravager.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.STRENGTH, 300 * 20, 1));
+                    CrystaSpellObjects.summonTemporaryMob(ravager, sp.getUUID(), level, 300,
+                            view -> {
+                                if (view.mob() != null) {
+                                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.ANGRY_VILLAGER,
+                                            view.mob().getX(), view.mob().getY() + 1, view.mob().getZ(), 2, 0.5, 0.5, 0.5, 0.0);
+                                }
+                            });
+                }
+            }
+            case "REMNANT_OF_WAR" -> {
+                // upstream: geared zombie summon 180s, gear tier scales with stave level,
+                // soul particles per tick
+                double zx = sp.getX() + java.util.concurrent.ThreadLocalRandom.current().nextDouble(-3, 3);
+                double zz = sp.getZ() + java.util.concurrent.ThreadLocalRandom.current().nextDouble(-3, 3);
+                var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+                if (zombie != null) {
+                    zombie.setPos(zx, sp.getY(), zz);
+                    zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                            new net.minecraft.world.item.ItemStack(tier >= 3 ? net.minecraft.world.item.Items.DIAMOND_HELMET : tier == 2 ? net.minecraft.world.item.Items.IRON_HELMET : net.minecraft.world.item.Items.LEATHER_HELMET));
+                    zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                            new net.minecraft.world.item.ItemStack(tier >= 3 ? net.minecraft.world.item.Items.DIAMOND_SWORD : tier == 2 ? net.minecraft.world.item.Items.IRON_SWORD : net.minecraft.world.item.Items.STONE_SWORD));
+                    CrystaSpellObjects.summonTemporaryMob(zombie, sp.getUUID(), level, 180,
+                            view -> {
+                                if (view.mob() != null) {
+                                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL,
+                                            view.mob().getX(), view.mob().getY() + 1, view.mob().getZ(), 1, 0.3, 0.5, 0.3, 0.0);
+                                }
+                            });
+                }
+            }
+            case "TIME_COMPRESSION", "TIME_DILATION" -> {
+                // upstream: sphere shell dust particles at radius=range, then effects on
+                // entities within range*0.75 — compression: positive speed-family buffs
+                // on ALL living incl. caster; dilation: negative slow-family on others
+                boolean compress = spell.id().equals("TIME_COMPRESSION");
+                double range = spell.range(tier);
+                double effectRange = range * 0.75;
+                var center = sp.position().add(0, 1, 0);
+                int color = compress ? 0x14C878 : 0x7814C8;
+                int density = 30;
+                for (double height = 0; height <= Math.PI; height += Math.PI / density) {
+                    double r = range * Math.sin(height);
+                    double y = range * Math.cos(height);
+                    for (double a = 0; a < Math.PI * 2; a += Math.PI / density) {
+                        var point = center.add(Math.cos(a) * r, y, Math.sin(a) * r);
+                        level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(color, 1.0F),
+                                point.x, point.y, point.z, 1, 0.1, 0.1, 0.1, 0.0);
+                    }
+                }
+                var area = sp.getBoundingBox().inflate(effectRange);
+                for (var target : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                        area, e -> e.isAlive())) {
+                    if (compress) {
+                        // upstream positive effects: jump/speed/haste/dolphins-grace amp 2 (1s base scaled)
+                        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                                net.minecraft.world.effect.MobEffects.JUMP_BOOST, 60 * 20, 1));
+                        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                                net.minecraft.world.effect.MobEffects.SPEED, 60 * 20, 1));
+                        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                                net.minecraft.world.effect.MobEffects.HASTE, 60 * 20, 1));
+                        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                                net.minecraft.world.effect.MobEffects.DOLPHINS_GRACE, 60 * 20, 1));
+                    } else if (target != sp) {
+                        // upstream negative effects: slow/slow-digging amp 2, slow-falling, negative jump
+                        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                                net.minecraft.world.effect.MobEffects.SLOWNESS, 60 * 20, 1));
+                        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                                net.minecraft.world.effect.MobEffects.MINING_FATIGUE, 60 * 20, 1));
+                        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                                net.minecraft.world.effect.MobEffects.SLOW_FALLING, 60 * 20, 1));
+                        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                                net.minecraft.world.effect.MobEffects.JUMP_BOOST, 60 * 20, -3));
+                    }
+                }
+            }
+            case "HARVEST_MOON" -> {
+                // upstream: wax-off particle shell + bonemeal staveLevel*3 random crops in range
+                double range = spell.range(tier);
+                int waves = tier * 3;
+                for (int i = 0; i < waves; i++) {
+                    int x = java.util.concurrent.ThreadLocalRandom.current().nextInt((int) -range, (int) range);
+                    int z = java.util.concurrent.ThreadLocalRandom.current().nextInt((int) -range, (int) range);
+                    var pos = net.minecraft.core.BlockPos.containing(sp.position().add(x, 0, z));
+                    var state = level.getBlockState(pos);
+                    if (state.is(net.minecraft.tags.BlockTags.CROPS) && state.getBlock() instanceof net.minecraft.world.level.block.CropBlock crop) {
+                        if (crop.isValidBonemealTarget(level, pos, state, net.minecraft.world.level.block.BonemealSource.INTERACTION)) {
+                            crop.performBonemeal((net.minecraft.server.level.ServerLevel) level, level.getRandom(), pos, state, net.minecraft.world.level.block.BonemealSource.INTERACTION);
+                        }
+                    }
+                }
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.WAX_OFF,
+                        sp.getX(), sp.getY() + 1, sp.getZ(), 40, range * 0.6, 1, range * 0.6, 0.0);
+            }
+            case "SUMMON_GOLEM" -> {
+                // upstream: one iron golem, 200+100*tier seconds, teleports to owner beyond 50 blocks
+                double ox = (java.util.concurrent.ThreadLocalRandom.current().nextDouble(-3, 3));
+                double oz = (java.util.concurrent.ThreadLocalRandom.current().nextDouble(-3, 3));
+                var golem = new net.minecraft.world.entity.animal.golem.IronGolem(
+                        net.minecraft.world.entity.EntityTypes.IRON_GOLEM, level);
+                golem.setPos(sp.getX() + ox, sp.getY(), sp.getZ() + oz);
+                CrystaSpellObjects.summonTemporaryMob(golem, sp.getUUID(), level, 200 + 100 * tier, view -> {
+                    if (view.mob() == null) {
+                        return;
+                    }
+                    if (view.mob().distanceTo(sp) > 50) {
+                        view.mob().teleportTo(sp.getX(), sp.getY(), sp.getZ());
+                    }
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.ITEM_SLIME,
+                            view.mob().getX(), view.mob().getY() + 1, view.mob().getZ(), 3, 0.3, 0.3, 0.3, 0.0);
+                    var attacker = sp.getLastHurtMob();
+                    if (attacker != null && attacker.isAlive() && view.mob() != attacker) {
+                        view.mob().setTarget(attacker);
+                    }
+                });
             }
             case "FIREBALL" -> {
                 // upstream: blaze fireball launched along the caster's eye line

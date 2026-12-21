@@ -174,16 +174,11 @@ public final class ExtraToolsMechanics implements ModInitializer {
      * tracked electrical blocks; a regulator is required for a valid net.
      */
     static List<String> networkCapacitors(Map<String, String> blocks, String start) {
-        Set<String> electrical = new HashSet<>();
+        // perf: never prescan the full tracked-blocks map per generator per tick —
+        // lazily classify each node during the BFS instead (hot-loop fix)
         Set<String> capacitors = new HashSet<>();
         Set<String> seen = new HashSet<>();
         Set<String> capacitorIds = capacitorIds();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            String id = entry.getValue();
-            if (Electric.isElectric(id) || "COBBLESTONE_GENERATOR".equals(id) || "ENERGY_REGULATOR".equals(id) || capacitorIds.contains(id)) {
-                electrical.add(entry.getKey());
-            }
-        }
         ArrayDeque<String> queue = new ArrayDeque<>();
         List<String> result = new ArrayList<>();
         queue.add(start);
@@ -200,7 +195,11 @@ public final class ExtraToolsMechanics implements ModInitializer {
                 capacitors.add(current);
             }
             for (String neighbor : neighbors(current)) {
-                if (electrical.contains(neighbor) && seen.add(neighbor)) {
+                String neighborId = blocks.get(neighbor);
+                boolean traversable = neighborId != null
+                        && (Electric.isElectric(neighborId) || "COBBLESTONE_GENERATOR".equals(neighborId)
+                            || "ENERGY_REGULATOR".equals(neighborId) || capacitorIds.contains(neighborId));
+                if (traversable && seen.add(neighbor)) {
                     queue.addLast(neighbor);
                 }
             }
@@ -213,12 +212,22 @@ public final class ExtraToolsMechanics implements ModInitializer {
         return result;
     }
 
+    private static volatile Set<String> capacitorIdsCache;
+
     private static Set<String> capacitorIds() {
+        // perf: static config — cache a plain HashSet copy; gson's LinkedTreeMap-backed
+        // keySet is pathologically slow inside per-tick hot loops
+        Set<String> cached = capacitorIdsCache;
+        if (cached != null) {
+            return cached;
+        }
         JsonObject electric = SlimefunData.electric;
         if (electric == null || !electric.has("capacitors")) {
             return Set.of();
         }
-        return electric.getAsJsonObject("capacitors").keySet();
+        cached = Set.copyOf(electric.getAsJsonObject("capacitors").keySet());
+        capacitorIdsCache = cached;
+        return cached;
     }
 
     private static String[] neighbors(String key) {
