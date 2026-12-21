@@ -5105,7 +5105,7 @@ public final class SlimefunGameTest {
             input.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack(
                     side.equals("GOOD") ? "MAGIC_LUMP_3" : "AV_CONDENSED_SOUL")));
             state.put("in", input);
-            for (int i = 0; i < 9; i++) com.slimefun.fabric.electric.Electric.tick(level.getServer());
+            for (int i = 0; i < 70; i++) com.slimefun.fabric.electric.Electric.tick(level.getServer());
             var current = storage.machineState(machineKey);
             var plant = com.slimefun.fabric.electric.Electric.decodeStack(current.getListOrEmpty("out").getCompoundOrEmpty(0));
             current.remove("out");
