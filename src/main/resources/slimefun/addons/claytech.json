@@ -163,7 +163,10 @@
         "duration": 100,
         "amplifier": 4,
         "targets": "players",
-        "triggers": ["melee", "arrow"]
+        "triggers": [
+          "melee",
+          "arrow"
+        ]
       },
       "class": "SlimefunItem"
     },
@@ -2179,17 +2182,17 @@
           "color": 11184810
         },
         {
-          "text": "⇨ Basic Machine",
+          "text": "\u21e8 Basic Machine",
           "color": 5592405
         },
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2201,11 +2204,11 @@
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2241,17 +2244,17 @@
           "color": 11184810
         },
         {
-          "text": "⇨ Basic Machine",
+          "text": "\u21e8 Basic Machine",
           "color": 5592405
         },
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2263,11 +2266,11 @@
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2304,17 +2307,17 @@
           "color": 11184810
         },
         {
-          "text": "⇨ Medium Machine",
+          "text": "\u21e8 Medium Machine",
           "color": 5592405
         },
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2326,11 +2329,11 @@
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2367,17 +2370,17 @@
           "color": 11184810
         },
         {
-          "text": "⇨ Medium Machine",
+          "text": "\u21e8 Medium Machine",
           "color": 5592405
         },
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2389,11 +2392,11 @@
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2430,17 +2433,17 @@
           "color": 11184810
         },
         {
-          "text": "⇨ Advanced Machine",
+          "text": "\u21e8 Advanced Machine",
           "color": 5592405
         },
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2452,11 +2455,11 @@
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2497,17 +2500,17 @@
           "color": 11184810
         },
         {
-          "text": "⇨ Advanced Machine",
+          "text": "\u21e8 Advanced Machine",
           "color": 5592405
         },
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2519,11 +2522,11 @@
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2563,17 +2566,17 @@
           "color": 11184810
         },
         {
-          "text": "⇨ Advanced Machine",
+          "text": "\u21e8 Advanced Machine",
           "color": 5592405
         },
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2585,11 +2588,11 @@
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2629,17 +2632,17 @@
           "color": 11184810
         },
         {
-          "text": "⇨ Advanced Machine",
+          "text": "\u21e8 Advanced Machine",
           "color": 5592405
         },
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2651,11 +2654,11 @@
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2695,17 +2698,17 @@
           "color": 11184810
         },
         {
-          "text": "⇨ Advanced Machine",
+          "text": "\u21e8 Advanced Machine",
           "color": 5592405
         },
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2717,11 +2720,11 @@
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2773,17 +2776,17 @@
           "color": 11184810
         },
         {
-          "text": "⇨ Advanced Machine",
+          "text": "\u21e8 Advanced Machine",
           "color": 5592405
         },
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2795,11 +2798,11 @@
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2835,17 +2838,17 @@
           "color": 11184810
         },
         {
-          "text": "⇨ Advanced Machine",
+          "text": "\u21e8 Advanced Machine",
           "color": 5592405
         },
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2857,11 +2860,11 @@
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2897,17 +2900,17 @@
           "color": 11184810
         },
         {
-          "text": "⇨ Advanced Machine",
+          "text": "\u21e8 Advanced Machine",
           "color": 5592405
         },
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2919,11 +2922,11 @@
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2959,17 +2962,17 @@
           "color": 11184810
         },
         {
-          "text": "⇨ Advanced Machine",
+          "text": "\u21e8 Advanced Machine",
           "color": 5592405
         },
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -2981,11 +2984,11 @@
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -3021,17 +3024,17 @@
           "color": 11184810
         },
         {
-          "text": "⇨ End Game Machine",
+          "text": "\u21e8 End Game Machine",
           "color": 5592405
         },
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -3043,11 +3046,11 @@
         {
           "parts": [
             {
-              "text": "⇨ ",
+              "text": "\u21e8 ",
               "color": 5592405
             },
             {
-              "text": "⚡ ",
+              "text": "\u26a1 ",
               "color": 16777045
             },
             {
@@ -4640,7 +4643,7 @@
       "group": "ct_elements",
       "grid": [
         {
-          "item": "GRASS_BLOCK",
+          "item": "DIRT",
           "count": 3
         },
         null,

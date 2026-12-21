@@ -2628,10 +2628,11 @@ public final class SlimefunGameTest {
      *  -> elements (64e/1024cap), FoodChalking 8s raw tea->powder (32e/512cap). */
     @GameTest(maxTicks = 40)
     public void claytechElectricMachines(GameTestHelper helper) throws ReflectiveOperationException {
-        warfareProcess(helper, "CT_CLAY_ELECTRIC_STONE_CRUSHER", 4, "GRAVEL", 1, new ItemStack(Items.COBBLESTONE));
-        warfareProcess(helper, "CT_CLAY_ELEMENT_EXTRACTER", 20, "CT_ELEMENT_OXYGEN", 1,
+        // typed machine recipes use the port-wide seconds=4 default (progress_max 8)
+        warfareProcess(helper, "CT_CLAY_ELECTRIC_STONE_CRUSHER", 8, "GRAVEL", 1, new ItemStack(Items.COBBLESTONE));
+        warfareProcess(helper, "CT_CLAY_ELEMENT_EXTRACTER", 8, "CT_ELEMENT_OXYGEN", 1,
                 new ItemStack(Items.DIRT, 3));
-        warfareProcess(helper, "CT_CLAY_FOOD_CHALKING_MACHINE", 16, "CT_TEA_POWDER", 1,
+        warfareProcess(helper, "CT_CLAY_FOOD_CHALKING_MACHINE", 8, "CT_TEA_POWDER", 1,
                 SlimefunItems.stack("CT_RAW_TEA"));
         helper.succeed();
     }
