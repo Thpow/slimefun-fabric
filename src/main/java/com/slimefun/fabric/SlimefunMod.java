@@ -100,6 +100,7 @@ public final class SlimefunMod implements ModInitializer {
                 .onSlimefunRegister(addonRegistry);
         SlimefunItems.init();
         SlimefunRecipes.init();
+        KitchenMechanics.register();
         com.slimefun.fabric.electric.Electric.init();
         com.slimefun.fabric.electric.Electric.register();
         Researches.init();
@@ -122,6 +123,7 @@ public final class SlimefunMod implements ModInitializer {
         new InfinityExpansionMechanics().onInitialize();
         new InfinityQuarryMechanics().onInitialize();
         new InfinityStorageMechanics().onInitialize();
+        new InfinityMobSimMechanics().onInitialize();
         Warfare.init();
         Warfare.register();
         PowerSuitMechanics.register();
