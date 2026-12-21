@@ -1,7 +1,7 @@
 {
   "id": "alchimiavitae",
   "name": "Alchimia Vitae",
-  "description": "Apeiros-46B's Alchimia Vitae: soul harvesting, magic plants and essences, EXP crystallization, illumium/darksteel ingots, the Divine Altar (transmutation + crafter), Cosmic Cauldron potions and 9 gear infusions. The Plant Infusion Chamber and EXP Crystallizer are real electric machines (recipes keyed to the machine). Divine Altar, Cosmic Cauldron and Altar of Infusion crafts are shown as ANCIENT_ALTAR displays. Source-implemented mechanics (AlchimiaVitaeMechanics entrypoint registration pending): Soul Collector soul drops and PvP protection, plus Condensed Soul dye protection. Not implemented: 3x EXP on the Soul Collector, altar ritual animations, potion-of-osmosis effect storage, infusion application onto gear (infusions are guide/display items).",
+  "description": "Alchimia Vitae: souls, electric magic plants, ground essences, EXP crystals, Divine Altar transmutations, Cosmic Cauldron potions and nine Altar of Infusion upgrades. Place ingredients in the left grid and click Craft. Rituals and Osmosis are instant; private menus return items on close. Electric processing uses Fabric timings. Infusions use visible lore, one per tool. Volatility estimates draw from velocity; fishing hooks push on attachment; stored totems trigger after held ones. No Bukkit protection hooks, ritual animations or Soul Collector triple XP.",
   "items": {
     "AV_SOUL_COLLECTOR": {
       "base": "DIAMOND_SWORD",
@@ -1385,7 +1385,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_DIVINE_ALTAR",
       "group": "av_transmutation",
       "out": "AV_MOLTEN_MYSTERY_METAL",
       "outCount": 1,
@@ -1449,7 +1449,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_DIVINE_ALTAR",
       "group": "av_transmutation",
       "out": "REINFORCED_ALLOY_INGOT",
       "outCount": 2,
@@ -1481,7 +1481,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_DIVINE_ALTAR",
       "group": "av_transmutation",
       "out": "HARDENED_METAL_INGOT",
       "outCount": 2,
@@ -1513,7 +1513,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_DIVINE_ALTAR",
       "group": "av_transmutation",
       "out": "STEEL_INGOT",
       "outCount": 8,
@@ -1545,7 +1545,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_DIVINE_ALTAR",
       "group": "av_transmutation",
       "out": "DAMASCUS_STEEL_INGOT",
       "outCount": 8,
@@ -1577,7 +1577,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_DIVINE_ALTAR",
       "group": "av_transmutation",
       "out": "COMPRESSED_CARBON",
       "outCount": 1,
@@ -1621,7 +1621,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_DIVINE_ALTAR",
       "group": "av_general",
       "out": "AV_ORNATE_CAULDRON",
       "outCount": 1,
@@ -1665,7 +1665,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_ORNATE_CAULDRON",
       "group": "av_general",
       "out": "AV_POTION_OF_OSMOSIS",
       "outCount": 1,
@@ -1709,7 +1709,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_ORNATE_CAULDRON",
       "group": "av_general",
       "out": "AV_BENEVOLENT_BREW_POTION",
       "outCount": 1,
@@ -1753,7 +1753,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_ORNATE_CAULDRON",
       "group": "av_general",
       "out": "AV_MALEVOLENT_CONCOCTION_SPLASH_POTION",
       "outCount": 1,
@@ -1797,7 +1797,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_DIVINE_ALTAR",
       "group": "av_general",
       "out": "AV_ALTAR_OF_INFUSION",
       "outCount": 1,
@@ -1841,7 +1841,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_ALTAR_OF_INFUSION",
       "group": "av_infusions",
       "out": "AV_DESTRUCTIVE_CRITS_INFUSION",
       "outCount": 1,
@@ -1885,7 +1885,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_ALTAR_OF_INFUSION",
       "group": "av_infusions",
       "out": "AV_PHANTOM_CRITS_INFUSION",
       "outCount": 1,
@@ -1929,7 +1929,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_ALTAR_OF_INFUSION",
       "group": "av_infusions",
       "out": "AV_FORCEFUL_INFUSION",
       "outCount": 1,
@@ -1973,7 +1973,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_ALTAR_OF_INFUSION",
       "group": "av_infusions",
       "out": "AV_HEALING_INFUSION",
       "outCount": 1,
@@ -2017,7 +2017,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_ALTAR_OF_INFUSION",
       "group": "av_infusions",
       "out": "AV_TRUE_AIM_INFUSION",
       "outCount": 1,
@@ -2061,7 +2061,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_ALTAR_OF_INFUSION",
       "group": "av_infusions",
       "out": "AV_VOLATILE_INFUSION",
       "outCount": 1,
@@ -2105,7 +2105,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_ALTAR_OF_INFUSION",
       "group": "av_infusions",
       "out": "AV_TOTEM_BATTERY_INFUSION",
       "outCount": 1,
@@ -2149,7 +2149,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_ALTAR_OF_INFUSION",
       "group": "av_infusions",
       "out": "AV_KNOCKBACK_INFUSION",
       "outCount": 1,
@@ -2193,7 +2193,7 @@
       ]
     },
     {
-      "type": "ANCIENT_ALTAR",
+      "type": "AV_ALTAR_OF_INFUSION",
       "group": "av_infusions",
       "out": "AV_AUTO_REPLANT_INFUSION",
       "outCount": 1,
