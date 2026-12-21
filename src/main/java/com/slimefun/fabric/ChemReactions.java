@@ -70,6 +70,7 @@ public final class ChemReactions {
                 return true;
             }
         }
+        if (free < 0 && out.size() < 6) free = out.size();
         if (free < 0) return false;
         if (free == out.size()) out.add(Electric.encodeStack(result));
         else out.set(free, Electric.encodeStack(result));

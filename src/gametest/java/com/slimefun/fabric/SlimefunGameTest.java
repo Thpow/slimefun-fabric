@@ -5149,15 +5149,16 @@ public final class SlimefunGameTest {
     public void dynatechAutomationUpgradeInstallTest(GameTestHelper helper) {
         var storage = SlimefunStorage.get(helper.getLevel().getServer());
         String dim = helper.getLevel().dimension().identifier().toString();
-        BlockPos machine = new BlockPos(1, 2, 1);
+        BlockPos machine = helper.absolutePos(new BlockPos(1, 2, 1));
         storage.putBlock(dim, machine.getX(), machine.getY(), machine.getZ(), "DYNATECH_LIQUID_TANK");
         ItemStack upgrade = SlimefunItems.stack("DYNATECH_AUTO_INPUT_UPGRADE");
-        var result = DynaTechAutomation.install(storage, dim + ";1;2;1", "DYNATECH_LIQUID_TANK",
+        String dynaKey = dim + ";" + machine.getX() + ";" + machine.getY() + ";" + machine.getZ();
+        var result = DynaTechAutomation.install(storage, dynaKey, "DYNATECH_LIQUID_TANK",
                 "DYNATECH_AUTO_INPUT_UPGRADE", upgrade, net.minecraft.core.Direction.UP);
         helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
                 "Auto Input Upgrade should install on a machine");
         helper.assertTrue(upgrade.isEmpty(), "installing the upgrade should consume one item");
-        helper.assertTrue(storage.machineState(dim + ";1;2;1").getStringOr("upgrades", "").contains("auto_input"),
+        helper.assertTrue(storage.machineState(dynaKey).getStringOr("upgrades", "").contains("auto_input"),
                 "installed upgrade should be stored on the machine");
         helper.succeed();
     }
