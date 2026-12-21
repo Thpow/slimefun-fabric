@@ -45,8 +45,9 @@ public final class AncientAltar {
     private static final int STEP_DELAY = 8; // ticks between ritual steps
     private static final int TOTAL_STEPS = 36; // matches AncientAltarTask
 
-    private record Ritual(
-            ResourceKey<Level> dim, BlockPos altar, List<BlockPos> pedestals, ItemStack output, int step) {}
+    private record Offering(BlockPos pos, String display, ItemStack stack) {}
+
+    private record Ritual(ResourceKey<Level> dim, BlockPos altar, List<Offering> offerings, ItemStack output, int step) {}
 
     private static final List<Ritual> RITUALS = new ArrayList<>();
 
@@ -64,7 +65,7 @@ public final class AncientAltar {
         String id = SlimefunBlocks.idAt(level, pos);
         if (("ANCIENT_PEDESTAL".equals(id) || "ANCIENT_ALTAR".equals(id))
                 && RITUALS.stream().anyMatch(r -> r.dim().equals(level.dimension())
-                        && (r.altar().equals(pos) || r.pedestals().contains(pos)))) {
+                        && (r.altar().equals(pos) || r.offerings().stream().anyMatch(o -> o.pos().equals(pos))))) {
             return InteractionResult.FAIL;
         }
         if ("ANCIENT_PEDESTAL".equals(id)) {
@@ -129,15 +130,16 @@ public final class AncientAltar {
 
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         String dim = dimKey(level);
-        List<BlockPos> pedestals = new ArrayList<>();
+        List<Offering> pedestals = new ArrayList<>();
         List<ItemStack> inputs = new ArrayList<>();
         for (BlockPos off : PEDESTAL_OFFSETS) {
             BlockPos p = altarPos.offset(off);
             if (!"ANCIENT_PEDESTAL".equals(SlimefunBlocks.idAt(level, p))) {
                 continue;
             }
-            pedestals.add(p);
-            inputs.add(storage.pedestalItem(dim, p.getX(), p.getY(), p.getZ()));
+            ItemStack stack = storage.pedestalItem(dim, p.getX(), p.getY(), p.getZ());
+            pedestals.add(new Offering(p, storage.pedestalDisplay(dim, p.getX(), p.getY(), p.getZ()), stack));
+            inputs.add(stack);
         }
 
         if (pedestals.size() != 8) {
@@ -218,37 +220,60 @@ public final class AncientAltar {
     // ---------------- ritual ticking ----------------
 
     private static void tick(net.minecraft.server.MinecraftServer server) {
-        for (int i = RITUALS.size() - 1; i >= 0; i--) {
-            Ritual r = RITUALS.get(i);
+        var rituals = RITUALS.listIterator();
+        while (rituals.hasNext()) {
+            Ritual r = rituals.next();
             ServerLevel level = server.getLevel(r.dim());
             if (level == null) {
-                RITUALS.remove(i);
+                rituals.remove();
                 continue;
             }
 
             int step = r.step() + 1;
+            rituals.set(new Ritual(r.dim(), r.altar(), r.offerings(), r.output(), step));
             if (step % STEP_DELAY != 0) {
-                RITUALS.set(i, new Ritual(r.dim(), r.altar(), r.pedestals(), r.output(), step));
                 continue;
             }
 
             // One ritual stage every STEP_DELAY ticks; a pedestal is consumed every
             // 4 stages (8 pedestals by stage 32), and the output drops at stage 36.
             int stage = step / STEP_DELAY;
+            if (!lockedItemsPresent(level, r, (stage - 1) / 4)) {
+                rituals.remove();
+                continue;
+            }
             if (stage <= 32) {
                 if (stage % 4 == 0) {
-                    consumePedestal(level, r.pedestals().get(stage / 4 - 1));
+                    consumePedestal(level, r.offerings().get(stage / 4 - 1).pos());
                 }
                 sparkle(level, r.altar(), stage);
             }
             if (step >= TOTAL_STEPS * STEP_DELAY) {
                 dropAt(level, r.altar().above(), r.output().copy());
                 level.playSound(null, r.altar(), SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.BLOCKS, 1.0f, 1.0f);
-                RITUALS.remove(i);
-                continue;
+                rituals.remove();
             }
-            RITUALS.set(i, new Ritual(r.dim(), r.altar(), r.pedestals(), r.output(), step));
         }
+    }
+
+    private static boolean lockedItemsPresent(ServerLevel level, Ritual ritual, int consumed) {
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = dimKey(level);
+        for (int i = consumed; i < ritual.offerings().size(); i++) {
+            Offering offering = ritual.offerings().get(i);
+            BlockPos p = offering.pos();
+            if (!offering.display().equals(storage.pedestalDisplay(dim, p.getX(), p.getY(), p.getZ()))
+                    || !ItemStack.matches(offering.stack(), storage.pedestalItem(dim, p.getX(), p.getY(), p.getZ()))) {
+                return false;
+            }
+            if (!offering.display().isEmpty()) {
+                Entity display = level.getEntity(UUID.fromString(offering.display()));
+                if (display == null || display.distanceToSqr(p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5) > 0.1) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static void consumePedestal(ServerLevel level, BlockPos pos) {

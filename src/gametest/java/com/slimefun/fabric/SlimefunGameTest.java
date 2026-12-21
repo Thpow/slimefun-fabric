@@ -3531,6 +3531,15 @@ public final class SlimefunGameTest {
 
     @GameTest(maxTicks = 330)
     public void coreauditAltarLocksRing(GameTestHelper helper) {
+        coreauditRunAltar(helper, false);
+    }
+
+    @GameTest(maxTicks = 330)
+    public void coreauditAltarAbortsMissingOffering(GameTestHelper helper) {
+        coreauditRunAltar(helper, true);
+    }
+
+    private void coreauditRunAltar(GameTestHelper helper, boolean interrupt) {
         var level = helper.getLevel();
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
         Researches.unlockAll(player);
@@ -3566,6 +3575,23 @@ public final class SlimefunGameTest {
         var p = altar.offset(2, 0, -2);
         use.accept(p);
         helper.assertTrue(!storage.pedestalItem(dim, p.getX(), p.getY(), p.getZ()).isEmpty(), "reserved pedestal");
+        if (interrupt) {
+            storage.clearPedestal(dim, p.getX(), p.getY(), p.getZ());
+            helper.runAfterDelay(40, () -> {
+                var next = altar.east(3);
+                player.setItemInHand(hand, ItemStack.EMPTY);
+                use.accept(next);
+                helper.assertTrue(storage.pedestalItem(dim, next.getX(), next.getY(), next.getZ()).isEmpty(),
+                        "interruption releases unconsumed offerings");
+            });
+            helper.runAfterDelay(300, () -> {
+                helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(altar).inflate(4)).stream().noneMatch(item ->
+                        "REINFORCED_SPAWNER".equals(SlimefunItems.idOf(item.getItem()))), "no output after abort");
+                helper.succeed();
+            });
+            return;
+        }
         helper.runAfterDelay(300, () -> {
             helper.assertTrue(storage.pedestalItem(dim, p.getX(), p.getY(), p.getZ()).isEmpty(), "ritual consumes ring");
             helper.succeed();
