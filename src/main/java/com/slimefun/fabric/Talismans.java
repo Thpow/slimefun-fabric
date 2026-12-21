@@ -322,6 +322,21 @@ public final class Talismans {
             net.minecraft.world.level.block.state.BlockState state,
             net.minecraft.world.level.block.entity.BlockEntity be,
             Entity entity, ItemStack tool) {
+        onBlockDrops(level, pos, state, be, entity, tool, null);
+    }
+
+    /** Deterministic entry point used by GameTests. */
+    static void onBlockDropsForTest(ServerLevel level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.block.entity.BlockEntity be,
+            Entity entity, ItemStack tool, int roll) {
+        onBlockDrops(level, pos, state, be, entity, tool, roll);
+    }
+
+    private static void onBlockDrops(ServerLevel level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.block.entity.BlockEntity be,
+            Entity entity, ItemStack tool, Integer forcedRoll) {
         if (!(entity instanceof ServerPlayer p)) {
             return;
         }
@@ -329,7 +344,7 @@ public final class Talismans {
         String talisman = MINER_TRIGGERS.contains(key) ? "MINER_TALISMAN"
                 : FARMER_TRIGGERS.contains(key) ? "FARMER_TALISMAN" : null;
         if (talisman == null || hasSilkTouch(tool)
-                || !trigger(p, talisman, RANDOM.nextInt(100), false)) {
+                || !trigger(p, talisman, forcedRoll == null ? RANDOM.nextInt(100) : forcedRoll, false)) {
             return;
         }
         int fortune = enchantLevel(tool, "fortune");
@@ -339,8 +354,13 @@ public final class Talismans {
             dropAmount = (key.equals("lapis_ore") ? 4 + RANDOM.nextInt(5) : 1) * (amount + 1);
         }
         boolean doubled = false;
-        for (ItemStack drop : net.minecraft.world.level.block.Block.getDrops(
-                state, level, pos, be, entity, tool)) {
+        // BlockDropItemEvent exposes the actual freshly-created drops upstream.
+        // dropResources has just spawned them when this hook runs, so use those
+        // entities/counts rather than rolling the loot table a second time.
+        AABB freshDrops = new AABB(pos).inflate(1.5);
+        for (ItemEntity dropEntity : level.getEntitiesOfClass(ItemEntity.class, freshDrops,
+                drop -> drop.getAge() <= 1)) {
+            ItemStack drop = dropEntity.getItem();
             if (!(drop.getItem() instanceof net.minecraft.world.item.BlockItem)) {
                 int amount = Math.max(1, dropAmount * 2 - drop.getCount());
                 ItemStack extra = drop.copy();
