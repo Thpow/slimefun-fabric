@@ -15,6 +15,9 @@ loom {
 			// threads) on this machine — ParallelGC is the workaround.
 			vmArg "-XX:+UseParallelGC"
 		}
+		gametest {
+			vmArg "-XX:+UseParallelGC"
+		}
 	}
 }
 

@@ -4073,4 +4073,50 @@ public final class SlimefunGameTest {
         helper.assertTrue(player.getHealth() == 12, "cooldown must reject a second funded cast");
         helper.succeed();
     }
+
+    @GameTest
+    public void fluffyMachinesHat(GameTestHelper helper) {
+        var p = helper.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(p);
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, SlimefunItems.stack("HELICOPTER_HAT"));
+        p.setShiftKeyDown(true);
+        FluffyMachinesMechanics.tickHat(p);
+        var effect = net.minecraft.world.effect.MobEffects.LEVITATION;
+        helper.assertTrue(p.hasEffect(effect) && p.getEffect(effect).getAmplifier() == 4, "levitation V");
+        p.setShiftKeyDown(false);
+        FluffyMachinesMechanics.tickHat(p);
+        helper.assertFalse(p.hasEffect(effect), "release stops flight");
+        helper.assertFalse(net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.invoker()
+                .allowDamage(p, p.damageSources().fall(), 5), "fall protection");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyMachinesElevator(GameTestHelper helper) {
+        var p = helper.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(p);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        var pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        for (var plate : java.util.List.of(pos, pos.above(3))) {
+            level.setBlockAndUpdate(plate.below(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(plate, Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE.defaultBlockState());
+            storage.putBlock(dim, plate.getX(), plate.getY(), plate.getZ(), "ALTERNATE_ELEVATOR_PLATE");
+        }
+        storage.putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(), p.getUUID().toString());
+        p.setPos(pos.getX()+0.5, pos.getY(), pos.getZ()+0.5);
+        FluffyMachinesElevator.edit(p, pos);
+        p.containerMenu.clicked(4, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
+        helper.assertFalse(ChatInput.handleMessage(p, "Lobby"), "name accepted");
+        p.closeContainer();
+        FluffyMachinesElevator.step(p);
+        helper.assertTrue(p.containerMenu.getSlot(1).getItem().getHoverName().getString().contains("Lobby"), "named lower floor");
+        p.containerMenu.clicked(0, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
+        helper.assertTrue(p.blockPosition().equals(pos.above(3)), "top floor travel");
+        for (var plate : java.util.List.of(pos, pos.above(3))) storage.removeBlock(dim, plate.getX(), plate.getY(), plate.getZ());
+        helper.succeed();
+    }
 }
