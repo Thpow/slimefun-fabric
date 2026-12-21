@@ -23,13 +23,23 @@
 - 6x6 recipes and custom machinery are mapped into Fabric's data-driven JSON and Electric runtime hooks (`InfinityExpansionMechanics.tick`) to match vanilla-client compatibility and server-side tick efficiency.
 
 ## Test List
-- `infinityexpansionWorkbenchAndQuarryTest`: Verifies Infinity Workbench charging/crafting and quarry tick processing in the GameTest suite.
+- `infinityexpansionWorkbenchCrafts6x6Recipe`: fills the real 36-slot state, crafts an exact recipe, consumes 10 MJ, and verifies output.
+- `infinityexpansionInfinityQuarryProducesUpstreamBatch`: runs the Infinity Quarry processing path and verifies its 64-item batch.
+- `infinityexpansionConstructorAccumulatesAndOutputs`: feeds the upstream 100 Infinite Ingots across ticks and verifies the singularity.
+- `infinityexpansionChargerUpdatesVisibleChargeLore`: charges a real rechargeable item and verifies vanilla-visible charge lore.
 
 ## WIRING
-To wire `InfinityExpansionMechanics` into shared startup files:
-1. In `src/main/java/com/slimefun/fabric/SlimefunMod.java`, add:
+To wire `InfinityExpansionMechanics` into shared runtime files:
+1. In `src/main/java/com/slimefun/fabric/SlimefunMod.java`, immediately after `Gadgets.load(SlimefunData.electric);` and before `Electric.init();`, add:
    ```java
    new com.slimefun.fabric.InfinityExpansionMechanics().onInitialize();
    ```
-   right after `new NetworksMechanics().onInitialize();`.
-2. In `src/main/java/com/slimefun/fabric/electric/Electric.java` (or machine dispatcher), ensure `InfinityExpansionMechanics.tick(...)` is invoked for electric machines where applicable.
+   This order is required because initialization corrects the upstream Infinity Quarry power/speed values before Electric snapshots the merged config.
+2. In `src/main/java/com/slimefun/fabric/electric/Electric.java`, in `tickMachine(...)` immediately after `CompoundTag state = storage.machineState(pos);`, add:
+   ```java
+   if (com.slimefun.fabric.InfinityExpansionMechanics.handles(id)) {
+       return com.slimefun.fabric.InfinityExpansionMechanics.tick(
+               level, id, state, level.getServer().getTickCount() / TICK_INTERVAL);
+   }
+   ```
+   This dispatch must precede generic recipe matching and `MachineSpecials.tick(...)`.
