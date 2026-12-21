@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.Block;
  */
 public final class InfinityStorageMechanics implements ModInitializer {
 
+    record Deposit(int stored, int remainingInput) {}
+
     private static final Set<String> STORAGE_IDS = Set.of(
             "BASIC_STORAGE", "ADVANCED_STORAGE", "REINFORCED_STORAGE",
             "VOID_STORAGE", "INFINITY_STORAGE", "STORAGE_FORGE");
@@ -91,18 +93,9 @@ public final class InfinityStorageMechanics implements ModInitializer {
             } else if (storedItemId.equals(itemKey)) {
                 int current = state.getIntOr("stored_count", 0);
                 int add = held.getCount();
-                int newCount = (int) Math.min((long) capacity, (long) current + add);
-                if (newCount > capacity) {
-                    if (state.getBooleanOr("void_excess", false)) {
-                        held.setCount(0);
-                    } else {
-                        int accepted = Math.max(0, capacity - current);
-                        held.shrink(accepted);
-                    }
-                } else {
-                    held.setCount(0);
-                }
-                state.putInt("stored_count", newCount);
+                Deposit deposit = deposit(current, add, capacity, state.getBooleanOr("void_excess", false));
+                state.putInt("stored_count", deposit.stored());
+                held.setCount(deposit.remainingInput());
                 storage.touchMachines();
                 serverPlayer.sendSystemMessage(Component.literal("Stored total: " + newCount));
                 return InteractionResult.SUCCESS;
@@ -165,5 +158,11 @@ public final class InfinityStorageMechanics implements ModInitializer {
 
     private static String storageKey(Level level, BlockPos pos) {
         return level.dimension().identifier() + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+    }
+
+    static Deposit deposit(int stored, int incoming, int capacity, boolean voidExcess) {
+        int room = Math.max(0, capacity - stored);
+        int accepted = Math.min(room, incoming);
+        return new Deposit(stored + accepted, voidExcess ? 0 : incoming - accepted);
     }
 }
