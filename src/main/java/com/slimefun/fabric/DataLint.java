@@ -325,6 +325,14 @@ public final class DataLint {
                 "KILLING", "BARTER", "VANILLA_CRAFTING_TABLE", "FURNACE", "BLAST_FURNACE", "SMOKER",
                 "SMITHING_TABLE", "GRINDSTONE", "ANVIL", "BREWING_STAND", "CAULDRON", "COMPOSTER",
                 "PICKAXE_OF_CONTAINMENT");
+        // multiblock machine types are non-electric by design: machines.json keys are
+        // CamelCase (NanobotCrafter) — convert to UPPER_SNAKE for comparison with recipe types
+        java.util.Set<String> multiblockTypes = new java.util.HashSet<>();
+        if (SlimefunData.machines != null) {
+            for (String key : SlimefunData.machines.keySet()) {
+                multiblockTypes.add(key.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toUpperCase(java.util.Locale.ROOT));
+            }
+        }
         if (SlimefunData.recipes != null) {
             for (JsonElement el : SlimefunData.recipes) {
                 com.google.gson.JsonObject r = el.getAsJsonObject();
@@ -332,7 +340,8 @@ public final class DataLint {
                     continue;
                 }
                 String type = r.get("type").getAsString();
-                if (!configured.contains(type) && !nonElectric.contains(type) && SlimefunItems.get(type) != null
+                if (!configured.contains(type) && !nonElectric.contains(type) && !multiblockTypes.contains(type)
+                        && SlimefunItems.get(type) != null
                         && type.chars().allMatch(ch -> ch == '_' || Character.isUpperCase(ch) || Character.isDigit(ch))) {
                     deadTypes.add(type);
                 }
