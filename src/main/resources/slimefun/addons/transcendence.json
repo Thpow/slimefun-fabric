@@ -2164,5 +2164,21 @@
         "class": "ZotOverloader"
       }
     }
+  },
+  "machines": {
+    "NanobotCrafter": {
+      "grid": [
+        null,
+        null,
+        null,
+        "END_ROD",
+        null,
+        null,
+        "CHISELED_STONE_BRICKS",
+        "CRAFTING_TABLE",
+        "DISPENSER"
+      ],
+      "trigger": "UP"
+    }
   }
 }

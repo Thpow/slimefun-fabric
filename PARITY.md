@@ -56,8 +56,8 @@ placement, and broken-spawner unplaceability now match upstream through visible
 | slimytreetaps | Slimefun-Addon-Community/SlimyTreeTaps | Mostly done | tree taps/scraper strip logs with upstream chances (12/24/32/16%), resin/amber drops tested; magical mirror bind+teleport via chat input tested; rubber factory/resin extractor electric |
 | souljars | Slimefun-Addon-Community/SoulJars | **Done** | empty-jar conversion, visible soul progression, filled-jar altar recipes producing typed core broken spawners, and core repair/containment loop all GameTest-covered |
 | soundmuffler | Slimefun-Addon-Community/SoundMuffler | Mostly done | packet-level muffling + volume menu. Gap: all behavior incl. power regulation wired |
-| supreme | Slimefun-Addon-Community/Supreme | Data mostly | fabricators/tech mutation/mob tech/quarries/card generator approximated with core classes; god-tier gear abilities unimplemented |
-| transcendence | Sfiguz7/TranscEndence | Partial | daxi consume-once + death refund + oscillator/annihilator/cycler/stabilizer/overloader machines wired |
+| supreme | Slimefun-Addon-Community/Supreme | Partial | armor effects data complete upstream-verified (24 thornium-line pieces: helmet NV/conduit/water-breathing, chestplate resistance/strength/saturation, leggings speed/haste/regen, boots dolphins-grace/fire-resist, tier-scaled amplifiers, 600t); fabricators/tech mutation/mob tech/quarries/card generator approximated with core classes. Gaps: fabricator multiblock verification, gear fabrication progression tests |
+| transcendence | Sfiguz7/TranscEndence | Mostly done | quirp oscillator (End-only random generation, polarizer skew), zot overloader (End-only, 1:1/16:1 spin cost, visible 1000-charge lore, tier-2 upgrade), annihilator/cycler/stabilizer all upstream-verified + End-dimension behavioral tests; daxi consume-once + death refund. Gaps: nanobot crafter multiblock verification, instability effects, daxi regen details |
 | villagerutil | Slimefun-Addon-Community/VillagerUtil | Mostly done | 4 wands + tokens. Gap: locked-trade confirmation |
 
 ## Cross-cutting gaps (touch many packs)

@@ -88,7 +88,9 @@ public final class Machines {
             Map.entry("AutomatedPanningMachine", new String[] {"SPECIAL", "AUTOMATED_PANNING_MACHINE"}),
             Map.entry("TableSaw", new String[] {"SPECIAL", "TABLE_SAW"}),
             Map.entry("IndustrialMiner", new String[] {"SPECIAL", "INDUSTRIAL_MINER"}),
-            Map.entry("AdvancedIndustrialMiner", new String[] {"SPECIAL", "INDUSTRIAL_MINER"}));
+            Map.entry("AdvancedIndustrialMiner", new String[] {"SPECIAL", "INDUSTRIAL_MINER"}),
+            // TranscEndence Nanobot Crafter: dispenser-grid crafting table multiblock
+            Map.entry("NanobotCrafter", new String[] {"GRID", "NANOBOT_CRAFTER"}));
 
     private static final Direction[] AXES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     private static final Direction[] AXES_SYMMETRIC = {Direction.NORTH, Direction.EAST};

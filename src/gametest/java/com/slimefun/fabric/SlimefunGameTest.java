@@ -4614,4 +4614,63 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    /** TranscEndence Nanobot Crafter: end-rod/chiseled/table/dispenser multiblock
+     *  crafts UNSTABLEINGOT from the upstream 3x3 quirp+blistering+diamond pattern. */
+    @GameTest(maxTicks = 40)
+    public void transcendenceNanobotCrafterCrafts(GameTestHelper helper) {
+        Machines.MachineDef crafter = Machines.get("NanobotCrafter");
+        helper.assertTrue(crafter != null, "NanobotCrafter machine should be registered");
+
+        BlockPos tablePos = new BlockPos(2, 2, 2);
+        // bottom row: chiseled (west) - crafting table (center, clicked) - dispenser (east)
+        helper.setBlock(tablePos.west(), Blocks.CHISELED_STONE_BRICKS);
+        helper.setBlock(tablePos.west().above(), Blocks.END_ROD);
+        helper.setBlock(tablePos, Blocks.CRAFTING_TABLE);
+        helper.setBlock(tablePos.east(), Blocks.DISPENSER);
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(tablePos.east(), DispenserBlockEntity.class);
+        // upstream UNSTABLEINGOT pattern: B=blistering3, U/D/L/R quirps, X=diamond block
+        // rows: B U B / L X R / B D B
+        dispenser.setItem(0, SlimefunItems.stack("BLISTERING_INGOT_3"));
+        dispenser.setItem(1, SlimefunItems.stack("QUIRP_UP"));
+        dispenser.setItem(2, SlimefunItems.stack("BLISTERING_INGOT_3"));
+        dispenser.setItem(3, SlimefunItems.stack("QUIRP_LEFT"));
+        dispenser.setItem(4, new ItemStack(Items.DIAMOND_BLOCK));
+        dispenser.setItem(5, SlimefunItems.stack("QUIRP_RIGHT"));
+        dispenser.setItem(6, SlimefunItems.stack("BLISTERING_INGOT_3"));
+        dispenser.setItem(7, SlimefunItems.stack("QUIRP_DOWN"));
+        dispenser.setItem(8, SlimefunItems.stack("BLISTERING_INGOT_3"));
+
+        BlockPos absTable = helper.absolutePos(tablePos);
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), crafter.center(absTable), crafter),
+                "nanobot crafter structure should match");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(crafter, player, helper.getLevel(), absTable);
+
+        boolean crafted = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("UNSTABLEINGOT".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                crafted = true;
+            }
+        }
+        helper.assertTrue(crafted, "unstable ingot should be crafted into the dispenser");
+        boolean inputsLeft = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            String leftId = SlimefunItems.idOf(dispenser.getItem(i));
+            if (leftId != null && (leftId.startsWith("QUIRP_") || leftId.equals("BLISTERING_INGOT_3"))) {
+                inputsLeft = true;
+            }
+            if (dispenser.getItem(i).is(Items.DIAMOND_BLOCK)) {
+                inputsLeft = true;
+            }
+        }
+        helper.assertTrue(!inputsLeft, "inputs should be consumed");
+        helper.succeed();
+    }
+
 }
