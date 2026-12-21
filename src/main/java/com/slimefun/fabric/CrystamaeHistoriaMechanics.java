@@ -163,6 +163,7 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        new CrystamaeHistoriaMagic().onInitialize();
         UseBlockCallback.EVENT.register(CrystamaeHistoriaMechanics::onUseBlock);
         PlayerBlockBreakEvents.BEFORE.register(CrystamaeHistoriaMechanics::onBeforeBreak);
         PlayerBlockBreakEvents.AFTER.register(CrystamaeHistoriaMechanics::onAfterBreak);
