@@ -120,6 +120,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(
+                (entity, source, damage) -> !(entity instanceof ServerPlayer p
+                        && source.is(net.minecraft.world.damagesource.DamageTypes.FALL) && wearingHat(p)));
         loadSettings();
         UseBlockCallback.EVENT.register(FluffyMachinesMechanics::onUseBlock);
         PlayerBlockBreakEvents.BEFORE.register(FluffyMachinesMechanics::onBeforeBreak);
@@ -203,6 +206,10 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             return InteractionResult.PASS;
         }
 
+        if (FluffyMachinesElevator.ID.equals(id)) {
+            FluffyMachinesElevator.edit(serverPlayer, pos);
+            return InteractionResult.SUCCESS;
+        }
         if ("WARP_PAD".equals(id)) {
             return warpPadInteract(serverPlayer, level, pos);
         }
@@ -1156,6 +1163,25 @@ public final class FluffyMachinesMechanics implements ModInitializer {
 
     // ---------------- ticking ----------------
 
+    private static boolean wearingHat(ServerPlayer player) {
+        return "HELICOPTER_HAT".equals(SlimefunItems.idOf(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD)))
+                && Addons.isEnabled("fluffymachines") && !SlimefunItems.disabledFor(player.level().getServer(), "HELICOPTER_HAT");
+    }
+
+    private static final Map<ServerPlayer, net.minecraft.world.effect.MobEffectInstance> HAT_EFFECTS = new java.util.WeakHashMap<>();
+
+    static void tickHat(ServerPlayer player) {
+        var effect = net.minecraft.world.effect.MobEffects.LEVITATION;
+        var active = player.getEffect(effect);
+        if (wearingHat(player) && player.isShiftKeyDown()) {
+            if ((active == null || active.getAmplifier() < 4 || active == HAT_EFFECTS.get(player) && active.getDuration() < 5)
+                    && player.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect, 20, 4)))
+                HAT_EFFECTS.put(player, player.getEffect(effect));
+        } else if (active != null && HAT_EFFECTS.remove(player) == active && active.getAmplifier() == 4) {
+            player.removeEffect(effect);
+        }
+    }
+
     private static void onServerTick(MinecraftServer server) {
         int tick = server.getTickCount();
         if (tick % Electric.TICK_INTERVAL == 0) {
@@ -1166,6 +1192,8 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             UUID id = player.getUUID();
             online.add(id);
+            tickHat(player);
+            FluffyMachinesElevator.step(player);
             boolean sneaking = player.isShiftKeyDown();
             boolean wasSneaking = SNEAKING.getOrDefault(id, false);
             SNEAKING.put(id, sneaking);
