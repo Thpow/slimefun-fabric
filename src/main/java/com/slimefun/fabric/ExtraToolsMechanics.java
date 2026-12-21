@@ -110,11 +110,7 @@ public final class ExtraToolsMechanics implements ModInitializer {
         return ItemStack.EMPTY;
     }
 
-    private static void tick(MinecraftServer server) {
-        if (server.getTickCount() % Electric.TICK_INTERVAL != 0) {
-            return;
-        }
-
+    public static void tick(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
         for (Map.Entry<String, String> entry : blocks.entrySet()) {
@@ -141,39 +137,34 @@ public final class ExtraToolsMechanics implements ModInitializer {
             }
 
             CompoundTag state = storage.machineState(entry.getKey());
-            int phase = (state.getIntOr("extratools_cobble_phase", 0) + 1)
-                    % COBBLESTONE_GENERATOR_PERIOD;
-            state.putInt("extratools_cobble_phase", phase);
-            storage.touchMachines();
-            if (phase != 0 || !canPushCobblestone(state)) {
-                continue;
-            }
-
-            int availableCharge = 0;
-            for (String capacitor : capacitors) {
-                availableCharge += storage.charge(capacitor);
+            int phase = state.getIntOr("extratools_cobble_phase", 0);
+            if (phase == 0 && canPushCobblestone(state)) {
+                int availableCharge = 0;
+                for (String capacitor : capacitors) {
+                    availableCharge += storage.charge(capacitor);
+                    if (availableCharge >= COBBLESTONE_GENERATOR_COST) {
+                        break;
+                    }
+                }
                 if (availableCharge >= COBBLESTONE_GENERATOR_COST) {
-                    break;
+                    int remaining = COBBLESTONE_GENERATOR_COST;
+                    for (String capacitor : capacitors) {
+                        int charge = storage.charge(capacitor);
+                        int used = Math.min(charge, remaining);
+                        if (used > 0) {
+                            storage.setCharge(capacitor, charge - used);
+                            remaining -= used;
+                        }
+                        if (remaining == 0) {
+                            pushCobblestone(state);
+                            storage.touchMachines();
+                            break;
+                        }
+                    }
                 }
             }
-            if (availableCharge < COBBLESTONE_GENERATOR_COST) {
-                continue;
-            }
-
-            int remaining = COBBLESTONE_GENERATOR_COST;
-            for (String capacitor : capacitors) {
-                int charge = storage.charge(capacitor);
-                int used = Math.min(charge, remaining);
-                if (used > 0) {
-                    storage.setCharge(capacitor, charge - used);
-                    remaining -= used;
-                }
-                if (remaining == 0) {
-                    pushCobblestone(state);
-                    storage.touchMachines();
-                    break;
-                }
-            }
+            state.putInt("extratools_cobble_phase", (phase + 1) % COBBLESTONE_GENERATOR_PERIOD);
+            storage.touchMachines();
         }
     }
 
@@ -186,13 +177,13 @@ public final class ExtraToolsMechanics implements ModInitializer {
         Set<String> electrical = new HashSet<>();
         Set<String> capacitors = new HashSet<>();
         Set<String> seen = new HashSet<>();
+        Set<String> capacitorIds = capacitorIds();
         for (Map.Entry<String, String> entry : blocks.entrySet()) {
             String id = entry.getValue();
-            if (Electric.isElectric(id)) {
+            if (Electric.isElectric(id) || "COBBLESTONE_GENERATOR".equals(id) || "ENERGY_REGULATOR".equals(id) || capacitorIds.contains(id)) {
                 electrical.add(entry.getKey());
             }
         }
-        Set<String> capacitorIds = capacitorIds();
         ArrayDeque<String> queue = new ArrayDeque<>();
         List<String> result = new ArrayList<>();
         queue.add(start);
