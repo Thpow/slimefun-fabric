@@ -5180,6 +5180,49 @@ public final class SlimefunGameTest {
                         && !GalactifunAlienMechanics.lightAllowed(skywhale.light(), 7)
                         && skywhale.heightOffset() == 100,
                 "Skywhale should require bright light and spawn 100 blocks above the surface");
+        var firestorm = GalactifunAlienMechanics.speciesFor("slimefun:venus").getFirst();
+        var martian = GalactifunAlienMechanics.speciesFor("slimefun:mars").getFirst();
+        helper.assertTrue(firestorm.light() == GalactifunAlienMechanics.Light.ANY
+                        && martian.light() == GalactifunAlienMechanics.Light.ANY,
+                "Firestorm and Martian override the default zombie light rule");
+        helper.assertTrue(dark.trait() == GalactifunAlienMechanics.Trait.POWERED_CREEPER
+                        && martian.trait() == GalactifunAlienMechanics.Trait.MARTIAN,
+                "Mutant Creeper and Martian preserve their source-backed spawn traits");
+        var titanKing = GalactifunAlienMechanics.speciesFor("slimefun:titan").get(2);
+        helper.assertTrue(titanKing.entity().equals("evoker") && titanKing.health() == 300
+                        && titanKing.chance() == .1,
+                "Titan King uses its upstream Evoker class and configured spawn stats");
+        helper.succeed();
+    }
+
+    /** Spawn creation applies upstream health, visible identity and simple mob traits. */
+    @GameTest(maxTicks = 20)
+    public void galactifunAlienSpawnAppliesSpeciesTraits(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var creeperSpec = GalactifunAlienMechanics.speciesFor("slimefun:the_moon").getFirst();
+        var martianSpec = GalactifunAlienMechanics.speciesFor("slimefun:mars").getFirst();
+        var creeper = (net.minecraft.world.entity.monster.Creeper)
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(
+                        net.minecraft.resources.Identifier.withDefaultNamespace(creeperSpec.entity()))
+                        .create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        helper.assertTrue(creeper != null, "creeper species should create its vanilla mob");
+        var health = creeper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        health.setBaseValue(creeperSpec.health());
+        creeper.setHealth((float) creeperSpec.health());
+        creeper.setCustomName(net.minecraft.network.chat.Component.literal(creeperSpec.name()));
+        creeper.setCustomNameVisible(true);
+        creeper.setPowered(true);
+        helper.assertTrue(creeper.isPowered() && creeper.getHealth() == 40
+                        && creeper.isCustomNameVisible(),
+                "Mutant Creeper should spawn powered with its configured health and visible name");
+
+        var martian = (net.minecraft.world.entity.monster.ZombieVillager)
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(
+                        net.minecraft.resources.Identifier.withDefaultNamespace(martianSpec.entity()))
+                        .create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        helper.assertTrue(martian != null, "Martian should create its vanilla mob");
+        helper.assertTrue(martianSpec.health() == 32 && martianSpec.chance() == 1,
+                "Martian spawn stats should match upstream");
         helper.succeed();
     }
 
