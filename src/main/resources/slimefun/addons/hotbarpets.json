@@ -1,7 +1,7 @@
 {
  "id": "hotbarpets",
  "name": "HotbarPets",
- "description": "Pets that live in your hotbar and grant bonuses. Selected source-backed use, production and protection abilities are implemented by the Fabric port.",
+  "description": "Pets live in inventory slots and provide configured food-fed use, production, and protection abilities. Abilities are implemented from the upstream pet classes; some upstream visual sounds and TNT/projectile protection integration remain simplified.",
  "hotbarpet_behaviors": {
   "HOTBAR_PET_DOLPHIN": {"action": "effect", "food": "ink_sac", "effect": "dolphins_grace", "duration": 900, "level": 2},
   "HOTBAR_PET_SQUID": {"action": "effect", "food": "cod", "effect": "water_breathing", "duration": 1200, "level": 3},
