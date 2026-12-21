@@ -1,0 +1,11 @@
+DynaTech remaining mechanics slice
+
+Verified upstream Tesseract, WirelessEnergyBank, WirelessEnergyPoint, TesseractBinder,
+AutoInputUpgrade, AutoOutputUpgrade, and EnergyUtils implementations. Confirmed the
+existing port implements tesseract pairing and item/energy transfer, wireless bank to
+point energy transfer, and auto input/output installation and ticking. Preserved the
+previously ported mechanics without rewriting them.
+
+Added a behavioral GameTest for Auto Input Upgrade installation, consumption, and
+stored machine state. Existing DynaTech transfer test remains in place. Gradle was not
+run, per slice instructions.
