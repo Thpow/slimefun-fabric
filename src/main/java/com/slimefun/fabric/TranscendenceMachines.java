@@ -1,68 +1,146 @@
 package com.slimefun.fabric;
 
+import com.slimefun.fabric.electric.Electric;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
 
-/** Per-unit TranscEndence machines. State is stored in SlimefunStorage so it
- * survives restarts and remains independent of vanilla client data. */
-public final class TranscendenceMachines {
+/**
+ * TranscEndence's two non-AContainer machines, plus the upstream-exact pure
+ * machine logic used by the data-driven Annihilator/Cycler/Stabilizer port.
+ *
+ * <p>The Oscillator and Zot Overloader intentionally are not registered in
+ * {@code electric.machineConfig}: their guide display recipes use those item
+ * ids as RecipeTypes, and the generic electric loader would otherwise mistake
+ * those display entries for real input recipes. This class therefore performs
+ * their own tick and capacitor-drain logic. It must be constructed from the
+ * main initializer (see the class wiring note in the pack description).
+ */
+public final class TranscendenceMachines implements ModInitializer {
     public static final int OSCILLATOR_CHARGE = 128;
+    public static final int OSCILLATOR_CAPACITY = 512;
     public static final int ANNIHILATOR_CHARGE = 256;
+    public static final int ANNIHILATOR_CAPACITY = 1024;
     public static final int CYCLER_CHARGE = 256;
+    public static final int CYCLER_CAPACITY = 1024;
     public static final int STABILIZER_CHARGE = 256;
+    public static final int STABILIZER_CAPACITY = 1024;
     public static final int OVERLOADER_CHARGE = 1024;
+    /** The upstream code uses 2048; its item lore erroneously says 1024. */
     public static final int OVERLOADER_CAPACITY = 2048;
     public static final int ZOT_CHARGE = 1000;
+    public static final int POLARIZER_AFFINITY_CHANCE = 40;
+    private static final int MAX_NETWORK_SIZE = 200;
+    private static final Pattern ZOT_CHARGE_LINE = Pattern.compile("Charge: (\d+)/1000");
+    private static final Identifier MENU_PHASE =
+            Identifier.fromNamespaceAndPath(SlimefunMod.MOD_ID, "transcendence_machine_menu");
 
-    private TranscendenceMachines() {}
+    /** Shared across every oscillator, like QuirpOscillator's instance field. */
+    private static int oscillatorDecrement = 20;
+
+    @Override
+    public void onInitialize() {
+        UseBlockCallback.EVENT.addPhaseOrdering(
+                MENU_PHASE, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+        UseBlockCallback.EVENT.register(MENU_PHASE, (player, level, hand, hit) -> {
+            if (level.isClientSide()) {
+                return InteractionResult.PASS;
+            }
+            String id = SlimefunBlocks.idAt(level, hit.getBlockPos());
+            if (!"QUIRP_OSCILLATOR".equals(id) && !"ZOT_OVERLOADER".equals(id)) {
+                return InteractionResult.PASS;
+            }
+            if (!Researches.isUnlocked(player, id)) {
+                return InteractionResult.PASS; // let the central research gate deny it
+            }
+            if (SlimefunItems.disabledFor(level.getServer(), id)) {
+                return InteractionResult.FAIL;
+            }
+            String key = Electric.posKey(level.dimension().identifier().toString(), hit.getBlockPos());
+            var def = SlimefunItems.get(id);
+            TranscendenceMachinesMenu.open(player, key, id,
+                    def != null ? def.name().getString() : id);
+            return InteractionResult.FAIL;
+        });
+        ServerTickEvents.END_SERVER_TICK.register(TranscendenceMachines::tick);
+    }
 
     public static String key(ServerLevel level, BlockPos pos) {
-        return "transcendence:machine:" + level.dimension().identifier() + ":"
-                + pos.getX() + ":" + pos.getY() + ":" + pos.getZ();
+        return Electric.posKey(level.dimension().identifier().toString(), pos);
     }
 
-    /** Oscillator’s uniqueTick runs every 10 ticks; work occurs once per 10
-     * unique ticks, in the End, at 128 J per quirp. */
-    public static ItemStack oscillatorTick(int phase, int charge, ItemStack polarizer,
-            java.util.Random random) {
-        if (phase % 100 != 0 || charge < OSCILLATOR_CHARGE) return ItemStack.EMPTY;
-        int roll = random.nextInt(100);
-        boolean vertical = "VERTICAL_POLARIZER".equals(SlimefunItems.idOf(polarizer));
-        boolean horizontal = "HORIZONTAL_POLARIZER".equals(SlimefunItems.idOf(polarizer));
-        int high = 40; // TranscEndence default config highchance
-        String id;
-        if (vertical) id = roll < high ? "QUIRP_UP" : roll < 2 * high ? "QUIRP_DOWN"
-                : roll < 50 ? "QUIRP_LEFT" : "QUIRP_RIGHT";
-        else if (horizontal) id = roll < 50 - high ? "QUIRP_UP" : roll < 100 - 2 * high
-                ? "QUIRP_DOWN" : roll < 100 - high ? "QUIRP_LEFT" : "QUIRP_RIGHT";
-        else id = roll < 25 ? "QUIRP_UP" : roll < 50 ? "QUIRP_DOWN"
-                : roll < 75 ? "QUIRP_LEFT" : "QUIRP_RIGHT";
-        return SlimefunItems.stack(id);
+    // ---------------- upstream pure logic ----------------
+
+    /** QuirpOscillator.uniqueTick: 1 wraps to 10, otherwise decrement by one. */
+    public static int nextOscillatorDecrement(int current) {
+        return current == 1 ? 10 : current - 1;
     }
 
-    public static ItemStack oscillatorTick(int phase, int charge, ItemStack polarizer,
-            java.util.random.RandomGenerator random) {
-        return oscillatorTick(phase, charge, polarizer, new java.util.Random() {
-            @Override public int nextInt(int bound) { return random.nextInt(bound); }
-        });
+    /** A block tick produces only when the shared decrement is exactly ten. */
+    public static boolean oscillatorProduces(int decrementAfterUniqueTick) {
+        return decrementAfterUniqueTick == 10;
     }
 
-    public static int oscillatorNextPhase(int phase) {
-        return phase <= 1 ? 10 : phase - 1;
+    /** Upstream default-config chances, ordered up/down/left/right. */
+    public static int[] oscillatorChances(ItemStack polarizer) {
+        String id = SlimefunItems.idOf(polarizer);
+        int high = POLARIZER_AFFINITY_CHANCE;
+        if ("VERTICAL_POLARIZER".equals(id)) {
+            return new int[] {high, high, 50 - high, 50 - high};
+        }
+        if ("HORIZONTAL_POLARIZER".equals(id)) {
+            return new int[] {50 - high, 50 - high, high, high};
+        }
+        return new int[] {25, 25, 25, 25};
     }
 
-    /** AContainer machines take one 0.5-second machine tick per recipe; the
-     * upstream speed is 1 and energy is paid once per active processing tick. */
+    /** Deterministic form of QuirpOscillator.getQuirp for a roll in [0,100). */
+    public static ItemStack oscillatorOutput(int roll, ItemStack polarizer) {
+        int[] chances = oscillatorChances(polarizer);
+        String[] ids = {"QUIRP_UP", "QUIRP_DOWN", "QUIRP_LEFT", "QUIRP_RIGHT"};
+        int accrued = 0;
+        for (int i = 0; i < chances.length; i++) {
+            accrued += chances[i];
+            if (roll < accrued) {
+                return SlimefunItems.stack(ids[i]);
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** AContainer recipe result lookup shared by tests and data validation. */
     public static ItemStack process(String machine, ItemStack first, ItemStack second,
             int availableCharge) {
         int cost = switch (machine) {
-            case "QUIRP_ANNIHILATOR", "QUIRP_CYCLER", "STABILIZER" -> 256;
+            case "QUIRP_ANNIHILATOR" -> ANNIHILATOR_CHARGE;
+            case "QUIRP_CYCLER" -> CYCLER_CHARGE;
+            case "STABILIZER" -> STABILIZER_CHARGE;
             default -> throw new IllegalArgumentException("Unknown machine " + machine);
         };
-        if (availableCharge < cost || first.isEmpty()) return ItemStack.EMPTY;
+        if (availableCharge < cost || first.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
         String a = SlimefunItems.idOf(first);
         String b = SlimefunItems.idOf(second);
         String out = switch (machine) {
@@ -89,33 +167,13 @@ public final class TranscendenceMachines {
         return out == null ? ItemStack.EMPTY : SlimefunItems.stack(out);
     }
 
-    /** Overloader consumes one matching-spin input, or sixteen differing-spin
-     * inputs, per 1024 J; the final charge turns the zot into its _2 form. */
+    /** 1 matching-spin quirp per zot charge, otherwise 16 (upstream inpRemoveCalc). */
     public static int overloaderInputCost(String inputSpin, String zotSpin) {
-        return inputSpin.equals(zotSpin) ? 1 : 16;
-    }
-
-    public static boolean overloaderTick(ServerLevel level, ItemStack zot, ItemStack input,
-            int charge) {
-        return level.dimension().equals(Level.END) && charge >= OVERLOADER_CHARGE
-                && zot.getCount() == 1 && spin(SlimefunItems.idOf(zot)) != null
-                && spin(SlimefunItems.idOf(input)) != null;
-    }
-
-    public static int zotChargeAfterInput(int currentCharge, int inputCount,
-            String inputSpin, String zotSpin) {
-        int count = overloaderInputCost(inputSpin, zotSpin);
-        return currentCharge < ZOT_CHARGE && inputCount >= count
-                ? currentCharge + 1 : currentCharge;
+        return inputSpin != null && inputSpin.equals(zotSpin) ? 1 : 16;
     }
 
     public static String spin(String item) {
-        if (item == null) return null;
-        for (String s : List.of("UP", "DOWN", "LEFT", "RIGHT")) {
-            if (item.equals("QUIRP_" + s)) return s;
-            if (item.equals("ZOT_" + s) || item.equals("ZOT_" + s + "_2")) return s;
+        if (item == null) {
+            return null;
         }
-        return null;
-    }
-
-}
+        for (String s : List.of("UP", "DOWN", "LEFT",
