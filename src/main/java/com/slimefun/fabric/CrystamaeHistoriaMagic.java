@@ -69,6 +69,14 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                 java.util.List.of("HUMAN", "ANIMAL", "VOID")));
         SPELLS.put("OVIPAROUS", new SpellDef("OVIPAROUS", 20, true, 10, true, 5, true,
                 java.util.List.of("MECHANICAL", "ANIMAL", "PHILOSOPHICAL")));
+        SPELLS.put("FIREBALL", new SpellDef("FIREBALL", 0.5, false, 0, false, 1, true,
+                java.util.List.of("ELEMENTAL", "HUMAN", "CELESTIAL")));
+        SPELLS.put("FIRE_NOVA", new SpellDef("FIRE_NOVA", 20, true, 10, false, 10, false,
+                java.util.List.of("ELEMENTAL", "CELESTIAL", "VOID")));
+        SPELLS.put("FROST_NOVA", new SpellDef("FROST_NOVA", 20, true, 10, false, 10, false,
+                java.util.List.of("ELEMENTAL", "MECHANICAL", "VOID")));
+        SPELLS.put("AIR_NOVA", new SpellDef("AIR_NOVA", 20, true, 10, false, 10, false,
+                java.util.List.of("ELEMENTAL", "MECHANICAL", "ANIMAL")));
         SPELLS.put("PUSH", new SpellDef("PUSH", 100, true, 30, false, 5, true,
                 java.util.List.of("MECHANICAL", "HUMAN", "CELESTIAL")));
         SPELLS.put("VACUUM", new SpellDef("VACUUM", 100, true, 30, false, 10, true,
@@ -251,6 +259,54 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
             case "HEAL" -> {
                 sp.heal((float) (2 * tier));
                 level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, sp.getX(), sp.getY() + 1, sp.getZ(), 10, .4, .4, .4, 0);
+            }
+            case "FIREBALL" -> {
+                // upstream: blaze fireball launched along the caster's eye line
+                var look = sp.getLookAngle().normalize();
+                var spawn = sp.getEyePosition().add(look.scale(1.0));
+                var fireball = new net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball(
+                        level, sp, look.scale(1.5));
+                fireball.setPos(spawn.x, spawn.y, spawn.z);
+                level.addFreshEntity(fireball);
+            }
+            case "FIRE_NOVA" -> {
+                // upstream: magic damage + ignite in radius, flame nova particles
+                var area = sp.getBoundingBox().inflate(spell.range(tier));
+                for (var target : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                        area, e -> e != sp && e.isAlive())) {
+                    target.hurtServer(level, level.damageSources().magic(), 3.0F * tier);
+                    target.igniteForTicks(80);
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,
+                            target.getX(), target.getY() + 1, target.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
+                }
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,
+                        sp.getX(), sp.getY() + 1, sp.getZ(), 24, 2.0, 0.4, 2.0, 0.05);
+            }
+            case "FROST_NOVA" -> {
+                // upstream: magic damage + freezing in radius, snowflake nova particles
+                var area = sp.getBoundingBox().inflate(spell.range(tier));
+                for (var target : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                        area, e -> e != sp && e.isAlive())) {
+                    target.hurtServer(level, level.damageSources().magic(), 2.0F * tier);
+                    target.setTicksFrozen(target.getTicksFrozen() + 60);
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,
+                            target.getX(), target.getY() + 1, target.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
+                }
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,
+                        sp.getX(), sp.getY() + 1, sp.getZ(), 24, 2.0, 0.4, 2.0, 0.05);
+            }
+            case "AIR_NOVA" -> {
+                // upstream: light magic damage + knockback away from the caster in radius
+                var area = sp.getBoundingBox().inflate(spell.range(tier));
+                for (var target : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                        area, e -> e != sp && e.isAlive())) {
+                    target.hurtServer(level, level.damageSources().magic(), 1.0F * tier);
+                    var push = target.position().subtract(sp.position()).normalize().scale(1.2);
+                    target.setDeltaMovement(target.getDeltaMovement().add(push.x, 0.4, push.z));
+                    target.markHurt();
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK,
+                            target.getX(), target.getY() + 1, target.getZ(), 3, 0.2, 0.2, 0.2, 0);
+                }
             }
             case "LAUNCH" -> {
                 // upstream: player velocity = eye direction * range (no protection)
