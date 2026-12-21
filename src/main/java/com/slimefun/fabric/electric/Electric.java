@@ -455,7 +455,46 @@ public final class Electric {
             return day ? g.day() : g.night();
         }
 
+        // InfinityExpansion GenerationType passive kinds (upstream-verified).
+        if ("hydro".equals(g.kind())) {
+            // HYDROELECTRIC: generates only when the generator block itself is waterlogged.
+            BlockPos p = blockPos(pos);
+            var bs = level.getBlockState(p);
+            boolean waterlogged = bs.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)
+                    && bs.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED);
+            return waterlogged || bs.getFluidState().is(net.minecraft.tags.FluidTags.WATER) ? g.production() : 0;
+        }
+        if ("geothermal".equals(g.kind())) {
+            // GEOTHERMAL: nether 2x, overworld 1x, other dimensions 0.
+            if (level.dimension().equals(net.minecraft.world.level.Level.NETHER)) {
+                return g.production() * 2;
+            }
+            return level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD) ? g.production() : 0;
+        }
+        if ("lunar".equals(g.kind())) {
+            // LUNAR: always in nether/end; overworld at night or without skylight.
+            if (level.dimension().equals(net.minecraft.world.level.Level.NETHER)
+                    || level.dimension().equals(net.minecraft.world.level.Level.END)) {
+                return g.production();
+            }
+            if (!level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) {
+                return 0;
+            }
+            BlockPos p = blockPos(pos);
+            long time = level.getOverworldClockTime() % 24000L;
+            if (time >= 13000 || level.getMaxLocalRawBrightness(p.above()) < 15) {
+                return g.production();
+            }
+            return 0;
+        }
+        if ("infinity".equals(g.kind())) {
+            // INFINITY: constant generation everywhere.
+            return g.production();
+        }
         CompoundTag state = storage.machineState(pos);
+        if ("InfinityReactor".equals(g.kind())) {
+            return infinityReactor(state, g);
+        }
         boolean reactor = "NuclearReactor".equals(g.kind()) || "NetherStarReactor".equals(g.kind());
         int fuelLeft = state.getIntOr("fuelLeft", 0);
         if (fuelLeft <= 0) {
@@ -490,6 +529,72 @@ public final class Electric {
         }
         state.putInt("fuelLeft", fuelLeft - 1);
         return g.production();
+    }
+
+    /**
+     * InfinityExpansion InfinityReactor: consumes 1 INFINITE_INGOT + 1 VOID_INGOT to
+     * start a 196000-tick cycle, then 1 more VOID_INGOT every 32000 ticks; generates
+     * constantly while fueled (no coolant, no explosion — unlike NetherStarReactor).
+     */
+    private static int infinityReactor(CompoundTag state, GenCfg g) {
+        int progress = state.getIntOr("ir_progress", 0);
+        if (progress <= 0 || progress >= 196000) {
+            // cycle start: need one of each ingot
+            if (!takeOne(state, "INFINITE_INGOT") ) {
+                state.putInt("ir_progress", 0);
+                return 0;
+            }
+            if (!takeOne(state, "VOID_INGOT")) {
+                // put the infinity ingot back — upstream consumes both atomically
+                giveBack(state, "INFINITE_INGOT");
+                state.putInt("ir_progress", 0);
+                return 0;
+            }
+            state.putInt("ir_progress", 1);
+            return g.production();
+        }
+        if (progress % 32000 == 0) {
+            if (!takeOne(state, "VOID_INGOT")) {
+                return 0; // starved: upstream generates nothing until void refueled
+            }
+        }
+        state.putInt("ir_progress", progress + 1);
+        return g.production();
+    }
+
+    /** Remove one of the named slimefun item from the input slots. */
+    private static boolean takeOne(CompoundTag state, String sfId) {
+        ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = decodeStack(inv.getCompoundOrEmpty(i));
+            if (!stack.isEmpty() && sfId.equals(SlimefunItems.idOf(stack))) {
+                stack.shrink(1);
+                writeSlot(inv, i, stack);
+                state.put("in", inv);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void giveBack(CompoundTag state, String sfId) {
+        ListTag inv = state.getListOrEmpty("in");
+        com.slimefun.fabric.crafting.Ingredient ing =
+                com.slimefun.fabric.crafting.Ingredient.sf(sfId, 1);
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty() || (sfId.equals(SlimefunItems.idOf(stack)) && stack.getCount() < 64)) {
+                ItemStack merged = stack.isEmpty() ? ing.stack() : stack.copy();
+                if (!stack.isEmpty()) {
+                    merged.grow(1);
+                }
+                writeSlot(inv, i, merged);
+                state.put("in", inv);
+                return;
+            }
+        }
+        // no room: drop the refund semantics — extremely unlikely; document via state flag
+        state.putBoolean("ir_refund_lost", true);
     }
 
     /**

@@ -170,44 +170,68 @@
     "INFINITY_FORGE": {
       "infinityWorkbench": {
         "key": {
-          "I":"INFINITE_INGOT", "V":"VOID_INGOT", "P":"MACHINE_PLATE", "C":"MACHINE_CIRCUIT", "K":"MACHINE_CORE",
-          "X":"INFINITE_MACHINE_CIRCUIT", "Y":"INFINITE_MACHINE_CORE", "E":"ENERGIZED_CAPACITOR", "F":"ENDER_FLAME",
-          "L":"minecraft:elytra", "A":"ADVANCED_ENCHANTER", "D":"ADVANCED_DISENCHANTER", "H":"ADVANCED_CHARGER",
-          "R":"ADVANCED_NETHER_STAR_REACTOR", "S":"CELESTIAL_PANEL", "T":"VOID_PANEL", "M":"MAGNONIUM",
-          "W":"VOID_HARVESTER", "U":"SINGULARITY_CONSTRUCTOR", "B":"COMPRESSED_COBBLESTONE_5", "G":"ADVANCED_COBBLE_GEN",
-          "g":"minecraft:glass", "b":"minecraft:grass_block", "p":"minecraft:podzol", "a":"CROP_GROWTH_ACCELERATOR_2",
-          "t":"TREE_GROWTH_ACCELERATOR", "f":"ADVANCED_VIRTUAL_FARM", "r":"ADVANCED_TREE_GROWER", "d":"DUST_EXTRACTOR",
-          "i":"INGOT_FORMER", "Q":"VOID_QUARRY", "Z":"INFINITY_PICKAXE"
+          "I": "INFINITE_INGOT",
+          "V": "VOID_INGOT",
+          "P": "MACHINE_PLATE",
+          "C": "MACHINE_CIRCUIT",
+          "K": "MACHINE_CORE",
+          "X": "INFINITE_MACHINE_CIRCUIT",
+          "Y": "INFINITE_MACHINE_CORE",
+          "E": "ENERGIZED_CAPACITOR",
+          "F": "ENDER_FLAME",
+          "L": "minecraft:elytra",
+          "A": "ADVANCED_ENCHANTER",
+          "D": "ADVANCED_DISENCHANTER",
+          "H": "ADVANCED_CHARGER",
+          "R": "ADVANCED_NETHER_STAR_REACTOR",
+          "S": "CELESTIAL_PANEL",
+          "T": "VOID_PANEL",
+          "M": "MAGNONIUM",
+          "W": "VOID_HARVESTER",
+          "U": "SINGULARITY_CONSTRUCTOR",
+          "B": "COMPRESSED_COBBLESTONE_5",
+          "G": "ADVANCED_COBBLE_GEN",
+          "g": "minecraft:glass",
+          "b": "minecraft:grass_block",
+          "p": "minecraft:podzol",
+          "a": "CROP_GROWTH_ACCELERATOR_2",
+          "t": "TREE_GROWTH_ACCELERATOR",
+          "f": "ADVANCED_VIRTUAL_FARM",
+          "r": "ADVANCED_TREE_GROWER",
+          "d": "DUST_EXTRACTOR",
+          "i": "INGOT_FORMER",
+          "Q": "VOID_QUARRY",
+          "Z": "INFINITY_PICKAXE"
         },
         "recipes": {
-          "INFINITE_MACHINE_CIRCUIT":"CICCIC VCVVCV IVCCVI IVCCVI VCVVCV CICCIC",
-          "INFINITE_MACHINE_CORE":"PKIIKP KPCCPK ICIICI ICIICI KPCCPK PKIIKP",
-          "INFINITY_CROWN":".IIII. IIIIII IVIIVI .I..I. ...... ......",
-          "INFINITY_CHESTPLATE":".I..I. IVIIVI VIIIIV VIVVIV .IIII. .IIII.",
-          "INFINITY_LEGGINGS":".IIII. IIIIII VI..IV VI..IV VI..IV .I..I.",
-          "INFINITY_BOOTS":"...... II..II II..II VV..VV II..II II..II",
-          "INFINITY_SHIELD":"II..II IVIIVI IVIIVI IVIIVI .IVVI. .IVVI.",
-          "INFINITY_BOW":".IIV.. I.IIV. V..FIV .V..II ..V..I ...VI.",
-          "INFINITY_AXE":".VII.. VIIIV. .IIVII ..VIII .V.IIV V...V.",
-          "INFINITY_BLADE":"....II ...IVI ..IVI. IIVI.. .VI... V.I...",
-          "INFINITY_SHOVEL":"...III ..IIII ..IVII ..VII. .V.... V.....",
-          "INFINITY_PICKAXE":".VIII. ...IVI ...VII ..V..I .V...V V.....",
-          "INFINITY_MATRIX":"I.II.I IVVVVI VVLLVV VVIIVV IVVVVI I.II.I",
-          "INFINITY_CAPACITOR":".IVVI. .IXXI. .IEEI. .IEEI. .IXXI. .IVVI.",
-          "INFINITY_ENCHANTER":"...... V....V VVAAVV PVXXVP PVYYVP PIIIIP",
-          "INFINITY_DISENCHANTER":"...... V....V VVDDVV PVXXVP PVYYVP PIIIIP",
-          "INFINITY_CHARGER":"...... VCCCCV VCHHCV VCHHCV VXYYXV IIIIII",
-          "INFINITY_REACTOR":".IIII. IIVVII IPPPPI IPRRPI IPPPPI IXYYXI",
-          "INFINITE_PANEL":"SSSSSS SSSSSS IIIIII IXYYXI IIIIII TTTTTT",
-          "INFINITE_VOID_HARVESTER":"PPPPPP MVVVVM MVXXVM MVWWVM MVVVVM PPPPPP",
-          "INFINITY_CONSTRUCTOR":".PPPP. .VXXV. .VUUV. .VUUV. .IYYI. IIIIII",
-          "POWERED_BEDROCK":"BBBBBB BPVVPB BVEEVB BVYXVB BPVVPB BBBBBB",
-          "INFINITY_COBBLE_GEN":"VVVVVV VGGGGV VGGGGV VGGGGV VGGGGV VVVVVV",
-          "INFINITY_VIRTUAL_FARM":"gggggg g....g g....g gbbbbg PaffaP PXYYXP",
-          "INFINITY_TREE_GROWER":"gggggg gt..tg gr..rg gt..tg PppppP PXYYXP",
-          "INFINITY_DUST_EXTRACTOR":"VVVVVV VIXXIV VIddIV VIddIV VIddIV VVVVVV",
-          "INFINITY_INGOT_FORMER":"VVVVVV VIXXIV VIiiIV VIiiIV VIiiIV VVVVVV",
-          "INFINITY_QUARRY":".PPPP. PZXXZP PQYYQP V.II.V V.II.V V.II.V"
+          "INFINITE_MACHINE_CIRCUIT": "CICCIC VCVVCV IVCCVI IVCCVI VCVVCV CICCIC",
+          "INFINITE_MACHINE_CORE": "PKIIKP KPCCPK ICIICI ICIICI KPCCPK PKIIKP",
+          "INFINITY_CROWN": ".IIII. IIIIII IVIIVI .I..I. ...... ......",
+          "INFINITY_CHESTPLATE": ".I..I. IVIIVI VIIIIV VIVVIV .IIII. .IIII.",
+          "INFINITY_LEGGINGS": ".IIII. IIIIII VI..IV VI..IV VI..IV .I..I.",
+          "INFINITY_BOOTS": "...... II..II II..II VV..VV II..II II..II",
+          "INFINITY_SHIELD": "II..II IVIIVI IVIIVI IVIIVI .IVVI. .IVVI.",
+          "INFINITY_BOW": ".IIV.. I.IIV. V..FIV .V..II ..V..I ...VI.",
+          "INFINITY_AXE": ".VII.. VIIIV. .IIVII ..VIII .V.IIV V...V.",
+          "INFINITY_BLADE": "....II ...IVI ..IVI. IIVI.. .VI... V.I...",
+          "INFINITY_SHOVEL": "...III ..IIII ..IVII ..VII. .V.... V.....",
+          "INFINITY_PICKAXE": ".VIII. ...IVI ...VII ..V..I .V...V V.....",
+          "INFINITY_MATRIX": "I.II.I IVVVVI VVLLVV VVIIVV IVVVVI I.II.I",
+          "INFINITY_CAPACITOR": ".IVVI. .IXXI. .IEEI. .IEEI. .IXXI. .IVVI.",
+          "INFINITY_ENCHANTER": "...... V....V VVAAVV PVXXVP PVYYVP PIIIIP",
+          "INFINITY_DISENCHANTER": "...... V....V VVDDVV PVXXVP PVYYVP PIIIIP",
+          "INFINITY_CHARGER": "...... VCCCCV VCHHCV VCHHCV VXYYXV IIIIII",
+          "INFINITY_REACTOR": ".IIII. IIVVII IPPPPI IPRRPI IPPPPI IXYYXI",
+          "INFINITE_PANEL": "SSSSSS SSSSSS IIIIII IXYYXI IIIIII TTTTTT",
+          "INFINITE_VOID_HARVESTER": "PPPPPP MVVVVM MVXXVM MVWWVM MVVVVM PPPPPP",
+          "INFINITY_CONSTRUCTOR": ".PPPP. .VXXV. .VUUV. .VUUV. .IYYI. IIIIII",
+          "POWERED_BEDROCK": "BBBBBB BPVVPB BVEEVB BVYXVB BPVVPB BBBBBB",
+          "INFINITY_COBBLE_GEN": "VVVVVV VGGGGV VGGGGV VGGGGV VGGGGV VVVVVV",
+          "INFINITY_VIRTUAL_FARM": "gggggg g....g g....g gbbbbg PaffaP PXYYXP",
+          "INFINITY_TREE_GROWER": "gggggg gt..tg gr..rg gt..tg PppppP PXYYXP",
+          "INFINITY_DUST_EXTRACTOR": "VVVVVV VIXXIV VIddIV VIddIV VIddIV VVVVVV",
+          "INFINITY_INGOT_FORMER": "VVVVVV VIXXIV VIiiIV VIiiIV VIiiIV VVVVVV",
+          "INFINITY_QUARRY": ".PPPP. PZXXZP PQYYQP V.II.V V.II.V V.II.V"
         }
       },
       "base": "RESPAWN_ANCHOR",
@@ -8445,28 +8469,24 @@
     },
     "generators": {
       "HYDRO_GENERATOR": {
-        "day": 5,
-        "night": 5,
+        "production": 5,
         "capacity": 500,
-        "kind": "solar"
+        "kind": "hydro"
       },
       "REINFORCED_HYDRO_GENERATOR": {
-        "day": 45,
-        "night": 45,
+        "production": 45,
         "capacity": 4500,
-        "kind": "solar"
+        "kind": "hydro"
       },
       "GEOTHERMAL_GENERATOR": {
-        "day": 35,
-        "night": 35,
+        "production": 35,
         "capacity": 3500,
-        "kind": "solar"
+        "kind": "geothermal"
       },
       "REINFORCED_GEOTHERMAL_GENERATOR": {
-        "day": 210,
-        "night": 210,
+        "production": 210,
         "capacity": 21000,
-        "kind": "solar"
+        "kind": "geothermal"
       },
       "BASIC_PANEL": {
         "day": 9,
@@ -8487,21 +8507,19 @@
         "kind": "solar"
       },
       "VOID_PANEL": {
-        "day": 0,
-        "night": 3000,
+        "production": 3000,
         "capacity": 300000,
-        "kind": "solar"
+        "kind": "lunar"
       },
       "INFINITE_PANEL": {
-        "day": 60000,
-        "night": 60000,
+        "production": 60000,
         "capacity": 6000000,
-        "kind": "solar"
+        "kind": "infinity"
       },
       "INFINITY_REACTOR": {
         "production": 120000,
         "capacity": 120000000,
-        "kind": "NetherStarReactor"
+        "kind": "InfinityReactor"
       },
       "ADVANCED_NETHER_STAR_REACTOR": {
         "production": 1800,

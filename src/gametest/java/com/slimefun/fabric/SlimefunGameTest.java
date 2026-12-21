@@ -4673,4 +4673,73 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    /** InfinityExpansion InfinityReactor: starts only with BOTH infinity+void ingots,
+     *  generates 120k/tick from tick 1, and starves without void input. Upstream:
+     *  consumes one of each to start a 196000-tick cycle, void every 32000 ticks. */
+    @GameTest(maxTicks = 60)
+    public void infinityReactorRequiresBothIngots(GameTestHelper helper) throws ReflectiveOperationException {
+        var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickGenerator",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class, String.class);
+        tick.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+
+        // only infinity ingot -> no generation, nothing consumed
+        storage.clearMachineState("INFINITY_REACTOR");
+        var state = storage.machineState("INFINITY_REACTOR");
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("INFINITE_INGOT")));
+        state.put("in", in);
+        int energy = (int) tick.invoke(null, storage, helper.getLevel(), "INFINITY_REACTOR", "INFINITY_REACTOR");
+        helper.assertTrue(energy == 0, "no void ingot -> no generation, got " + energy);
+        var remaining = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(0));
+        helper.assertTrue(remaining.getCount() == 1, "infinity ingot must not be consumed without void");
+
+        // both ingots -> generation starts, both consumed
+        storage.clearMachineState("INFINITY_REACTOR");
+        state = storage.machineState("INFINITY_REACTOR");
+        in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("INFINITE_INGOT")));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("VOID_INGOT")));
+        state.put("in", in);
+        energy = (int) tick.invoke(null, storage, helper.getLevel(), "INFINITY_REACTOR", "INFINITY_REACTOR");
+        helper.assertTrue(energy == 120000, "fueled reactor must generate 120000, got " + energy);
+        int inputsLeft = 0;
+        for (int i = 0; i < state.getListOrEmpty("in").size(); i++) {
+            if (!com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(i)).isEmpty()) {
+                inputsLeft++;
+            }
+        }
+        helper.assertTrue(inputsLeft == 0, "both ingots consumed at cycle start, left " + inputsLeft);
+        // keeps generating while the cycle progresses
+        energy = (int) tick.invoke(null, storage, helper.getLevel(), "INFINITY_REACTOR", "INFINITY_REACTOR");
+        helper.assertTrue(energy == 120000, "mid-cycle generation, got " + energy);
+        helper.succeed();
+    }
+
+
+    /** InfinityExpansion passive generators: infinite panel generates constantly,
+     *  geothermal is dimension-scaled (nether 2x / overworld 1x / end 0). */
+    @GameTest(maxTicks = 60)
+    public void infinityPassiveGeneratorsGenerate(GameTestHelper helper) throws ReflectiveOperationException {
+        var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickGenerator",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class, String.class);
+        tick.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        int energy = (int) tick.invoke(null, storage, helper.getLevel(), "minecraft:overworld;0;90;0", "INFINITE_PANEL");
+        helper.assertTrue(energy == 60000, "infinite panel must generate 60000 everywhere, got " + energy);
+        // geothermal in overworld: base rate
+        energy = (int) tick.invoke(null, storage, helper.getLevel(), "minecraft:overworld;0;90;0", "GEOTHERMAL_GENERATOR");
+        helper.assertTrue(energy == 35, "overworld geothermal must be 35, got " + energy);
+        var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
+        if (end != null) {
+            energy = (int) tick.invoke(null, storage, end, "minecraft:the_end;0;90;0", "GEOTHERMAL_GENERATOR");
+            helper.assertTrue(energy == 0, "end geothermal must be 0, got " + energy);
+            // lunar panel in the end: always generates
+            energy = (int) tick.invoke(null, storage, end, "minecraft:the_end;0;90;0", "VOID_PANEL");
+            helper.assertTrue(energy == 3000, "void panel must generate 3000 in the end, got " + energy);
+        }
+        helper.succeed();
+    }
+
 }

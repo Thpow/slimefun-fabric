@@ -263,7 +263,10 @@ public final class Machines {
         }
 
         ItemStack output = recipe.out().stack();
-        net.minecraft.world.Container out = findOutputInventory(level, dispenser, output);
+        // upstream MultiBlockMachine.craft: fit is decided against the VIRTUAL
+        // post-consumption inventory — a completely full dispenser still crafts
+        // because every occupied slot is about to lose one item.
+        net.minecraft.world.Container out = findOutputInventoryAfterConsumption(level, dispenser, output);
         if (out == null) {
             player.sendSystemMessage(Component.literal("The machine inventory is full."));
             return InteractionResult.FAIL;
@@ -454,6 +457,35 @@ public final class Machines {
      * Finds the output inventory: an adjacent Slimefun OUTPUT_CHEST if it has
      * room, else the dispenser itself if the product fits, else null.
      */
+    /** Output fit check where the dispenser evaluation simulates the uniform
+     *  1-per-slot craft consumption first (upstream createVirtualInventory). */
+    public static net.minecraft.world.Container findOutputInventoryAfterConsumption(
+            Level level, DispenserBlockEntity dispenser, ItemStack output) {
+        for (Direction face : OUTPUT_FACES) {
+            BlockPos pos = dispenser.getBlockPos().relative(face);
+            if (!"OUTPUT_CHEST".equals(com.slimefun.fabric.SlimefunBlocks.idAt(level, pos))) {
+                continue;
+            }
+            if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container chest
+                    && canFit(chest, output)) {
+                return chest;
+            }
+        }
+        // virtual post-consumption fit on the dispenser itself
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            ItemStack slot = dispenser.getItem(i);
+            int afterCount = slot.isEmpty() ? 0 : slot.getCount() - 1;
+            if (afterCount <= 0) {
+                return dispenser; // slot becomes empty — output fits
+            }
+            if (ItemStack.isSameItemSameComponents(slot, output)
+                    && afterCount + output.getCount() <= output.getMaxStackSize()) {
+                return dispenser; // merges onto the reduced stack
+            }
+        }
+        return null;
+    }
+
     public static net.minecraft.world.Container findOutputInventory(
             Level level, DispenserBlockEntity dispenser, ItemStack output) {
         for (Direction face : OUTPUT_FACES) {
