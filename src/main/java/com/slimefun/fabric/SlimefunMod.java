@@ -120,6 +120,8 @@ public final class SlimefunMod implements ModInitializer {
         GalactifunStargate.register();
         SlimyTreeTapsMechanics.register();
         new InfinityExpansionMechanics().onInitialize();
+        new InfinityQuarryMechanics().onInitialize();
+        new InfinityStorageMechanics().onInitialize();
         Warfare.init();
         Warfare.register();
         PowerSuitMechanics.register();
