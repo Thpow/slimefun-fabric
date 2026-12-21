@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Forcefield dome target/toggle and powered barrier lifecycle. */
 final class FoxyField {
     private static final int ENERGY = 6000;
+    private static final int TOGGLE_COOLDOWN_TICKS = 200;
     private static final String PREFIX = "Forcefield: ";
     private static final String ACTIVE = "foxyFieldActive";
     private static final String BLOCKS = "foxyFieldBlocks";
@@ -45,6 +46,19 @@ final class FoxyField {
             catch (NumberFormatException ignored) { return InteractionResult.FAIL; }
             return InteractionResult.SUCCESS;
         });
+        // Upstream RemoteControllerListener cancels nametag interactions
+        // whenever the controller is held in the other hand.
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register(
+                (player, level, hand, entity, hit) -> {
+                    if (level.isClientSide()) return InteractionResult.PASS;
+                    var held = player.getItemInHand(hand);
+                    var other = player.getOffhandItem();
+                    if (held.is(net.minecraft.world.item.Items.NAME_TAG)
+                            && "REMOTE_CONTROLLER".equals(SlimefunItems.idOf(other))) {
+                        return InteractionResult.FAIL;
+                    }
+                    return InteractionResult.PASS;
+                });
     }
 
     static boolean power(ServerLevel level, net.minecraft.nbt.CompoundTag state, String key) {
@@ -57,9 +71,18 @@ final class FoxyField {
         if (!(level instanceof ServerLevel server)) return;
         String key = posKey(level, pos);
         var state = SlimefunStorage.get(server.getServer()).machineState(key);
+        long now = server.getGameTime();
+        long nextToggle = state.getLongOr("foxyFieldNextToggle", 0L);
+        if (now < nextToggle) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "You must wait at least 10 seconds before activating the dome again."));
+            return;
+        }
         if (state.getBooleanOr(ACTIVE, false)) {
             clear(server, state);
             state.putBoolean(ACTIVE, false);
+            state.putLong("foxyFieldNextToggle", now + TOGGLE_COOLDOWN_TICKS);
+            SlimefunStorage.get(server.getServer()).touchMachines();
             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("The dome has been deactivated."));
             return;
         }
@@ -86,6 +109,7 @@ final class FoxyField {
         for(var b:changed) list.add(net.minecraft.nbt.LongTag.valueOf(b.asLong()));
         state.put(BLOCKS,list);
         state.putBoolean(ACTIVE,true);
+        state.putLong("foxyFieldNextToggle", now + TOGGLE_COOLDOWN_TICKS);
         storage.touchMachines();
         player.sendSystemMessage(net.minecraft.network.chat.Component.literal("The dome has been activated."));
     }

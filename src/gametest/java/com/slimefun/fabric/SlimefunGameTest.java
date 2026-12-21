@@ -4834,4 +4834,100 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    /** FoxyMachines Fill Wand: its item-use callback consumes charge and a
+     *  matching block, then fills the selected air block. */
+    @GameTest(maxTicks = 60)
+    public void foxyFillWandPlacesSelectedMaterial(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+
+        BlockPos target = helper.absolutePos(new BlockPos(2, 2, 2));
+        var storage = SlimefunStorage.get(player.level().getServer());
+        var selection = storage.machineState("foxy:selection:" + player.getUUID());
+        selection.putLong("Primary", target.asLong());
+        selection.putLong("Secondary", target.asLong());
+        selection.putString("PrimaryWorld", player.level().dimension().identifier().toString());
+        selection.putString("SecondaryWorld", player.level().dimension().identifier().toString());
+        storage.touchMachines();
+
+        ItemStack wand = SlimefunItems.stack("FILL_WAND");
+        com.slimefun.fabric.item.Gadgets.setCharge(wand, 10, 1000);
+        FoxyWands.label(wand, "Material: ", "minecraft:stone");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, wand);
+        player.getInventory().setItem(1, new ItemStack(Blocks.STONE.asItem()));
+        var result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker()
+                .interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
+                "fill wand use should be handled");
+        helper.assertTrue(player.level().getBlockState(target).is(Blocks.STONE),
+                "fill wand should place the selected material");
+        helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(wand) < 10,
+                "fill wand should consume energy per placed block");
+        helper.assertTrue(player.getInventory().getItem(1).isEmpty(),
+                "fill wand should consume the matching block");
+        helper.succeed();
+    }
+
+    /** Upstream RemoteControllerListener suppresses vanilla nametag use while
+     *  the controller occupies the other hand. */
+    @GameTest(maxTicks = 60)
+    public void foxyRemoteControllerCancelsNametagUse(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new ItemStack(net.minecraft.world.item.Items.NAME_TAG));
+        player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+                SlimefunItems.stack("REMOTE_CONTROLLER"));
+        var target = net.minecraft.world.entity.EntityTypes.PIG.create(
+                player.level(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        helper.assertTrue(target != null, "test target should be created");
+        var result = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(
+                player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                target, new net.minecraft.world.phys.EntityHitResult(target));
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.FAIL,
+                "remote controller should cancel name tag entity interaction");
+        helper.succeed();
+    }
+
+    /** Foxy potion mixer consumes matching potion inputs and emits the merged
+     *  potion only after its upstream effect-count processing time. */
+    @GameTest(maxTicks = 60)
+    public void foxyPotionMixerCombinesPotionEffects(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        var storage = SlimefunStorage.get(player.level().getServer());
+        String key = "foxy-potion-test:" + player.getUUID();
+        var state = storage.machineState(key);
+        var inputs = new net.minecraft.nbt.ListTag();
+        var poison = new ItemStack(net.minecraft.world.item.Items.POTION);
+        poison.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
+                net.minecraft.world.item.alchemy.PotionContents.EMPTY.withEffects(java.util.List.of(
+                        new net.minecraft.world.effect.MobEffectInstance(
+                                net.minecraft.world.effect.MobEffects.POISON, 180, 0))));
+        inputs.add(com.slimefun.fabric.electric.Electric.encodeStack(poison));
+        inputs.add(com.slimefun.fabric.electric.Electric.encodeStack(poison.copy()));
+        state.put("in", inputs);
+        storage.touchMachines();
+        for (int i = 0; i < 24; i++) {
+            FoxyProduction.tick(storage, (net.minecraft.server.level.ServerLevel) player.level(), key,
+                    "POTION_MIXER");
+        }
+        var output = com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty("out").getCompoundOrEmpty(0));
+        var contents = output.getOrDefault(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
+                net.minecraft.world.item.alchemy.PotionContents.EMPTY);
+        helper.assertTrue(output.getHoverName().getString().equals("Combined Potion"),
+                "mixer should name the completed potion");
+        helper.assertTrue(contents.getAllEffects().stream().anyMatch(
+                        effect -> effect.getEffect().value() == net.minecraft.world.effect.MobEffects.POISON),
+                "mixer should preserve the input effect");
+        helper.assertTrue(com.slimefun.fabric.electric.Electric.decodeStack(
+                        state.getListOrEmpty("in").getCompoundOrEmpty(0)).isEmpty(),
+                "mixer should consume both potion inputs");
+        helper.succeed();
+    }
 }
