@@ -3985,4 +3985,25 @@ public final class SlimefunGameTest {
             helper.succeed();
         });
     }
+
+    @GameTest(maxTicks = 20)
+    public void crystamaeHealPlateCastsAndConsumesCharge(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.setGameMode(GameType.SURVIVAL);
+        player.setHealth(10.0F);
+        ItemStack stave = SlimefunItems.stack("CRY_STAVE_1");
+        stave.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(
+                List.of(net.minecraft.network.chat.Component.literal("Right Click / Heal / Crysta: 20"))));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stave);
+        net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT
+                .invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(result.consumesAction(), "stave should cast the loaded Heal plate");
+        helper.assertTrue(player.getHealth() > 10.0F, "Heal should restore health");
+        helper.assertTrue(stave.get(net.minecraft.core.component.DataComponents.LORE).lines().getFirst().getString().endsWith(": 10"),
+                "casting should consume the spell's 10 crysta charge");
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getHealth() == 12, "cooldown must reject a second funded cast");
+        helper.succeed();
+    }
 }
