@@ -46,6 +46,19 @@ final class FoxyField {
             catch (NumberFormatException ignored) { return InteractionResult.FAIL; }
             return InteractionResult.SUCCESS;
         });
+        // Upstream RemoteControllerListener cancels nametag interactions
+        // whenever the controller is held in the other hand.
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register(
+                (player, level, hand, entity, hit) -> {
+                    if (level.isClientSide()) return InteractionResult.PASS;
+                    var held = player.getItemInHand(hand);
+                    var other = player.getOffhandItem();
+                    if (held.is(net.minecraft.world.item.Items.NAME_TAG)
+                            && "REMOTE_CONTROLLER".equals(SlimefunItems.idOf(other))) {
+                        return InteractionResult.FAIL;
+                    }
+                    return InteractionResult.PASS;
+                });
     }
 
     static boolean power(ServerLevel level, net.minecraft.nbt.CompoundTag state, String key) {
