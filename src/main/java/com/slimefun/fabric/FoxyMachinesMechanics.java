@@ -89,6 +89,9 @@ public final class FoxyMachinesMechanics implements ModInitializer {
     @Override
     public void onInitialize() {
         loadSettings();
+        FoxyWands.register();
+        FoxyField.register();
+        FoxyCombat.register();
         UseItemCallback.EVENT.register(FoxyMachinesMechanics::onUseItem);
         UseBlockCallback.EVENT.register(FoxyMachinesMechanics::onUseBlock);
         UseEntityCallback.EVENT.register(FoxyMachinesMechanics::onUseEntity);
@@ -122,7 +125,7 @@ public final class FoxyMachinesMechanics implements ModInitializer {
         return InteractionResult.PASS;
     }
 
-    private static boolean enabled(ServerPlayer player, String sfId) {
+    static boolean enabled(ServerPlayer player, String sfId) {
         return Addons.isEnabled("foxymachines")
                 && !SlimefunItems.disabledFor(player.level().getServer(), sfId)
                 && Researches.isUnlocked(player, sfId);

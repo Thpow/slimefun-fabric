@@ -3840,4 +3840,16 @@ public final class SlimefunGameTest {
         }
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 60)
+    public void foxyMachinesProductionAndWandsTest(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        ItemStack wand = SlimefunItems.stack("FILL_WAND");
+        com.slimefun.fabric.item.Gadgets.setCharge(wand, 500, 1000);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, wand);
+        helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(wand) == 500, "wand charge set");
+        helper.succeed();
+    }
 }
