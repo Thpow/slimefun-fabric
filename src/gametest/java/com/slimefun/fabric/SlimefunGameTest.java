@@ -2880,4 +2880,283 @@ public final class SlimefunGameTest {
         }
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 40)
+    public void warfareAirLiquefier(GameTestHelper helper) throws ReflectiveOperationException {
+        var recipes = com.slimefun.fabric.electric.Electric.recipesFor("AIR_LIQUEFIER");
+        helper.assertTrue(recipes.size() == 1 && recipes.get(0).seconds() == 5,
+                "AIR_LIQUEFIER should have only its single 5s upstream recipe, got " + recipes.size());
+        warfareProcess(helper, "AIR_LIQUEFIER", 10, "LIQUID_AIR", 1, SlimefunItems.stack("CAN"));
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void warfareElementForge(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        BlockPos smithing = new BlockPos(2, 2, 2);
+        BlockPos hopper = smithing.west();
+        BlockPos disp = smithing.east();
+        helper.setBlock(smithing, Blocks.SMITHING_TABLE);
+        helper.setBlock(smithing.above(), Blocks.AIR);
+        helper.setBlock(smithing.above(2), Blocks.PISTON.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,
+                        net.minecraft.core.Direction.DOWN));
+        helper.setBlock(hopper, Blocks.HOPPER);
+        helper.setBlock(hopper.above(), Blocks.NETHER_BRICK_WALL);
+        helper.setBlock(hopper.above(2), Blocks.NETHERITE_BLOCK);
+        helper.setBlock(disp, Blocks.DISPENSER);
+        helper.setBlock(disp.above(), Blocks.NETHER_BRICK_WALL);
+        helper.setBlock(disp.above(2), Blocks.NETHERITE_BLOCK);
+
+        DispenserBlockEntity dispenser = helper.getBlockEntity(disp, DispenserBlockEntity.class);
+        String[] pattern = {
+            "SEGGANESSON", "ARSENIC", "SEGGANESSON",
+            "OSMIUM_DUST", "OSMIUM_INGOT", "OSMIUM_DUST",
+            "SEGGANESSON", "ARSENIC", "SEGGANESSON"
+        };
+        for (int i = 0; i < pattern.length; i++) {
+            dispenser.setItem(i, SlimefunItems.stack(pattern[i]));
+        }
+
+        BlockPos absSmithing = helper.absolutePos(smithing);
+        var result = WarfareMachines.interactElementForge(player, level, absSmithing);
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.FAIL,
+                "Element Forge should handle matching multiblock interaction");
+        helper.assertTrue("UNPATENTABLIUM".equals(SlimefunItems.idOf(dispenser.getItem(0))),
+                "Element Forge should craft UNPATENTABLIUM");
+        for (int i = 1; i < 9; i++) {
+            helper.assertTrue(dispenser.getItem(i).isEmpty(),
+                    "Element Forge should consume slot " + i);
+        }
+        helper.assertTrue(level.getBlockState(absSmithing.above(2))
+                .getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.EXTENDED),
+                "Element Forge piston should extend on craft");
+        helper.assertTrue(level.getBlockState(absSmithing.above()).is(Blocks.PISTON_HEAD),
+                "Element Forge piston head should occupy the air slot while extended");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void warfareIonExchangeSeparator(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        helper.assertTrue("IonExchangeSeparator".equals(
+                com.slimefun.fabric.electric.Electric.classOf("ION_EXCHANGE_SEPARATOR")),
+                "ION_EXCHANGE_SEPARATOR must use its dedicated class");
+        helper.assertTrue(com.slimefun.fabric.electric.Electric.recipesFor("ION_EXCHANGE_SEPARATOR").isEmpty(),
+                "ION_EXCHANGE_SEPARATOR must not inherit ElectricDustWasher recipes");
+
+        var state = storage.machineState("test_ion_sep");
+        state.remove("ion_result");
+        state.remove("out");
+        state.putInt("progress", 0);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("MONAZITE")));
+        state.put("in", in);
+
+        helper.assertTrue(WarfareMachines.tickIonExchangeSeparator(storage, state, level.getRandom()),
+                "Ion Exchange Separator should start on MONAZITE");
+        helper.assertTrue(com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty("in").getCompoundOrEmpty(0)).isEmpty(),
+                "MONAZITE should be consumed when processing starts");
+        for (int i = 0; i < WarfareMachines.ION_TOTAL_TICKS; i++) {
+            helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
+                    "Ion Exchange Separator finished early at tick " + i);
+            helper.assertTrue(WarfareMachines.tickIonExchangeSeparator(storage, state, level.getRandom()),
+                    "Ion Exchange Separator stalled at tick " + i);
+        }
+        helper.assertTrue(WarfareMachines.tickIonExchangeSeparator(storage, state, level.getRandom()),
+                "Ion Exchange Separator should complete at tick " + WarfareMachines.ION_TOTAL_TICKS);
+        ItemStack out = com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty("out").getCompoundOrEmpty(0));
+        helper.assertTrue(WarfareMachines.rareEarthPool().contains(SlimefunItems.idOf(out)),
+                "Ion Exchange Separator output should be a rare-earth ingot, got " + SlimefunItems.idOf(out));
+        helper.assertFalse(WarfareMachines.tickIonExchangeSeparator(storage, state, level.getRandom()),
+                "Ion Exchange Separator should stop when idle");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void warfareMeteorAttractorAndDrops(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        WarfareMachines.clearAttractorCooldown(player.getUUID());
+        BlockPos attractor = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.assertTrue(WarfareMachines.activateMeteorAttractor(player, level, attractor),
+                "First Meteor Attractor activation should succeed");
+        helper.assertFalse(WarfareMachines.activateMeteorAttractor(player, level, attractor),
+                "Second immediate activation should hit the 1-minute cooldown");
+
+        helper.assertTrue("OSMIUM_DUST".equals(WarfareMachines.meteorDropId("OSMIUM_METEOR")),
+                "Osmium meteor should drop osmium dust");
+        helper.assertTrue("SEGGANESSON".equals(WarfareMachines.meteorDropId("SEGGANESSON_METEOR")),
+                "Segganesson meteor should drop segganesson");
+        helper.assertTrue(WarfareMachines.meteorDropCount(0, level.getRandom()) == 1,
+                "Fortune 0 should always drop exactly 1");
+        int fortuneCount = WarfareMachines.meteorDropCount(3, level.getRandom());
+        helper.assertTrue(fortuneCount >= 1 && fortuneCount <= 4,
+                "Fortune 3 should drop 1..4 items, got " + fortuneCount);
+
+        BlockPos placed = WarfareMachines.placeSpecificMeteor(level, attractor.getX(), attractor.getZ(), "OSMIUM_METEOR");
+        helper.assertTrue("OSMIUM_METEOR".equals(SlimefunBlocks.idAt(level, placed)),
+                "Placed meteor should be tracked in SlimefunStorage");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.assertFalse(WarfareMachines.onBeforeBreak(level, player, placed, level.getBlockState(placed), null),
+                "Non-silk-touch break should suppress self-drop and handle meteor dust drop");
+        helper.assertTrue(level.getBlockState(placed).isAir() && SlimefunBlocks.idAt(level, placed) == null,
+                "Broken meteor should be removed and cleared from storage");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void warfareRadioCipherAndKey(GameTestHelper helper) {
+        ItemStack radio = SlimefunItems.stack("RADIO");
+        var originalData = radio.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag();
+        WarfareMachinesItems.setRadioKey(radio, "secret42");
+        helper.assertTrue("secret42".equals(WarfareMachinesItems.getRadioKey(radio)),
+                "Radio key should round-trip via visible lore");
+        helper.assertTrue(radio.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
+                .copyTag().equals(originalData),
+                "Radio key must not be stored in hidden custom_data");
+
+        String encrypted = WarfareMachinesItems.encrypt("Hello World", "secret42");
+        helper.assertFalse("Hello World".equals(encrypted), "Encrypted text should differ from plaintext");
+        helper.assertTrue("Hello World".equals(WarfareMachinesItems.decrypt(encrypted, "secret42")),
+                "Matching key should decrypt exactly");
+        helper.assertFalse("Hello World".equals(WarfareMachinesItems.decrypt(encrypted, "wrongkey")),
+                "Wrong key should not decrypt to plaintext");
+        helper.assertTrue("safe".equals(WarfareMachinesItems.encrypt("safe", "")),
+                "Empty key should not crash or alter text");
+        helper.assertTrue("safe".equals(WarfareMachinesItems.decrypt("safe", null)),
+                "Null key should not crash or alter text");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void warfarePowerSuitExtraModules(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+
+        ItemStack boots = SlimefunItems.stack("POWER_SUIT_BOOTS");
+        ItemStack legs = SlimefunItems.stack("POWER_SUIT_LEGGINGS");
+        ItemStack chest = SlimefunItems.stack("POWER_SUIT_CHESTPLATE");
+        ItemStack cushion = SlimefunItems.stack("NANOFIBER_CUSHION");
+        ItemStack jets = SlimefunItems.stack("MINI_JETS");
+        ItemStack wheels = SlimefunItems.stack("REACTION_WHEELS");
+
+        helper.assertFalse(WarfareMachinesItems.installModule(chest, cushion),
+                "Nanofiber Cushion must not install on chest");
+        helper.assertTrue(WarfareMachinesItems.installModule(boots, cushion),
+                "Nanofiber Cushion should install on boots");
+        helper.assertFalse(WarfareMachinesItems.installModule(legs, jets),
+                "Mini Jets must not install on legs");
+        helper.assertTrue(WarfareMachinesItems.installModule(boots, jets),
+                "Mini Jets should install on boots");
+        helper.assertFalse(WarfareMachinesItems.installModule(boots, wheels),
+                "Reaction Wheels must not install on boots");
+        helper.assertTrue(WarfareMachinesItems.installModule(legs, wheels),
+                "Reaction Wheels should install on legs");
+
+        // Nanofiber Cushion: cancel fall damage for 5 J.
+        PowerSuitMechanics.setCharge(boots, 10);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, boots);
+        helper.assertFalse(WarfareMachinesItems.onAllowDamage(player, level.damageSources().fall(), 6.0f),
+                "Nanofiber Cushion should cancel fall damage when charged");
+        helper.assertTrue(PowerSuitMechanics.charge(boots) == 5,
+                "Nanofiber Cushion should drain 5 J");
+        PowerSuitMechanics.setCharge(boots, 4);
+        helper.assertTrue(WarfareMachinesItems.onAllowDamage(player, level.damageSources().fall(), 6.0f),
+                "Nanofiber Cushion must not cancel fall damage with <5 J");
+
+        // Mini Jets: grant flight, drain 8 J while flying, revoke when depleted.
+        PowerSuitMechanics.setCharge(boots, 10);
+        player.getAbilities().mayfly = false;
+        player.getAbilities().flying = false;
+        WarfareMachinesItems.tickMiniJets(player);
+        helper.assertTrue(player.getAbilities().mayfly, "Mini Jets should grant flight");
+        player.getAbilities().flying = true;
+        WarfareMachinesItems.tickMiniJets(player);
+        helper.assertTrue(PowerSuitMechanics.charge(boots) == 2, "Mini Jets should drain 8 J while flying");
+        WarfareMachinesItems.tickMiniJets(player);
+        helper.assertFalse(player.getAbilities().mayfly || player.getAbilities().flying,
+                "Mini Jets should revoke flight when charge < 8 J");
+
+        // Reaction Wheels: Speed III + 5 J drain on sprint start, cleared on stop.
+        PowerSuitMechanics.setCharge(legs, 10);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, legs);
+        WarfareMachinesItems.updateReactionWheels(player, true);
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.SPEED)
+                && player.getEffect(net.minecraft.world.effect.MobEffects.SPEED).getAmplifier() == 2,
+                "Reaction Wheels should apply Speed III on sprint start");
+        helper.assertTrue(PowerSuitMechanics.charge(legs) == 5, "Reaction Wheels should drain 5 J");
+        WarfareMachinesItems.updateReactionWheels(player, false);
+        helper.assertFalse(player.hasEffect(net.minecraft.world.effect.MobEffects.SPEED),
+                "Reaction Wheels should clear Speed on sprint stop");
+
+        // Module Manipulator: install + refresh book + pop uninstall.
+        var menu = new net.minecraft.world.SimpleContainer(45);
+        menu.setItem(WarfareMachinesItems.MANIP_INSTALLED_BOOK, new ItemStack(Items.BOOK));
+        menu.setItem(WarfareMachinesItems.MANIP_SUIT_SLOT, SlimefunItems.stack("POWER_SUIT_BOOTS"));
+        menu.setItem(WarfareMachinesItems.MANIP_MODULE_SLOT, SlimefunItems.stack("MINI_JETS"));
+        helper.assertTrue(WarfareMachinesItems.applyManipulator(menu),
+                "Module Manipulator should install compatible module");
+        ItemStack outSuit = menu.getItem(WarfareMachinesItems.MANIP_OUTPUT_SLOTS[0]);
+        helper.assertTrue(WarfareMachinesItems.hasModule(outSuit, "MINI_JETS"),
+                "Output suit should contain installed MINI_JETS");
+        menu.setItem(WarfareMachinesItems.MANIP_SUIT_SLOT, outSuit);
+        menu.setItem(WarfareMachinesItems.MANIP_OUTPUT_SLOTS[0], ItemStack.EMPTY);
+        WarfareMachinesItems.refreshManipulatorBook(menu);
+        helper.assertTrue(!menu.getItem(WarfareMachinesItems.MANIP_INSTALLED_BOOK)
+                .getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines().isEmpty(),
+                "Refresh book should list installed modules");
+        helper.assertTrue(WarfareMachinesItems.applyManipulator(menu),
+                "Module Manipulator should pop last module when module slot is empty");
+        helper.assertFalse(WarfareMachinesItems.hasModule(
+                menu.getItem(WarfareMachinesItems.MANIP_OUTPUT_SLOTS[0]), "MINI_JETS"),
+                "Uninstalled suit should no longer contain MINI_JETS");
+        helper.assertTrue("MINI_JETS".equals(SlimefunItems.idOf(
+                menu.getItem(WarfareMachinesItems.MANIP_OUTPUT_SLOTS[1]))),
+                "Popped module item should be placed in second output slot");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void warfareEnergyBladeAndDummy(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+
+        BlockPos spawnPos = helper.absolutePos(new BlockPos(2, 2, 2));
+        var dummy = WarfareMachinesItems.spawnDummy(level, spawnPos);
+        helper.assertTrue(dummy != null && dummy.entityTags().contains(WarfareMachinesItems.DUMMY_TAG),
+                "Dummy should spawn with slimefun_dummy tag");
+        helper.assertTrue(dummy.isNoAi() && dummy.getMaxHealth() == 1024.0f,
+                "Dummy should have NoAI and 1024 max health");
+        helper.assertFalse(WarfareMachinesItems.onAllowDamage(
+                dummy, level.damageSources().playerAttack(player), 8.0f),
+                "Dummy should cancel incoming player damage");
+
+        var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(
+                level, net.minecraft.world.entity.EntitySpawnReason.SPAWN_ITEM_USE);
+        helper.assertTrue(zombie != null, "Zombie should spawn for Energy Blade test");
+        ItemStack blade = SlimefunItems.stack("ENERGY_BLADE");
+        WarfareMachinesItems.setEnergyBladeCharge(blade, 9999);
+        helper.assertTrue(WarfareMachinesItems.energyBladeCharge(blade) == 2500,
+                "Energy Blade charge should clamp to 2500 J");
+        WarfareMachinesItems.setEnergyBladeCharge(blade, 4);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, blade);
+        helper.assertFalse(WarfareMachinesItems.onAllowDamage(
+                zombie, level.damageSources().playerAttack(player), 14.0f),
+                "Energy Blade should cancel attack with <5 J");
+        WarfareMachinesItems.setEnergyBladeCharge(blade, 10);
+        helper.assertTrue(WarfareMachinesItems.onAllowDamage(
+                zombie, level.damageSources().playerAttack(player), 14.0f),
+                "Energy Blade should allow attack with >=5 J");
+        helper.assertTrue(WarfareMachinesItems.energyBladeCharge(blade) == 5,
+                "Energy Blade should drain 5 J per hit");
+        zombie.discard();
+        dummy.discard();
+        helper.succeed();
+    }
 }
