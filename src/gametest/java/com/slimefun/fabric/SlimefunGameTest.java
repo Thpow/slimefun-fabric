@@ -3567,8 +3567,9 @@ public final class SlimefunGameTest {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         forceClientLoaded(player);
-        BlockPos pos = new BlockPos(1, 1, 1);
-        net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
+        com.slimefun.fabric.Researches.unlockAll(player);
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
         level.setBlock(pos, Blocks.ENDER_CHEST.defaultBlockState(), 3);
         com.slimefun.fabric.SlimefunStorage.get(level.getServer()).putBlock(
                 level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
@@ -3625,6 +3626,7 @@ public final class SlimefunGameTest {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         forceClientLoaded(player);
+        com.slimefun.fabric.Researches.unlockAll(player);
         player.setHealth(10.0f);
         ItemStack relic = SlimefunItems.stack("COMMON_RELIC_HEALING_POTION");
         player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, relic);
@@ -3642,8 +3644,9 @@ public final class SlimefunGameTest {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         forceClientLoaded(player);
-        net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
-        BlockPos pos = new BlockPos(1, 1, 1);
+        com.slimefun.fabric.Researches.unlockAll(player);
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
         level.setBlock(pos.below(), Blocks.DIRT.defaultBlockState(), 3);
         level.setBlock(pos, Blocks.PLAYER_HEAD.defaultBlockState(), 3);
         com.slimefun.fabric.SlimefunStorage.get(level.getServer()).putBlock(

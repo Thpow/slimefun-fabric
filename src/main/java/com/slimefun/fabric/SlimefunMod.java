@@ -111,6 +111,15 @@ public final class SlimefunMod implements ModInitializer {
         DataLint.run();
         new SoulJarMechanics().onInitialize();
         new ExoticGardenMechanics().onInitialize();
+        new CultivationMechanics().onInitialize();
+        new HotbarPetMechanics().onInitialize();
+        new SimpleMaterialGeneratorsMechanics().onInitialize();
+        new SlimeChemMechanics().onInitialize();
+        new VillagerUtilMechanics().onInitialize();
+        GalactifunWorld.register();
+        GalactifunStargate.register();
+        SlimyTreeTapsMechanics.register();
+        new InfinityExpansionMechanics().onInitialize();
         Warfare.init();
         Warfare.register();
         PowerSuitMechanics.register();
