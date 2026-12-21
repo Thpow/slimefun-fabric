@@ -2546,6 +2546,10 @@ public final class SlimefunGameTest {
             String sfId = c == 'n' ? ids[0] : c == 'H' ? ids[1] : c == 'U' ? ids[2] : c == 't' ? ids[3] : c == 'M' ? ids[4] : ids[5];
             menu.getSlot(i / 6 * 9 + i % 6).set(SlimefunItems.stack(sfId));
         }
+        menu.removed(player);
+        menu = new GalactifunAssembly(2, player.getInventory(), key);
+        helper.assertTrue("GF_ROCKET_ENGINE".equals(SlimefunItems.idOf(menu.getSlot(47).getItem())),
+                "assembly inputs must persist in the block inventory");
         menu.clicked(16, 0, click, player);
         helper.assertTrue(menu.getSlot(43).getItem().isEmpty(), "unpowered assembly");
         helper.assertTrue(GalactifunMachines.tick(storage, key, "GF_ASSEMBLY_TABLE")
@@ -2557,7 +2561,19 @@ public final class SlimefunGameTest {
         menu.clicked(16, 0, click, player);
         helper.assertTrue("GF_ROCKET_TIER_ONE".equals(SlimefunItems.idOf(menu.getSlot(43).getItem()))
                 && storage.charge(key) == 0 && !menu.getSlot(47).hasItem(), "rocket assembly failed");
+        for (int i = 0; i < 36; i++) {
+            char c = rows[i / 6].charAt(i % 6);
+            if (c == '.') continue;
+            String sfId = c == 'n' ? ids[0] : c == 'H' ? ids[1] : c == 'U' ? ids[2] : c == 't' ? ids[3] : c == 'M' ? ids[4] : ids[5];
+            menu.getSlot(i / 6 * 9 + i % 6).set(SlimefunItems.stack(sfId));
+        }
+        GalactifunMachines.tick(storage, key, "GF_ASSEMBLY_TABLE");
+        menu.clicked(16, 0, click, player);
+        helper.assertTrue(menu.getSlot(43).getItem().getCount() == 2,
+                "a fitting identical assembly output should stack instead of blocking the craft");
         storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+        storage.clearMachineState(key);
+        storage.clearCharge(key);
         helper.succeed();
     }
 
