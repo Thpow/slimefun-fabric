@@ -540,11 +540,53 @@ public final class TinkerTraitPlayerDamaged {
     }
 
     static void headReinforcedDraconium(TinkerTraits.Friend friend) {
-        // Draconic stacks depend on FoxyMachines dragon mechanics; not yet ported.
+        // upstream: vanilla EnderDragon attacks increment draconic stacks (15s falloff)
+        if (friend.damager instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon) {
+            TinkerTraits.Draconic.increment(friend.player.getUUID());
+        }
     }
 
     static void plateSingInfinity(TinkerTraits.Friend friend) {
-        // Infinitely-powerful enchant accumulation not yet ported (deviation documented).
+        // upstream: accumulates damage taken in hidden state; at 2000+2000*totalEnchantLevels
+        // it increments a random enchantment and resets. Hidden per-item mechanic state
+        // mirrors upstream PDC, so custom_data is legal here (not user-facing).
+        ItemStack armor = friend.activeStack;
+        if (armor.isEmpty()) {
+            return;
+        }
+        net.minecraft.world.item.component.CustomData data = armor.get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        net.minecraft.nbt.CompoundTag tag = data == null ? new net.minecraft.nbt.CompoundTag()
+                : data.copyTag();
+        int stored = tag.getInt("tinker_inf_powerful").orElse(0);
+        stored += (int) friend.initialDamage;
+        int enchantLevels = 0;
+        for (var entry : armor.getEnchantments().entrySet()) {
+            enchantLevels += entry.getValue();
+        }
+        int requirement = 2000 + (2000 * enchantLevels);
+        if (stored >= requirement) {
+            var registry = friend.player.level().registryAccess()
+                    .lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+            java.util.List<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>> all = new java.util.ArrayList<>();
+            registry.listElements().forEach(all::add);
+            if (!all.isEmpty()) {
+                net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> pick =
+                        all.get(friend.player.getRandom().nextInt(all.size()));
+                net.minecraft.world.item.enchantment.ItemEnchantments.Mutable mut =
+                        new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(armor.getEnchantments());
+                mut.set(pick, mut.getLevel(pick) + 1);
+                net.minecraft.world.item.enchantment.EnchantmentHelper.setEnchantments(armor, mut.toImmutable());
+                friend.player.sendSystemMessage(
+                        net.minecraft.network.chat.Component.literal(
+                                net.minecraft.ChatFormatting.GOLD + "Your armor's enchantment grew stronger!"));
+            }
+            tag.remove("tinker_inf_powerful");
+        } else {
+            tag.putInt("tinker_inf_powerful", stored);
+        }
+        armor.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(tag));
     }
 
     static void linksMagic(TinkerTraits.Friend friend) {
@@ -603,7 +645,30 @@ public final class TinkerTraitPlayerDamaged {
 
     static void hyperbolic(TinkerTraits.Friend friend) {
         friend.hyperbolic++;
-        // Charge consumption depends on the dimensionalhome charge pool; not yet ported.
+        // upstream: with 8+ hyperbolic parts worn, stored charge >= incoming damage
+        // cancels the hit entirely and drains the store.
+        if (friend.hyperbolic < 8) {
+            return;
+        }
+        ItemStack armor = friend.activeStack;
+        if (armor.isEmpty()) {
+            return;
+        }
+        net.minecraft.world.item.component.CustomData data = armor.get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        if (data == null) {
+            return;
+        }
+        net.minecraft.nbt.CompoundTag tag = data.copyTag();
+        int amount = tag.getInt("tinker_hyperbolic").orElse(0);
+        double dmg = friend.initialDamage * friend.damageMod;
+        if (amount >= dmg && dmg > 0) {
+            friend.cancelEvent = true;
+            amount -= (int) dmg;
+        }
+        tag.putInt("tinker_hyperbolic", amount);
+        armor.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(tag));
     }
 
     static void plateStainlessSteel(TinkerTraits.Friend friend) {
@@ -695,7 +760,20 @@ public final class TinkerTraitPlayerDamaged {
     }
 
     static void linksIridium(TinkerTraits.Friend friend) {
-        // Unconventional charge accumulation not yet ported (deviation documented).
+        // upstream: damage taken accumulates into a hidden store, drained into
+        // rechargeable items on interact (hidden PDC upstream, custom_data here).
+        ItemStack armor = friend.activeStack;
+        if (armor.isEmpty()) {
+            return;
+        }
+        net.minecraft.world.item.component.CustomData data = armor.get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        net.minecraft.nbt.CompoundTag tag = data == null ? new net.minecraft.nbt.CompoundTag()
+                : data.copyTag();
+        int stored = tag.getInt("tinker_unconventional").orElse(0);
+        tag.putInt("tinker_unconventional", stored + (int) friend.initialDamage);
+        armor.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(tag));
     }
 
     static void linksScrap(TinkerTraits.Friend friend) {
@@ -763,7 +841,11 @@ public final class TinkerTraitPlayerDamaged {
 
         TinkerTraits.Friend friend = new TinkerTraits.Friend(player);
         friend.damageSource = source;
-        friend.initialDamage = amount;
+        // upstream initialDamage is the pre-reduction event damage; when the pipeline
+        // is driven from the hurt mixin the pre-reduction amount was captured at
+        // hurtServer HEAD, otherwise (direct invocation) fall back to the amount given.
+        Float preReduction = TinkerTraits.PRE_REDUCTION.remove(player.getUUID());
+        friend.initialDamage = preReduction != null ? preReduction : amount;
         friend.damager = source.getEntity();
         if (tool) {
             TinkerTraits.runToolEvent("PLAYER_DAMAGED", friend, held);
