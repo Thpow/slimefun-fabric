@@ -30,6 +30,10 @@ public final class ExoticGardenMechanics implements ModInitializer {
     @Override
     public void onInitialize() {
         loadConfiguration();
+        // These addon-only handlers deliberately register from an existing
+        // integrator-wired addon initializer.
+        KitchenMechanics.register();
+        new SlimeChemMechanics().onInitialize();
         if (saplingChance <= 0) {
             return;
         }

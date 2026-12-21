@@ -3852,4 +3852,40 @@ public final class SlimefunGameTest {
         helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(wand) == 500, "wand charge set");
         helper.succeed();
     }
+
+    /** SlimeChem's combiner must consume the exact H2 + O reaction quantities. */
+    @GameTest(maxTicks = 20)
+    public void slimechemCombinerSynthesizesWater(GameTestHelper helper) {
+        var state = new net.minecraft.nbt.CompoundTag();
+        var input = new net.minecraft.nbt.ListTag();
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ELEMENT_HYDROGEN", 2)));
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ELEMENT_OXYGEN")));
+        state.put("in", input);
+
+        helper.assertTrue(ChemReactions.tick("CHEMICAL_COMBINER", state, net.minecraft.util.RandomSource.create(1)),
+                "the combiner should synthesize water from two hydrogen and one oxygen");
+        var output = state.getListOrEmpty("out");
+        helper.assertTrue("MOLECULE_WATER".equals(SlimefunItems.idOf(
+                com.slimefun.fabric.electric.Electric.decodeStack(output.getCompoundOrEmpty(0)))),
+                "the combiner should emit a water molecule");
+        helper.assertTrue(state.getListOrEmpty("in").isEmpty(), "all reaction inputs should be consumed");
+        helper.succeed();
+    }
+
+    /** Cultivation's chopping counter consumes one produce item and yields its matching preparation. */
+    @GameTest(maxTicks = 20)
+    public void cultivationKitchenChoppingCounterProducesPreparation(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var input = new net.minecraft.world.SimpleContainer(9);
+        var output = new net.minecraft.world.SimpleContainer(1);
+        input.setItem(4, SlimefunItems.stack("CLT_BANANA"));
+        KitchenMechanics.cook(player, helper.absolutePos(new BlockPos(2, 2, 2)), "CHOPPING", input, output, 0);
+
+        helper.assertTrue(input.getItem(4).isEmpty(), "the chopping counter should consume the banana");
+        helper.assertTrue("CLT_CHOPPED_BANANA".equals(SlimefunItems.idOf(output.getItem(0))),
+                "the chopping counter should emit chopped banana");
+        helper.succeed();
+    }
 }
