@@ -2704,4 +2704,19 @@ public final class SlimefunGameTest {
                 "radius 33 should be outside the shell");
         helper.succeed();
     }
+
+    /** FoxyMachines mob definitions map to vanilla entities with visible names and upstream health. */
+    @GameTest(maxTicks = 20)
+    public void foxymobVanillaPixieQueenComposition(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
+        var queen = FoxyMobs.spawn(level, "PIXIE_QUEEN", pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        helper.assertTrue(queen instanceof net.minecraft.world.entity.monster.Vex,
+                "Pixie Queen should use a vanilla Vex");
+        helper.assertTrue(queen.hasCustomName() && queen.getCustomName().getString().equals("Pixie Queen"),
+                "Pixie Queen identity should be visible to vanilla clients");
+        helper.assertTrue(queen.getMaxHealth() == 800,
+                "Pixie Queen should keep upstream 800 health");
+        helper.succeed();
+    }
 }

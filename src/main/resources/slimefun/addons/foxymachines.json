@@ -1,7 +1,7 @@
 {
  "id": "foxymachines",
  "name": "FoxyMachines",
- "description": "Machines, tools, weapons and bosses. Implemented in part: custom mob drops via named vanilla entities, altar death drops, a 32-block barrier shell, and chunk-loader break cleanup. Vanilla-client limits prevent faithful boss attack patterns, boss bars, spawn-egg composition, altar soul-torch protection/particles, dome protection checks and exact energy consumption; chunk-loader placement force-loading is not wired yet. Ghost blocks are omitted; improvement forge, potion mixer, gold refinery, wands, remote controller and sword abilities are outside this port slice.",
+ "description": "Machines, tools, weapons and bosses. Implemented in part: named vanilla-entity compositions for Pixie, Pixie Queen, Helldog and Headless Horseman; altar death drops; a radius-32 barrier shell; chunk-loader force-loading and break cleanup. Vanilla-client limits prevent custom boss bars and attack phases, the Horseman's skeleton-horse mount and custom entity persistence, altar soul-torch protection, and dome protection checks and exact 6000-energy consumption. Chunk-loader owner limits and GPS complexity checks are not represented. Ghost blocks are omitted; improvement forge, potion mixer, gold refinery, wands, remote controller and sword abilities are outside this port slice.",
  "items": {
   "ELECTRIC_WIND_STAFF": {
    "base": "BLAZE_ROD",
