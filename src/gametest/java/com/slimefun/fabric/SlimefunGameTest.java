@@ -4457,7 +4457,7 @@ public final class SlimefunGameTest {
 
 
     @GameTest
-    public void miniblocksReducerAndExpanderConvertBlocks(GameTestHelper helper) {
+    public void miniblocksReducerAndExpanderConvertBlocks(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream: registerRecipe(1) stone -> STONEMINIBLOCK and reverse, energy 64 cap 192 speed 1
         warfareProcess(helper, "BLOCKREDUCER", 2, "STONEMINIBLOCK", 1, new ItemStack(Items.STONE));
         warfareProcess(helper, "BLOCKEXPANDER", 2, "STONE", 1, SlimefunItems.stack("STONEMINIBLOCK"));
