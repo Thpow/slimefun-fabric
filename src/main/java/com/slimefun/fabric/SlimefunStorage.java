@@ -408,6 +408,7 @@ public final class SlimefunStorage extends SavedData {
         if (machines.contains(fromKey)) {
             machines.put(toKey, machines.getCompoundOrEmpty(fromKey));
             machines.remove(fromKey);
+            data.put("machines", machines);
             setDirty();
         }
     }
@@ -422,6 +423,7 @@ public final class SlimefunStorage extends SavedData {
         CompoundTag machines = data.getCompoundOrEmpty("machines");
         if (machines.contains(key)) {
             machines.remove(key);
+            data.put("machines", machines); // getCompoundOrEmpty may be a detached copy in 26.3 — write back or the clear never persists
             setDirty();
         }
     }
