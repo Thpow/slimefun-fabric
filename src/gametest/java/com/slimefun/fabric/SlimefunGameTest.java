@@ -2433,6 +2433,53 @@ public final class SlimefunGameTest {
 
     /** Players are invulnerable until their client reports loaded; mock players
      *  never load, so force the loaded state for damage tests. */
+    /** ExtraHeads: killing zombies with SWORD_OF_BEHEADING drops ZOMBIE_HEAD statistically.
+     *  Upstream: 5% base x 1.8 multiplier = 9% per kill. 300 kills -> mean 27, P(zero) ~ 0.
+     *  Upstream source: HeadListener.onKill (EntityDeathEvent, getOrSetDefault 5.0, multiplier 1.8). */
+    @GameTest(maxTicks = 1200)
+    public void extraheadsBeheadingDropsHeadsStatistically(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                SlimefunItems.stack("SWORD_OF_BEHEADING"));
+        var level = helper.getLevel();
+        // find the sf head id that the zombie maps to (upstream registry: zombie head)
+        String headId = null;
+        for (var el : com.slimefun.fabric.SlimefunData.recipes) {
+            var r = el.getAsJsonObject();
+            if (!r.has("type") || !"MOB_DROP".equals(r.get("type").getAsString())) continue;
+            if (!r.has("group") || !"extra_heads".equals(r.get("group").getAsString())) continue;
+            var center = r.getAsJsonArray("grid").get(4);
+            if (center.isJsonNull() || !center.getAsJsonObject().has("mob")) continue;
+            String mob = center.getAsJsonObject().get("mob").getAsString().toLowerCase();
+            if (mob.contains("zombie") && !mob.contains("villager") && !mob.contains("piglin") && !mob.contains("horse")) {
+                String out = r.get("out").getAsString();
+                if (out.endsWith("_HEAD")) { headId = out; break; }
+            }
+        }
+        final String head = headId;
+        helper.assertTrue(head != null, "extraheads: zombie MOB_DROP head recipe must exist in data");
+        for (int i = 0; i < 300; i++) {
+            var z = helper.spawnWithNoFreeWill(
+                    net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(2, 2, 2));
+            z.hurtServer(level, player.damageSources().playerAttack(player), 10000.0f);
+        }
+        String finalHead = head;
+        helper.runAtTickTime(60, () -> {
+            var items = helper.getLevel().getEntitiesOfClass(
+                    net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(2, 2, 2))).inflate(10));
+            long heads = items.stream()
+                    .filter(e -> finalHead.equals(SlimefunItems.idOf(e.getItem())))
+                    .mapToLong(e -> e.getItem().getCount()).sum();
+            helper.assertTrue(heads >= 5,
+                    "extraheads: expected statistical head drops (mean 27 in 300 kills), got " + heads);
+            helper.succeed();
+        });
+    }
+
     private static void forceClientLoaded(net.minecraft.server.level.ServerPlayer player) {
         try {
             var connection = player.connection;
