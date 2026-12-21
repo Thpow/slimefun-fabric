@@ -35,6 +35,7 @@ public final class DataLint {
         lintResearches();
         lintElectric();
         lintTinkerMaterials();
+        lintTinkerSmeltery();
         SlimefunMod.LOGGER.info("DataLint: {} issue(s) across {} items", ERRORS.size(),
                 SlimefunData.items.size());
         return ERRORS;
@@ -50,6 +51,13 @@ public final class DataLint {
         }
         if (TinkerMaterials.materialCount() == 0 || TinkerMaterials.traitCount() == 0) {
             error("tinker_materials", "slimetinker", "material/trait metadata failed to load");
+        }
+    }
+
+    private static void lintTinkerSmeltery() {
+        TinkerSmeltery.init();
+        for (String error : TinkerSmeltery.validate()) {
+            error("tinker_smeltery", "slimetinker", error);
         }
     }
 

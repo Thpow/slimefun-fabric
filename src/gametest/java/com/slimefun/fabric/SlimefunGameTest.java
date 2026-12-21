@@ -1568,6 +1568,162 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** SlimeTinker smeltery: real multiblock GUI, lava fueling, per-tick
+     *  melting into the persistent tank, and bucket return — matching upstream
+     *  TinkersSmelteryCache#input semantics. */
+    @GameTest(maxTicks = 120)
+    public void tinkerSmelteryMeltsMetalIntoFueledTank(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var server = level.getServer();
+        BlockPos controller = helper.absolutePos(new BlockPos(2, 2, 2));
+        buildSmelteryMultiblock(helper, level, controller);
+
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(controller),
+                        net.minecraft.core.Direction.UP, controller, false));
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
+                "smeltery interaction should succeed, got " + result);
+        helper.assertTrue(player.containerMenu instanceof TinkerSmelteryMenu,
+                "valid multiblock should open TinkerSmelteryMenu");
+
+        TinkerSmelteryMenu menu = (TinkerSmelteryMenu) player.containerMenu;
+        menu.getSlot(TinkerSmelteryMenu.INPUT_SLOT).set(new ItemStack(Items.LAVA_BUCKET, 1));
+        String key = com.slimefun.fabric.electric.Electric.posKey(
+                level.dimension().identifier().toString(), controller);
+        runSmelteryTicks(server, 10);
+        var storage = SlimefunStorage.get(server);
+        var state = storage.machineState(key);
+        helper.assertTrue(TinkerSmeltery.lava(state) == 250,
+                "one lava bucket should add 250 lava, got " + TinkerSmeltery.lava(state));
+        helper.assertTrue(menu.getSlot(TinkerSmelteryMenu.OUTPUT_SLOT).getItem().is(Items.BUCKET),
+                "empty bucket should be returned to the output slot");
+
+        menu.getSlot(TinkerSmelteryMenu.OUTPUT_SLOT).set(ItemStack.EMPTY);
+        menu.getSlot(TinkerSmelteryMenu.INPUT_SLOT).set(new ItemStack(Items.IRON_INGOT, 2));
+        runSmelteryTicks(server, 20);
+        var metals = TinkerSmeltery.metals(storage.machineState(key));
+        helper.assertTrue(metals.getOrDefault("IRON", 0) == 18,
+                "two iron ingots should melt into 18 iron, got " + metals);
+        helper.assertTrue(TinkerSmeltery.lava(storage.machineState(key)) == 250 - 18,
+                "melting should consume lava equal to metal amount, got "
+                        + TinkerSmeltery.lava(storage.machineState(key)));
+        helper.succeed();
+    }
+
+    /** SlimeTinker smeltery: exact-keyset alloying maximizes batches, and
+     *  pouring the first tank metal through a cast produces the cast output
+     *  while consuming the metal amount. */
+    @GameTest(maxTicks = 160)
+    public void tinkerSmelteryAlloysAndPoursCasts(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var server = level.getServer();
+        BlockPos controller = helper.absolutePos(new BlockPos(2, 2, 2));
+        buildSmelteryMultiblock(helper, level, controller);
+
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(controller),
+                        net.minecraft.core.Direction.UP, controller, false));
+        TinkerSmelteryMenu menu = (TinkerSmelteryMenu) player.containerMenu;
+        String key = com.slimefun.fabric.electric.Electric.posKey(
+                level.dimension().identifier().toString(), controller);
+        var storage = SlimefunStorage.get(server);
+
+        // Fuel with one lava bucket, then melt 2 iron ingots + 4 coal.
+        menu.getSlot(TinkerSmelteryMenu.INPUT_SLOT).set(new ItemStack(Items.LAVA_BUCKET, 1));
+        runSmelteryTicks(server, 10);
+        menu.getSlot(TinkerSmelteryMenu.OUTPUT_SLOT).set(ItemStack.EMPTY);
+        menu.getSlot(TinkerSmelteryMenu.INPUT_SLOT).set(new ItemStack(Items.IRON_INGOT, 2));
+        runSmelteryTicks(server, 20);
+        menu.getSlot(TinkerSmelteryMenu.INPUT_SLOT).set(new ItemStack(Items.COAL, 4));
+        runSmelteryTicks(server, 40);
+        var before = TinkerSmeltery.metals(storage.machineState(key));
+        helper.assertTrue(before.getOrDefault("IRON", 0) == 18 && before.getOrDefault("COAL", 0) == 36,
+                "tank should hold 18 iron + 36 coal before alloying, got " + before);
+
+        menu.clicked(TinkerSmelteryMenu.ALLOY_BUTTON, 0,
+                net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+        var after = TinkerSmeltery.metals(storage.machineState(key));
+        helper.assertTrue(after.size() == 1 && after.getOrDefault("STEEL", 0) == 9,
+                "alloying should convert all metal into 9 steel, got " + after);
+
+        // Pour steel into the ingot cast: 9 steel -> 1 STEEL_INGOT.
+        menu.getSlot(TinkerSmelteryMenu.CAST_SLOT).set(SlimefunItems.stack("CAST_INGOT"));
+        menu.clicked(TinkerSmelteryMenu.POUR_BUTTON, 0,
+                net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+        ItemStack poured = menu.getSlot(TinkerSmelteryMenu.OUTPUT_SLOT).getItem();
+        helper.assertTrue("STEEL_INGOT".equals(SlimefunItems.idOf(poured)),
+                "pour should produce a steel ingot, got " + SlimefunItems.idOf(poured));
+        helper.assertTrue(TinkerSmeltery.metals(storage.machineState(key)).isEmpty(),
+                "pour should consume all 9 steel");
+        helper.assertTrue(!menu.getSlot(TinkerSmelteryMenu.CAST_SLOT).getItem().isEmpty(),
+                "the reusable cast must not burn");
+        helper.succeed();
+    }
+
+    /** The smeltery GUI must refuse to open when the multiblock is incomplete. */
+    @GameTest(maxTicks = 40)
+    public void tinkerSmelteryRejectsInvalidMultiblock(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos controller = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(controller, Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState());
+        SlimefunStorage.get(level.getServer()).putBlock(
+                level.dimension().identifier().toString(), controller.getX(), controller.getY(), controller.getZ(),
+                "SMELTERY_CONTROLLER");
+
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(controller),
+                        net.minecraft.core.Direction.UP, controller, false));
+        helper.assertTrue(!(player.containerMenu instanceof TinkerSmelteryMenu),
+                "incomplete multiblock must not open the smeltery GUI");
+        helper.succeed();
+    }
+
+    private static void buildSmelteryMultiblock(GameTestHelper helper,
+            net.minecraft.server.level.ServerLevel level, BlockPos controller) {
+        // XY plane 3x3x3: controller center + 6 bricks + tank + spout.
+        java.util.List<String> ids = new java.util.ArrayList<>(java.util.List.of(
+                "SEARED_BRICK_BLOCK", "SEARED_BRICK_BLOCK", "SEARED_BRICK_BLOCK",
+                "SEARED_BRICK_BLOCK", "SEARED_BRICK_BLOCK", "SEARED_BRICK_BLOCK",
+                "SEARED_TANK", "SPOUT"));
+        var storage = SlimefunStorage.get(level.getServer());
+        level.setBlockAndUpdate(controller, Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState());
+        storage.putBlock(level.dimension().identifier().toString(),
+                controller.getX(), controller.getY(), controller.getZ(), "SMELTERY_CONTROLLER");
+        int i = 0;
+        for (int x = -1; x <= 1; x++) {
+            for (int y = -1; y <= 1; y++) {
+                if (x == 0 && y == 0) {
+                    continue;
+                }
+                BlockPos pos = controller.offset(x, y, 0);
+                level.setBlockAndUpdate(pos, Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+                storage.putBlock(level.dimension().identifier().toString(),
+                        pos.getX(), pos.getY(), pos.getZ(), ids.get(i++));
+            }
+        }
+    }
+
+    private static void runSmelteryTicks(net.minecraft.server.MinecraftServer server, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            TinkerSmeltery.tick(server);
+        }
+    }
+
     private static String loreText(ItemStack stack) {
         var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
         if (lore == null) {

@@ -32,6 +32,7 @@ public final class Tinker {
 
     public static void init() {
         // Recipe data is initialized by SlimefunMod before this class.
+        TinkerSmeltery.init();
         SlimefunMod.LOGGER.info("Tinker: {} Smeltery single-input recipes, {} cast recipes",
                 SlimefunRecipes.singleRecipes("SMELTERY").size(),
                 SlimefunRecipes.gridRecipes("SMELTERY").size());
@@ -40,6 +41,8 @@ public final class Tinker {
     public static void register() {
         TinkerProgression.register();
         UseBlockCallback.EVENT.register(Tinker::onUseBlock);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
+                TinkerSmeltery::tick);
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register(
                 (level, player, pos, state, blockEntity) -> {
             if (!level.isClientSide() && level instanceof ServerLevel serverLevel
@@ -65,6 +68,11 @@ public final class Tinker {
                         com.slimefun.fabric.electric.Electric.posKey(
                                 level.dimension().identifier().toString(), pos),
                         TinkerStationMenu.Kind.SWAP);
+            } else if (!level.isClientSide() && level instanceof ServerLevel serverLevel5
+                    && "SMELTERY_CONTROLLER".equals(SlimefunBlocks.idAt(level, pos))) {
+                TinkerSmelteryMenu.dropContents(serverLevel5, pos,
+                        com.slimefun.fabric.electric.Electric.posKey(
+                                level.dimension().identifier().toString(), pos));
             }
         });
     }
@@ -82,9 +90,16 @@ public final class Tinker {
         ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
         switch (blockId) {
             case "SMELTERY_CONTROLLER":
-                return meltFromRecipe(sp, sl, held);
-            case "SPOUT":
-                return castFromRecipe(sp, sl);
+                if (!TinkerSmeltery.validMultiblock(sl, hit.getBlockPos())) {
+                    sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                            "This multiblock has not been setup correctly."));
+                    return InteractionResult.SUCCESS;
+                }
+                TinkerSmelteryMenu.open(sp,
+                        com.slimefun.fabric.electric.Electric.posKey(
+                                level.dimension().identifier().toString(), hit.getBlockPos()),
+                        "Tinker's Smeltery");
+                return InteractionResult.SUCCESS;
             case "TINKERS_TABLE":
                 TinkerTableMenu.openTool(sp,
                         com.slimefun.fabric.electric.Electric.posKey(
@@ -120,77 +135,4 @@ public final class Tinker {
         }
     }
 
-    private static InteractionResult meltFromRecipe(ServerPlayer player, ServerLevel level,
-            ItemStack held) {
-        if (held.isEmpty()) {
-            return InteractionResult.PASS;
-        }
-        for (SlimefunRecipes.SingleRecipe recipe : SlimefunRecipes.singleRecipes("SMELTERY")) {
-            Ingredient output = recipe.out();
-            if (output.sfId() == null || !output.sfId().endsWith("_LIQUID")
-                    || !recipe.in().matches(held)
-                    || SlimefunItems.get(output.sfId()) == null) {
-                continue;
-            }
-            ItemStack result = output.stack();
-            held.shrink(recipe.in().count());
-            giveOrDrop(player, result);
-            level.sendParticles(ParticleTypes.FLAME,
-                    player.getX(), player.getY() + 1.2, player.getZ(), 8, 0.2, 0.2, 0.2, 0.02);
-            level.playSound(null, player.blockPosition(), SoundEvents.FURNACE_FIRE_CRACKLE,
-                    SoundSource.BLOCKS, 1.0f, 1.0f);
-            return InteractionResult.SUCCESS;
-        }
-        return InteractionResult.PASS;
-    }
-
-    private static InteractionResult castFromRecipe(ServerPlayer player, ServerLevel level) {
-        ItemStack main = player.getItemInHand(InteractionHand.MAIN_HAND);
-        ItemStack off = player.getItemInHand(InteractionHand.OFF_HAND);
-        for (SlimefunRecipes.GridRecipe recipe : SlimefunRecipes.gridRecipes("SMELTERY")) {
-            Ingredient liquid = null;
-            Ingredient cast = null;
-            int nonNull = 0;
-            for (Ingredient ingredient : recipe.grid()) {
-                if (ingredient == null) {
-                    continue;
-                }
-                nonNull++;
-                if (ingredient.sfId() != null && ingredient.sfId().endsWith("_LIQUID")) {
-                    liquid = ingredient;
-                } else if (ingredient.sfId() != null && ingredient.sfId().startsWith("CAST_")) {
-                    cast = ingredient;
-                }
-            }
-            if (nonNull != 2 || liquid == null || cast == null
-                    || recipe.out().sfId() == null || SlimefunItems.get(recipe.out().sfId()) == null) {
-                continue;
-            }
-            boolean mainIsLiquid = liquid.matches(main) && cast.matches(off);
-            boolean offIsLiquid = liquid.matches(off) && cast.matches(main);
-            if (!mainIsLiquid && !offIsLiquid) {
-                continue;
-            }
-            if (mainIsLiquid) {
-                main.shrink(liquid.count());
-                off.shrink(cast.count());
-            } else {
-                off.shrink(liquid.count());
-                main.shrink(cast.count());
-            }
-            giveOrDrop(player, recipe.out().stack());
-            level.sendParticles(ParticleTypes.LAVA,
-                    player.getX(), player.getY() + 1.0, player.getZ(), 6, 0.2, 0.1, 0.2, 0);
-            level.playSound(null, player.blockPosition(), SoundEvents.BUCKET_FILL_LAVA,
-                    SoundSource.BLOCKS, 0.8f, 1.2f);
-            return InteractionResult.SUCCESS;
-        }
-        return InteractionResult.PASS;
-    }
-
-    private static void giveOrDrop(ServerPlayer player, ItemStack result) {
-        if (!player.getInventory().add(result)) {
-            player.drop(result, false, net.minecraft.util.Prediction.SERVER_ONLY);
-        }
-    }
 }

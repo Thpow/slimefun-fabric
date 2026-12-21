@@ -843,7 +843,7 @@
    },
    "class": "SlimefunItem"
   },
-  "DYNATECH_TESSERACTING_OBJ": {
+  "DYNATECH_TESSERACTING_OBJECT": {
    "base": "MUSHROOM_STEM",
    "name": {
     "text": "Tesseracting Object",
@@ -4162,7 +4162,7 @@
      "sf": "DYNATECH_GHOSTLY_ESSENCE"
     }
    ],
-   "out": "DYNATECH_TESSERACTING_OBJ"
+   "out": "DYNATECH_TESSERACTING_OBJECT"
   },
   {
    "type": "GRIND_STONE",
@@ -4644,7 +4644,7 @@
    "grid": [
     null,
     {
-     "sf": "DYNATECH_TESSERACTING_OBJ"
+     "sf": "DYNATECH_TESSERACTING_OBJECT"
     },
     null,
     null,
@@ -5495,13 +5495,13 @@
    "group": "dynatech_machines",
    "grid": [
     {
-     "sf": "DYNATECH_TESSERACTING_OBJ"
+     "sf": "DYNATECH_TESSERACTING_OBJECT"
     },
     {
      "sf": "DYNATECH_ENCHANTED_MACHINE_CORE"
     },
     {
-     "sf": "DYNATECH_TESSERACTING_OBJ"
+     "sf": "DYNATECH_TESSERACTING_OBJECT"
     },
     {
      "sf": "DYNATECH_WIRELESS_ENERGY_BANK"
@@ -6249,7 +6249,7 @@
     "DYNATECH_VEX_GEM",
     "DYNATECH_GHOSTLY_ESSENCE",
     "DYNATECH_STAR_DUST",
-    "DYNATECH_TESSERACTING_OBJ",
+    "DYNATECH_TESSERACTING_OBJECT",
     "DYNATECH_LIVINGROCK",
     "DYNATECH_LIVINGWOOD"
    ]
