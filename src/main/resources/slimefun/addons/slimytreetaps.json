@@ -1,7 +1,7 @@
 {
  "id": "slimytreetaps",
  "name": "SlimyTreeTaps",
- "description": "Tree Taps and rubber, an alternative way to obtain Plastic Sheets, plus amber and the Magical Mirror. Right-click taps on logs is shown via INTERACT display recipes; the Rubber Factory / Resin Extractor are electric machines (recipes under electric.machineRecipes). Magical Mirror binding/teleportation is not implemented - the item exists as display only.",
+ "description": "Tap unstripped logs for resin (12/24/32%) or scrape for amber (16%). Uses vanilla build permissions and preserves log axis. Electric Rubber Factory and Resin Extractor. Hold the Magical Mirror while naming it in chat to bind a visible destination; click its frame to travel for one plain Ender Pearl.",
  "items": {
   "TREE_TAP": {
    "base": "WOODEN_HOE",

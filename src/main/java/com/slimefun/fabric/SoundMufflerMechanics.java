@@ -1,5 +1,6 @@
 package com.slimefun.fabric;
 
+import com.slimefun.fabric.electric.Electric;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -51,9 +52,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * off the server thread; the snapshot is rebuilt from storage on the server
  * thread every {@link #REBUILD_TICKS} ticks.
  *
- * <p>Gap vs upstream: the energy requirement (352 capacity, 8 J/tick) is not
- * wired — SOUND_MUFFLER is not registered in electric.json, so an enabled
- * muffler always muffles.
+ * <p>Charge the local buffer from regulated capacitors before each machine tick.
  */
 public final class SoundMufflerMechanics implements ModInitializer {
 
@@ -63,7 +62,7 @@ public final class SoundMufflerMechanics implements ModInitializer {
     private static final int DEFAULT_VOLUME = 10;
     /** Bound on the tracked-muffler snapshot. */
     private static final int MAX_MUFFLERS = 512;
-    private static final int REBUILD_TICKS = 20;
+    private static final int REBUILD_TICKS = Electric.TICK_INTERVAL;
 
     /** An enabled muffler: cube center + volume percent. */
     private record Muffler(String dim, int x, int y, int z, int volume) {}
@@ -75,7 +74,10 @@ public final class SoundMufflerMechanics implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        UseBlockCallback.EVENT.register(SoundMufflerMechanics::onUseBlock);
+        // The default electric menu would otherwise intercept our volume controls.
+        var phase = net.minecraft.resources.Identifier.parse("slimefun:muffler");
+        UseBlockCallback.EVENT.addPhaseOrdering(phase, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+        UseBlockCallback.EVENT.register(phase, SoundMufflerMechanics::onUseBlock);
         ServerTickEvents.END_SERVER_TICK.register(SoundMufflerMechanics::tick);
     }
 
@@ -112,9 +114,9 @@ public final class SoundMufflerMechanics implements ModInitializer {
             lastRebuildTick = -1;
             MUFFLERS = List.of();
         }
-        if (lastRebuildTick < 0
-                || server.getTickCount() - lastRebuildTick >= REBUILD_TICKS) {
-            rebuild(server);
+        boolean advance = server.getTickCount() % REBUILD_TICKS == 0;
+        if (lastRebuildTick < 0 || advance) {
+            rebuild(server, advance);
         }
     }
 
@@ -123,7 +125,7 @@ public final class SoundMufflerMechanics implements ModInitializer {
         lastRebuildTick = -1;
     }
 
-    private static void rebuild(MinecraftServer server) {
+    static void rebuild(MinecraftServer server, boolean advance) {
         lastRebuildTick = server.getTickCount();
         SlimefunStorage storage = SlimefunStorage.get(server);
         List<Muffler> found = new ArrayList<>();
@@ -135,8 +137,35 @@ public final class SoundMufflerMechanics implements ModInitializer {
             if (p.length != 4) {
                 continue;
             }
-            CompoundTag state = storage.machineState(e.getKey());
-            if (!state.getBooleanOr("enabled", false)) {
+            String key = e.getKey();
+            boolean loaded = false;
+            for (var level : server.getAllLevels()) {
+                if (level.dimension().identifier().toString().equals(p[0])) {
+                    loaded = level.hasChunkAt(Electric.blockPos(key));
+                    break;
+                }
+            }
+            if (!loaded) continue;
+            if (SlimefunCommands.tickSkipped(key) || SlimefunItems.disabledFor(server, ITEM_ID)
+                    || !Addons.isEnabled("soundmuffler")) continue;
+            CompoundTag state = storage.machineState(key);
+            boolean enabled = state.getBooleanOr("enabled", false);
+            var cfg = Electric.machine(ITEM_ID);
+            int charge = storage.charge(key);
+            if (advance) {
+                if (charge < cfg.capacity()) {
+                    for (String cap : ExtraToolsMechanics.networkCapacitors(storage.blockMap(), key)) {
+                        int available = storage.charge(cap);
+                        int moved = Math.min(available, cfg.capacity() - charge);
+                        if (moved > 0) storage.setCharge(cap, available - moved);
+                        charge += moved;
+                        if (charge == cfg.capacity()) break;
+                    }
+                }
+                if (enabled && charge > cfg.energy()) charge -= cfg.energy();
+                if (charge != storage.charge(key)) storage.setCharge(key, charge);
+            }
+            if (!enabled || charge <= cfg.energy()) {
                 continue;
             }
             try {

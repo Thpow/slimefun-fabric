@@ -2555,4 +2555,85 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 60)
+    public void slimyTreeTapsInteractTest(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        BlockPos logPos = helper.absolutePos(new BlockPos(1, 2, 1));
+        player.setGameMode(GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(logPos),
+                net.minecraft.core.Direction.UP, logPos, false);
+        for (String id : new String[]{"TREE_TAP", "REINFORCED_TREE_TAP", "DIAMOND_TREE_TAP", "TREE_SCRAPER"}) {
+            level.setBlockAndUpdate(logPos, Blocks.OAK_LOG.defaultBlockState());
+            for (int i = 0; i < 300 && level.getBlockState(logPos).is(Blocks.OAK_LOG); i++) {
+                player.setItemInHand(hand, SlimefunItems.stack(id));
+                SlimyTreeTapsMechanics.useBlock(player, level, hand, hit);
+            }
+            helper.assertTrue(level.getBlockState(logPos).is(Blocks.STRIPPED_OAK_LOG), id + " strips log");
+            var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(logPos.above()));
+            String expected = id.equals("TREE_SCRAPER") ? "AMBER" : "STICKY_RESIN";
+            helper.assertTrue(drops.size() == 1 && expected.equals(SlimefunItems.idOf(drops.get(0).getItem())), id + " drop");
+            drops.get(0).discard();
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void slimyTreeTapsMirror(GameTestHelper helper) {
+        var p = helper.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(p);
+        Researches.unlockAll(p);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var mirror = SlimefunItems.stack("MAGICAL_MIRROR");
+        p.setItemInHand(hand, mirror);
+        var target = helper.absolutePos(new BlockPos(1, 2, 1));
+        p.setPos(target.getX(), target.getY(), target.getZ());
+        SlimyTreeTapsMechanics.bind(p, p.level(), hand);
+        helper.assertFalse(ChatInput.handleMessage(p, "Home"), "mirror naming consumes chat");
+        var frame = new net.minecraft.world.entity.decoration.ItemFrame(p.level(), target, net.minecraft.core.Direction.NORTH);
+        frame.setItem(mirror);
+        p.setPos(target.getX()+3, target.getY(), target.getZ());
+        SlimyTreeTapsMechanics.useFrame(p, frame);
+        helper.assertFalse(p.blockPosition().equals(target), "no free travel");
+        p.getInventory().setItem(5, new ItemStack(Items.ENDER_PEARL, 2));
+        SlimyTreeTapsMechanics.useFrame(p, frame);
+        helper.assertTrue(p.blockPosition().equals(target) && p.getInventory().getItem(5).getCount() == 1, "paid travel");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void soundMufflerEnergyTest(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        BlockPos muffPos = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(muffPos, Blocks.CONCRETE.white().defaultBlockState());
+        String dimKey = level.dimension().identifier().toString();
+        SlimefunStorage.get(level.getServer()).putBlock(dimKey, muffPos.getX(), muffPos.getY(), muffPos.getZ(), "SOUND_MUFFLER");
+        var storage = SlimefunStorage.get(level.getServer());
+        int x = muffPos.getX(), y = muffPos.getY(), z = muffPos.getZ();
+        String key = com.slimefun.fabric.electric.Electric.posKey(dimKey, muffPos);
+        String cap = com.slimefun.fabric.electric.Electric.posKey(dimKey, muffPos.east());
+        storage.putBlock(dimKey, x+1, y, z, "SMALL_CAPACITOR");
+        storage.putBlock(dimKey, x+2, y, z, "ENERGY_REGULATOR");
+        storage.setCharge(cap, 24);
+        SoundMufflerMechanics.rebuild(level.getServer(), true);
+        helper.assertTrue(storage.charge(key) == 24 && storage.charge(cap) == 0, "disabled buffer charges without drain");
+        storage.machineState(key).putBoolean("enabled", true);
+        SoundMufflerMechanics.rebuild(level.getServer(), true);
+        helper.assertTrue(storage.charge(key) == 16 && SoundMufflerMechanics.muffledVolume(player,x,y,z) == 0.1f, "powered");
+        SoundMufflerMechanics.rebuild(level.getServer(), true);
+        helper.assertTrue(storage.charge(key) == 8 && SoundMufflerMechanics.muffledVolume(player,x,y,z) < 0, "strict threshold");
+        for (int i = 0; i < 3; i++) storage.removeBlock(dimKey, x+i, y, z);
+        storage.clearCharge(key);
+        storage.clearMachineState(key);
+        helper.succeed();
+    }
 }
