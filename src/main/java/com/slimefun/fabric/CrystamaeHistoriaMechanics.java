@@ -89,6 +89,14 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
             "CRY_REALISATION_ALTAR_4", 4,
             "CRY_REALISATION_ALTAR_5", 5);
 
+    /** CRY_LIQUEFACTION_BASIN_1..5 -> basin tier. */
+    private static final Map<String, Integer> BASINS = Map.of(
+            "CRY_LIQUEFACTION_BASIN_1", 1,
+            "CRY_LIQUEFACTION_BASIN_2", 2,
+            "CRY_LIQUEFACTION_BASIN_3", 3,
+            "CRY_LIQUEFACTION_BASIN_4", 4,
+            "CRY_LIQUEFACTION_BASIN_5", 5);
+
     /** Upstream StoryType order used by blocks.yml shard vectors and crystal ids. */
     private static final String[] ELEMENTS = {
         "ELEMENTAL", "MECHANICAL", "ALCHEMICAL", "HISTORICAL", "HUMAN",
@@ -183,30 +191,34 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
         BlockPos pos = hit.getBlockPos();
         String slimefunId = SlimefunBlocks.idAt(level, pos);
         Integer altarTier = slimefunId != null ? ALTARS.get(slimefunId) : null;
-        if (altarTier == null || player.isShiftKeyDown()) {
-            return InteractionResult.PASS;
-        }
-        ItemStack held = player.getItemInHand(hand);
-        String heldSf = SlimefunItems.idOf(held);
-        // Held placeable sf blocks place normally (upstream had a GUI, so
-        // this conflict never existed there).
-        if (heldSf != null && isPlaceable(heldSf)) {
-            return InteractionResult.PASS;
-        }
-        if (held.isEmpty()) {
-            reportProgress(sp, level, altarTier);
+        Integer basinTier = slimefunId != null ? BASINS.get(slimefunId) : null;
+        if (altarTier != null && !player.isShiftKeyDown()) {
+            ItemStack held = player.getItemInHand(hand);
+            String heldSf = SlimefunItems.idOf(held);
+            // Held placeable sf blocks place normally (upstream had a GUI, so
+            // this conflict never existed there).
+            if (heldSf != null && isPlaceable(heldSf)) {
+                return InteractionResult.PASS;
+            }
+            if (held.isEmpty()) {
+                reportProgress(sp, level, altarTier);
+                return InteractionResult.SUCCESS;
+            }
+            int itemTier = materialTier(held, heldSf);
+            if (itemTier > Math.min(altarTier + 1, 5)) {
+                tell(sp, "This altar cannot realise "
+                        + held.getHoverName().getString() + " (item tier " + itemTier
+                        + " — it needs a tier " + (itemTier - 1) + "+ altar).");
+                return InteractionResult.FAIL;
+            }
+            held.shrink(1);
+            realise(level, pos, altarTier, held, heldSf, itemTier, player.getUUID(), sp);
+            return InteractionResult.SUCCESS;
+        } else if (basinTier != null) {
+            // TODO: implement liquefaction basin logic
             return InteractionResult.SUCCESS;
         }
-        int itemTier = materialTier(held, heldSf);
-        if (itemTier > Math.min(altarTier + 1, 5)) {
-            tell(sp, "This altar cannot realise "
-                    + held.getHoverName().getString() + " (item tier " + itemTier
-                    + " — it needs a tier " + (itemTier - 1) + "+ altar).");
-            return InteractionResult.FAIL;
-        }
-        held.shrink(1);
-        realise(level, pos, altarTier, held, heldSf, itemTier, player.getUUID(), sp);
-        return InteractionResult.SUCCESS;
+        return InteractionResult.PASS;
     }
 
     /**
