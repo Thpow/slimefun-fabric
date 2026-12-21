@@ -1,7 +1,7 @@
 {
  "id": "transcendence",
  "name": "TranscEndence",
- "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). The oscillator/annihilator/cycler/stabilizer/overloader machines and daxi effects are not implemented.",
+ "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). Machine processing, per-unit charge handling, oscillator probabilities, and the Zot Overloader inventory interface are exposed by TranscendenceMachines but require integrator wiring. Overloader/polarizer config values use the upstream defaults; the source plugin's custom dimension is represented by vanilla The End.",
  "items": {
   "TE_INFO": {
    "base": "WRITTEN_BOOK",
