@@ -3904,6 +3904,8 @@ public final class SlimefunGameTest {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         forceClientLoaded(player);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
         Researches.unlockAll(player);
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
                 SlimefunItems.stack("SUPREME_HELMET_THORNIUM"));
@@ -3930,6 +3932,8 @@ public final class SlimefunGameTest {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         forceClientLoaded(player);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
         Researches.unlockAll(player);
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
                 SlimefunItems.stack("SUPREME_HELMET_SUPREME"));
@@ -3950,6 +3954,8 @@ public final class SlimefunGameTest {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         forceClientLoaded(player);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
         Researches.unlockAll(player);
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,
                 SlimefunItems.stack("SUPREME_BOOTS_THORNIUM"));
@@ -3968,7 +3974,8 @@ public final class SlimefunGameTest {
     /** Basic adamantium helmet has no potion effects (upstream skips adamantium/aurum/titanium). */
     @GameTest(maxTicks = 40)
     public void supremegearBasicHelmetHasNoEffects(GameTestHelper helper) {
-        net.minecraft.server.level.ServerPlayer player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
         Researches.unlockAll(player);
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
                 SlimefunItems.stack("SUPREME_ADAMANTIUM_HELMET"));
