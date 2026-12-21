@@ -63,6 +63,12 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                 java.util.List.of("ALCHEMICAL", "HUMAN", "VOID")));
         SPELLS.put("PHILOSOPHERS_STONE", new SpellDef("PHILOSOPHERS_STONE", 10, true, 50, true, 5, true,
                 java.util.List.of("ELEMENTAL", "ALCHEMICAL", "PHILOSOPHICAL")));
+        SPELLS.put("LOVE_POTION", new SpellDef("LOVE_POTION", 60, true, 5, true, 25, true,
+                java.util.List.of("ALCHEMICAL", "ANIMAL", "CELESTIAL")));
+        SPELLS.put("WITHER_WEATHER", new SpellDef("WITHER_WEATHER", 5, true, 0, false, 20, true,
+                java.util.List.of("HUMAN", "ANIMAL", "VOID")));
+        SPELLS.put("OVIPAROUS", new SpellDef("OVIPAROUS", 20, true, 10, true, 5, true,
+                java.util.List.of("MECHANICAL", "ANIMAL", "PHILOSOPHICAL")));
     }
 
     /** Slot line prefix — upstream stave lore: "<SLOT_NAME>" then "Spell: X" / "Crysta: N".
@@ -323,6 +329,45 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                         }
                         level.setBlockAndUpdate(pos, result.defaultBlockState());
                     }
+                }
+            }
+            case "LOVE_POTION" -> {
+                // upstream: breedable adults in range enter love mode for 120 ticks
+                double range = spell.range(tier);
+                var box = new net.minecraft.world.phys.AABB(sp.blockPosition()).inflate(range);
+                for (var animal : level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, box)) {
+                    if (!animal.isBaby() && animal.canFallInLove()) {
+                        animal.setInLove(null);
+                        level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, animal.getX(), animal.getY() + 1, animal.getZ(), 5, .3, .3, .3, 0);
+                    }
+                }
+            }
+            case "WITHER_WEATHER" -> {
+                // upstream: spawns one wither skeleton per stave tier near the caster,
+                // each targeting the caster (a dangerous self-summon)
+                for (int i = 0; i < tier; i++) {
+                    var random = level.getRandom();
+                    double x = sp.getX() + random.nextDouble() * 3;
+                    double z = sp.getZ() + random.nextDouble() * 3;
+                    net.minecraft.world.entity.monster.skeleton.WitherSkeleton skeleton = new net.minecraft.world.entity.monster.skeleton.WitherSkeleton(
+                            net.minecraft.world.entity.EntityTypes.WITHER_SKELETON, level);
+                    skeleton.setPos(x, sp.getY(), z);
+                    level.addFreshEntity(skeleton);
+                    if (skeleton instanceof net.minecraft.world.entity.monster.Monster monster) {
+                        monster.setTarget(sp);
+                    }
+                }
+            }
+            case "OVIPAROUS" -> {
+                // upstream: chickens in range drop eggs + hop; turtles lay eggs on sand
+                double range = spell.range(tier);
+                var box = new net.minecraft.world.phys.AABB(sp.blockPosition()).inflate(range);
+                for (var chicken : level.getEntitiesOfClass(net.minecraft.world.entity.animal.chicken.Chicken.class, box)) {
+                    var egg = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EGG);
+                    var drop = new net.minecraft.world.entity.item.ItemEntity(level, chicken.getX(), chicken.getY(), chicken.getZ(), egg);
+                    level.addFreshEntity(drop);
+                    chicken.setDeltaMovement(0, 1, 0);
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, chicken.getX(), chicken.getY() + 1, chicken.getZ(), 3, .3, .3, .3, 0);
                 }
             }
             case "CALL_LIGHTNING" -> {
