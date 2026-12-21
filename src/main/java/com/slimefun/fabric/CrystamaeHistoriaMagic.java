@@ -96,9 +96,11 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
         var top = ELEMENTS.stream().filter(contents::contains).sorted(java.util.Comparator.comparingInt((String e) -> contents.getIntOr(e,0)).reversed()).limit(3).toList();
         if (top.size() < 3) return InteractionResult.FAIL;
         int previous = recharge ? plateCharge(held) : 0;
+        if (!top.containsAll(java.util.List.of("HUMAN","CELESTIAL","PHILOSOPHICAL")) || previous < 0 || previous > Integer.MAX_VALUE-total) return InteractionResult.FAIL;
+        // Upstream consumes basin contents only when its recipe inputs match.
+        // Validate first so a failed plate recipe cannot destroy stored crysta.
         storage.clearMachineState(key);
         storage.touchMachines();
-        if (!top.containsAll(java.util.List.of("HUMAN","CELESTIAL","PHILOSOPHICAL")) || previous < 0 || previous > Integer.MAX_VALUE-total) return InteractionResult.FAIL;
         var output = SlimefunItems.stack("CRY_CHARGED_PLATE_1");
         var lore = new ArrayList<>(output.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
         lore.add(Component.literal(PLATE + (previous + total)));
