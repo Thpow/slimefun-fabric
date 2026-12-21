@@ -65,8 +65,13 @@ public final class GalactifunWorld {
     }
 
     private static void relic(ServerLevel level, LevelChunk chunk, BlockPos p, Block block, String id) {
-        if (chunk.getPos().pack() != net.minecraft.world.level.ChunkPos.pack(p) || !chunk.getBlockState(p).isAir()) return;
-        chunk.setBlockState(p, block.defaultBlockState());
+        // structure pieces can extend past the generating chunk's borders; place
+        // through the level so neighbouring chunks are written correctly (the
+        // previous chunk-containment check silently dropped border-crossing parts)
+        if (!level.getBlockState(p).isAir()) {
+            return;
+        }
+        level.setBlockAndUpdate(p, block.defaultBlockState());
         SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(), p.getX(), p.getY(), p.getZ(), id);
     }
 }
