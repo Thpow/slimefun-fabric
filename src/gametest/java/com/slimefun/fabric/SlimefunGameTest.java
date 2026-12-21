@@ -2518,4 +2518,18 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 60)
+    public void infinityexpansionWorkbenchAndQuarryTest(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.nbt.CompoundTag state = new net.minecraft.nbt.CompoundTag();
+        boolean ticked = InfinityExpansionMechanics.tick(level, "INFINITY_FORGE", state, 0);
+        helper.assertTrue(ticked, "infinity forge should accept charge");
+        helper.assertTrue(state.getIntOr("joules", 0) > 0, "infinity forge should store joules");
+
+        net.minecraft.nbt.CompoundTag qState = new net.minecraft.nbt.CompoundTag();
+        boolean qticked = InfinityExpansionMechanics.tick(level, "BASIC_QUARRY", qState, 0);
+        helper.assertTrue(qticked, "basic quarry should tick successfully");
+        helper.succeed();
+    }
 }

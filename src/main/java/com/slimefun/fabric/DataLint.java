@@ -66,6 +66,13 @@ public final class DataLint {
             String id = e.getKey();
             JsonObject d = e.getValue().getAsJsonObject();
             String pack = Addons.addonOfItem(id);
+            if (d.has("infinityWorkbench") || id.equals("INFINITY_FORGE")) {
+                try {
+                    InfinityExpansionMechanics.validate(id, d.getAsJsonObject("infinityWorkbench"));
+                } catch (RuntimeException ex) {
+                    error(id, pack, "invalid infinityWorkbench: " + ex.getMessage());
+                }
+            }
 
             // base must resolve to a real vanilla item
             if (!d.has("base")) {
