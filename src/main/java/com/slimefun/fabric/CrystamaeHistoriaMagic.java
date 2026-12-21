@@ -303,7 +303,6 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                     target.hurtServer(level, level.damageSources().magic(), 1.0F * tier);
                     var push = target.position().subtract(sp.position()).normalize().scale(1.2);
                     target.setDeltaMovement(target.getDeltaMovement().add(push.x, 0.4, push.z));
-                    target.markHurt();
                     level.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK,
                             target.getX(), target.getY() + 1, target.getZ(), 3, 0.2, 0.2, 0.2, 0);
                 }
