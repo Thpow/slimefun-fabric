@@ -13,7 +13,7 @@ keep `./gradlew build` green. See AGENTS.md for rules + 26.3 API pitfalls.
 
 ## Core Slimefun (upstream: Slimefun/Slimefun4)
 Ported: multiblock machines, electric network, cargo, GPS, androids, altar/runes,
-talismans, backpacks, soulbound, guide, researches, commands. Pickaxe of
+talismans, backpacks, soulbound, guide, researches, commands, worn armor effects (jump/speed/fire-resistance/water-breathing/night-vision pieces incl. bee+slime boots verified behavioral). Pickaxe of
 Containment recovery, Ancient Altar spawner repair, typed reinforced-spawner
 placement, and broken-spawner unplaceability now match upstream through visible
 `Type:` lore. Gaps: some SPECIAL machines are approximations.
