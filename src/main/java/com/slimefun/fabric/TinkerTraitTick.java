@@ -378,9 +378,21 @@ public final class TinkerTraitTick {
 
     static void hyperbolic(TinkerTraits.Friend friend) {
         friend.hyperbolic++;
-        // Upstream only charges inside the TranscEndence dimensionalhome world.
+        // upstream: with 8+ hyperbolic parts worn inside the dimensionalhome world,
+        // the hidden charge store fills by 1 per tick per piece up to 50.
         if (friend.hyperbolic >= 8 && friend.player.level().dimension().identifier().getPath().equals("dimensionalhome")) {
-            // Stored charge consumption is a TranscEndence mechanic; nothing further here.
+            ItemStack armor = friend.activeStack;
+            if (armor.isEmpty()) {
+                return;
+            }
+            net.minecraft.world.item.component.CustomData data = armor.get(
+                    net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            net.minecraft.nbt.CompoundTag tag = data == null ? new net.minecraft.nbt.CompoundTag()
+                    : data.copyTag();
+            int amount = tag.getInt("tinker_hyperbolic").orElse(0);
+            tag.putInt("tinker_hyperbolic", Math.min(amount + 1, 50));
+            armor.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                    net.minecraft.world.item.component.CustomData.of(tag));
         }
     }
 

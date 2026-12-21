@@ -645,7 +645,30 @@ public final class TinkerTraitPlayerDamaged {
 
     static void hyperbolic(TinkerTraits.Friend friend) {
         friend.hyperbolic++;
-        // Charge consumption depends on the dimensionalhome charge pool; not yet ported.
+        // upstream: with 8+ hyperbolic parts worn, stored charge >= incoming damage
+        // cancels the hit entirely and drains the store.
+        if (friend.hyperbolic < 8) {
+            return;
+        }
+        ItemStack armor = friend.activeStack;
+        if (armor.isEmpty()) {
+            return;
+        }
+        net.minecraft.world.item.component.CustomData data = armor.get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        if (data == null) {
+            return;
+        }
+        net.minecraft.nbt.CompoundTag tag = data.copyTag();
+        int amount = tag.getInt("tinker_hyperbolic").orElse(0);
+        double dmg = friend.initialDamage * friend.damageMod;
+        if (amount >= dmg && dmg > 0) {
+            friend.cancelEvent = true;
+            amount -= (int) dmg;
+        }
+        tag.putInt("tinker_hyperbolic", amount);
+        armor.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(tag));
     }
 
     static void plateStainlessSteel(TinkerTraits.Friend friend) {

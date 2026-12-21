@@ -2626,6 +2626,51 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** SlimeTinker hyperbolic: with 8+ tesseract plates/links worn, stored charge
+     *  cancels incoming damage entirely and drains (upstream hyperbolic). */
+    @GameTest(maxTicks = 80)
+    public void tinkerHyperbolicChargeCancelsDamage(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[] {
+                net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+            String platePart = switch (slot) {
+                case HEAD -> "PART_PLATES_HELMETTESSERACTING_MATERIAL";
+                case CHEST -> "PART_PLATES_CHESTPLATETESSERACTING_MATERIAL";
+                case LEGS -> "PART_PLATES_LEGGINGSTESSERACTING_MATERIAL";
+                default -> "PART_PLATES_BOOTSTESSERACTING_MATERIAL";
+            };
+            ItemStack piece = TinkerTools.buildArmour(
+                    SlimefunItems.stack(platePart),
+                    SlimefunItems.stack("PART_GAMBESON_STRING"),
+                    SlimefunItems.stack("PART_LINKS_TESSERACTING_MATERIAL"));
+            player.setItemSlot(slot, piece);
+        }
+        // Seed every piece's store with 50 charge (the count reaches 8 only on the
+        // last-processed piece, matching upstream semantics).
+        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[] {
+                net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+            ItemStack armorPiece = player.getItemBySlot(slot);
+            net.minecraft.world.item.component.CustomData data = armorPiece.get(
+                    net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            net.minecraft.nbt.CompoundTag tag = data == null ? new net.minecraft.nbt.CompoundTag()
+                    : data.copyTag();
+            tag.putInt("tinker_hyperbolic", 50);
+            armorPiece.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                    net.minecraft.world.item.component.CustomData.of(tag));
+        }
+        var sources = helper.getLevel().damageSources();
+        float before = player.getHealth();
+        clearInvulnerability(player);
+        player.hurtServer(helper.getLevel(), sources.fall(), 4.0f);
+        helper.assertTrue(player.getHealth() >= before,
+                "hyperbolic charge should cancel damage: before=" + before + " after=" + player.getHealth());
+        helper.succeed();
+    }
+
     private java.util.List<ItemStack> breakAndCollect(net.minecraft.server.level.ServerPlayer player,
             GameTestHelper helper, BlockPos rel, net.minecraft.world.level.block.Block block) {
         var level = helper.getLevel();
