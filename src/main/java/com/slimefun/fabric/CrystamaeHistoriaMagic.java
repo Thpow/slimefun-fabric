@@ -89,18 +89,37 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                 java.util.List.of("MECHANICAL", "HUMAN", "VOID")));
         SPELLS.put("GRAVITY", new SpellDef("GRAVITY", 300, true, 0, false, 25, false,
                 java.util.List.of("MECHANICAL", "ALCHEMICAL", "CELESTIAL")));
+        // upstream FanOfArrows: SpellCoreBuilder(10,true,20,true,10,false) elements MECHANICAL/HISTORICAL/HUMAN
+        SPELLS.put("FAN_OF_ARROWS", new SpellDef("FAN_OF_ARROWS", 10, true, 20, true, 10, false,
+                java.util.List.of("MECHANICAL", "HISTORICAL", "HUMAN")));
+        // upstream EarthNova: (20,true,10,false,10,false) elements ELEMENTAL/MECHANICAL/PHILOSOPHICAL
+        SPELLS.put("EARTH_NOVA", new SpellDef("EARTH_NOVA", 20, true, 10, false, 10, false,
+                java.util.List.of("ELEMENTAL", "MECHANICAL", "PHILOSOPHICAL")));
+        // upstream PoisonNova: (20,true,20,true,10,true) elements ALCHEMICAL/ANIMAL/VOID
+        SPELLS.put("POISON_NOVA", new SpellDef("POISON_NOVA", 20, true, 20, true, 10, true,
+                java.util.List.of("ALCHEMICAL", "ANIMAL", "VOID")));
+        // upstream AncientDefence: (60,true,5,false,20,true) elements ELEMENTAL/HISTORICAL/HUMAN
+        SPELLS.put("ANCIENT_DEFENCE", new SpellDef("ANCIENT_DEFENCE", 60, true, 5, false, 20, true,
+                java.util.List.of("ELEMENTAL", "HISTORICAL", "HUMAN")));
+        // upstream Compass: (10,false,20,true,10,true) ticking elements MECHANICAL/ALCHEMICAL/HUMAN
+        SPELLS.put("COMPASS", new SpellDef("COMPASS", 10, false, 20, true, 10, true,
+                java.util.List.of("MECHANICAL", "ALCHEMICAL", "HUMAN")));
     }
 
     /** Ticking-spell parameters from upstream makeTickingSpell: spell id ->
      *  {numberOfTicks, tickIntervalTicks, ticksMultiplied, intervalMultiplied}.
      *  Multiplied values scale with stave tier (xN for counts, /N for intervals
      *  per upstream SpellCore#getNumberOfTicks/getTickInterval). */
-    private static final java.util.Map<String, int[]> TICKING = java.util.Map.of(
+    private static final java.util.Map<String, int[]> TICKING = new java.util.HashMap<>(java.util.Map.of(
             "PUSH", new int[]{5, 20, 0, 0},
             "VACUUM", new int[]{5, 20, 0, 0},
             "GRAVITY", new int[]{1, 20, 0, 0},
             "ETHEREAL_FLOW", new int[]{30, 1, 1, 0},
-            "GYROSCOPIC", new int[]{20, 5, 1, 0});
+            "GYROSCOPIC", new int[]{20, 5, 1, 0}));
+        static {
+            // upstream Compass: makeTickingSpell(handler, 10 ticks multiplied, 20 interval fixed)
+            TICKING.put("COMPASS", new int[]{10, 20, 1, 0});
+        }
 
     /** Knockback per push/pull tick: upstream makeDamagingSpell(0,false,0.2,true). */
     private static double knockback(int tier) {
@@ -184,6 +203,42 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                         .lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
                         .getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
                 server.overworld().clockManager().addTicks(clock, 50 * t.tier);
+            }
+            case "COMPASS" -> {
+                // upstream: scans a cube of range around the caster for the block type
+                // in the offhand; draws a dust line to the first match, angry particles if none
+                var offhand = sp.getOffhandItem();
+                if (!offhand.isEmpty() && offhand.getItem() instanceof net.minecraft.world.item.BlockItem bi) {
+                    int range = (int) (20 * t.tier);
+                    var origin = net.minecraft.core.BlockPos.containing(sp.position());
+                    net.minecraft.core.BlockPos found = null;
+                    outer:
+                    for (int dx = -range; dx < range; dx++) {
+                        for (int dy = -range; dy < range; dy++) {
+                            for (int dz = -range; dz < range; dz++) {
+                                var pos = origin.offset(dx, dy, dz);
+                                if (sp.level().getBlockState(pos).is(bi.getBlock())) {
+                                    found = pos;
+                                    break outer;
+                                }
+                            }
+                        }
+                    }
+                    var from = sp.position().add(0, 1.5, 0).add(sp.getLookAngle());
+                    if (found == null) {
+                        sp.level().sendParticles(net.minecraft.core.particles.ParticleTypes.ANGRY_VILLAGER,
+                                from.x, from.y, from.z, 10, 0.1, 0.1, 0.1, 0.0);
+                    } else {
+                        // dust line to the block (0.2 spacing upstream)
+                        var to = net.minecraft.world.phys.Vec3.atCenterOf(found);
+                        double dist = from.distanceTo(to);
+                        for (double d = 0; d < dist; d += 0.2) {
+                            var point = from.add(to.subtract(from).normalize().scale(d));
+                            sp.level().sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xFFAA00, 1.0F),
+                                    point.x, point.y, point.z, 1, 0, 0, 0, 0);
+                        }
+                    }
+                }
             }
             case "GYROSCOPIC" -> {
                 // upstream: entities within range*0.75 are rotated 10 degrees per tick
@@ -286,6 +341,107 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
             case "HEAL" -> {
                 sp.heal((float) (2 * tier));
                 level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, sp.getX(), sp.getY() + 1, sp.getZ(), 10, .4, .4, .4, 0);
+            }
+            case "FAN_OF_ARROWS" -> {
+                // upstream: ring of arrows at radius 3 fired outward to radius=range,
+                // 1 damage per stave tier on entity hit
+                double sizeEnd = spell.range(tier);
+                var middle = sp.position().add(0, 1, 0);
+                for (double i = 0; i < 360; i += 5) {
+                    double angle = i * Math.PI / 180;
+                    double sx = 3 * Math.cos(angle);
+                    double sz = 3 * Math.sin(angle);
+                    double dx = sizeEnd * Math.cos(angle);
+                    double dz = sizeEnd * Math.sin(angle);
+                    var spawn = middle.add(sx, 0, sz);
+                    if (!level.getBlockState(net.minecraft.core.BlockPos.containing(spawn)).isAir()) {
+                        continue;
+                    }
+                    var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(
+                            net.minecraft.world.entity.EntityTypes.ARROW, level);
+                    arrow.setPos(spawn.x, spawn.y, spawn.z);
+                    var dest = middle.add(dx, 5, dz);
+                    var vel = dest.subtract(spawn).normalize();
+                    arrow.setDeltaMovement(vel);
+                    level.addFreshEntity(arrow);
+                    CrystaSpellObjects.onProjectileHit(arrow, sp.getUUID(), (lvl, hit, pos) -> {
+                        if (hit != null) {
+                            hit.hurtServer(lvl, lvl.damageSources().magic(), (float) (1 * tier));
+                        }
+                    });
+                }
+            }
+            case "EARTH_NOVA", "POISON_NOVA" -> {
+                // upstream: ring of ender pearls at radius sizeCast fired outward;
+                // earth: aoe magic damage 2*tier+1 + slowness; poison: poison or kill at 1hp
+                boolean earth = spell.id().equals("EARTH_NOVA");
+                double sizeEnd = spell.range(tier);
+                int sizeCast = earth ? 3 : 2;
+                int step = earth ? 5 : 3;
+                var middle = sp.position().add(0, 1, 0);
+                for (double i = 0; i < 360; i += step) {
+                    double angle = i * Math.PI / 180;
+                    double sx = sizeCast * Math.cos(angle);
+                    double sz = sizeCast * Math.sin(angle);
+                    double dx = sizeEnd * Math.cos(angle);
+                    double dz = sizeEnd * Math.sin(angle);
+                    var spawn = middle.add(sx, 0, sz);
+                    var pearl = new net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl(
+                            net.minecraft.world.entity.EntityTypes.ENDER_PEARL, level);
+                    pearl.setPos(spawn.x, spawn.y, spawn.z);
+                    var dest = middle.add(dx, earth ? 0 : 1, dz);
+                    pearl.setDeltaMovement(dest.subtract(spawn).normalize());
+                    level.addFreshEntity(pearl);
+                    CrystaSpellObjects.onProjectileHit(pearl, sp.getUUID(), (lvl, hit, pos) -> {
+                        if (hit == null) {
+                            return;
+                        }
+                        if (earth) {
+                            // upstream: damage targets within projectile aoe + apply slowness
+                            var area = hit.getBoundingBox().inflate(2.0);
+                            for (var target : lvl.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                                    area, e -> e.isAlive() && !e.getUUID().equals(sp.getUUID()))) {
+                                target.hurtServer(lvl, lvl.damageSources().magic(), (float) (2 * tier + 1));
+                                target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                                        net.minecraft.world.effect.MobEffects.SLOWNESS, 20 * 20, 1));
+                                lvl.sendParticles(net.minecraft.core.particles.ParticleTypes.SPORE_BLOSSOM_AIR,
+                                        target.getX(), target.getY() + 1, target.getZ(), 2, 0.3, 0.3, 0.3, 0.0);
+                            }
+                        } else {
+                            // upstream poison nova: kill at exactly 1hp, otherwise heavy poison
+                            if (hit.getHealth() <= 1.0F) {
+                                hit.hurtServer(lvl, lvl.damageSources().magic(), (float) tier);
+                            } else {
+                                hit.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                                        net.minecraft.world.effect.MobEffects.POISON, tier * 100, tier - 1));
+                            }
+                            lvl.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIMSON_SPORE,
+                                    hit.getX(), hit.getY() + 1, hit.getZ(), 10, 0.3, 0.3, 0.3, 0.0);
+                        }
+                    });
+                }
+            }
+            case "ANCIENT_DEFENCE" -> {
+                // upstream: hollow sphere shell of red stained glass at radius=range,
+                // air-only replacement, removed after 5 seconds
+                double range = spell.range(tier);
+                int density = 50;
+                var center = sp.position();
+                var removed = new java.util.ArrayList<net.minecraft.core.BlockPos>();
+                for (double height = 0; height <= Math.PI; height += Math.PI / density) {
+                    double r = range * Math.sin(height);
+                    double y = range * Math.cos(height);
+                    for (double a = 0; a < Math.PI * 2; a += Math.PI / density) {
+                        double x = Math.cos(a) * r;
+                        double z = Math.sin(a) * r;
+                        var pos = net.minecraft.core.BlockPos.containing(center.add(x, y, z));
+                        if (level.getBlockState(pos).isAir()) {
+                            level.setBlock(pos, net.minecraft.world.level.block.Blocks.STAINED_GLASS.red().defaultBlockState(), 3);
+                            removed.add(pos.immutable());
+                        }
+                    }
+                }
+                scheduleBlockRemoval(level, removed, 100);
             }
             case "FIREBALL" -> {
                 // upstream: blaze fireball launched along the caster's eye line
@@ -702,5 +858,47 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
             }
         }
         return null;
+    }
+
+    // ---- spell block removal scheduler (upstream GeneralUtils.markBlockForRemoval) ----
+    private record ScheduledRemoval(long dueTick, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim,
+                                    java.util.List<net.minecraft.core.BlockPos> positions) {}
+    private static final java.util.List<ScheduledRemoval> REMOVALS = new java.util.ArrayList<>();
+
+    static void scheduleBlockRemoval(net.minecraft.world.level.Level level,
+                                     java.util.List<net.minecraft.core.BlockPos> positions, int ticks) {
+        var server = level.getServer();
+        if (server == null) {
+            return;
+        }
+        REMOVALS.add(new ScheduledRemoval(server.getTickCount() + ticks, level.dimension(), positions));
+    }
+
+    private static void tickRemovals(net.minecraft.server.MinecraftServer server) {
+        if (REMOVALS.isEmpty()) {
+            return;
+        }
+        long now = server.getTickCount();
+        var it = REMOVALS.iterator();
+        while (it.hasNext()) {
+            var removal = it.next();
+            if (now < removal.dueTick()) {
+                continue;
+            }
+            var level = server.getLevel(removal.dim());
+            if (level != null) {
+                for (var pos : removal.positions()) {
+                    if (level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.STAINED_GLASS.red())) {
+                        level.removeBlock(pos, false);
+                    }
+                }
+            }
+            it.remove();
+        }
+    }
+
+    static {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(CrystamaeHistoriaMagic::tickRemovals);
+        CrystaSpellObjects.register();
     }
 }

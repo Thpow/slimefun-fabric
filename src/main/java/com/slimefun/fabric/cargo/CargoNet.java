@@ -208,6 +208,12 @@ public final class CargoNet {
         if (level == null) {
             return;
         }
+        // networks in unloaded chunks must not tick: scanning them forces
+        // synchronous chunk loads which stall the server thread (upstream only
+        // ever sees loaded blocks because block storage populates on chunk load).
+        if (!level.hasChunkAt(parsePos(managerKey))) {
+            return;
+        }
         Set<String> net = discover(storage, managerKey);
         // SF4 HologramOwner on CargoManager: floating status text.
         long managers = net.stream()
@@ -262,6 +268,9 @@ public final class CargoNet {
             return;
         }
         BlockPos inPos = parsePos(inputKey);
+        if (!level.hasChunkAt(inPos)) {
+            return;
+        }
         BlockPos attachedPos = attached(level, inPos);
         // A CrafterSmartPort exposes its OUTPUT side (slots 36-47) to withdrawals.
         boolean srcIsPort = attachedPos != null
