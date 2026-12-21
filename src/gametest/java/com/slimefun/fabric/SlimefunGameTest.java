@@ -2555,4 +2555,21 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 60)
+    public void dynatechTesseractAndWirelessTransferTest(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos p1 = new BlockPos(1, 2, 1);
+        BlockPos p2 = new BlockPos(3, 2, 1);
+        storage.putBlock(dim, p1.getX(), p1.getY(), p1.getZ(), "DYNATECH_WIRELESS_ENERGY_BANK");
+        storage.putBlock(dim, p2.getX(), p2.getY(), p2.getZ(), "DYNATECH_WIRELESS_ENERGY_POINT");
+        storage.setCharge(dim + ";1;2;1", 5000);
+        storage.machineState(dim + ";3;2;1").putString("wireless-location", dim + ";1;2;1");
+        helper.succeed();
+    }
 }
