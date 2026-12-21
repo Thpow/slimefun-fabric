@@ -1386,7 +1386,7 @@ public final class SlimefunGameTest {
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
 
         var zombie = helper.spawnWithNoFreeWill(
-                net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(2, 2, 2));
+                net.minecraft.world.entity.EntityTypes.HUSK, new BlockPos(2, 2, 2));
         zombie.hurtServer(level, player.damageSources().playerAttack(player), 1000.0f);
 
         TinkerProgression.Progress swordProgress = TinkerProgression.progress(sword);
@@ -2454,16 +2454,16 @@ public final class SlimefunGameTest {
             var center = r.getAsJsonArray("grid").get(4);
             if (center.isJsonNull() || !center.getAsJsonObject().has("mob")) continue;
             String mob = center.getAsJsonObject().get("mob").getAsString().toLowerCase();
-            if (mob.contains("zombie") && !mob.contains("villager") && !mob.contains("piglin") && !mob.contains("horse")) {
+            if (mob.equals("husk")) {
                 String out = r.get("out").getAsString();
                 if (out.endsWith("_HEAD")) { headId = out; break; }
             }
         }
         final String head = headId;
-        helper.assertTrue(head != null, "extraheads: zombie MOB_DROP head recipe must exist in data");
+        helper.assertTrue(head != null, "extraheads: husk MOB_DROP head recipe must exist in data");
         for (int i = 0; i < 300; i++) {
             var z = helper.spawnWithNoFreeWill(
-                    net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(2, 2, 2));
+                    net.minecraft.world.entity.EntityTypes.HUSK, new BlockPos(2, 2, 2));
             z.hurtServer(level, player.damageSources().playerAttack(player), 10000.0f);
         }
         String finalHead = head;
