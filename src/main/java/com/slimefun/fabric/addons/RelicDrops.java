@@ -218,10 +218,11 @@ public final class RelicDrops implements SlimefunAddon {
         List<Component> lines = new ArrayList<>(lore.lines());
         lines.add(Component.literal("§d" + condition + "%"));
         stack.set(DataComponents.LORE, new ItemLore(lines));
-        // machine-readable mirror of the same visible state
-        var tag = new net.minecraft.nbt.CompoundTag();
-        tag.putInt(CONDITION_KEY, condition);
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        // machine-readable mirror of the same visible state, MERGED into existing
+        // custom_data — never replace it wholesale or the slimefun identity id is wiped
+        var existing = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        existing.putInt(CONDITION_KEY, condition);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(existing));
     }
 
     public static int conditionOf(ItemStack stack) {
