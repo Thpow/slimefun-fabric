@@ -2850,7 +2850,7 @@ public final class SlimefunGameTest {
 
     /** InfinityStorage test: storage unit machine state tracks stored items. */
     @GameTest(maxTicks = 20)
-    public void infinitystorageUnitMachineStateRoundTrip(GameTestHelper helper) {
+    public void infinityquarryStorageUnitMachineStateRoundTrip(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
         BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
@@ -2871,7 +2871,7 @@ public final class SlimefunGameTest {
 
     /** InfinityMobSim test: mob simulation chamber machine state stores xp. */
     @GameTest(maxTicks = 20)
-    public void infinitymobsimChamberAccumulatesXp(GameTestHelper helper) {
+    public void infinityquarryMobSimChamberAccumulatesXp(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
         BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
@@ -2884,6 +2884,36 @@ public final class SlimefunGameTest {
 
         helper.assertTrue(storage.machineState(key).getIntOr("xp", 0) == 45, "simulation xp should accumulate");
         storage.clearMachineState(key);
+        helper.succeed();
+    }
+
+    /** Upstream tier values: speed/output count, chance denominator and power per tick. */
+    @GameTest(maxTicks = 20)
+    public void infinityquarryTierSpecsMatchUpstream(GameTestHelper helper) {
+        helper.assertTrue(InfinityQuarrySpec.TIERS.size() == 4, "four quarry tiers");
+        helper.assertTrue(InfinityQuarrySpec.TIERS.get(0).speed() == 1
+                && InfinityQuarrySpec.TIERS.get(0).chanceDenominator() == 6
+                && InfinityQuarrySpec.TIERS.get(0).energyPerTick() == 300, "basic quarry spec");
+        helper.assertTrue(InfinityQuarrySpec.TIERS.get(1).speed() == 2
+                && InfinityQuarrySpec.TIERS.get(1).chanceDenominator() == 4
+                && InfinityQuarrySpec.TIERS.get(1).energyPerTick() == 900, "advanced quarry spec");
+        helper.assertTrue(InfinityQuarrySpec.TIERS.get(2).speed() == 6
+                && InfinityQuarrySpec.TIERS.get(2).chanceDenominator() == 2
+                && InfinityQuarrySpec.TIERS.get(2).energyPerTick() == 3600, "void quarry spec");
+        helper.assertTrue(InfinityQuarrySpec.TIERS.get(3).speed() == 64
+                && InfinityQuarrySpec.TIERS.get(3).chanceDenominator() == 1
+                && InfinityQuarrySpec.TIERS.get(3).energyPerTick() == 36000, "infinity quarry spec");
+        helper.succeed();
+    }
+
+    /** Storage capacities copied from upstream Storage.setup. */
+    @GameTest(maxTicks = 20)
+    public void infinityquarryStorageCapacitiesMatchUpstream(GameTestHelper helper) {
+        helper.assertTrue(InfinityStorageSpec.CAPACITY.get("BASIC_STORAGE") == 6400, "basic capacity");
+        helper.assertTrue(InfinityStorageSpec.CAPACITY.get("ADVANCED_STORAGE") == 25600, "advanced capacity");
+        helper.assertTrue(InfinityStorageSpec.CAPACITY.get("REINFORCED_STORAGE") == 102400, "reinforced capacity");
+        helper.assertTrue(InfinityStorageSpec.CAPACITY.get("VOID_STORAGE") == 409600, "void capacity");
+        helper.assertTrue(InfinityStorageSpec.CAPACITY.get("INFINITY_STORAGE") == 1_600_000_000, "infinity capacity");
         helper.succeed();
     }
 }
