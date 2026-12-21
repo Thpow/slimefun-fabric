@@ -1319,4 +1319,83 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** SlimeTinker progression: a real matching-tool block break increments the
+     *  visible experience lore; crossing the threshold levels up and promotes
+     *  by copying the promoted vanilla tool's visible model/equipment data
+     *  without changing the item's registry base type. */
+    @GameTest(maxTicks = 40)
+    public void tinkerToolBlockBreakLevelsAndPromotesVisibly(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+
+        // Set up one point below level 3 using the real upstream level-up path,
+        // then let a real stone break supply the final point.
+        TinkerProgression.addExp(tool, 100, player);
+        TinkerProgression.addExp(tool, 130, player);
+        TinkerProgression.addExp(tool, 168, player);
+        TinkerProgression.Progress before = TinkerProgression.progress(tool);
+        helper.assertTrue(before.level() == 2 && before.exp() == 168 && before.requiredExp() == 169,
+                "setup should leave the tool at level 2 with 168/169 xp, got level "
+                        + before.level() + " exp " + before.exp() + "/" + before.requiredExp());
+
+        BlockPos stone = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+        player.setPos(stone.getX() + 0.5, stone.getY() + 1.0, stone.getZ() + 2.5);
+        player.gameMode.destroyBlock(stone);
+
+        TinkerProgression.Progress after = TinkerProgression.progress(tool);
+        helper.assertTrue(after.level() == 3 && after.exp() == 0 && after.requiredExp() == 219
+                        && after.modSlots() == 3,
+                "the real block break should level the tool to 3, got level " + after.level()
+                        + " exp " + after.exp() + "/" + after.requiredExp()
+                        + " slots " + after.modSlots());
+        helper.assertTrue(tool.is(Items.STONE_PICKAXE),
+                "promotion must not swap the visible item's registry base type");
+        helper.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(Items.GOLDEN_PICKAXE)
+                        .equals(tool.get(net.minecraft.core.component.DataComponents.ITEM_MODEL)),
+                "level 3 promotion should show the upstream golden pickaxe model");
+        helper.assertTrue(java.util.Objects.equals(
+                        new ItemStack(Items.GOLDEN_PICKAXE).get(net.minecraft.core.component.DataComponents.MAX_DAMAGE),
+                        tool.get(net.minecraft.core.component.DataComponents.MAX_DAMAGE)),
+                "level 3 promotion should copy golden-pickaxe equipment durability");
+        helper.succeed();
+    }
+
+    /** SlimeTinker kill progression: non-metal-check kills grant the mob's base
+     *  experience to the held tool and every worn Tinker's armour piece. */
+    @GameTest(maxTicks = 40)
+    public void tinkerKillGrantsExperienceToToolAndArmour(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        ItemStack sword = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_SWORDIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        ItemStack chest = TinkerTools.buildArmour(
+                SlimefunItems.stack("PART_PLATES_CHESTPLATEIRON"),
+                SlimefunItems.stack("PART_GAMBESON_STRING"),
+                SlimefunItems.stack("PART_LINKS_IRON"));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+
+        var zombie = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(2, 2, 2));
+        zombie.hurtServer(level, player.damageSources().playerAttack(player), 1000.0f);
+
+        TinkerProgression.Progress swordProgress = TinkerProgression.progress(sword);
+        TinkerProgression.Progress chestProgress = TinkerProgression.progress(chest);
+        helper.assertTrue(swordProgress.exp() == 5,
+                "zombie kill should grant 5 visible tool xp, got " + swordProgress.exp());
+        helper.assertTrue(chestProgress.exp() == 5,
+                "zombie kill should grant 5 visible armour xp, got " + chestProgress.exp());
+        helper.succeed();
+    }
+
 }

@@ -38,6 +38,7 @@ public final class Tinker {
     }
 
     public static void register() {
+        TinkerProgression.register();
         UseBlockCallback.EVENT.register(Tinker::onUseBlock);
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register(
                 (level, player, pos, state, blockEntity) -> {

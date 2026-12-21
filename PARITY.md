@@ -1,6 +1,6 @@
 # Addon parity status & remaining work
 
-Status of all 37 packs (core + 36 addons) as of the last green build (38 GameTests,
+Status of all 37 packs (core + 36 addons) as of the last green build (40 GameTests,
 DataLint clean, 8,404 items / 11,183 recipes / 485 researches). Item/recipe counts
 dropped because invented SoulJars repaired-spawner items were removed during
 upstream-parity cleanup. Pack `description`
@@ -52,7 +52,7 @@ placement, and broken-spawner unplaceability now match upstream through visible
 | slimechem | Slimefun-Addon-Community/SlimeChem | Partial | caffeine effect; combiner/dissolver/cyclotron/RTG electric path. Gaps: full chemistry (isotope enrichment, molecule lab, element-specific behavior) |
 | slimefunorechunks | Slimefun-Addon-Community/SlimefunOreChunks | Partial | geo supply distribution not implemented (chunks via GEO_MINER wiring) |
 | slimefunwarfare | Seggan/SlimefunWarfare | Partial | guns, grenades, nuke, power suits + modules work. Gaps: custom machines (bullet press, explosive synthesizer, boominator, element forge/reactor), meteor attractor, radio |
-| slimetinker | Sefiraat/SlimeTinker | Partial | smeltery melt + spout cast recipes (550/1140), upstream Tool/Armour Table assembly GUIs, visible material composition/name/lore, explosive-template selection, persistent contents + break drops, extracted 100-material/284-trait metadata. Gaps (large): part swapping, modifiers, material trait effects, repair kits, alloying, fueled tank multiblock, GUI casting, tool leveling/promotion behavior |
+| slimetinker | Sefiraat/SlimeTinker | Partial | smeltery melt + spout cast recipes (550/1140), upstream Tool/Armour Table assembly GUIs, visible material composition/name/lore, explosive-template selection, persistent contents + break drops, visible XP/leveling/promotion and kill/block/till progression, extracted 100-material/284-trait metadata. Gaps (large): part swapping, modifiers, material trait effects, repair kits, alloying, fueled tank multiblock, GUI casting, silver/random-enchant leveling effects, ore XP conversion traits, broken-tool handling |
 | slimytreetaps | Slimefun-Addon-Community/SlimyTreeTaps | Partial | rubber factory/resin extractor electric. Gap: magical mirror bind/teleport, right-click taps on logs |
 | souljars | Slimefun-Addon-Community/SoulJars | **Done** | empty-jar conversion, visible soul progression, filled-jar altar recipes producing typed core broken spawners, and core repair/containment loop all GameTest-covered |
 | soundmuffler | Slimefun-Addon-Community/SoundMuffler | Mostly done | packet-level muffling + volume menu. Gap: energy consumption (352 J cap, 8 J/tick) |
