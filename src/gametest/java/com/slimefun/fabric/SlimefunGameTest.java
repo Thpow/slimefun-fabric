@@ -3812,13 +3812,16 @@ public final class SlimefunGameTest {
                 com.slimefun.fabric.electric.Electric.MachineCfg.class);
         tick.setAccessible(true);
         var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        storage.clearMachineState(id); // state persists across builds in the shared test world
         var state = storage.machineState(id);
         var in = new net.minecraft.nbt.ListTag();
         for (var input : inputs) in.add(com.slimefun.fabric.electric.Electric.encodeStack(input));
         state.put("in", in);
         var cfg = com.slimefun.fabric.electric.Electric.machine(id);
         for (int i = 0; i <= ticks; i++) {
-            helper.assertTrue(state.getListOrEmpty("out").isEmpty(), id + " finished early");
+            helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
+                    id + " finished early at i=" + i + " progress=" + state.getIntOr("progress", -1)
+                            + " active=" + state.getIntOr("active", -1) + " out=" + state.getListOrEmpty("out"));
             helper.assertTrue((boolean) tick.invoke(null, storage, helper.getLevel(), id, id, cfg), id + " stalled");
         }
         var output = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0));
@@ -3832,13 +3835,16 @@ public final class SlimefunGameTest {
         tick.setAccessible(true);
         var storage = SlimefunStorage.get(helper.getLevel().getServer());
         for (String fuel : List.of("SEGGANESSON", "UNPATENTABLIUM")) {
+            storage.clearMachineState(fuel);
             var state = storage.machineState(fuel);
             var in = new net.minecraft.nbt.ListTag();
             in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack(fuel)));
             state.put("in", in);
             int energy = (int) tick.invoke(null, storage, helper.getLevel(), fuel, "ELEMENTAL_REACTOR");
             int duration = fuel.equals("SEGGANESSON") ? 7200 : 28800;
-            helper.assertTrue(energy == 16384 && state.getIntOr("fuelLeft", 0) == duration - 1, fuel + " burn");
+            helper.assertTrue(energy == 16384 && state.getIntOr("fuelLeft", 0) == duration - 1,
+                    fuel + " burn: energy=" + energy + " fuelLeft=" + state.getIntOr("fuelLeft", 0)
+                            + " insize=" + state.getListOrEmpty("in").size() + " state=" + state);
         }
         helper.succeed();
     }
@@ -3895,10 +3901,13 @@ public final class SlimefunGameTest {
      *  and water breathing for 600 ticks. Amplifier is 0-based (level 1 in data). */
     @GameTest(maxTicks = 40)
     public void supremegearThorniumHelmetAppliesEffects(GameTestHelper helper) {
-        net.minecraft.server.level.ServerPlayer player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
         Researches.unlockAll(player);
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
                 SlimefunItems.stack("SUPREME_HELMET_THORNIUM"));
+        com.slimefun.fabric.item.ArmorEffects.applyWornEffects(player);
         helper.runAtTickTime(20, () -> {
             var night = player.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
             var conduit = player.getEffect(net.minecraft.world.effect.MobEffects.CONDUIT_POWER);
@@ -3918,10 +3927,13 @@ public final class SlimefunGameTest {
      *  chestplate effects — effects are per piece, not a set bonus. */
     @GameTest(maxTicks = 40)
     public void supremegearSupremeHelmetAmplifierAndNoSetBonus(GameTestHelper helper) {
-        net.minecraft.server.level.ServerPlayer player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
         Researches.unlockAll(player);
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
                 SlimefunItems.stack("SUPREME_HELMET_SUPREME"));
+        com.slimefun.fabric.item.ArmorEffects.applyWornEffects(player);
         helper.runAtTickTime(20, () -> {
             var night = player.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
             helper.assertTrue(night != null && night.getAmplifier() == 2,
@@ -3935,10 +3947,13 @@ public final class SlimefunGameTest {
     /** Supreme Thornium boots apply dolphin's grace and fire resistance only. */
     @GameTest(maxTicks = 40)
     public void supremegearThorniumBootsApplyEffects(GameTestHelper helper) {
-        net.minecraft.server.level.ServerPlayer player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
         Researches.unlockAll(player);
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,
                 SlimefunItems.stack("SUPREME_BOOTS_THORNIUM"));
+        com.slimefun.fabric.item.ArmorEffects.applyWornEffects(player);
         helper.runAtTickTime(20, () -> {
             helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.DOLPHINS_GRACE),
                     "thornium boots dolphin's grace");

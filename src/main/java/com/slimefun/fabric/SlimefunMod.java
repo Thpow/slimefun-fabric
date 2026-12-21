@@ -124,6 +124,13 @@ public final class SlimefunMod implements ModInitializer {
         new InfinityQuarryMechanics().onInitialize();
         new InfinityStorageMechanics().onInitialize();
         new InfinityMobSimMechanics().onInitialize();
+        SfcalcMechanics.register();
+        CoreOreChunkMechanics.register();
+        new ExtraHeadsMechanics().onInitialize();
+        new FoxyMobs().onInitialize();
+        new FoxyDome().onInitialize();
+        new FoxyChunk().onInitialize();
+        new FoxyAltar().onInitialize();
         Warfare.init();
         Warfare.register();
         PowerSuitMechanics.register();

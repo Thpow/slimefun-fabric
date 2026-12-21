@@ -38,26 +38,7 @@ public final class ArmorEffects {
                 rainbowIndex++;
             }
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                for (EquipmentSlot slot : SLOTS) {
-                    ItemStack worn = p.getItemBySlot(slot);
-                    String id = SlimefunItems.idOf(worn);
-                    if (id == null) {
-                        continue;
-                    }
-                    SlimefunItems.SfItem def = SlimefunItems.get(id);
-                    if (def == null || def.armorEffects().isEmpty()
-                            || !Researches.isUnlocked(p, id)) {
-                        continue;
-                    }
-                    for (SlimefunItems.SfItem.Effect eff : def.armorEffects()) {
-                        var type = BuiltInRegistries.MOB_EFFECT
-                                .get(Identifier.withDefaultNamespace(eff.id())).orElse(null);
-                        if (type != null) {
-                            p.addEffect(new MobEffectInstance(type, eff.duration(), eff.level() - 1,
-                                    true, false, true));
-                        }
-                    }
-                }
+                applyWornEffects(p);
                 solarCharge(p);
                 beeWings(p);
                 if (server.getTickCount() % 60 == 0) {
@@ -67,6 +48,31 @@ public final class ArmorEffects {
                 }
             }
         });
+    }
+
+    /** Applies all slimefun armor effects for one player — extracted so tests can
+     *  exercise the real logic (GameTest mock players are not in the server player list). */
+    public static void applyWornEffects(net.minecraft.world.entity.player.Player p) {
+        for (EquipmentSlot slot : SLOTS) {
+            ItemStack worn = p.getItemBySlot(slot);
+            String id = SlimefunItems.idOf(worn);
+            if (id == null) {
+                continue;
+            }
+            SlimefunItems.SfItem def = SlimefunItems.get(id);
+            if (def == null || def.armorEffects().isEmpty()
+                    || !Researches.isUnlocked(p, id)) {
+                continue;
+            }
+            for (SlimefunItems.SfItem.Effect eff : def.armorEffects()) {
+                var type = BuiltInRegistries.MOB_EFFECT
+                        .get(Identifier.withDefaultNamespace(eff.id())).orElse(null);
+                if (type != null) {
+                    p.addEffect(new MobEffectInstance(type, eff.duration(), eff.level() - 1,
+                            true, false, true));
+                }
+            }
+        }
     }
 
     /** BeeWings: while gliding and descending within 4 blocks of ground, slow fall (BeeWingsTask port). */
