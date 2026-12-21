@@ -2045,6 +2045,62 @@ public final class SlimefunGameTest {
         });
     }
 
+    /** SlimeTinker material traits (entity damaged): a brass sword head composes
+     *  +0.5 into the damage pipeline, so attacks deal 1.5x damage. */
+    @GameTest(maxTicks = 60)
+    public void tinkerBrassHeadBoostsAttackDamage(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+
+        ItemStack plain = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_SWORDIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        float plainDamage = attackZombieOnce(helper, player, plain, new BlockPos(1, 2, 1));
+
+        ItemStack brass = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_SWORDBRASS"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        float brassDamage = attackZombieOnce(helper, player, brass, new BlockPos(2, 2, 1));
+
+        helper.assertTrue(plainDamage > 0, "control attack should deal damage");
+        float expected = plainDamage * 1.5f;
+        helper.assertTrue(Math.abs(brassDamage - expected) < 0.01f,
+                "brass head should scale damage x1.5: expected " + expected
+                        + " got " + brassDamage + " (plain " + plainDamage + ")");
+        helper.succeed();
+    }
+
+    /** SlimeTinker material traits (entity damaged): a tin sword head halves
+     *  damage through the same pipeline. */
+    @GameTest(maxTicks = 60)
+    public void tinkerTinHeadHalvesAttackDamage(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+
+        ItemStack plain = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_SWORDIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        float plainDamage = attackZombieOnce(helper, player, plain, new BlockPos(1, 2, 1));
+
+        ItemStack tin = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_SWORDTIN"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        float tinDamage = attackZombieOnce(helper, player, tin, new BlockPos(2, 2, 1));
+
+        helper.assertTrue(plainDamage > 0, "control attack should deal damage");
+        float expected = plainDamage * 0.5f;
+        helper.assertTrue(Math.abs(tinDamage - expected) < 0.01f,
+                "tin head should halve damage: expected " + expected
+                        + " got " + tinDamage + " (plain " + plainDamage + ")");
+        helper.succeed();
+    }
+
     private static void applyMod(ItemStack stack, String key, int level) {
         setModLevel(stack, key, level);
     }

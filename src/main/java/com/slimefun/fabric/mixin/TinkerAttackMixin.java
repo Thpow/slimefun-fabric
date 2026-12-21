@@ -1,32 +1,28 @@
 package com.slimefun.fabric.mixin;
 
-import com.slimefun.fabric.TinkerMods;
-import com.slimefun.fabric.TinkerProgression;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.slimefun.fabric.TinkerTraitEntityDamage;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-/** Upstream EntityDamagedListener#modCheckQuartz: +20% damage per quartz
- *  modification level, applied after vanilla/enchant damage calculation. */
+/**
+ * Upstream EntityDamagedListener: when a player attacks a living entity with a
+ * Tinker's tool/armour, trait handlers compose a damage modifier pipeline
+ * (including the quartz modification) applied after vanilla damage calculation.
+ */
 @Mixin(Player.class)
 public abstract class TinkerAttackMixin {
 
-    @ModifyArg(method = "attack",
+    @WrapOperation(method = "attack",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/Entity;hurtOrSimulate(Lnet/minecraft/world/damagesource/DamageSource;F)Z"),
-            index = 1)
-    private float slimefun$quartzDamage(float damage) {
+                    target = "Lnet/minecraft/world/entity/Entity;hurtOrSimulate(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
+    private boolean slimefun$tinkerDamagePipeline(Entity instance, DamageSource source, float damage,
+            Operation<Boolean> original) {
         Player player = (Player) (Object) this;
-        ItemStack held = player.getMainHandItem();
-        if (!TinkerProgression.isTool(held)) {
-            return damage;
-        }
-        int level = TinkerMods.state(held, "QUARTZ").level();
-        if (level <= 0) {
-            return damage;
-        }
-        return (float) (damage * (1 + level * 0.2));
+        return original.call(instance, source, TinkerTraitEntityDamage.applyDamagePipeline(player, instance, damage));
     }
 }

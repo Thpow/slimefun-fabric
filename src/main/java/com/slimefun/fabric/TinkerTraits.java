@@ -57,6 +57,14 @@ public final class TinkerTraits {
         public net.minecraft.world.entity.Entity damager;
         public float damage;
         public net.minecraft.world.damagesource.DamageSource damageSource;
+        // upstream damage-pipeline fields
+        public double initialDamage;
+        public double damageMod = 1.0;
+        public double playerExpMod = 1.0;
+        public Double damageOverride;
+        public int charged;
+        public int segganesson;
+        public double segganessonDamage;
 
         public Friend(ServerPlayer player) {
             this.player = player;
@@ -96,6 +104,7 @@ public final class TinkerTraits {
             throw new ExceptionInInitializerError(exception);
         }
         TinkerTraitTick.register(HANDLERS);
+        TinkerTraitEntityDamage.register(HANDLERS);
     }
 
     private TinkerTraits() {}
@@ -268,6 +277,14 @@ public final class TinkerTraits {
     /** Midpoint teleport target used by several attraction traits. */
     public static net.minecraft.world.phys.Vec3 mid(net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b) {
         return new net.minecraft.world.phys.Vec3((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+    }
+
+    /** Upstream EventFriend.getActiveLevel: level of the active tool/armour piece. */
+    public static int activeLevel(Friend friend) {
+        if (friend.activeStack == null || friend.activeStack.isEmpty()) {
+            return 0;
+        }
+        return TinkerProgression.progress(friend.activeStack).level();
     }
 
     public static void teleport(net.minecraft.world.entity.Entity entity, net.minecraft.world.phys.Vec3 pos) {
