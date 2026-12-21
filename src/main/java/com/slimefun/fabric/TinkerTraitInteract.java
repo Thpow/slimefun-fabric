@@ -161,8 +161,50 @@ public final class TinkerTraitInteract {
     }
 
     static void linksIridium(TinkerTraits.Friend friend) {
-        // Unconventional charge storage is not yet ported; the recharge
-        // ability is a no-op (deviation documented).
+        // upstream: drains the hidden store into Rechargeable slimefun items in
+        // the player's inventory, topping each up in turn until the store empties.
+        ItemStack armor = friend.activeStack;
+        if (armor.isEmpty()) {
+            return;
+        }
+        net.minecraft.world.item.component.CustomData data = armor.get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        if (data == null) {
+            return;
+        }
+        net.minecraft.nbt.CompoundTag tag = data.copyTag();
+        int amount = tag.getInt("tinker_unconventional").orElse(0);
+        if (amount <= 0) {
+            return;
+        }
+        for (int slot = 0; slot < friend.player.getInventory().getContainerSize(); slot++) {
+            ItemStack inv = friend.player.getInventory().getItem(slot);
+            if (inv.isEmpty()) {
+                continue;
+            }
+            float max = com.slimefun.fabric.ItemCharge.capacityOf(inv);
+            if (max <= 0) {
+                continue;
+            }
+            float charge = com.slimefun.fabric.ItemCharge.getCharge(inv);
+            float needed = max - charge;
+            if (needed <= 0) {
+                continue;
+            }
+            if (amount > needed) {
+                com.slimefun.fabric.ItemCharge.setCharge(inv, max, max);
+                amount -= (int) needed;
+            } else {
+                com.slimefun.fabric.ItemCharge.setCharge(inv, charge + amount, max);
+                amount = 0;
+            }
+            if (amount <= 0) {
+                break;
+            }
+        }
+        tag.putInt("tinker_unconventional", amount);
+        armor.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(tag));
     }
 
     static void headBoomerite(TinkerTraits.Friend friend) {

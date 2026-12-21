@@ -77,6 +77,18 @@ public final class DataLint {
                 }
             }
 
+            // charge_capacity must be a positive finite number when present
+            if (d.has("charge_capacity")) {
+                try {
+                    float cap = d.get("charge_capacity").getAsFloat();
+                    if (!(cap > 0) || Float.isNaN(cap) || Float.isInfinite(cap)) {
+                        error(id, pack, "charge_capacity must be positive, got " + cap);
+                    }
+                } catch (RuntimeException ex) {
+                    error(id, pack, "charge_capacity is not a number");
+                }
+            }
+
             // effect ids must resolve
             for (String key : new String[] {"effects", "armor_effects"}) {
                 if (!d.has(key)) {
