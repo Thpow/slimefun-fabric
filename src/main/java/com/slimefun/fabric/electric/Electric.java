@@ -710,12 +710,24 @@ public final class Electric {
         if (tag.isEmpty()) {
             return ItemStack.EMPTY;
         }
+        var provider = SlimefunItems.registryAccess;
+        if (provider != null) {
+            var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, provider);
+            return ItemStack.OPTIONAL_CODEC.parse(ops, tag).result().orElse(ItemStack.EMPTY);
+        }
         return ItemStack.OPTIONAL_CODEC.parse(NbtOps.INSTANCE, tag).result().orElse(ItemStack.EMPTY);
     }
 
     public static CompoundTag encodeStack(ItemStack stack) {
         if (stack.isEmpty()) {
             return new CompoundTag();
+        }
+        var provider = SlimefunItems.registryAccess;
+        if (provider != null) {
+            var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, provider);
+            return (CompoundTag) ItemStack.OPTIONAL_CODEC.encodeStart(ops, stack)
+                    .result()
+                    .orElse(new CompoundTag());
         }
         return (CompoundTag) ItemStack.OPTIONAL_CODEC.encodeStart(NbtOps.INSTANCE, stack)
                 .result()

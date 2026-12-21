@@ -2518,4 +2518,160 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    private static final class SupremeRig {
+        final net.minecraft.server.level.ServerLevel level;
+        final SlimefunStorage storage;
+        final String key;
+        final com.slimefun.fabric.electric.MachineContainer inv;
+
+        SupremeRig(GameTestHelper helper) {
+            level = helper.getLevel();
+            storage = SlimefunStorage.get(level.getServer());
+            key = com.slimefun.fabric.electric.Electric.posKey("supreme:test", helper.absolutePos(new BlockPos(1, 2, 1)));
+            storage.clearMachineState(key);
+            inv = new com.slimefun.fabric.electric.MachineContainer(storage, key);
+        }
+
+        int run(String machine, int ticks) {
+            int charged = 0;
+            for (int i = 0; i < ticks; i++) if (SupremeMechanics.tick(storage, level, key, machine)) charged++;
+            return charged;
+        }
+
+        void finish(GameTestHelper helper) {
+            storage.clearMachineState(key);
+            helper.succeed();
+        }
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeQuarryRequiresSpaceBelow(GameTestHelper helper) {
+        var rig = new SupremeRig(helper);
+        String machine = "SUPREME_STONE_QUARRY";
+        helper.assertTrue(rig.run(machine, 3) == 0, "missing container must not cost energy");
+        var below = new BlockPos(1, 1, 1);
+        helper.setBlock(below, Blocks.BARREL);
+        var barrel = helper.getBlockEntity(below, net.minecraft.world.level.block.entity.BarrelBlockEntity.class);
+        helper.assertTrue(rig.run(machine, 2) == 0 && barrel.isEmpty(), "quarry skipped its delay");
+        helper.assertTrue(rig.run(machine, 1) == 1 && (barrel.getItem(0).is(Items.COBBLESTONE)
+                || barrel.getItem(0).is(Items.STONE)), "stone quarry did not deposit its roll");
+        for (int i = 0; i < barrel.getContainerSize(); i++) barrel.setItem(i, new ItemStack(Items.STONE));
+        helper.assertTrue(rig.run(machine, 3) == 0, "quarry requires an empty slot even when items stack");
+        rig.finish(helper);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeMobCollectionAndMutation(GameTestHelper helper) {
+        var rig = new SupremeRig(helper);
+        var bee = helper.spawn(net.minecraft.world.entity.EntityTypes.BEE, new BlockPos(1, 2, 1));
+        rig.inv.setItem(1, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH"));
+        helper.assertTrue(rig.run("MOB_TECH_COLLECTOR_MACHINE", 16) == 15 && bee.isRemoved()
+                && rig.inv.getItem(1).isEmpty() && "SUPREME_SIMPLE_BEE".equals(SlimefunItems.idOf(rig.inv.getItem(2))),
+                "collector must exchange a nearby bee and empty capsule for simple bee tech");
+        rig.inv.setItem(0, rig.inv.removeItem(2, 1));
+        rig.inv.setItem(1, SlimefunItems.stack("SUPREME_GENE_BERSERK"));
+        helper.assertTrue(rig.run("SUPREME_TECH_MUTATION_III", 121) == 120 && rig.inv.getItem(0).isEmpty()
+                && rig.inv.getItem(1).isEmpty() && "SUPREME_BERSERK_BEE".equals(SlimefunItems.idOf(rig.inv.getItem(2))),
+                "tier III berserk mutation should be guaranteed");
+        rig.finish(helper);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeRoboticUpgradeAndGenerator(GameTestHelper helper) {
+        var rig = new SupremeRig(helper);
+        rig.inv.setItem(0, SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 16));
+        helper.assertTrue(rig.run("SUPREME_TECH_ROBOTIC_II", 1) == 0 && rig.inv.getItem(0).getCount() == 16,
+                "tier II must require 32 inputs");
+        rig.run("SUPREME_TECH_ROBOTIC_III", 121);
+        var tech = rig.inv.removeItem(2, 1);
+        helper.assertTrue(SupremeTech.tier(tech) == 2 && rig.inv.getItem(0).isEmpty(), "missing visible tier II upgrade");
+        rig.inv.setItem(1, tech.copyWithCount(64));
+        rig.inv.setItem(0, SlimefunItems.stack("SUPREME_CARD_STONE"));
+        helper.assertTrue(SupremeTech.energy(rig.inv, 2000) == 2600, "acceleration should increase consumption");
+        rig.run("SUPREME_TECH_GENERATOR", 1);
+        helper.assertTrue(rig.storage.machineState(rig.key).getIntOr("progress", 0) == 4, "wrong acceleration");
+        rig.storage.machineState(rig.key).putInt("progress", 3596);
+        rig.run("SUPREME_TECH_GENERATOR", 1);
+        helper.assertTrue(rig.inv.getItem(2).is(Items.COBBLESTONE) && rig.inv.getItem(2).getCount() == 64
+                && !rig.inv.getItem(0).isEmpty(), "stone card must be reusable and produce cobblestone");
+        for (var def : SlimefunItems.all()) if (def.id().startsWith("SUPREME_CARD_"))
+            helper.assertTrue(!SupremeTech.cardOutput(def.id()).isEmpty(), "missing product for " + def.id());
+        rig.finish(helper);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeCoreFabricators(GameTestHelper helper) {
+        var rig = new SupremeRig(helper);
+        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var center = new BlockPos(1, 2, 1);
+        helper.setBlock(center.below(), Blocks.DISPENSER);
+        var grid = helper.getBlockEntity(center.below(), DispenserBlockEntity.class);
+        for (int i = 0; i < 9; i++) grid.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        helper.assertTrue(rig.run("SUPREME_ELECTRIC_CORE_III", 2) == 1 && grid.isEmpty()
+                && "SUPREME_CORE_STONE".equals(SlimefunItems.idOf(rig.inv.getItem(2))), "electric core fabrication failed");
+        helper.setBlock(center.above(), Blocks.STAINED_GLASS.orange());
+        helper.setBlock(center, Blocks.IRON_TRAPDOOR);
+        helper.setBlock(center.below(), Blocks.DISPENSER);
+        for (var side : List.of(center.east(), center.west())) {
+            helper.setBlock(side.above(), Blocks.SHROOMLIGHT);
+            helper.setBlock(side, Blocks.IRON_BARS);
+            helper.setBlock(side.below(), Blocks.GOLD_BLOCK);
+        }
+        grid = helper.getBlockEntity(center.below(), DispenserBlockEntity.class);
+        for (int i = 0; i < 9; i++) grid.setItem(i, new ItemStack(Items.COBBLESTONE, 63));
+        helper.assertTrue(!SupremeFabricators.interact(player, helper.absolutePos(center)), "partial stacks were accepted");
+        for (int i = 0; i < 9; i++) grid.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        helper.assertTrue(SupremeFabricators.interact(player, helper.absolutePos(center))
+                && "SUPREME_CORE_STONE".equals(SlimefunItems.idOf(grid.getItem(0))) && grid.getItem(8).isEmpty(),
+                "manual core fabricator failed");
+        rig.finish(helper);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeMagicalAndGearFabricators(GameTestHelper helper) {
+        var rig = new SupremeRig(helper);
+        var bottom = new BlockPos(1, 1, 1);
+        helper.setBlock(bottom, Blocks.DISPENSER);
+        var grid = helper.getBlockEntity(bottom, DispenserBlockEntity.class);
+        String[] cores = {"STONE", "GRANITE", "DIORITE", "ANDESITE", "GRAVEL", "SAND", "ENDSTONE", "CLAY", "SNOW"};
+        for (int i = 0; i < 9; i++) {
+            grid.setItem(i, SlimefunItems.stack("SUPREME_CORE_" + cores[i]));
+        }
+        helper.assertTrue(rig.run("SUPREME_ELECTRIC_MAGICAL_II", 4) == 3 && grid.isEmpty()
+                && "SUPREME_CORE_OF_BLOCK".equals(SlimefunItems.idOf(rig.inv.removeItem(2, 1))), "magical recipe failed");
+        rig.finish(helper);
+
+        var gearRig = new SupremeRig(helper);
+        var top = new BlockPos(1, 3, 1);
+        helper.setBlock(top, Blocks.DISPENSER);
+        var gearGrid = helper.getBlockEntity(top, DispenserBlockEntity.class);
+        for (int i = 0; i < 9; i++) gearGrid.setItem(i, SlimefunItems.stack(switch (i) {
+            case 1, 7 -> "SUPREME_SWORD_LEGENDARY";
+            case 4 -> "SUPREME_SUPREME";
+            default -> "SUPREME_THORNIUM_ENERGIZED";
+        }));
+        int gearTicks = gearRig.run("SUPREME_ELECTRIC_GEAR_I", 16);
+        helper.assertTrue(gearTicks == 15, "gear ticks was " + gearTicks);
+        helper.assertTrue(gearGrid.isEmpty(), "gear grid not empty");
+        var gearResult = gearRig.inv.getItem(2);
+        helper.assertTrue("SUPREME_SWORD_SUPREME".equals(SlimefunItems.idOf(gearResult)), "gear product wrong: " + gearResult + " (id=" + SlimefunItems.idOf(gearResult) + ")");
+        gearRig.finish(helper);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeArmorSinglePiece(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, SlimefunItems.stack("SUPREME_LEGGINGS_SUPREME"));
+        SupremeMechanics.applyArmor(player);
+        helper.assertTrue(!player.hasEffect(net.minecraft.world.effect.MobEffects.HASTE), "locked armor granted haste");
+        Researches.unlockAll(player);
+        SupremeMechanics.applyArmor(player);
+        var haste = player.getEffect(net.minecraft.world.effect.MobEffects.HASTE);
+        helper.assertTrue(SupremeMechanics.protectedByArmor(player) && haste != null && haste.getAmplifier() == 2
+                && haste.getDuration() == 600 && player.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION)
+                && !player.hasEffect(net.minecraft.world.effect.MobEffects.STRENGTH), "wrong Supreme leggings effects");
+        helper.succeed();
+    }
 }
