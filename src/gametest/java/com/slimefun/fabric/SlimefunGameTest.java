@@ -2530,4 +2530,41 @@ public final class SlimefunGameTest {
         helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(wand) == 500, "wand charge set");
         helper.succeed();
     }
+
+    /** FoxyMachines Fill Wand: its item-use callback consumes charge and a
+     *  matching block, then fills the selected air block. */
+    @GameTest(maxTicks = 60)
+    public void foxyFillWandPlacesSelectedMaterial(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+
+        BlockPos target = helper.absolutePos(new BlockPos(2, 2, 2));
+        var storage = SlimefunStorage.get(player.level().getServer());
+        var selection = storage.machineState("foxy:selection:" + player.getUUID());
+        selection.putLong("Primary", target.asLong());
+        selection.putLong("Secondary", target.asLong());
+        selection.putString("PrimaryWorld", player.level().dimension().identifier().toString());
+        selection.putString("SecondaryWorld", player.level().dimension().identifier().toString());
+        storage.touchMachines();
+
+        ItemStack wand = SlimefunItems.stack("FILL_WAND");
+        com.slimefun.fabric.item.Gadgets.setCharge(wand, 10, 1000);
+        FoxyWands.label(wand, "Material: ", "minecraft:stone");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, wand);
+        player.getInventory().setItem(1, new ItemStack(Blocks.STONE.asItem()));
+        var result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker()
+                .interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
+                "fill wand use should be handled");
+        helper.assertTrue(player.level().getBlockState(target).is(Blocks.STONE),
+                "fill wand should place the selected material");
+        helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(wand) < 10,
+                "fill wand should consume energy per placed block");
+        helper.assertTrue(player.getInventory().getItem(1).isEmpty(),
+                "fill wand should consume the matching block");
+        helper.succeed();
+    }
 }
