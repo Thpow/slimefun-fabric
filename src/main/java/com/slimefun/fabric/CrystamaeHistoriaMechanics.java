@@ -58,11 +58,11 @@ import net.minecraft.world.phys.BlockHitResult;
  *       altar's Y). Buds grow small -> medium (1/10 per pass) -> large
  *       (1/20 per pass), matching {@code RealisationAltarCache#tryGrow}.</li>
  *   <li>Breaking a tracked large bud cancels the vanilla break and drops one
- *       Crystamae crystal; the bud remembers the rarity rolled at
- *       realisation time from the consumed item's upstream per-tier
- *       {@code StoryChances} and a uniformly random element (upstream picks
- *       the element from the story's shard profile, which needs the full
- *       story system).</li>
+     *       Crystamae crystal; the bud remembers the rarity rolled at
+     *       realisation time from the consumed item's upstream per-tier
+     *       {@code StoryChances} and a uniformly random element (upstream picks
+     *       element from the consumed item's upstream block-story shard
+     *       profile.</li>
  *   <li>Per-player realised progress ({@code TIMES_REALISED} per item id and
  *       a distinct-story count, mirroring upstream {@code PlayerStatistics})
  *       is persisted under {@code machines/crystamae_player:<uuid>} and
@@ -89,7 +89,7 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
             "CRY_REALISATION_ALTAR_4", 4,
             "CRY_REALISATION_ALTAR_5", 5);
 
-    /** Upstream StoryType order used for CRY_CRYSTAL_<rarity>_<element> ids. */
+    /** Upstream StoryType order used by blocks.yml shard vectors and crystal ids. */
     private static final String[] ELEMENTS = {
         "ELEMENTAL", "MECHANICAL", "ALCHEMICAL", "HISTORICAL", "HUMAN",
         "ANIMAL", "CELESTIAL", "VOID", "PHILOSOPHICAL"
@@ -149,6 +149,8 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
     };
 
     private static final Map<String, Integer> MATERIAL_TIERS = buildMaterialTiers();
+    /** Story shard vectors loaded verbatim from upstream blocks.yml. */
+    private static final Map<String, int[]> BLOCK_SHARDS = loadBlockShardProfiles();
 
     /** SlimefunStorage machine-state keys. */
     private static final String PLAYER_STATE = "crystamae_player:";
@@ -245,7 +247,7 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
         if (budPos != null) {
             level.setBlock(budPos, Blocks.SMALL_AMETHYST_BUD.defaultBlockState(), 3);
             int rarity = rollRarity(itemTier, level);
-            int element = level.getRandom().nextInt(ELEMENTS.length);
+            int element = rollShardElement(consumed, level);
             CompoundTag index = st.machineState(BUD_INDEX);
             CompoundTag bud = new CompoundTag();
             bud.putString("a", altarKey);
@@ -278,6 +280,65 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
             }
         }
     }
+
+    /**
+     * Upstream StoryShardProfile drops per-element crystal amounts from the
+     * story's nine-value shard list. The equivalent selectable element is
+     * therefore weighted by the positive shard counts, not uniformly picked.
+     * Items without a block-story definition use the addon input fallback
+     * distribution (all nine equally likely), as no story profile exists.
+     */
+    private static int rollShardElement(ItemStack stack, Level level) {
+        if (SlimefunItems.idOf(stack) == null) {
+            String material = BuiltInRegistries.ITEM.getKey(stack.getItem())
+                    .getPath().toUpperCase(Locale.ROOT);
+            int[] profile = BLOCK_SHARDS.get(material);
+            if (profile != null) {
+                int total = 0;
+                for (int weight : profile) {
+                    total += weight;
+                }
+                if (total > 0) {
+                    int roll = level.getRandom().nextInt(total);
+                    for (int i = 0; i < profile.length; i++) {
+                        roll -= profile[i];
+                        if (roll < 0) {
+                            return i;
+                        }
+                    }
+                }
+            }
+        }
+        return level.getRandom().nextInt(ELEMENTS.length);
+    }
+
+    private static Map<String, int[]> loadBlockShardProfiles() {
+        Map<String, int[]> profiles = new HashMap<>();
+        try (var in = CrystamaeHistoriaMechanics.class.getResourceAsStream(
+                "/slimefun/crystamaehistoria_block_shards.json")) {
+            if (in == null) {
+                throw new IllegalStateException("Missing Crystamae shard profile resource");
+            }
+            var root = com.google.gson.JsonParser.parseReader(
+                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            for (var entry : root.entrySet()) {
+                var values = entry.getValue().getAsJsonArray();
+                if (values.size() != ELEMENTS.length) {
+                    throw new IllegalStateException("Invalid Crystamae shard profile: " + entry.getKey());
+                }
+                int[] profile = new int[values.size()];
+                for (int i = 0; i < profile.length; i++) {
+                    profile[i] = values.get(i).getAsInt();
+                }
+                profiles.put(entry.getKey(), profile);
+            }
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException("Failed to load Crystamae shard profiles", ex);
+        }
+        return Map.copyOf(profiles);
+    }
+
 
     /** Upstream StoryChances cumulative roll for the consumed item's tier. */
     private static int rollRarity(int itemTier, Level level) {
