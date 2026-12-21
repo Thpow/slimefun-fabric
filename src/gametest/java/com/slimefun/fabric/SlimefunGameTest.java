@@ -2694,4 +2694,29 @@ public final class SlimefunGameTest {
         for (int i = 0; i < line.size(); i++) storage.removeBlock(dim, chamber.getX() + i, chamber.getY(), chamber.getZ());
         h.succeed();
     }
+
+    @GameTest
+    public void alchimiavitaeExpCrystallizer(GameTestHelper h) {
+        var level = h.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        var machine = h.absolutePos(new BlockPos(1, 2, 1));
+        var line = List.of("AV_EXP_CRYSTALLIZER", "ENERGY_REGULATOR", "LARGE_CAPACITOR");
+        for (int i = 0; i < line.size(); i++) {
+            var pos = machine.east(i);
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), line.get(i));
+        }
+        storage.setCharge(com.slimefun.fabric.electric.Electric.posKey(dim, machine.east(2)), 8192);
+        String machineKey = com.slimefun.fabric.electric.Electric.posKey(dim, machine);
+        var input = new net.minecraft.nbt.ListTag();
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("FILLED_FLASK_OF_KNOWLEDGE", 2)));
+        storage.machineState(machineKey).put("in", input);
+        for (int i = 0; i < 12; i++) com.slimefun.fabric.electric.Electric.tick(level.getServer());
+        var state = storage.machineState(machineKey);
+        var output = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0));
+        h.assertTrue("AV_EXP_CRYSTAL".equals(SlimefunItems.idOf(output)) && output.getCount() == 1,
+                "crystallizer produces crystal from two filled flasks");
+        for (int i = 0; i < line.size(); i++) storage.removeBlock(dim, machine.getX() + i, machine.getY(), machine.getZ());
+        h.succeed();
+    }
 }
