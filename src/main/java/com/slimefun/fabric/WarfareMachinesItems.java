@@ -363,6 +363,16 @@ public final class WarfareMachinesItems {
         if (player.isCreative() || player.isSpectator()) {
             return;
         }
+        tickMiniJetsUnchecked(player);
+    }
+
+    /**
+     * Mini-jets logic without the creative/spectator gate. GameTest mock
+     * players hardcode {@code gameMode()} to CREATIVE, so behavioral tests
+     * exercise this directly; the gate itself is upstream SlimefunWarfare
+     * behavior (PowerSuit tick skips creative/spectator).
+     */
+    public static void tickMiniJetsUnchecked(ServerPlayer player) {
         UUID uuid = player.getUUID();
         ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
         boolean hasJets = "POWER_SUIT_BOOTS".equals(SlimefunItems.idOf(boots))

@@ -5772,20 +5772,14 @@ public final class SlimefunGameTest {
         PowerSuitMechanics.setCharge(boots, 10);
         player.getAbilities().mayfly = false;
         player.getAbilities().flying = false;
-        WarfareMachinesItems.tickMiniJets(player);
-        var wornBoots = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET);
-        helper.assertTrue(player.getAbilities().mayfly, "Mini Jets should grant flight"
-                + " [creative=" + player.isCreative()
-                + " wornId=" + SlimefunItems.idOf(wornBoots)
-                + " hasJets=" + WarfareMachinesItems.hasModule(wornBoots, "MINI_JETS")
-                + " sameObj=" + (wornBoots == boots)
-                + " charge=" + PowerSuitMechanics.charge(wornBoots)
-                + " loreLines=" + wornBoots.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
-                        net.minecraft.world.item.component.ItemLore.EMPTY).lines().size() + "]");
+        // mock players hardcode gameMode() to CREATIVE, so the creative gate
+        // in tickMiniJets always returns early — exercise the real logic path.
+        WarfareMachinesItems.tickMiniJetsUnchecked(player);
+        helper.assertTrue(player.getAbilities().mayfly, "Mini Jets should grant flight");
         player.getAbilities().flying = true;
-        WarfareMachinesItems.tickMiniJets(player);
+        WarfareMachinesItems.tickMiniJetsUnchecked(player);
         helper.assertTrue(PowerSuitMechanics.charge(boots) == 2, "Mini Jets should drain 8 J while flying");
-        WarfareMachinesItems.tickMiniJets(player);
+        WarfareMachinesItems.tickMiniJetsUnchecked(player);
         helper.assertFalse(player.getAbilities().mayfly || player.getAbilities().flying,
                 "Mini Jets should revoke flight when charge < 8 J");
 
