@@ -5837,7 +5837,7 @@ public final class SlimefunGameTest {
 
     @GameTest(maxTicks = 40)
     public void supremeGearIsSoulbound(GameTestHelper helper) {
-        var player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
         var sword = SlimefunItems.stack("SUPREME_SWORD_SUPREME");
         var helmet = SlimefunItems.stack("SUPREME_HELMET_SUPREME");
         var vanilla = new ItemStack(Items.IRON_PICKAXE);
