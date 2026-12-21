@@ -4980,4 +4980,168 @@ public final class SlimefunGameTest {
                 "the matching Cultivation recipe should produce its output");
         helper.succeed();
     }
+
+    private AlchimiaMenu alchimiavitaeOpen(GameTestHelper h, net.minecraft.server.level.ServerPlayer p, String id) {
+        var level = h.getLevel();
+        Researches.unlockAll(p);
+        var pos = h.absolutePos(new BlockPos(2, 2, 2));
+        p.setPos(net.minecraft.world.phys.Vec3.atCenterOf(pos.above()));
+        level.setBlockAndUpdate(pos, ((net.minecraft.world.item.BlockItem) SlimefunItems.get(id).base()).getBlock().defaultBlockState());
+        SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(),
+                pos.getX(), pos.getY(), pos.getZ(), id);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, level,
+                net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
+        h.assertTrue(p.containerMenu instanceof AlchimiaMenu, "opening " + id);
+        return (AlchimiaMenu) p.containerMenu;
+    }
+
+    private ItemStack alchimiavitaeCraft(AlchimiaMenu menu, Player p, SlimefunRecipes.GridRecipe recipe, ItemStack gear) {
+        for (int i = 0; i < 9; i++) {
+            var in = recipe.grid()[i];
+            menu.getSlot(i / 3 * 9 + i % 3).set(i == 4 && gear != null ? gear : in == null ? ItemStack.EMPTY : in.stack());
+        }
+        menu.clicked(13, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
+        return menu.getSlot(6).remove(64);
+    }
+
+    @GameTest
+    public void alchimiavitaeDivineAndCosmicCrafts(GameTestHelper h) {
+        var p = h.makeMockServerPlayerInLevel();
+        for (String station : List.of("AV_DIVINE_ALTAR", "AV_ORNATE_CAULDRON")) {
+            var menu = alchimiavitaeOpen(h, p, station);
+            var recipes = SlimefunRecipes.gridRecipes(station);
+            h.assertTrue(recipes.size() == (station.equals("AV_DIVINE_ALTAR") ? 8 : 3), "station recipes");
+            for (var r : recipes) {
+                var out = alchimiavitaeCraft(menu, p, r, null);
+                h.assertTrue(r.out().matches(out) && menu.getSlot(10).getItem().isEmpty(), "craft " + r.out());
+                if ("STEEL_INGOT".equals(r.out().sfId())) h.assertTrue(out.getCount() == 8, "eight steel");
+                if ("AV_POTION_OF_OSMOSIS".equals(r.out().sfId())) {
+                    var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+                    p.setItemInHand(hand, out);
+                    p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 200, 2));
+                    net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(p, p.level(), hand);
+                    var contents = p.getMainHandItem().get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+                    h.assertTrue(!p.hasEffect(net.minecraft.world.effect.MobEffects.SPEED) && contents != null
+                            && contents.customEffects().stream().anyMatch(e -> e.getAmplifier() == 2 && e.getDuration() == 200), "Osmosis transfer");
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest
+    public void alchimiavitaeNineInfusions(GameTestHelper h) {
+        var p = h.makeMockServerPlayerInLevel();
+        String station = "AV_ALTAR_OF_INFUSION";
+        var menu = alchimiavitaeOpen(h, p, station);
+        var recipes = SlimefunRecipes.gridRecipes(station);
+        h.assertTrue(recipes.size() == 9, "nine infusions");
+        for (var r : recipes) {
+            h.assertTrue(alchimiavitaeCraft(menu, p, r, new ItemStack(Items.STONE_SWORD)).isEmpty()
+                    && menu.getSlot(0).hasItem(), "invalid gear must not consume catalysts");
+            ItemStack gear = r.grid()[4].stack();
+            if (gear.is(Items.DIAMOND_SWORD)) gear = new ItemStack(Items.IRON_AXE);
+            gear.setDamageValue(7);
+            var base = gear.getItem();
+            var out = alchimiavitaeCraft(menu, p, r, gear);
+            var kind = AlchimiaInfusion.of(out);
+            h.assertTrue(kind != null && r.out().sfId().equals("AV_" + kind.name() + "_INFUSION")
+                    && out.is(base) && out.getDamageValue() == 7 && !menu.getSlot(10).hasItem(), "gear " + r.out());
+            h.assertTrue(alchimiavitaeCraft(menu, p, r, out).isEmpty(), "no second infusion");
+        }
+        h.succeed();
+    }
+
+    @GameTest
+    public void alchimiavitaeTotemsAndHarvest(GameTestHelper h) {
+        var p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(p);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var chest = AlchimiaInfusion.apply("AV_TOTEM_BATTERY_INFUSION", new ItemStack(Items.IRON_CHESTPLATE));
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        p.setShiftKeyDown(true);
+        p.setItemInHand(hand, new ItemStack(Items.TOTEM_OF_UNDYING));
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(p, p.level(), hand);
+        h.assertTrue(p.getMainHandItem().isEmpty(), "totem stored");
+        p.setShiftKeyDown(false);
+        p.hurtServer(p.level(), p.damageSources().generic(), 100);
+        h.assertTrue(p.getHealth() == 1 && p.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE)
+                && !AlchimiaInfusion.changeCharge(chest, -1), "one stored resurrection");
+        p.setItemInHand(hand, AlchimiaInfusion.apply("AV_AUTO_REPLANT_INFUSION", new ItemStack(Items.IRON_HOE)));
+        BlockPos pos = h.absolutePos(new BlockPos(1, 2, 1));
+        p.level().setBlockAndUpdate(pos.below(), Blocks.FARMLAND.defaultBlockState());
+        var crop = (net.minecraft.world.level.block.CropBlock) Blocks.WHEAT;
+        p.level().setBlockAndUpdate(pos, crop.getStateForAge(7));
+        p.gameMode.destroyBlock(pos);
+        h.assertTrue(p.level().getBlockState(pos).equals(crop.getStateForAge(0)), "mature wheat replanted");
+        h.succeed();
+    }
+
+    @GameTest
+    public void alchimiavitaePlantsToEssences(GameTestHelper h) {
+        var level = h.getLevel();
+        var p = h.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(p);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        var chamber = h.absolutePos(new BlockPos(1, 2, 1));
+        var line = List.of("AV_PLANT_INFUSION_CHAMBER", "ENERGY_REGULATOR", "LARGE_CAPACITOR");
+        for (int i = 0; i < line.size(); i++) {
+            var pos = chamber.east(i);
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), line.get(i));
+        }
+        storage.setCharge(com.slimefun.fabric.electric.Electric.posKey(dim, chamber.east(2)), 8192);
+        String machineKey = com.slimefun.fabric.electric.Electric.posKey(dim, chamber);
+        var fence = new BlockPos(1, 2, 3);
+        h.setBlock(fence.below(), Blocks.DISPENSER);
+        h.setBlock(fence, Blocks.OAK_FENCE);
+        var dispenser = h.getBlockEntity(fence.below(), DispenserBlockEntity.class);
+        for (String side : List.of("GOOD", "EVIL")) {
+            var state = storage.machineState(machineKey);
+            var input = new net.minecraft.nbt.ListTag();
+            input.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.OAK_SAPLING)));
+            input.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack(
+                    side.equals("GOOD") ? "MAGIC_LUMP_3" : "AV_CONDENSED_SOUL")));
+            state.put("in", input);
+            for (int i = 0; i < 9; i++) com.slimefun.fabric.electric.Electric.tick(level.getServer());
+            var current = storage.machineState(machineKey);
+            var plant = com.slimefun.fabric.electric.Electric.decodeStack(current.getListOrEmpty("out").getCompoundOrEmpty(0));
+            current.remove("out");
+            h.assertTrue(("AV_" + side + "_MAGIC_PLANT").equals(SlimefunItems.idOf(plant)), side + " plant: " + current + " got " + plant);
+            dispenser.setItem(0, plant);
+            Machines.interact(Machines.get("GrindStone"), p, level, h.absolutePos(fence));
+            h.assertTrue(java.util.stream.IntStream.range(0, 9).mapToObj(dispenser::getItem).anyMatch(s ->
+                    s.getCount() == 4 && ("AV_" + side + "_ESSENCE").equals(SlimefunItems.idOf(s))), side + " essence");
+            dispenser.clearContent();
+        }
+        for (int i = 0; i < line.size(); i++) storage.removeBlock(dim, chamber.getX() + i, chamber.getY(), chamber.getZ());
+        h.succeed();
+    }
+
+    @GameTest
+    public void alchimiavitaeExpCrystallizer(GameTestHelper h) {
+        var level = h.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        var machine = h.absolutePos(new BlockPos(1, 2, 1));
+        var line = List.of("AV_EXP_CRYSTALLIZER", "ENERGY_REGULATOR", "LARGE_CAPACITOR");
+        for (int i = 0; i < line.size(); i++) {
+            var pos = machine.east(i);
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), line.get(i));
+        }
+        storage.setCharge(com.slimefun.fabric.electric.Electric.posKey(dim, machine.east(2)), 8192);
+        String machineKey = com.slimefun.fabric.electric.Electric.posKey(dim, machine);
+        var input = new net.minecraft.nbt.ListTag();
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("FILLED_FLASK_OF_KNOWLEDGE", 2)));
+        storage.machineState(machineKey).put("in", input);
+        for (int i = 0; i < 12; i++) com.slimefun.fabric.electric.Electric.tick(level.getServer());
+        var state = storage.machineState(machineKey);
+        var output = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0));
+        h.assertTrue("AV_EXP_CRYSTAL".equals(SlimefunItems.idOf(output)) && output.getCount() == 1,
+                "crystallizer produces crystal from two filled flasks");
+        for (int i = 0; i < line.size(); i++) storage.removeBlock(dim, machine.getX() + i, machine.getY(), machine.getZ());
+        h.succeed();
+    }
 }
