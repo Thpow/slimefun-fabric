@@ -141,6 +141,42 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                 java.util.List.of("ELEMENTAL", "ALCHEMICAL", "ANIMAL")));
         SPELLS.put("EASTER_EGG", new SpellDef("EASTER_EGG", 600, false, 5, false, 1, true,
                 java.util.List.of("ANIMAL", "CELESTIAL", "PHILOSOPHICAL")));
+        SPELLS.put("TRACER", new SpellDef("TRACER", 10, false, 40, true, 10, true,
+                java.util.List.of("MECHANICAL", "HISTORICAL", "ANIMAL")));
+        SPELLS.put("CURIFICATION_RITUAL", new SpellDef("CURIFICATION_RITUAL", 60, false, 10, true, 25, true,
+                java.util.List.of("HUMAN", "ANIMAL", "CELESTIAL")));
+        SPELLS.put("DEITY", new SpellDef("DEITY", 600, true, 0, false, 500, true,
+                java.util.List.of("ELEMENTAL", "ANIMAL", "PHILOSOPHICAL")));
+        SPELLS.put("ANTI_PRISM", new SpellDef("ANTI_PRISM", 10, true, 0, false, 50, true,
+                java.util.List.of("ALCHEMICAL", "HISTORICAL", "ANIMAL")));
+        SPELLS.put("LEECH_BOMB", new SpellDef("LEECH_BOMB", 5, true, 0, false, 25, true,
+                java.util.List.of("HISTORICAL", "ANIMAL", "PHILOSOPHICAL")));
+        SPELLS.put("ANIMANIACS", new SpellDef("ANIMANIACS", 60, true, 0, false, 10, false,
+                java.util.List.of("ALCHEMICAL", "ANIMAL", "PHILOSOPHICAL")));
+        SPELLS.put("BOBULATE", new SpellDef("BOBULATE", 60, true, 0, false, 10, false,
+                java.util.List.of("MECHANICAL", "ALCHEMICAL", "PHILOSOPHICAL")));
+        SPELLS.put("CASCADA", new SpellDef("CASCADA", 60, true, 0, false, 30, false,
+                java.util.List.of("MECHANICAL", "HISTORICAL", "PHILOSOPHICAL")));
+        SPELLS.put("CHAOS", new SpellDef("CHAOS", 10, true, 6, false, 40, true,
+                java.util.List.of("MECHANICAL", "HISTORICAL", "VOID")));
+        SPELLS.put("HELLSCAPE", new SpellDef("HELLSCAPE", 20, true, 10, false, 10, false,
+                java.util.List.of("ELEMENTAL", "ALCHEMICAL", "PHILOSOPHICAL")));
+        SPELLS.put("IMBUE_VOID", new SpellDef("IMBUE_VOID", 240, false, 3, false, 30, true,
+                java.util.List.of("HUMAN", "VOID", "PHILOSOPHICAL")));
+        SPELLS.put("PLUTOS_DECENT", new SpellDef("PLUTOS_DECENT", 25, false, 60, false, 75, true,
+                java.util.List.of("ELEMENTAL", "ALCHEMICAL", "HUMAN")));
+        SPELLS.put("QUAKE", new SpellDef("QUAKE", 100, true, 30, false, 20, true,
+                java.util.List.of("HISTORICAL", "HUMAN", "PHILOSOPHICAL")));
+        SPELLS.put("RAIN_OF_FIRE", new SpellDef("RAIN_OF_FIRE", 100, true, 20, false, 20, true,
+                java.util.List.of("ELEMENTAL", "HUMAN", "VOID")));
+        SPELLS.put("STARFALL", new SpellDef("STARFALL", 100, true, 7, true, 20, true,
+                java.util.List.of("ALCHEMICAL", "CELESTIAL", "PHILOSOPHICAL")));
+        SPELLS.put("STRIP_MINE", new SpellDef("STRIP_MINE", 5, true, 10, true, 10, true,
+                java.util.List.of("MECHANICAL", "ALCHEMICAL", "HISTORICAL")));
+        SPELLS.put("PROTECTORATE", new SpellDef("PROTECTORATE", 40, true, 7, false, 25, true,
+                java.util.List.of("MECHANICAL", "HISTORICAL", "CELESTIAL")));
+        SPELLS.put("HARMONYS_SONATA", new SpellDef("HARMONYS_SONATA", 60, true, 10, true, 10, true,
+                java.util.List.of("ELEMENTAL", "ALCHEMICAL", "CELESTIAL")));
     }
 
     /** Ticking-spell parameters from upstream makeTickingSpell: spell id ->
@@ -157,6 +193,12 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
             // upstream Compass: makeTickingSpell(handler, 10 ticks multiplied, 20 interval fixed)
             TICKING.put("COMPASS", new int[]{10, 20, 1, 0});
             TICKING.put("KNOWLEDGE_SHARE", new int[]{5, 2, 0, 0});
+            TICKING.put("TRACER", new int[]{10, 20, 1, 0});
+            TICKING.put("HELLSCAPE", new int[]{10, 5, 1, 0});
+            TICKING.put("IMBUE_VOID", new int[]{10, 5, 1, 0});
+            TICKING.put("QUAKE", new int[]{10, 20, 1, 0});
+            TICKING.put("STRIP_MINE", new int[]{10, 5, 1, 0});
+            TICKING.put("PROTECTORATE", new int[]{10, 20, 1, 0});
         }
 
     /** Knockback per push/pull tick: upstream makeDamagingSpell(0,false,0.2,true). */
@@ -241,6 +283,106 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                         .lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
                         .getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
                 server.overworld().clockManager().addTicks(clock, 50 * t.tier);
+            }
+            case "HELLSCAPE" -> {
+                // upstream: fiery spiral — fireballs fired in rotating rings each tick wave
+                double angle = (t.ticksLeft * 36) % 360 * Math.PI / 180;
+                var fireball = new net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball(
+                        net.minecraft.world.entity.EntityTypes.SMALL_FIREBALL, sp.level());
+                fireball.setPos(sp.getX() + Math.cos(angle) * 2, sp.getY() + 1.5, sp.getZ() + Math.sin(angle) * 2);
+                var dir = new net.minecraft.world.phys.Vec3(Math.cos(angle), -0.1, Math.sin(angle)).normalize();
+                fireball.setDeltaMovement(dir.scale(1.2));
+                sp.level().addFreshEntity(fireball);
+                sp.level().sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK,
+                        sp.getX(), sp.getY() + 1, sp.getZ(), 1, 0.3, 0.3, 0.3, 0.0);
+            }
+            case "IMBUE_VOID" -> {
+                // upstream: void aura — entities in 3*tier range get dragged toward the
+                // caster and take void-flavored damage over the channel
+                double range = 3.0 * t.tier;
+                var area = sp.getBoundingBox().inflate(range);
+                for (var target : sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                        area, e -> e.isAlive() && e != sp)) {
+                    var pull = sp.position().subtract(target.position()).normalize().scale(0.3);
+                    target.setDeltaMovement(target.getDeltaMovement().add(pull));
+                    target.hurtServer(sp.level(), sp.level().damageSources().magic(), 1.0F);
+                }
+                sp.level().sendParticles(net.minecraft.core.particles.ParticleTypes.PORTAL,
+                        sp.getX(), sp.getY() + 1, sp.getZ(), 10, 0.5, 1, 0.5, 0.0);
+            }
+            case "QUAKE" -> {
+                // upstream: earthquake — entities within 30 blocks take damage and are
+                // launched upward each wave while the spell channels
+                double range = 30.0;
+                var area = sp.getBoundingBox().inflate(range);
+                for (var target : sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                        area, e -> e.isAlive() && e != sp && e.onGround())) {
+                    target.hurtServer(sp.level(), sp.level().damageSources().magic(), (float) t.tier);
+                    target.setDeltaMovement(target.getDeltaMovement().add(0, 0.6, 0));
+                }
+                sp.level().sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
+                        sp.getX(), sp.getY() + 0.5, sp.getZ(), 30, range * 0.4, 0.5, range * 0.4, 0.0);
+            }
+            case "STRIP_MINE" -> {
+                // upstream: mines a 3x3 tunnel forward in the caster's horizontal look
+                // direction, one segment per wave
+                var look = sp.getLookAngle();
+                var horizontal = new net.minecraft.world.phys.Vec3(look.x, 0, look.z).normalize();
+                int depth = (int) Math.ceil((10 - t.ticksLeft) / 5.0) + 1;
+                var base = sp.blockPosition().offset(
+                        (int) Math.round(horizontal.x) * depth, -1, (int) Math.round(horizontal.z) * depth);
+                for (int dy = 0; dy < 3; dy++) {
+                    for (int off = -1; off <= 1; off++) {
+                        var dig = horizontal.x != 0
+                                ? base.offset(0, dy + 1, off)
+                                : base.offset(off, dy + 1, 0);
+                        var state = sp.level().getBlockState(dig);
+                        if (!state.isAir() && state.getDestroySpeed(sp.level(), dig) >= 0
+                                && state.getDestroySpeed(sp.level(), dig) < 50) {
+                            sp.level().destroyBlock(dig, true, sp);
+                        }
+                    }
+                }
+            }
+            case "PROTECTORATE" -> {
+                // upstream: entities in range are marked invulnerable for ~1s per wave
+                // (deviation: resistance 255 approximates invulnerability — 26.3 has no
+                // entity damage-cancel event without a new mixin)
+                double range = 7.0 * 0.75 * t.tier;
+                var area = sp.getBoundingBox().inflate(range);
+                for (var target : sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                        area, e -> e.isAlive())) {
+                    target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.RESISTANCE, 40, 254));
+                    sp.level().sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
+                            target.getX(), target.getY() + 1, target.getZ(), 3, 0.3, 0.5, 0.3, 0.0);
+                }
+            }
+            case "TRACER" -> {
+                // upstream: color-coded dust particles on every living entity in 40*tier range —
+                // players white-ish, bosses pink, monsters red, water blue, animals green
+                double range = 40.0 * t.tier;
+                var area = sp.getBoundingBox().inflate(range);
+                for (var entity : sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                        area, e -> e.isAlive() && e != sp)) {
+                    int color;
+                    if (entity instanceof net.minecraft.world.entity.player.Player) {
+                        color = 0xFFFFFF;
+                    } else if (entity instanceof net.minecraft.world.entity.boss.wither.WitherBoss
+                            || entity instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon) {
+                        color = 0xFF69B4;
+                    } else if (entity instanceof net.minecraft.world.entity.monster.Monster) {
+                        color = 0xFF0000;
+                    } else if (entity instanceof net.minecraft.world.entity.animal.axolotl.Axolotl
+                            || entity instanceof net.minecraft.world.entity.animal.fish.AbstractFish) {
+                        color = 0x0000FF;
+                    } else {
+                        color = 0x00FF00;
+                    }
+                    sp.level().sendParticles(new net.minecraft.core.particles.DustParticleOptions(color, 1.0F),
+                            entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(),
+                            3, 0.2, 0.4, 0.2, 0.0);
+                }
             }
             case "KNOWLEDGE_SHARE" -> {
                 // upstream: drains up to 50*tier of the caster's xp per tick wave,
@@ -534,6 +676,314 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                             }
                         }
                     });
+                }
+            }
+            case "ANIMANIACS" -> {
+                // upstream: no-gravity snowball; hit converts animals within 7 blocks into
+                // random other farm-animal types, keeping custom names
+                var dir = sp.getLookAngle();
+                var spawnPos = sp.position().add(0, 1.5, 0).add(dir.scale(2));
+                var snowball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(
+                        net.minecraft.world.entity.EntityTypes.SNOWBALL, level);
+                snowball.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
+                snowball.setDeltaMovement(dir.scale(1.5));
+                snowball.setNoGravity(true);
+                level.addFreshEntity(snowball);
+                CrystaSpellObjects.onProjectileHit(snowball, sp.getUUID(), (lvl, hit, pos) -> {
+                    net.minecraft.world.entity.EntityType<?>[] convertible = {
+                            net.minecraft.world.entity.EntityTypes.COW, net.minecraft.world.entity.EntityTypes.PIG,
+                            net.minecraft.world.entity.EntityTypes.SHEEP, net.minecraft.world.entity.EntityTypes.CHICKEN,
+                            net.minecraft.world.entity.EntityTypes.RABBIT, net.minecraft.world.entity.EntityTypes.HORSE};
+                    var area = net.minecraft.world.phys.AABB.ofSize(pos, 14, 14, 14);
+                    for (var target : lvl.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                            area, e -> e.isAlive() && e instanceof net.minecraft.world.entity.animal.Animal)) {
+                        var type = convertible[java.util.concurrent.ThreadLocalRandom.current().nextInt(convertible.length)];
+                        var replacement = type.create(lvl, net.minecraft.world.entity.EntitySpawnReason.CONVERSION);
+                        if (replacement != null) {
+                            replacement.setPos(target.getX(), target.getY(), target.getZ());
+                            if (target.hasCustomName()) {
+                                replacement.setCustomName(target.getCustomName());
+                            }
+                            target.discard();
+                            lvl.addFreshEntity(replacement);
+                        }
+                    }
+                });
+            }
+            case "CASCADA" -> {
+                // upstream: no-gravity snowball; hit turns the blocks in a sphere of
+                // radius aoe+tier into water
+                var dir = sp.getLookAngle();
+                var spawnPos = sp.position().add(0, 1.5, 0).add(dir.scale(2));
+                var snowball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(
+                        net.minecraft.world.entity.EntityTypes.SNOWBALL, level);
+                snowball.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
+                snowball.setDeltaMovement(dir.scale(1.5));
+                snowball.setNoGravity(true);
+                level.addFreshEntity(snowball);
+                CrystaSpellObjects.onProjectileHit(snowball, sp.getUUID(), (lvl, hit, pos) -> {
+                    int range = 2 + tier;
+                    var center = net.minecraft.core.BlockPos.containing(pos);
+                    for (int y = -range; y < range; y++) {
+                        for (int x = -range; x < range; x++) {
+                            for (int z = -range; z < range; z++) {
+                                if (x * x + y * y + z * z <= range * range) {
+                                    var bp = center.offset(x, y, z);
+                                    if (!lvl.getBlockState(bp).isAir()
+                                            && lvl.getBlockState(bp).getDestroySpeed(lvl, bp) >= 0
+                                            && lvl.getBlockState(bp).getDestroySpeed(lvl, bp) < 50) {
+                                        lvl.setBlock(bp, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 3);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            case "BOBULATE" -> {
+                // upstream: no-gravity splash potion; hit scrambles the blocks inside the
+                // aoe sphere, swapping each with another random block from the sphere
+                var dir = sp.getLookAngle();
+                var spawnPos = sp.position().add(0, 1.5, 0).add(dir.scale(2));
+                var potion = new net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion(
+                        net.minecraft.world.entity.EntityTypes.SPLASH_POTION, level);
+                potion.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
+                potion.setDeltaMovement(dir.scale(1.5));
+                potion.setNoGravity(true);
+                level.addFreshEntity(potion);
+                CrystaSpellObjects.onProjectileHit(potion, sp.getUUID(), (lvl, hit, pos) -> {
+                    int range = 3 + tier;
+                    var center = net.minecraft.core.BlockPos.containing(pos);
+                    java.util.List<net.minecraft.core.BlockPos> sphere = new java.util.ArrayList<>();
+                    java.util.List<net.minecraft.world.level.block.state.BlockState> states = new java.util.ArrayList<>();
+                    for (int y = -range; y <= range; y++) {
+                        for (int x = -range; x <= range; x++) {
+                            for (int z = -range; z <= range; z++) {
+                                if (x * x + y * y + z * z <= range * range) {
+                                    var bp = center.offset(x, y, z).immutable();
+                                    var state = lvl.getBlockState(bp);
+                                    if (!state.isAir() && state.getDestroySpeed(lvl, bp) >= 0
+                                            && state.getDestroySpeed(lvl, bp) < 50) {
+                                        sphere.add(bp);
+                                        states.add(state);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    java.util.Collections.shuffle(states);
+                    for (int i = 0; i < sphere.size(); i++) {
+                        lvl.setBlock(sphere.get(i), states.get(i), 3);
+                    }
+                });
+            }
+            case "CHAOS" -> {
+                // upstream: 10 arrows fired in an expanding spiral around the caster,
+                // each dealing magic damage on hit
+                var middle = sp.position().add(0, 1.5, 0);
+                for (int shot = 0; shot < 10; shot++) {
+                    double angle = shot * Math.PI / 5;
+                    double radius = 1 + spell.range(tier) * shot / 10.0;
+                    var spawn = middle.add(Math.cos(angle) * 1, 0, Math.sin(angle) * 1);
+                    var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(
+                            net.minecraft.world.entity.EntityTypes.ARROW, level);
+                    arrow.setPos(spawn.x, spawn.y, spawn.z);
+                    var vel = new net.minecraft.world.phys.Vec3(Math.cos(angle), 0.2, Math.sin(angle)).normalize();
+                    arrow.setDeltaMovement(vel.scale(1.5));
+                    level.addFreshEntity(arrow);
+                    CrystaSpellObjects.onProjectileHit(arrow, sp.getUUID(), (lvl, hit, pos) -> {
+                        if (hit != null) {
+                            hit.hurtServer(lvl, lvl.damageSources().magic(), (float) (2 * tier));
+                        }
+                    });
+                }
+            }
+            case "STARFALL" -> {
+                // upstream: projectile; on hit fireballs rain down in the aoe
+                var dir = sp.getLookAngle();
+                var spawnPos = sp.position().add(0, 1.5, 0).add(dir.scale(2));
+                var snowball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(
+                        net.minecraft.world.entity.EntityTypes.SNOWBALL, level);
+                snowball.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
+                snowball.setDeltaMovement(dir.scale(1.5));
+                snowball.setNoGravity(true);
+                level.addFreshEntity(snowball);
+                CrystaSpellObjects.onProjectileHit(snowball, sp.getUUID(), (lvl, hit, pos) -> {
+                    double aoe = spell.range(tier);
+                    for (int i = 0; i < tier * 4; i++) {
+                        double fx = pos.x + java.util.concurrent.ThreadLocalRandom.current().nextDouble(-aoe, aoe);
+                        double fz = pos.z + java.util.concurrent.ThreadLocalRandom.current().nextDouble(-aoe, aoe);
+                        var fireball = new net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball(
+                                net.minecraft.world.entity.EntityTypes.SMALL_FIREBALL, lvl);
+                        fireball.setPos(fx, pos.y + 15, fz);
+                        fireball.setDeltaMovement(0, -1.5, 0);
+                        lvl.addFreshEntity(fireball);
+                    }
+                });
+            }
+            case "RAIN_OF_FIRE" -> {
+                // upstream: projectile; hit ignites and damages entities in the aoe
+                var dir = sp.getLookAngle();
+                var spawnPos = sp.position().add(0, 1.5, 0).add(dir.scale(2));
+                var snowball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(
+                        net.minecraft.world.entity.EntityTypes.SNOWBALL, level);
+                snowball.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
+                snowball.setDeltaMovement(dir.scale(1.5));
+                snowball.setNoGravity(true);
+                level.addFreshEntity(snowball);
+                CrystaSpellObjects.onProjectileHit(snowball, sp.getUUID(), (lvl, hit, pos) -> {
+                    double aoe = spell.range(tier) * 0.5;
+                    var area = net.minecraft.world.phys.AABB.ofSize(pos, aoe * 2, aoe * 2, aoe * 2);
+                    for (var target : lvl.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                            area, e -> e.isAlive() && e != sp)) {
+                        target.igniteForSeconds(5 * tier);
+                        target.hurtServer(lvl, lvl.damageSources().onFire(), (float) (2 * tier));
+                    }
+                    lvl.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,
+                            pos.x, pos.y + 1, pos.z, 60, aoe * 0.5, 1, aoe * 0.5, 0.0);
+                });
+            }
+            case "PLUTOS_DECENT" -> {
+                // upstream: projectile; on hit a huge devastation — high magic damage plus
+                // heavy knockup in a wide aoe (75 crysta cost, range-scaled 60)
+                var dir = sp.getLookAngle();
+                var spawnPos = sp.position().add(0, 1.5, 0).add(dir.scale(2));
+                var snowball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(
+                        net.minecraft.world.entity.EntityTypes.SNOWBALL, level);
+                snowball.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
+                snowball.setDeltaMovement(dir.scale(1.0));
+                snowball.setNoGravity(true);
+                level.addFreshEntity(snowball);
+                CrystaSpellObjects.onProjectileHit(snowball, sp.getUUID(), (lvl, hit, pos) -> {
+                    double aoe = 5 + 3 * tier;
+                    var area = net.minecraft.world.phys.AABB.ofSize(pos, aoe * 2, aoe * 2, aoe * 2);
+                    for (var target : lvl.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                            area, e -> e.isAlive() && e != sp)) {
+                        target.hurtServer(lvl, lvl.damageSources().magic(), (float) (6 * tier));
+                        target.setDeltaMovement(target.getDeltaMovement().add(0, 1.5, 0));
+                    }
+                    lvl.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER,
+                            pos.x, pos.y + 1, pos.z, 3, 1, 1, 1, 0.0);
+                });
+            }
+            case "HARMONYS_SONATA" -> {
+                // upstream (HarmonysSonata): pacifies hostiles in range — clears their
+                // attack targets and grants brief regeneration (deviation: no custom AI lock)
+                double range = spell.range(tier);
+                var area = sp.getBoundingBox().inflate(range);
+                for (var target : level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class,
+                        area, e -> e.isAlive())) {
+                    target.setTarget(null);
+                    target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.REGENERATION, 10 * 20, 0));
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.NOTE,
+                            target.getX(), target.getY() + 1.5, target.getZ(), 4, 0.4, 0.4, 0.4, 0.0);
+                }
+            }
+            case "ANTI_PRISM" -> {
+                // upstream: splash-potion projectile; on hit, entities in the aoe get the
+                // full negative-effect cascade (bad-omen/blindness/nausea/harm/hunger/poison/
+                // slowness/mining-fatigue/unluck/weakness/wither)
+                var dir = sp.getLookAngle();
+                var spawnPos = sp.position().add(0, 1.5, 0).add(dir.scale(2));
+                var potion = new net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion(
+                        net.minecraft.world.entity.EntityTypes.SPLASH_POTION, level);
+                potion.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
+                potion.setDeltaMovement(dir.scale(0.5));
+                level.addFreshEntity(potion);
+                CrystaSpellObjects.onProjectileHit(potion, sp.getUUID(), (lvl, hit, pos) -> {
+                    double aoe = 3.0 * tier;
+                    var area = net.minecraft.world.phys.AABB.ofSize(pos, aoe * 2, aoe * 2, aoe * 2);
+                    net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>[] negatives = new net.minecraft.core.Holder[]{
+                            net.minecraft.world.effect.MobEffects.BAD_OMEN,
+                            net.minecraft.world.effect.MobEffects.BLINDNESS,
+                            net.minecraft.world.effect.MobEffects.NAUSEA,
+                            net.minecraft.world.effect.MobEffects.INSTANT_DAMAGE,
+                            net.minecraft.world.effect.MobEffects.HUNGER,
+                            net.minecraft.world.effect.MobEffects.POISON,
+                            net.minecraft.world.effect.MobEffects.SLOWNESS,
+                            net.minecraft.world.effect.MobEffects.MINING_FATIGUE,
+                            net.minecraft.world.effect.MobEffects.UNLUCK,
+                            net.minecraft.world.effect.MobEffects.WEAKNESS,
+                            net.minecraft.world.effect.MobEffects.WITHER};
+                    for (var target : lvl.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                            area, e -> e.isAlive() && e != sp)) {
+                        for (var effect : negatives) {
+                            target.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect, 30 * 20, 0));
+                        }
+                        lvl.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL,
+                                target.getX(), target.getY() + 1, target.getZ(), 8, 0.4, 0.6, 0.4, 0.0);
+                    }
+                });
+            }
+            case "LEECH_BOMB" -> {
+                // upstream: egg projectile; on hit spawns staveLevel*2 silverfish leeches
+                // living 60s*tier, retargeted at the caster's victim each tick
+                var dir = sp.getLookAngle();
+                var spawnPos = sp.position().add(0, 1.5, 0).add(dir);
+                var egg = new net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg(
+                        net.minecraft.world.entity.EntityTypes.EGG, level);
+                egg.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
+                egg.setDeltaMovement(dir.scale(1.5));
+                level.addFreshEntity(egg);
+                CrystaSpellObjects.onProjectileHit(egg, sp.getUUID(), (lvl, hit, pos) -> {
+                    for (int i = 0; i < tier * 2; i++) {
+                        double lx = pos.x + java.util.concurrent.ThreadLocalRandom.current().nextDouble(-1, 1);
+                        double lz = pos.z + java.util.concurrent.ThreadLocalRandom.current().nextDouble(-1, 1);
+                        var leech = net.minecraft.world.entity.EntityTypes.SILVERFISH.create(lvl, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+                        if (leech != null) {
+                            leech.setPos(lx, pos.y, lz);
+                            CrystaSpellObjects.summonTemporaryMob(leech, sp.getUUID(), lvl, 60 * tier,
+                                    view -> {
+                                        if (view.mob() != null) {
+                                            var attacker = sp.getLastHurtMob();
+                                            if (attacker != null && attacker.isAlive() && view.mob() != attacker) {
+                                                view.mob().setTarget(attacker);
+                                            }
+                                        }
+                                    });
+                        }
+                    }
+                });
+            }
+            case "CURIFICATION_RITUAL" -> {
+                // upstream: zombie villagers in range begin conversion (100 ticks, credited
+                // to the caster); plain zombies take spell damage instead
+                double range = spell.range(tier);
+                var area = sp.getBoundingBox().inflate(range);
+                for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class,
+                        area, e -> e.isAlive())) {
+                    if (entity instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager zv) {
+                        zv.setVillagerConversionTime(100);
+                        level.sendParticles(net.minecraft.core.particles.ParticleTypes.WAX_OFF,
+                                zv.getX(), zv.getY() + 1, zv.getZ(), 10, 0.5, 1, 0.5, 0.0);
+                    } else {
+                        entity.hurt(level.damageSources().magic(), (float) (4 * tier));
+                    }
+                }
+            }
+            case "DEITY" -> {
+                // upstream: giant summon for 120s with positive effects
+                double gx = sp.getX() + java.util.concurrent.ThreadLocalRandom.current().nextDouble(-3, 3);
+                double gz = sp.getZ() + java.util.concurrent.ThreadLocalRandom.current().nextDouble(-3, 3);
+                var giant = net.minecraft.world.entity.EntityTypes.GIANT.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+                if (giant != null) {
+                    giant.setPos(gx, sp.getY(), gz);
+                    giant.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.STRENGTH, 120 * 20, 1));
+                    giant.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.RESISTANCE, 120 * 20, 1));
+                    CrystaSpellObjects.summonTemporaryMob(giant, sp.getUUID(), level, 120,
+                            view -> {
+                                if (view.mob() != null) {
+                                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                                            view.mob().getX(), view.mob().getY() + 2, view.mob().getZ(), 2, 0.5, 1, 0.5, 0.0);
+                                    var attacker = sp.getLastHurtMob();
+                                    if (attacker != null && attacker.isAlive() && view.mob() != attacker) {
+                                        view.mob().setTarget(attacker);
+                                    }
+                                }
+                            });
                 }
             }
             case "ABSTRACT_VOID" -> {

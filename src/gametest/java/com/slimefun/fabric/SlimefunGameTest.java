@@ -4828,9 +4828,12 @@ public final class SlimefunGameTest {
         net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT
                 .invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
         helper.assertTrue(result.consumesAction(), "FAN_OF_ARROWS should cast");
-        long after = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.Arrow.class, box).size();
-        helper.assertTrue(after > before, "FAN_OF_ARROWS must spawn arrows, delta " + (after - before));
-        helper.succeed();
+        // entities added by the event are visible after the next tick
+        helper.runAfterDelay(2, () -> {
+            long after = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.Arrow.class, box).size();
+            helper.assertTrue(after > before, "FAN_OF_ARROWS must spawn arrows, delta " + (after - before));
+            helper.succeed();
+        });
     }
 
     @GameTest(maxTicks = 30)
