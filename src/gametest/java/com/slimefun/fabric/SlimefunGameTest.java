@@ -1938,8 +1938,9 @@ public final class SlimefunGameTest {
         // Break all 24 ores in one tick, then count after the drop-settling
         // pipeline has run — bonus drops can land a tick later (flake fix).
         BlockPos first = null;
-        for (int i = 0; i < 24; i++) {
-            BlockPos oreRel = new BlockPos(1 + (i % 6), 2, 1 + (i / 6));
+        // 48 ores across two layers narrows relative variance (~1.4x z-score vs 24)
+        for (int i = 0; i < 48; i++) {
+            BlockPos oreRel = new BlockPos(1 + (i % 6), 2 + (i / 24), 1 + ((i / 6) % 4));
             helper.setBlock(oreRel, net.minecraft.world.level.block.Blocks.LAPIS_ORE);
             BlockPos ore = helper.absolutePos(oreRel);
             if (first == null) first = ore;
@@ -1957,8 +1958,8 @@ public final class SlimefunGameTest {
             // Base-only 24-ore total: mean 156, std ~7, absolute max 216.
             // With level-5 bonus: mean ~228, min 144. Threshold 200 is ~6 sigma
             // above the no-bonus mean and ~3.5 sigma below the with-bonus mean.
-            helper.assertTrue(total > 190,
-                    "lapis level-5 bonus should lift 24-ore yield well past base expectation, got " + total);
+            helper.assertTrue(total > 380,
+                    "lapis level-5 bonus should lift 48-ore yield well past base expectation, got " + total);
             helper.succeed();
         });
     }
