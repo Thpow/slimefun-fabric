@@ -154,6 +154,13 @@ public final class SlimefunMod implements ModInitializer {
         new CrystamaeHistoriaMechanics().onInitialize();
         new SoundMufflerMechanics().onInitialize();
         new NetworksMechanics().onInitialize();
+        new WarfareMachines().onInitialize();
+        new FoxyAltarRitual().onInitialize();
+        new FoxyChunkForceLoader().onInitialize();
+        new FoxyMobsEntities().onInitialize();
+        new SupremeGearAbilities().onInitialize();
+        new SupremeMobTechCards().onInitialize();
+        new ExoticGardenPlants().onInitialize();
         AncientAltar.register();
         Runes.register();
         Talismans.register();

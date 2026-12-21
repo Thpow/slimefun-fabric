@@ -77,6 +77,12 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                 java.util.List.of("ELEMENTAL", "MECHANICAL", "VOID")));
         SPELLS.put("AIR_NOVA", new SpellDef("AIR_NOVA", 20, true, 10, false, 10, false,
                 java.util.List.of("ELEMENTAL", "MECHANICAL", "ANIMAL")));
+        SPELLS.put("ETHEREAL_FLOW", new SpellDef("ETHEREAL_FLOW", 720, true, 0, false, 10, false,
+                java.util.List.of("HISTORICAL", "VOID", "PHILOSOPHICAL")));
+        SPELLS.put("TEMPEST", new SpellDef("TEMPEST", 200, true, 20, false, 10, true,
+                java.util.List.of("ELEMENTAL", "MECHANICAL", "VOID")));
+        SPELLS.put("GYROSCOPIC", new SpellDef("GYROSCOPIC", 40, true, 15, false, 25, true,
+                java.util.List.of("MECHANICAL", "ANIMAL", "CELESTIAL")));
         SPELLS.put("PUSH", new SpellDef("PUSH", 100, true, 30, false, 5, true,
                 java.util.List.of("MECHANICAL", "HUMAN", "CELESTIAL")));
         SPELLS.put("VACUUM", new SpellDef("VACUUM", 100, true, 30, false, 10, true,
@@ -92,7 +98,9 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
     private static final java.util.Map<String, int[]> TICKING = java.util.Map.of(
             "PUSH", new int[]{5, 20, 0, 0},
             "VACUUM", new int[]{5, 20, 0, 0},
-            "GRAVITY", new int[]{1, 20, 0, 0});
+            "GRAVITY", new int[]{1, 20, 0, 0},
+            "ETHEREAL_FLOW", new int[]{30, 1, 1, 0},
+            "GYROSCOPIC", new int[]{20, 5, 1, 0});
 
     /** Knockback per push/pull tick: upstream makeDamagingSpell(0,false,0.2,true). */
     private static double knockback(int tier) {
@@ -167,6 +175,25 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                 var look = sp.getLookAngle();
                 sp.setDeltaMovement(look.x, look.y + 5, look.z);
                 sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(sp));
+            }
+            case "ETHEREAL_FLOW" -> {
+                // upstream: world time += 50*staveLevel every tick; 26.3 routes
+                // time through the server clock manager
+                var server = sp.level().getServer();
+                var clock = server.registryAccess()
+                        .lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
+                        .getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+                server.overworld().clockManager().addTicks(clock, 50 * t.tier);
+            }
+            case "GYROSCOPIC" -> {
+                // upstream: entities within range*0.75 are rotated 10 degrees per tick
+                double range = 15.0;
+                var area = sp.getBoundingBox().inflate(range * 0.75);
+                for (var entity : sp.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                        area, e -> e != sp && e.isAlive())) {
+                    entity.setYRot(entity.getYRot() + 10F);
+                    entity.setYHeadRot(entity.getYHeadRot() + 10F);
+                }
             }
             default -> { }
         }
@@ -548,11 +575,26 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                     level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, chicken.getX(), chicken.getY() + 1, chicken.getZ(), 3, .3, .3, .3, 0);
                 }
             }
-            case "PUSH", "VACUUM", "GRAVITY" -> {
+            case "PUSH", "VACUUM", "GRAVITY", "ETHEREAL_FLOW", "GYROSCOPIC" -> {
                 int[] tp = TICKING.get(spell.id());
                 int ticks = tp[2] == 1 ? tp[0] * tier : tp[0];
                 long interval = (long) ((tp[3] == 1 ? tp[1] / (double) tier : tp[1]) * 50L);
                 TICKERS.add(new Ticker(spell.id(), sp.getUUID(), tier, ticks, interval));
+            }
+            case "TEMPEST" -> {
+                // upstream: 5*staveLevel lightning strikes at random positions in range
+                var random = level.getRandom();
+                for (int i = 0; i < 5 * tier; i++) {
+                    double range = spell.range(tier);
+                    double x = sp.getX() + (random.nextDouble() * 2 - 1) * range;
+                    double z = sp.getZ() + (random.nextDouble() * 2 - 1) * range;
+                    int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                            (int) x, (int) z);
+                    net.minecraft.world.entity.LightningBolt bolt = new net.minecraft.world.entity.LightningBolt(
+                            net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT, level);
+                    bolt.setPos(x, y, z);
+                    level.addFreshEntity(bolt);
+                }
             }
             case "CALL_LIGHTNING" -> {
                 // upstream: strikes lightning at the targeted block within range

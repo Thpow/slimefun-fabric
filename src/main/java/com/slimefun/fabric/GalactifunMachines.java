@@ -76,7 +76,16 @@ public final class GalactifunMachines {
                 return true;
             }
             state.putInt("progress", ticks);
+            // upstream InfinityLib MachineBlock: inputs are consumed at completion,
+            // atomically with output — while output is blocked the input stays put.
+            Ingredient activeInput = recipe.in().getFirst();
+            int activeSlot = inputSlot(inv, activeInput);
+            if (activeSlot < 0) {
+                clearOperation(state);
+                return false;
+            }
             if (!output(inv, recipe.out().stream().map(Ingredient::stack).toList())) return false;
+            inv.removeItem(activeSlot, activeInput.count());
             clearOperation(state);
             return true;
         }
@@ -89,7 +98,6 @@ public final class GalactifunMachines {
             if (slot < 0) continue;
             List<ItemStack> products = recipe.out().stream().map(Ingredient::stack).toList();
             if (!canOutput(inv, products)) return false;
-            inv.removeItem(slot, input.count());
             state.putInt("gf_recipe", i);
             state.putInt("progress", 1);
             state.putInt("progress_max", recipe.seconds() * 2);

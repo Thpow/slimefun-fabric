@@ -266634,37 +266634,5 @@
     "ELEMENT_OGANESSON"
    ]
   }
- ],
- "machineConfig": {
-  "CHEMICAL_DISSOLVER": {
-   "capacity": 144,
-   "energy": 36,
-   "speed": 1,
-   "class": "com.slimefun.fabric.SlimeChemMechanics"
-  },
-  "CYCLOTRON": {
-   "capacity": 128,
-   "energy": 32,
-   "speed": 1,
-   "class": "com.slimefun.fabric.SlimeChemMechanics"
-  },
-  "NUCLEAR_FURNACE": {
-   "capacity": 128,
-   "energy": 32,
-   "speed": 1,
-   "class": "com.slimefun.fabric.SlimeChemMechanics"
-  },
-  "CHEMICAL_COMBINER": {
-   "capacity": 128,
-   "energy": 32,
-   "speed": 1,
-   "class": "com.slimefun.fabric.SlimeChemMechanics"
-  },
-  "RTG_1": {
-   "capacity": 256,
-   "energy": 16,
-   "speed": 1,
-   "class": "com.slimefun.fabric.SlimeChemMechanics"
-  }
- }
+ ]
 }

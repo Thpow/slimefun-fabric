@@ -4387,7 +4387,7 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 40)
     public void supremeCoreFabricators(GameTestHelper helper) {
         var rig = new SupremeRig(helper);
-        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var player = helper.makeMockServerPlayerInLevel();
         Researches.unlockAll(player);
         var center = new BlockPos(1, 2, 1);
         helper.setBlock(center.below(), Blocks.DISPENSER);
@@ -4798,6 +4798,27 @@ public final class SlimefunGameTest {
         net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
         var regen = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.parse("minecraft:regeneration"));
         helper.assertTrue(regen.isPresent() && player.hasEffect(regen.get()), "HEALING_MIST must apply regeneration");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void crystamaeTempestStrikesLightningInRange(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack stave = SlimefunItems.stack("CRY_STAVE_1");
+        stave.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(
+                List.of(net.minecraft.network.chat.Component.literal("Right Click / TEMPEST / Crysta: 100"))));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stave);
+        var box = player.getBoundingBox().inflate(60);
+        long boltsBefore = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.LightningBolt.class, box).size();
+        net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT
+                .invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(result.consumesAction(), "TEMPEST should cast");
+        long boltsAfter = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.LightningBolt.class, box).size();
+        helper.assertTrue(boltsAfter - boltsBefore >= 5, "TEMPEST tier1 must strike at least 5 bolts, got " + (boltsAfter - boltsBefore));
+        helper.assertTrue(stave.get(net.minecraft.core.component.DataComponents.LORE).lines().getFirst().getString().endsWith(": 90"),
+                "TEMPEST tier1 cost is 10, lore: " + stave.get(net.minecraft.core.component.DataComponents.LORE).lines().getFirst().getString());
         helper.succeed();
     }
 
@@ -5568,7 +5589,7 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 40)
     public void warfareElementForge(GameTestHelper helper) {
         var level = helper.getLevel();
-        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var player = helper.makeMockServerPlayerInLevel();
         BlockPos smithing = new BlockPos(2, 2, 2);
         BlockPos hopper = smithing.west();
         BlockPos disp = smithing.east();
@@ -5655,7 +5676,7 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 40)
     public void warfareMeteorAttractorAndDrops(GameTestHelper helper) {
         var level = helper.getLevel();
-        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var player = helper.makeMockServerPlayerInLevel();
         WarfareMachines.clearAttractorCooldown(player.getUUID());
         BlockPos attractor = helper.absolutePos(new BlockPos(1, 2, 1));
         helper.assertTrue(WarfareMachines.activateMeteorAttractor(player, level, attractor),
@@ -5711,7 +5732,7 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 40)
     public void warfarePowerSuitExtraModules(GameTestHelper helper) {
         var level = helper.getLevel();
-        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var player = helper.makeMockServerPlayerInLevel();
 
         ItemStack boots = SlimefunItems.stack("POWER_SUIT_BOOTS");
         ItemStack legs = SlimefunItems.stack("POWER_SUIT_LEGGINGS");
@@ -5800,7 +5821,7 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 40)
     public void warfareEnergyBladeAndDummy(GameTestHelper helper) {
         var level = helper.getLevel();
-        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var player = helper.makeMockServerPlayerInLevel();
 
         BlockPos spawnPos = helper.absolutePos(new BlockPos(2, 2, 2));
         var dummy = WarfareMachinesItems.spawnDummy(level, spawnPos);
