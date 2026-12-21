@@ -115,7 +115,10 @@ public final class KitchenMechanics {
             for (int i = 0; i < 9; i++) {
                 var ingredient = r.grid()[i];
                 ItemStack stack = grid.getItem(i);
-                if (ingredient == null ? !stack.isEmpty() : !ingredient.matches(stack)) continue recipe;
+                // Both Cultivation's complex kitchen and ExoticGarden's Kitchen
+                // compare the recipe's slot item while ignoring stack size. They
+                // consume one item from each occupied slot after a match.
+                if (ingredient == null ? !stack.isEmpty() : !ingredient.matchesIgnoreCount(stack)) continue recipe;
             }
             if (!Researches.isUnlocked(player, r.out().sfId())) return;
             ItemStack result = r.out().stack();
@@ -135,7 +138,7 @@ public final class KitchenMechanics {
                         && (stack.is(Items.WATER_BUCKET) || stack.is(Items.LAVA_BUCKET) || stack.is(Items.BUCKET)));
                 if (bucket && !(station.equals("OVEN") && SlimefunItems.idOf(stack) != null)) {
                     grid.setItem(i, new ItemStack(Items.BUCKET));
-                } else grid.removeItem(i, r.grid()[i].count());
+                } else grid.removeItem(i, 1);
             }
             output.setItem(slot, result);
             grid.setChanged();

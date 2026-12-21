@@ -2573,4 +2573,35 @@ public final class SlimefunGameTest {
         helper.assertTrue(state.getListOrEmpty("in").isEmpty(), "the water molecule should be consumed");
         helper.succeed();
     }
+
+    /** Kitchen recipes ignore ingredient stack sizes and consume one item per occupied slot. */
+    @GameTest(maxTicks = 20)
+    public void cultivationKitchenConsumesOneItemPerOccupiedSlot(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var recipe = SlimefunRecipes.allGrid().stream()
+                .filter(r -> "cultivation_foods".equals(r.group()))
+                .filter(r -> java.util.Arrays.stream(r.grid()).anyMatch(java.util.Objects::nonNull))
+                .findFirst().orElseThrow();
+        var input = new net.minecraft.world.SimpleContainer(9);
+        int testedSlot = -1;
+        for (int i = 0; i < 9; i++) {
+            if (recipe.grid()[i] != null) {
+                ItemStack ingredient = recipe.grid()[i].stack();
+                ingredient.setCount(Math.max(2, ingredient.getCount()));
+                input.setItem(i, ingredient);
+                if (testedSlot < 0) testedSlot = i;
+            }
+        }
+        int before = input.getItem(testedSlot).getCount();
+        var output = new net.minecraft.world.SimpleContainer(1);
+        KitchenMechanics.cook(player, helper.absolutePos(new BlockPos(2, 2, 2)), "FINISHING", input, output, 0);
+
+        helper.assertTrue(input.getItem(testedSlot).getCount() == before - 1,
+                "complex kitchen recipes should consume one item from each occupied slot");
+        helper.assertTrue(SlimefunItems.idOf(output.getItem(0)) != null,
+                "the matching Cultivation recipe should produce its output");
+        helper.succeed();
+    }
 }
