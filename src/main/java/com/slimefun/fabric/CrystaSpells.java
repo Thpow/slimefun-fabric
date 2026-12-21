@@ -6,16 +6,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.component.DataComponents;
 
 /**
- * Persistent stave/charged-plate state for CrystamaeHistoria.
+ * Visible stave/charged-plate state for CrystamaeHistoria.
  *
- * <p>Upstream reference: {@code InstanceStave}, {@code InstancePlate} and
- * {@code SpellSlot}. Plate identity, charge and cooldown timestamps are all
- * kept in visible lore, so vanilla clients can inspect the full state.
- * Spell-specific cast effects are dispatched by the
- * spell implementation layer.
+ * <p>Upstream {@code InstanceStave} only displays spell and charge in lore;
+ * {@code InstancePlate} also keeps cooldown in server-side persistent data.
+ * This vanilla-client port stores all three values in lore, since that is the
+ * available persistent per-stack representation that remains visible.
  */
 public final class CrystaSpells {
-    private static final String KEY = "crystamae_spell_stave";
     private static final String[] SLOTS = {
         "LEFT_CLICK", "RIGHT_CLICK", "SHIFT_LEFT_CLICK", "SHIFT_RIGHT_CLICK"
     };
@@ -56,11 +54,11 @@ public final class CrystaSpells {
             } else if (text.startsWith("Spell: ")) {
                 spell = text.substring(7).toUpperCase(java.util.Locale.ROOT).replace(' ', '_');
             } else if (text.startsWith("Crysta: ")) {
-                crysta = Integer.parseInt(text.substring(8));
+                crysta = parseNonNegative(text.substring(8), 0);
             } else if (text.startsWith("Tier: ")) {
-                tier = Integer.parseInt(text.substring(6));
+                tier = parseNonNegative(text.substring(6), 1);
             } else if (text.startsWith("Cooldown until: ")) {
-                cooldown = Long.parseLong(text.substring(16));
+                cooldown = parseNonNegativeLong(text.substring(16), 0);
                 if (slot != null && spell != null) {
                     result.put(slot, new Plate(tier, spell, crysta, cooldown));
                 }
@@ -68,6 +66,24 @@ public final class CrystaSpells {
             }
         }
         return Map.copyOf(result);
+    }
+
+    private static int parseNonNegative(String text, int fallback) {
+        try {
+            int value = Integer.parseInt(text);
+            return value >= 0 ? value : fallback;
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+
+    private static long parseNonNegativeLong(String text, long fallback) {
+        try {
+            long value = Long.parseLong(text);
+            return value >= 0 ? value : fallback;
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
     }
 
     /** Stores the plate map and rebuilds readable lore, as upstream does. */
