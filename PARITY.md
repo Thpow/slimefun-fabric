@@ -46,7 +46,7 @@ placement, and broken-spawner unplaceability now match upstream through visible
 | networks | Sefiraat/Networks | Mostly done | controller scan, grid GUIs, cell/import/export/trash/greedy/monitor/vacuum, network power/capacitors, grabber/pusher (incl. vanilla variants), wireless TX/RX, recipe encoder + auto-crafters, crafting-grid crafting. Gaps: control X/V, quantum storage, remotes, probe/crayon/configurator polish |
 | potionexpansion | Slimefun-Addon-Community/PotionExpansion | Done | sight potions show ore paths via particles |
 | privatestorage | Slimefun-Addon-Community/PrivateStorage | Mostly done | StorageMechanics: persisted inventories + owner checks for safes/chests. Gap: verify all 24 tiers |
-| relicsofcthonia | FN-FAL113/RelicsOfCthonia | Partial | offhand uses + voiders work. Gaps: drop-condition RNG, piglin bartering, holocron protection checks |
+| relicsofcthonia | FN-FAL113/RelicsOfCthonia | Mostly done | offhand uses + voiders + full acquisition: nether mining/mob drops with upstream per-relic chances, condition 1-99 visible in lore, anti-farm placed-block tracking, piglin bartering with condition roll + rarity-tier rewards (all behaviorally tested). Deviation: per-relic source/reward tables are seed-deterministic (upstream randomizes per-install); protection-plugin hooks N/A on fabric |
 | sfcalc | Slimefun-Addon-Community/SFCalc | Data only | `/sfcalc` command not implemented |
 | simplematerialgenerators | Slimefun-Addon-Community/SimpleMaterialGenerators | **Done** | 8 passive generators → chest above, saved progress |
 | slimechem | Slimefun-Addon-Community/SlimeChem | Partial | caffeine effect; combiner/dissolver/cyclotron/RTG electric path. Gaps: full chemistry (isotope enrichment, molecule lab, element-specific behavior) |
