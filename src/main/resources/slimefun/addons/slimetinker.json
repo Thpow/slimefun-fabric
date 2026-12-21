@@ -1,7 +1,7 @@
 {
  "id": "slimetinker",
  "name": "SlimeTinker",
- "description": "SlimeTinker item, recipe, material, and trait metadata. Fabric supports recipe-defined melting of one held ingredient at the Smeltery Controller, recipe-defined liquid/cast combinations at the Spout, and the upstream Tool Table workflow: parts are inserted into the rod/binding/head slots, the preview shows the composed tool, crafting consumes one of each part, and breaking the table drops stored contents. Assembled tools use the upstream vanilla tool bases and visible material-composition name/lore, including the hardened/reinforced explosive-tool template branch. The Armour Table likewise assembles plates, gambeson, and mail links into visible-composition leather-based armour. Tool and armour progression is implemented for matching block breaks, tilling/pathing, and kill rewards: visible experience/level/modifier-slot lore updates, copper rods convert tool experience to player experience, and level promotion copies the promoted vanilla tier model/equipment components without mutating the item registry base (a deliberate vanilla-client-rule deviation from upstream base-type mutation). The Modification Station applies redstone/lapis/quartz/diamond/emerald/reinforced-plate modifiers with upstream material costs, free-slot consumption, and partial progress — all stored as visible lore lines. The Repair Bench consumes material-matched repair kits for one-third max-durability repair and the Swapping Station swaps head/plate/binder/rod parts with upstream type-mismatch and explosiveness rules, preserving visible level and modifier state. The smeltery multiblock is implemented with upstream semantics: 3x3x3 validation, lava-fueled tank (250/bucket, 1000 cap), per-tick melting of upstream material forms into insertion-ordered molten metals, exact-keyset batch-maximizing alloying, die/cast pouring with correct metal costs and burn rules, and purge/cycle controls. Modifier gameplay effects and material trait effects are not implemented.",
+ "description": "SlimeTinker item, recipe, material, and trait metadata. Fabric supports recipe-defined melting of one held ingredient at the Smeltery Controller, recipe-defined liquid/cast combinations at the Spout, and the upstream Tool Table workflow: parts are inserted into the rod/binding/head slots, the preview shows the composed tool, crafting consumes one of each part, and breaking the table drops stored contents. Assembled tools use the upstream vanilla tool bases and visible material-composition name/lore, including the hardened/reinforced explosive-tool template branch. The Armour Table likewise assembles plates, gambeson, and mail links into visible-composition leather-based armour. Tool and armour progression is implemented for matching block breaks, tilling/pathing, and kill rewards: visible experience/level/modifier-slot lore updates, copper rods convert tool experience to player experience, and level promotion copies the promoted vanilla tier model/equipment components without mutating the item registry base (a deliberate vanilla-client-rule deviation from upstream base-type mutation). The Modification Station applies redstone/lapis/quartz/diamond/emerald/reinforced-plate modifiers with upstream material costs, free-slot consumption, and partial progress \u2014 all stored as visible lore lines. The Repair Bench consumes material-matched repair kits for one-third max-durability repair and the Swapping Station swaps head/plate/binder/rod parts with upstream type-mismatch and explosiveness rules, preserving visible level and modifier state. The smeltery multiblock is implemented with upstream semantics: 3x3x3 validation, lava-fueled tank (250/bucket, 1000 cap), per-tick melting of upstream material forms into insertion-ordered molten metals, exact-keyset batch-maximizing alloying, die/cast pouring with correct metal costs and burn rules, and purge/cycle controls. Modifier gameplay effects and material trait effects are not implemented. Iridium links store damage taken and recharge inventory items on interact; infinitely-powerful plates grow enchantments; draconic stacks scale dragon damage.",
  "items": {
   "GROUT": {
    "base": "GRAVEL",
@@ -19628,7 +19628,7 @@
    ],
    "class": "UnplaceableBlock"
   },
-  "MAGNESIGHT™_TRAIT_PROP_LINKS_MAGNESIUM_DUST": {
+  "MAGNESIGHT\u2122_TRAIT_PROP_LINKS_MAGNESIUM_DUST": {
    "base": "PLAYER_HEAD",
    "texture": "c65cb185c641cbe74e70bce6e6a1ed90a180ec1a42034d5c4aed57af560fc83a",
    "name": {
@@ -19638,7 +19638,7 @@
       "color": 12529791
      },
      {
-      "text": "MagneSight™",
+      "text": "MagneSight\u2122",
       "color": 12529791
      }
     ]
@@ -19650,7 +19650,7 @@
       "color": 12529791
      },
      {
-      "text": "MagneSight™",
+      "text": "MagneSight\u2122",
       "color": 12529791
      }
     ]
@@ -33479,7 +33479,7 @@
      "color": 11184810
     },
     {
-     "text": "Range = Magnetism Level - (∆ Positivity/Negativity)",
+     "text": "Range = Magnetism Level - (\u2206 Positivity/Negativity)",
      "color": 11184810
     },
     {
@@ -33511,7 +33511,7 @@
      "color": 11184810
     },
     {
-     "text": "Range = Magnetism Level - (∆ Positivity/Negativity)",
+     "text": "Range = Magnetism Level - (\u2206 Positivity/Negativity)",
      "color": 11184810
     },
     {
@@ -33572,7 +33572,7 @@
      "color": 11184810
     },
     {
-     "text": "Range = Magnetism Level - (∆ Positivity/Negativity)",
+     "text": "Range = Magnetism Level - (\u2206 Positivity/Negativity)",
      "color": 11184810
     },
     {
@@ -33604,7 +33604,7 @@
      "color": 11184810
     },
     {
-     "text": "Range = Magnetism Level - (∆ Positivity/Negativity)",
+     "text": "Range = Magnetism Level - (\u2206 Positivity/Negativity)",
      "color": 11184810
     },
     {
@@ -34658,7 +34658,7 @@
      "color": 11184810
     },
     {
-     "text": "Range = Magnetism Level - (∆ Positivity/Negativity)",
+     "text": "Range = Magnetism Level - (\u2206 Positivity/Negativity)",
      "color": 11184810
     },
     {
@@ -34690,7 +34690,7 @@
      "color": 11184810
     },
     {
-     "text": "Range = Magnetism Level - (∆ Positivity/Negativity)",
+     "text": "Range = Magnetism Level - (\u2206 Positivity/Negativity)",
      "color": 11184810
     },
     {
@@ -34751,7 +34751,7 @@
      "color": 11184810
     },
     {
-     "text": "Range = Magnetism Level - (∆ Positivity/Negativity)",
+     "text": "Range = Magnetism Level - (\u2206 Positivity/Negativity)",
      "color": 11184810
     },
     {
@@ -34783,7 +34783,7 @@
      "color": 11184810
     },
     {
-     "text": "Range = Magnetism Level - (∆ Positivity/Negativity)",
+     "text": "Range = Magnetism Level - (\u2206 Positivity/Negativity)",
      "color": 11184810
     },
     {
@@ -41250,7 +41250,7 @@
     }
    ]
   },
-  "LADDER_SIMULATOR™_TRAIT_PROP_HEAD_INGOT_CAST_BOOMERITE": {
+  "LADDER_SIMULATOR\u2122_TRAIT_PROP_HEAD_INGOT_CAST_BOOMERITE": {
    "base": "PLAYER_HEAD",
    "texture": "c65cb185c641cbe74e70bce6e6a1ed90a180ec1a42034d5c4aed57af560fc83a",
    "name": {
@@ -41260,7 +41260,7 @@
       "color": 12529791
      },
      {
-      "text": "Ladder Simulator™",
+      "text": "Ladder Simulator\u2122",
       "color": 12529791
      }
     ]
@@ -41272,7 +41272,7 @@
       "color": 12529791
      },
      {
-      "text": "Ladder Simulator™",
+      "text": "Ladder Simulator\u2122",
       "color": 12529791
      }
     ]
@@ -44090,7 +44090,7 @@
      "color": 11184810
     },
     {
-     "text": "a [50 ÷ Haste Level]% chance to apply a stack of haste.",
+     "text": "a [50 \u00f7 Haste Level]% chance to apply a stack of haste.",
      "color": 11184810
     },
     {
@@ -44126,7 +44126,7 @@
      "color": 11184810
     },
     {
-     "text": "a [50 ÷ Haste Level]% chance to apply a stack of haste.",
+     "text": "a [50 \u00f7 Haste Level]% chance to apply a stack of haste.",
      "color": 11184810
     },
     {
@@ -81434,7 +81434,7 @@
   {
    "type": "SMELTERY",
    "group": "tinkers_traits",
-   "out": "MAGNESIGHT™_TRAIT_PROP_LINKS_MAGNESIUM_DUST",
+   "out": "MAGNESIGHT\u2122_TRAIT_PROP_LINKS_MAGNESIUM_DUST",
    "outCount": 1,
    "grid": [
     null,
@@ -88927,7 +88927,7 @@
   {
    "type": "SMELTERY",
    "group": "tinkers_traits",
-   "out": "LADDER_SIMULATOR™_TRAIT_PROP_HEAD_INGOT_CAST_BOOMERITE",
+   "out": "LADDER_SIMULATOR\u2122_TRAIT_PROP_HEAD_INGOT_CAST_BOOMERITE",
    "outCount": 1,
    "grid": [
     null,

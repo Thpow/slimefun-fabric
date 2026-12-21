@@ -45,7 +45,8 @@
     "TinkerKillXpMixin",
     "TinkerPlacedBlockMixin",
     "TinkerReflectMixin",
-    "TinkerCannotDropMixin"
+    "TinkerCannotDropMixin",
+    "TinkerHappyPiglinMixin"
   ],
   "injectors": {
     "defaultRequire": 1

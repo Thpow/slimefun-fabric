@@ -1948,26 +1948,7 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 30)
-    public void zzDiagnoseDimensions(GameTestHelper helper) {
-        var server = helper.getLevel().getServer();
-        var registry = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DIMENSION);
-        StringBuilder registered = new StringBuilder("DIMREGISTRY:");
-        for (var key : registry.keySet()) {
-            if (key.getNamespace().equals("slimefun")) {
-                registered.append(' ').append(key);
-            }
-        }
-        System.out.println(registered);
-        StringBuilder levels = new StringBuilder("LEVELS:");
-        for (var lvl : server.getAllLevels()) {
-            levels.append(' ').append(lvl.dimension().identifier());
-        }
-        System.out.println(levels);
-        helper.succeed();
-    }
-
-    @GameTest(maxTicks = 200)
+        @GameTest(maxTicks = 200)
     public void galactifunPadFuelsRocketAbove(GameTestHelper helper) {
         BlockPos pad = new BlockPos(1, 2, 1);
         helper.setBlock(pad, Blocks.DISPENSER);
@@ -2079,6 +2060,62 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void galactifunAnalyzerScanCompletesToBasicKnowledge(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        GalactifunSpace.Planet moon = GalactifunSpace.planetById("the_moon");
+        helper.assertTrue(moon != null, "moon planet registered");
+        GalactifunKnowledge.analyze(player, moon);
+        helper.assertTrue(GalactifunKnowledge.scanActive(player.getUUID(), "the_moon"),
+                "scan should be active after analyzer use");
+        GalactifunKnowledge.debugCompleteScans();
+        GalactifunKnowledge.tick();
+        helper.assertValueEqual(GalactifunKnowledge.levelOf(player.getUUID(), "the_moon"), "BASIC",
+                "completed scan grants BASIC knowledge");
+        helper.assertTrue(!GalactifunKnowledge.scanActive(player.getUUID(), "the_moon"),
+                "scan cleared after completion");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunLandingBumpsKnowledgeToBasic(GameTestHelper helper) {
+        // the bump logic itself: NONE -> BASIC, never downgrade
+        java.util.UUID id = java.util.UUID.randomUUID();
+        GalactifunKnowledge.bumpBasic(id, "mars");
+        helper.assertValueEqual(GalactifunKnowledge.levelOf(id, "mars"), "BASIC",
+                "landing on unknown world grants BASIC");
+        GalactifunKnowledge.set(id, "mars", "ADVANCED");
+        GalactifunKnowledge.bumpBasic(id, "mars");
+        helper.assertValueEqual(GalactifunKnowledge.levelOf(id, "mars"), "ADVANCED",
+                "bump never downgrades existing knowledge");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunOrbitalDistancesMatchUpstreamGeometry(GameTestHelper helper) {
+        GalactifunSpace.Planet earth = GalactifunSpace.planetById("earth");
+        GalactifunSpace.Planet moon = GalactifunSpace.planetById("the_moon");
+        GalactifunSpace.Planet mars = GalactifunSpace.planetById("mars");
+        GalactifunSpace.Planet io = GalactifunSpace.planetById("io");
+        long now = System.currentTimeMillis();
+        // moon-earth distance is bounded by the moon's orbit radius regardless of time
+        double moonDist = GalactifunSpace.distanceBetween(earth, moon, now);
+        helper.assertTrue(moonDist > 0 && moonDist <= 382_500 * 2,
+                "earth-moon distance within orbit geometry: " + moonDist);
+        // same-parent pair never exceeds sum of orbit radii and never zero-ish apart over time
+        double marsEarth = GalactifunSpace.distanceBetween(earth, mars, now);
+        helper.assertTrue(marsEarth > 50_000_000 && marsEarth < 400_000_000L,
+                "earth-mars distance within solar geometry: " + marsEarth);
+        // jupiter moons are far from earth (jupiter system scale)
+        double ioDist = GalactifunSpace.distanceBetween(earth, io, now);
+        helper.assertTrue(ioDist > 300_000_000L, "earth-io distance is jupiter-system scale: " + ioDist);
+        // distance is reflexive-symmetric
+        double reversed = GalactifunSpace.distanceBetween(io, earth, now);
+        helper.assertTrue(Math.abs(reversed - ioDist) < 1.0,
+                "distance symmetric: " + ioDist + " vs " + reversed);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void tinkerSolderRodToolCannotBeDropped(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
@@ -2113,6 +2150,92 @@ public final class SlimefunGameTest {
         net.minecraft.world.entity.item.ItemEntity result = player.drop(tool, false, net.minecraft.util.Prediction.SERVER_ONLY);
         helper.assertTrue(result != null, "normal tool should drop normally");
         helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void tinkerHappyPiglinNeverTargetsCalmingPlayer(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        net.minecraft.world.entity.monster.piglin.Piglin piglin =
+                new net.minecraft.world.entity.monster.piglin.Piglin(
+                        net.minecraft.world.entity.EntityTypes.PIGLIN, level);
+        piglin.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        level.addFreshEntity(piglin);
+        // stand-in attackable target (mock players fail 26.3 target validation)
+        net.minecraft.world.entity.monster.zombie.Zombie target =
+                new net.minecraft.world.entity.monster.zombie.Zombie(level);
+        target.setPos(pos.getX() + 1.5, pos.getY(), pos.getZ() + 0.5);
+        level.addFreshEntity(target);
+        // untagged control: targeting works
+        piglin.setTarget(target);
+        helper.assertTrue(piglin.getTargetUnchecked() == target, "untagged piglin should target");
+        piglin.setTarget(null);
+        // tagged: target is cancelled (upstream EntityTargetLivingEntityEvent cancel)
+        piglin.addTag("slimefun_happy_piglin_" + target.getUUID());
+        piglin.setTarget(target);
+        helper.assertTrue(piglin.getTargetUnchecked() == null, "tagged piglin must not target tagged entity");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void tinkerSilverLevelUpAddsRandomEnchantments(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKSILVER"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        int levels = 0;
+        for (int i = 0; i < 300; i++) {
+            TinkerProgression.addExp(tool, 25, player);
+            var ench = tool.getOrDefault(net.minecraft.core.component.DataComponents.ENCHANTMENTS,
+                    net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+            if (!ench.isEmpty()) {
+                levels = 1;
+                break;
+            }
+        }
+        helper.assertTrue(levels == 1, "silver head level-up should add random enchantments");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void tinkerDraconiumHeadScalesWithDraconicStacks(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_SWORDREINFORCED_DRACONIUM"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        float baseDamage = attackDragonOnce(helper, player, tool, new BlockPos(1, 2, 1));
+        TinkerTraits.Draconic.increment(player.getUUID());
+        TinkerTraits.Draconic.increment(player.getUUID());
+        float stackedDamage = attackDragonOnce(helper, player, tool, new BlockPos(2, 2, 1));
+        helper.assertTrue(stackedDamage > baseDamage,
+                "draconic stacks should boost dragon damage: " + baseDamage + " -> " + stackedDamage);
+        helper.succeed();
+    }
+
+    private static float attackDragonOnce(GameTestHelper helper, net.minecraft.server.level.ServerPlayer player,
+            ItemStack weapon, BlockPos rel) {
+        var level = helper.getLevel();
+        net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon =
+                new net.minecraft.world.entity.boss.enderdragon.EnderDragon(
+                        net.minecraft.world.entity.EntityTypes.ENDER_DRAGON, level);
+        BlockPos pos = helper.absolutePos(rel);
+        dragon.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        dragon.setNoAi(true);
+        level.addFreshEntity(dragon);
+        player.getInventory().setItem(0, weapon.copy());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, weapon.copy());
+        player.resetAttackStrengthTicker();
+        for (int i = 0; i < 30; i++) {
+            player.tick();
+        }
+        float before = dragon.getHealth();
+        clearInvulnerability(dragon);
+        player.attack(dragon);
+        return before - dragon.getHealth();
     }
 
     private static float attackZombieOnce(GameTestHelper helper, net.minecraft.server.level.ServerPlayer player,
@@ -2450,6 +2573,159 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    /** SlimeTinker plateSingInfinity: damage taken accumulates; at the enchant-count
+     *  threshold a random enchantment increments and the store resets. */
+    @GameTest(maxTicks = 80)
+    public void tinkerInfinityPlateAccumulatesDamageIntoEnchants(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        ItemStack chest = TinkerTools.buildArmour(
+                SlimefunItems.stack("PART_PLATES_CHESTPLATEINFINITY_SINGULARITY"),
+                SlimefunItems.stack("PART_GAMBESON_STRING"),
+                SlimefunItems.stack("PART_LINKS_ALUMINUM"));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        // Pre-seed the hidden store just below the base threshold (2000 with 0 enchants),
+        // merging into the existing identity tag.
+        ItemStack equipped = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        net.minecraft.world.item.component.CustomData existingData = equipped.get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        net.minecraft.nbt.CompoundTag tag = existingData == null ? new net.minecraft.nbt.CompoundTag()
+                : existingData.copyTag();
+        tag.putInt("tinker_inf_powerful", 1999);
+        equipped.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(tag));
+        int beforeEnchants = equipped.getEnchantments().entrySet().stream()
+                .mapToInt(java.util.Map.Entry::getValue).sum();
+        var sources = helper.getLevel().damageSources();
+        clearInvulnerability(player);
+        player.hurtServer(helper.getLevel(), sources.fall(), 5.0f);
+        int afterEnchants = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)
+                .getEnchantments().entrySet().stream()
+                .mapToInt(java.util.Map.Entry::getValue).sum();
+        helper.assertTrue(afterEnchants > beforeEnchants,
+                "infinity plate should increment a random enchantment at threshold (before="
+                        + beforeEnchants + ", after=" + afterEnchants + ")");
+        helper.succeed();
+    }
+
+    /** SlimeTinker iridium links: damage taken accumulates a hidden charge store,
+     *  and right-clicking drains it into rechargeable items (upstream linksIridium). */
+    @GameTest(maxTicks = 80)
+    public void tinkerIridiumLinksStoreAndRechargeInventory(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        ItemStack chest = TinkerTools.buildArmour(
+                SlimefunItems.stack("PART_PLATES_CHESTPLATESTEEL"),
+                SlimefunItems.stack("PART_GAMBESON_STRING"),
+                SlimefunItems.stack("PART_LINKS_IRIDIUM"));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        ItemStack jetpack = SlimefunItems.stack("DURALUMIN_JETPACK");
+        player.getInventory().setItem(0, jetpack);
+        var sources = helper.getLevel().damageSources();
+        clearInvulnerability(player);
+        player.hurtServer(helper.getLevel(), sources.fall(), 10.0f);
+        net.minecraft.world.item.component.CustomData data = player.getItemBySlot(
+                net.minecraft.world.entity.EquipmentSlot.CHEST).get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        int stored = data == null ? 0 : data.copyTag().getInt("tinker_unconventional").orElse(0);
+        helper.assertTrue(stored > 0, "iridium links should store damage taken, stored=" + stored);
+        helper.assertTrue(com.slimefun.fabric.ItemCharge.getCharge(
+                player.getInventory().getItem(0)) == 0, "jetpack should start uncharged");
+        try {
+            var m = TinkerModifierEffects.class.getDeclaredMethod("runInteractTraits",
+                    net.minecraft.server.level.ServerPlayer.class);
+            m.setAccessible(true);
+            m.invoke(null, player);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+        float charge = com.slimefun.fabric.ItemCharge.getCharge(player.getInventory().getItem(0));
+        helper.assertTrue(charge > 0, "interact should drain the store into the jetpack, charge=" + charge);
+        net.minecraft.world.item.component.CustomData afterData = player.getItemBySlot(
+                net.minecraft.world.entity.EquipmentSlot.CHEST).get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        int afterStored = afterData == null ? 0 : afterData.copyTag().getInt("tinker_unconventional").orElse(0);
+        helper.assertTrue(afterStored < stored,
+                "store should drain: " + stored + " -> " + afterStored);
+        helper.succeed();
+    }
+
+    /** SlimeTinker segganesson links: killing blows store souls, souls boost
+     *  damage against monsters (upstream linksSegganesson, incl. its 10000 jump). */
+    @GameTest(maxTicks = 120)
+    public void tinkerSegganessonLinksSoulsBoostMonsterDamage(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        ItemStack chest = TinkerTools.buildArmour(
+                SlimefunItems.stack("PART_PLATES_CHESTPLATESTEEL"),
+                SlimefunItems.stack("PART_GAMBESON_STRING"),
+                SlimefunItems.stack("PART_LINKS_SEGGANESSON"));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        ItemStack sword = new ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+        float base = attackZombieOnce(helper, player, sword, new BlockPos(1, 2, 1));
+        // Seed souls as if many kills happened (verifies the damage-bonus half).
+        ItemStack equipped = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        net.minecraft.world.item.component.CustomData data = equipped.get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        net.minecraft.nbt.CompoundTag tag = data == null ? new net.minecraft.nbt.CompoundTag()
+                : data.copyTag();
+        tag.putLong("tinker_souls", 10000L);
+        equipped.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(tag));
+        float boosted = attackZombieOnce(helper, player, sword, new BlockPos(2, 2, 1));
+        helper.assertTrue(boosted > base * 1.5f,
+                "souls should boost monster damage: base=" + base + " boosted=" + boosted);
+        helper.succeed();
+    }
+
+    /** SlimeTinker hyperbolic: with 8+ tesseract plates/links worn, stored charge
+     *  cancels incoming damage entirely and drains (upstream hyperbolic). */
+    @GameTest(maxTicks = 80)
+    public void tinkerHyperbolicChargeCancelsDamage(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[] {
+                net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+            String platePart = switch (slot) {
+                case HEAD -> "PART_PLATES_HELMETTESSERACTING_MATERIAL";
+                case CHEST -> "PART_PLATES_CHESTPLATETESSERACTING_MATERIAL";
+                case LEGS -> "PART_PLATES_LEGGINGSTESSERACTING_MATERIAL";
+                default -> "PART_PLATES_BOOTSTESSERACTING_MATERIAL";
+            };
+            ItemStack piece = TinkerTools.buildArmour(
+                    SlimefunItems.stack(platePart),
+                    SlimefunItems.stack("PART_GAMBESON_STRING"),
+                    SlimefunItems.stack("PART_LINKS_TESSERACTING_MATERIAL"));
+            player.setItemSlot(slot, piece);
+        }
+        // Seed every piece's store with 50 charge (the count reaches 8 only on the
+        // last-processed piece, matching upstream semantics).
+        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[] {
+                net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+            ItemStack armorPiece = player.getItemBySlot(slot);
+            net.minecraft.world.item.component.CustomData data = armorPiece.get(
+                    net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            net.minecraft.nbt.CompoundTag tag = data == null ? new net.minecraft.nbt.CompoundTag()
+                    : data.copyTag();
+            tag.putInt("tinker_hyperbolic", 50);
+            armorPiece.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                    net.minecraft.world.item.component.CustomData.of(tag));
+        }
+        var sources = helper.getLevel().damageSources();
+        float before = player.getHealth();
+        clearInvulnerability(player);
+        player.hurtServer(helper.getLevel(), sources.fall(), 4.0f);
+        helper.assertTrue(player.getHealth() >= before,
+                "hyperbolic charge should cancel damage: before=" + before + " after=" + player.getHealth());
+        helper.succeed();
+    }
 
     private java.util.List<ItemStack> breakAndCollect(net.minecraft.server.level.ServerPlayer player,
             GameTestHelper helper, BlockPos rel, net.minecraft.world.level.block.Block block) {

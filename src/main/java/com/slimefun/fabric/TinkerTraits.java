@@ -24,6 +24,36 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class TinkerTraits {
 
+    /** Pre-reduction incoming damage by player, captured at hurtServer HEAD:
+     *  upstream EventFriend.initialDamage is the pre-reduction event damage. */
+    public static final java.util.Map<java.util.UUID, Float> PRE_REDUCTION =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+
+    /** Upstream draconic stacks: per-player hit count with a 15s falloff
+     *  (upstream stores these in player PDC; in-memory here, deviation: reset
+     *  on restart/relog). */
+    public static final class Draconic {
+        private static final java.util.Map<java.util.UUID, int[]> STACKS = new java.util.concurrent.ConcurrentHashMap<>();
+        private static final java.util.Map<java.util.UUID, Long> FALLOFF = new java.util.concurrent.ConcurrentHashMap<>();
+
+        public static void increment(java.util.UUID player) {
+            int[] box = STACKS.computeIfAbsent(player, k -> new int[1]);
+            box[0]++;
+            FALLOFF.put(player, System.currentTimeMillis() + 15_000);
+        }
+
+        public static int activeStacks(java.util.UUID player) {
+            Long falloff = FALLOFF.get(player);
+            if (falloff == null || falloff < System.currentTimeMillis()) {
+                return 0;
+            }
+            int[] box = STACKS.get(player);
+            return box == null ? 0 : box[0];
+        }
+    }
+
+
     public static final int TICK_RATE = 40; // upstream RUNNABLE_TICK_RATE
 
     /** Upstream EventFriend: mutable per-event context shared by all trait handlers. */

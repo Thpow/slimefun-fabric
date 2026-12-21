@@ -257,6 +257,7 @@ public final class TinkerProgression {
             promoted = promote(stack, level);
             player.sendSystemMessage(Component.literal(
                     "Your Tinker's tool has leveled up! +1 Modifier Slot"));
+            silverChecks(stack, player);
         } else {
             exp += amount;
         }
@@ -264,6 +265,32 @@ public final class TinkerProgression {
         if (promoted) {
             player.sendSystemMessage(Component.literal("Your tool has been promoted!"));
         }
+    }
+
+    /** Upstream Experience#silverChecks: on level-up a silver/silver-singularity
+     *  head (tool) or links (armour) grants 1 (or 1-3 for singularity) random
+     *  enchantment increments. */
+    private static void silverChecks(ItemStack stack, ServerPlayer player) {
+        boolean tool = isTool(stack);
+        String material = TinkerTools.materialFromVisibleLore(stack, tool ? 'H' : 'L');
+        if (material == null || !(material.equals("SILVER") || material.equals("SILVER_SINGULARITY"))) {
+            return;
+        }
+        int number = material.equals("SILVER_SINGULARITY") ? 3 : 1;
+        int count = java.util.concurrent.ThreadLocalRandom.current().nextInt(1, number + 1);
+        var registry = player.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        java.util.List<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>> all = new java.util.ArrayList<>();
+        registry.listElements().forEach(all::add);
+        for (int i = 0; i < count; i++) {
+            var enchant = all.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(all.size()));
+            var enchantments = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(
+                    stack.getOrDefault(net.minecraft.core.component.DataComponents.ENCHANTMENTS,
+                            net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY));
+            enchantments.set(enchant, enchantments.getLevel(enchant) + 1);
+            stack.set(net.minecraft.core.component.DataComponents.ENCHANTMENTS, enchantments.toImmutable());
+        }
+        player.sendSystemMessage(Component.literal(
+                "It also gained [" + count + "] random enchantment(s)! Hope it's good :>"));
     }
 
     private static boolean promote(ItemStack stack, int level) {
