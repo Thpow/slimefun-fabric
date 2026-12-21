@@ -143,7 +143,14 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
             for (int i = 0; i < 36; i++) {
                 ItemStack stack = contents.getItem(i / 6 * 9 + i % 6);
                 Ingredient cell = pattern.cells()[i];
-                if (cell == null ? !stack.isEmpty() : !cell.matches(stack)) continue next;
+                if (cell == null) {
+                    if (!stack.isEmpty()) continue next;
+                } else {
+                    if (stack.isEmpty() || !cell.matchesIgnoreCount(stack)) {
+                        SlimefunMod.LOGGER.info("Mismatch at cell {}: expected {}, found {}", i, cell.sfId(), SlimefunItems.idOf(stack));
+                        continue next;
+                    }
+                }
             }
             if (!Researches.isUnlocked(player, pattern.id())) return;
             for (int i = 0; i < 36; i++) contents.removeItem(i / 6 * 9 + i % 6, 1);
