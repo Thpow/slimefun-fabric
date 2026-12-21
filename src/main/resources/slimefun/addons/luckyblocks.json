@@ -1,7 +1,7 @@
 {
  "id": "luckyblocks",
  "name": "LuckyBlocks",
- "description": "Lucky Blocks: place and break them for random surprises (loot, mobs, traps, and worse). The random surprise/loot-table mechanic and world-generation spawns are not implemented in this port; the blocks currently break as decorative heads.",
+  "description": "Lucky Blocks roll their configured weighted item, mob, effect, explosion, and XP outcomes when broken. Configurable chunk-population world generation is not implemented.",
  "items": {
   "LUCKY_BLOCK": {
    "base": "PLAYER_HEAD",
