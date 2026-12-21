@@ -2554,4 +2554,23 @@ public final class SlimefunGameTest {
                 "the chopping counter should emit chopped banana");
         helper.succeed();
     }
+
+    /** A dissolved water molecule yields one of its source-defined elements and is consumed. */
+    @GameTest(maxTicks = 20)
+    public void slimechemDissolverBreaksMoleculeIntoElements(GameTestHelper helper) {
+        var state = new net.minecraft.nbt.CompoundTag();
+        var input = new net.minecraft.nbt.ListTag();
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("MOLECULE_WATER")));
+        state.put("in", input);
+
+        helper.assertTrue(ChemReactions.tick("CHEMICAL_DISSOLVER", state, net.minecraft.util.RandomSource.create(1)),
+                "the dissolver should process a molecule into one of its constituent elements");
+        var output = state.getListOrEmpty("out");
+        String result = SlimefunItems.idOf(
+                com.slimefun.fabric.electric.Electric.decodeStack(output.getCompoundOrEmpty(0)));
+        helper.assertTrue("ELEMENT_HYDROGEN".equals(result) || "ELEMENT_OXYGEN".equals(result),
+                "dissolving water should yield hydrogen or oxygen");
+        helper.assertTrue(state.getListOrEmpty("in").isEmpty(), "the water molecule should be consumed");
+        helper.succeed();
+    }
 }
