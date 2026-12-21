@@ -1,7 +1,7 @@
 {
  "id": "foxymachines",
  "name": "FoxyMachines",
- "description": "Machines, tools, weapons and bosses. Implemented: Electric Wind Staff (charged dash), Electric Fire Staff + II (charged small/large fireballs), Healing Bow (arrow hit heals the entity), Acri Arcum (2x glowing arrows, blindness + armor-bypass share on hit), Berry Bush Trimmer (trim bushes, no contact damage, shear wear), Custom Mobs & Bosses, Sacrificial Altar ritual, Forcefield Dome, Chunk Loaders. NOTE: ghost blocks (200+ auto-generated variants) are omitted; improvement forge, potion mixer, gold refinery, wands (fill/sponge/position selector), remote controller, and sword abilities are not implemented in this port - items register and craft but are cosmetic.",
+ "description": "Machines, tools, weapons and bosses. Implemented in part: custom mob drops via named vanilla entities, altar death drops, a 32-block barrier shell, and chunk-loader break cleanup. Vanilla-client limits prevent faithful boss attack patterns, boss bars, spawn-egg composition, altar soul-torch protection/particles, dome protection checks and exact energy consumption; chunk-loader placement force-loading is not wired yet. Ghost blocks are omitted; improvement forge, potion mixer, gold refinery, wands, remote controller and sword abilities are outside this port slice.",
  "items": {
   "ELECTRIC_WIND_STAFF": {
    "base": "BLAZE_ROD",

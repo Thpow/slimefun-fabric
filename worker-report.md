@@ -1,37 +1,26 @@
 # Worker Report: FoxyMachines Entities, Bosses & Big Structures
 
-## Overview
-Ported the remaining core gameplay mechanics for **FoxyMachines**:
-1. **Custom Mobs & Bosses**: Pixie, Pixie Queen, Helldog, Headless Horseman, and Ridden Skeleton Horse composed from vanilla entities (Vex, Wolf, Skeleton) with custom names, attributes, custom death drop handlers (`PIXIE_QUEEN_HEART`, `PIXIE_DUST`, etc.), and drop clear logic.
-2. **Sacrificial Altar Ritual**: Entity deaths (Rabbits, Wither Skeletons, Foxes, Magma Cubes, Parrots, Players) occurring near a sacrificial altar (polished blackstone pressure plate associated with soul torch and altar blocks) drop themed addon items (`CURSED_RABBIT_PAW`, `HUMAN_SKULL`, `UNHOLY_WITHER_SKELETON_BONE`, `POLAR_FOX_HIDE`, `MAGMA_ESSENCE`, `PARROT_FEATHER`, `BLOOD`) with soul fire particle effects.
-3. **Forcefield Dome**: 32-block radius protective barrier shell (`ForcefieldDome`) driven by electric network power state and right-click activation/deactivation.
-4. **Chunk Loaders**: Placeable chunk loader machines (`ChunkLoader`) that force-load chunks upon placement and un-force-load / clear storage data upon breaking.
+## Scope findings
+Reviewed upstream custom mobs/bosses (`Pixie`, `PixieQueen`, `Helldog`, `HeadlessHorseman`, `RiddenSkeletonHorse`), `SacrificialAltarListener`, `ForcefieldDome`, and `ChunkLoader`/`ChunkLoadListener`.
 
-## Upstream References
-- Upstream source: `../upstream/foxymachines`
-- Key files referenced:
-  - `me.gallowsdove.foxymachines.abstracts.CustomMob` & `CustomBoss`
-  - `me.gallowsdove.foxymachines.implementation.mobs.*` (Pixie, PixieQueen, Helldog, HeadlessHorseman, RiddenSkeletonHorse)
-  - `me.gallowsdove.foxymachines.listeners.SacrificialAltarListener`
-  - `me.gallowsdove.foxymachines.implementation.machines.ForcefieldDome`
-  - `me.gallowsdove.foxymachines.implementation.machines.ChunkLoader`
+The checkout already contains `FoxyMobs`, `FoxyAltar`, `FoxyDome`, and `FoxyChunk`. They provide a partial port: custom-named entity death drops, some altar death drops, a radius-32 barrier shell, and chunk-loader break cleanup. They do not implement boss patterns, mounted horseman composition, spawn egg handling, full upstream altar outcomes, or chunk force-loading on placement. The upstream dome also checks protection permissions and consumes exactly 6000 energy per tick while active; current runtime approximates this with the generic machine powered flag. These limits are documented in the addon description.
 
-## Deviations
-- Custom mobs/bosses are composed from vanilla entity types (Vex, Wolf, Skeleton) with custom names, attributes, and drop hooks due to vanilla-client server-side port constraints.
-- Forcefield dome manages barrier block shells and respects electric power network state.
-- Chunk loader utilizes Fabric chunk force-loading and Slimefun storage state cleanup.
+## Vanilla entity mapping
+- Pixie and Pixie Queen map to Vex; Queen drops its heart and experience bottle items, but its boss bar, patterns, projectiles, summons, and explosion/thorns immunities are absent.
+- Helldog maps to Wolf; Headless Horseman maps to Skeleton. Their upstream combat behavior and the Horseman’s skeleton horse mount are not composed by the current implementation.
+- This is intentionally described as partial: no custom entity types are registered because clients remain vanilla.
 
-## Test List
-Behavioral GameTests added in `SlimefunGameTest.java`:
-- `foxymobAltarRitualDropsItem`
-- `foxymobChunkLoaderBreakClearsData`
-- `foxymobCustomMobPixieQueenDeath`
+## Test
+Appended `foxymobForcefieldShellGeometry` to check the implemented 31–32 block shell boundary. Existing altar, chunk-break, and Queen-death tests remain. No Gradle command was run, per task instructions.
 
 ## WIRING
-Add the following lines to `SlimefunMod.java` (e.g., alongside `new FoxyMachinesMechanics().onInitialize();`):
+Existing runtime classes need integrator startup wiring in `SlimefunMod.java`:
+
 ```java
 new FoxyMobs().onInitialize();
 new FoxyAltar().onInitialize();
 new FoxyDome().onInitialize();
 new FoxyChunk().onInitialize();
 ```
+
+`FoxyChunk` currently handles break cleanup only; placement force-loading requires additional runtime wiring and implementation.
