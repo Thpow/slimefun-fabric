@@ -6,6 +6,6 @@
    "type": "minecraft:fixed",
    "biome": "minecraft:the_end"
   },
-  "settings": "minecraft:overworld"
+  "settings": "slimefun:the_moon"
  }
 }

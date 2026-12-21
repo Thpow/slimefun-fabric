@@ -1948,26 +1948,7 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 30)
-    public void zzDiagnoseDimensions(GameTestHelper helper) {
-        var server = helper.getLevel().getServer();
-        var registry = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DIMENSION);
-        StringBuilder registered = new StringBuilder("DIMREGISTRY:");
-        for (var key : registry.keySet()) {
-            if (key.getNamespace().equals("slimefun")) {
-                registered.append(' ').append(key);
-            }
-        }
-        System.out.println(registered);
-        StringBuilder levels = new StringBuilder("LEVELS:");
-        for (var lvl : server.getAllLevels()) {
-            levels.append(' ').append(lvl.dimension().identifier());
-        }
-        System.out.println(levels);
-        helper.succeed();
-    }
-
-    @GameTest(maxTicks = 200)
+        @GameTest(maxTicks = 200)
     public void galactifunPadFuelsRocketAbove(GameTestHelper helper) {
         BlockPos pad = new BlockPos(1, 2, 1);
         helper.setBlock(pad, Blocks.DISPENSER);
