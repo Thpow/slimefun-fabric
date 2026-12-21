@@ -2623,6 +2623,19 @@ public final class SlimefunGameTest {
         });
     }
 
+    /** ClayTech electric machines: upstream-verified recipes through the real tickMachine path.
+     *  StoneCrusher 2s cobble->gravel (16e/128cap), ElementExtracter 10s dirt3/coal8/sand10
+     *  -> elements (64e/1024cap), FoodChalking 8s raw tea->powder (32e/512cap). */
+    @GameTest(maxTicks = 40)
+    public void claytechElectricMachines(GameTestHelper helper) throws ReflectiveOperationException {
+        warfareProcess(helper, "CT_CLAY_ELECTRIC_STONE_CRUSHER", 4, "GRAVEL", 1, new ItemStack(Items.COBBLESTONE));
+        warfareProcess(helper, "CT_CLAY_ELEMENT_EXTRACTER", 20, "CT_ELEMENT_OXYGEN", 1,
+                new ItemStack(Items.DIRT, 3));
+        warfareProcess(helper, "CT_CLAY_FOOD_CHALKING_MACHINE", 16, "CT_TEA_POWDER", 1,
+                SlimefunItems.stack("CT_RAW_TEA"));
+        helper.succeed();
+    }
+
     private static void forceClientLoaded(net.minecraft.server.level.ServerPlayer player) {
         try {
             var connection = player.connection;
@@ -4041,7 +4054,12 @@ public final class SlimefunGameTest {
             helper.assertTrue((boolean) tick.invoke(null, storage, helper.getLevel(), id, id, cfg), id + " stalled");
         }
         var output = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0));
-        helper.assertTrue(product.equals(SlimefunItems.idOf(output)) && output.getCount() == count, id + " wrong output");
+        String outputId = SlimefunItems.idOf(output);
+        if (outputId == null) {
+            outputId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(output.getItem()).getPath().toUpperCase(java.util.Locale.ROOT);
+        }
+        helper.assertTrue(product.equals(outputId) && output.getCount() == count,
+                id + " wrong output: " + outputId + " x" + output.getCount());
     }
 
     @GameTest(maxTicks = 40)
