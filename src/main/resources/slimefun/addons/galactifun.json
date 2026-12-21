@@ -1,7 +1,7 @@
 {
  "id": "galactifun",
  "name": "Galactifun",
- "description": "Galactifun: rockets, space suits, gases and planetary machinery. Alien worlds do not exist in this port: world-gen resources are geo-mineable instead, and the Atmospheric Harvester extracts a specific gas from a thematically matching catalyst block instead of passively generating gases by planet. The space-travel core loop is ported: eight planet dimensions (data-driven noise generation with per-planet surface blocks), per-planet gravity (jump boost/slow falling), cold/heat/radiation atmospheric effects reduced by suit upgrade stats, suit oxygen drain with doubling suffocation damage, launch pad fuel+cargo loading, rocket tier fuel capacities/efficiencies matching upstream exactly, world selection with chat coordinate input, the 200-tick launch countdown, entity carry-over within 5 blocks and the landing chest with remaining fuel/rocket/cargo. Deviations: planetary terrain uses patched overworld noise instead of upstream custom worldgen; distances are static orbit values instead of live orbital positions; the launch armor-stand animation, knowledge levels, stargates, relic structures and protection hooks are not yet ported. Assembly Table, Oxygen Filler and powered gas machinery remain in progress. GameTest harness note: datapack dimensions only generate on real servers (the gametest framework uses a fixed dimension set), so atmosphere behavior is tested through the per-player tick path directly.",
+ "description": "Galactifun: rockets, space suits, gases and planetary machinery. World-gen resources are geo-mineable and the Atmospheric Harvester uses catalyst blocks instead of planetary gas composition. The space-travel core loop is ported: eight planet dimensions (data-driven noise generation with per-planet surface blocks), per-planet gravity (jump boost/slow falling), cold/heat/radiation atmospheric effects reduced by suit upgrade stats, suit oxygen drain with doubling suffocation damage, launch pad fuel+cargo loading, rocket tier fuel capacities/efficiencies matching upstream exactly, world selection with chat coordinate input, the 200-tick launch countdown, entity carry-over within 5 blocks and the landing chest with remaining fuel/rocket/cargo. Deviations: planetary terrain uses patched overworld noise instead of upstream custom worldgen; distances are static orbit values instead of live orbital positions; the launch armor-stand animation, knowledge levels, stargates, relic structures and protection hooks are not yet ported. Use the powered Assembly Table book for exact 6x6 patterns instead of guide thumbnails; items return on close. The Oxygen Filler uses one supplied oxygen gas per unit instead of checking breathable air. The Electrolyzer splits materials; the Chemical Reactor reverses gas and bucket conversions (legacy recipe previews may show splitting). Processing requires consecutive matching inputs over powered ticks, with no idle draw.",
  "items": {
   "GF_MOON_DUST": {
    "base": "LIGHT_GRAY_CONCRETE_POWDER",
@@ -1277,6 +1277,34 @@
    "class": "SlimefunItem"
   },
   "GF_ASSEMBLY_TABLE": {
+   "assembly6": {
+    "key": {
+     "C":"GF_REINFORCED_CHANNEL", "D":"GF_DIAMOND_CIRCUIT", "N":"GF_NOZZLE", "P":"REINFORCED_PLATE",
+     "F":"minecraft:flint_and_steel", "S":"GF_SPARK_PLUG", "s":"GF_SPARK_PLUG_2", "p":"GF_SPACE_GRADE_PLATE",
+     "G":"SOLAR_GENERATOR_4", "B":"GF_BLISTERING_VOLCANIC_INGOT", "A":"GF_ALUMINUM_COMPOSITE",
+     "I":"STEEL_INGOT", "U":"GF_ADVANCED_PROCESSING_UNIT", "L":"GF_LAPIS_CIRCUIT", "O":"GF_OXYGEN_REGENERATOR",
+     "T":"minecraft:redstone_torch", "g":"GF_GLOWSTONE_CIRCUIT", "W":"GF_TUNGSTEN_CARBIDE", "d":"SYNTHETIC_DIAMOND",
+     "c":"CARBONADO", "H":"GF_HEAVY_DUTY_SHEET", "X":"GF_ULTRA_DUTY_SHEET", "E":"GF_ENDER_BLOCK",
+     "l":"GF_LASERITE", "f":"GF_FUSION_PELLET", "n":"GF_NOSE_CONE", "t":"GF_FUEL_TANK", "a":"GF_FUEL_TANK_2",
+     "M":"GF_LIFE_SUPPORT_MODULE", "1":"GF_ROCKET_ENGINE", "2":"GF_ROCKET_ENGINE_2", "3":"GF_ROCKET_ENGINE_3",
+     "R":"GF_FUSION_REACTOR", "K":"ENERGIZED_CAPACITOR", "i":"GF_ION_ENGINE"
+    },
+    "patterns": {
+     "GF_ROCKET_ENGINE": [".CCCC.","..CC..",".DNND.",".PFFP.","P....P","P....P"],
+     "GF_ROCKET_ENGINE_2": [".CCCC.","..CC..",".DNND.",".PSSP.","P....P","P....P"],
+     "GF_ROCKET_ENGINE_3": [".CCCC.","..CC..",".DNND.",".pssp.","p....p","p....p"],
+     "GF_ION_ENGINE": ["GCCCCG","..CC..",".DNND.",".pBBp.","p....p","pA..Ap"],
+     "GF_LIFE_SUPPORT_MODULE": ["IICCII","IUCCUI","ILOOLI","ILOOLI","IUCCUI","IICCII"],
+     "GF_NOSE_CONE": ["..TT..","..AA..",".AggA.","A....A","A....A","A....A"],
+     "GF_DIAMOND_ANVIL_CELL": ["WWWWWW","dccccd",".dccd.",".dccd.","dccccd","WWWWWW"],
+     "GF_STARGATE_RING": ["XXXXXX","XEEEEX","XEEEEX","XEEEEX","XEEEEX","XXXXXX"],
+     "GF_FUSION_REACTOR": ["XXUUXX","XBllBX","XlfflX","XlfflX","XBllBX","XXXXXX"],
+     "GF_ROCKET_TIER_ONE": ["..nn..","..HH..",".HUUH.","HtMMtH","HttttH","H.11.H"],
+     "GF_ROCKET_TIER_TWO": ["..nn..","..HH..",".HUUH.","HtMMtH","HttttH","H.22.H"],
+     "GF_ROCKET_TIER_THREE": ["..nn..","..XX..",".HUUX.","XaMMaX","XattaX","X.33.X"],
+     "GF_ION_ROCKET": ["..nn..","..XX..",".HUUX.","XRMMKX","XattaX","X.ii.X"]
+    }
+   },
    "base": "SMITHING_TABLE",
    "name": {
     "text": "Assembly Table",
