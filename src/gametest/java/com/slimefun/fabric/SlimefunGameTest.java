@@ -1724,6 +1724,316 @@ public final class SlimefunGameTest {
         }
     }
 
+    /** SlimeTinker durability: damage that would break a Tinker's tool caps it
+     *  at max - 1 (broken state) instead of destroying it, and a maxed
+     *  reinforced-plate modification always cancels durability damage. */
+    @GameTest(maxTicks = 50)
+    public void tinkerDurabilityCapsBrokenStateAndPlateCancels(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        int max = tool.getMaxDamage();
+        tool.setDamageValue(max - 5);
+        tool.hurtAndBreak(10, helper.getLevel(), player, item -> {});
+        helper.assertTrue(!tool.isEmpty() && tool.getDamageValue() == max - 1,
+                "lethal damage should cap at max-1, got damage "
+                        + (tool.isEmpty() ? -1 : tool.getDamageValue()) + " of " + max);
+        helper.assertTrue(TinkerModifierEffects.isTinkersBroken(tool),
+                "tool at max-1 damage should count as broken");
+
+        // Level-10 plate (100% protection) on a fresh tool: no damage at all.
+        ItemStack plated = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        applyMod(plated, "MOD_PLATE", 10);
+        plated.hurtAndBreak(10, helper.getLevel(), player, item -> {});
+        helper.assertTrue(plated.getDamageValue() == 0,
+                "level-10 plate should always cancel durability damage, got " + plated.getDamageValue());
+
+        // Broken non-duralumin tool cannot break blocks.
+        helper.assertTrue(TinkerModifierEffects.isBrokenAndUseless(tool),
+                "broken iron tool should be useless");
+        helper.succeed();
+    }
+
+    /** SlimeTinker diamond modification: max level always reflects attacker
+     *  damage back and cancels the player's damage. */
+    @GameTest(maxTicks = 60)
+    public void tinkerDiamondModReflectsDamage(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var level = helper.getLevel();
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_SWORDIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        setModLevel(tool, "DIAMOND", 4);
+        player.getInventory().setItem(0, tool);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+
+        level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+        net.minecraft.world.entity.monster.zombie.Zombie zombie = new net.minecraft.world.entity.monster.zombie.Zombie(level);
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        zombie.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        level.addFreshEntity(zombie);
+        zombie.setPersistenceRequired();
+        float zombieHealth = zombie.getHealth();
+        float playerHealth = player.getHealth();
+
+        // Level 4 reflects 40% of the time; over many attempts a reflect is
+        // effectively certain, and every reflected hit must leave the player unhurt.
+        boolean reflected = false;
+        for (int i = 0; i < 200 && !reflected; i++) {
+            float before = zombie.getHealth();
+            float playerBefore = player.getHealth();
+            player.hurtServer(level, player.damageSources().mobAttack(zombie), 4.0f);
+            if (zombie.getHealth() < before) {
+                reflected = true;
+                helper.assertTrue(player.getHealth() == playerBefore,
+                        "reflected damage should leave the player unhurt");
+            }
+            player.setHealth(playerHealth);
+            // Post-damage invulnerability would swallow every subsequent hit
+            // in the same tick; clear it so each attempt is independent.
+            clearInvulnerability(player);
+            clearInvulnerability(zombie);
+        }
+        helper.assertTrue(reflected, "diamond mod should reflect damage within 200 attempts");
+        helper.succeed();
+    }
+
+    /** SlimeTinker redstone modification: holding a redstone-modded tool
+     *  applies haste on the effect tick. */
+    @GameTest(maxTicks = 90)
+    public void tinkerRedstoneModAppliesHaste(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        setModLevel(tool, "REDSTONE", 2);
+        player.getInventory().setItem(0, tool);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+        helper.runAtTickTime(80, () -> {
+            helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.HASTE),
+                    "holding a redstone-modded tool should apply haste within one effect tick cycle");
+            helper.assertTrue(player.getEffect(net.minecraft.world.effect.MobEffects.HASTE).getAmplifier() == 2,
+                    "haste amplifier should equal the mod level, got "
+                            + player.getEffect(net.minecraft.world.effect.MobEffects.HASTE).getAmplifier());
+            helper.succeed();
+        });
+    }
+
+    /** SlimeTinker emerald modification: tool-action xp gains the flat mod
+     *  level bonus; kill rewards scale by 10% per level instead. */
+    @GameTest(maxTicks = 40)
+    public void tinkerEmeraldModBoostsExperience(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        setModLevel(tool, "EMERALD", 2);
+        TinkerProgression.addExp(tool, 1, player, true);
+        helper.assertTrue(TinkerProgression.progress(tool).exp() == 3,
+                "tool action should add +2 flat emerald xp, got " + TinkerProgression.progress(tool).exp());
+
+        ItemStack tool2 = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        setModLevel(tool2, "EMERALD", 2);
+        TinkerProgression.addExp(tool2, 10, player, false);
+        helper.assertTrue(TinkerProgression.progress(tool2).exp() == 12,
+                "kill reward should scale by 20% at level 2, got " + TinkerProgression.progress(tool2).exp());
+        helper.succeed();
+    }
+
+    /** SlimeTinker lapis modification: fortune-affected drops gain bonus items
+     *  at 10% of the stack per level. Lapis ore drops 4-9 units with a stone-tier
+     *  tool, so a level-5 mod yields floor(n/2) extra; totals of 10, 12 or 13 are
+     *  impossible without the bonus, and half of all outcomes are distinguishing. */
+    @GameTest(maxTicks = 200)
+    public void tinkerLapisModAddsBonusDrops(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var level = helper.getLevel();
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        setModLevel(tool, "LAPIS_LAZULI", 5);
+        player.getInventory().setItem(0, tool);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+
+        boolean distinguished = false;
+        for (int i = 0; i < 24 && !distinguished; i++) {
+            BlockPos oreRel = new BlockPos(1 + (i % 6), 2, 1 + (i / 6));
+            helper.setBlock(oreRel, net.minecraft.world.level.block.Blocks.LAPIS_ORE);
+            BlockPos ore = helper.absolutePos(oreRel);
+            player.gameMode.destroyBlock(ore);
+            int count = countItems(level, ore, net.minecraft.world.item.Items.LAPIS_LAZULI);
+            helper.assertTrue(count >= 4, "lapis ore should always drop at least 4, got " + count);
+            if (count == 10 || count == 12 || count == 13) {
+                distinguished = true;
+            }
+            for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(ore).inflate(3))) {
+                entity.discard();
+            }
+        }
+        helper.assertTrue(distinguished,
+                "lapis bonus drops should produce a distinguishing yield (10/12/13) within 24 blocks");
+        helper.succeed();
+    }
+
+    /** SlimeTinker broken tool: a broken non-duralumin tool cannot break
+     *  blocks, matching upstream BlockBreakListener. */
+    @GameTest(maxTicks = 40)
+    public void tinkerBrokenToolCannotBreakBlocks(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        tool.setDamageValue(tool.getMaxDamage() - 1);
+        player.getInventory().setItem(0, tool);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+
+        BlockPos stoneRel = new BlockPos(1, 2, 1);
+        helper.setBlock(stoneRel, net.minecraft.world.level.block.Blocks.STONE);
+        BlockPos stone = helper.absolutePos(stoneRel);
+        player.gameMode.destroyBlock(stone);
+        helper.assertTrue(helper.getLevel().getBlockState(stone).is(net.minecraft.world.level.block.Blocks.STONE),
+                "broken Tinker's tool must not break blocks");
+        helper.succeed();
+    }
+
+    /** SlimeTinker quartz modification: attack damage scales by 20% per level. */
+    @GameTest(maxTicks = 60)
+    public void tinkerQuartzModBoostsAttackDamage(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var level = helper.getLevel();
+
+        ItemStack plain = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_SWORDIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        float plainDamage = attackZombieOnce(helper, player, plain, new BlockPos(1, 2, 1));
+
+        ItemStack quartz = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_SWORDIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        setModLevel(quartz, "QUARTZ", 2);
+        float quartzDamage = attackZombieOnce(helper, player, quartz, new BlockPos(2, 2, 1));
+
+        helper.assertTrue(plainDamage > 0, "control attack should deal damage");
+        float expected = plainDamage * 1.4f;
+        helper.assertTrue(Math.abs(quartzDamage - expected) < 0.01f,
+                "quartz level 2 should scale damage x1.4: expected " + expected
+                        + " got " + quartzDamage + " (plain " + plainDamage + ")");
+        helper.succeed();
+    }
+
+    private static float attackZombieOnce(GameTestHelper helper, net.minecraft.server.level.ServerPlayer player,
+            ItemStack weapon, BlockPos rel) {
+        var level = helper.getLevel();
+        net.minecraft.world.entity.monster.zombie.Zombie zombie = new net.minecraft.world.entity.monster.zombie.Zombie(level);
+        BlockPos pos = helper.absolutePos(rel);
+        zombie.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        zombie.setPersistenceRequired();
+        zombie.setNoAi(true);
+        level.addFreshEntity(zombie);
+        player.getInventory().setItem(0, weapon.copy());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, weapon.copy());
+        player.resetAttackStrengthTicker();
+        // Let the strength ticker reach full charge.
+        for (int i = 0; i < 30; i++) {
+            player.tick();
+        }
+        float before = zombie.getHealth();
+        clearInvulnerability(zombie);
+        player.attack(zombie);
+        return before - zombie.getHealth();
+    }
+
+    private static int countItems(net.minecraft.server.level.ServerLevel level, BlockPos near,
+            net.minecraft.world.item.Item item) {
+        int total = 0;
+        for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(near).inflate(3))) {
+            if (entity.getItem().is(item)) {
+                total += entity.getItem().getCount();
+            }
+        }
+        return total;
+    }
+
+    private static void applyMod(ItemStack stack, String key, int level) {
+        setModLevel(stack, key, level);
+    }
+
+    /** Rewrite the visible lore modification lines with the given level for
+     *  tests, preserving progression lines. */
+    private static void setModLevel(ItemStack stack, String key, int level) {
+        // Simulate a modification by running the real apply path where possible:
+        // for tests we construct the state directly through repeated application
+        // would be slow, so write the lore line in the exact visible format and
+        // let the real parsers read it back.
+        var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
+        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>(
+                lore != null ? lore.lines() : java.util.List.of());
+        String display = TinkerTools.titleCase(key);
+        String lineText = display + " Level " + level;
+        lines.removeIf(c -> c.getString().startsWith(display + " Level"));
+        lines.add(net.minecraft.network.chat.Component.literal(lineText + " - (0/999)")
+                .setStyle(net.minecraft.network.chat.Style.EMPTY.withItalic(false)));
+        stack.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lines));
+    }
+
+    /** Players are invulnerable until their client reports loaded; mock players
+     *  never load, so force the loaded state for damage tests. */
+    private static void forceClientLoaded(net.minecraft.server.level.ServerPlayer player) {
+        try {
+            var connection = player.connection;
+            var cls = net.minecraft.server.network.ServerGamePacketListenerImpl.class;
+            var waiting = cls.getDeclaredField("waitingForRespawn");
+            waiting.setAccessible(true);
+            waiting.setBoolean(connection, false);
+            var timer = cls.getDeclaredField("clientLoadedTimeoutTimer");
+            timer.setAccessible(true);
+            timer.setInt(connection, 0);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+    private static void clearInvulnerability(net.minecraft.world.entity.Entity entity) {
+        try {
+            var field = net.minecraft.world.entity.Entity.class.getDeclaredField("invulnerableTime");
+            field.setAccessible(true);
+            field.setInt(entity, 0);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+        if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
+            living.hurtTime = 0;
+        }
+    }
+
     private static String loreText(ItemStack stack) {
         var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
         if (lore == null) {

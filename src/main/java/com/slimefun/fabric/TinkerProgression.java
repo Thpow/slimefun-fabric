@@ -62,13 +62,13 @@ public final class TinkerProgression {
             }
             ItemStack held = player.getMainHandItem();
             if (isTool(held)) {
-                addExp(held, xp, player);
+                addExp(held, xp, player, false);
             }
             for (EquipmentSlot slot : new EquipmentSlot[] {
                     EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
                 ItemStack armour = player.getItemBySlot(slot);
                 if (isArmour(armour)) {
-                    addExp(armour, xp, player);
+                    addExp(armour, xp, player, false);
                 }
             }
         });
@@ -243,8 +243,20 @@ public final class TinkerProgression {
 
     /** Upstream Experience#addExp, including overflow discard and one-level-per-call. */
     public static void addExp(ItemStack stack, int amount, ServerPlayer player) {
+        addExp(stack, amount, player, true);
+    }
+
+    /** Upstream Experience#addExp. toolAction selects the emerald modifier
+     *  behavior: tool actions (block break/interact) add the level flat, while
+     *  kill rewards multiply by 10% per level. */
+    public static void addExp(ItemStack stack, int amount, ServerPlayer player, boolean toolAction) {
         if ((!isTool(stack) && !isArmour(stack)) || amount <= 0) {
             return;
+        }
+        int emeraldLevel = TinkerMods.state(stack, "EMERALD").level();
+        if (emeraldLevel > 0) {
+            amount = toolAction ? amount + emeraldLevel
+                    : (int) Math.ceil(amount * (1 + emeraldLevel * 0.1));
         }
         String rod = TinkerTools.materialFromVisibleLore(stack, 'R');
         if ("COPPER".equals(rod)) {

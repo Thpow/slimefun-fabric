@@ -38,7 +38,10 @@
         "TalismanBlockDropsMixin",
         "TalismanItemBreakMixin",
         "TalismanXpMixin",
-        "WitherProofMixin"
+        "WitherProofMixin",
+        "TinkerAttackMixin",
+        "TinkerDurabilityMixin",
+    "TinkerReflectMixin"
     ],
     "injectors": {
         "defaultRequire": 1

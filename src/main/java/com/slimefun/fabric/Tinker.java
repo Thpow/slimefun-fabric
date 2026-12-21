@@ -40,6 +40,7 @@ public final class Tinker {
 
     public static void register() {
         TinkerProgression.register();
+        TinkerModifierEffects.register();
         UseBlockCallback.EVENT.register(Tinker::onUseBlock);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
                 TinkerSmeltery::tick);
