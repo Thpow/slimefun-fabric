@@ -99,7 +99,7 @@ final class MachineSpecials {
             case "AutoBrewer" -> runTimed(state, 30, () -> brew(level, state));
             // ClayTech cobblestone generator: no input, continuous cobblestone
             // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
-            case "ClayCobbleGenerator" -> runTimed(state, 1,
+            case "ClayCobblestoneGenerator" -> runTimed(state, 1,
                     () -> give(state, new ItemStack(Items.COBBLESTONE)));
             default -> false;
         };

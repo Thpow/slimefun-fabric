@@ -4497,4 +4497,29 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    /** Bee boots: upstream LongFallBoots grant jump boost amp 2 for 300 ticks while worn. */
+    @GameTest(maxTicks = 40)
+    public void beeBootsApplyJumpBoostWhileWorn(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,
+                SlimefunItems.stack("BEE_BOOTS"));
+        com.slimefun.fabric.item.ArmorEffects.applyWornEffects(player);
+        var jump = player.getEffect(net.minecraft.world.effect.MobEffects.JUMP_BOOST);
+        helper.assertTrue(jump != null && jump.getAmplifier() == 2 && jump.getDuration() <= 300,
+                "bee boots must grant jump boost amp 2, got " + jump);
+        // slime boots line: amp 5 upstream
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,
+                SlimefunItems.stack("SLIME_BOOTS"));
+        player.removeEffect(net.minecraft.world.effect.MobEffects.JUMP_BOOST);
+        com.slimefun.fabric.item.ArmorEffects.applyWornEffects(player);
+        var jump2 = player.getEffect(net.minecraft.world.effect.MobEffects.JUMP_BOOST);
+        helper.assertTrue(jump2 != null && jump2.getAmplifier() == 5,
+                "slime boots must grant jump boost amp 5, got " + jump2);
+        helper.succeed();
+    }
+
 }

@@ -360,24 +360,6 @@
       "speed": 1,
       "class": "WitherAssembler"
     },
-    "CT_CLAY_ELECTRIC_STONE_CRUSHER": {
-      "capacity": 128,
-      "energy": 16,
-      "speed": 1,
-      "class": "ClayStoneCrusher"
-    },
-    "CT_CLAY_ELEMENT_EXTRACTER": {
-      "capacity": 1024,
-      "energy": 64,
-      "speed": 1,
-      "class": "ClayElementExtracter"
-    },
-    "CT_CLAY_FOOD_CHALKING_MACHINE": {
-      "capacity": 512,
-      "energy": 32,
-      "speed": 1,
-      "class": "ClayFoodChalking"
-    },
     "BLOCKREDUCER": {
       "capacity": 192,
       "energy": 64,
@@ -389,12 +371,6 @@
       "energy": 64,
       "speed": 1,
       "class": "BlockExpander"
-    },
-    "CT_CLAY_COBBLESTONE_GENERATOR": {
-      "capacity": 256,
-      "energy": 50,
-      "speed": 1,
-      "class": "ClayCobbleGenerator"
     },
     "AV_EXP_CRYSTALLIZER": {
       "capacity": 64,
