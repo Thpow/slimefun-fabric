@@ -547,11 +547,8 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                     double dx = sizeEnd * Math.cos(angle);
                     double dz = sizeEnd * Math.sin(angle);
                     var spawn = middle.add(sx, 0, sz);
-                    if (!level.getBlockState(net.minecraft.core.BlockPos.containing(spawn)).isAir()) {
-                        continue;
-                    }
                     var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(
-                            net.minecraft.world.entity.EntityTypes.ARROW, level);
+                            level, sp, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
                     arrow.setPos(spawn.x, spawn.y, spawn.z);
                     var dest = middle.add(dx, 5, dz);
                     var vel = dest.subtract(spawn).normalize();

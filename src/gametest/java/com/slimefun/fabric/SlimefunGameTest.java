@@ -4831,7 +4831,9 @@ public final class SlimefunGameTest {
         // entities added by the event are visible after the next tick
         helper.runAfterDelay(2, () -> {
             long after = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.Arrow.class, box).size();
-            helper.assertTrue(after > before, "FAN_OF_ARROWS must spawn arrows, delta " + (after - before));
+            long all = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, box).size();
+            helper.assertTrue(after > before, "FAN_OF_ARROWS must spawn arrows, delta " + (after - before)
+                    + " (entities in box: " + all + ", player at " + player.blockPosition() + ")");
             helper.succeed();
         });
     }
