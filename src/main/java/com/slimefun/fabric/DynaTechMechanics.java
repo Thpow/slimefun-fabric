@@ -1109,15 +1109,17 @@ public final class DynaTechMechanics implements ModInitializer {
             return;
         }
         if (tesseract) {
-            // EnergyUtils moves whole stacks only into vacant slots, independently of charge.
+            // Upstream EnergyUtils.moveInventoryFromTo moves each occupied input slot
+            // on the linked tesseract into a vacant output slot here. Its menus have
+            // sixteen input and sixteen output slots.
             ListTag in = storage.machineState(link).getListOrEmpty("in");
             ListTag out = state.getListOrEmpty("out");
             int slot = 0;
-            for (int i = 0; i < in.size(); i++) {
+            for (int i = 0; i < Math.min(16, in.size()); i++) {
                 CompoundTag item = in.getCompoundOrEmpty(i);
                 if (item.isEmpty()) continue;
-                while (slot < 6 && !out.getCompoundOrEmpty(slot).isEmpty()) slot++;
-                if (slot == 6) break;
+                while (slot < 16 && !out.getCompoundOrEmpty(slot).isEmpty()) slot++;
+                if (slot == 16) break;
                 if (slot == out.size()) out.add(item);
                 else out.set(slot, item);
                 in.set(i, new CompoundTag());
