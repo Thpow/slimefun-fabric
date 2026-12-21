@@ -1,7 +1,7 @@
 {
   "id": "supreme",
   "name": "Supreme",
-  "description": "Supreme: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Guide workbench recipes remain available. Quarries use per-block timers and the container directly below. Tech generators accept one upgrade stack; mob-tech tiers use lore. Collectors target exact vanilla species. Uses default settings and core electric menus, without Bukkit sounds or custom status panels.",
+  "description": "Supreme: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Thornium armor tiers grant their configured slot effects, scaling from amplifier I through III; basic Adamantium, Aurum and Titanium armor has no potion effects. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Guide workbench recipes remain available. Quarries use per-block timers and the container directly below. Tech generators accept one upgrade stack; mob-tech tiers use lore. Collectors target exact vanilla species. Uses default settings and core electric menus, without Bukkit sounds or custom status panels.",
   "items": {
     "SUPREME_ADAMANTIUM_HELMET": {
       "base": "DIAMOND_HELMET",
