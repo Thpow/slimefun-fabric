@@ -422,3 +422,125 @@ public final class ChemReactions {
         isotopes = Map.copyOf(byId);
         isotopesByMass = Map.copyOf(byMass);
     }
+
+    /** Registry cross-checks used by DataLint; no silent chemistry fallbacks. */
+    public static List<String> validate() {
+        List<String> errors = new ArrayList<>();
+        Map<String, Isotope> table = isotopes();
+        if (table.size() != 3097) {
+            errors.add("chemistry.isotopes should contain upstream's 3097 isotopes, got " + table.size());
+        }
+        for (Isotope isotope : table.values()) {
+            if (SlimefunItems.get(isotope.id()) == null) {
+                errors.add(isotope.id() + ": chemistry isotope has no registered item");
+            }
+            if (isotope.number() < 1 || isotope.number() > 120 || isotope.mass() <= 0) {
+                errors.add(isotope.id() + ": invalid proton/mass numbers");
+            }
+            if (isotope.radioactive()) {
+                Isotope product = isotope.product() == null ? null : table.get(isotope.product());
+                if (product == null) {
+                    errors.add(isotope.id() + ": unknown decay product " + isotope.product());
+                } else if (SlimefunItems.get(product.id()) == null) {
+                    errors.add(isotope.id() + ": decay product has no registered item " + product.id());
+                }
+                int expectedTicks = Math.max(1, 25 - isotope.radiation()) * 10;
+                if (isotope.ticks() != expectedTicks) {
+                    errors.add(isotope.id() + ": RTG duration " + isotope.ticks()
+                            + " != upstream " + expectedTicks);
+                }
+                for (Particle particle : isotope.particles()) {
+                    if (particle.count() < 1 || SlimefunItems.get(particle.id()) == null) {
+                        errors.add(isotope.id() + ": bad decay particle " + particle.id());
+                    }
+                }
+            } else if (isotope.radiation() != 0 || isotope.product() != null) {
+                errors.add(isotope.id() + ": stable isotope carries decay data");
+            }
+        }
+        Isotope hydrogen = table.get("ELEMENT_HYDROGEN");
+        Isotope helium2 = hydrogen == null ? null
+                : isotopesByMass().get((hydrogen.number() * 2) + ":" + (hydrogen.mass() * 2));
+        if (helium2 == null || !"ISOTOPE_HELIUM_2".equals(helium2.id())) {
+            errors.add("upstream cyclotron probe failed: H-1 + H-1 should yield He-2");
+        }
+        Isotope francium = table.get("ISOTOPE_FRANCIUM_200");
+        if (francium == null || francium.radiation() != 39 || francium.ticks() != 10
+                || !"ISOTOPE_ASTATINE_196".equals(francium.product())) {
+            errors.add("upstream RTG probe failed for Fr-200 alpha decay");
+        }
+        return errors;
+    }
+
+    // ---------------- inventory helpers ----------------
+
+    private static List<ItemStack> inputStacks(CompoundTag state) {
+        List<ItemStack> out = new ArrayList<>();
+        for (net.minecraft.nbt.Tag tag : state.getListOrEmpty("in")) {
+            ItemStack stack = Electric.decodeStack(tag.asCompound().orElse(new CompoundTag()));
+            if (!stack.isEmpty()) {
+                out.add(stack);
+            }
+        }
+        return out;
+    }
+
+    private static ItemStack stackAt(ListTag list, int index) {
+        return index < list.size()
+                ? Electric.decodeStack(list.getCompoundOrEmpty(index))
+                : ItemStack.EMPTY;
+    }
+
+    private static void writeSlot(ListTag list, int index, ItemStack stack) {
+        while (list.size() <= index) {
+            list.add(new CompoundTag());
+        }
+        list.set(index, Electric.encodeStack(stack));
+    }
+
+    /** All-or-nothing output insertion into the machine's real output-slot count. */
+    private static boolean push(CompoundTag state, ItemStack result, int slots) {
+        if (result.isEmpty()) {
+            return false;
+        }
+        ListTag out = state.getListOrEmpty("out");
+        int target = -1;
+        for (int i = 0; i < slots; i++) {
+            ItemStack current = stackAt(out, i);
+            if (current.isEmpty()) {
+                if (target < 0) {
+                    target = i;
+                }
+                continue;
+            }
+            if (ItemStack.isSameItemSameComponents(current, result)
+                    && current.getCount() + result.getCount() <= current.getMaxStackSize()) {
+                current.grow(result.getCount());
+                writeSlot(out, i, current);
+                state.put("out", out);
+                return true;
+            }
+        }
+        if (target < 0) {
+            return false;
+        }
+        writeSlot(out, target, result);
+        state.put("out", out);
+        return true;
+    }
+
+    private static String ingredientKey(Ingredient ingredient) {
+        if (ingredient.sfId() != null) {
+            return "sf:" + ingredient.sfId();
+        }
+        return "item:" + BuiltInRegistries.ITEM.getKey(ingredient.item());
+    }
+
+    private static String stackKey(ItemStack stack) {
+        String sf = SlimefunItems.idOf(stack);
+        if (sf != null) {
+            return "sf:" + sf;
+        }
+        return "item:" + BuiltInRegistries.ITEM.getKey(stack.getItem());
+    }
+}

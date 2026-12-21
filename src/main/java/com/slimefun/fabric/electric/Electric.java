@@ -437,6 +437,9 @@ public final class Electric {
         }
 
         CompoundTag state = storage.machineState(pos);
+        if (com.slimefun.fabric.ChemReactions.isRtgKind(g.kind())) {
+            return com.slimefun.fabric.ChemReactions.rtgTick(g.kind(), state);
+        }
         boolean reactor = "NuclearReactor".equals(g.kind()) || "NetherStarReactor".equals(g.kind());
         int fuelLeft = state.getIntOr("fuelLeft", 0);
         if (fuelLeft <= 0) {
@@ -553,6 +556,9 @@ public final class Electric {
     private static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
             MachineCfg cfg) {
         CompoundTag state = storage.machineState(pos);
+        if (com.slimefun.fabric.ChemReactions.isMachine(id)) {
+            return com.slimefun.fabric.ChemReactions.tick(id, state, level.getRandom());
+        }
 
         int active = state.getIntOr("active", -1);
         if (active >= 0) {
