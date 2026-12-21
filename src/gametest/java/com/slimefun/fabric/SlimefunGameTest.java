@@ -2078,6 +2078,43 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
+    public void tinkerSolderRodToolCannotBeDropped(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_SOLDER"));
+        player.getInventory().setItem(0, tool);
+        player.getInventory().setSelectedSlot(0);
+        var level = helper.getLevel();
+        int before = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(player.blockPosition()).inflate(8)).size();
+        net.minecraft.world.entity.item.ItemEntity result = player.drop(tool, false, net.minecraft.util.Prediction.SERVER_ONLY);
+        helper.assertTrue(result == null, "solder rod tool drop should be cancelled");
+        int after = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(player.blockPosition()).inflate(8)).size();
+        helper.assertTrue(after == before, "no drop entity should spawn");
+        helper.assertTrue(player.getInventory().getItem(0).getCount() == 1, "tool stays in hand");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void tinkerNormalRodToolCanBeDropped(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        player.getInventory().setItem(0, tool);
+        player.getInventory().setSelectedSlot(0);
+        net.minecraft.world.entity.item.ItemEntity result = player.drop(tool, false, net.minecraft.util.Prediction.SERVER_ONLY);
+        helper.assertTrue(result != null, "normal tool should drop normally");
+        helper.succeed();
+    }
+
     private static float attackZombieOnce(GameTestHelper helper, net.minecraft.server.level.ServerPlayer player,
             ItemStack weapon, BlockPos rel) {
         var level = helper.getLevel();
