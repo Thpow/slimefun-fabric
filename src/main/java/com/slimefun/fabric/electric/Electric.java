@@ -138,8 +138,9 @@ public final class Electric {
                             r.has("outCount") ? r.get("outCount").getAsInt() : 1)
                     : Ingredient.parse(r.getAsJsonObject("out"));
             if (!ins.isEmpty()) {
+                int seconds = r.has("seconds") ? r.get("seconds").getAsInt() : 4;
                 TYPE_RECIPES.computeIfAbsent(type, k -> new ArrayList<>())
-                        .add(new MRecipe(4, ins, List.of(out)));
+                        .add(new MRecipe(seconds, ins, List.of(out)));
             }
         }
 

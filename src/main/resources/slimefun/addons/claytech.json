@@ -4056,7 +4056,8 @@
         null,
         null
       ],
-      "out": "CT_TEA_POWDER"
+      "out": "CT_TEA_POWDER",
+      "seconds": 4
     },
     {
       "type": "CT_CLAY_FOOD_CHALKING_MACHINE",
@@ -4074,7 +4075,8 @@
         null,
         null
       ],
-      "out": "CT_LEMON_POWDER"
+      "out": "CT_LEMON_POWDER",
+      "seconds": 4
     },
     {
       "type": "PLUCKING",
@@ -4182,7 +4184,8 @@
         null,
         null
       ],
-      "out": "CT_RAW_CHICKEN_FOOT"
+      "out": "CT_RAW_CHICKEN_FOOT",
+      "seconds": 4
     },
     {
       "type": "ENHANCED_CRAFTING_TABLE",
@@ -4655,7 +4658,8 @@
         null,
         null
       ],
-      "out": "CT_ELEMENT_OXYGEN"
+      "out": "CT_ELEMENT_OXYGEN",
+      "seconds": 5
     },
     {
       "type": "CT_CLAY_ELEMENT_EXTRACTER",
@@ -4674,7 +4678,8 @@
         null,
         null
       ],
-      "out": "CT_ELEMENT_CARBON"
+      "out": "CT_ELEMENT_CARBON",
+      "seconds": 5
     },
     {
       "type": "CT_CLAY_ELEMENT_EXTRACTER",
@@ -4693,7 +4698,8 @@
         null,
         null
       ],
-      "out": "CT_ELEMENT_SILICON"
+      "out": "CT_ELEMENT_SILICON",
+      "seconds": 5
     },
     {
       "type": "CT_CLAY_CRAFTING_TABLE",
@@ -6706,7 +6712,8 @@
       ],
       "out": {
         "item": "GRAVEL"
-      }
+      },
+      "seconds": 1
     },
     {
       "type": "CT_CLAY_COBBLESTONE_GENERATOR",
