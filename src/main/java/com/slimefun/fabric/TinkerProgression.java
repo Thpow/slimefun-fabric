@@ -43,35 +43,10 @@ public final class TinkerProgression {
     private TinkerProgression() {}
 
     public static void register() {
-        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
-            if (!(level instanceof ServerLevel) || !(player instanceof ServerPlayer sp)) {
-                return;
-            }
-            ItemStack held = player.getMainHandItem();
-            if (isTool(held) && shouldGrantExp(held, state)) {
-                addExp(held, 1, sp);
-            }
-        });
-        ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((level, entity, killed, source) -> {
-            if (!(entity instanceof ServerPlayer player)) {
-                return;
-            }
-            int xp = killed.getExperienceReward(level, player);
-            if (xp <= 0) {
-                return;
-            }
-            ItemStack held = player.getMainHandItem();
-            if (isTool(held)) {
-                addExp(held, xp, player, false);
-            }
-            for (EquipmentSlot slot : new EquipmentSlot[] {
-                    EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-                ItemStack armour = player.getItemBySlot(slot);
-                if (isArmour(armour)) {
-                    addExp(armour, xp, player, false);
-                }
-            }
-        });
+        // Kill experience is granted by the upstream EntityKilledListener
+        // pipeline in TinkerKillXpMixin.
+        // Block-break tool experience is granted inside the drop-settling
+        // pipeline (TinkerBlockDropMixin), matching upstream BlockBreakListener.
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (level.isClientSide() || hand != InteractionHand.MAIN_HAND
                     || !(player instanceof ServerPlayer sp)) {
@@ -140,7 +115,7 @@ public final class TinkerProgression {
 
     /** Upstream BlockBreakListener#shouldGrantExp: ageable crops only when mature
      *  and otherwise only the mapped block's matching tool family. */
-    private static boolean shouldGrantExp(ItemStack stack, BlockState state) {
+    public static boolean shouldGrantExp(ItemStack stack, BlockState state) {
         String type = toolType(stack);
         if (type == null) {
             return false;

@@ -1,6 +1,7 @@
 package com.slimefun.fabric.mixin;
 
 import com.slimefun.fabric.TinkerMods;
+import com.slimefun.fabric.TinkerTraits;
 import com.slimefun.fabric.TinkerProgression;
 import com.slimefun.fabric.TinkerTools;
 import net.minecraft.server.level.ServerLevel;
@@ -23,9 +24,52 @@ public abstract class TinkerDurabilityMixin {
     private void slimefun$tinkerDurability(int amount, ServerLevel level, ServerPlayer player,
             java.util.function.Consumer<ItemStack> onBreak, CallbackInfo ci) {
         ItemStack stack = (ItemStack) (Object) this;
+        slimefun$runDurabilityPipeline(stack, amount, level, player, ci);
+    }
+
+    @Inject(method = "hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/InteractionHand;)V",
+            at = @At("HEAD"), cancellable = true)
+    private void slimefun$tinkerDurabilityHand(int amount, net.minecraft.world.entity.LivingEntity entity,
+            net.minecraft.world.InteractionHand hand, CallbackInfo ci) {
+        if (!(entity instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        slimefun$runDurabilityPipeline((ItemStack) (Object) this, amount, level, player, ci);
+    }
+
+    @Inject(method = "hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V",
+            at = @At("HEAD"), cancellable = true)
+    private void slimefun$tinkerDurabilitySlot(int amount, net.minecraft.world.entity.LivingEntity entity,
+            net.minecraft.world.entity.EquipmentSlot slot, CallbackInfo ci) {
+        if (!(entity instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        slimefun$runDurabilityPipeline((ItemStack) (Object) this, amount, level, player, ci);
+    }
+
+    /** Upstream DurabilityListener: durability traits compose a durabilityMod
+     *  scaling the damage taken or cancel it outright, the plate modification
+     *  cancels with a 10%-per-level chance (doubled for reinforced tools), and
+     *  lethal damage caps the item at max - 1 in its broken state. */
+    private static void slimefun$runDurabilityPipeline(ItemStack stack, int amount, ServerLevel level,
+            ServerPlayer player, CallbackInfo ci) {
         if (!TinkerProgression.isTool(stack) && !TinkerProgression.isArmour(stack)) {
             return;
         }
+
+        TinkerTraits.Friend friend = new TinkerTraits.Friend(player);
+        if (TinkerProgression.isTool(stack)) {
+            TinkerTraits.runToolEvent("DURABILITY", friend, stack);
+        } else {
+            TinkerTraits.runArmourEvent("DURABILITY", friend, stack);
+        }
+        TinkerTraits.settlePotionEffects(friend);
+        if (friend.cancelEvent) {
+            ci.cancel();
+            return;
+        }
+        amount = (int) Math.ceil(amount * friend.durabilityMod);
+
         int plateLevel = TinkerMods.state(stack, "MOD_PLATE").level();
         if (plateLevel > 0) {
             if (isReinforced(stack)) {
@@ -36,10 +80,18 @@ public abstract class TinkerDurabilityMixin {
                 return;
             }
         }
+        // Tinker's items never break (lethal damage caps at max - 1), so the
+        // scaled damage is applied directly and the vanilla path cancelled.
+        if (amount <= 0) {
+            ci.cancel();
+            return;
+        }
         if (stack.getDamageValue() + amount >= stack.getMaxDamage()) {
             stack.setDamageValue(stack.getMaxDamage() - 1);
-            ci.cancel();
+        } else {
+            stack.setDamageValue(stack.getDamageValue() + amount);
         }
+        ci.cancel();
     }
 
     /** Upstream ItemUtils#isReinforced: reinforced-alloy rod (tools) or

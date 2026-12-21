@@ -2032,15 +2032,19 @@ public final class SlimefunGameTest {
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
         var level = helper.getLevel();
         BlockPos dropPos = helper.absolutePos(new BlockPos(1, 2, 1));
-        player.setPos(dropPos.getX() + 4.5, dropPos.getY(), dropPos.getZ() + 0.5);
+        player.setPos(dropPos.getX() + 2.0, dropPos.getY(), dropPos.getZ() + 0.5);
         net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(
                 level, dropPos.getX() + 0.5, dropPos.getY() + 1, dropPos.getZ() + 0.5,
                 new ItemStack(net.minecraft.world.item.Items.COBBLESTONE));
+        item.setNeverPickUp();
         level.addFreshEntity(item);
-        double startDist = item.position().distanceTo(player.position());
+        java.util.function.BiFunction<net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity, Double> horizontal =
+                (a, b) -> Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ());
+        double startDist = horizontal.apply(item, player);
         helper.runAtTickTime(85, () -> {
-            helper.assertTrue(item.position().distanceTo(player.position()) < startDist,
-                    "magnetic trait should pull dropped items toward the player");
+            helper.assertTrue(horizontal.apply(item, player) < startDist * 0.5,
+                    "magnetic trait should pull dropped items toward the player (start="
+                            + startDist + ", now=" + horizontal.apply(item, player) + ")");
             helper.succeed();
         });
     }
@@ -2279,4 +2283,109 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    private java.util.List<ItemStack> breakAndCollect(net.minecraft.server.level.ServerPlayer player,
+            GameTestHelper helper, BlockPos rel, net.minecraft.world.level.block.Block block) {
+        var level = helper.getLevel();
+        BlockPos abs = helper.absolutePos(rel);
+        level.setBlockAndUpdate(abs, block.defaultBlockState());
+        player.setPos(abs.getX() + 0.5, abs.getY() + 1.0, abs.getZ() + 2.5);
+        helper.assertTrue(player.gameMode.destroyBlock(abs), "break should succeed");
+        java.util.List<ItemStack> out = new java.util.ArrayList<>();
+        for (net.minecraft.world.entity.item.ItemEntity drop :
+                level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(abs).inflate(4))) {
+            out.add(drop.getItem());
+        }
+        return out;
+    }
+
+    /** SlimeTinker block-break traits: an earth rod transmutes cobblestone
+     *  drops into gravel (upstream rodEarth). */
+    @GameTest(maxTicks = 60)
+    public void tinkerEarthRodTransmutesCobbleToGravel(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_EARTH_SINGULARITY"));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+        player.getInventory().setItem(0, tool);
+
+        java.util.List<ItemStack> drops = breakAndCollect(player, helper, new BlockPos(1, 1, 1), Blocks.STONE);
+        helper.assertTrue(drops.stream().anyMatch(i -> i.is(net.minecraft.world.item.Items.GRAVEL)),
+                "earth rod should transmute cobblestone into gravel, got " + drops);
+        helper.assertTrue(drops.stream().noneMatch(i -> i.is(net.minecraft.world.item.Items.COBBLESTONE)),
+                "transmute removes the original cobblestone drop, got " + drops);
+        helper.succeed();
+    }
+
+    /** SlimeTinker block-break traits: a corinthian bronze head smelts ore
+     *  drops into their furnace results (upstream headCorbronze). */
+    @GameTest(maxTicks = 60)
+    public void tinkerCorinthianHeadSmeltsOreDrops(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKCORINTHIAN_BRONZE"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+        player.getInventory().setItem(0, tool);
+
+        java.util.List<ItemStack> drops = breakAndCollect(player, helper, new BlockPos(1, 1, 1), Blocks.IRON_ORE);
+        helper.assertTrue(drops.stream().anyMatch(i -> i.is(net.minecraft.world.item.Items.IRON_INGOT)),
+                "corinthian head should smelt raw iron into ingots, got " + drops);
+        helper.assertTrue(drops.stream().noneMatch(i -> i.is(net.minecraft.world.item.Items.RAW_IRON)),
+                "smelting removes the original raw iron drop, got " + drops);
+        helper.succeed();
+    }
+
+    /** SlimeTinker block-break regression: a plain tinker tool with no
+     *  drop-altering traits still drops the vanilla block drop. */
+    @GameTest(maxTicks = 60)
+    public void tinkerPlainToolKeepsVanillaDrops(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_IRON"));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+        player.getInventory().setItem(0, tool);
+
+        java.util.List<ItemStack> drops = breakAndCollect(player, helper, new BlockPos(1, 1, 1), Blocks.STONE);
+        helper.assertTrue(drops.stream().anyMatch(i -> i.is(net.minecraft.world.item.Items.COBBLESTONE)),
+                "plain tinker tools must keep vanilla drops, got " + drops);
+        helper.succeed();
+    }
+
+    /** SlimeTinker interaction traits: a smithium rod's Haste Burst activates
+     *  on sneak-right-click and the subsequent block break applies haste. */
+    @GameTest(maxTicks = 100)
+    public void tinkerHasteBurstActivatesOnSneakInteract(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        ItemStack tool = TinkerTools.buildTool(
+                SlimefunItems.stack("PART_HEAD_PICKIRON"),
+                SlimefunItems.stack("PART_BINDING_STRING"),
+                SlimefunItems.stack("PART_ROD_SMITHIUM"));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+        player.getInventory().setItem(0, tool);
+
+        helper.assertTrue(TinkerTraitBlockBreak.HASTE_BURST_END.get(player.getUUID()) == null,
+                "haste burst should start inactive");
+        player.setShiftKeyDown(true);
+        net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT
+                .invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        player.setShiftKeyDown(false);
+        helper.assertTrue(TinkerTraitBlockBreak.HASTE_BURST_END.get(player.getUUID()) != null,
+                "sneak-interact with a smithium rod should activate Haste Burst");
+        helper.succeed();
+    }
 }

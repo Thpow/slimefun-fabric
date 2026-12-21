@@ -43,6 +43,10 @@ public final class TinkerTraits {
         public boolean metalCheck;
         public boolean actionTaken;
         public double toolExpMod = 1.0;
+        public double durabilityMod = 1.0;
+        /** Upstream per-piece experience modifiers, keyed tool/head/chest/legs/feet. */
+        public final Map<String, Double> pieceExpMods = new HashMap<>();
+        public String activeElement = "tool";
         // upstream accumulators
         public int brightBurn;
         public int compounding;
@@ -53,6 +57,9 @@ public final class TinkerTraits {
         public int anniversary;
         public int daxiPlatesSeen;
         public int infinity;
+        public int hypercube;
+        public int manners;
+        public int kingsman;
         // entity event data
         public net.minecraft.world.entity.LivingEntity damagedEntity;
         public net.minecraft.world.entity.Entity damager;
@@ -72,8 +79,18 @@ public final class TinkerTraits {
         }
 
         public void incrementItemExpMod(double amount) {
-            toolExpMod += amount;
+            if ("tool".equals(activeElement)) {
+                toolExpMod += amount;
+            } else {
+                pieceExpMods.merge(activeElement, amount, Double::sum);
+            }
+            return;
         }
+
+        public double pieceExpMod(String element) {
+            return pieceExpMods.getOrDefault(element, 0.0) + 1.0;
+        }
+
     }
 
     @FunctionalInterface
@@ -107,6 +124,9 @@ public final class TinkerTraits {
         TinkerTraitTick.register(HANDLERS);
         TinkerTraitEntityDamage.register(HANDLERS);
         TinkerTraitPlayerDamaged.register(HANDLERS);
+        TinkerTraitBlockBreak.register(HANDLERS);
+        TinkerTraitDurability.register(HANDLERS);
+        TinkerTraitInteract.register(HANDLERS);
     }
 
     private TinkerTraits() {}
@@ -156,6 +176,8 @@ public final class TinkerTraits {
 
     /** Upstream EventChannels.checkTool: head/binder/rod traits of the held tool. */
     public static void runToolEvent(String event, Friend friend, ItemStack tool) {
+        friend.actionTaken = true;
+        friend.activeElement = "tool";
         friend.tool = tool;
         friend.activeStack = tool;
         runPartTrait(event, friend, tool, 'H', "head");
@@ -165,6 +187,20 @@ public final class TinkerTraits {
 
     /** Upstream armour check: plates/gambeson/links traits of one armour piece. */
     public static void runArmourEvent(String event, Friend friend, ItemStack piece) {
+        runArmourEvent(event, friend, piece, null);
+    }
+
+    /** Slot-aware variant: tracks the active element for per-piece exp mods. */
+    public static void runArmourEvent(String event, Friend friend, ItemStack piece,
+            net.minecraft.world.entity.EquipmentSlot slot) {
+        friend.actionTaken = true;
+        friend.activeElement = slot == null ? "tool" : switch (slot) {
+            case HEAD -> "head";
+            case CHEST -> "chest";
+            case LEGS -> "legs";
+            case FEET -> "feet";
+            default -> "tool";
+        };
         friend.activeStack = piece;
         runPartTrait(event, friend, piece, 'P', "plates");
         runPartTrait(event, friend, piece, 'G', "gambeson");

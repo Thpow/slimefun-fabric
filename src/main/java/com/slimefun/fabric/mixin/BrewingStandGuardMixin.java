@@ -1,5 +1,6 @@
 package com.slimefun.fabric.mixin;
 
+import com.slimefun.fabric.VanillaCraftingGuard;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;

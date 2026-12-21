@@ -1,5 +1,6 @@
 package com.slimefun.fabric.mixin;
 
+import com.slimefun.fabric.VanillaCraftingGuard;
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.CartographyTableMenu;
 import net.minecraft.world.inventory.ResultContainer;

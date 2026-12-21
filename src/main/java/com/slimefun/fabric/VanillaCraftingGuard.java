@@ -1,4 +1,4 @@
-package com.slimefun.fabric.mixin;
+package com.slimefun.fabric;
 
 import com.slimefun.fabric.SlimefunItems;
 import java.util.Set;

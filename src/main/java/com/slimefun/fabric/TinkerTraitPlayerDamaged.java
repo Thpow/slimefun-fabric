@@ -773,7 +773,7 @@ public final class TinkerTraitPlayerDamaged {
                 net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
             ItemStack piece = player.getItemBySlot(slot);
             if (TinkerProgression.isArmour(piece)) {
-                TinkerTraits.runArmourEvent("PLAYER_DAMAGED", friend, piece);
+                TinkerTraits.runArmourEvent("PLAYER_DAMAGED", friend, piece, slot);
             }
         }
         TinkerTraits.settlePotionEffects(friend);

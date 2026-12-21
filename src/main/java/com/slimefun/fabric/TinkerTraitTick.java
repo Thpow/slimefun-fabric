@@ -152,7 +152,7 @@ public final class TinkerTraitTick {
                     continue;
                 }
                 Vec3 target = midpoint ? TinkerTraits.mid(entity.position(), player.position()) : player.position();
-                TinkerTraits.teleport(entity, target);
+                entity.setPos(target.x, target.y, target.z);
             }
         }
     }
@@ -877,7 +877,7 @@ public final class TinkerTraitTick {
                     net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
                 ItemStack piece = player.getItemBySlot(slot);
                 if (TinkerProgression.isArmour(piece)) {
-                    TinkerTraits.runArmourEvent("TICK", friend, piece);
+                    TinkerTraits.runArmourEvent("TICK", friend, piece, slot);
                     any = true;
                 }
             }

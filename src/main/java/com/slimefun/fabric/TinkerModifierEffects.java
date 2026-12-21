@@ -39,6 +39,25 @@ public final class TinkerModifierEffects {
                 }
             }
             TinkerTraitTick.tick(server);
+            TinkerTraitInteract.KingsmanSpam.tick();
+        });
+
+        // Upstream PlayerInteractListener: right-clicking with a Tinker's tool
+        // or while wearing Tinker's armour fires interaction traits.
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (level.isClientSide() || hand != net.minecraft.world.InteractionHand.MAIN_HAND
+                    || !(player instanceof ServerPlayer serverPlayer)) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            runInteractTraits(serverPlayer);
+            return net.minecraft.world.InteractionResult.PASS;
+        });
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
+            if (!level.isClientSide() && hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                    && player instanceof ServerPlayer serverPlayer) {
+                runInteractTraits(serverPlayer);
+            }
+            return net.minecraft.world.InteractionResult.PASS;
         });
 
         // Upstream BlockBreakListener: broken tools cannot break blocks when the
@@ -53,13 +72,37 @@ public final class TinkerModifierEffects {
             return true;
         });
 
-        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
-            if (level instanceof ServerLevel serverLevel) {
-                lapisBonusDrops(serverLevel, player, pos, state, blockEntity);
-            }
-        });
-
    }
+
+    private static void runInteractTraits(ServerPlayer player) {
+        ItemStack held = player.getMainHandItem();
+        boolean tool = TinkerProgression.isTool(held);
+        boolean anyArmour = false;
+        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[] {
+                net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+            if (TinkerProgression.isArmour(player.getItemBySlot(slot))) {
+                anyArmour = true;
+                break;
+            }
+        }
+        if (!tool && !anyArmour) {
+            return;
+        }
+        TinkerTraits.Friend friend = new TinkerTraits.Friend(player);
+        if (tool) {
+            TinkerTraits.runToolEvent("INTERACT", friend, held);
+        }
+        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[] {
+                net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+            ItemStack piece = player.getItemBySlot(slot);
+            if (TinkerProgression.isArmour(piece)) {
+                TinkerTraits.runArmourEvent("INTERACT", friend, piece, slot);
+            }
+        }
+        TinkerTraits.settlePotionEffects(friend);
+    }
 
     /** Upstream EffectTick#modRedstone: haste amplifier equal to the mod level,
      *  applied for RUNNABLE_TICK_RATE + 20 ticks every run. */
@@ -102,8 +145,12 @@ public final class TinkerModifierEffects {
     /** Upstream BlockBreakListener#modCheckLapis: extra drops for
      *  fortune-affected drop types, calculated after fortune, 10% per level.
      *  Silk touch tools are excluded. */
-    private static void lapisBonusDrops(ServerLevel level, net.minecraft.world.entity.player.Player player,
-            BlockPos pos, BlockState state, net.minecraft.world.level.block.entity.BlockEntity blockEntity) {
+    /** Upstream BlockBreakListener#modCheckLapis: the lapis bonus is composed
+     *  into the event friend's additional drops, so it only applies when the
+     *  drop-settling pipeline replaced the vanilla drops. */
+    public static void lapisBonusInto(ServerLevel level, net.minecraft.world.entity.player.Player player,
+            BlockState state, BlockPos pos, net.minecraft.world.level.block.entity.BlockEntity blockEntity,
+            TinkerTraits.Friend friend) {
         ItemStack held = player.getMainHandItem();
         int level2 = TinkerMods.state(held, "LAPIS_LAZULI").level();
         if (level2 <= 0 || Talismans.enchantLevel(held, "silk_touch") > 0) {
@@ -137,8 +184,7 @@ public final class TinkerModifierEffects {
             }
             int additional = (int) Math.floor(drop.getCount() * (level2 * 0.1));
             if (additional > 0) {
-                ItemStack extra = drop.copyWithCount(additional);
-                Block.popResource(level, pos, extra);
+                friend.addDrops.add(drop.copyWithCount(additional));
             }
         }
     }
