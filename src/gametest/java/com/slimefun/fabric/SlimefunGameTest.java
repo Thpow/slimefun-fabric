@@ -2537,6 +2537,42 @@ public final class SlimefunGameTest {
     }
 
 
+    /** SlimeTinker plateSingInfinity: damage taken accumulates; at the enchant-count
+     *  threshold a random enchantment increments and the store resets. */
+    @GameTest(maxTicks = 80)
+    public void tinkerInfinityPlateAccumulatesDamageIntoEnchants(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        ItemStack chest = TinkerTools.buildArmour(
+                SlimefunItems.stack("PART_PLATES_CHESTPLATEINFINITY_SINGULARITY"),
+                SlimefunItems.stack("PART_GAMBESON_STRING"),
+                SlimefunItems.stack("PART_LINKS_ALUMINUM"));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        // Pre-seed the hidden store just below the base threshold (2000 with 0 enchants),
+        // merging into the existing identity tag.
+        ItemStack equipped = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        net.minecraft.world.item.component.CustomData existingData = equipped.get(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        net.minecraft.nbt.CompoundTag tag = existingData == null ? new net.minecraft.nbt.CompoundTag()
+                : existingData.copyTag();
+        tag.putInt("tinker_inf_powerful", 1999);
+        equipped.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(tag));
+        int beforeEnchants = equipped.getEnchantments().entrySet().stream()
+                .mapToInt(java.util.Map.Entry::getValue).sum();
+        var sources = helper.getLevel().damageSources();
+        clearInvulnerability(player);
+        player.hurtServer(helper.getLevel(), sources.fall(), 5.0f);
+        int afterEnchants = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)
+                .getEnchantments().entrySet().stream()
+                .mapToInt(java.util.Map.Entry::getValue).sum();
+        helper.assertTrue(afterEnchants > beforeEnchants,
+                "infinity plate should increment a random enchantment at threshold (before="
+                        + beforeEnchants + ", after=" + afterEnchants + ")");
+        helper.succeed();
+    }
+
     private java.util.List<ItemStack> breakAndCollect(net.minecraft.server.level.ServerPlayer player,
             GameTestHelper helper, BlockPos rel, net.minecraft.world.level.block.Block block) {
         var level = helper.getLevel();

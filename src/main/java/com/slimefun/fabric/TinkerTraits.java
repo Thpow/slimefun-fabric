@@ -24,6 +24,12 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class TinkerTraits {
 
+    /** Pre-reduction incoming damage by player, captured at hurtServer HEAD:
+     *  upstream EventFriend.initialDamage is the pre-reduction event damage. */
+    public static final java.util.Map<java.util.UUID, Float> PRE_REDUCTION =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+
     /** Upstream draconic stacks: per-player hit count with a 15s falloff
      *  (upstream stores these in player PDC; in-memory here, deviation: reset
      *  on restart/relog). */

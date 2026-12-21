@@ -27,6 +27,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 public abstract class TinkerReflectMixin {
 
+    /** Pre-reduction incoming damage per player: upstream EventFriend.initialDamage
+     *  is the Bukkit event damage (pre-reduction), so traits that read it
+     *  (e.g. plateSingInfinity) must see the amount before armor reduction even
+     *  though mods are applied post-reduction inside actuallyHurt. Single-threaded
+     *  server: overwritten by nested damage of the same entity, which only the
+     *  diamond-reflect recursion can cause (documented). */
     @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
     private void slimefun$diamondReflect(ServerLevel level, DamageSource source, float amount,
             CallbackInfoReturnable<Boolean> cir) {
@@ -34,6 +40,7 @@ public abstract class TinkerReflectMixin {
         if (!(self instanceof ServerPlayer player)) {
             return;
         }
+        TinkerTraits.PRE_REDUCTION.put(player.getUUID(), amount);
         if (!(source.getEntity() instanceof LivingEntity attacker)) {
             return;
         }
