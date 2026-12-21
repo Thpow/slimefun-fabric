@@ -5773,7 +5773,15 @@ public final class SlimefunGameTest {
         player.getAbilities().mayfly = false;
         player.getAbilities().flying = false;
         WarfareMachinesItems.tickMiniJets(player);
-        helper.assertTrue(player.getAbilities().mayfly, "Mini Jets should grant flight");
+        var wornBoots = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET);
+        helper.assertTrue(player.getAbilities().mayfly, "Mini Jets should grant flight"
+                + " [creative=" + player.isCreative()
+                + " wornId=" + SlimefunItems.idOf(wornBoots)
+                + " hasJets=" + WarfareMachinesItems.hasModule(wornBoots, "MINI_JETS")
+                + " sameObj=" + (wornBoots == boots)
+                + " charge=" + PowerSuitMechanics.charge(wornBoots)
+                + " loreLines=" + wornBoots.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines().size() + "]");
         player.getAbilities().flying = true;
         WarfareMachinesItems.tickMiniJets(player);
         helper.assertTrue(PowerSuitMechanics.charge(boots) == 2, "Mini Jets should drain 8 J while flying");

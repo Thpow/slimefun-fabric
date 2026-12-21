@@ -112,23 +112,31 @@ public final class GalactifunMachines {
     // in BaseItems are exactly the inverse of Electrolyzer's non-dust conversions.
     private static boolean react(MachineContainer inv, CompoundTag state) {
         clearOperation(state);
+        // upstream MachineBlock: no valid inputs means the machine does not even
+        // start its busy phase — invalid input must return false immediately.
+        Electric.MRecipe matched = null;
+        for (var recipe : Electric.recipesFor(ELECTROLYZER)) {
+            String source = recipe.in().getFirst().sfId();
+            if ("GF_MOON_DUST".equals(source) || "GF_MARS_DUST".equals(source)) continue;
+            if (hasAll(inv, recipe.out())) {
+                matched = recipe;
+                break;
+            }
+        }
+        if (matched == null) {
+            state.putInt("gf_reactor_phase", 0);
+            return false;
+        }
         int phase = state.getIntOr("gf_reactor_phase", 0) + 1;
         if (phase < REACTOR_OUTPUT_TICKS) {
             state.putInt("gf_reactor_phase", phase);
             return true;
         }
         state.putInt("gf_reactor_phase", 0);
-        for (var recipe : Electric.recipesFor(ELECTROLYZER)) {
-            String source = recipe.in().getFirst().sfId();
-            if ("GF_MOON_DUST".equals(source) || "GF_MARS_DUST".equals(source)) continue;
-            List<Ingredient> inputs = recipe.out();
-            if (!hasAll(inv, inputs)) continue;
-            ItemStack product = recipe.in().getFirst().stack();
-            if (!pushPartial(inv, product)) return false;
-            for (Ingredient input : inputs) consume(inv, input);
-            return true;
-        }
-        return false;
+        ItemStack product = matched.in().getFirst().stack();
+        if (!pushPartial(inv, product)) return false;
+        for (Ingredient input : matched.out()) consume(inv, input);
+        return true;
     }
 
     private static void clearOperation(CompoundTag state) {

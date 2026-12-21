@@ -203,7 +203,7 @@ public final class WarfareMachines implements ModInitializer {
             return InteractionResult.FAIL;
         }
         ItemStack output = out.stack();
-        Container outputInv = Machines.findOutputInventory(level, dispenser, output);
+        Container outputInv = Machines.findOutputInventoryAfterConsumption(level, dispenser, output);
         if (outputInv == null) {
             player.sendSystemMessage(Component.literal("The machine inventory is full."));
             return InteractionResult.FAIL;
