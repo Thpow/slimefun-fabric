@@ -1,7 +1,7 @@
 {
  "id": "slimefunwarfare",
  "name": "SlimefunWarfare",
- "description": "Guns, explosives, power suits and exotic materials. NOTE: guns, grenades, the nuclear bomb, meteor attractor, power-suit modules and the radio are cosmetic in this port; custom machines (Bullet Press, Air Liquefier, Explosive Synthesizer, Boominator, Ion Exchange Separator, Element Forge, Elemental Reactor) have their products remapped to core machine recipe types. BORAX is crushed from stone instead of a drop; rare earths use Enhanced Crafting Table recipes.",
+ "description": "Guns, explosives, power suits and exotic materials. Bullet Press, Explosive Synthesizer, Boominator and Elemental Reactor use dedicated recipes and fuels with standard Fabric electric menus. Existing core crafting alternatives remain. Air Liquefier and Ion Exchange Separator use core machines. BORAX is crushed from stone; rare earths use Enhanced Crafting Table recipes.",
  "items": {
   "PYRO_POWDER": {
    "base": "REDSTONE",
@@ -6363,12 +6363,35 @@
   }
  ],
  "electric": {
+  "machineRecipes": {
+   "BulletPress": [
+    {"seconds":10,"in":[{"item":"IRON_INGOT"}],"out":[{"sf":"IRON_BULLET","count":9}]},
+    {"seconds":10,"in":[{"sf":"LEAD_INGOT"}],"out":[{"sf":"LEAD_BULLET","count":9}]},
+    {"seconds":10,"in":[{"sf":"SMALL_URANIUM"}],"out":[{"sf":"DU_BULLET","count":9}]},
+    {"seconds":10,"in":[{"sf":"GOLD_12K"}],"out":[{"sf":"GOLD_BULLET","count":9}]},
+    {"seconds":10,"in":[{"sf":"PYRO_POWDER"}],"out":[{"sf":"TRINITROBULLETENE_BULLET"}]}
+   ],
+   "ExplosiveSynthesizer": [
+    {"seconds":5,"in":[{"sf":"PURIFIED_LIQUID_NITROGEN"},{"item":"COAL"}],"out":[{"sf":"AZIDOAZIDE_AZIDE","count":2}]},
+    {"seconds":5,"in":[{"sf":"LIQUID_NITROGEN"},{"item":"DRIED_KELP"}],"out":[{"sf":"NITROGEN_TRIIODIDE","count":2}]},
+    {"seconds":5,"in":[{"sf":"SULFATE"},{"sf":"BUCKET_OF_OIL"}],"out":[{"sf":"THIOACETONE","count":2}]}
+   ],
+   "Boominator9000": [
+    {"seconds":600,"in":[{"sf":"BOOSTED_URANIUM"}],"out":[{"sf":"ENRICHED_URANIUM"}]}
+   ]
+  },
+  "fuels": {
+   "ElementalReactor": [
+    {"sf":"UNPATENTABLIUM","seconds":14400},
+    {"sf":"SEGGANESSON","seconds":3600}
+   ]
+  },
   "machineConfig": {
    "BULLET_PRESS": {
     "capacity": 32,
     "energy": 16,
     "speed": 1,
-    "class": "ElectricPress"
+    "class": "BulletPress"
    },
    "AIR_LIQUEFIER": {
     "capacity": 128,
@@ -6380,13 +6403,13 @@
     "capacity": 128,
     "energy": 64,
     "speed": 1,
-    "class": "HeatedPressureChamber"
+    "class": "ExplosiveSynthesizer"
    },
    "BOOMINATOR_9000": {
     "capacity": 2048,
     "energy": 1024,
     "speed": 1,
-    "class": "ElectricSmeltery"
+    "class": "Boominator9000"
    },
    "ION_EXCHANGE_SEPARATOR": {
     "capacity": 512,
@@ -6399,7 +6422,7 @@
    "ELEMENTAL_REACTOR": {
     "production": 16384,
     "capacity": 32768,
-    "kind": "NuclearReactor"
+    "kind": "ElementalReactor"
    }
   }
  },

@@ -2831,4 +2831,53 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 40)
+    public void warfareElectricMachines(GameTestHelper helper) throws ReflectiveOperationException {
+        warfareProcess(helper, "BULLET_PRESS", 20, "IRON_BULLET", 9, new ItemStack(Items.IRON_INGOT));
+        warfareProcess(helper, "EXPLOSIVE_SYNTHESIZER", 10, "THIOACETONE", 2,
+                SlimefunItems.stack("BUCKET_OF_OIL"), SlimefunItems.stack("SULFATE"));
+        warfareProcess(helper, "BOOMINATOR_9000", 1200, "ENRICHED_URANIUM", 1,
+                SlimefunItems.stack("BOOSTED_URANIUM"));
+        helper.succeed();
+    }
+
+    private void warfareProcess(GameTestHelper helper, String id, int ticks, String product, int count,
+            ItemStack... inputs) throws ReflectiveOperationException {
+        var electric = com.slimefun.fabric.electric.Electric.class;
+        var tick = electric.getDeclaredMethod("tickMachine", SlimefunStorage.class,
+                net.minecraft.server.level.ServerLevel.class, String.class, String.class,
+                com.slimefun.fabric.electric.Electric.MachineCfg.class);
+        tick.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        var state = storage.machineState(id);
+        var in = new net.minecraft.nbt.ListTag();
+        for (var input : inputs) in.add(com.slimefun.fabric.electric.Electric.encodeStack(input));
+        state.put("in", in);
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        for (int i = 0; i <= ticks; i++) {
+            helper.assertTrue(state.getListOrEmpty("out").isEmpty(), id + " finished early");
+            helper.assertTrue((boolean) tick.invoke(null, storage, helper.getLevel(), id, id, cfg), id + " stalled");
+        }
+        var output = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0));
+        helper.assertTrue(product.equals(SlimefunItems.idOf(output)) && output.getCount() == count, id + " wrong output");
+    }
+
+    @GameTest(maxTicks = 40)
+    public void warfareElementalReactor(GameTestHelper helper) throws ReflectiveOperationException {
+        var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickGenerator",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class, String.class);
+        tick.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        for (String fuel : List.of("SEGGANESSON", "UNPATENTABLIUM")) {
+            var state = storage.machineState(fuel);
+            var in = new net.minecraft.nbt.ListTag();
+            in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack(fuel)));
+            state.put("in", in);
+            int energy = (int) tick.invoke(null, storage, helper.getLevel(), fuel, "ELEMENTAL_REACTOR");
+            int duration = fuel.equals("SEGGANESSON") ? 7200 : 28800;
+            helper.assertTrue(energy == 16384 && state.getIntOr("fuelLeft", 0) == duration - 1, fuel + " burn");
+        }
+        helper.succeed();
+    }
 }
