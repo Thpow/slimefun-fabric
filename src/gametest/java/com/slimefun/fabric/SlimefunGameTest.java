@@ -2889,4 +2889,150 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    private static String networksPlace(GameTestHelper helper, int x, int z, String id) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(x, 1, z));
+        String dim = level.dimension().identifier().toString();
+        var storage = SlimefunStorage.get(level.getServer());
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), id);
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, pos);
+        storage.clearMachineState("networks:node:" + key);
+        storage.clearMachineState("networks:cell:" + key);
+        storage.clearMachineState(key);
+        storage.clearCharge(key);
+        return key;
+    }
+
+    @GameTest(maxTicks = 100)
+    public void networksCapacitorAndWireless(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String root = networksPlace(helper, 1, 1, "NTW_CONTROLLER");
+        networksPlace(helper, 2, 1, "NTW_CELL");
+        String cap = networksPlace(helper, 1, 2, "NTW_CAPACITOR_1");
+        String source = networksPlace(helper, 1, 3, "SMALL_CAPACITOR");
+        networksPlace(helper, 2, 2, "NTW_POWER_DISPLAY");
+        String tx = networksPlace(helper, 3, 1, "NTW_NETWORK_WIRELESS_TRANSMITTER");
+        String rx = networksPlace(helper, 5, 1, "NTW_NETWORK_WIRELESS_RECEIVER");
+        String dest = networksPlace(helper, 6, 1, "NTW_CONTROLLER");
+        networksPlace(helper, 7, 1, "NTW_CELL");
+        var player = helper.makeMockServerPlayerInLevel();
+        ItemStack tool = SlimefunItems.stack("NTW_WIRELESS_CONFIGURATOR");
+        NetworksMechanics.configure(player, tool, st, rx, "NTW_NETWORK_WIRELESS_RECEIVER");
+        player.setShiftKeyDown(true);
+        NetworksMechanics.configure(player, tool, st, tx, "NTW_NETWORK_WIRELESS_TRANSMITTER");
+        var stone = new ItemStack(Blocks.STONE, 9);
+        NetworksMechanics.writeNodeSlot(st, tx, 25, stone.copyWithCount(1));
+        var net = NetworksMechanics.discover(st, root, 200);
+        NetworksMechanics.insert(st, net, stone);
+        st.setCharge(source, 100);
+        NetworksMechanics.processNodes(server);
+        helper.assertTrue(st.charge(source) == 0 && st.charge(cap) == 100
+                && NetworksMechanics.contents(st, net).getFirst().amount() == 9, "unpowered transfer or lost charge");
+        st.setCharge(cap, 500);
+        NetworksMechanics.processNodes(server);
+        NetworksMechanics.processNodes(server);
+        helper.assertTrue(st.charge(cap) == 0 && NetworksMechanics.contents(st, net).isEmpty()
+                && NetworksMechanics.extract(st, NetworksMechanics.discover(st, dest, 200), stone, 64).getCount() == 9,
+                "linked receiver must deliver exactly one stack for 500 J");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void networksDirectionalTransfers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var st = SlimefunStorage.get(level.getServer());
+        String root = networksPlace(helper, 2, 2, "NTW_CONTROLLER");
+        networksPlace(helper, 2, 3, "NTW_CELL");
+        String grab = networksPlace(helper, 1, 2, "NTW_GRABBER");
+        String push = networksPlace(helper, 3, 2, "NTW_PUSHER");
+        String source = networksPlace(helper, 1, 1, "ELECTRIC_FURNACE");
+        String dest = networksPlace(helper, 3, 1, "ELECTRIC_FURNACE");
+        var input = new com.slimefun.fabric.electric.MachineContainer(st, source);
+        var output = new com.slimefun.fabric.electric.MachineContainer(st, dest);
+        input.setItem(2, new ItemStack(Blocks.STONE, 19));
+        input.setItem(3, new ItemStack(Blocks.DIRT, 7));
+        output.setItem(0, new ItemStack(Blocks.STONE, 60));
+        st.machineState("networks:node:" + grab).putString("direction", "north");
+        NetworksMechanics.processNodes(level.getServer());
+        helper.assertTrue(input.getItem(2).isEmpty() && input.getItem(3).getCount() == 7,
+                "grabber must withdraw only the first output stack");
+        st.machineState("networks:node:" + push).putString("direction", "north");
+        NetworksMechanics.writeNodeSlot(st, push, 25, new ItemStack(Blocks.STONE));
+        NetworksMechanics.processNodes(level.getServer());
+        helper.assertTrue(output.getItem(0).getCount() == 64 && output.getItem(1).isEmpty()
+                && NetworksMechanics.extract(st, NetworksMechanics.discover(st, root, 200), new ItemStack(Blocks.STONE), 64).getCount() == 15,
+                "pusher must stop after filling the first eligible slot");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void networksVanillaBuffers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var st = SlimefunStorage.get(level.getServer());
+        networksPlace(helper, 2, 2, "NTW_CONTROLLER");
+        String grab = networksPlace(helper, 1, 2, "NTW_VANILLA_GRABBER");
+        String push = networksPlace(helper, 3, 2, "NTW_VANILLA_PUSHER");
+        for (String key : List.of(grab, push)) st.machineState("networks:node:" + key).putString("direction", "north");
+        BlockPos from = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos to = helper.absolutePos(new BlockPos(3, 1, 1));
+        level.setBlockAndUpdate(from, Blocks.BARREL.defaultBlockState());
+        level.setBlockAndUpdate(to, Blocks.BARREL.defaultBlockState());
+        var source = (net.minecraft.world.Container) level.getBlockEntity(from);
+        source.setItem(0, new ItemStack(Blocks.STONE, 17));
+        source.setItem(1, new ItemStack(Blocks.DIRT));
+        NetworksMechanics.writeNodeSlot(st, push, 25, new ItemStack(Blocks.DIRT, 11));
+        NetworksMechanics.processNodes(level.getServer());
+        NetworksMechanics.processNodes(level.getServer());
+        helper.assertTrue(source.getItem(0).isEmpty() && !source.getItem(1).isEmpty()
+                && NetworksMechanics.nodeSlot(st, grab, 25).getCount() == 17
+                && NetworksMechanics.nodeSlot(st, push, 25).isEmpty()
+                && ((net.minecraft.world.Container) level.getBlockEntity(to)).getItem(0).getCount() == 11,
+                "vanilla devices must respect their one-stack buffers");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void networksCraftingAndBlueprints(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var st = SlimefunStorage.get(level.getServer());
+        String root = networksPlace(helper, 1, 1, "NTW_CONTROLLER");
+        networksPlace(helper, 2, 1, "NTW_CELL");
+        String grid = networksPlace(helper, 3, 1, "NTW_CRAFTING_GRID");
+        String encoder = networksPlace(helper, 1, 2, "NTW_RECIPE_ENCODER");
+        String cap = networksPlace(helper, 2, 2, "NTW_CAPACITOR_3");
+        String auto = networksPlace(helper, 3, 2, "NTW_AUTO_CRAFTER");
+        String hold = networksPlace(helper, 4, 2, "NTW_AUTO_CRAFTER_WITHHOLDING");
+        var net = NetworksMechanics.discover(st, root, 200);
+        ItemStack log = new ItemStack(Blocks.OAK_LOG);
+        NetworksMechanics.insert(st, net, log.copyWithCount(3));
+        NetworksMechanics.writeNodeSlot(st, grid, 2, log);
+        NetworksMechanics.craft(st, level, grid, false);
+        helper.assertTrue(NetworksMechanics.nodeSlot(st, grid, 16).getCount() == 4
+                && !NetworksMechanics.nodeSlot(st, grid, 2).isEmpty(), "manual grid must refill the consumed log");
+        NetworksMechanics.writeNodeSlot(st, encoder, 2, log);
+        NetworksMechanics.writeNodeSlot(st, encoder, 10, SlimefunItems.stack("NTW_CRAFTING_BLUEPRINT"));
+        st.setCharge(cap, 20064);
+        NetworksMechanics.craft(st, level, encoder, true);
+        ItemStack print = NetworksMechanics.nodeSlot(st, encoder, 16);
+        helper.assertTrue(!print.isEmpty() && st.charge(cap) == 64 && NetworksMechanics.nodeSlot(st, encoder, 2).isEmpty(),
+                "encoder must spend 20,000 J and consume the sample");
+        NetworksMechanics.writeNodeSlot(st, auto, 10, print);
+        NetworksMechanics.processNodes(level.getServer());
+        helper.assertTrue(NetworksMechanics.nodeSlot(st, auto, 16).isEmpty(), "auto requires strictly more than 64 J");
+        st.setCharge(cap, 65);
+        NetworksMechanics.processNodes(level.getServer());
+        helper.assertTrue(st.charge(cap) == 1 && NetworksMechanics.nodeSlot(st, auto, 16).getCount() == 4,
+                "one successful auto craft costs 64 J");
+        NetworksMechanics.writeNodeSlot(st, auto, 10, ItemStack.EMPTY);
+        NetworksMechanics.writeNodeSlot(st, hold, 10, print);
+        st.setCharge(cap, 129);
+        NetworksMechanics.processNodes(level.getServer());
+        NetworksMechanics.processNodes(level.getServer());
+        helper.assertTrue(st.charge(cap) == 1 && NetworksMechanics.nodeSlot(st, hold, 16).getCount() == 4
+                && NetworksMechanics.extract(st, net, new ItemStack(Blocks.OAK_PLANKS), 64).getCount() == 4,
+                "normal output drains to cells; withholding output stays available in place");
+        helper.succeed();
+    }
 }
