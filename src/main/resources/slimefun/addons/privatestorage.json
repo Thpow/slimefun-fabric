@@ -1,7 +1,7 @@
 {
  "id": "privatestorage",
  "name": "PrivateStorage",
- "description": "Expandable chests and private safes (12 public chests, 12 private safes). NOTE: chest storage/locking mechanics are not implemented in this port - items register and craft but act as decorative blocks.",
+ "description": "Expandable chests and private safes (12 public chests, 12 private safes). All upstream capacities (18/27/36/45/54 slots), persisted inventories, owner-only safe access and break protection are implemented.",
  "items": {
   "PRIVATE_SAFE_OAK": {
    "base": "PLAYER_HEAD",
