@@ -1178,6 +1178,14 @@
      "text": "Home Sweet Home",
      "color": 16777215,
      "italic": true
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "CHUNK ID: <id>",
+     "color": 11184810
     }
    ],
    "class": "UnplaceableBlock"

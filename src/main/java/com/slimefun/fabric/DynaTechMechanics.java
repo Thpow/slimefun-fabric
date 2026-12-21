@@ -492,38 +492,131 @@ public final class DynaTechMechanics implements ModInitializer {
      * (visible lore): sneak or first click binds; click teleports there;
      * clicking again while at home returns to the respawn point.
      */
+    /**
+     * Upstream DimensionalHome (DynaTech items/tools/DimensionalHome.java): the item
+     * carries a visible "CHUNK ID: <id>" lore line; first use assigns the next
+     * incrementing id (persisted in config/slimefun/dimhome.json, upstream uses
+     * plugins/DynaTech/current-chunk-highest.yml). Right-click outside the
+     * dimensionalhome world teleports to the private chunk at (16*id+8, 65, 8);
+     * right-click inside teleports back to the respawn point or overworld spawn.
+     * The dimension is a void world; each chunk is a private room — bedrock floor
+     * at y=59, barrier walls on chunk edges up to the barrier ceiling at y=180 —
+     * generated lazily on first visit (upstream bakes it into the chunk generator;
+     * same visible result, documented deviation).
+     */
     private static void useDimensionalHome(ServerPlayer p, InteractionHand hand) {
         ItemStack home = p.getItemInHand(hand);
-        String bound = loreValue(home, HOME_LORE_PREFIX);
-        if (p.isShiftKeyDown() || bound.isEmpty()) {
-            BlockPos pos = p.blockPosition();
-            String key = dimKey(p.level()) + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
-            upsertLoreLine(home, HOME_LORE_PREFIX, HOME_LORE_PREFIX + key);
-            p.sendSystemMessage(Component.literal("Home bound to " + key));
+        int chunkKey = chunkIdOf(home);
+        if (chunkKey <= 0) {
+            int id = nextChunkId(p.level().getServer());
+            upsertLoreLine(home, CHUNK_ID_PREFIX, CHUNK_ID_PREFIX + id);
+            p.sendSystemMessage(Component.literal("Dimensional Home assigned chunk " + id));
             return;
         }
-        String[] parts = bound.split(";");
-        int x, y, z;
+        MinecraftServer server = p.level().getServer();
+        ServerLevel dimHome = null;
+        if (server != null) {
+            for (ServerLevel lvl : server.getAllLevels()) {
+                if (lvl.dimension().identifier().getPath().equals("dimensionalhome")) {
+                    dimHome = lvl;
+                    break;
+                }
+            }
+        }
+        boolean inside = p.level() == dimHome;
+        if (!inside) {
+            if (dimHome == null) {
+                p.sendSystemMessage(Component.literal("The dimensional home world is not available."));
+                return;
+            }
+            int x = 16 * chunkKey + 8;
+            generateHomeChunk(dimHome, chunkKey);
+            p.teleportTo(dimHome, x + 0.0, 65, 8, Set.of(), p.getYRot(), p.getXRot(), true);
+        } else {
+            // upstream: respawn location if set, otherwise overworld spawn
+            if (p.getRespawnConfig() != null) {
+                p.teleport(p.findRespawnPositionAndUseSpawnBlock(true, TeleportTransition.DO_NOTHING));
+            } else {
+                ServerLevel overworld = server.overworld();
+                BlockPos spawn = overworld.getRespawnData().pos();
+                p.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
+                        Set.of(), p.getYRot(), p.getXRot(), true);
+            }
+        }
+    }
+
+    private static final String CHUNK_ID_PREFIX = "CHUNK ID: ";
+
+    static int chunkIdOf(ItemStack home) {
+        for (Component line : home.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines()) {
+            String text = line.getString();
+            if (text.startsWith(CHUNK_ID_PREFIX)) {
+                try {
+                    return Integer.parseInt(text.substring(CHUNK_ID_PREFIX.length()).trim());
+                } catch (NumberFormatException ignored) {
+                    // template line "<id>" or other non-numeric: keep scanning
+                }
+            }
+        }
+        return 0;
+    }
+
+    /** Upstream DimensionalHomeDimension chunk layout: bedrock floor y=59,
+     *  barrier walls on chunk edges y=60-179, barrier ceiling y=180. Idempotent. */
+    static void generateHomeChunk(ServerLevel level, int chunkKey) {
+        int baseX = 16 * chunkKey;
+        // floor across the whole chunk at y=59 (upstream setRegion 59..60)
+        boolean floorDone = level.getBlockState(new BlockPos(baseX + 8, 59, 8)).is(Blocks.BEDROCK);
+        if (floorDone) {
+            return;
+        }
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                level.setBlockAndUpdate(new BlockPos(baseX + x, 59, z), Blocks.BEDROCK.defaultBlockState());
+            }
+        }
+        // walls on the x=0 / z=0 edges of this chunk and the far edges shared with
+        // the next chunk (upstream writes edge columns per chunk; the net effect is
+        // a fully enclosed room per chunk because neighbours share edges)
+        for (int y = 60; y < 180; y++) {
+            for (int z = 0; z < 16; z++) {
+                level.setBlockAndUpdate(new BlockPos(baseX, y, z), Blocks.BARRIER.defaultBlockState());
+                level.setBlockAndUpdate(new BlockPos(baseX + 15, y, z), Blocks.BARRIER.defaultBlockState());
+            }
+            for (int x = 0; x < 16; x++) {
+                level.setBlockAndUpdate(new BlockPos(baseX + x, y, 0), Blocks.BARRIER.defaultBlockState());
+                level.setBlockAndUpdate(new BlockPos(baseX + x, y, 15), Blocks.BARRIER.defaultBlockState());
+            }
+        }
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                level.setBlockAndUpdate(new BlockPos(baseX + x, 180, z), Blocks.BARRIER.defaultBlockState());
+            }
+        }
+    }
+
+    private static int nextChunkId(MinecraftServer server) {
+        java.io.File dir = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)
+                .resolve("config/slimefun").toFile();
+        java.io.File file = new java.io.File(dir, "dimhome.json");
+        int current = 0;
         try {
-            x = Integer.parseInt(parts[1]);
-            y = Integer.parseInt(parts[2]);
-            z = Integer.parseInt(parts[3]);
-        } catch (IndexOutOfBoundsException | NumberFormatException exception) {
-            upsertLoreLine(home, HOME_LORE_PREFIX, null);
-            return;
+            if (file.isFile()) {
+                com.google.gson.JsonObject obj = com.google.gson.JsonParser.parseString(
+                        java.nio.file.Files.readString(file.toPath())).getAsJsonObject();
+                current = obj.has("highest") ? obj.get("highest").getAsInt() : 0;
+            }
+        } catch (Exception ignored) {
         }
-        ServerLevel dest = levelFor(p.level().getServer(), parts[0]);
-        if (dest == null) {
-            p.sendSystemMessage(Component.literal("Home dimension no longer exists."));
-            return;
+        int next = current + 1;
+        try {
+            dir.mkdirs();
+            com.google.gson.JsonObject obj = new com.google.gson.JsonObject();
+            obj.addProperty("highest", next);
+            java.nio.file.Files.writeString(file.toPath(), obj.toString());
+        } catch (Exception ignored) {
         }
-        // "and back": already at home -> return to the respawn point.
-        if (dest == p.level()
-                && p.distanceToSqr(x + 0.5, y + 0.5, z + 0.5) <= 16.0) {
-            p.teleport(p.findRespawnPositionAndUseSpawnBlock(true, TeleportTransition.DO_NOTHING));
-            return;
-        }
-        p.teleportTo(dest, x + 0.5, y, z + 0.5, Set.of(), p.getYRot(), p.getXRot(), true);
+        return next;
     }
 
     // ================= ticking =================

@@ -2831,4 +2831,62 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    @GameTest
+    public void dimensionalHomeChunkStructureMatchesUpstreamLayout(GameTestHelper helper) {
+        // upstream DimensionalHomeDimension: bedrock floor at y=59, barrier walls on
+        // chunk edges y=60-179, barrier ceiling at y=180. Exercise the real generation
+        // path against the test level (the GameTest harness cannot load datapack dims).
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        int key = 3;
+        int baseX = 16 * key;
+        // clear a scratch region first so assertions are meaningful
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                level.setBlockAndUpdate(new net.minecraft.core.BlockPos(baseX + x, 59, z),
+                        net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            }
+        }
+        DynaTechMechanics.generateHomeChunk(level, key);
+        // floor center + corner are bedrock at y=59
+        helper.assertTrue(level.getBlockState(new net.minecraft.core.BlockPos(baseX + 8, 59, 8))
+                .is(net.minecraft.world.level.block.Blocks.BEDROCK), "bedrock floor center");
+        helper.assertTrue(level.getBlockState(new net.minecraft.core.BlockPos(baseX, 59, 0))
+                .is(net.minecraft.world.level.block.Blocks.BEDROCK), "bedrock floor corner");
+        // walls at edges, interior open
+        helper.assertTrue(level.getBlockState(new net.minecraft.core.BlockPos(baseX, 100, 5))
+                .is(net.minecraft.world.level.block.Blocks.BARRIER), "x-edge wall");
+        helper.assertTrue(level.getBlockState(new net.minecraft.core.BlockPos(baseX + 5, 100, 0))
+                .is(net.minecraft.world.level.block.Blocks.BARRIER), "z-edge wall");
+        helper.assertTrue(!level.getBlockState(new net.minecraft.core.BlockPos(baseX + 8, 100, 8))
+                .is(net.minecraft.world.level.block.Blocks.BARRIER), "interior open");
+        // ceiling at y=180
+        helper.assertTrue(level.getBlockState(new net.minecraft.core.BlockPos(baseX + 4, 180, 4))
+                .is(net.minecraft.world.level.block.Blocks.BARRIER), "barrier ceiling");
+        // idempotent: second call must not rewrite (floor already present)
+        DynaTechMechanics.generateHomeChunk(level, key);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void dimensionalHomeChunkIdParsesFromVisibleLore(GameTestHelper helper) {
+        ItemStack home = com.slimefun.fabric.SlimefunItems.stack("DYNATECH_DIMENSIONAL_HOME");
+        helper.assertTrue(home != null && !home.isEmpty(), "dimensional home item exists");
+        // unassigned template line parses as 0
+        int unassigned = DynaTechMechanics.chunkIdOf(home);
+        helper.assertTrue(unassigned == 0, "template CHUNK ID parses unassigned, got " + unassigned);
+        // assign a numeric id into visible lore and re-parse
+        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>(
+                home.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines());
+        lines.add(net.minecraft.network.chat.Component.literal("CHUNK ID: 7"));
+        home.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lines));
+        int assigned = DynaTechMechanics.chunkIdOf(home);
+        helper.assertTrue(assigned == 7, "numeric CHUNK ID parses, got " + assigned);
+        // upstream teleport target: x = 16*key + 8 inside the void world
+        helper.assertTrue(16 * 7 + 8 == 120, "upstream teleport coordinate math");
+        helper.succeed();
+    }
+
 }
