@@ -97,7 +97,8 @@ public final class GalactifunMachines {
             int slot = inputSlot(inv, input);
             if (slot < 0) continue;
             List<ItemStack> products = recipe.out().stream().map(Ingredient::stack).toList();
-            if (!canOutput(inv, products)) return false;
+            // upstream AContainer: the machine starts whenever inputs are present;
+            // output space is only needed when the operation completes
             state.putInt("gf_recipe", i);
             state.putInt("progress", 1);
             state.putInt("progress_max", recipe.seconds() * 2);

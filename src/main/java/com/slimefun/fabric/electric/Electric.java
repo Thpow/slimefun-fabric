@@ -142,8 +142,20 @@ public final class Electric {
                     : Ingredient.parse(r.getAsJsonObject("out"));
             if (!ins.isEmpty()) {
                 int seconds = r.has("seconds") ? r.get("seconds").getAsInt() : 4;
+                List<Ingredient> outs = new ArrayList<>();
+                outs.add(out);
+                // machines like Galactifun's electrolyzer yield a main product plus
+                // a secondary (e.g. the empty bucket) — upstream registerRecipe(in, out...)
+                for (String extra : new String[]{"out2", "out3"}) {
+                    if (r.has(extra)) {
+                        Ingredient eo = r.get(extra).isJsonPrimitive()
+                                ? Ingredient.sf(r.get(extra).getAsString(), 1)
+                                : Ingredient.parse(r.getAsJsonObject(extra));
+                        if (eo != null) outs.add(eo);
+                    }
+                }
                 TYPE_RECIPES.computeIfAbsent(type, k -> new ArrayList<>())
-                        .add(new MRecipe(seconds, ins, List.of(out)));
+                        .add(new MRecipe(seconds, ins, List.copyOf(outs)));
             }
         }
 

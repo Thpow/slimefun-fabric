@@ -5590,6 +5590,8 @@ public final class SlimefunGameTest {
     public void warfareElementForge(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
         BlockPos smithing = new BlockPos(2, 2, 2);
         BlockPos hopper = smithing.west();
         BlockPos disp = smithing.east();
@@ -5733,6 +5735,7 @@ public final class SlimefunGameTest {
     public void warfarePowerSuitExtraModules(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
 
         ItemStack boots = SlimefunItems.stack("POWER_SUIT_BOOTS");
         ItemStack legs = SlimefunItems.stack("POWER_SUIT_LEGGINGS");
