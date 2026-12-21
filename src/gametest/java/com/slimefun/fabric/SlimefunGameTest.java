@@ -2403,10 +2403,6 @@ public final class SlimefunGameTest {
         java.util.function.BiFunction<net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity, Double> horizontal =
                 (a, b) -> Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ());
         double startDist = horizontal.apply(item, player);
-        helper.runAtTickTime(85, () -> {
-            // any sustained pull toward the player proves the trait; exact ratio
-            // depends on attraction strength vs friction so keep the bar modest
-            helper.assertTrue(horizontal.apply(item, player) < startDist * 0.75,
         helper.runAtTickTime(100, () -> {
             helper.assertTrue(horizontal.apply(item, player) < startDist * 0.5,
                     "magnetic trait should pull dropped items toward the player (start="
