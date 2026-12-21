@@ -2555,4 +2555,73 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    private static net.minecraft.world.Container coreOutput(GameTestHelper helper, BlockPos pos) {
+        var level = helper.getLevel();
+        level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "OUTPUT_CHEST");
+        return (net.minecraft.world.Container) level.getBlockEntity(pos);
+    }
+
+    private static void coreCleanup(GameTestHelper helper, BlockPos pos) {
+        var level = helper.getLevel();
+        SlimefunStorage.get(level.getServer()).removeBlock(level.dimension().identifier().toString(),
+                pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    @GameTest
+    public void coreWasherRoutesAllProducts(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(pos.above(), Blocks.DISPENSER.defaultBlockState());
+        var dispenser = (DispenserBlockEntity) level.getBlockEntity(pos.above());
+        var output = coreOutput(helper, pos.above().east());
+        dispenser.setItem(0, SlimefunItems.stack("SIFTED_ORE"));
+        dispenser.setItem(1, new ItemStack(Items.SAND, 2));
+        dispenser.setItem(2, SlimefunItems.stack("PULVERIZED_ORE"));
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (int i = 0; i < 3; i++) Machines.interact(Machines.get("OreWasher"), player, level, pos);
+        coreCleanup(helper, pos.above().east());
+        helper.assertTrue(dispenser.isEmpty() && SlimefunItems.idOf(output.getItem(0)).endsWith("_DUST")
+                && "STONE_CHUNK".equals(SlimefunItems.idOf(output.getItem(1)))
+                && "SALT".equals(SlimefunItems.idOf(output.getItem(2)))
+                && "PURE_ORE_CLUSTER".equals(SlimefunItems.idOf(output.getItem(3))), "washer output chest");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void coreSawCutsWoodAndSticks(GameTestHelper helper) {
+        com.slimefun.fabric.crafting.SpecialMachines.register();
+        var pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        var output = coreOutput(helper, pos.above());
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (var item : List.of(Items.STRIPPED_DARK_OAK_WOOD, Items.CRIMSON_STEM, Items.OAK_PLANKS)) {
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(item));
+            Machines.interact(Machines.get("TableSaw"), player, helper.getLevel(), pos);
+            helper.assertTrue(player.getMainHandItem().isEmpty(), "saw consumes input");
+        }
+        coreCleanup(helper, pos.above());
+        helper.assertTrue(output.countItem(Items.DARK_OAK_PLANKS) == 8 && output.countItem(Items.CRIMSON_PLANKS) == 8
+                && output.countItem(Items.STICK) == 4, "saw products");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 160)
+    public void corePanDelaysSoulSoil(GameTestHelper helper) {
+        com.slimefun.fabric.crafting.SpecialMachines.register();
+        var pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var output = coreOutput(helper, pos.below().east());
+        var player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.SOUL_SOIL));
+        Machines.interact(Machines.get("AutomatedPanningMachine"), player, helper.getLevel(), pos);
+        helper.assertTrue(output.isEmpty() && player.getMainHandItem().is(Items.SOUL_SOIL), "creative pan starts");
+        helper.runAfterDelay(125, () -> {
+            coreCleanup(helper, pos.below().east());
+            helper.assertTrue(List.of(Items.QUARTZ, Items.GOLD_NUGGET, Items.NETHER_WART, Items.BLAZE_POWDER,
+                    Items.GLOWSTONE_DUST, Items.GHAST_TEAR).contains(output.getItem(0).getItem()), "nether pan result");
+            helper.succeed();
+        });
+    }
 }

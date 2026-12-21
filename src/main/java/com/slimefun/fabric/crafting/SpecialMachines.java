@@ -3,9 +3,16 @@ package com.slimefun.fabric.crafting;
 import com.slimefun.fabric.SlimefunItems;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -21,21 +28,66 @@ public final class SpecialMachines {
 
     /** Dusts the Ore Washer can produce from Sifted Ore (equal chance). */
     private static final String[] WASHER_DUSTS = {
-        "IRON_DUST", "GOLD_DUST", "ALUMINUM_DUST", "COPPER_DUST", "TIN_DUST",
-        "ZINC_DUST", "MAGNESIUM_DUST", "LEAD_DUST", "SILVER_DUST"
+        "IRON_DUST", "GOLD_DUST", "COPPER_DUST", "TIN_DUST", "ZINC_DUST",
+        "ALUMINUM_DUST", "MAGNESIUM_DUST", "LEAD_DUST", "SILVER_DUST"
     };
 
-    /** Automated Panning Machine outputs, weighted by array frequency. */
+    private static final ItemStack[] NETHER = weighted(new int[]{50, 25, 10, 8, 5, 2},
+            new ItemStack(Items.QUARTZ), new ItemStack(Items.GOLD_NUGGET), new ItemStack(Items.NETHER_WART),
+            new ItemStack(Items.BLAZE_POWDER), new ItemStack(Items.GLOWSTONE_DUST), new ItemStack(Items.GHAST_TEAR));
     public static final Map<Item, ItemStack[]> PAN_OUTPUTS = Map.of(
-            Items.GRAVEL, new ItemStack[] {
-                new ItemStack(Items.FLINT), new ItemStack(Items.FLINT), new ItemStack(Items.CLAY_BALL),
-                new ItemStack(Items.CLAY_BALL), new ItemStack(Items.IRON_NUGGET)
-            },
-            Items.SOUL_SAND, new ItemStack[] {
-                new ItemStack(Items.QUARTZ), new ItemStack(Items.QUARTZ),
-                new ItemStack(Items.GOLD_NUGGET), new ItemStack(Items.BLAZE_POWDER),
-                new ItemStack(Items.NETHER_WART)
-            });
+            Items.GRAVEL, weighted(new int[]{40, 20, 35, 5}, new ItemStack(Items.FLINT),
+                    new ItemStack(Items.CLAY_BALL), SlimefunItems.stack("SIFTED_ORE"), new ItemStack(Items.IRON_NUGGET)),
+            Items.SOUL_SAND, NETHER, Items.SOUL_SOIL, NETHER);
+
+    private static ItemStack[] weighted(int[] weights, ItemStack... items) {
+        ItemStack[] rolls = new ItemStack[java.util.Arrays.stream(weights).sum()];
+        int index = 0;
+        for (int i = 0; i < items.length; i++) {
+            for (int j = 0; j < weights[i]; j++) rolls[index++] = items[i];
+        }
+        return rolls;
+    }
+
+    private record Pan(ServerLevel level, BlockPos pos, int start, int material, ItemStack result) {}
+    private static final java.util.List<Pan> pans = new java.util.ArrayList<>();
+    private static boolean registered;
+
+    public static void register() {
+        if (registered) return;
+        registered = true;
+        if (Machines.get("TableSaw") == null) {
+            Machines.all().add(new Machines.MachineDef("TableSaw", new String[]{null, null, null,
+                    "SMOOTH_STONE_SLAB", "STONECUTTER", "SMOOTH_STONE_SLAB", null, "IRON_BLOCK", null},
+                    "SELF", Machines.Mode.SPECIAL, "TABLE_SAW"));
+        }
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server ->
+                pans.removeIf(p -> {
+                    int age = server.getTickCount() - p.start();
+                    if (age < 120) {
+                        if (age > 0 && age % 20 == 0) p.level().levelEvent(2001, p.pos().below(), p.material());
+                        return false;
+                    }
+                    deliver(p.level(), p.pos().below(), p.pos(), p.result());
+                    p.level().playSound(null, p.pos(), SoundEvents.ARROW_HIT_PLAYER, SoundSource.BLOCKS, 1, 1);
+                    return true;
+                }));
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> pans.clear());
+    }
+
+    private static void deliver(Level level, BlockPos origin, BlockPos drop, ItemStack stack) {
+        for (Direction face : new Direction[]{Direction.UP, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
+            BlockPos pos = origin.relative(face);
+            if (level.getBlockState(pos).is(Blocks.CHEST)
+                    && "OUTPUT_CHEST".equals(com.slimefun.fabric.SlimefunBlocks.idAt(level, pos))
+                    && level.getBlockEntity(pos) instanceof Container chest && Machines.canFit(chest, stack)) {
+                Machines.insertInto(chest, stack);
+                chest.setChanged();
+                return;
+            }
+        }
+        Block.popResource(level, drop, stack);
+    }
 
     public static InteractionResult interact(
             Machines.MachineDef machine, Player player, Level level, BlockPos clicked) {
@@ -62,53 +114,37 @@ public final class SpecialMachines {
             ItemStack slot = dispenser.getItem(i);
             String id = SlimefunItems.idOf(slot);
 
-            if ("SIFTED_ORE".equals(id)) {
-                String dust = WASHER_DUSTS[level.getRandom().nextInt(WASHER_DUSTS.length)];
-                ItemStack output = SlimefunItems.get(dust) != null
-                        ? SlimefunItems.stack(dust)
-                        : new ItemStack(Items.FLINT);
-                if (!Machines.canFit(dispenser, output)) {
-                    player.sendSystemMessage(Component.literal("The machine inventory is full."));
-                    return InteractionResult.FAIL;
-                }
-                slot.shrink(1);
-                Machines.insertInto(dispenser, output);
-                // The washer also always leaves a Stone Chunk behind.
-                if (SlimefunItems.get("STONE_CHUNK") != null) {
-                    ItemStack chunk = SlimefunItems.stack("STONE_CHUNK");
-                    if (!Machines.insertInto(dispenser, chunk).isEmpty()
-                            && !player.getInventory().add(chunk)) {
-                        player.drop(chunk, false, net.minecraft.util.Prediction.SERVER_ONLY);
-                    }
-                }
-                dispenser.setChanged();
-                level.playSound(null, dispPos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0f, 1.0f);
-                return InteractionResult.FAIL;
-            }
+            boolean sifted = "SIFTED_ORE".equals(id);
+            String product;
+            int cost = 1;
+            if (sifted) {
+                product = WASHER_DUSTS[level.getRandom().nextInt(WASHER_DUSTS.length)];
+            } else if (id == null && slot.is(Items.SAND) && slot.getCount() >= 2) {
+                product = "SALT";
+                cost = 2;
+            } else if ("PULVERIZED_ORE".equals(id)) {
+                product = "PURE_ORE_CLUSTER";
+            } else continue;
 
-            if (slot.is(Items.SAND) && slot.getCount() >= 2 && SlimefunItems.get("SALT") != null) {
-                ItemStack output = SlimefunItems.stack("SALT");
-                if (!Machines.canFit(dispenser, output)) {
-                    player.sendSystemMessage(Component.literal("The machine inventory is full."));
-                    return InteractionResult.FAIL;
-                }
-                slot.shrink(2);
-                Machines.insertInto(dispenser, output);
-                dispenser.setChanged();
+            // Upstream non-legacy mode requires a free slot regardless of the random roll.
+            ItemStack output = SlimefunItems.stack(product);
+            Container target = Machines.findOutputInventory(level, dispenser,
+                    sifted ? SlimefunItems.stack("DEBUG_FISH") : output);
+            if (target == null) {
+                player.sendSystemMessage(Component.literal("The machine inventory is full."));
                 return InteractionResult.FAIL;
             }
-
-            if ("PULVERIZED_ORE".equals(id) && SlimefunItems.get("PURE_ORE_CLUSTER") != null) {
-                ItemStack output = SlimefunItems.stack("PURE_ORE_CLUSTER");
-                if (!Machines.canFit(dispenser, output)) {
-                    player.sendSystemMessage(Component.literal("The machine inventory is full."));
-                    return InteractionResult.FAIL;
-                }
-                slot.shrink(1);
-                Machines.insertInto(dispenser, output);
-                dispenser.setChanged();
-                return InteractionResult.FAIL;
+            slot.shrink(cost);
+            Machines.insertInto(target, output);
+            if (sifted) Machines.insertInto(target, SlimefunItems.stack("STONE_CHUNK"));
+            target.setChanged();
+            dispenser.setChanged();
+            level.playSound(null, clicked, SoundEvents.PLAYER_SPLASH, SoundSource.BLOCKS, 1, 1);
+            if (level instanceof ServerLevel server) {
+                server.sendParticles(ParticleTypes.SPLASH, clicked.getX() + .5, clicked.getY() + .5,
+                        clicked.getZ() + .5, 12, .25, .25, .25, .1);
             }
+            return InteractionResult.FAIL;
         }
 
         player.sendSystemMessage(Component.literal("Put Sifted Ore into the dispenser."));
@@ -120,31 +156,30 @@ public final class SpecialMachines {
         ItemStack held = player.getMainHandItem();
         ItemStack[] outputs = PAN_OUTPUTS.get(held.getItem());
         if (outputs == null) {
-            player.sendSystemMessage(Component.literal("Hold gravel or soul sand and right-click."));
+            player.sendSystemMessage(Component.literal("Hold gravel, soul sand or soul soil and right-click."));
             return InteractionResult.FAIL;
         }
 
         ItemStack output = outputs[level.getRandom().nextInt(outputs.length)].copy();
-        held.shrink(1);
-        if (!player.getInventory().add(output)) {
-            player.drop(output, false, net.minecraft.util.Prediction.SERVER_ONLY);
-        }
-        level.playSound(null, clicked, SoundEvents.SAND_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
+        if (!(level instanceof ServerLevel server)) return InteractionResult.PASS;
+        pans.add(new Pan(server, clicked.immutable(), server.getServer().getTickCount(),
+                Block.getId(Block.byItem(held.getItem()).defaultBlockState()), output));
+        if (!player.isCreative()) held.shrink(1);
         return InteractionResult.FAIL;
     }
 
-    /** Table Saw: held log -> 8 planks, held planks -> 4 slabs (name-mapped). */
+    /** Table Saw: tagged logs -> 8 planks, tagged planks -> 4 sticks. */
     private static InteractionResult tableSaw(Player player, Level level, BlockPos clicked) {
         ItemStack held = player.getMainHandItem();
         String name = BuiltInRegistries.ITEM.getKey(held.getItem()).getPath();
 
         ItemStack output = null;
-        if (name.endsWith("_log") || name.endsWith("_stem")) {
-            String base = name.substring(0, name.length() - 4);
-            output = stackNamed(base + "_planks", 8);
-        } else if (name.endsWith("_planks")) {
-            String base = name.substring(0, name.length() - 7);
-            output = stackNamed(base + "_slab", 4);
+        if (held.is(ItemTags.LOGS)) {
+            name = name.replace("stripped_", "");
+            int split = name.lastIndexOf('_');
+            if (split > 0) output = stackNamed(name.substring(0, split) + "_planks", 8);
+        } else if (held.is(ItemTags.PLANKS)) {
+            output = new ItemStack(Items.STICK, 4);
         }
 
         if (output == null) {
@@ -152,11 +187,9 @@ public final class SpecialMachines {
             return InteractionResult.FAIL;
         }
 
-        held.shrink(1);
-        if (!player.getInventory().add(output)) {
-            player.drop(output, false, net.minecraft.util.Prediction.SERVER_ONLY);
-        }
-        level.playSound(null, clicked, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, 1.0f, 1.0f);
+        level.levelEvent(2001, clicked, Block.getId(Block.byItem(held.getItem()).defaultBlockState()));
+        if (!player.isCreative()) held.shrink(1);
+        deliver(level, clicked, clicked, output);
         return InteractionResult.FAIL;
     }
 
