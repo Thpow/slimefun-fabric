@@ -28,10 +28,15 @@ import net.minecraft.world.item.Items;
 public final class GalactifunAssembly extends AbstractContainerMenu {
     static final String TABLE = "GF_ASSEMBLY_TABLE";
     private static final int BOOK = 7, CRAFT = 16, OUTPUT = 43;
-    private static final ItemStack BOOK_BUTTON = button(new ItemStack(Items.BOOK),
-            "Recipes: click to cycle, right-click to return");
-    private static final ItemStack CRAFT_BUTTON = button(new ItemStack(Items.CRAFTING_TABLE),
-            "Assemble / exit preview");
+    // ItemStacks cannot be class-init constants: the item registry is not
+    // bound yet when the class first loads during plugin entrypoints.
+    private static ItemStack bookButton() {
+        return button(new ItemStack(Items.BOOK), "Recipes: click to cycle, right-click to return");
+    }
+
+    private static ItemStack craftButton() {
+        return button(new ItemStack(Items.CRAFTING_TABLE), "Assemble / exit preview");
+    }
     private final AssemblyContainer contents;
     private final String key;
     private final List<Pattern> recipes;
@@ -237,8 +242,8 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
         }
 
         @Override public ItemStack getItem(int slot) {
-            if (slot == BOOK) return BOOK_BUTTON.copy();
-            if (slot == CRAFT) return CRAFT_BUTTON.copy();
+            if (slot == BOOK) return bookButton().copy();
+            if (slot == CRAFT) return craftButton().copy();
             sync();
             return super.getItem(slot);
         }
