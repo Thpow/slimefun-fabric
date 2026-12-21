@@ -5234,4 +5234,172 @@ public final class SlimefunGameTest {
                 "Supreme armor should apply amplifier II");
         helper.succeed();
     }
+    /** Supreme god-tier intrinsic item flags: Thornium-tier gear is unbreakable,
+     *  all gear is Soulbound with visible lore, while basic adamantium gear stays breakable. */
+    @GameTest(maxTicks = 30)
+    public void supremegearTieredGearSoulboundUnbreakableBasicBreakable(GameTestHelper helper) {
+        ItemStack thornium = SlimefunItems.stack("SUPREME_SWORD_THORNIUM");
+        SupremeGearAbilities.normalizeGear(thornium);
+        var thorniumData = thornium.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        helper.assertTrue(thorniumData != null && thorniumData.copyTag().getBooleanOr("soulbound", false),
+                "thornium sword should be soulbound");
+        helper.assertTrue(thornium.has(net.minecraft.core.component.DataComponents.UNBREAKABLE),
+                "thornium sword should be unbreakable");
+        helper.assertTrue(thornium.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                        .anyMatch(line -> "Soulbound".equals(line.getString())),
+                "soulbound state must be visible in lore");
+
+        ItemStack basic = SlimefunItems.stack("SUPREME_ADAMANTIUM_SWORD");
+        SupremeGearAbilities.normalizeGear(basic);
+        var basicData = basic.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        helper.assertTrue(basicData != null && basicData.copyTag().getBooleanOr("soulbound", false),
+                "basic supreme sword should be soulbound");
+        helper.assertTrue(!basic.has(net.minecraft.core.component.DataComponents.UNBREAKABLE),
+                "basic adamantium gear is deliberately breakable upstream");
+        helper.succeed();
+    }
+
+    /** Supreme protective armor: one worn piece is enough to cancel bee damage
+     *  (upstream AbstractArmor isFullSetRequired=false). */
+    @GameTest(maxTicks = 40)
+    public void supremegearSingleArmorPieceCancelsBeeDamage(GameTestHelper helper) {
+        SupremeGearAbilities.register();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,
+                SlimefunItems.stack("SUPREME_BOOTS_THORNIUM"));
+        var bee = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.BEE, new BlockPos(2, 2, 2));
+        float before = player.getHealth();
+        clearInvulnerability(player);
+        player.hurtServer(helper.getLevel(), player.damageSources().mobAttack(bee), 4.0f);
+        helper.assertTrue(player.getHealth() >= before,
+                "one supreme armor piece should cancel bee damage: before=" + before
+                        + " after=" + player.getHealth());
+        helper.succeed();
+    }
+
+    /** Mob Collector Tool real entity-use path: consumes 50 J, removes a zombie,
+     *  and drops its simple MobTech head. */
+    @GameTest(maxTicks = 40)
+    public void supremegearCollectorToolCapturesZombie(GameTestHelper helper) {
+        SupremeMobTechCards.register();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        ItemStack tool = SlimefunItems.stack("SUPREME_MOB_COLLECTOR_TOOL_I");
+        helper.assertTrue(com.slimefun.fabric.item.Gadgets.addCharge(tool, 50.0f),
+                "collector tool should accept charge from its gadget capacity annotation");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+        var zombie = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(2, 2, 2));
+
+        net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT
+                .invoker().interact(player, helper.getLevel(),
+                        net.minecraft.world.InteractionHand.MAIN_HAND, zombie, null);
+        helper.assertTrue(result.consumesAction(), "collector interaction should be consumed, got " + result);
+        helper.assertTrue(zombie.isRemoved(), "captured zombie should be removed");
+        boolean dropped = !helper.getLevel().getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(2, 2, 2))).inflate(3),
+                item -> "SUPREME_SIMPLE_ZOMBIE".equals(SlimefunItems.idOf(item.getItem()))).isEmpty();
+        helper.assertTrue(dropped, "capture should drop SUPREME_SIMPLE_ZOMBIE");
+        helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(
+                        player.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND)) < 1.0f,
+                "capture should consume the upstream 50 J charge");
+        helper.succeed();
+    }
+
+    /** MobTech Collector machine: consumes Empty MobTech, removes a nearby zombie,
+     *  and outputs simple zombie MobTech after 15 seconds (30 half-second ticks). */
+    @GameTest(maxTicks = 50)
+    public void supremegearCollectorMachineProcessesNearbyZombie(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos machineRel = new BlockPos(2, 2, 2);
+        BlockPos machineAbs = helper.absolutePos(machineRel);
+        String key = com.slimefun.fabric.electric.Electric.posKey(
+                level.dimension().identifier().toString(), machineAbs);
+        var state = new net.minecraft.nbt.CompoundTag();
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH"));
+        var zombie = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.ZOMBIE, machineRel.offset(1, 0, 0));
+
+        helper.assertTrue(!SupremeMobTechCards.tickCollector(level, key,
+                SupremeMobTechCards.COLLECTOR_I, state),
+                "the setup tick only starts processing and does not consume energy");
+        helper.assertTrue(zombie.isRemoved(), "collector should remove the nearby zombie");
+        helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty(),
+                "empty MobTech input should be consumed");
+        for (int i = 0; i < 30; i++) {
+            helper.assertTrue(SupremeMobTechCards.tickCollector(level, key,
+                    SupremeMobTechCards.COLLECTOR_I, state),
+                    "active collector tick " + i + " should consume energy");
+        }
+        ItemStack out = SupremeMobTechCards.output(state, 0);
+        helper.assertTrue("SUPREME_SIMPLE_ZOMBIE".equals(SlimefunItems.idOf(out)),
+                "collector output should be simple zombie MobTech, got " + out);
+        helper.succeed();
+    }
+
+    /** Tech Generator: a card is a non-consumed catalyst; acceleration MobTech
+     *  speeds processing and completion emits the card's 64-output product. */
+    @GameTest(maxTicks = 40)
+    public void supremegearTechGeneratorCardCatalystAndAcceleration(GameTestHelper helper) {
+        var state = new net.minecraft.nbt.CompoundTag();
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_CARD_COAL"));
+        SupremeMobTechCards.input(state, 1, SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 64));
+        helper.assertTrue(!SupremeMobTechCards.tickTechGenerator(state),
+                "the setup tick only starts generation and does not consume energy");
+        helper.assertTrue("SUPREME_CARD_COAL".equals(
+                        SlimefunItems.idOf(SupremeMobTechCards.input(state, 0))),
+                "the card input is a catalyst and must remain in slot zero");
+
+        helper.assertTrue(SupremeMobTechCards.tickTechGenerator(state),
+                "first active tick should consume energy");
+        int remaining = state.getIntOr("supreme_card_progress", -1);
+        helper.assertTrue(remaining == 3597,
+                "speed should be 1 base + tier I acceleration bonus 2, got remaining " + remaining);
+
+        state.putInt("supreme_card_progress", 1);
+        helper.assertTrue(SupremeMobTechCards.tickTechGenerator(state),
+                "completion tick should consume energy");
+        ItemStack out = SupremeMobTechCards.output(state, 0);
+        helper.assertTrue(out.is(net.minecraft.world.item.Items.COAL) && out.getCount() == 64,
+                "coal card should produce 64 coal, got " + out);
+        helper.assertTrue("SUPREME_CARD_COAL".equals(
+                        SlimefunItems.idOf(SupremeMobTechCards.input(state, 0))),
+                "card catalyst must still be present after completion");
+        helper.succeed();
+    }
+
+    /** Tech Robotic I consumes exactly 64 tier-I robotic MobTech and emits one
+     *  visibly named tier-II result after 60 seconds (120 half-second ticks). */
+    @GameTest(maxTicks = 40)
+    public void supremegearTechRoboticUpgradesMobTechTier(GameTestHelper helper) {
+        var state = new net.minecraft.nbt.CompoundTag();
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 64));
+        helper.assertTrue(!SupremeMobTechCards.tickTechRobotic(
+                        SupremeMobTechCards.TECH_ROBOTIC_I, state),
+                "the setup tick only starts the upgrade and does not consume energy");
+        helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty(),
+                "Tech Robotic I should consume all 64 tier-I inputs");
+        for (int i = 0; i < 120; i++) {
+            helper.assertTrue(SupremeMobTechCards.tickTechRobotic(
+                            SupremeMobTechCards.TECH_ROBOTIC_I, state),
+                    "active robotic tick " + i + " should consume energy");
+        }
+        ItemStack out = SupremeMobTechCards.output(state, 0);
+        helper.assertTrue("SUPREME_ACCELERATION_BEE".equals(SlimefunItems.idOf(out)),
+                "robotic output should keep the same MobTech family, got " + out);
+        helper.assertTrue(out.getHoverName().getString().endsWith(" II"),
+                "upgraded tier must be visible in the item name, got " + out.getHoverName().getString());
+        var info = SupremeMobTechCards.mobTechInfo(out);
+        helper.assertTrue(info != null && info.tier() == 2,
+                "upgraded output should parse as tier II");
+        helper.succeed();
+    }
+
 }
