@@ -7846,6 +7846,176 @@
         "item": "DRAGON_BREATH",
         "count": 4
       }
+    },
+    {
+      "type": "STORAGE_FORGE",
+      "grid": [
+        {
+          "item": "OAK_LOG"
+        },
+        {
+          "sf": "MAGSTEEL"
+        },
+        {
+          "item": "OAK_LOG"
+        },
+        {
+          "item": "OAK_LOG"
+        },
+        {
+          "item": "BARREL"
+        },
+        {
+          "item": "OAK_LOG"
+        },
+        {
+          "item": "OAK_LOG"
+        },
+        {
+          "sf": "MAGSTEEL"
+        },
+        {
+          "item": "OAK_LOG"
+        }
+      ],
+      "out": "BASIC_STORAGE",
+      "outCount": 1
+    },
+    {
+      "type": "STORAGE_FORGE",
+      "grid": [
+        {
+          "sf": "MAGSTEEL"
+        },
+        {
+          "sf": "MACHINE_CIRCUIT"
+        },
+        {
+          "sf": "MAGSTEEL"
+        },
+        {
+          "sf": "MAGSTEEL"
+        },
+        {
+          "sf": "BASIC_STORAGE"
+        },
+        {
+          "sf": "MAGSTEEL"
+        },
+        {
+          "sf": "MAGSTEEL"
+        },
+        {
+          "sf": "MACHINE_CIRCUIT"
+        },
+        {
+          "sf": "MAGSTEEL"
+        }
+      ],
+      "out": "ADVANCED_STORAGE",
+      "outCount": 1
+    },
+    {
+      "type": "STORAGE_FORGE",
+      "grid": [
+        {
+          "sf": "MAGSTEEL_PLATE"
+        },
+        {
+          "sf": "MACHINE_CIRCUIT"
+        },
+        {
+          "sf": "MAGSTEEL_PLATE"
+        },
+        {
+          "sf": "MAGSTEEL_PLATE"
+        },
+        {
+          "sf": "ADVANCED_STORAGE"
+        },
+        {
+          "sf": "MAGSTEEL_PLATE"
+        },
+        {
+          "sf": "MAGSTEEL_PLATE"
+        },
+        {
+          "sf": "MACHINE_PLATE"
+        },
+        {
+          "sf": "MAGSTEEL_PLATE"
+        }
+      ],
+      "out": "REINFORCED_STORAGE",
+      "outCount": 1
+    },
+    {
+      "type": "STORAGE_FORGE",
+      "grid": [
+        {
+          "sf": "VOID_INGOT"
+        },
+        {
+          "sf": "MACHINE_PLATE"
+        },
+        {
+          "sf": "VOID_INGOT"
+        },
+        {
+          "sf": "MAGNONIUM"
+        },
+        {
+          "sf": "REINFORCED_STORAGE"
+        },
+        {
+          "sf": "MAGNONIUM"
+        },
+        {
+          "sf": "VOID_INGOT"
+        },
+        {
+          "sf": "MACHINE_CORE"
+        },
+        {
+          "sf": "VOID_INGOT"
+        }
+      ],
+      "out": "VOID_STORAGE",
+      "outCount": 1
+    },
+    {
+      "type": "STORAGE_FORGE",
+      "grid": [
+        {
+          "sf": "INFINITE_INGOT"
+        },
+        {
+          "sf": "VOID_INGOT"
+        },
+        {
+          "sf": "INFINITE_INGOT"
+        },
+        {
+          "sf": "INFINITE_INGOT"
+        },
+        {
+          "sf": "VOID_STORAGE"
+        },
+        {
+          "sf": "INFINITE_INGOT"
+        },
+        {
+          "sf": "INFINITE_INGOT"
+        },
+        {
+          "sf": "VOID_INGOT"
+        },
+        {
+          "sf": "INFINITE_INGOT"
+        }
+      ],
+      "out": "INFINITY_STORAGE",
+      "outCount": 1
     }
   ],
   "researches": [

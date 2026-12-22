@@ -48,7 +48,7 @@ final class AlchimiaMenu extends AbstractContainerMenu {
     }
 
     @Override public boolean stillValid(Player p) {
-        return p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) <= 64 && Addons.isEnabled("alchimiavitae")
+        return p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) <= 64
                 && station.equals(SlimefunBlocks.idAt(p.level(), pos)) && Researches.isUnlocked(p, station);
     }
 
