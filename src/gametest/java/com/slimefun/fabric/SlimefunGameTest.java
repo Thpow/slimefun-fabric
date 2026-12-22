@@ -6098,4 +6098,32 @@ public final class SlimefunGameTest {
                 "non-Supreme item was incorrectly preserved");
         helper.succeed();
     }
+
+
+    @GameTest(maxTicks = 40)
+    public void coreauditMinerDoublesActualFreshDrops(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.getInventory().setItem(0, SlimefunItems.stack("MINER_TALISMAN"));
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        var center = net.minecraft.world.phys.Vec3.atCenterOf(pos);
+        level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
+                level, center.x, center.y, center.z, new ItemStack(Items.COAL)));
+
+        com.slimefun.fabric.Talismans.onBlockDropsForTest(level, pos,
+                Blocks.COAL_ORE.defaultBlockState(), null, player,
+                new ItemStack(Items.IRON_PICKAXE), 0);
+
+        int coal = 0;
+        for (var drop : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(2.0))) {
+            if (drop.getItem().is(Items.COAL)) {
+                coal += drop.getItem().getCount();
+            }
+        }
+        helper.assertTrue(coal == 2, "miner talisman should double the actual fresh coal drop");
+        helper.succeed();
+    }
+
 }
