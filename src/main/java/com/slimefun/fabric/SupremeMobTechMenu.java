@@ -34,26 +34,37 @@ public final class SupremeMobTechMenu extends AbstractContainerMenu {
         TECH_GENERATOR
     }
 
-    // Upstream InventoryRecipe.LARGE_INPUT / LARGE_OUTPUT.
-    private static final int[] COLLECTOR_INPUT = {
-            0, 1, 2, 3, 4, 5,
-            9, 10, 11, 12, 13, 14,
-            18, 19, 20, 21, 22, 23,
-            27, 28, 29, 30, 31, 32,
-            36, 37, 38, 39, 40, 41,
-            45, 46, 47, 48, 49, 50};
-    private static final int[] COLLECTOR_OUTPUT = {43};
-    private static final int COLLECTOR_PROGRESS = 15;
+    // Upstream InventoryRecipe.INVERT_LARGE_*: MobTechCollector has one
+    // capsule input and thirty-six output positions, not the non-inverted
+    // large-input layout used by other Supreme machines.
+    private static final int[] COLLECTOR_INPUT = {10};
+    private static final int[] COLLECTOR_OUTPUT = {
+            3, 4, 5, 6, 7, 8,
+            12, 13, 14, 15, 16, 17,
+            21, 22, 23, 24, 25, 26,
+            30, 31, 32, 33, 34, 35,
+            39, 40, 41, 42, 43, 44,
+            48, 49, 50, 51, 52, 53};
+    private static final int COLLECTOR_PROGRESS = 37;
+    private static final int[] COLLECTOR_BLUE_BORDER = {0, 1, 2, 9, 11, 18, 19, 20};
+    private static final int[] COLLECTOR_GRAY_BORDER = {27, 28, 29, 36, 38, 45, 46, 47};
 
     // Upstream InventoryRecipe.TECH_ROBOTIC_*.
     private static final int[] ROBOTIC_INPUT = {10};
     private static final int[] ROBOTIC_OUTPUT = {43};
     private static final int[] ROBOTIC_PROGRESS = {22, 31, 40};
+    private static final int[] ROBOTIC_BLUE_BORDER = {0, 1, 2, 9, 11, 18, 19, 20};
+    private static final int[] ROBOTIC_ORANGE_BORDER = {33, 34, 35, 42, 44, 51, 52, 53};
 
     // Upstream InventoryRecipe.TECH_GENERATOR_*.
     private static final int[] GENERATOR_INPUT = {10, 13, 14, 15, 16};
     private static final int[] GENERATOR_OUTPUT = {40, 41, 42, 43, 44, 49, 50, 51, 52, 53};
     private static final int GENERATOR_PROGRESS = 37;
+    private static final int[] GENERATOR_BLUE_BORDER = {
+            0, 1, 2, 3, 4, 5, 6, 7, 8,
+            9, 11, 12, 17,
+            18, 19, 20, 21, 22, 23, 24, 25, 26};
+    private static final int[] GENERATOR_ORANGE_BORDER = {30, 31, 32, 33, 34, 35, 39, 48};
 
     private final Kind kind;
 
@@ -61,22 +72,21 @@ public final class SupremeMobTechMenu extends AbstractContainerMenu {
         super(MenuType.GENERIC_9x6, syncId);
         this.kind = kind;
         for (int i = 0; i < 54; i++) {
+            // Vanilla ChestMenu geometry. These coordinates are part of the
+            // client-visible layout; leaving them at zero collapses every slot
+            // into the GUI corner even though the backing slot indices are right.
+            int x = 8 + (i % 9) * 18;
+            int y = 18 + (i / 9) * 18;
             if (isDecorative(kind, i)) {
-                addSlot(new DecoSlot(machineInv, i, 0, 0));
+                addSlot(new DecoSlot(machineInv, i, x, y));
             } else if (isOutput(kind, i)) {
-                addSlot(new OutputSlot(machineInv, i, 0, 0));
+                addSlot(new OutputSlot(machineInv, i, x, y));
             } else {
-                addSlot(new Slot(machineInv, i, 0, 0));
+                addSlot(new Slot(machineInv, i, x, y));
             }
         }
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInv, col + row * 9 + 9, 0, 0));
-            }
-        }
-        for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInv, col, 0, 0));
-        }
+        // ChestMenu: player rows begin 13 px below the six machine rows.
+        addStandardInventorySlots(playerInv, 8, 139);
     }
 
     private static boolean contains(int[] slots, int slot) {
@@ -305,16 +315,17 @@ public final class SupremeMobTechMenu extends AbstractContainerMenu {
         private ItemStack borderItem(int slot) {
             Item pane;
             if (kind == Kind.TECH_GENERATOR) {
-                pane = slot < 27 ? Items.STAINED_GLASS_PANE.blue()
-                        : slot < 36 ? Items.STAINED_GLASS_PANE.gray()
-                        : Items.STAINED_GLASS_PANE.orange();
-            } else if (kind == Kind.TECH_ROBOTIC) {
-                pane = slot < 18 ? Items.STAINED_GLASS_PANE.blue()
-                        : slot < 33 ? Items.STAINED_GLASS_PANE.gray()
-                        : Items.STAINED_GLASS_PANE.orange();
-            } else {
-                pane = slot == COLLECTOR_PROGRESS ? Items.STAINED_GLASS_PANE.black()
+                pane = contains(GENERATOR_BLUE_BORDER, slot) ? Items.STAINED_GLASS_PANE.blue()
+                        : contains(GENERATOR_ORANGE_BORDER, slot) ? Items.STAINED_GLASS_PANE.orange()
                         : Items.STAINED_GLASS_PANE.gray();
+            } else if (kind == Kind.TECH_ROBOTIC) {
+                pane = contains(ROBOTIC_BLUE_BORDER, slot) ? Items.STAINED_GLASS_PANE.blue()
+                        : contains(ROBOTIC_ORANGE_BORDER, slot) ? Items.STAINED_GLASS_PANE.orange()
+                        : Items.STAINED_GLASS_PANE.gray();
+            } else {
+                pane = contains(COLLECTOR_BLUE_BORDER, slot) ? Items.STAINED_GLASS_PANE.blue()
+                        : contains(COLLECTOR_GRAY_BORDER, slot) ? Items.STAINED_GLASS_PANE.gray()
+                        : Items.STAINED_GLASS_PANE.orange();
             }
             return new ItemStack(pane);
         }

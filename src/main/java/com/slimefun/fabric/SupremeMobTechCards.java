@@ -261,7 +261,7 @@ public final class SupremeMobTechCards implements ModInitializer {
             String outputId = simpleIdFor(victim);
             ItemStack output = SlimefunItems.stack(outputId);
             // Upstream checks output fit before consuming the capsule or mob.
-            if (output.isEmpty() || !canPushOutput(state, output, 1)) {
+            if (output.isEmpty() || !canPushOutput(state, output, 36)) {
                 return false;
             }
             ItemStack input = input(state, inputSlot);
@@ -277,7 +277,7 @@ public final class SupremeMobTechCards implements ModInitializer {
         if (remaining <= 0) {
             // Upstream pushes even if the output filled after the recipe started;
             // any unfitting remainder follows pushItem's normal loss behavior.
-            pushOutput(state, SlimefunItems.stack(active), 1);
+            pushOutput(state, SlimefunItems.stack(active), 36);
             state.remove("supreme_collect_type");
             state.putInt("supreme_collect_progress", 0);
             state.putInt("progress", 0);

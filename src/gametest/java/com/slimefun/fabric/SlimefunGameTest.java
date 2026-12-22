@@ -3108,6 +3108,11 @@ public final class SlimefunGameTest {
 
         helper.assertTrue(menu.getSlot(10).mayPlace(SlimefunItems.stack("SUPREME_CARD_COAL")),
                 "GUI slot 10 is the upstream card catalyst input");
+        helper.assertTrue(menu.getSlot(10).x == 26 && menu.getSlot(10).y == 36,
+                "GUI slot 10 should use vanilla chest-grid coordinates, got "
+                        + menu.getSlot(10).x + "," + menu.getSlot(10).y);
+        helper.assertTrue(menu.getSlot(53).x == 152 && menu.getSlot(53).y == 108,
+                "last machine slot should sit at the bottom-right of the chest grid");
         menu.getSlot(10).set(SlimefunItems.stack("SUPREME_CARD_COAL"));
         var state = SlimefunStorage.get(helper.getLevel().getServer()).machineState(key);
         helper.assertTrue("SUPREME_CARD_COAL".equals(
@@ -3166,6 +3171,84 @@ public final class SlimefunGameTest {
         helper.assertTrue(SupremeMobTechCards.generatorEnergyUse(simple, 2000) == 2000,
                 "simple MobTech affects speed only, not energy");
         helper.succeed();
+    }
+
+    /** MobTech Collector uses upstream's inverted large layout: one capsule
+     *  input at GUI 10, thirty-six output positions, and status slot 37. */
+    @GameTest(maxTicks = 30)
+    public void supremegearCollectorMenuUsesInvertedLargeLayout(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        String key = com.slimefun.fabric.electric.Electric.posKey(
+                helper.getLevel().dimension().identifier().toString(), pos);
+        SupremeMobTechMenu.open(player, key, "MobTech Collector",
+                SupremeMobTechMenu.Kind.MOB_COLLECTOR);
+        helper.assertTrue(player.containerMenu instanceof SupremeMobTechMenu,
+                "direct open should create SupremeMobTechMenu");
+        SupremeMobTechMenu menu = (SupremeMobTechMenu) player.containerMenu;
+
+        helper.assertTrue(menu.getSlot(10).mayPlace(SlimefunItems.stack("SUPREME_EMPTY_MOBTECH")),
+                "GUI slot 10 is the upstream inverted-large capsule input");
+        menu.getSlot(10).set(SlimefunItems.stack("SUPREME_EMPTY_MOBTECH"));
+        var state = SlimefunStorage.get(helper.getLevel().getServer()).machineState(key);
+        helper.assertTrue("SUPREME_EMPTY_MOBTECH".equals(
+                        SlimefunItems.idOf(SupremeMobTechCards.input(state, 0))),
+                "collector GUI input must map to logical input 0");
+        for (int slot : new int[] {3, 17, 26, 35, 44, 53}) {
+            helper.assertTrue(!menu.getSlot(slot).mayPlace(SlimefunItems.stack("SUPREME_SIMPLE_ZOMBIE")),
+                    "collector output slot " + slot + " must reject manual insertion");
+        }
+        helper.assertTrue(!menu.getSlot(37).mayPickup(player),
+                "collector status slot 37 must be decorative");
+        helper.assertTrue(!menu.getSlot(0).mayPlace(SlimefunItems.stack("SUPREME_EMPTY_MOBTECH")),
+                "blue input-border slot 0 must not be an input");
+        helper.succeed();
+    }
+
+    /** Exact upstream armor/tool enchantment entries, including the normally
+     *  mutually exclusive protection types that Supreme adds with ignoreRestriction=true. */
+    @GameTest(maxTicks = 20)
+    public void supremegearArmorEnchantmentsMatchUpstreamConfig(GameTestHelper helper) {
+        ItemStack basicHelmet = SlimefunItems.stack("SUPREME_ADAMANTIUM_HELMET");
+        for (String path : new String[] {"fire_protection", "blast_protection", "projectile_protection"}) {
+            helper.assertTrue(supremegearEnchantLevel(basicHelmet, path) == 2,
+                    "adamantium helmet should carry upstream " + path + " 2");
+        }
+
+        ItemStack magicChestplate = SlimefunItems.stack("SUPREME_CHESTPLATE_MAGIC");
+        for (String path : new String[] {"fire_protection", "blast_protection", "projectile_protection"}) {
+            helper.assertTrue(supremegearEnchantLevel(magicChestplate, path) == 7,
+                    "magic chestplate should carry upstream " + path + " 7");
+        }
+        helper.assertTrue(supremegearEnchantLevel(magicChestplate, "protection") == 10,
+                "magic chestplate should retain protection 10");
+
+        ItemStack supremeBoots = SlimefunItems.stack("SUPREME_BOOTS_SUPREME");
+        for (String path : new String[] {"fire_protection", "blast_protection", "projectile_protection"}) {
+            helper.assertTrue(supremegearEnchantLevel(supremeBoots, path) == 50,
+                    "supreme boots should carry upstream " + path + " 50");
+        }
+
+        ItemStack shovel = SlimefunItems.stack("SUPREME_SHOVEL_THORNIUM");
+        helper.assertTrue(supremegearEnchantLevel(shovel, "silk_touch") == 5,
+                "thornium shovel should carry upstream silk touch 5");
+        helper.succeed();
+    }
+
+    private static int supremegearEnchantLevel(ItemStack stack, String path) {
+        var enchantments = stack.get(net.minecraft.core.component.DataComponents.ENCHANTMENTS);
+        if (enchantments == null) {
+            return 0;
+        }
+        for (var entry : enchantments.entrySet()) {
+            if (entry.getKey().unwrapKey()
+                    .map(key -> key.identifier().getPath().equals(path))
+                    .orElse(false)) {
+                return entry.getIntValue();
+            }
+        }
+        return 0;
     }
 
 }

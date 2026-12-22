@@ -49,6 +49,18 @@
         {
           "id": "mending",
           "lvl": 0
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 2
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 2
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 2
         }
       ]
     },
@@ -98,6 +110,18 @@
         {
           "id": "mending",
           "lvl": 1
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 2
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 2
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 2
         }
       ]
     },
@@ -147,6 +171,18 @@
         {
           "id": "mending",
           "lvl": 0
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 2
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 2
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 2
         }
       ]
     },
@@ -195,6 +231,18 @@
         {
           "id": "mending",
           "lvl": 0
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 2
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 2
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 2
         }
       ]
     },
@@ -243,6 +291,18 @@
         {
           "id": "mending",
           "lvl": 1
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 2
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 2
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 2
         }
       ]
     },
@@ -291,6 +351,18 @@
         {
           "id": "mending",
           "lvl": 0
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 2
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 2
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 2
         }
       ]
     },
@@ -339,6 +411,18 @@
         {
           "id": "mending",
           "lvl": 0
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 2
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 2
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 2
         }
       ]
     },
@@ -387,6 +471,18 @@
         {
           "id": "mending",
           "lvl": 1
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 2
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 2
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 2
         }
       ]
     },
@@ -435,6 +531,18 @@
         {
           "id": "mending",
           "lvl": 0
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 2
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 2
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 2
         }
       ]
     },
@@ -483,6 +591,18 @@
         {
           "id": "mending",
           "lvl": 0
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 2
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 2
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 2
         }
       ]
     },
@@ -531,6 +651,18 @@
         {
           "id": "mending",
           "lvl": 1
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 2
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 2
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 2
         }
       ]
     },
@@ -579,6 +711,18 @@
         {
           "id": "mending",
           "lvl": 0
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 2
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 2
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 2
         }
       ]
     },
@@ -639,6 +783,18 @@
         {
           "id": "mending",
           "lvl": 7
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 5
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 5
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 5
         }
       ]
     },
@@ -699,6 +855,18 @@
         {
           "id": "mending",
           "lvl": 10
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 7
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 7
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 7
         }
       ]
     },
@@ -758,6 +926,18 @@
         },
         {
           "id": "mending",
+          "lvl": 10
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 10
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 10
+        },
+        {
+          "id": "projectile_protection",
           "lvl": 10
         }
       ]
@@ -819,6 +999,18 @@
         {
           "id": "mending",
           "lvl": 15
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 20
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 20
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 20
         }
       ]
     },
@@ -879,6 +1071,18 @@
         {
           "id": "mending",
           "lvl": 20
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 25
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 25
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 25
         }
       ]
     },
@@ -939,6 +1143,18 @@
         {
           "id": "mending",
           "lvl": 20
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 50
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 50
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 50
         }
       ]
     },
@@ -999,6 +1215,18 @@
         },
         {
           "id": "thorns",
+          "lvl": 5
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 5
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 5
+        },
+        {
+          "id": "projectile_protection",
           "lvl": 5
         }
       ]
@@ -1061,6 +1289,18 @@
         {
           "id": "thorns",
           "lvl": 7
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 7
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 7
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 7
         }
       ]
     },
@@ -1122,6 +1362,18 @@
         {
           "id": "thorns",
           "lvl": 9
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 10
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 10
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 10
         }
       ]
     },
@@ -1183,6 +1435,18 @@
         {
           "id": "thorns",
           "lvl": 11
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 20
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 20
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 20
         }
       ]
     },
@@ -1244,6 +1508,18 @@
         {
           "id": "thorns",
           "lvl": 13
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 25
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 25
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 25
         }
       ]
     },
@@ -1305,6 +1581,18 @@
         {
           "id": "thorns",
           "lvl": 20
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 50
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 50
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 50
         }
       ]
     },
@@ -1373,6 +1661,18 @@
         },
         {
           "id": "aqua_affinity",
+          "lvl": 5
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 5
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 5
+        },
+        {
+          "id": "projectile_protection",
           "lvl": 5
         }
       ]
@@ -1443,6 +1743,18 @@
         {
           "id": "aqua_affinity",
           "lvl": 7
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 7
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 7
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 7
         }
       ]
     },
@@ -1511,6 +1823,18 @@
         },
         {
           "id": "aqua_affinity",
+          "lvl": 10
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 10
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 10
+        },
+        {
+          "id": "projectile_protection",
           "lvl": 10
         }
       ]
@@ -1581,6 +1905,18 @@
         {
           "id": "aqua_affinity",
           "lvl": 20
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 20
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 20
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 20
         }
       ]
     },
@@ -1649,6 +1985,18 @@
         },
         {
           "id": "aqua_affinity",
+          "lvl": 25
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 25
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 25
+        },
+        {
+          "id": "projectile_protection",
           "lvl": 25
         }
       ]
@@ -1719,6 +2067,18 @@
         {
           "id": "aqua_affinity",
           "lvl": 50
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 50
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 50
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 50
         }
       ]
     },
@@ -1779,6 +2139,18 @@
         },
         {
           "id": "thorns",
+          "lvl": 5
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 5
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 5
+        },
+        {
+          "id": "projectile_protection",
           "lvl": 5
         }
       ]
@@ -1841,6 +2213,18 @@
         {
           "id": "thorns",
           "lvl": 7
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 7
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 7
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 7
         }
       ]
     },
@@ -1902,6 +2286,18 @@
         {
           "id": "thorns",
           "lvl": 9
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 10
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 10
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 10
         }
       ]
     },
@@ -1963,6 +2359,18 @@
         {
           "id": "thorns",
           "lvl": 11
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 20
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 20
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 20
         }
       ]
     },
@@ -2024,6 +2432,18 @@
         {
           "id": "thorns",
           "lvl": 13
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 25
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 25
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 25
         }
       ]
     },
@@ -2085,6 +2505,18 @@
         {
           "id": "thorns",
           "lvl": 20
+        },
+        {
+          "id": "fire_protection",
+          "lvl": 50
+        },
+        {
+          "id": "blast_protection",
+          "lvl": 50
+        },
+        {
+          "id": "projectile_protection",
+          "lvl": 50
         }
       ]
     },
@@ -7271,6 +7703,10 @@
         {
           "id": "unbreaking",
           "lvl": 7
+        },
+        {
+          "id": "silk_touch",
+          "lvl": 5
         }
       ]
     },
