@@ -116,6 +116,13 @@ final class MachineSpecials {
             // the mob at completion, producing the matching tier-0 SIMPLE card
             // (upstream MobTechCollector.isAnimalNearby -> n.remove()).
             case "MobTechCollector" -> mobTechCollect(level, pos, id, state);
+            // DynaTech MaterialHive: 64-stack of a whitelisted material + bees ->
+            // duplicates the material (1 per craft). Base 1800s minus each bee's speed
+            // multiplier x its count; two matching full 64-stacks of one bee type fix the
+            // time instead: bee 1500s / robotic 900s / advanced robotic 300s (upstream
+            // MaterialHive.findNextRecipe). Per-material mineralized apiary variants
+            // are not ported (deviation, see pack description).
+            case "MaterialHive" -> materialHive(state);
             default -> false;
         };
     }
@@ -1227,5 +1234,71 @@ final class MachineSpecials {
             }
         }
         return false;
+    }
+
+    private static final java.util.Set<String> HIVE_MATERIALS = java.util.Set.of(
+            "IRON_INGOT", "GOLD_INGOT", "NETHERITE_INGOT", "DIAMOND", "EMERALD", "LAPIS_LAZULI",
+            "QUARTZ", "REDSTONE", "COAL",
+            "COPPER_INGOT", "TIN_INGOT", "SILVER_INGOT", "ALUMINUM_INGOT", "LEAD_INGOT", "ZINC_INGOT",
+            "MAGNESIUM_INGOT", "STEEL_INGOT", "DURALUMIN_INGOT", "BILLON_INGOT", "BRASS_INGOT",
+            "ALUMINUM_BRASS_INGOT", "ALUMINUM_BRONZE_INGOT", "CORINTHIAN_BRONZE_INGOT", "SOLDER_INGOT",
+            "DAMASCUS_STEEL_INGOT", "HARDENED_METAL_INGOT", "REINFORCED_ALLOY_INGOT", "FERROSILICON",
+            "GILDED_IRON", "NICKEL_INGOT", "COBALT_INGOT", "REDSTONE_ALLOY", "SYNTHETIC_DIAMOND",
+            "SYNTHETIC_EMERALD", "SYNTHETIC_SAPPHIRE", "CARBONADO");
+
+    private static boolean materialHive(CompoundTag state) {
+        int progress = state.getIntOr("progress", 0);
+        int total = state.getIntOr("hive_total", 0);
+        if (progress > 0) {
+            if (progress + 1 >= total) {
+                String mat = state.getStringOr("hive_material", "");
+                ItemStack out = hiveStack(mat);
+                if (!out.isEmpty()) give(state, out);
+                state.putInt("progress", 0);
+                state.putInt("hive_total", 0);
+                state.putString("hive_material", "");
+            } else {
+                state.putInt("progress", progress + 1);
+            }
+            return true;
+        }
+        // scan inputs: 64-stack of whitelisted material + bees
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        String material = null;
+        int beeSimple = 0, beeRobotic = 0, beeAdvanced = 0;
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
+            String vanilla = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())
+                    .getPath().toUpperCase(java.util.Locale.ROOT);
+            String eff = sid != null ? sid : vanilla;
+            if (stack.getCount() == 64 && HIVE_MATERIALS.contains(eff)) material = eff;
+            if ("DYNATECH_BEE".equals(sid)) beeSimple += stack.getCount();
+            if ("DYNATECH_ROBOTIC_BEE".equals(sid)) beeRobotic += stack.getCount();
+            if ("DYNATECH_ADVANCED_ROBOTIC_BEE".equals(sid)) beeAdvanced += stack.getCount();
+        }
+        if (material == null) return false;
+        int seconds = 1800;
+        seconds -= 2 * beeSimple + 7 * beeRobotic + 11 * beeAdvanced;
+        // matching full pairs override to fixed upstream times (strongest wins)
+        if (beeAdvanced >= 128) seconds = 300;
+        else if (beeRobotic >= 128) seconds = 900;
+        else if (beeSimple >= 128) seconds = 1500;
+        if (seconds < 1) seconds = 1;
+        if (!takeOneOf(state, material)) return false;
+        state.putString("hive_material", material);
+        state.putInt("hive_total", seconds * 2); // 1 machine tick = 0.5s
+        state.putInt("progress", 1);
+        return true;
+    }
+
+    private static ItemStack hiveStack(String material) {
+        if (com.slimefun.fabric.SlimefunItems.get(material) != null) {
+            return com.slimefun.fabric.SlimefunItems.stack(material);
+        }
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.Identifier.parse(material.toLowerCase(java.util.Locale.ROOT)));
+        return item.isPresent() ? new ItemStack(item.get()) : ItemStack.EMPTY;
     }
 }
