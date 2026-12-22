@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.CropBlock;
  * furnace lookups, panning/washing tables, the Auto Drier list, enchantment
  * transfer machines, auto-crafters, oil pump, geo miner, crop accelerator.
  */
-final class MachineSpecials {
+public final class MachineSpecials {
 
     private static final Map<String, ItemStack> DRIER = Map.ofEntries(
             Map.entry("ROTTEN_FLESH", new ItemStack(Items.LEATHER)),
@@ -57,7 +57,7 @@ final class MachineSpecials {
      * One Slimefun tick of special-machine work. Returns true when work was
      * done this tick and energy should be consumed.
      */
-    static boolean tick(com.slimefun.fabric.SlimefunStorage storage, ServerLevel level, String pos, String id,
+    public static boolean tick(com.slimefun.fabric.SlimefunStorage storage, ServerLevel level, String pos, String id,
             Electric.MachineCfg cfg, CompoundTag state) {
         String kind = Electric.classOf(id);
         return switch (kind) {
