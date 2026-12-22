@@ -124,7 +124,8 @@ public final class GalactifunSpace {
             "slimefun:mars", List.of(
                     species(net.minecraft.world.entity.EntityTypes.ZOMBIE_VILLAGER, "MARTIAN", "Martian", 32, 1, 1)),
             "slimefun:the_moon", List.of(
-                    species(net.minecraft.world.entity.EntityTypes.CREEPER, "MUTANT_CREEPER", "Mutant Creeper", 40, 5, 0)),
+                    species(net.minecraft.world.entity.EntityTypes.CREEPER, "MUTANT_CREEPER", "Mutant Creeper", 40, 5, 0),
+                    species(net.minecraft.world.entity.EntityTypes.COW, "MOON_COW", "Moon Cow", 20, 40, 1)),
             "slimefun:titan", List.of(
                     species(net.minecraft.world.entity.EntityTypes.SILVERFISH, "LEECH", "Leech", 10, 1, 0),
                     species(net.minecraft.world.entity.EntityTypes.ILLUSIONER, "TITAN", "Titan", 32, 5, 0),
