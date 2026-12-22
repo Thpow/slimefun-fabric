@@ -22,9 +22,6 @@
      "color": 16777045
     },
     {
-     "text": ""
-    },
-    {
      "parts": [
       {
        "text": "/te guide ",
@@ -766,11 +763,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -782,11 +779,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -822,11 +819,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -838,11 +835,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -878,11 +875,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -894,11 +891,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -934,11 +931,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -950,11 +947,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -990,11 +987,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -1006,11 +1003,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -1051,11 +1048,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -1067,11 +1064,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -1124,28 +1121,6 @@
     },
     {
      "sf": "QUIRP_DOWN"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ],
-   "seconds": 4
-  },
-  {
-   "type": "QUIRP_ANNIHILATOR",
-   "group": "te_transcendence",
-   "out": "QUIRPCONDENSATE",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "QUIRP_LEFT"
-    },
-    {
-     "sf": "QUIRP_RIGHT"
     },
     null,
     null,
@@ -2315,6 +2290,188 @@
     "speed": 1,
     "class": "ZotOverloader"
    }
+  },
+  "machineRecipes": {
+   "QuirpAnnihilator": [
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_UP",
+       "count": 1
+      },
+      {
+       "sf": "QUIRP_DOWN",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRPCONDENSATE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_LEFT",
+       "count": 1
+      },
+      {
+       "sf": "QUIRP_RIGHT",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRPCONDENSATE",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "QuirpCycler": [
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_UP",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRP_RIGHT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_RIGHT",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRP_DOWN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_DOWN",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRP_LEFT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_LEFT",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRP_UP",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "Stabilizer": [
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "UNSTABLEINGOT",
+       "count": 1
+      },
+      {
+       "sf": "QUIRPCONDENSATE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "UNSTABLEINGOT2",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "UNSTABLEINGOT2",
+       "count": 1
+      },
+      {
+       "sf": "QUIRPCONDENSATE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "UNSTABLEINGOT3",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "UNSTABLEINGOT3",
+       "count": 1
+      },
+      {
+       "sf": "QUIRPCONDENSATE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "UNSTABLEINGOT4",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "UNSTABLEINGOT4",
+       "count": 1
+      },
+      {
+       "sf": "QUIRPCONDENSATE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "STABLEINGOT",
+       "count": 1
+      }
+     ]
+    }
+   ]
   }
  },
  "machines": {
