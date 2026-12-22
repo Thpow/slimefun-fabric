@@ -2630,10 +2630,10 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 40)
     public void claytechElectricMachines(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream registerRecipe ticks: crusher 2, extracter 10, chalking 8 machine ticks
-        warfareProcess(helper, "CT_CLAY_ELECTRIC_STONE_CRUSHER", 2, "GRAVEL", 1, new ItemStack(Items.COBBLESTONE));
-        warfareProcess(helper, "CT_CLAY_ELEMENT_EXTRACTER", 10, "CT_ELEMENT_OXYGEN", 1,
+        warfareProcess(helper, "CT_CLAY_ELECTRIC_STONE_CRUSHER", 5, "GRAVEL", 1, new ItemStack(Items.COBBLESTONE));
+        warfareProcess(helper, "CT_CLAY_ELEMENT_EXTRACTER", 21, "CT_ELEMENT_OXYGEN", 1,
                 new ItemStack(Items.DIRT, 3));
-        warfareProcess(helper, "CT_CLAY_FOOD_CHALKING_MACHINE", 8, "CT_TEA_POWDER", 1,
+        warfareProcess(helper, "CT_CLAY_FOOD_CHALKING_MACHINE", 17, "CT_TEA_POWDER", 1,
                 SlimefunItems.stack("CT_RAW_TEA"));
         helper.succeed();
     }
@@ -6416,14 +6416,6 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-
-    @GameTest(maxTicks = 40)
-    public void claytechMachinesProcess(GameTestHelper helper) throws ReflectiveOperationException {
-        // upstream FoodChalkingMachine: raw tea -> tea powder 8s; extracter: 3 dirt -> oxygen element 10s
-        warfareProcess(helper, "CT_CLAY_FOOD_CHALKING_MACHINE", 17, "CT_TEA_POWDER", 1, SlimefunItems.stack("CT_RAW_TEA"));
-        warfareProcess(helper, "CT_CLAY_ELEMENT_EXTRACTER", 21, "CT_ELEMENT_OXYGEN", 1, new ItemStack(Items.DIRT, 3));
-        helper.succeed();
-    }
 
     @GameTest(maxTicks = 40)
     public void litexRecyclerProducesScrap(GameTestHelper helper) throws ReflectiveOperationException {
