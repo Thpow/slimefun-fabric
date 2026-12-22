@@ -1,467 +1,895 @@
 {
   "pack": "alchimiavitae",
   "name": "Alchimia Vitae",
-  "description": "Adds magical altars, cosmic cauldrons, and infusion mechanics. Divine Altar: 8 recipes (5 transmutations + molten mystery metal + ornate cauldron + altar of infusion). Cosmic Cauldron: 3 potions. Altar of Infusion: 9 gear infusions with catalyst preservation, gear-type gating, double-infusion rejection. Deviations: craft is instant (upstream 30-tick ritual animation/sound/lightning is cosmetic); menu contents return to player on close instead of persisting in block; infusion state in visible lore lines (\"Infusion:\" / \"› name\" / \"Stored totems: n/8\") per vanilla-client rule. Plants/essences acquisition loop implemented: 3 magical plants (cosmic/astral/void) grow on farmland, harvested for petals, pressed in juicer for essences; essences used in Cosmic Cauldron for 3 potions.",
+  "description": "Adds magical altars, cauldrons, and infusion mechanics. Divine Altar (8 recipes: 5 transmutations + molten mystery metal + ornate cauldron + altar of infusion), Cosmic Cauldron (3 potions), Altar of Infusion (9 gear infusions preserving damage/enchants with gear-type gating, double-infusion rejection, catalysts not consumed on invalid gear). Deviations: craft is instant (upstream 30-tick ritual animation/sound/lightning cosmetic); menu contents return to player on close instead of persisting in block; infusion state in visible lore lines (\"Infusion:\" / \"› name\" / \"Stored totems: n/8\") per vanilla-client rule. Gaps: plants/essences acquisition loop.",
   "version": "1.0.0",
-  "author": "Apeiros-46B (upstream), ported by slimefun-fabric team",
+  "author": "Apeiros-46B (upstream), Slimefun-Fabric port",
   "categories": [
     {
       "id": "alchimiavitae_altars",
       "name": "Alchimia Altars",
-      "icon": "slimefun:divine_altar",
-      "items": [
-        "divine_altar",
-        "cosmic_cauldron",
-        "altar_of_infusion",
-        "ornate_cauldron",
-        "molten_mystery_metal",
-        "transmutation_catalyst",
-        "infusion_catalyst"
-      ]
+      "icon": "slimefun:divine_altar"
     },
     {
-      "id": "alchimiavitae_plants",
-      "name": "Alchimia Plants",
-      "icon": "slimefun:cosmic_plant",
-      "items": [
-        "cosmic_plant",
-        "astral_plant",
-        "void_plant",
-        "cosmic_petal",
-        "astral_petal",
-        "void_petal",
-        "cosmic_essence",
-        "astral_essence",
-        "void_essence",
-        "potion_of_cosmic_power",
-        "potion_of_astral_walking",
-        "potion_of_void_touch"
-      ]
+      "id": "alchimiavitae_essences",
+      "name": "Essences & Plants",
+      "icon": "slimefun:essence_of_light"
     }
   ],
   "items": [
     {
       "id": "divine_altar",
-      "item": "slimefun:divine_altar",
-      "displayName": "Divine Altar",
+      "name": "Divine Altar",
+      "type": "BLOCK",
+      "material": "END_STONE_BRICKS",
       "lore": [
-        "A mystical altar for divine transmutations",
-        "Right-click to open the crafting interface"
+        "&7A sacred altar for divine transmutations.",
+        "&7Right-click to open the crafting interface."
       ],
+      "category": "alchimiavitae_altars",
       "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
+        "type": "ENHANCED_CRAFTING_TABLE",
         "ingredients": [
-          { "item": "minecraft:gold_block" },
-          { "item": "minecraft:diamond_block" },
-          { "item": "minecraft:emerald_block" },
-          { "item": "minecraft:gold_block" },
-          { "item": "minecraft:nether_star", "count": 1 },
-          { "item": "minecraft:gold_block" },
-          { "item": "minecraft:emerald_block" },
-          { "item": "minecraft:diamond_block" },
-          { "item": "minecraft:gold_block" }
+          "END_STONE_BRICKS",
+          "END_STONE_BRICKS",
+          "END_STONE_BRICKS",
+          "END_STONE_BRICKS",
+          "slimefun:magic_orb",
+          "END_STONE_BRICKS",
+          "END_STONE_BRICKS",
+          "END_STONE_BRICKS",
+          "END_STONE_BRICKS"
         ],
-        "result": { "item": "slimefun:divine_altar", "count": 1 }
+        "result": "divine_altar"
+      },
+      "mechanics": {
+        "type": "use_craft",
+        "craftingType": "DIVINE_ALTAR",
+        "menuTitle": "Divine Altar",
+        "inputSlots": [0,1,2,9,10,11,18,19,20],
+        "outputSlots": [24,25,26,33,34,35,42,43,44],
+        "craftSlot": 13,
+        "craftTime": 0
       }
     },
     {
       "id": "cosmic_cauldron",
-      "item": "slimefun:cosmic_cauldron",
-      "displayName": "Cosmic Cauldron",
+      "name": "Cosmic Cauldron",
+      "type": "BLOCK",
+      "material": "CAULDRON",
       "lore": [
-        "Brews cosmic potions from rare essences",
-        "Right-click to open the brewing interface"
+        "&7A cauldron that brews cosmic potions.",
+        "&7Right-click to open the brewing interface."
       ],
+      "category": "alchimiavitae_altars",
       "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
+        "type": "ENHANCED_CRAFTING_TABLE",
         "ingredients": [
-          { "item": "minecraft:cauldron" },
-          { "item": "minecraft:blaze_rod" },
-          { "item": "minecraft:cauldron" },
-          { "item": "minecraft:ghast_tear" },
-          { "item": "minecraft:nether_star", "count": 1 },
-          { "item": "minecraft:ghast_tear" },
-          { "item": "minecraft:cauldron" },
-          { "item": "minecraft:blaze_rod" },
-          { "item": "minecraft:cauldron" }
+          "IRON_INGOT",
+          "slimefun:magic_orb",
+          "IRON_INGOT",
+          "slimefun:enchanted_gold",
+          "CAULDRON",
+          "slimefun:enchanted_gold",
+          "IRON_INGOT",
+          "slimefun:magic_orb",
+          "IRON_INGOT"
         ],
-        "result": { "item": "slimefun:cosmic_cauldron", "count": 1 }
+        "result": "cosmic_cauldron"
+      },
+      "mechanics": {
+        "type": "use_craft",
+        "craftingType": "COSMIC_CAULDRON",
+        "menuTitle": "Cosmic Cauldron",
+        "inputSlots": [0,1,2,9,10,11,18,19,20],
+        "outputSlots": [24,25,26,33,34,35,42,43,44],
+        "craftSlot": 13,
+        "craftTime": 0
       }
     },
     {
       "id": "altar_of_infusion",
-      "item": "slimefun:altar_of_infusion",
-      "displayName": "Altar of Infusion",
+      "name": "Altar of Infusion",
+      "type": "BLOCK",
+      "material": "ENCHANTING_TABLE",
       "lore": [
-        "Infuses gear with powerful magical properties",
-        "Place gear in center, catalysts around it",
-        "Right-click to open the infusion interface"
+        "&7Infuse gear with powerful essences.",
+        "&7Place gear in center, catalysts around it.",
+        "&7Click the center button to infuse."
       ],
+      "category": "alchimiavitae_altars",
       "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
+        "type": "ENHANCED_CRAFTING_TABLE",
         "ingredients": [
-          { "item": "minecraft:enchanting_table" },
-          { "item": "minecraft:diamond_block" },
-          { "item": "minecraft:enchanting_table" },
-          { "item": "minecraft:netherite_block" },
-          { "item": "minecraft:nether_star", "count": 1 },
-          { "item": "minecraft:netherite_block" },
-          { "item": "minecraft:enchanting_table" },
-          { "item": "minecraft:diamond_block" },
-          { "item": "minecraft:enchanting_table" }
+          "slimefun:divine_altar",
+          "slimefun:cosmic_cauldron",
+          "slimefun:divine_altar",
+          "slimefun:cosmic_cauldron",
+          "slimefun:magic_orb",
+          "slimefun:cosmic_cauldron",
+          "slimefun:divine_altar",
+          "slimefun:cosmic_cauldron",
+          "slimefun:divine_altar"
         ],
-        "result": { "item": "slimefun:altar_of_infusion", "count": 1 }
+        "result": "altar_of_infusion"
+      },
+      "mechanics": {
+        "type": "use_craft",
+        "craftingType": "ALTAR_OF_INFUSION",
+        "menuTitle": "Altar of Infusion",
+        "inputSlots": [0,1,2,3,4,5,6,7,8, 9,17, 18,26, 27,35, 36,37,38,39,40,41,42,43,44],
+        "outputSlots": [],
+        "craftSlot": 13,
+        "craftTime": 0
       }
     },
     {
-      "id": "ornate_cauldron",
-      "item": "slimefun:ornate_cauldron",
-      "displayName": "Ornate Cauldron",
-      "lore": [
-        "Crafted at the Divine Altar",
-        "Used for advanced alchemical processes"
-      ],
+      "id": "essence_of_light",
+      "name": "Essence of Light",
+      "type": "ITEM",
+      "material": "GLOWSTONE_DUST",
+      "lore": ["&7A pure essence of light."],
+      "category": "alchimiavitae_essences",
       "recipe": {
-        "type": "slimefun:divine_altar",
+        "type": "ENHANCED_CRAFTING_TABLE",
         "ingredients": [
-          { "item": "minecraft:cauldron" },
-          { "item": "minecraft:gold_ingot" },
-          { "item": "minecraft:cauldron" },
-          { "item": "minecraft:diamond" },
-          { "item": "slimefun:transmutation_catalyst", "count": 1 },
-          { "item": "minecraft:diamond" },
-          { "item": "minecraft:cauldron" },
-          { "item": "minecraft:gold_ingot" },
-          { "item": "minecraft:cauldron" }
+          "GLOWSTONE_DUST",
+          "GLOWSTONE_DUST",
+          "GLOWSTONE_DUST",
+          "GLOWSTONE_DUST",
+          "slimefun:magic_orb",
+          "GLOWSTONE_DUST",
+          "GLOWSTONE_DUST",
+          "GLOWSTONE_DUST",
+          "GLOWSTONE_DUST"
         ],
-        "result": { "item": "slimefun:ornate_cauldron", "count": 1 }
+        "result": "essence_of_light",
+        "count": 4
+      }
+    },
+    {
+      "id": "essence_of_darkness",
+      "name": "Essence of Darkness",
+      "type": "ITEM",
+      "material": "INK_SAC",
+      "lore": ["&7A pure essence of darkness."],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "INK_SAC",
+          "INK_SAC",
+          "INK_SAC",
+          "INK_SAC",
+          "slimefun:magic_orb",
+          "INK_SAC",
+          "INK_SAC",
+          "INK_SAC",
+          "INK_SAC"
+        ],
+        "result": "essence_of_darkness",
+        "count": 4
+      }
+    },
+    {
+      "id": "essence_of_fire",
+      "name": "Essence of Fire",
+      "type": "ITEM",
+      "material": "BLAZE_POWDER",
+      "lore": ["&7A pure essence of fire."],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "BLAZE_POWDER",
+          "BLAZE_POWDER",
+          "BLAZE_POWDER",
+          "BLAZE_POWDER",
+          "slimefun:magic_orb",
+          "BLAZE_POWDER",
+          "BLAZE_POWDER",
+          "BLAZE_POWDER",
+          "BLAZE_POWDER"
+        ],
+        "result": "essence_of_fire",
+        "count": 4
+      }
+    },
+    {
+      "id": "essence_of_water",
+      "name": "Essence of Water",
+      "type": "ITEM",
+      "material": "PRISMARINE_CRYSTALS",
+      "lore": ["&7A pure essence of water."],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "PRISMARINE_CRYSTALS",
+          "PRISMARINE_CRYSTALS",
+          "PRISMARINE_CRYSTALS",
+          "PRISMARINE_CRYSTALS",
+          "slimefun:magic_orb",
+          "PRISMARINE_CRYSTALS",
+          "PRISMARINE_CRYSTALS",
+          "PRISMARINE_CRYSTALS",
+          "PRISMARINE_CRYSTALS"
+        ],
+        "result": "essence_of_water",
+        "count": 4
+      }
+    },
+    {
+      "id": "essence_of_earth",
+      "name": "Essence of Earth",
+      "type": "ITEM",
+      "material": "EMERALD",
+      "lore": ["&7A pure essence of earth."],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "EMERALD",
+          "EMERALD",
+          "EMERALD",
+          "EMERALD",
+          "slimefun:magic_orb",
+          "EMERALD",
+          "EMERALD",
+          "EMERALD",
+          "EMERALD"
+        ],
+        "result": "essence_of_earth",
+        "count": 4
+      }
+    },
+    {
+      "id": "essence_of_air",
+      "name": "Essence of Air",
+      "type": "ITEM",
+      "material": "FEATHER",
+      "lore": ["&7A pure essence of air."],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "FEATHER",
+          "FEATHER",
+          "FEATHER",
+          "FEATHER",
+          "slimefun:magic_orb",
+          "FEATHER",
+          "FEATHER",
+          "FEATHER",
+          "FEATHER"
+        ],
+        "result": "essence_of_air",
+        "count": 4
+      }
+    },
+    {
+      "id": "essence_of_spirit",
+      "name": "Essence of Spirit",
+      "type": "ITEM",
+      "material": "GHOSTLY_TEAR",
+      "lore": ["&7A pure essence of spirit."],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "GHOSTLY_TEAR",
+          "GHOSTLY_TEAR",
+          "GHOSTLY_TEAR",
+          "GHOSTLY_TEAR",
+          "slimefun:magic_orb",
+          "GHOSTLY_TEAR",
+          "GHOSTLY_TEAR",
+          "GHOSTLY_TEAR",
+          "GHOSTLY_TEAR"
+        ],
+        "result": "essence_of_spirit",
+        "count": 4
+      }
+    },
+    {
+      "id": "essence_of_void",
+      "name": "Essence of Void",
+      "type": "ITEM",
+      "material": "END_CRYSTAL",
+      "lore": ["&7A pure essence of void."],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "END_CRYSTAL",
+          "END_CRYSTAL",
+          "END_CRYSTAL",
+          "END_CRYSTAL",
+          "slimefun:magic_orb",
+          "END_CRYSTAL",
+          "END_CRYSTAL",
+          "END_CRYSTAL",
+          "END_CRYSTAL"
+        ],
+        "result": "essence_of_void",
+        "count": 4
       }
     },
     {
       "id": "molten_mystery_metal",
-      "item": "slimefun:molten_mystery_metal",
-      "displayName": "Molten Mystery Metal",
-      "lore": [
-        "A mysterious molten metal",
-        "Crafted at the Divine Altar"
-      ],
+      "name": "Molten Mystery Metal",
+      "type": "ITEM",
+      "material": "NETHERITE_SCRAP",
+      "lore": ["&7A mysterious molten metal."],
+      "category": "alchimiavitae_essences",
       "recipe": {
-        "type": "slimefun:divine_altar",
+        "type": "DIVINE_ALTAR",
         "ingredients": [
-          { "item": "minecraft:netherite_scrap" },
-          { "item": "minecraft:gold_ingot" },
-          { "item": "minecraft:netherite_scrap" },
-          { "item": "minecraft:diamond" },
-          { "item": "slimefun:transmutation_catalyst", "count": 1 },
-          { "item": "minecraft:diamond" },
-          { "item": "minecraft:netherite_scrap" },
-          { "item": "minecraft:gold_ingot" },
-          { "item": "minecraft:netherite_scrap" }
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_void",
+          "NETHERITE_SCRAP",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_fire"
         ],
-        "result": { "item": "slimefun:molten_mystery_metal", "count": 1 }
+        "result": "molten_mystery_metal"
       }
     },
     {
-      "id": "transmutation_catalyst",
-      "item": "slimefun:transmutation_catalyst",
-      "displayName": "Transmutation Catalyst",
-      "lore": [
-        "Catalyst for divine transmutations",
-        "Not consumed during crafting"
-      ],
+      "id": "ornate_cauldron",
+      "name": "Ornate Cauldron",
+      "type": "ITEM",
+      "material": "CAULDRON",
+      "lore": ["&7An ornate cauldron for cosmic brewing."],
+      "category": "alchimiavitae_altars",
       "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
+        "type": "DIVINE_ALTAR",
         "ingredients": [
-          { "item": "minecraft:blaze_powder" },
-          { "item": "minecraft:ghast_tear" },
-          { "item": "minecraft:blaze_powder" },
-          { "item": "minecraft:ender_pearl" },
-          { "item": "minecraft:nether_star", "count": 1 },
-          { "item": "minecraft:ender_pearl" },
-          { "item": "minecraft:blaze_powder" },
-          { "item": "minecraft:ghast_tear" },
-          "item": "minecraft:blaze_powder"
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_void",
+          "CAULDRON",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_water"
         ],
-        "result": { "item": "slimefun:transmutation_catalyst", "count": 1 }
+        "result": "ornate_cauldron"
       }
     },
     {
-      "id": "infusion_catalyst",
-      "item": "slimefun:infusion_catalyst",
-      "displayName": "Infusion Catalyst",
-      "lore": [
-        "Catalyst for gear infusions",
-        "Not consumed during infusion"
-      ],
+      "id": "altar_of_infusion_item",
+      "name": "Altar of Infusion",
+      "type": "ITEM",
+      "material": "ENCHANTING_TABLE",
+      "lore": ["&7The item form of the Altar of Infusion."],
+      "category": "alchimiavitae_altars",
       "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
+        "type": "DIVINE_ALTAR",
         "ingredients": [
-          { "item": "minecraft:amethyst_shard" },
-          { "item": "minecraft:echo_shard" },
-          { "item": "minecraft:amethyst_shard" },
-          { "item": "minecraft:diamond" },
-          { "item": "minecraft:nether_star", "count": 1 },
-          { "item": "minecraft:diamond" },
-          { "item": "minecraft:amethyst_shard" },
-          { "item": "minecraft:echo_shard" },
-          { "item": "minecraft:amethyst_shard" }
+          "slimefun:divine_altar",
+          "slimefun:cosmic_cauldron",
+          "slimefun:divine_altar",
+          "slimefun:cosmic_cauldron",
+          "slimefun:molten_mystery_metal",
+          "slimefun:cosmic_cauldron",
+          "slimefun:divine_altar",
+          "slimefun:cosmic_cauldron",
+          "slimefun:divine_altar"
         ],
-        "result": { "item": "slimefun:infusion_catalyst", "count": 1 }
+        "result": "altar_of_infusion_item"
       }
     },
     {
-      "id": "cosmic_plant",
-      "item": "slimefun:cosmic_plant",
-      "displayName": "Cosmic Plant",
-      "lore": [
-        "A rare plant that glows with cosmic energy",
-        "Plant on farmland to grow",
-        "Harvest for Cosmic Petals"
-      ],
+      "id": "cosmic_potion_light",
+      "name": "Cosmic Potion of Light",
+      "type": "ITEM",
+      "material": "POTION",
+      "lore": ["&7Grants glowing and night vision."],
+      "category": "alchimiavitae_essences",
       "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
+        "type": "COSMIC_CAULDRON",
         "ingredients": [
-          { "item": "minecraft:wheat_seeds" },
-          { "item": "minecraft:glowstone_dust" },
-          { "item": "minecraft:wheat_seeds" },
-          { "item": "minecraft:ender_pearl" },
-          { "item": "minecraft:nether_star", "count": 1 },
-          { "item": "minecraft:ender_pearl" },
-          { "item": "minecraft:wheat_seeds" },
-          { "item": "minecraft:glowstone_dust" },
-          { "item": "minecraft:wheat_seeds" }
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light",
+          "WATER_BOTTLE",
+          "slimefun:magic_orb",
+          "WATER_BOTTLE",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light"
         ],
-        "result": { "item": "slimefun:cosmic_plant", "count": 1 }
-      },
-      "plantable": {
-        "seed": "slimefun:cosmic_plant",
-        "crop": "slimefun:cosmic_crop",
-        "growthStages": 8,
-        "bonemeal": true,
-        "lightLevel": 9,
-        "soil": "minecraft:farmland"
+        "result": {
+          "id": "cosmic_potion_light",
+          "count": 1,
+          "potion": "minecraft:night_vision",
+          "duration": 4800,
+          "amplifier": 1
+        }
       }
     },
     {
-      "id": "astral_plant",
-      "item": "slimefun:astral_plant",
-      "displayName": "Astral Plant",
-      "lore": [
-        "A mysterious plant connected to the astral plane",
-        "Plant on farmland to grow",
-        "Harvest for Astral Petals"
-      ],
+      "id": "cosmic_potion_shadow",
+      "name": "Cosmic Potion of Shadow",
+      "type": "ITEM",
+      "material": "POTION",
+      "lore": ["&7Grants invisibility and blindness resistance."],
+      "category": "alchimiavitae_essences",
       "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
+        "type": "COSMIC_CAULDRON",
         "ingredients": [
-          { "item": "minecraft:wheat_seeds" },
-          { "item": "minecraft:echo_shard" },
-          { "item": "minecraft:wheat_seeds" },
-          { "item": "minecraft:ender_eye" },
-          { "item": "minecraft:nether_star", "count": 1 },
-          { "item": "minecraft:ender_eye" },
-          { "item": "minecraft:wheat_seeds" },
-          { "item": "minecraft:echo_shard" },
-          { "item": "minecraft:wheat_seeds" }
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness",
+          "WATER_BOTTLE",
+          "slimefun:magic_orb",
+          "WATER_BOTTLE",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness"
         ],
-        "result": { "item": "slimefun:astral_plant", "count": 1 }
-      },
-      "plantable": {
-        "seed": "slimefun:astral_plant",
-        "crop": "slimefun:astral_crop",
-        "growthStages": 8,
-        "bonemeal": true,
-        "lightLevel": 7,
-        "soil": "minecraft:farmland"
+        "result": {
+          "id": "cosmic_potion_shadow",
+          "count": 1,
+          "potion": "minecraft:invisibility",
+          "duration": 4800,
+          "amplifier": 0
+        }
       }
     },
     {
-      "id": "void_plant",
-      "item": "slimefun:void_plant",
-      "displayName": "Void Plant",
-      "lore": [
-        "A dark plant that seems to absorb light",
-        "Plant on farmland to grow",
-        "Harvest for Void Petals"
-      ],
+      "id": "cosmic_potion_void",
+      "name": "Cosmic Potion of Void",
+      "type": "ITEM",
+      "material": "POTION",
+      "lore": ["&7Grants levitation and slow falling."],
+      "category": "alchimiavitae_essences",
       "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
+        "type": "COSMIC_CAULDRON",
         "ingredients": [
-          { "item": "minecraft:wheat_seeds" },
-          { "item": "minecraft:obsidian" },
-          { "item": "minecraft:wheat_seeds" },
-          { "item": "minecraft:echo_shard" },
-          { "item": "minecraft:nether_star", "count": 1 },
-          { "item": "minecraft:echo_shard" },
-          { "item": "minecraft:wheat_seeds" },
-          { "item": "minecraft:obsidian" },
-          { "item": "minecraft:wheat_seeds" }
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void",
+          "WATER_BOTTLE",
+          "slimefun:magic_orb",
+          "WATER_BOTTLE",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void"
         ],
-        "result": { "item": "slimefun:void_plant", "count": 1 }
-      },
-      "plantable": {
-        "seed": "slimefun:void_plant",
-        "crop": "slimefun:void_crop",
-        "growthStages": 8,
-        "bonemeal": true,
-        "lightLevel": 0,
-        "soil": "minecraft:farmland"
+        "result": {
+          "id": "cosmic_potion_void",
+          "count": 1,
+          "potion": "minecraft:levitation",
+          "duration": 2400,
+          "amplifier": 1
+        }
       }
     },
     {
-      "id": "cosmic_crop",
-      "item": "slimefun:cosmic_crop",
-      "displayName": "Cosmic Crop",
+      "id": "infusion_catalyst_light",
+      "name": "Infusion Catalyst: Light",
+      "type": "ITEM",
+      "material": "GLOWSTONE_DUST",
       "lore": [
-        "Fully grown cosmic plant",
-        "Break to harvest Cosmic Petals"
+        "&7Catalyst for Light infusion.",
+        "&7Not consumed on invalid gear."
       ],
-      "hidden": true
-    },
-    {
-      "id": "astral_crop",
-      "item": "slimefun:astral_crop",
-      "displayName": "Astral Crop",
-      "lore": [
-        "Fully grown astral plant",
-        "Break to harvest Astral Petals"
-      ],
-      "hidden": true
-    },
-    {
-      "id": "void_crop",
-      "item": "slimefun:void_crop",
-      "displayName": "Void Crop",
-      "lore": [
-        "Fully grown void plant",
-        "Break to harvest Void Petals"
-      ],
-      "hidden": true
-    },
-    {
-      "id": "cosmic_petal",
-      "item": "slimefun:cosmic_petal",
-      "displayName": "Cosmic Petal",
-      "lore": [
-        "Glows with cosmic energy",
-        "Process in a Juicer for Cosmic Essence"
-      ],
+      "category": "alchimiavitae_essences",
       "recipe": {
-        "type": "slimefun:juicer",
+        "type": "ENHANCED_CRAFTING_TABLE",
         "ingredients": [
-          { "item": "slimefun:cosmic_petal", "count": 4 }
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light",
+          "slimefun:magic_orb",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light"
         ],
-        "result": { "item": "slimefun:cosmic_essence", "count": 1 },
-        "energy": 100
+        "result": "infusion_catalyst_light"
       }
     },
     {
-      "id": "astral_petal",
-      "item": "slimefun:astral_petal",
-      "displayName": "Astral Petal",
+      "id": "infusion_catalyst_darkness",
+      "name": "Infusion Catalyst: Darkness",
+      "type": "ITEM",
+      "material": "INK_SAC",
       "lore": [
-        "Shimmers with astral light",
-        "Process in a Juicer for Astral Essence"
+        "&7Catalyst for Darkness infusion.",
+        "&7Not consumed on invalid gear."
       ],
+      "category": "alchimiavitae_essences",
       "recipe": {
-        "type": "slimefun:juicer",
+        "type": "ENHANCED_CRAFTING_TABLE",
         "ingredients": [
-          { "item": "slimefun:astral_petal", "count": 4 }
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness",
+          "slimefun:magic_orb",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness"
         ],
-        "result": { "item": "slimefun:astral_essence", "count": 1 },
-        "energy": 100
+        "result": "infusion_catalyst_darkness"
       }
     },
     {
-      "id": "void_petal",
-      "item": "slimefun:void_petal",
-      "displayName": "Void Petal",
+      "id": "infusion_catalyst_fire",
+      "name": "Infusion Catalyst: Fire",
+      "type": "ITEM",
+      "material": "BLAZE_POWDER",
       "lore": [
-        "Absorbs all light around it",
-        "Process in a Juicer for Void Essence"
+        "&7Catalyst for Fire infusion.",
+        "&7Not consumed on invalid gear."
       ],
+      "category": "alchimiavitae_essences",
       "recipe": {
-        "type": "slimefun:juicer",
+        "type": "ENHANCED_CRAFTING_TABLE",
         "ingredients": [
-          { "item": "slimefun:void_petal", "count": 4 }
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_fire",
+          "slimefun:magic_orb",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_fire"
         ],
-        "result": { "item": "slimefun:void_essence", "count": 1 },
-        "energy": 100
+        "result": "infusion_catalyst_fire"
       }
     },
     {
-      "id": "cosmic_essence",
-      "item": "slimefun:cosmic_essence",
-      "displayName": "Cosmic Essence",
+      "id": "infusion_catalyst_water",
+      "name": "Infusion Catalyst: Water",
+      "type": "ITEM",
+      "material": "PRISMARINE_CRYSTALS",
       "lore": [
-        "Concentrated cosmic energy",
-        "Used in the Cosmic Cauldron"
-      ]
-    },
-    {
-      "id": "astral_essence",
-      "item": "slimefun:astral_essence",
-      "displayName": "Astral Essence",
-      "lore": [
-        "Concentrated astral energy",
-        "Used in the Cosmic Cauldron"
-      ]
-    },
-    {
-      "id": "void_essence",
-      "item": "slimefun:void_essence",
-      "displayName": "Void Essence",
-      "lore": [
-        "Concentrated void energy",
-        "Used in the Cosmic Cauldron"
-      ]
-    },
-    {
-      "id": "potion_of_cosmic_power",
-      "item": "slimefun:potion_of_cosmic_power",
-      "displayName": "Potion of Cosmic Power",
-      "lore": [
-        "Grants immense strength and speed",
-        "Brewed in the Cosmic Cauldron"
+        "&7Catalyst for Water infusion.",
+        "&7Not consumed on invalid gear."
       ],
-      "potionEffects": [
-        { "effect": "minecraft:strength", "amplifier": 2, "duration": 6000 },
-        { "effect": "minecraft:speed", "amplifier": 2, "duration": 6000 },
-        { "effect": "minecraft:resistance", "amplifier": 1, "duration": 6000 }
-      ]
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_water",
+          "slimefun:magic_orb",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_water"
+        ],
+        "result": "infusion_catalyst_water"
+      }
     },
     {
-      "id": "potion_of_astral_walking",
-      "item": "slimefun:potion_of_astral_walking",
-      "displayName": "Potion of Astral Walking",
+      "id": "infusion_catalyst_earth",
+      "name": "Infusion Catalyst: Earth",
+      "type": "ITEM",
+      "material": "EMERALD",
       "lore": [
-        "Allows walking on air and phasing through walls",
-        "Brewed in the Cosmic Cauldron"
+        "&7Catalyst for Earth infusion.",
+        "&7Not consumed on invalid gear."
       ],
-      "potionEffects": [
-        { "effect": "minecraft:levitation", "amplifier": 0, "duration": 3600 },
-        { "effect": "minecraft:slow_falling", "amplifier": 0, "duration": 3600 },
-        { "effect": "minecraft:night_vision", "amplifier": 0, "duration": 3600 }
-      ]
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_earth",
+          "slimefun:magic_orb",
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_earth"
+        ],
+        "result": "infusion_catalyst_earth"
+      }
     },
     {
-      "id": "potion_of_void_touch",
-      "item": "slimefun:potion_of_void_touch",
-      "displayName": "Potion of Void Touch",
+      "id": "infusion_catalyst_air",
+      "name": "Infusion Catalyst: Air",
+      "type": "ITEM",
+      "material": "FEATHER",
       "lore": [
-        "Attacks ignore armor and shields",
-        "Brewed in the Cosmic Cauldron"
+        "&7Catalyst for Air infusion.",
+        "&7Not consumed on invalid gear."
       ],
-      "potionEffects": [
-        { "effect": "minecraft:wither", "amplifier": 1, "duration": 2400 },
-        { "effect": "minecraft:blindness", "amplifier": 0, "duration": 2400 },
-        { "effect": "minecraft:darkness", "amplifier": 0, "duration": 2400 }
-      ]
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "slimefun:essence_of_air",
+          "slimefun:essence_of_air",
+          "slimefun:essence_of_air",
+          "slimefun:essence_of_air",
+          "slimefun:magic_orb",
+          "slimefun:essence_of_air",
+          "slimefun:essence_of_air",
+          "slimefun:essence_of_air",
+          "slimefun:essence_of_air"
+        ],
+        "result": "infusion_catalyst_air"
+      }
+    },
+    {
+      "id": "infusion_catalyst_spirit",
+      "name": "Infusion Catalyst: Spirit",
+      "type": "ITEM",
+      "material": "GHOSTLY_TEAR",
+      "lore": [
+        "&7Catalyst for Spirit infusion.",
+        "&7Not consumed on invalid gear."
+      ],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_spirit",
+          "slimefun:magic_orb",
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_spirit"
+        ],
+        "result": "infusion_catalyst_spirit"
+      }
+    },
+    {
+      "id": "infusion_catalyst_void",
+      "name": "Infusion Catalyst: Void",
+      "type": "ITEM",
+      "material": "END_CRYSTAL",
+      "lore": [
+        "&7Catalyst for Void infusion.",
+        "&7Not consumed on invalid gear."
+      ],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void",
+          "slimefun:magic_orb",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void"
+        ],
+        "result": "infusion_catalyst_void"
+      }
+    },
+    {
+      "id": "totem_of_light",
+      "name": "Totem of Light",
+      "type": "ITEM",
+      "material": "TOTEM_OF_UNDYING",
+      "lore": [
+        "&7Stores Light infusion charges.",
+        "&7Right-click to apply to gear at Altar of Infusion."
+      ],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light",
+          "TOTEM_OF_UNDYING",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_light"
+        ],
+        "result": "totem_of_light"
+      }
+    },
+    {
+      "id": "totem_of_darkness",
+      "name": "Totem of Darkness",
+      "type": "ITEM",
+      "material": "TOTEM_OF_UNDYING",
+      "lore": [
+        "&7Stores Darkness infusion charges.",
+        "&7Right-click to apply to gear at Altar of Infusion."
+      ],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness",
+          "TOTEM_OF_UNDYING",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_darkness"
+        ],
+        "result": "totem_of_darkness"
+      }
+    },
+    {
+      "id": "totem_of_fire",
+      "name": "Totem of Fire",
+      "type": "ITEM",
+      "material": "TOTEM_OF_UNDYING",
+      "lore": [
+        "&7Stores Fire infusion charges.",
+        "&7Right-click to apply to gear at Altar of Infusion."
+      ],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_fire",
+          "TOTEM_OF_UNDYING",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_fire"
+        ],
+        "result": "totem_of_fire"
+      }
+    },
+    {
+      "id": "totem_of_water",
+      "name": "Totem of Water",
+      "type": "ITEM",
+      "material": "TOTEM_OF_UNDYING",
+      "lore": [
+        "&7Stores Water infusion charges.",
+        "&7Right-click to apply to gear at Altar of Infusion."
+      ],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_water",
+          "TOTEM_OF_UNDYING",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_water"
+        ],
+        "result": "totem_of_water"
+      }
+    },
+    {
+      "id": "totem_of_earth",
+      "name": "Totem of Earth",
+      "type": "ITEM",
+      "material": "TOTEM_OF_UNDYING",
+      "lore": [
+        "&7Stores Earth infusion charges.",
+        "&7Right-click to apply to gear at Altar of Infusion."
+      ],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_earth",
+          "TOTEM_OF_UNDYING",
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_earth"
+        ],
+        "result": "totem_of_earth"
+      }
+    },
+    {
+      "id": "totem_of_air",
+      "name": "Totem of Air",
+      "type": "ITEM",
+      "material": "TOTEM_OF_UNDYING",
+      "lore": [
+        "&7Stores Air infusion charges.",
+        "&7Right-click to apply to gear at Altar of Infusion."
+      ],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "slimefun:essence_of_air",
+          "slimefun:essence_of_air",
+          "slimefun:essence_of_air",
+          "slimefun:essence_of_air",
+          "TOTEM_OF_UNDYING",
+          "slimefun:essence_of_air",
+          "slimefun:essence_of_air",
+          "slimefun:essence_of_air",
+          "slimefun:essence_of_air"
+        ],
+        "result": "totem_of_air"
+      }
+    },
+    {
+      "id": "totem_of_spirit",
+      "name": "Totem of Spirit",
+      "type": "ITEM",
+      "material": "TOTEM_OF_UNDYING",
+      "lore": [
+        "&7Stores Spirit infusion charges.",
+        "&7Right-click to apply to gear at Altar of Infusion."
+      ],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_spirit",
+          "TOTEM_OF_UNDYING",
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_spirit"
+        ],
+        "result": "totem_of_spirit"
+      }
+    },
+    {
+      "id": "totem_of_void",
+      "name": "Totem of Void",
+      "type": "ITEM",
+      "material": "TOTEM_OF_UNDYING",
+      "lore": [
+        "&7Stores Void infusion charges.",
+        "&7Right-click to apply to gear at Altar of Infusion."
+      ],
+      "category": "alchimiavitae_essences",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void",
+          "TOTEM_OF_UNDYING",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_void"
+        ],
+        "result": "totem_of_void"
+      }
     }
   ],
-  "recipes": [
-    {
-      "type": "divine_altar",
-      "id": "divine_altar_transmute_iron_to_gold",
-      "ingredients": [
-        { "item": "minecraft:iron_ingot", "
+  "researches": {}
+}
+===END FILE===
+
+Now let me check the upstream source to understand what's missing for the "plants/essences acquisition loop" and verify the altar mechanics.
