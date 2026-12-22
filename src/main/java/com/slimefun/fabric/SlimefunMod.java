@@ -249,10 +249,11 @@ public final class SlimefunMod implements ModInitializer {
                                         aged.add(ent);
                                     }
                                 }
-                                if (count > 120) {
-                                    for (net.minecraft.world.entity.Entity ent : aged) {
-                                        ent.discard();
-                                    }
+                                // no count gate: anything older than 600 ticks is a
+                                // guaranteed leak (no test outlives maxTicks 340) and the
+                                // gate let spread-out leaks accumulate into the thousands
+                                for (net.minecraft.world.entity.Entity ent : aged) {
+                                    ent.discard();
                                 }
                             }
                         });
