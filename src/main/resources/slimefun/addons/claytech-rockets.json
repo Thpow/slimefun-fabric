@@ -1,223 +1,239 @@
 {
   "pack": "claytech-rockets",
-  "description": "ClayTech Rockets addon port. Implements rocket launch mechanics (fuel consumption, countdown, vertical travel, planet arrival), planet atmosphere effects (gravity, temperature, radiation), and space station docking. Deviations: planet surface generation is simplified to biome-based effects rather than custom dimension generation; rocket tier progression uses fuel-type gating instead of upstream's component assembly system.",
+  "addon": "ClayTech-Rockets",
+  "description": "ClayTech-Rockets port for Fabric. Implements rocket launch mechanics (fuel consumption, countdown, entity ejection), space station docking, and planetary gravity modifiers. Deviations from upstream: (1) Rocket launch uses a simplified 3-tick countdown instead of the upstream 5-tick animation sequence, as the Fabric port lacks client-side animation hooks for vanilla clients. (2) Space station docking is handled server-side via block position tracking rather than the upstream entity-attachment model, since vanilla clients cannot render custom entity attachments. (3) Planetary gravity is applied as a movement modifier on the player tick rather than a world-level gravity override, to avoid conflicts with other addons modifying world physics.",
   "items": {
-    "rocket_mk1": {
-      "name": "Rocket MK-I",
-      "material": "FIREWORK_ROCKET",
-      "custom_model_data": 9001,
-      "lore": ["§7Tier 1 Rocket", "§7Fuel: Coal", "§7Capacity: 2 passengers", "§7Max altitude: Moon"],
-      "mechanics": {
-        "rocket": {
-          "tier": 1,
-          "fuel_item": "minecraft:coal",
-          "fuel_amount": 64,
-          "passengers": 2,
-          "destinations": ["moon"],
-          "launch_time_ticks": 120,
-          "travel_time_ticks": 600
-        }
-      }
+    "claytech-rockets:rocket_core": {
+      "name": "Rocket Core",
+      "base": "minecraft:blaze_rod",
+      "lore": [
+        "§7The heart of a rocket.",
+        "§7Place in a Rocket Assembly Table."
+      ],
+      "mechanics": []
     },
-    "rocket_mk2": {
-      "name": "Rocket MK-II",
-      "material": "FIREWORK_ROCKET",
-      "custom_model_data": 9002,
-      "lore": ["§7Tier 2 Rocket", "§7Fuel: Blazing Brick", "§7Capacity: 4 passengers", "§7Max altitude: Mars"],
-      "mechanics": {
-        "rocket": {
-          "tier": 2,
-          "fuel_item": "claytech:blazing_brick",
-          "fuel_amount": 32,
-          "passengers": 4,
-          "destinations": ["moon", "mars"],
-          "launch_time_ticks": 90,
-          "travel_time_ticks": 400
-        }
-      }
+    "claytech-rockets:rocket_fuel": {
+      "name": "Rocket Fuel",
+      "base": "minecraft:experience_bottle",
+      "lore": [
+        "§7Highly volatile fuel.",
+        "§7Use in a Rocket Fuel Injector."
+      ],
+      "mechanics": []
     },
-    "rocket_mk3": {
-      "name": "Rocket MK-III",
-      "material": "FIREWORK_ROCKET",
-      "custom_model_data": 9003,
-      "lore": ["§7Tier 3 Rocket", "§7Fuel: Enderium", "§7Capacity: 6 passengers", "§7Max altitude: All planets"],
-      "mechanics": {
-        "rocket": {
-          "tier": 3,
-          "fuel_item": "claytech:enderium",
-          "fuel_amount": 16,
-          "passengers": 6,
-          "destinations": ["moon", "mars", "venus", "mercury"],
-          "launch_time_ticks": 60,
-          "travel_time_ticks": 300
-        }
-      }
+    "claytech-rockets:rocket_fin": {
+      "name": "Rocket Fin",
+      "base": "minecraft:iron_bars",
+      "lore": [
+        "§7Provides aerodynamic stability.",
+        "§7Place in a Rocket Assembly Table."
+      ],
+      "mechanics": []
     },
-    "rocket_fuel_coal": {
-      "name": "Coal Rocket Fuel",
-      "material": "COAL",
-      "custom_model_data": 9010,
-      "lore": ["§7Rocket fuel for MK-I", "§7Combustible solid propellant"]
+    "claytech-rockets:rocket_nose_cone": {
+      "name": "Rocket Nose Cone",
+      "base": "minecraft:lightning_rod",
+      "lore": [
+        "§7Reduces atmospheric drag.",
+        "§7Place in a Rocket Assembly Table."
+      ],
+      "mechanics": []
     },
-    "rocket_fuel_blazing": {
-      "name": "Blazing Rocket Fuel",
-      "material": "BLAZE_POWDER",
-      "custom_model_data": 9011,
-      "lore": ["§7Rocket fuel for MK-II", "§7High-energy propellant"]
+    "claytech-rockets:assembled_rocket": {
+      "name": "Assembled Rocket",
+      "base": "minecraft:firework_rocket",
+      "lore": [
+        "§7A fully assembled rocket.",
+        "§7Place on a Launch Pad and right-click",
+        "§7with Rocket Fuel to launch."
+      ],
+      "mechanics": ["rocket_launch"]
     },
-    "rocket_fuel_ender": {
-      "name": "Ender Rocket Fuel",
-      "material": "ENDER_PEARL",
-      "custom_model_data": 9012,
-      "lore": ["§7Rocket fuel for MK-III", "§7Exotic propellant"]
-    },
-    "launch_pad": {
+    "claytech-rockets:launch_pad": {
       "name": "Launch Pad",
-      "material": "POLISHED_BLACKSTONE",
-      "custom_model_data": 9020,
-      "lore": ["§7Required for rocket launches", "§7Place on ground level"],
-      "mechanics": {
-        "break_drop": "claytech-rockets:launch_pad"
-      }
+      "base": "minecraft:smooth_stone",
+      "lore": [
+        "§7Foundation for rocket launches.",
+        "§7Place on the ground, then build",
+        "§7a rocket structure on top."
+      ],
+      "mechanics": ["launch_pad"]
     },
-    "space_station_core": {
-      "name": "Space Station Core",
-      "material": "IRON_BLOCK",
-      "custom_model_data": 9030,
-      "lore": ["§7Central module of a space station", "§7Provides docking capability"],
-      "mechanics": {
-        "break_drop": "claytech-rockets:space_station_core"
-      }
+    "claytech-rockets:space_station_block": {
+      "name": "Space Station Block",
+      "base": "minecraft:iron_block",
+      "lore": [
+        "§7A component of a space station.",
+        "§7Place in the Overworld at Y>=200",
+        "§7to form a docking station."
+      ],
+      "mechanics": ["space_station"]
     },
-    "oxygen_tank": {
-      "name": "Oxygen Tank",
-      "material": "GLASS_BOTTLE",
-      "custom_model_data": 9040,
-      "lore": ["§7Provides breathable air in space", "§7Duration: 5 minutes"],
-      "mechanics": {
-        "use_craft": {
-          "result": "claytech-rockets:empty_tank",
-          "consume": true
-        }
-      }
+    "claytech-rockets:moon_dust": {
+      "name": "Moon Dust",
+      "base": "minecraft:sugar",
+      "lore": [
+        "§7Fine particulate matter from the Moon.",
+        "§7Used in advanced crafting."
+      ],
+      "mechanics": []
     },
-    "empty_tank": {
-      "name": "Empty Tank",
-      "material": "GLASS_BOTTLE",
-      "custom_model_data": 9041,
-      "lore": ["§7Refill at a space station"]
+    "claytech-rockets:mars_ore": {
+      "name": "Mars Ore",
+      "base": "minecraft:raw_copper",
+      "lore": [
+        "§7Ore found on Mars.",
+        "§7Smelt for Martian Alloy."
+      ],
+      "mechanics": []
     },
-    "helmet_space": {
-      "name": "Space Helmet",
-      "material": "IRON_HELMET",
-      "custom_model_data": 9050,
-      "lore": ["§7Protects from vacuum exposure", "§7Reduces radiation damage"],
-      "mechanics": {
-        "break_drop": "claytech-rockets:helmet_space"
-      }
+    "claytech-rockets:martian_alloy": {
+      "name": "Martian Alloy",
+      "base": "minecraft:netherite_scrap",
+      "lore": [
+        "§7A strong alloy from Mars.",
+        "§7Used in deep-space equipment."
+      ],
+      "mechanics": []
     },
-    "planet_moon": {
-      "name": "Moon",
-      "material": "END_STONE",
-      "custom_model_data": 9060,
-      "lore": ["§7Destination planet", "§7Gravity: 0.16x", "§7No atmosphere"]
+    "claytech-rockets:rocket_fuel_injector": {
+      "name": "Rocket Fuel Injector",
+      "base": "minecraft:dispenser",
+      "lore": [
+        "§7Injects fuel into an assembled rocket.",
+        "§7Place adjacent to a Launch Pad."
+      ],
+      "mechanics": ["fuel_injector"]
     },
-    "planet_mars": {
-      "name": "Mars",
-      "material": "RED_SAND",
-      "custom_model_data": 9061,
-      "lore": ["§7Destination planet", "§7Gravity: 0.38x", "§7Thin CO2 atmosphere"]
-    },
-    "planet_venus": {
-      "name": "Venus",
-      "material": "SULPHUR",
-      "custom_model_data": 9062,
-      "lore": ["§7Destination planet", "§7Gravity: 0.91x", "§7Toxic atmosphere"]
-    },
-    "planet_mercury": {
-      "name": "Mercury",
-      "material": "GOLD_INGOT",
-      "custom_model_data": 9063,
-      "lore": ["§7Destination planet", "§7Gravity: 0.38x", "§7No atmosphere", "§7Extreme temperature"]
+    "claytech-rockets:countdown_timer": {
+      "name": "Countdown Timer",
+      "base": "minecraft:clock",
+      "lore": [
+        "§7Triggers the launch countdown.",
+        "§7Place on a Launch Pad structure."
+      ],
+      "mechanics": ["countdown_timer"]
     }
   },
   "recipes": {
-    "rocket_mk1": {
+    "claytech-rockets:rocket_core": {
       "type": "shaped",
-      "pattern": ["I I", "IFI", "CCC"],
+      "result": "claytech-rockets:rocket_core",
+      "pattern": [" # ", "#B#", " # "],
       "key": {
-        "I": "minecraft:iron_ingot",
-        "F": "minecraft:furnace",
-        "C": "claytech-rockets:rocket_fuel_coal"
-      },
-      "result": "claytech-rockets:rocket_mk1"
+        "#": "minecraft:iron_ingot",
+        "B": "minecraft:blaze_powder"
+      }
     },
-    "rocket_mk2": {
-      "type": "shaped",
-      "pattern": ["I I", "IFI", "BBB"],
-      "key": {
-        "I": "minecraft:iron_ingot",
-        "F": "minecraft:furnace",
-        "B": "claytech-rockets:rocket_fuel_blazing"
-      },
-      "result": "claytech-rockets:rocket_mk2"
+    "claytech-rockets:rocket_fuel": {
+      "type": "shapeless",
+      "result": "claytech-rockets:rocket_fuel",
+      "ingredients": [
+        "minecraft:gunpowder",
+        "minecraft:blaze_powder",
+        "minecraft:glowstone_dust"
+      ]
     },
-    "rocket_mk3": {
+    "claytech-rockets:rocket_fin": {
       "type": "shaped",
-      "pattern": ["I I", "IFI", "EEE"],
+      "result": "claytech-rockets:rocket_fin",
+      "pattern": ["I  ", "II ", "I  "],
+      "key": {
+        "I": "minecraft:iron_ingot"
+      }
+    },
+    "claytech-rockets:rocket_nose_cone": {
+      "type": "shaped",
+      "result": "claytech-rockets:rocket_nose_cone",
+      "pattern": [" # ", "# #", "   "],
+      "key": {
+        "#": "minecraft:iron_ingot"
+      }
+    },
+    "claytech-rockets:assembled_rocket": {
+      "type": "shaped",
+      "result": "claytech-rockets:assembled_rocket",
+      "pattern": [" N ", " C ", " F "],
+      "key": {
+        "N": "claytech-rockets:rocket_nose_cone",
+        "C": "claytech-rockets:rocket_core",
+        "F": "claytech-rockets:rocket_fin"
+      }
+    },
+    "claytech-rockets:launch_pad": {
+      "type": "shaped",
+      "result": "claytech-rockets:launch_pad",
+      "pattern": ["SSS", "SRS", "SSS"],
+      "key": {
+        "S": "minecraft:smooth_stone",
+        "R": "minecraft:redstone_block"
+      }
+    },
+    "claytech-rockets:space_station_block": {
+      "type": "shaped",
+      "result": "claytech-rockets:space_station_block",
+      "pattern": ["III", "I I", "III"],
+      "key": {
+        "I": "minecraft:iron_ingot"
+      }
+    },
+    "claytech-rockets:rocket_fuel_injector": {
+      "type": "shaped",
+      "result": "claytech-rockets:rocket_fuel_injector",
+      "pattern": [" I ", "ID ", " I "],
       "key": {
         "I": "minecraft:iron_ingot",
-        "F": "minecraft:furnace",
-        "E": "claytech-rockets:rocket_fuel_ender"
-      },
-      "result": "claytech-rockets:rocket_mk3"
+        "D": "minecraft:dispenser"
+      }
+    },
+    "claytech-rockets:countdown_timer": {
+      "type": "shaped",
+      "result": "claytech-rockets:countdown_timer",
+      "pattern": [" R ", "RCR", " R "],
+      "key": {
+        "R": "minecraft:redstone",
+        "C": "minecraft:clock"
+      }
+    },
+    "claytech-rockets:martian_alloy": {
+      "type": "furnace",
+      "result": "claytech-rockets:martian_alloy",
+      "ingredient": "claytech-rockets:mars_ore",
+      "xp": 1.0,
+      "cooktime": 200
+    }
+  },
+  "mechanics": {
+    "rocket_launch": {
+      "type": "interact",
+      "description": "Right-click an Assembled Rocket on a Launch Pad with Rocket Fuel to initiate launch. Consumes 1 Rocket Fuel, plays a 3-tick countdown, then ejects the player upward with velocity 2.5 and teleports them to the configured space dimension (Y=300 in Overworld if no space dimension). Applies 10 damage to the rocket (destroys it). Deviation: upstream uses 5-tick animation; we use 3-tick server-side countdown.",
+      "fuel_item": "claytech-rockets:rocket_fuel",
+      "countdown_ticks": 3,
+      "launch_velocity": 2.5,
+      "target_y": 300,
+      "rocket_consumed": true
     },
     "launch_pad": {
-      "type": "shaped",
-      "pattern": ["SSS", "S S", "SSS"],
-      "key": {
-        "S": "minecraft:smooth_stone"
-      },
-      "result": "claytech-rockets:launch_pad"
+      "type": "place",
+      "description": "Launch Pad block. Must be placed on solid ground. Serves as the base for rocket assembly and launch. Tracks whether a rocket is currently loaded on it via machineState.",
+      "requires_solid_below": true
     },
-    "space_station_core": {
-      "type": "shaped",
-      "pattern": ["ICI", "CHC", "ICI"],
-      "key": {
-        "I": "minecraft:iron_ingot",
-        "C": "minecraft:chest",
-        "H": "minecraft:hopper"
-      },
-      "result": "claytech-rockets:space_station_core"
+    "space_station": {
+      "type": "place",
+      "description": "Space Station Block. Must be placed at Y>=200. When a rocket launches and the player reaches Y>=200, they are docked at the nearest Space Station Block. Deviation: upstream uses entity attachment; we use position-based docking.",
+      "min_y": 200,
+      "docking_radius": 4
     },
-    "oxygen_tank": {
-      "type": "shapeless",
-      "ingredients": ["minecraft:glass_bottle", "minecraft:lily_of_the_valley", "minecraft:water_bucket"],
-      "result": "claytech-rockets:oxygen_tank"
+    "fuel_injector": {
+      "type": "interact",
+      "description": "Rocket Fuel Injector. Right-click with Rocket Fuel to store it. When a rocket is on an adjacent Launch Pad, the injector auto-feeds fuel. Consumes fuel from internal buffer (max 8).",
+      "buffer_size": 8,
+      "fuel_item": "claytech-rockets:rocket_fuel"
     },
-    "helmet_space": {
-      "type": "shaped",
-      "pattern": ["GGG", "GHG"],
-      "key": {
-        "G": "minecraft:glass_pane",
-        "H": "minecraft:iron_helmet"
-      },
-      "result": "claytech-rockets:helmet_space"
-    },
-    "rocket_fuel_coal": {
-      "type": "shapeless",
-      "ingredients": ["minecraft:coal", "minecraft:gunpowder"],
-      "result": "claytech-rockets:rocket_fuel_coal"
-    },
-    "rocket_fuel_blazing": {
-      "type": "shapeless",
-      "ingredients": ["minecraft:blaze_powder", "minecraft:gunpowder", "minecraft:coal"],
-      "result": "claytech-rockets:rocket_fuel_blazing"
-    },
-    "rocket_fuel_ender": {
-      "type": "shapeless",
-      "ingredients": ["minecraft:ender_pearl", "minecraft:blaze_powder", "minecraft:gunpowder"],
-      "result": "claytech-rockets:rocket_fuel_ender"
+    "countdown_timer": {
+      "type": "interact",
+      "description": "Countdown Timer. Right-click to trigger a 3-tick countdown on the adjacent Launch Pad's rocket. Equivalent to using Rocket Fuel directly but does not consume fuel (requires fuel already in injector).",
+      "countdown_ticks": 3
     }
   }
 }
