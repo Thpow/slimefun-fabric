@@ -38,7 +38,7 @@ final class InfinityMenu extends AbstractContainerMenu {
         storage = SlimefunStorage.get(inv.player.level().getServer());
         key = Electric.posKey(inv.player.level().dimension().identifier().toString(), pos);
         state = storage.machineState(key);
-        boolean forge = FORGE.equals(id), quarry = id.endsWith("_QUARRY");
+        boolean forge = FORGE.equals(id) || "GF_ASSEMBLY_TABLE".equals(id), quarry = id.endsWith("_QUARRY");
         input = forge ? java.util.stream.IntStream.range(0, 36).map(i -> i + i / 6 * 3).toArray()
                 : new int[]{quarry ? 49 : 10};
         output = quarry ? java.util.stream.IntStream.range(9, 45).toArray() : new int[]{forge ? 43 : 16};
@@ -58,7 +58,7 @@ final class InfinityMenu extends AbstractContainerMenu {
     private void refresh() {
         for (int i = 0; i < input.length; i++) view.setItem(input[i], read(state, "in", i));
         for (int i = 0; i < output.length; i++) view.setItem(output[i], read(state, "out", i));
-        if (FORGE.equals(id)) {
+        if (FORGE.equals(id) || "GF_ASSEMBLY_TABLE".equals(id)) {
             icon(7, new ItemStack(Items.BOOK), "Recipes (left/right to cycle)");
             icon(16, new ItemStack(Items.CRAFTING_TABLE), "Craft: " + state.getIntOr("joules", 0) + " / " + COST + " J");
         } else if (id.endsWith("_QUARRY")) {
@@ -75,12 +75,12 @@ final class InfinityMenu extends AbstractContainerMenu {
     }
 
     private void recipe(Player player, int button) {
-        var recipes = new ArrayList<>(book().getAsJsonObject("recipes").entrySet());
+        var recipes = new ArrayList<>(InfinityExpansionMechanics.book(id).getAsJsonObject("recipes").entrySet());
         var recipe = recipes.get(page);
         page = Math.floorMod(page + (button == 1 ? -1 : 1), recipes.size());
         String shape = recipe.getValue().getAsString();
         StringBuilder text = new StringBuilder(recipe.getKey()).append('\n').append(shape.replace(' ', '\n'));
-        book().getAsJsonObject("key").entrySet().forEach(e -> {
+        InfinityExpansionMechanics.book(id).getAsJsonObject("key").entrySet().forEach(e -> {
             if (shape.contains(e.getKey())) text.append("\n").append(e.getKey()).append(": ").append(e.getValue().getAsString());
         });
         player.sendSystemMessage(Component.literal(text.toString()));
@@ -89,10 +89,10 @@ final class InfinityMenu extends AbstractContainerMenu {
     @Override public void clicked(int slot, int button, ContainerInput type, Player player) {
         if (!stillValid(player)) return;
         refresh();
-        if (FORGE.equals(id) && (slot == 7 || slot == 16)) {
+        if ((FORGE.equals(id) || "GF_ASSEMBLY_TABLE".equals(id)) && (slot == 7 || slot == 16)) {
             if (type == ContainerInput.PICKUP) {
                 if (slot == 7) recipe(player, button);
-                else if (craft(state)) storage.touchMachines();
+                else if (InfinityExpansionMechanics.craft(state, id)) storage.touchMachines();
             }
             refresh();
             sendAllDataToRemote();

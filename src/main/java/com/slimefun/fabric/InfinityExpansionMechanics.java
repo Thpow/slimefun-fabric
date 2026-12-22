@@ -71,8 +71,10 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
         });
     }
 
+    static final String ASSEMBLY = "GF_ASSEMBLY_TABLE";
+
     static boolean customMenu(String id) {
-        return FORGE.equals(id) || QUARRIES.containsKey(id) || id.equals("SINGULARITY_CONSTRUCTOR")
+        return FORGE.equals(id) || ASSEMBLY.equals(id) || QUARRIES.containsKey(id) || id.equals("SINGULARITY_CONSTRUCTOR")
                 || id.equals("INFINITY_CONSTRUCTOR");
     }
 
@@ -81,11 +83,16 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
     }
 
     static JsonObject book() {
-        return SlimefunData.items.getAsJsonObject(FORGE).getAsJsonObject("infinityWorkbench");
+        return book(FORGE);
+    }
+
+    static JsonObject book(String id) {
+        var item = SlimefunData.items.getAsJsonObject(id);
+        return item == null ? null : item.getAsJsonObject("infinityWorkbench");
     }
 
     static void validate(String id, JsonObject book) {
-        if (!FORGE.equals(id) || book == null) throw new IllegalArgumentException("expected on " + FORGE);
+        if ((!FORGE.equals(id) && !ASSEMBLY.equals(id)) || book == null) throw new IllegalArgumentException("expected on " + FORGE);
         var key = book.getAsJsonObject("key");
         var recipes = book.getAsJsonObject("recipes");
         if (recipes.size() == 0) throw new IllegalArgumentException("empty recipes");
@@ -137,11 +144,17 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
     }
 
     static boolean craft(CompoundTag state) {
+        return craft(state, FORGE);
+    }
+
+    static boolean craft(CompoundTag state, String id) {
         if (state.getIntOr("joules", 0) < COST) return false;
-        var key = book().getAsJsonObject("key");
+        var book = book(id);
+        if (book == null) return false;
+        var key = book.getAsJsonObject("key");
         ItemStack[] grid = new ItemStack[36];
         for (int i = 0; i < 36; i++) grid[i] = read(state, "in", i);
-        recipes: for (var recipe : book().getAsJsonObject("recipes").entrySet()) {
+        recipes: for (var recipe : book.getAsJsonObject("recipes").entrySet()) {
             String shape = recipe.getValue().getAsString().replace(" ", "");
             for (int i = 0; i < 36; i++) {
                 char c = shape.charAt(i);
@@ -250,7 +263,7 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
     /** Called after Electric's power check; true debits exactly one configured tick. */
     public static boolean tick(ServerLevel level, String id, CompoundTag state, long sfTick) {
         var cfg = Electric.machine(id);
-        if (FORGE.equals(id)) {
+        if (FORGE.equals(id) || ASSEMBLY.equals(id)) {
             int stored = state.getIntOr("joules", 0);
             if (stored >= COST) return false;
             state.putInt("joules", Math.min(COST, stored + cfg.energy()));
