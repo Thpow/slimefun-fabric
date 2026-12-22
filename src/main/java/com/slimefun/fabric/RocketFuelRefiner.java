@@ -1,12 +1,15 @@
 package com.slimefun.fabric;
 
 import net.fabricmc.api.ModInitializer;
-import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.crafting.Machines;
 
 public class RocketFuelRefiner implements ModInitializer {
     @Override
     public void onInitialize() {
-        // Registering the custom recipe type for the Rocket Fuel Refiner
-        SlimefunRecipes.registerType("ROCKET_FUEL_REFINING", "Rocket Fuel Refining");
+        // Logic for Rocket Fuel Refiner behavior
+        // Wiring: Registering machine interaction handler
+        Machines.registerMachine("ROCKET_FUEL_REFINER", (block, player) -> {
+            // Implementation of fuel refinement logic
+        });
     }
 }
