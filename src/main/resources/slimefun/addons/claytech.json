@@ -8359,6 +8359,18 @@
             }
           ]
         }
+      ],
+      "ClayCobblestoneGenerator": [
+        {
+          "seconds": 1,
+          "passive": true,
+          "in": [],
+          "out": [
+            {
+              "item": "COBBLESTONE"
+            }
+          ]
+        }
       ]
     }
   }
