@@ -29,9 +29,11 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>The Hammer replaces the original block drops for the explicitly mapped
  * vanilla materials. The Cobblestone Generator consumes buffered EnergyNet
- * charge and writes plain cobblestone to the standard electric-machine output
- * inventory. The Pulverizer remains data-driven through the existing electric
- * machine recipe path.
+ * charge and writes plain cobblestone to output slots 24/25 (the first two
+ * slots of the standard electric-machine output inventory) once every two
+ * Slimefun ticks. The Pulverizer, Vaporizer, Concrete Factory, Gold
+ * Transmuter and Electric Composters use the existing electric-machine
+ * recipe path with upstream recipe times.
  *
  * <p>This class must be declared in {@code fabric.mod.json}'s {@code main}
  * entrypoints to activate its callbacks.
@@ -45,7 +47,11 @@ public final class ExtraToolsMechanics implements ModInitializer {
     @Override
     public void onInitialize() {
         PlayerBlockBreakEvents.BEFORE.register(ExtraToolsMechanics::onBlockBreak);
-        ServerTickEvents.END_SERVER_TICK.register(ExtraToolsMechanics::tick);
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % Electric.TICK_INTERVAL == 0) {
+                tick(server);
+            }
+        });
     }
 
     /**
@@ -244,7 +250,7 @@ public final class ExtraToolsMechanics implements ModInitializer {
     private static boolean canPushCobblestone(CompoundTag state) {
         ListTag output = state.getListOrEmpty("out");
         ItemStack cobblestone = new ItemStack(Items.COBBLESTONE);
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 2; i++) {
             ItemStack current = i < output.size()
                     ? Electric.decodeStack(output.getCompoundOrEmpty(i))
                     : ItemStack.EMPTY;
@@ -260,7 +266,7 @@ public final class ExtraToolsMechanics implements ModInitializer {
     private static void pushCobblestone(CompoundTag state) {
         ListTag output = state.getListOrEmpty("out");
         ItemStack cobblestone = new ItemStack(Items.COBBLESTONE);
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 2; i++) {
             ItemStack current = i < output.size()
                     ? Electric.decodeStack(output.getCompoundOrEmpty(i))
                     : ItemStack.EMPTY;

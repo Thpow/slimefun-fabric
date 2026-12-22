@@ -1,7 +1,7 @@
 {
   "id": "extratools",
   "name": "ExtraTools",
-  "description": "Useful tools and machines: Hammer, Gold Transmuter, Electric Composter, Cobblestone Generator, Vaporizer, Concrete Factory and Pulverizer. The Hammer and Cobblestone Generator logic is in ExtraToolsMechanics.java, but that class is not yet registered as a Fabric entrypoint. The Pulverizer uses the existing electric machine recipe path.",
+  "description": "Useful tools and machines: Hammer, Gold Transmuter, Electric Composters, Cobblestone Generator, Vaporizer, Concrete Factory and Pulverizer. Hammer drops and machine recipes/timings follow the Alessio-Colombo/ExtraTools upstream. The Cobblestone Generator produces into GUI slots 24/25 once every two Slimefun ticks using network charge; machine inventories use the port's standard six-output chest GUI abstraction.",
   "items": {
     "HAMMER": {
       "base": "IRON_PICKAXE",
@@ -1029,7 +1029,7 @@
     "machineRecipes": {
       "GoldTransmuter": [
         {
-          "seconds": 4,
+          "seconds": 7,
           "in": [
             {
               "sf": "GOLD_24K_BLOCK",
@@ -1044,7 +1044,7 @@
           ]
         },
         {
-          "seconds": 1,
+          "seconds": 2,
           "in": [
             {
               "sf": "GOLD_4K",
@@ -1059,7 +1059,7 @@
           ]
         },
         {
-          "seconds": 1,
+          "seconds": 2,
           "in": [
             {
               "sf": "GOLD_6K",
@@ -1074,7 +1074,7 @@
           ]
         },
         {
-          "seconds": 1,
+          "seconds": 3,
           "in": [
             {
               "sf": "GOLD_8K",
@@ -1089,7 +1089,7 @@
           ]
         },
         {
-          "seconds": 1,
+          "seconds": 3,
           "in": [
             {
               "sf": "GOLD_10K",
@@ -1104,7 +1104,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "sf": "GOLD_12K",
@@ -1119,7 +1119,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "sf": "GOLD_14K",
@@ -1134,7 +1134,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 5,
           "in": [
             {
               "sf": "GOLD_16K",
@@ -1149,7 +1149,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 5,
           "in": [
             {
               "sf": "GOLD_18K",
@@ -1164,7 +1164,7 @@
           ]
         },
         {
-          "seconds": 3,
+          "seconds": 6,
           "in": [
             {
               "sf": "GOLD_20K",
@@ -1179,7 +1179,7 @@
           ]
         },
         {
-          "seconds": 3,
+          "seconds": 6,
           "in": [
             {
               "sf": "GOLD_22K",
@@ -1194,7 +1194,7 @@
           ]
         },
         {
-          "seconds": 3,
+          "seconds": 7,
           "in": [
             {
               "sf": "GOLD_24K",
@@ -1209,7 +1209,7 @@
           ]
         },
         {
-          "seconds": 1,
+          "seconds": 2,
           "in": [
             {
               "item": "GOLD_INGOT",
@@ -1226,7 +1226,7 @@
       ],
       "ElectricComposter": [
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "OAK_LEAVES",
@@ -1241,7 +1241,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "SPRUCE_LEAVES",
@@ -1256,7 +1256,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "BIRCH_LEAVES",
@@ -1271,7 +1271,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "JUNGLE_LEAVES",
@@ -1286,7 +1286,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "ACACIA_LEAVES",
@@ -1301,7 +1301,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "DARK_OAK_LEAVES",
@@ -1316,7 +1316,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "MANGROVE_LEAVES",
@@ -1331,7 +1331,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "CHERRY_LEAVES",
@@ -1346,7 +1346,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "AZALEA_LEAVES",
@@ -1361,7 +1361,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "FLOWERING_AZALEA_LEAVES",
@@ -1376,7 +1376,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "OAK_SAPLING",
@@ -1391,7 +1391,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "SPRUCE_SAPLING",
@@ -1406,7 +1406,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "BIRCH_SAPLING",
@@ -1421,7 +1421,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "JUNGLE_SAPLING",
@@ -1436,7 +1436,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "ACACIA_SAPLING",
@@ -1451,7 +1451,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "DARK_OAK_SAPLING",
@@ -1466,7 +1466,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "MANGROVE_PROPAGULE",
@@ -1481,7 +1481,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "CHERRY_SAPLING",
@@ -1496,7 +1496,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "STONE",
@@ -1511,7 +1511,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "SAND",
@@ -1526,7 +1526,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "WHEAT",
@@ -1543,7 +1543,7 @@
       ],
       "Vaporizer": [
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "WATER_BUCKET",
@@ -1562,7 +1562,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "LAVA_BUCKET",
@@ -1581,7 +1581,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 3,
           "in": [
             {
               "item": "MAGMA_BLOCK",
@@ -1598,7 +1598,7 @@
       ],
       "ConcreteFactory": [
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "WHITE_CONCRETE_POWDER",
@@ -1613,7 +1613,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "ORANGE_CONCRETE_POWDER",
@@ -1628,7 +1628,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "MAGENTA_CONCRETE_POWDER",
@@ -1643,7 +1643,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "LIGHT_BLUE_CONCRETE_POWDER",
@@ -1658,7 +1658,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "YELLOW_CONCRETE_POWDER",
@@ -1673,7 +1673,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "LIME_CONCRETE_POWDER",
@@ -1688,7 +1688,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "PINK_CONCRETE_POWDER",
@@ -1703,7 +1703,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "GRAY_CONCRETE_POWDER",
@@ -1718,7 +1718,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "LIGHT_GRAY_CONCRETE_POWDER",
@@ -1733,7 +1733,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "CYAN_CONCRETE_POWDER",
@@ -1748,7 +1748,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "PURPLE_CONCRETE_POWDER",
@@ -1763,7 +1763,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "BLUE_CONCRETE_POWDER",
@@ -1778,7 +1778,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "BROWN_CONCRETE_POWDER",
@@ -1793,7 +1793,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "GREEN_CONCRETE_POWDER",
@@ -1808,7 +1808,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "RED_CONCRETE_POWDER",
@@ -1823,7 +1823,7 @@
           ]
         },
         {
-          "seconds": 2,
+          "seconds": 4,
           "in": [
             {
               "item": "BLACK_CONCRETE_POWDER",
@@ -1840,7 +1840,7 @@
       ],
       "Pulverizer": [
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "STONE",
@@ -1855,7 +1855,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "GRANITE",
@@ -1870,7 +1870,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "DIORITE",
@@ -1885,7 +1885,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "ANDESITE",
@@ -1900,7 +1900,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "COBBLESTONE",
@@ -1915,7 +1915,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "GRAVEL",
@@ -1930,7 +1930,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "GRASS_BLOCK",
@@ -1945,7 +1945,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "DIRT",
@@ -1960,7 +1960,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "COARSE_DIRT",
@@ -1975,7 +1975,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "PODZOL",
@@ -1990,7 +1990,7 @@
           ]
         },
         {
-          "seconds": 4,
+          "seconds": 8,
           "in": [
             {
               "item": "NETHERRACK",
