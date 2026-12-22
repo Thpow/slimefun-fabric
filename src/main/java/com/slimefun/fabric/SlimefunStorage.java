@@ -81,11 +81,20 @@ public final class SlimefunStorage extends SavedData {
         return set;
     }
 
+    // cached: isBanned runs inside per-block tick loops and banned() rebuilds the
+    // set from NBT on every call — the dominant tick cost before this cache
+    private Set<String> bannedCache;
+    private long bannedCacheTick = -1;
+
     public boolean isBanned(String sfId) {
-        return banned().contains(sfId);
+        if (bannedCache == null) {
+            bannedCache = banned();
+        }
+        return bannedCache.contains(sfId);
     }
 
     public void setBanned(String sfId, boolean banned) {
+        bannedCache = null;
         Set<String> set = banned();
         if (banned) {
             set.add(sfId);
