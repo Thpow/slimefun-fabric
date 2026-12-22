@@ -2900,4 +2900,114 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    /** Upstream CowPet clears only harmful effects and consumes one wheat. */
+    @GameTest(maxTicks = 40)
+    public void hotbarPetCowClearsNegativeEffects(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("HOTBAR_PET_COW"));
+        player.getInventory().add(new ItemStack(Items.WHEAT, 2));
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.POISON, 200, 0));
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.NAUSEA, 200, 0));
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.REGENERATION, 200, 0));
+
+        var result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(
+                player, helper.getLevel(), net.minecraft.world.InteractionHand.MAIN_HAND);
+
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
+                "cow pet use should be handled");
+        helper.assertTrue(!player.hasEffect(net.minecraft.world.effect.MobEffects.POISON),
+                "cow pet should clear poison");
+        helper.assertTrue(!player.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA),
+                "cow pet should clear nausea");
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION),
+                "cow pet must preserve beneficial effects");
+        int wheat = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if (player.getInventory().getItem(slot).is(Items.WHEAT)) {
+                wheat += player.getInventory().getItem(slot).getCount();
+            }
+        }
+        helper.assertTrue(wheat == 1, "cow pet should consume exactly one wheat, found " + wheat);
+        helper.succeed();
+    }
+
+    /** Upstream SpiderPet grants Jump Boost IV for 1200 ticks (amplifier 3). */
+    @GameTest(maxTicks = 40)
+    public void hotbarPetSpiderUsesUpstreamAmplifier(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("HOTBAR_PET_SPIDER"));
+        player.getInventory().add(new ItemStack(Items.ROTTEN_FLESH));
+
+        var result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(
+                player, helper.getLevel(), net.minecraft.world.InteractionHand.MAIN_HAND);
+
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
+                "spider pet use should be handled");
+        var effect = player.getEffect(net.minecraft.world.effect.MobEffects.JUMP_BOOST);
+        helper.assertTrue(effect != null, "spider pet should grant jump boost");
+        helper.assertTrue(effect.getAmplifier() == 3,
+                "upstream Jump Boost IV means amplifier 3, got " + effect.getAmplifier());
+        helper.assertTrue(effect.getDuration() == 1200,
+                "upstream duration should be 1200 ticks, got " + effect.getDuration());
+        helper.succeed();
+    }
+
+    /** Block clicks activate pets rather than placing their player-head base item. */
+    @GameTest(maxTicks = 40)
+    public void hotbarPetBlockClickActivatesInsteadOfPlacing(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos stone = new BlockPos(1, 1, 1);
+        helper.setBlock(stone, Blocks.STONE);
+        BlockPos abs = helper.absolutePos(stone);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("HOTBAR_PET_SPIDER"));
+        player.getInventory().add(new ItemStack(Items.ROTTEN_FLESH));
+
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(abs),
+                        net.minecraft.core.Direction.UP, abs, false));
+
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
+                "pet block click must stop vanilla placement");
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.JUMP_BOOST),
+                "block click should still activate the spider pet");
+        helper.assertTrue(level.getBlockState(abs.above()).isAir(),
+                "the pet head must not be placed above the clicked block");
+        helper.succeed();
+    }
+
+    /** Upstream SlimePet cancels fall damage when glowstone dust is available. */
+    @GameTest(maxTicks = 40)
+    public void hotbarPetSlimeCancelsFallDamage(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.getInventory().setItem(0, SlimefunItems.stack("HOTBAR_PET_SLIME"));
+        player.getInventory().add(new ItemStack(Items.GLOWSTONE_DUST));
+
+        boolean allowed = net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE
+                .invoker().allowDamage(player, player.damageSources().fall(), 4.0F);
+
+        helper.assertTrue(!allowed, "slime pet should cancel fall damage");
+        boolean hasGlowstone = false;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if (player.getInventory().getItem(slot).is(Items.GLOWSTONE_DUST)) {
+                hasGlowstone = true;
+            }
+        }
+        helper.assertTrue(!hasGlowstone, "fall protection should consume one glowstone dust");
+        helper.succeed();
+    }
+
 }

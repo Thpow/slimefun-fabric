@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -57,20 +58,35 @@ public final class HotbarPetMechanics implements ModInitializer {
                 return InteractionResult.PASS;
             }
             rememberMeal(serverPlayer, player.getItemInHand(hand));
-            String id = SlimefunItems.idOf(player.getItemInHand(hand));
-            PetBehavior behavior = id == null ? null : BEHAVIORS.get(id);
-            if (behavior == null || behavior.action() == null) {
+            return usePet(serverPlayer, level, player.getItemInHand(hand));
+        });
+        // Vanilla places player-head pets before the item-use callback when the
+        // player aims at a block. Upstream GeneralListener cancels placement;
+        // handling the block interaction here preserves the item and still runs
+        // the pet's right-click ability.
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
                 return InteractionResult.PASS;
             }
-            if (!consumeFood(serverPlayer, behavior.food())) {
-                return InteractionResult.FAIL;
+            String id = SlimefunItems.idOf(player.getItemInHand(hand));
+            if (id == null || !id.startsWith("HOTBAR_PET_")) {
+                return InteractionResult.PASS;
             }
-            applyAction(serverPlayer, level, behavior);
-            return InteractionResult.CONSUME;
+            InteractionResult result = usePet(serverPlayer, level, player.getItemInHand(hand));
+            return result == InteractionResult.PASS ? InteractionResult.FAIL : result;
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 completeMeal(player);
+                ItemStack helmet = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+                String helmetId = SlimefunItems.idOf(helmet);
+                if (helmetId != null && helmetId.startsWith("HOTBAR_PET_")) {
+                    ItemStack copy = helmet.copy();
+                    player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, ItemStack.EMPTY);
+                    if (!player.getInventory().add(copy)) {
+                        player.drop(copy, false, net.minecraft.util.Prediction.SERVER_ONLY);
+                    }
+                }
             }
             for (ServerLevel level : server.getAllLevels()) {
                 for (Entity entity : level.getAllEntities()) {
@@ -242,6 +258,19 @@ public final class HotbarPetMechanics implements ModInitializer {
         return false;
     }
 
+    private static InteractionResult usePet(ServerPlayer player, Level level, ItemStack stack) {
+        String id = SlimefunItems.idOf(stack);
+        PetBehavior behavior = id == null ? null : BEHAVIORS.get(id);
+        if (behavior == null || behavior.action() == null) {
+            return InteractionResult.PASS;
+        }
+        if (!consumeFood(player, behavior.food())) {
+            return InteractionResult.FAIL;
+        }
+        applyAction(player, level, behavior);
+        return InteractionResult.CONSUME;
+    }
+
     private static void applyAction(ServerPlayer player, Level level, PetBehavior behavior) {
         if (behavior.effect() != null) {
             BuiltInRegistries.MOB_EFFECT
@@ -287,6 +316,13 @@ public final class HotbarPetMechanics implements ModInitializer {
                                             id, inventory,
                                             net.minecraft.world.inventory.ContainerLevelAccess.NULL),
                             net.minecraft.network.chat.Component.literal("Crafting")));
+            case "clear_negative" -> {
+                for (MobEffectInstance active : java.util.List.copyOf(player.getActiveEffects())) {
+                    if (!active.getEffect().value().isBeneficial()) {
+                        player.removeEffect(active.getEffect());
+                    }
+                }
+            }
             case "patriot" -> {
                 player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
                 player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 200, 0));

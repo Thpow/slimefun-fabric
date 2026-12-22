@@ -1,8 +1,13 @@
 {
  "id": "hotbarpets",
  "name": "HotbarPets",
-  "description": "Pets live in inventory slots and provide configured food-fed use, production, and protection abilities. Abilities are implemented from the upstream pet classes; some upstream visual sounds and TNT/projectile protection integration remain simplified.",
+  "description": "Pets live in inventory slots and provide upstream-verified food-fed use, production, and protection abilities. Pet heads cannot be placed or kept as armor, and block clicks activate right-click abilities rather than placing the head. Upstream visual sounds and cross-plugin TNT/projectile protection integration remain simplified.",
  "hotbarpet_behaviors": {
+  "HOTBAR_PET_COW": {"action": "clear_negative", "food": "wheat"},
+  "HOTBAR_PET_RABBIT": {"action": "effect", "food": "carrot", "effect": "luck", "duration": 600, "level": 2},
+  "HOTBAR_PET_IRON_GOLEM": {"action": "effect", "food": "iron_ingot", "effect": "resistance", "duration": 500, "level": 1},
+  "HOTBAR_PET_SPIDER": {"action": "effect", "food": "rotten_flesh", "effect": "jump_boost", "duration": 1200, "level": 4},
+  "HOTBAR_PET_PHANTOM": {"action": "effect", "food": "beetroot", "effect": "slow_falling", "duration": 250, "level": 1},
   "HOTBAR_PET_DOLPHIN": {"action": "effect", "food": "ink_sac", "effect": "dolphins_grace", "duration": 900, "level": 2},
   "HOTBAR_PET_SQUID": {"action": "effect", "food": "cod", "effect": "water_breathing", "duration": 1200, "level": 3},
   "HOTBAR_PET_PIG": {"passive": "meal_bonus", "food": "carrot"},
@@ -29,6 +34,7 @@
  "items": {
   "HOTBAR_PET_COW": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Cow Pet",
     "color": 16755200
@@ -54,16 +60,11 @@
      "color": 16777215
     }
    ],
-   "texture": "5d6c6eda942f7f5f71c3161c7306f4aed307d82895f9d2b07ab4525718edc5",
-   "pet_use": {
-    "action": "clear_negative",
-    "food": {
-     "item": "wheat"
-    }
-   }
+   "texture": "5d6c6eda942f7f5f71c3161c7306f4aed307d82895f9d2b07ab4525718edc5"
   },
   "HOTBAR_PET_PIG": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Pig Pet",
     "color": 16733695
@@ -97,6 +98,7 @@
   },
   "HOTBAR_PET_CHICKEN": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Chicken Pet",
     "color": 16777215
@@ -134,6 +136,7 @@
   },
   "HOTBAR_PET_MOOSHROOM": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Mooshroom Pet",
     "color": 16733695
@@ -171,6 +174,7 @@
   },
   "HOTBAR_PET_GOLDEN_COW": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Golden Cow Pet",
     "color": 16755200
@@ -212,6 +216,7 @@
   },
   "HOTBAR_PET_FISH": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Fish Pet",
     "color": 43690
@@ -249,6 +254,7 @@
   },
   "HOTBAR_PET_SQUID": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Squid Pet",
     "color": 5636090
@@ -278,6 +284,7 @@
   },
   "HOTBAR_PET_RABBIT": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Rabbit Pet",
     "color": 16777045
@@ -303,19 +310,11 @@
      "color": 16777215
     }
    ],
-   "texture": "ff1559194a175935b8b4fea6614bec60bf81cf524af6f564333c555e657bc",
-   "pet_use": {
-    "action": "effect",
-    "effect": "luck",
-    "duration": 600,
-    "level": 2,
-    "food": {
-     "item": "carrot"
-    }
-   }
+   "texture": "ff1559194a175935b8b4fea6614bec60bf81cf524af6f564333c555e657bc"
   },
   "HOTBAR_PET_DOLPHIN": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Dolphin Pet",
     "color": 5636090
@@ -345,6 +344,7 @@
   },
   "HOTBAR_PET_PANDA": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "parts": [
      {
@@ -394,6 +394,7 @@
   },
   "HOTBAR_PET_IRON_GOLEM": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Iron Golem Pet",
     "color": 11184810
@@ -419,19 +420,11 @@
      "color": 16777215
     }
    ],
-   "texture": "89091d79ea0f59ef7ef94d7bba6e5f17f2f7d4572c44f90f76c4819a714",
-   "pet_use": {
-    "action": "effect",
-    "effect": "resistance",
-    "duration": 500,
-    "level": 1,
-    "food": {
-     "item": "iron_ingot"
-    }
-   }
+   "texture": "89091d79ea0f59ef7ef94d7bba6e5f17f2f7d4572c44f90f76c4819a714"
   },
   "HOTBAR_PET_SLIME": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Slime Pet",
     "color": 5635925
@@ -461,6 +454,7 @@
   },
   "HOTBAR_PET_SPIDER": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Spider Pet",
     "color": 5592405
@@ -486,19 +480,11 @@
      "color": 16777215
     }
    ],
-   "texture": "f7a4c256f0df614231f8d55344c9de39389361a740c11facc0d299f676dd9a",
-   "pet_use": {
-    "action": "effect",
-    "effect": "jump_boost",
-    "duration": 1200,
-    "level": 4,
-    "food": {
-     "item": "rotten_flesh"
-    }
-   }
+   "texture": "f7a4c256f0df614231f8d55344c9de39389361a740c11facc0d299f676dd9a"
   },
   "HOTBAR_PET_GHAST": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Ghast Pet",
     "color": 16777215
@@ -528,6 +514,7 @@
   },
   "HOTBAR_PET_SHULKER": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Shulker Pet",
     "color": 16733695
@@ -557,6 +544,7 @@
   },
   "HOTBAR_PET_PHANTOM": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Phantom Pet",
     "color": 11184810
@@ -582,19 +570,11 @@
      "color": 16777215
     }
    ],
-   "texture": "40b9189c3713f0dacac9b2bb6065090c52b0c90f108208e0a86be5885e99579a",
-   "pet_use": {
-    "action": "effect",
-    "effect": "slow_falling",
-    "duration": 250,
-    "level": 1,
-    "food": {
-     "item": "beetroot"
-    }
-   }
+   "texture": "40b9189c3713f0dacac9b2bb6065090c52b0c90f108208e0a86be5885e99579a"
   },
   "HOTBAR_PET_ENDER_MAN": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Enderman Pet",
     "color": 5592405
@@ -624,6 +604,7 @@
   },
   "HOTBAR_PET_CREEPER": {
    "base": "CREEPER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Creeper Pet",
     "color": 43520
@@ -656,6 +637,7 @@
   },
   "HOTBAR_PET_MAGMA_CUBE": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Magma Cube Pet",
     "color": 11141120
@@ -689,6 +671,7 @@
   },
   "HOTBAR_PET_BLAZE": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Blaze Pet",
     "color": 16755200
@@ -718,6 +701,7 @@
   },
   "HOTBAR_PET_ZOMBIE": {
    "base": "ZOMBIE_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Zombie Pet",
     "color": 43520
@@ -750,6 +734,7 @@
   },
   "HOTBAR_PET_DRAGON": {
    "base": "DRAGON_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Ender Dragon Pet",
     "color": 11141290
@@ -778,6 +763,7 @@
   },
   "HOTBAR_PET_WITHER": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Wither Pet",
     "color": 5592405
@@ -807,6 +793,7 @@
   },
   "HOTBAR_PET_BED": {
    "base": "RED_BED",
+   "class": "HotbarPet",
    "name": {
     "text": "Bed Pet",
     "color": 16777215
@@ -835,6 +822,7 @@
   },
   "HOTBAR_PET_ENDER_CHEST": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Ender Chest Pet",
     "color": 11141290
@@ -864,6 +852,7 @@
   },
   "HOTBAR_PET_WORKBENCH": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Workbench Pet",
     "color": 16755200
@@ -893,6 +882,7 @@
   },
   "HOTBAR_PET_PURPLICIOUS_COW": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Purplicious Cow Pet",
     "color": 11141290
@@ -922,6 +912,7 @@
   },
   "HOTBAR_PET_MRCOOKIESLIME": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "mrCookieSlime Pet",
     "color": 5635925
@@ -955,6 +946,7 @@
   },
   "HOTBAR_PET_PATRIOT": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Patriot Pet",
     "color": 11141290
@@ -988,6 +980,7 @@
   },
   "HOTBAR_PET_WALSHRUS": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Walshrus Pet",
     "color": 5636090
@@ -1017,6 +1010,7 @@
   },
   "HOTBAR_PET_EYAMAZ": {
    "base": "PLAYER_HEAD",
+   "class": "HotbarPet",
    "name": {
     "text": "Eyamaz Pet",
     "color": 11141120
