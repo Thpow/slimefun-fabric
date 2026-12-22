@@ -52,13 +52,23 @@ public final class AutoCrafters {
     private AutoCrafters() { }
 
     private static final java.util.Set<String> CRAFTER_IDS = java.util.Set.of(
-            "VANILLA_AUTO_CRAFTER", "ENHANCED_AUTO_CRAFTER", "ARMOR_AUTO_CRAFTER");
+            "VANILLA_AUTO_CRAFTER", "ENHANCED_AUTO_CRAFTER", "ARMOR_AUTO_CRAFTER",
+            // FluffyMachines/Supreme variants — same auto-crafter mechanic upstream
+            // (fluffy AutoCrafter family; supreme ElectricCrafter tiers), differing only
+            // in energy/speed stats which live in machineConfig.
+            "AUTO_CRAFTING_TABLE", "AUTO_ENHANCED_CRAFTING_TABLE", "AUTO_MAGIC_WORKBENCH",
+            "AUTO_ARMOR_FORGE", "AUTO_TABLE_SAW",
+            "SUPREME_ELECTRIC_CRAFTER_I", "SUPREME_ELECTRIC_CRAFTER_II", "SUPREME_ELECTRIC_CRAFTER_III");
 
     /** The slimefun recipe type a crafter id uses (null = vanilla recipes). */
     static String recipeTypeOf(String sfId) {
         return switch (sfId) {
-            case "ENHANCED_AUTO_CRAFTER" -> "ENHANCED_CRAFTING_TABLE";
-            case "ARMOR_AUTO_CRAFTER" -> "ARMOR_FORGE";
+            case "ENHANCED_AUTO_CRAFTER", "AUTO_ENHANCED_CRAFTING_TABLE",
+                    "SUPREME_ELECTRIC_CRAFTER_I", "SUPREME_ELECTRIC_CRAFTER_II",
+                    "SUPREME_ELECTRIC_CRAFTER_III" -> "ENHANCED_CRAFTING_TABLE";
+            case "ARMOR_AUTO_CRAFTER", "AUTO_ARMOR_FORGE" -> "ARMOR_FORGE";
+            case "AUTO_MAGIC_WORKBENCH" -> "MAGIC_WORKBENCH";
+            case "AUTO_TABLE_SAW" -> "TABLE_SAW";
             default -> null;
         };
     }
