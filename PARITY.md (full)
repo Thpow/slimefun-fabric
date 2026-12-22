@@ -1,0 +1,25 @@
+# Addon parity status & remaining work
+
+Status of all 37 packs (core + 36 addons) as of the last green build (46 GameTests, DataLint clean, 8,404 items / 11,183 recipes / 485 researches). Item/recipe counts dropped because invented SoulJars repaired-spawner items were removed during upstream-parity cleanup. Pack `description`
+fields may lag behind this file — this file is authoritative.
+
+**Work order for the cloud session**: (1) remaining core gaps, (2) "partial" packs below, biggest gameplay loop first, (3) per-pack polish. For every mechanic: read upstream source, implement, extend DataLint if new data, add a behavioral GameTest, keep `./gradlew build` green. See AGENTS.md for rules + 26.3 API pitfalls.
+
+## Core Slimefun (upstream: Slimefun/Slimefun4)
+Ported: multiblock machines, electric network, cargo, GPS, androids, altar/runes, talismans, backpacks, soulbound, guide, researches, commands, worn armor effects (jump/speed/fire-resistance/water-breathing/night-vision pieces incl. bee+slime boots verified behavioral). Pickaxe of Containment recovery, Ancient Altar spawner repair, typed reinforced-spawner placement, and broken-spawner unplaceability now match upstream through visible `Type:` lore. Gaps: some SPECIAL machines are approximations.
+
+## Per-addon status
+
+| Pack | Upstream | Status | Remaining |
+|---|---|---|---|
+| alchimiavitae | Apeiros-46B/AlchimiaVitae | Mostly done | altar crafting runtimes upstream-verified (CraftingBlock model: 27-slot chest menu, left 3x3 input grid, center-column craft button, right 3x3 output, click-to-craft): Divine Altar 8 recipes (5 transmutations + molten mystery metal + ornate cauldron + altar of infusion), Cosmic Cauldron 3 potions, Altar of Infusion all 9 gear infusions onto player-supplied center gear preserving damage/enchants, gear-type gating per upstream `Infusion.canApply`, double-infusion rejection, catalysts not consumed on invalid gear; behavioral GameTests `alchimiavitaeDivineAndCosmicCrafts`, `alchimiavitaeNineInfusions`, `alchimiavitaeTotemsAndHarvest`. Deviations: craft is instant (upstream 30-tick x 3-4 layer ritual animation/sound/lightning-effect sequence is cosmetic); menu contents return to the player on close instead of persisting in the block (upstream BlockMenu persists inventory); infusion state lives in visible lore lines ("Infusion:" / "› name" / "Stored totems: n/8") instead of hidden PDC per the vanilla-client rule. Gaps: plants/essences acquisition loop |
+| claytech | ClayTechTeam/ClayTech | Partial | harvest/fishing/plucking/cleaning types informational; planets don't exist (geo-mining instead); most machines data-only; Blind Sword works |
+| coloredenderchests | Sefiraat/ColoredEnderChests | **Mostly done** | 16 colors share per-key inventories via ColoredEnderChestsMechanics; 4096 three-dye combos not registered (16 monochrome only); cargo support |
+| crystamaehistoria | Sefiraat/CrystamaeHistoria | Substantially ported | realisation altars + liquefaction basins + stave/plate spell framework upstream-verified: **all 70/70 tier-1 spells** implemented with exact cost/cooldown/range scaling, projectile/summon spell-object runtime (geometric hit detection, temporary-mob lifecycle with expiry + tick particles), ticking-spell framework. Deviations documented inline: resistance-255 approximates invulnerability (26.3 has no damage-cancel event without new mixin), custom combat goals simplified to retarget-at-caster's-victim, display entities become real item drops in EASTER_EGG. Gaps: stave slots beyond right-click, spells tiers 2+ |
+| cultivation | Sefiraat/Cultivation | Partial | plantables + breeding combines + crop sticks work, mechanics wired into startup. Kitchen cooking multiblock runtime + prep stations work (behavioral tests pass). Gaps: full processing chain depth |
+| dyedbackpacks | Slimefun-Addon-Community/DyedBackpacks | Done (cosmetic) | — |
+| dynatech | ProfElements/DynaTech | Partial | liquid tank, picnic basket, wireless charger, orechid, mills, growth chambers work. Dimensional Home corrected to upstream: private barrier-walled chunk in the dimensionalhome void world (visible CHUNK ID lore, incrementing assignment, teleport in/out), which also activates SlimeTinker hyperbolic charging. Tesseract item/energy transport + automation upgrades now wired. Gaps: remaining automation tool polish |
+| exoticgarden | Slimefun/ExoticGarden | Mostly done | 147 plantables + juicer + foods + crook work. Kitchen multiblock runtime works. Tree growth fully ported: all 11 upstream schematics encoded in data, bonemeal paste + fruit harvest tested end-to-end. Gaps: grass-drop rates tuning vs upstream |
+| extragear | Slimefun-Addon-Community/ExtraGear | Done (data) | armor/sword enchant data only by design |
+| extraheads | Slimefun-Addon-Community/ExtraHeads | Mostly done | upstream-faithful: 5% base drop chance x1.8 Sword of Beheading multiplier, per-entity head mapping, behavioral statistical test |
+| extratools | Slimefun-Addon-Community/Extr... (truncated)
