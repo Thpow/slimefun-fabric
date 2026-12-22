@@ -659,6 +659,7 @@ public final class SlimefunGameTest {
                 {"slimytreetaps", "TREE_TAP"},
                 {"miniblocks", "STONEMINIBLOCK"},
                 {"extragear", "COPPER_SWORD"},
+                {"sfcalc", "SFCALC_CALCULATOR"},
         };
         for (String[] s : sentinels) {
             helper.assertTrue(SlimefunItems.get(s[1]) != null,
@@ -4850,24 +4851,18 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
-    public void sfcalcRecursivelyExpandsRawMaterials(GameTestHelper helper) {
-        java.util.Map<String, Long> result = SfcalcMechanics.calculate("BEEF_JERKY", 1);
-        // BEEF_JERKY <- 1 SALT + 1 COOKED_BEEF; SALT <- 2 SAND (upstream SFCalc semantics)
-        helper.assertTrue(result.getOrDefault("minecraft:sand", 0L) == 2,
-                "expected 2 sand, got " + result);
-        helper.assertTrue(result.getOrDefault("minecraft:cooked_beef", 0L) == 1,
-                "expected 1 cooked beef, got " + result);
-        helper.assertTrue(result.getOrDefault("sf:SALT", 0L) == 0,
-                "intermediate salt must net out, got " + result);
-        // cycle safety: mutual-recipe inputs must terminate
-        java.util.Map<String, Long> big = SfcalcMechanics.calculate("BEEF_JERKY", 5);
-        helper.assertTrue(big.getOrDefault("minecraft:sand", 0L) == 10,
-                "scaled craft expected 10 sand, got " + big);
+    public void sfcalcExtractedAddonWiresCommand(GameTestHelper helper) {
+        // sfcalc is extracted to its own addon jar (slimefun-fabric-sfcalc);
+        // the /sfcalc command must arrive through composition, not embedded core code.
+        // Behavioral recursion tests live in the addon repo.
+        var dispatcher = helper.getLevel().getServer().getCommands().getDispatcher();
+        helper.assertTrue(dispatcher.getRoot().getChild("sfcalc") != null,
+                "/sfcalc command must be registered by the external sfcalc addon jar");
         helper.succeed();
     }
 
 
-    @GameTest
+@GameTest
     public void miniblocksReducerAndExpanderConvertBlocks(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream: registerRecipe(1) stone -> STONEMINIBLOCK and reverse, energy 64 cap 192 speed 1
         warfareProcess(helper, "BLOCKREDUCER", 2, "STONEMINIBLOCK", 1, new ItemStack(Items.STONE));
