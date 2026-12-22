@@ -1507,10 +1507,10 @@ final class MachineSpecials {
                         break;
                     }
                 }
-                var key = net.minecraft.resources.Identifier.withDefaultNamespace(picked.toLowerCase());
-                var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(key);
-                if (block.isEmpty()) continue;
-                level.setBlock(rel, block.get().defaultBlockState(), 3);
+                var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                        net.minecraft.resources.Identifier.withDefaultNamespace(picked.toLowerCase()));
+                if (block == null || block == net.minecraft.world.level.block.Blocks.AIR) continue;
+                level.setBlock(rel, block.defaultBlockState(), 3);
                 any = true;
             }
         }
