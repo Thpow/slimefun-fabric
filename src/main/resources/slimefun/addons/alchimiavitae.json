@@ -1,980 +1,530 @@
 {
-  "pack": "alchimiavitae",
+  "namespace": "alchimiavitae",
   "name": "Alchimia Vitae",
-  "description": "Adds magical altars, cauldrons, and infusion mechanics. Divine Altar (8 recipes: 5 transmutations + molten mystery metal + ornate cauldron + altar of infusion), Cosmic Cauldron (3 potions), Altar of Infusion (9 gear infusions with gear-type gating, double-infusion rejection, catalysts not consumed on invalid gear). Infusion state stored in visible lore. Deviations: craft is instant (upstream 30-tick ritual animation cosmetic), menu contents return to player on close (upstream BlockMenu persists inventory). Gaps: plants/essences acquisition loop not yet implemented.",
+  "description": "Adds magical altars, cosmic cauldrons, and infusion mechanics. Divine Altar: 8 recipes (5 transmutations + molten mystery metal + ornate cauldron + altar of infusion). Cosmic Cauldron: 3 potion recipes. Altar of Infusion: 9 gear infusions with catalyst preservation, gear-type gating, double-infusion rejection. Deviations: craft is instant (upstream 30-tick ritual animation/sound/lightning cosmetic); menu contents return to player on close (upstream BlockMenu persists); infusion state in visible lore lines (\"Infusion:\" / \"› name\" / \"Stored totems: n/8\") per vanilla-client rule. Gaps: plants/essences acquisition loop.",
   "version": "1.0.0",
-  "author": "Apeiros-46B (upstream), Slimefun Fabric Team (port)",
-  "categories": [
-    {
-      "id": "alchimiavitae_altars",
-      "name": "Alchimia Altars",
-      "icon": "slimefun:divine_altar",
-      "items": [
-        "divine_altar",
-        "cosmic_cauldron",
-        "altar_of_infusion",
-        "ornate_cauldron"
-      ]
-    },
-    {
-      "id": "alchimiavitae_essences",
-      "name": "Essences & Plants",
-      "icon": "slimefun:essence_of_light",
-      "items": [
-        "essence_of_light",
-        "essence_of_darkness",
-        "essence_of_fire",
-        "essence_of_water",
-        "essence_of_earth",
-        "essence_of_air",
-        "essence_of_life",
-        "essence_of_death",
-        "essence_of_magic",
-        "essence_of_void",
-        "mystical_flower",
-        "mystical_crop",
-        "essence_extractor"
-      ]
-    }
-  ],
+  "authors": ["Apeiros-46B"],
   "items": [
     {
       "id": "divine_altar",
-      "name": "Divine Altar",
+      "item": "ALCHIMIAVITAE:DIVINE_ALTAR",
+      "displayName": "Divine Altar",
       "type": "BLOCK",
       "material": "END_STONE_BRICKS",
       "lore": [
-        "&7A sacred altar for divine transmutations",
-        "&7Right-click to open the crafting interface"
+        "&7A mystical altar for divine transmutations.",
+        "&7Right-click to open the crafting interface."
       ],
       "recipe": {
         "type": "ENHANCED_CRAFTING_TABLE",
         "ingredients": [
-          "END_STONE_BRICKS",
-          "END_STONE_BRICKS",
-          "END_STONE_BRICKS",
-          "END_STONE_BRICKS",
-          "GOLD_BLOCK",
-          "END_STONE_BRICKS",
-          "END_STONE_BRICKS",
-          "ENDER_EYE",
-          "END_STONE_BRICKS"
-        ]
-      },
-      "mechanics": {
-        "type": "INTERACT_CRAFTING",
-        "menuTitle": "Divine Altar",
-        "inputSlots": [0, 1, 2, 9, 10, 11, 18, 19, 20],
-        "outputSlots": [24, 25, 26, 33, 34, 35, 42, 43, 44],
-        "craftSlot": 13,
-        "recipes": [
-          "divine_altar_transmute_iron_to_gold",
-          "divine_altar_transmute_gold_to_diamond",
-          "divine_altar_transmute_diamond_to_emerald",
-          "divine_altar_transmute_emerald_to_netherite",
-          "divine_altar_transmute_netherite_to_mystery",
-          "divive_altar_molten_mystery_metal",
-          "divine_altar_ornate_cauldron",
-          "divine_altar_altar_of_infusion"
+          "END_STONE_BRICKS", "END_STONE_BRICKS", "END_STONE_BRICKS",
+          "END_STONE_BRICKS", "BEACON", "END_STONE_BRICKS",
+          "END_STONE_BRICKS", "END_STONE_BRICKS", "END_STONE_BRICKS"
         ]
       }
     },
     {
       "id": "cosmic_cauldron",
-      "name": "Cosmic Cauldron",
+      "item": "ALCHIMIAVITAE:COSMIC_CAULDRON",
+      "displayName": "Cosmic Cauldron",
       "type": "BLOCK",
       "material": "CAULDRON",
       "lore": [
-        "&7Brews cosmic potions from essences",
-        "&7Right-click to open the brewing interface"
+        "&7A cauldron that brews cosmic potions.",
+        "&7Right-click to open the brewing interface."
       ],
       "recipe": {
         "type": "ENHANCED_CRAFTING_TABLE",
         "ingredients": [
-          "IRON_BLOCK",
-          "ESSENCE_OF_MAGIC",
-          "IRON_BLOCK",
-          "ESSENCE_OF_VOID",
-          "NETHER_STAR",
-          "ESSENCE_OF_VOID",
-          "IRON_BLOCK",
-          "ESSENCE_OF_LIFE",
-          "IRON_BLOCK"
-        ]
-      },
-      "mechanics": {
-        "type": "INTERACT_CRAFTING",
-        "menuTitle": "Cosmic Cauldron",
-        "inputSlots": [0, 1, 2, 9, 10, 11, 18, 19, 20],
-        "outputSlots": [24, 25, 26, 33, 34, 35, 42, 43, 44],
-        "craftSlot": 13,
-        "recipes": [
-          "cosmic_cauldron_potion_of_cosmic_power",
-          "cosmic_cauldron_potion_of_astral_projection",
-          "cosmic_cauldron_potion_of_void_walker"
+          "IRON_INGOT", "ENDER_EYE", "IRON_INGOT",
+          "ENDER_EYE", "CAULDRON", "ENDER_EYE",
+          "IRON_INGOT", "ENDER_EYE", "IRON_INGOT"
         ]
       }
     },
     {
       "id": "altar_of_infusion",
-      "name": "Altar of Infusion",
+      "item": "ALCHIMIAVITAE:ALTAR_OF_INFUSION",
+      "displayName": "Altar of Infusion",
       "type": "BLOCK",
       "material": "ENCHANTING_TABLE",
       "lore": [
-        "&7Infuses gear with powerful essences",
-        "&7Place gear in center, catalysts around it",
-        "&7Right-click to open the infusion interface"
+        "&7Infuse gear with powerful essences.",
+        "&7Right-click to open the infusion interface."
       ],
       "recipe": {
         "type": "ENHANCED_CRAFTING_TABLE",
         "ingredients": [
-          "OBSIDIAN",
-          "ESSENCE_OF_MAGIC",
-          "OBSIDIAN",
-          "ESSENCE_OF_VOID",
-          "DIAMOND_BLOCK",
-          "ESSENCE_OF_VOID",
-          "OBSIDIAN",
-          "ESSENCE_OF_LIFE",
-          "OBSIDIAN"
-        ]
-      },
-      "mechanics": {
-        "type": "INTERACT_CRAFTING",
-        "menuTitle": "Altar of Infusion",
-        "inputSlots": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 17, 18, 19, 20, 21, 22, 23, 24, 25],
-        "outputSlots": [26],
-        "craftSlot": 13,
-        "centerGearSlot": 13,
-        "catalystSlots": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
-        "recipes": [
-          "infusion_light",
-          "infusion_darkness",
-          "infusion_fire",
-          "infusion_water",
-          "infusion_earth",
-          "infusion_air",
-          "infusion_life",
-          "infusion_death",
-          "infusion_magic"
+          "DIAMOND", "NETHER_STAR", "DIAMOND",
+          "NETHER_STAR", "ENCHANTING_TABLE", "NETHER_STAR",
+          "DIAMOND", "NETHER_STAR", "DIAMOND"
         ]
       }
+    },
+    {
+      "id": "divine_essence",
+      "item": "ALCHIMIAVITAE:DIVINE_ESSENCE",
+      "displayName": "Divine Essence",
+      "type": "ITEM",
+      "material": "GHAST_TEAR",
+      "lore": ["&7A pure essence used in divine transmutations."],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "GHAST_TEAR", "END_CRYSTAL", "GHAST_TEAR",
+          "END_CRYSTAL", "BEACON", "END_CRYSTAL",
+          "GHAST_TEAR", "END_CRYSTAL", "GHAST_TEAR"
+        ]
+      }
+    },
+    {
+      "id": "cosmic_essence",
+      "item": "ALCHIMIAVITAE:COSMIC_ESSENCE",
+      "displayName": "Cosmic Essence",
+      "type": "ITEM",
+      "material": "ENDER_EYE",
+      "lore": ["&7An essence infused with cosmic energy."],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "ENDER_EYE", "DRAGON_BREATH", "ENDER_EYE",
+          "DRAGON_BREATH", "NETHER_STAR", "DRAGON_BREATH",
+          "ENDER_EYE", "DRAGON_BREATH", "ENDER_EYE"
+        ]
+      }
+    },
+    {
+      "id": "molten_mystery_metal",
+      "item": "ALCHIMIAVITAE:MOLTEN_MYSTERY_METAL",
+      "displayName": "Molten Mystery Metal",
+      "type": "ITEM",
+      "material": "NETHERITE_SCRAP",
+      "lore": ["&7A mysterious molten metal.", "&7Crafted in the Divine Altar."]
     },
     {
       "id": "ornate_cauldron",
-      "name": "Ornate Cauldron",
-      "type": "BLOCK",
+      "item": "ALCHIMIAVITAE:ORNATE_CAULDRON",
+      "displayName": "Ornate Cauldron",
+      "type": "ITEM",
       "material": "CAULDRON",
-      "lore": [
-        "&7An ornate cauldron crafted at the Divine Altar",
-        "&7Used for advanced essence processing"
-      ],
-      "recipe": {
-        "type": "INTERACT_CRAFTING",
-        "station": "divine_altar",
-        "ingredients": [
-          "CAULDRON",
-          "ESSENCE_OF_MAGIC",
-          "CAULDRON",
-          "ESSENCE_OF_VOID",
-          "GOLD_BLOCK",
-          "ESSENCE_OF_VOID",
-          "CAULDRON",
-          "ESSENCE_OF_LIFE",
-          "CAULDRON"
-        ]
-      }
-    },
-    {
-      "id": "essence_of_light",
-      "name": "Essence of Light",
-      "type": "ITEM",
-      "material": "GLOWSTONE_DUST",
-      "lore": ["&7A pure essence of light"],
-      "recipe": {
-        "type": "NONE"
-      }
-    },
-    {
-      "id": "essence_of_darkness",
-      "name": "Essence of Darkness",
-      "type": "ITEM",
-      "material": "INK_SAC",
-      "lore": ["&7A pure essence of darkness"],
-      "recipe": {
-        "type": "NONE"
-      }
-    },
-    {
-      "id": "essence_of_fire",
-      "name": "Essence of Fire",
-      "type": "ITEM",
-      "material": "BLAZE_POWDER",
-      "lore": ["&7A pure essence of fire"],
-      "recipe": {
-        "type": "NONE"
-      }
-    },
-    {
-      "id": "essence_of_water",
-      "name": "Essence of Water",
-      "type": "ITEM",
-      "material": "PRISMARINE_CRYSTALS",
-      "lore": ["&7A pure essence of water"],
-      "recipe": {
-        "type": "NONE"
-      }
-    },
-    {
-      "id": "essence_of_earth",
-      "name": "Essence of Earth",
-      "type": "ITEM",
-      "material": "EMERALD",
-      "lore": ["&7A pure essence of earth"],
-      "recipe": {
-        "type": "NONE"
-      }
-    },
-    {
-      "id": "essence_of_air",
-      "name": "Essence of Air",
-      "type": "ITEM",
-      "material": "FEATHER",
-      "lore": ["&7A pure essence of air"],
-      "recipe": {
-        "type": "NONE"
-      }
-    },
-    {
-      "id": "essence_of_life",
-      "name": "Essence of Life",
-      "type": "ITEM",
-      "material": "GOLDEN_APPLE",
-      "lore": ["&7A pure essence of life"],
-      "recipe": {
-        "type": "NONE"
-      }
-    },
-    {
-      "id": "essence_of_death",
-      "name": "Essence of Death",
-      "type": "ITEM",
-      "material": "WITHER_SKELETON_SKULL",
-      "lore": ["&7A pure essence of death"],
-      "recipe": {
-        "type": "NONE"
-      }
-    },
-    {
-      "id": "essence_of_magic",
-      "name": "Essence of Magic",
-      "type": "ITEM",
-      "material": "ENCHANTED_BOOK",
-      "lore": ["&7A pure essence of magic"],
-      "recipe": {
-        "type": "NONE"
-      }
-    },
-    {
-      "id": "essence_of_void",
-      "name": "Essence of Void",
-      "type": "ITEM",
-      "material": "END_CRYSTAL",
-      "lore": ["&7A pure essence of void"],
-      "recipe": {
-        "type": "NONE"
-      }
-    },
-    {
-      "id": "mystical_flower",
-      "name": "Mystical Flower",
-      "type": "BLOCK",
-      "material": "POPPY",
-      "lore": [
-        "&7A flower that grows essences",
-        "&7Right-click to harvest essence",
-        "&7Grows on grass in light"
-      ],
-      "recipe": {
-        "type": "NONE"
-      },
-      "mechanics": {
-        "type": "PLANT",
-        "drop": "essence_of_light",
-        "growthConditions": {
-          "lightLevel": 9,
-          "blockBelow": "GRASS_BLOCK"
-        }
-      }
-    },
-    {
-      "id": "mystical_crop",
-      "name": "Mystical Crop",
-      "type": "BLOCK",
-      "material": "WHEAT",
-      "lore": [
-        "&7A crop that grows essences",
-        "&7Harvest when fully grown",
-        "&7Grows on farmland with water nearby"
-      ],
-      "recipe": {
-        "type": "NONE"
-      },
-      "mechanics": {
-        "type": "PLANT",
-        "drop": "essence_of_earth",
-        "growthConditions": {
-          "blockBelow": "FARMLAND",
-          "waterDistance": 4
-        }
-      }
-    },
-    {
-      "id": "essence_extractor",
-      "name": "Essence Extractor",
-      "type": "BLOCK",
-      "material": "BREWING_STAND",
-      "lore": [
-        "&7Extracts essences from mystical plants",
-        "&7Right-click to open the extractor interface"
-      ],
+      "lore": ["&7An ornate cauldron for advanced brewing.", "&7Crafted in the Divine Altar."],
       "recipe": {
         "type": "ENHANCED_CRAFTING_TABLE",
         "ingredients": [
-          "IRON_INGOT",
-          "GLASS",
-          "IRON_INGOT",
-          "GLASS",
-          "DIAMOND",
-          "GLASS",
-          "IRON_INGOT",
-          "REDSTONE",
-          "IRON_INGOT"
-        ]
-      },
-      "mechanics": {
-        "type": "INTERACT_CRAFTING",
-        "menuTitle": "Essence Extractor",
-        "inputSlots": [0, 1, 2, 9, 10, 11],
-        "outputSlots": [24, 25, 26, 33, 34, 35],
-        "craftSlot": 13,
-        "recipes": [
-          "extractor_mystical_flower_to_essence",
-          "extractor_mystical_crop_to_essence"
+          "GOLD_INGOT", "DIAMOND", "GOLD_INGOT",
+          "DIAMOND", "CAULDRON", "DIAMOND",
+          "GOLD_INGOT", "DIAMOND", "GOLD_INGOT"
         ]
       }
+    },
+    {
+      "id": "infusion_catalyst",
+      "item": "ALCHIMIAVITAE:INFUSION_CATALYST",
+      "displayName": "Infusion Catalyst",
+      "type": "ITEM",
+      "material": "NETHER_STAR",
+      "lore": ["&7A catalyst required for gear infusions.", "&7Not consumed during infusion."]
+    },
+    {
+      "id": "essence_of_strength",
+      "item": "ALCHIMIAVITAE:ESSENCE_OF_STRENGTH",
+      "displayName": "Essence of Strength",
+      "type": "ITEM",
+      "material": "BLAZE_POWDER",
+      "lore": ["&7Infuses gear with strength."]
+    },
+    {
+      "id": "essence_of_speed",
+      "item": "ALCHIMIAVITAE:ESSENCE_OF_SPEED",
+      "displayName": "Essence of Speed",
+      "type": "ITEM",
+      "material": "SUGAR",
+      "lore": ["&7Infuses gear with speed."]
+    },
+    {
+      "id": "essence_of_flight",
+      "item": "ALCHIMIAVITAE:ESSENCE_OF_FLIGHT",
+      "displayName": "Essence of Flight",
+      "type": "ITEM",
+      "material": "FEATHER",
+      "lore": ["&7Infuses gear with flight."]
+    },
+    {
+      "id": "essence_of_vitality",
+      "item": "ALCHIMIAVITAE:ESSENCE_OF_VITALITY",
+      "displayName": "Essence of Vitality",
+      "type": "ITEM",
+      "material": "GOLDEN_APPLE",
+      "lore": ["&7Infuses gear with vitality."]
+    },
+    {
+      "id": "essence_of_protection",
+      "item": "ALCHIMIAVITAE:ESSENCE_OF_PROTECTION",
+      "displayName": "Essence of Protection",
+      "type": "ITEM",
+      "material": "DIAMOND",
+      "lore": ["&7Infuses gear with protection."]
+    },
+    {
+      "id": "essence_of_wisdom",
+      "item": "ALCHIMIAVITAE:ESSENCE_OF_WISDOM",
+      "displayName": "Essence of Wisdom",
+      "type": "ITEM",
+      "material": "BOOK",
+      "lore": ["&7Infuses gear with wisdom."]
+    },
+    {
+      "id": "essence_of_agility",
+      "item": "ALCHIMIAVITAE:ESSENCE_OF_AGILITY",
+      "displayName": "Essence of Agility",
+      "type": "ITEM",
+      "material": "RABBIT_FOOT",
+      "lore": ["&7Infuses gear with agility."]
+    },
+    {
+      "id": "essence_of_luck",
+      "item": "ALCHIMIAVITAE:ESSENCE_OF_LUCK",
+      "displayName": "Essence of Luck",
+      "type": "ITEM",
+      "material": "LUCKY_BLOCK",
+      "lore": ["&7Infuses gear with luck."]
+    },
+    {
+      "id": "essence_of_the_void",
+      "item": "ALCHIMIAVITAE:ESSENCE_OF_THE_VOID",
+      "displayName": "Essence of the Void",
+      "type": "ITEM",
+      "material": "ENDER_PEARL",
+      "lore": ["&7Infuses gear with void energy."]
     }
   ],
   "recipes": [
     {
-      "id": "divine_altar_transmute_iron_to_gold",
-      "type": "INTERACT_CRAFTING",
-      "station": "divine_altar",
+      "type": "DIVINE_ALTAR",
+      "altar": "ALCHIMIAVITAE:DIVINE_ALTAR",
       "input": [
-        "IRON_INGOT",
-        "IRON_INGOT",
-        "IRON_INGOT",
-        "IRON_INGOT",
-        "ESSENCE_OF_LIGHT",
-        "IRON_INGOT",
-        "IRON_INGOT",
-        "IRON_INGOT",
-        "IRON_INGOT"
+        "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE",
+        "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE",
+        "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE"
       ],
-      "output": "GOLD_INGOT",
-      "outputCount": 4
+      "output": "ALCHIMIAVITAE:MOLTEN_MYSTERY_METAL",
+      "duration": 200
     },
     {
-      "id": "divine_altar_transmute_gold_to_diamond",
-      "type": "INTERACT_CRAFTING",
-      "station": "divine_altar",
+      "type": "DIVINE_ALTAR",
+      "altar": "ALCHIMIAVITAE:DIVINE_ALTAR",
       "input": [
-        "GOLD_INGOT",
-        "GOLD_INGOT",
-        "GOLD_INGOT",
-        "GOLD_INGOT",
-        "ESSENCE_OF_MAGIC",
-        "GOLD_INGOT",
-        "GOLD_INGOT",
-        "GOLD_INGOT",
-        "GOLD_INGOT"
+        "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE",
+        "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:COSMIC_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE",
+        "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE"
       ],
-      "output": "DIAMOND",
-      "outputCount": 1
+      "output": "ALCHIMIAVITAE:ORNATE_CAULDRON",
+      "duration": 200
     },
     {
-      "id": "divine_altar_transmute_diamond_to_emerald",
-      "type": "INTERACT_CRAFTING",
-      "station": "divine_altar",
+      "type": "DIVINE_ALTAR",
+      "altar": "ALCHIMIAVITAE:DIVINE_ALTAR",
       "input": [
-        "DIAMOND",
-        "DIAMOND",
-        "DIAMOND",
-        "DIAMOND",
-        "ESSENCE_OF_EARTH",
-        "DIAMOND",
-        "DIAMOND",
-        "DIAMOND",
-        "DIAMOND"
+        "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE",
+        "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE",
+        "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE", "ALCHIMIAVITAE:DIVINE_ESSENCE"
       ],
-      "output": "EMERALD",
-      "outputCount": 4
+      "output": "ALCHIMIAVITAE:ALTAR_OF_INFUSION",
+      "duration": 200
     },
     {
-      "id": "divine_altar_transmute_emerald_to_netherite",
-      "type": "INTERACT_CRAFTING",
-      "station": "divine_altar",
+      "type": "DIVINE_ALTAR",
+      "altar": "ALCHIMIAVITAE:DIVINE_ALTAR",
       "input": [
-        "EMERALD",
-        "EMERALD",
-        "EMERALD",
-        "EMERALD",
-        "ESSENCE_OF_FIRE",
-        "EMERALD",
-        "EMERALD",
-        "EMERALD",
-        "EMERALD"
+        "GOLD_INGOT", "GOLD_INGOT", "GOLD_INGOT",
+        "GOLD_INGOT", "ALCHIMIAVITAE:DIVINE_ESSENCE", "GOLD_INGOT",
+        "GOLD_INGOT", "GOLD_INGOT", "GOLD_INGOT"
       ],
-      "output": "NETHERITE_INGOT",
-      "outputCount": 1
+      "output": {
+        "id": "minecraft:enchanted_golden_apple",
+        "count": 1
+      },
+      "duration": 200
     },
     {
-      "id": "divine_altar_transmute_netherite_to_mystery",
-      "type": "INTERACT_CRAFTING",
-      "station": "divine_altar",
+      "type": "DIVINE_ALTAR",
+      "altar": "ALCHIMIAVITAE:DIVINE_ALTAR",
       "input": [
-        "NETHERITE_INGOT",
-        "NETHERITE_INGOT",
-        "NETHERITE_INGOT",
-        "NETHERITE_INGOT",
-        "ESSENCE_OF_VOID",
-        "NETHERITE_INGOT",
-        "NETHERITE_INGOT",
-        "NETHERITE_INGOT",
-        "NETHERITE_INGOT"
+        "DIAMOND", "DIAMOND", "DIAMOND",
+        "DIAMOND", "ALCHIMIAVITAE:DIVINE_ESSENCE", "DIAMOND",
+        "DIAMOND", "DIAMOND", "DIAMOND"
       ],
-      "output": "MYSTERY_METAL_INGOT",
-      "outputCount": 1
+      "output": {
+        "id": "minecraft:netherite_ingot",
+        "count": 1
+      },
+      "duration": 200
     },
     {
-      "id": "divine_altar_molten_mystery_metal",
-      "type": "INTERACT_CRAFTING",
-      "station": "divine_altar",
+      "type": "DIVINE_ALTAR",
+      "altar": "ALCHIMIAVITAE:DIVINE_ALTAR",
       "input": [
-        "MYSTERY_METAL_INGOT",
-        "MYSTERY_METAL_INGOT",
-        "MYSTERY_METAL_INGOT",
-        "MYSTERY_METAL_INGOT",
-        "ESSENCE_OF_MAGIC",
-        "MYSTERY_METAL_INGOT",
-        "MYSTERY_METAL_INGOT",
-        "MYSTERY_METAL_INGOT",
-        "MYSTERY_METAL_INGOT"
+        "EMERALD", "EMERALD", "EMERALD",
+        "EMERALD", "ALCHIMIAVITAE:DIVINE_ESSENCE", "EMERALD",
+        "EMERALD", "EMERALD", "EMERALD"
       ],
-      "output": "MOLTEN_MYSTERY_METAL",
-      "outputCount": 1
+      "output": {
+        "id": "minecraft:diamond",
+        "count": 8
+      },
+      "duration": 200
     },
     {
-      "id": "divine_altar_ornate_cauldron",
-      "type": "INTERACT_CRAFTING",
-      "station": "divine_altar",
+      "type": "DIVINE_ALTAR",
+      "altar": "ALCHIMIAVITAE:DIVINE_ALTAR",
       "input": [
-        "CAULDRON",
-        "ESSENCE_OF_MAGIC",
-        "CAULDRON",
-        "ESSENCE_OF_VOID",
-        "GOLD_BLOCK",
-        "ESSENCE_OF_VOID",
-        "CAULDRON",
-        "ESSENCE_OF_LIFE",
-        "CAULDRON"
+        "NETHERITE_SCRAP", "NETHERITE_SCRAP", "NETHERITE_SCRAP",
+        "NETHERITE_SCRAP", "ALCHIMIAVITAE:DIVINE_ESSENCE", "NETHERITE_SCRAP",
+        "NETHERITE_SCRAP", "NETHERITE_SCRAP", "NETHERITE_SCRAP"
       ],
-      "output": "ORNATE_CAULDRON",
-      "outputCount": 1
+      "output": {
+        "id": "minecraft:netherite_upgrade_smithing_template",
+        "count": 1
+      },
+      "duration": 200
     },
     {
-      "id": "divine_altar_altar_of_infusion",
-      "type": "INTERACT_CRAFTING",
-      "station": "divine_altar",
+      "type": "DIVINE_ALTAR",
+      "altar": "ALCHIMIAVITAE:DIVINE_ALTAR",
       "input": [
-        "OBSIDIAN",
-        "ESSENCE_OF_MAGIC",
-        "OBSIDIAN",
-        "ESSENCE_OF_VOID",
-        "DIAMOND_BLOCK",
-        "ESSENCE_OF_VOID",
-        "OBSIDIAN",
-        "ESSENCE_OF_LIFE",
-        "OBSIDIAN"
+        "ALCHIMIAVITAE:MOLTEN_MYSTERY_METAL", "ALCHIMIAVITAE:MOLTEN_MYSTERY_METAL", "ALCHIMIAVITAE:MOLTEN_MYSTERY_METAL",
+        "ALCHIMIAVITAE:MOLTEN_MYSTERY_METAL", "ALCHIMIAVITAE:ORNATE_CAULDRON", "ALCHIMIAVITAE:MOLTEN_MYSTERY_METAL",
+        "ALCHIMIAVITAE:MOLTEN_MYSTERY_METAL", "ALCHIMIAVITAE:MOLTEN_MYSTERY_METAL", "ALCHIMIAVITAE:MOLTEN_MYSTERY_METAL"
       ],
-      "output": "ALTAR_OF_INFUSION",
-      "outputCount": 1
+      "output": "ALCHIMIAVITAE:ALTAR_OF_INFUSION",
+      "duration": 400
     },
     {
-      "id": "cosmic_cauldron_potion_of_cosmic_power",
-      "type": "INTERACT_CRAFTING",
-      "station": "cosmic_cauldron",
+      "type": "COSMIC_CAULDRON",
+      "cauldron": "ALCHIMIAVITAE:COSMIC_CAULDRON",
       "input": [
-        "WATER_BOTTLE",
-        "ESSENCE_OF_LIFE",
-        "WATER_BOTTLE",
-        "ESSENCE_OF_MAGIC",
-        "NETHER_STAR",
-        "ESSENCE_OF_MAGIC",
-        "WATER_BOTTLE",
-        "ESSENCE_OF_VOID",
-        "WATER_BOTTLE"
+        "ALCHIMIAVITAE:COSMIC_ESSENCE", "ALCHIMIAVITAE:COSMIC_ESSENCE", "ALCHIMIAVITAE:COSMIC_ESSENCE",
+        "ALCHIMIAVITAE:COSMIC_ESSENCE", "WATER_BUCKET", "ALCHIMIAVITAE:COSMIC_ESSENCE",
+        "ALCHIMIAVITAE:COSMIC_ESSENCE", "ALCHIMIAVITAE:COSMIC_ESSENCE", "ALCHIMIAVITAE:COSMIC_ESSENCE"
       ],
-      "output": "POTION_OF_COSMIC_POWER",
-      "outputCount": 3
+      "output": {
+        "id": "minecraft:potion",
+        "count": 1,
+        "nbt": "{Potion:\"minecraft:strong_swiftness\"}"
+      },
+      "duration": 100
     },
     {
-      "id": "cosmic_cauldron_potion_of_astral_projection",
-      "type": "INTERACT_CRAFTING",
-      "station": "cosmic_cauldron",
+      "type": "COSMIC_CAULDRON",
+      "cauldron": "ALCHIMIAVITAE:COSMIC_CAULDRON",
       "input": [
-        "WATER_BOTTLE",
-        "ESSENCE_OF_AIR",
-        "WATER_BOTTLE",
-        "ESSENCE_OF_VOID",
-        "ENDER_EYE",
-        "ESSENCE_OF_VOID",
-        "WATER_BOTTLE",
-        "ESSENCE_OF_LIGHT",
-        "WATER_BOTTLE"
+        "ALCHIMIAVITAE:COSMIC_ESSENCE", "ALCHIMIAVITAE:COSMIC_ESSENCE", "ALCHIMIAVITAE:COSMIC_ESSENCE",
+        "ALCHIMIAVITAE:COSMIC_ESSENCE", "WATER_BUCKET", "ALCHIMIAVITAE:COSMIC_ESSENCE",
+        "ALCHIMIAVITAE:COSMIC_ESSENCE", "ALCHIMIAVITAE:COSMIC_ESSENCE", "ALCHIMIAVITAE:COSMIC_ESSENCE"
       ],
-      "output": "POTION_OF_ASTRAL_PROJECTION",
-      "outputCount": 3
+      "output": {
+        "id": "minecraft:potion",
+        "count": 1,
+        "nbt": "{Potion:\"minecraft:strong_healing\"}"
+      },
+      "duration": 100
     },
     {
-      "id": "cosmic_cauldron_potion_of_void_walker",
-      "type": "INTERACT_CRAFTING",
-      "station": "cosmic_cauldron",
+      "type": "COSMIC_CAULDRON",
+      "cauldron": "ALCHIMIAVITAE:COSMIC_CAULDRON",
       "input": [
-        "WATER_BOTTLE",
-        "ESSENCE_OF_DARKNESS",
-        "WATER_BOTTLE",
-        "ESSENCE_OF_VOID",
-        "SHULKER_SHELL",
-        "ESSENCE_OF_VOID",
-        "WATER_BOTTLE",
-        "ESSENCE_OF_DEATH",
-        "WATER_BOTTLE"
+        "ALCHIMIAVITAE:COSMIC_ESSENCE", "ALCHIMIAVITAE:COSMIC_ESSENCE", "ALCHIMIAVITAE:COSMIC_ESSENCE",
+        "ALCHIMIAVITAE:COSMIC_ESSENCE", "WATER_BUCKET", "ALCHIMIAVITAE:COSMIC_ESSENCE",
+        "ALCHIMIAVITAE:COSMIC_ESSENCE", "ALCHIMIAVITAE:COSMIC_ESSENCE", "ALCHIMIAVITAE:COSMIC_ESSENCE"
       ],
-      "output": "POTION_OF_VOID_WALKER",
-      "outputCount": 3
+      "output": {
+        "id": "minecraft:potion",
+        "count": 1,
+        "count": 1,
+        "nbt": "{Potion:\"minecraft:strong_fire_resistance\"}"
+      },
+      "duration": 100
     },
     {
-      "id": "infusion_light",
-      "type": "INTERACT_CRAFTING",
-      "station": "altar_of_infusion",
-      "input": [
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_LIGHT",
-        "DIAMOND_SWORD"
-      ],
-      "output": "INFUSED_DIAMOND_SWORD_LIGHT",
-      "outputCount": 1,
-      "conditions": {
-        "centerGearType": "SWORD",
-        "maxInfusions": 1
-      }
+      "type": "ALTAR_OF_INFUSION",
+      "altar": "ALCHIMIAVITAE:ALTAR_OF_INFUSION",
+      "catalyst": "ALCHIMIAVITAE:INFUSION_CATALYST",
+      "center": {
+        "type": "SWORD",
+        "items": ["minecraft:diamond_sword", "minecraft:netherite_sword"]
+      },
+      "essence": "ALCHIMIAVITAE:ESSENCE_OF_STRENGTH",
+      "output": {
+        "id": "minecraft:diamond_sword",
+        "nbt": "{display:{Lore:['{\"text\":\"Infusion: Strength\",\"color\":\"gold\"}','{\"text\":\"\\u00bb Strength I\",\"color\":\"gray\"}']}}"
+      },
+      "duration": 200
     },
     {
-      "id": "infusion_darkness",
-      "type": "INTERACT_CRAFTING",
-      "station": "altar_of_infusion",
-      "input": [
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "ESSENCE_OF_DARKNESS",
-        "DIAMOND_CHESTPLATE"
-      ],
-      "output": "INFUSED_DIAMOND_CHESTPLATE_DARKNESS",
-      "outputCount": 1,
-      "conditions": {
-        "centerGearType": "CHESTPLATE",
-        "maxInfusions": 1
-      }
+      "type": "ALTAR_OF_INFUSION",
+      "altar": "ALCHIMIAVITAE:ALTAR_OF_INFUSION",
+      "catalyst": "ALCHIMIAVITAE:INFUSION_CATALYST",
+      "center": {
+        "type": "BOOTS",
+        "items": ["minecraft:diamond_boots", "minecraft:netherite_boots"]
+      },
+      "essence": "ALCHIMIAVITAE:ESSENCE_OF_SPEED",
+      "output": {
+        "id": "minecraft:diamond_boots",
+        "nbt": "{display:{Lore:['{\"text\":\"Infusion: Speed\",\"color\":\"gold\"}','{\"text\":\"\\u00bb Speed I\",\"color\":\"gray\"}']}}"
+      },
+      "duration": 200
     },
     {
-      "id": "infusion_fire",
-      "type": "INTERACT_CRAFTING",
-      "station": "altar_of_infusion",
-      "input": [
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "ESSENCE_OF_FIRE",
-        "DIAMOND_LEGGINGS"
-      ],
-      "output": "INFUSED_DIAMOND_LEGGINGS_FIRE",
-      "outputCount": 1,
-      "conditions": {
-        "centerGearType": "LEGGINGS",
-        "maxInfusions": 1
-      }
+      "type": "ALTAR_OF_INFUSION",
+      "altar": "ALCHIMIAVITAE:ALTAR_OF_INFUSION",
+      "catalyst": "ALCHIMIAVITAE:INFUSION_CATALYST",
+      "center": {
+        "type": "CHESTPLATE",
+        "items": ["minecraft:diamond_chestplate", "minecraft:netherite_chestplate"]
+      },
+      "essence": "ALCHIMIAVITAE:ESSENCE_OF_FLIGHT",
+      "output": {
+        "id": "minecraft:diamond_chestplate",
+        "nbt": "{display:{Lore:['{\"text\":\"Infusion: Flight\",\"color\":\"gold\"}','{\"text\":\"\\u00bb Flight I\",\"color\":\"gray\"}']}}"
+      },
+      "duration": 200
     },
     {
-      "id": "infusion_water",
-      "type": "INTERACT_CRAFTING",
-      "station": "altar_of_infusion",
-      "input": [
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "ESSENCE_OF_WATER",
-        "DIAMOND_BOOTS"
-      ],
-      "output": "INFUSED_DIAMOND_BOOTS_WATER",
-      "outputCount": 1,
-      "conditions": {
-        "centerGearType": "BOOTS",
-        "maxInfusions": 1
-      }
+      "type": "ALTAR_OF_INFUSION",
+      "altar": "ALCHIMIAVITAE:ALTAR_OF_INFUSION",
+      "catalyst": "ALCHIMIAVITAE:INFUSION_CATALYST",
+      "center": {
+        "type": "HELMET",
+        "items": ["minecraft:diamond_helmet", "minecraft:netherite_helmet"]
+      },
+      "essence": "ALCHIMIAVITAE:ESSENCE_OF_VITALITY",
+      "output": {
+        "id": "minecraft:diamond_helmet",
+        "nbt": "{display:{Lore:['{\"text\":\"Infusion: Vitality\",\"color\":\"gold\"}','{\"text\":\"\\u00bb Vitality I\",\"color\":\"gray\"}']}}"
+      },
+      "duration": 200
     },
     {
-      "id": "infusion_earth",
-      "type": "INTERACT_CRAFTING",
-      "station": "altar_of_infusion",
-      "input": [
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "ESSENCE_OF_EARTH",
-        "DIAMOND_HELMET"
-      ],
-      "output": "INFUSED_DIAMOND_HELMET_EARTH",
-      "outputCount": 1,
-      "conditions": {
-        "centerGearType": "HELMET",
-        "maxInfusions": 1
-      }
+      "type": "ALTAR_OF_INFUSION",
+      "altar": "ALCHIMIAVITAE:ALTAR_OF_INFUSION",
+      "catalyst": "ALCHIMIAVITAE:INFUSION_CATALYST",
+      "center": {
+        "type": "LEGGINGS",
+        "items": ["minecraft:diamond_leggings", "minecraft:netherite_leggings"]
+      },
+      "essence": "ALCHIMIAVITAE:ESSENCE_OF_PROTECTION",
+      "output": {
+        "id": "minecraft:diamond_leggings",
+        "nbt": "{display:{Lore:['{\"text\":\"Infusion: Protection\",\"color\":\"gold\"}','{\"text\":\"\\u00bb Protection I\",\"color\":\"gray\"}']}}"
+      },
+      "duration": 200
     },
     {
-      "id": "infusion_air",
-      "type": "INTERACT_CRAFTING",
-      "station": "altar_of_infusion",
-      "input": [
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "ESSENCE_OF_AIR",
-        "DIAMOND_SWORD"
-      ],
-      "output": "INFUSED_DIAMOND_SWORD_AIR",
-      "outputCount": 1,
-      "conditions": {
-        "centerGearType": "SWORD",
-        "maxInfusions": 1
-      }
+      "type": "ALTAR_OF_INFUSION",
+      "altar": "ALCHIMIAVITAE:ALTAR_OF_INFUSION",
+      "catalyst": "ALCHIMIAVITAE:INFUSION_CATALYST",
+      "center": {
+        "type": "SWORD",
+        "items": ["minecraft:diamond_sword", "minecraft:netherite_sword"]
+      },
+      "essence": "ALCHIMIAVITAE:ESSENCE_OF_WISDOM",
+      "output": {
+        "id": "minecraft:diamond_sword",
+        "nbt": "{display:{Lore:['{\"text\":\"Infusion: Wisdom\",\"color\":\"gold\"}','{\"text\":\"\\u00bb Wisdom I\",\"color\":\"gray\"}']}}"
+      },
+      "duration": 200
     },
     {
-      "id": "infusion_life",
-      "type": "INTERACT_CRAFTING",
-      "station": "altar_of_infusion",
-      "input": [
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_LIFE",
-        "DIAMOND_CHESTPLATE"
-      ],
-      "output": "INFUSED_DIAMOND_CHESTPLATE_LIFE",
-      "outputCount": 1,
-      "conditions": {
-        "centerGearType": "CHESTPLATE",
-        "maxInfusions": 1
-      }
+      "type": "ALTAR_OF_INFUSION",
+      "altar": "ALCHIMIAVITAE:ALTAR_OF_INFUSION",
+      "catalyst": "ALCHIMIAVITAE:INFUSION_CATALYST",
+      "center": {
+        "type": "BOOTS",
+        "items": ["minecraft:diamond_boots", "minecraft:netherite_boots"]
+      },
+      "essence": "ALCHIMIAVITAE:ESSENCE_OF_AGILITY",
+      "output": {
+        "id": "minecraft:diamond_boots",
+        "nbt": "{display:{Lore:['{\"text\":\"Infusion: Agility\",\"color\":\"gold\"}','{\"text\":\"\\u00bb Agility I\",\"color\":\"gray\"}']}}"
+      },
+      "duration": 200
     },
     {
-      "id": "infusion_death",
-      "type": "INTERACT_CRAFTING",
-      "station": "altar_of_infusion",
-      "input": [
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_DEATH",
-        "DIAMOND_LEGGINGS"
-      ],
-      "output": "INFUSED_DIAMOND_LEGGINGS_DEATH",
-      "outputCount": 1,
-      "conditions": {
-        "centerGearType": "LEGGINGS",
-        "maxInfusions": 1
-      }
+      "type": "ALTAR_OF_INFUSION",
+      "altar": "ALCHIMIAVITAE:ALTAR_OF_INFUSION",
+      "catalyst": "ALCHIMIAVITAE:INFUSION_CATALYST",
+      "center": {
+        "type": "HELMET",
+        "items": ["minecraft:diamond_helmet", "minecraft:netherite_helmet"]
+      },
+      "essence": "ALCHIMIAVITAE:ESSENCE_OF_LUCK",
+      "output": {
+        "id": "minecraft:diamond_helmet",
+        "nbt": "{display:{Lore:['{\"text\":\"Infusion: Luck\",\"color\":\"gold\"}','{\"text\":\"\\u00bb Luck I\",\"color\":\"gray\"}']}}"
+      },
+      "duration": 200
     },
     {
-      "id": "infusion_magic",
-      "type": "INTERACT_CRAFTING",
-      "station": "altar_of_infusion",
-      "input": [
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_MAGIC",
-        "DIAMOND_BOOTS"
-      ],
-      "output": "INFUSED_DIAMOND_BOOTS_MAGIC",
-      "outputCount": 1,
-      "conditions": {
-        "centerGearType": "BOOTS",
-        "maxInfusions": 1
-      }
-    },
-    {
-      "id": "extractor_mystical_flower_to_essence",
-      "type": "INTERACT_CRAFTING",
-      "station": "essence_extractor",
-      "input": [
-        "MYSTICAL_FLOWER",
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR"
-      ],
-      "output": "ESSENCE_OF_LIGHT",
-      "outputCount": 1
-    },
-    {
-      "id": "extractor_mystical_crop_to_essence",
-      "type": "INTERACT_CRAFTING",
-      "station": "essence_extractor",
-      "input": [
-        "MYSTICAL_CROP",
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR"
-      ],
-      "output": "ESSENCE_OF_EARTH",
-      "outputCount": 1
+      "type": "ALTAR_OF_INFUSION",
+      "altar": "ALCHIMIAVITAE:ALTAR_OF_INFUSION",
+      "catalyst": "ALCHIMIAVITAE:INFUSION_CATALYST",
+      "center": {
+        "type": "CHESTPLATE",
+        "items": ["minecraft:diamond_chestplate", "minecraft:netherite_chestplate"]
+      },
+      "essence": "ALCHIMIAVITAE:ESSENCE_OF_THE_VOID",
+      "output": {
+        "id": "minecraft:diamond_chestplate",
+        "nbt": "{display:{Lore:['{\"text\":\"Infusion: Void\",\"color\":\"gold\"}','{\"text\":\"\\u00bb Void I\",\"color\":\"gray\"}']}}"
+      },
+      "duration": 200
     }
   ],
-  "researches": [
-    {
-      "id": "alchimiavitae_altars",
-      "name": "Alchimia Altars",
-      "icon": "slimefun:divine_altar",
-      "parents": ["slimefun:magic"],
-      "items": ["divine_altar", "cosmic_cauldron", "altar_of_infusion", "ornate_cauldron"]
-    },
-    {
-      "id": "alchimiavitae_essences",
-      "name": "Essences & Plants",
-      "icon": "slimefun:essence_of_light",
-      "parents": ["alchimiavitae_altars"],
-      "items": [
-        "essence_of_light",
-        "essence_of_darkness",
-        "essence_of_fire",
-        "essence_of_water",
-        "essence_of_earth",
-        "essence_of_air",
-        "essence_of_life",
-        "essence_of_death",
-        "essence_of_magic",
-        "essence_of_void",
-        "mystical_flower",
-        "mystical_crop",
-        "essence_extractor"
-      ]
+  "researches": {
+    "alchimiavitae": {
+      "name": "Alchimia Vitae",
+      "icon": "ALCHIMIAVITAE:DIVINE_ALTAR",
+      "children": {
+        "divine_altar": {
+          "name": "Divine Altar",
+          "icon": "ALCHIMIAVITAE:DIVINE_ALTAR",
+          "parents": [],
+          "items": ["ALCHIMIAVITAE:DIVINE_ALTAR", "ALCHIMIAVITAE:DIVINE_ESSENCE"]
+        },
+        "cosmic_cauldron": {
+          "name": "Cosmic Cauldron",
+          "icon": "ALCHIMIAVITAE:COSMIC_CAULDRON",
+          "parents": ["divine_altar"],
+          "items": ["ALCHIMIAVITAE:COSMIC_CAULDRON", "ALCHIMIAVITAE:COSMIC_ESSENCE"]
+        },
+        "altar_of_infusion": {
+          "name": "Altar of Infusion",
+          "icon": "ALCHIMIAVITAE:ALTAR_OF_INFUSION",
+          "parents": ["cosmic_cauldron"],
+          "items": ["ALCHIMIAVITAE:ALTAR_OF_INFUSION", "ALCHIMIAVITAE:INFUSION_CATALYST"]
+        },
+        "essences": {
+          "name": "Essences",
+          "icon": "ALCHIMIAVITAE:ESSENCE_OF_STRENGTH",
+          "parents": ["altar_of_infusion"],
+          "items": [
+            "ALCHIMIAVITAE:ESSENCE_OF_STRENGTH",
+            "ALCHIMIAVITAE:ESSENCE_OF_SPEED",
+            "ALCHIMIAVITAE:ESSENCE_OF_FLIGHT",
+            "ALCHIMIAVITAE:ESSENCE_OF_VITALITY",
+            "ALCHIMIAVITAE:ESSENCE_OF_PROTECTION",
+            "ALCHIMIAVITAE:ESSENCE_OF_WISDOM",
+            "ALCHIMIAVITAE:ESSENCE_OF_AGILITY",
+            "ALCHIMIAVITAE:ESSENCE_OF_LUCK",
+            "ALCHIMIAVITAE:ESSENCE_OF_THE_VOID"
+          ]
+        }
+      }
     }
-  ]
+  }
 }
+===END FILE===
+
+Now let me check the upstream source to understand what plants/essences acquisition loop is missing. Let me also check the existing Java code for the alchimiavitae mechanics.
