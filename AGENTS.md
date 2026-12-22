@@ -10,7 +10,7 @@ the server; clients are **vanilla** (resource pack supplied separately).
   Must be green before any push. This is the only verification gate.
 - `./gradlew runServer` — dev server on :25565, RCON :25575 (see `run/server.properties`).
 - `./gradlew compileJava` / `compileGametestJava` — fast iteration.
-- Windows note: shell is Git Bash; `./gradlew` works, `javap` is NOT on PATH.
+- Windows note: shell is Git Bash; `./gradlew` is on PATH, `javap` is NOT on PATH.
 
 ## Hard rules (violations cause the bugs users report)
 
@@ -74,13 +74,8 @@ the server; clients are **vanilla** (resource pack supplied separately).
   `helper.makeMockServerPlayer(GameType.SURVIVAL)` and cast to `ServerPlayer` for
   `gameMode.destroyBlock`.
 - JDK 25 + MC 26.3: G1 GC can crash with EXCEPTION_ACCESS_VIOLATION — server run
-  config sets `-XX:+UseParallelGC` (in `build.gradle`).
-- `pack.mcmeta` (26.3): root needs `min_format`/`max_format` (not `supported_formats`
-  when >64); overlays were removed entirely — all 353 item models live in the zip root.
-- Vanilla `player_head` item model has a centering `transformation`; the pack's skull
-  fallback must keep it or uncoded heads render as a corner of a head.
+  config sets `-XX:+UseParallelGC` (in `build.
+// ...TRUNCATED...
 
-## Definition of done for a mechanic
-
-Upstream-verified semantics + DataLint extended if new data + behavioral GameTest +
-`./gradlew build` green + pack `description` updated. See PARITY.md for what remains.
+===END FILE===
+===END FILE===
