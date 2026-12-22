@@ -43,7 +43,6 @@ final class PocketChickens {
     private static final String CUSTOM_NAME_VISIBLE_KEY = "gce_custom_name_visible";
     private static final String BABY_KEY = "gce_snapshot_baby";
     private static final String FIRE_KEY = "gce_on_fire";
-    private static final String ENTITY_DNA_TAG_PREFIX = "sf_gce_dna:";
     private static final double MAX_CHICKEN_HEALTH = 4.0;
 
     private static final int GRAY = 11184810;
@@ -188,14 +187,12 @@ final class PocketChickens {
             chicken.setCustomNameVisible(true);
         }
 
-        // Vanilla has no entity PDC. Scoreboard tags are persistent vanilla NBT
-        // and serve as the entity-side equivalent of upstream's hidden DNA key.
-        for (String tag : new ArrayList<>(chicken.getTags())) {
-            if (tag.startsWith(ENTITY_DNA_TAG_PREFIX)) {
-                chicken.removeTag(tag);
-            }
-        }
-        chicken.addTag(ENTITY_DNA_TAG_PREFIX + snapshot.dna());
+        // MC 26.3 entities have a persistent vanilla CUSTOM_DATA component,
+        // the direct equivalent of upstream's hidden entity PDC DNA key.
+        CustomData entityData = chicken.get(DataComponents.CUSTOM_DATA);
+        CompoundTag entityTag = entityData == null ? new CompoundTag() : entityData.copyTag();
+        entityTag.putString(DNA_STATE_KEY, snapshot.dna());
+        chicken.setComponent(DataComponents.CUSTOM_DATA, CustomData.of(entityTag));
 
         chicken.snapTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                 chicken.getYRot(), chicken.getXRot());
@@ -269,17 +266,12 @@ final class PocketChickens {
     }
 
     private static String entityDna(Chicken chicken) {
-        String found = null;
-        for (String tag : chicken.getTags()) {
-            if (!tag.startsWith(ENTITY_DNA_TAG_PREFIX)) {
-                continue;
-            }
-            String state = tag.substring(ENTITY_DNA_TAG_PREFIX.length());
-            if (ChickenGenetics.validState(state)) {
-                found = state;
-            }
+        CustomData data = chicken.get(DataComponents.CUSTOM_DATA);
+        if (data == null) {
+            return null;
         }
-        return found;
+        String state = data.copyTag().getStringOr(DNA_STATE_KEY, "");
+        return ChickenGenetics.validState(state) ? state : null;
     }
 
     /** Rebuild dynamic lore from the item definition every time so stale
