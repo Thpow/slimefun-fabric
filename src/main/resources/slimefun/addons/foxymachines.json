@@ -29,12 +29,12 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405,
               "obfuscated": true
             },
             {
-              "text": "\u00e2\u0161\u00a1 ",
+              "text": "âš¡ ",
               "color": 16777045
             },
             {
@@ -78,12 +78,12 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405,
               "obfuscated": true
             },
             {
-              "text": "\u00e2\u0161\u00a1 ",
+              "text": "âš¡ ",
               "color": 16777045
             },
             {
@@ -151,12 +151,12 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405,
               "obfuscated": true
             },
             {
-              "text": "\u00e2\u0161\u00a1 ",
+              "text": "âš¡ ",
               "color": 16777045
             },
             {
@@ -232,7 +232,7 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405
             },
             {
@@ -244,11 +244,11 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405
             },
             {
-              "text": "\u00e2\u0161\u00a1 ",
+              "text": "âš¡ ",
               "color": 16777045
             },
             {
@@ -304,7 +304,7 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405
             },
             {
@@ -316,11 +316,11 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405
             },
             {
-              "text": "\u00e2\u0161\u00a1 ",
+              "text": "âš¡ ",
               "color": 16777045
             },
             {
@@ -355,7 +355,7 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405
             },
             {
@@ -367,11 +367,11 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405
             },
             {
-              "text": "\u00e2\u0161\u00a1 ",
+              "text": "âš¡ ",
               "color": 16777045
             },
             {
@@ -551,11 +551,11 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405
             },
             {
-              "text": "\u00e2\u0161\u00a1 ",
+              "text": "âš¡ ",
               "color": 16777045
             },
             {
@@ -591,12 +591,12 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405,
               "obfuscated": true
             },
             {
-              "text": "\u00e2\u0161\u00a1 ",
+              "text": "âš¡ ",
               "color": 16777045
             },
             {
@@ -605,7 +605,8 @@
             }
           ]
         }
-      ]
+      ],
+      "charge_capacity": 1000
     },
     "FORCEFIELD_ENGINE": {
       "base": "STRUCTURE_BLOCK",
@@ -1725,12 +1726,12 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405,
               "obfuscated": true
             },
             {
-              "text": "\u00e2\u0161\u00a1 ",
+              "text": "âš¡ ",
               "color": 16777045
             },
             {
@@ -1785,12 +1786,12 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405,
               "obfuscated": true
             },
             {
-              "text": "\u00e2\u0161\u00a1 ",
+              "text": "âš¡ ",
               "color": 16777045
             },
             {
@@ -1826,12 +1827,12 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405,
               "obfuscated": true
             },
             {
-              "text": "\u00e2\u0161\u00a1 ",
+              "text": "âš¡ ",
               "color": 16777045
             },
             {
@@ -1859,7 +1860,7 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u02dc\u00a2",
+              "text": "â˜¢",
               "color": 5635925
             },
             {
@@ -1875,7 +1876,7 @@
         {
           "parts": [
             {
-              "text": "\u00e2\u2021\u00a8 ",
+              "text": "â‡¨ ",
               "color": 5592405
             },
             {

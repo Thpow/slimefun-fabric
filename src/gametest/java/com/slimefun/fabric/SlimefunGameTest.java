@@ -4340,6 +4340,21 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 60)
+    public void extratoolsMachinesProcess(GameTestHelper helper) throws ReflectiveOperationException {
+        // upstream-exact: Vaporizer 8s water->bucket+4 salt, GoldTransmuter gold ingot
+        // -> gold dust 2s + GOLD_4K -> 4 nuggets, ConcreteFactory 8 powder -> 8 concrete 4s
+        warfareProcess(helper, "VAPORIZER", 20, "BUCKET", 1, new ItemStack(Items.WATER_BUCKET));
+        warfareProcess(helper, "VAPORIZER", 20, "BUCKET", 1, new ItemStack(Items.LAVA_BUCKET));
+        warfareProcess(helper, "VAPORIZER", 10, "SULFATE", 1, new ItemStack(Items.MAGMA_BLOCK));
+        warfareProcess(helper, "CONCRETE_FACTORY", 12, "WHITE_CONCRETE", 8,
+                new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", "white_concrete_powder")), 8));
+        warfareProcess(helper, "GOLD_TRANSMUTER", 8, "GOLD_DUST", 1, new ItemStack(Items.GOLD_INGOT));
+        warfareProcess(helper, "GOLD_TRANSMUTER", 8, "GOLD_NUGGET", 4, SlimefunItems.stack("GOLD_4K"));
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
     public void foxyMachinesProductionAndWandsTest(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);

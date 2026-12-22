@@ -23,10 +23,22 @@ public final class FoxyDome implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
+            InteractionResult r = useRemote(player, level, player.getItemInHand(hand));
+            return r == null ? InteractionResult.PASS : r;
+        });
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             BlockPos pos = hit.getBlockPos();
             if (level.isClientSide() || !ITEM_ID.equals(SlimefunBlocks.idAt(level, pos))) {
                 return InteractionResult.PASS;
+            }
+            // upstream RemoteController: sneak-right-click binds the dome to the remote
+            var held = player.getItemInHand(hand);
+            if (player.isShiftKeyDown() && "REMOTE_CONTROLLER".equals(SlimefunItems.idOf(held))) {
+                bindRemote(held, positionKey(level, pos));
+                player.sendSystemMessage(Component.literal(
+                        "Forcefield dome is now bound to the remote controller."));
+                return InteractionResult.FAIL;
             }
             String key = positionKey(level, pos);
             var storage = SlimefunStorage.get(level.getServer());
@@ -77,6 +89,65 @@ public final class FoxyDome implements ModInitializer {
                 }
             }
         });
+    }
+
+    // upstream RemoteController: Rechargeable (1000 J max, 50 J per toggle),
+    // binding stored in PDC upstream — visible lore here per the vanilla-client rule
+    private static final float REMOTE_COST = 50f;
+
+    static void bindRemote(net.minecraft.world.item.ItemStack remote, String key) {
+        var lore = new java.util.ArrayList<Component>();
+        var existing = remote.get(net.minecraft.core.component.DataComponents.LORE);
+        if (existing != null) {
+            lore.addAll(existing.lines());
+        }
+        lore.removeIf(l -> l.getString().startsWith("Bound dome: "));
+        lore.add(Component.literal("Bound dome: " + key));
+        remote.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lore));
+    }
+
+    static String remoteBinding(net.minecraft.world.item.ItemStack remote) {
+        var lore = remote.get(net.minecraft.core.component.DataComponents.LORE);
+        if (lore == null) {
+            return null;
+        }
+        for (Component line : lore.lines()) {
+            String text = line.getString();
+            if (text.startsWith("Bound dome: ")) {
+                return text.substring("Bound dome: ".length());
+            }
+        }
+        return null;
+    }
+
+    /** Returns null when the held item is no remote controller. */
+    static InteractionResult useRemote(net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.level.Level level, net.minecraft.world.item.ItemStack held) {
+        if (!"REMOTE_CONTROLLER".equals(SlimefunItems.idOf(held))
+                || level.isClientSide() || player.isShiftKeyDown()) {
+            return null;
+        }
+        String key = remoteBinding(held);
+        if (key == null) {
+            player.sendSystemMessage(Component.literal("Bind this item with Shift + Right Click first!"));
+            return InteractionResult.FAIL;
+        }
+        Position dome = parse(level.getServer(), key);
+        if (dome == null) {
+            player.sendSystemMessage(Component.literal("Forcefield belonging to this remote control wasn't found."));
+            return InteractionResult.FAIL;
+        }
+        float charge = ItemCharge.getCharge(held);
+        float capacity = ItemCharge.capacityOf(held);
+        if (charge < REMOTE_COST) {
+            player.sendSystemMessage(Component.literal("Charge your remote controller first."));
+            return InteractionResult.FAIL;
+        }
+        ItemCharge.setCharge(held, charge - REMOTE_COST, capacity);
+        var state = SlimefunStorage.get(level.getServer()).machineState(key);
+        setActive(dome.level(), dome.pos(), !state.getBooleanOr("foxy_active", false));
+        return InteractionResult.FAIL;
     }
 
     public static void setActive(ServerLevel level, BlockPos center, boolean active) {
