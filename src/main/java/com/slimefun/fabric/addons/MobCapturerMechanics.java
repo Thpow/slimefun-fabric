@@ -62,8 +62,29 @@ public final class MobCapturerMechanics implements SlimefunAddon {
     @Override
     public void onSlimefunRegister(SlimefunAddonRegistry registry) {
         loadEggs();
+        loadIgnoredNames();
         UseItemCallback.EVENT.register(MobCapturerMechanics::fireCannon);
         UseBlockCallback.EVENT.register(MobCapturerMechanics::releaseEgg);
+    }
+
+    private static void loadIgnoredNames() {
+        IGNORED_MOB_NAMES.clear();
+        try (java.io.InputStream in = MobCapturerMechanics.class
+                .getResourceAsStream("/slimefun/addons/mobcapturer.json")) {
+            if (in == null) {
+                return;
+            }
+            com.google.gson.JsonObject root = com.google.gson.JsonParser
+                    .parseString(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            if (root.has("ignored_mobs")) {
+                for (com.google.gson.JsonElement e : root.getAsJsonArray("ignored_mobs")) {
+                    IGNORED_MOB_NAMES.add(e.getAsString());
+                }
+            }
+        } catch (java.io.IOException | RuntimeException e) {
+            // absent or malformed list = upstream default empty ignored-mobs config
+        }
     }
 
     private static void loadEggs() {
@@ -173,11 +194,31 @@ public final class MobCapturerMechanics implements SlimefunAddon {
         return closest;
     }
 
+    /** Names that can never be captured, mirroring upstream config
+        "options.ignored-mobs" (color codes stripped upstream; our comparison is
+        case-insensitive on the plain text). Populated from the pack-level
+        "ignored_mobs" array in mobcapturer.json. */
+    private static final java.util.List<String> IGNORED_MOB_NAMES = new java.util.ArrayList<>();
+
+    public static void setIgnoredMobNames(java.util.List<String> names) {
+        IGNORED_MOB_NAMES.clear();
+        IGNORED_MOB_NAMES.addAll(names);
+    }
+
     private static boolean canCapture(LivingEntity entity) {
         // Player entities are excluded by the LivingEntity type check in the
         // caller's supported egg mapping (no player egg is declared).
-        // Upstream defaults capture-named-mobs=true and has an empty ignored
-        // list; no MobCapturer config surface exists in this port.
+        // Upstream default capture-named-mobs=true allows named mobs; names on
+        // the ignored-mobs list are still protected (checked case-insensitively,
+        // colors already absent from plain-text custom names).
+        if (entity.hasCustomName() && entity.getCustomName() != null) {
+            String plainName = entity.getCustomName().getString();
+            for (String ignored : IGNORED_MOB_NAMES) {
+                if (ignored.equalsIgnoreCase(plainName)) {
+                    return false;
+                }
+            }
+        }
         return entity.isAlive() && EGG_IDS.containsKey(
                 BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath());
     }

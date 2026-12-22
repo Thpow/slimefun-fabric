@@ -66,7 +66,7 @@ public final class Mechanics {
     /** Parsed "capture" field. {@code into} may contain {@code {mob}} which is
      * replaced by the captured entity's lowercase id (e.g. MOB_EGG_{mob}). */
     public record Capture(String into, java.util.Set<String> entities,
-            String usesItem) {}
+            String usesItem, boolean protectNamed) {}
     /** Parsed "soul_jar" field: the jar item that fills on killing {@code mob}. */
     public record SoulJar(String jarItemId, String filled) {}
 
@@ -86,6 +86,9 @@ public final class Mechanics {
     private static final Map<String, Plant> PLANTS = new HashMap<>();
     private static final Map<String, List<LuckyEntry>> LUCKY = new HashMap<>();
     private static final Map<String, Capture> CAPTURES = new HashMap<>();
+    /** Names that can never be captured (upstream config "options.ignored-mobs").
+        Populated from pack-level "ignored_mobs" arrays in addon json. */
+    static final java.util.List<String> IGNORED_MOB_NAMES = new java.util.ArrayList<>();
     private static final Map<EntityType<?>, List<SoulJar>> SOUL_JARS = new HashMap<>();
     private static final Map<String, String> RELEASES = new HashMap<>();
     private static final Map<String, List<LuckyEntry>> PETS = new HashMap<>();
@@ -105,6 +108,7 @@ public final class Mechanics {
         PLANTS.clear();
         LUCKY.clear();
         CAPTURES.clear();
+        IGNORED_MOB_NAMES.clear();
         SOUL_JARS.clear();
         PETS.clear();
         PET_USES.clear();
@@ -177,7 +181,16 @@ public final class Mechanics {
                     }
                 }
                 CAPTURES.put(id, new Capture(c.get("into").getAsString(), allowed,
-                        c.has("uses_item") ? c.get("uses_item").getAsString() : null));
+                        c.has("uses_item") ? c.get("uses_item").getAsString() : null,
+                        c.has("protect_named") && c.get("protect_named").getAsBoolean()));
+                if (c.has("ignored_mobs")) {
+                    for (JsonElement im : c.getAsJsonArray("ignored_mobs")) {
+                        String nm = im.getAsString();
+                        if (!IGNORED_MOB_NAMES.contains(nm)) {
+                            IGNORED_MOB_NAMES.add(nm);
+                        }
+                    }
+                }
             }
             if (d.has("release")) {
                 RELEASES.put(id, d.get("release").getAsString().toLowerCase());
@@ -593,6 +606,19 @@ public final class Mechanics {
         EntityType<?> type = entity.getType();
         String mobId = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
         if (!cap.entities().isEmpty() && !cap.entities().contains(mobId)) {
+            return InteractionResult.FAIL;
+        }
+        // upstream MobCapturer parity (annotation-driven via "protect_named"):
+        // named mobs are protected from capture (upstream config
+        // "options.capture-named-mobs" defaults false), and names on the
+        // ignored-mobs list can never be captured.
+        if (cap.protectNamed() && entity.hasCustomName() && entity.getCustomName() != null) {
+            String plainName = entity.getCustomName().getString();
+            for (String ignored : IGNORED_MOB_NAMES) {
+                if (ignored.equalsIgnoreCase(plainName)) {
+                    return InteractionResult.FAIL;
+                }
+            }
             return InteractionResult.FAIL;
         }
         String intoId = cap.into().replace("{mob}", mobId.toUpperCase());

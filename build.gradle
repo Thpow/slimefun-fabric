@@ -41,6 +41,14 @@ loom.runs.getByName("gameTest") {
 	vmArg "-Dslimefun.gametest=true"
 }
 
+// fabric's gametest harness deletes the entire run dir every build, forcing
+// regeneration of ~20k chunks per run — the dominant build cost. The world is
+// deterministic test scaffolding; slimefun block data is wiped once at startup
+// instead (SlimefunMod gametest block), so reuse is safe.
+tasks.named("deleteGameTestRunDir") {
+	enabled = false
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
