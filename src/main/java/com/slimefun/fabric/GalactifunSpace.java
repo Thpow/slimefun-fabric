@@ -446,6 +446,15 @@ public final class GalactifunSpace {
             }
             return net.minecraft.world.InteractionResult.PASS;
         });
+        // upstream TitanKing: projectile damage is cancelled entirely
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+            var name = entity.getCustomName();
+            if (name != null && "Titan King".equals(name.getString())
+                    && source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile) {
+                return false;
+            }
+            return true;
+        });
         // upstream Leech: when it hits a player it eats one random inventory item
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
             if (!(entity instanceof net.minecraft.server.level.ServerPlayer victim) || damageTaken <= 0) {
