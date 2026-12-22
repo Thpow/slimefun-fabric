@@ -132,6 +132,18 @@ final class PocketChickens {
         return out;
     }
 
+    /** Upstream GrowthChamber output: baby flag cleared (release age 6000, breedable). */
+    static ItemStack grown(ItemStack input) {
+        Snapshot snapshot = read(input);
+        if (snapshot == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack out = input.copyWithCount(1);
+        write(out, snapshot.entity(), snapshot.dna(), snapshot.health(),
+                snapshot.customName(), snapshot.customNameVisible(), false, snapshot.onFire());
+        return out;
+    }
+
     static ItemStack withHealth(ItemStack input, double health) {
         Snapshot snapshot = read(input);
         if (snapshot == null) {

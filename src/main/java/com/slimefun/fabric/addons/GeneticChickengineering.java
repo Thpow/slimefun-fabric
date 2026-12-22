@@ -67,10 +67,11 @@ public final class GeneticChickengineering implements SlimefunAddon {
     private static final String EXCITATION_CHAMBER_2 = "GCE_EXCITATION_CHAMBER_2";
     private static final String EXCITATION_CHAMBER_3 = "GCE_EXCITATION_CHAMBER_3";
     private static final String RESTORATION_CHAMBER = "GCE_RESTORATION_CHAMBER";
+    private static final String GROWTH_CHAMBER = "GCE_GROWTH_CHAMBER";
 
     private static final Set<String> MACHINE_IDS = Set.of(
             SEQUENCER, PRIVATE_COOP, EXCITATION_CHAMBER,
-            EXCITATION_CHAMBER_2, EXCITATION_CHAMBER_3, RESTORATION_CHAMBER);
+            EXCITATION_CHAMBER_2, EXCITATION_CHAMBER_3, RESTORATION_CHAMBER, GROWTH_CHAMBER);
     private static final Set<String> EXCITERS = Set.of(
             EXCITATION_CHAMBER, EXCITATION_CHAMBER_2, EXCITATION_CHAMBER_3);
 
@@ -294,6 +295,9 @@ public final class GeneticChickengineering implements SlimefunAddon {
         if (RESTORATION_CHAMBER.equals(id)) {
             return findRestorationOperation(state);
         }
+        if (GROWTH_CHAMBER.equals(id)) {
+            return findGrowthOperation(state);
+        }
         return null;
     }
 
@@ -356,6 +360,38 @@ public final class GeneticChickengineering implements SlimefunAddon {
             return new Operation("excitation", Math.max(0, seconds) * 2, output, Map.of());
         }
         return null;
+    }
+
+    /** Upstream GrowthChamber: a baby Pocket Chicken plus a FULL stack of seeds
+     *  (both consumed at start) grows the chicken to an adult in growth-chamber-time
+     *  seconds (upstream default 60). */
+    private static Operation findGrowthOperation(CompoundTag state) {
+        int chickenSlot = -1;
+        int seedSlot = -1;
+        ItemStack chicken = ItemStack.EMPTY;
+        ItemStack seed = ItemStack.EMPTY;
+        for (int slot = 0; slot < 2; slot++) {
+            ItemStack input = input(state, slot);
+            if (PocketChickens.isPocketChicken(input) && !PocketChickens.isAdult(input) && chickenSlot < 0) {
+                chickenSlot = slot;
+                chicken = input;
+            } else if (isChickenFood(input) && seedSlot < 0) {
+                seedSlot = slot;
+                seed = input;
+            }
+        }
+        if (chickenSlot < 0 || seedSlot < 0) {
+            return null;
+        }
+        if (seed.getCount() < seed.getMaxStackSize()) {
+            return null;
+        }
+        ItemStack output = PocketChickens.grown(chicken);
+        if (output.isEmpty()) {
+            return null;
+        }
+        return new Operation("growth", 60 * 2, output,
+                Map.of(chickenSlot, 1, seedSlot, seed.getMaxStackSize()));
     }
 
     /** Upstream RestorationChamber: one seed heals 0.25 health, consuming only
