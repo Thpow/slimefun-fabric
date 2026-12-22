@@ -87,7 +87,10 @@ def main():
     for it in range(maxiters):
         ctxfiles = re.findall(r"^CTX:\s*(\S+)", task, re.M)
         ctx = readfiles(ctxfiles[:3])
-        proto = ("CRITICAL OUTPUT RULES: begin your response directly with ===FILE: relative/path=== "
+        proto = ("REPO LAYOUT (exact): addon pack data files are src/main/resources/slimefun/addons/<pack>.json "
+                 "- edit those IN PLACE, never create new json files. Java code goes in "
+                 "src/main/java/com/slimefun/fabric/. Tests in src/gametest/java/com/slimefun/fabric/SlimefunGameTest.java. "
+                 "CRITICAL OUTPUT RULES: begin your response directly with ===FILE: relative/path=== "
                  "then the full file content then ===END FILE===. No preamble, no analysis, no tool XML, "
                  "no markdown fences. ONE file per response. When the whole task is fully implemented, append ===DONE===.\n\n")
         prompt = proto + "TASK:\n" + task + "\n\nCONTEXT FILES:\n" + ctx
