@@ -407,6 +407,12 @@
       "energy": 100,
       "speed": 1,
       "class": "GardenCloche"
+    },
+    "MASS_FABRICATOR_MACHINE": {
+      "capacity": 49998,
+      "energy": 16666,
+      "speed": 1,
+      "class": "MassFabricator"
     }
   },
   "generators": {
