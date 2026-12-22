@@ -256,6 +256,53 @@ public final class GalactifunSpace {
         }
     }
 
+
+    /** upstream TitanKing: blue boss bar with fog+darken-sky flags, health-scaled. */
+    private static final java.util.Map<java.util.UUID, net.minecraft.server.level.ServerBossEvent> TITAN_KING_BARS = new java.util.HashMap<>();
+
+    private static void tickTitanKingBars(net.minecraft.server.MinecraftServer server) {
+        if (server.getTickCount() % 20 != 0) {
+            return;
+        }
+        java.util.Set<java.util.UUID> alive = new java.util.HashSet<>();
+        for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+            if (!"slimefun:titan".equals(level.dimension().identifier().toString())) {
+                continue;
+            }
+            for (net.minecraft.server.level.ServerPlayer player : level.players()) {
+                for (net.minecraft.world.entity.Entity entity : level.getEntitiesOfClass(
+                        net.minecraft.world.entity.monster.illager.Evoker.class,
+                        player.getBoundingBox().inflate(96))) {
+                    var name = entity.getCustomName();
+                    if (name == null || !"Titan King".equals(name.getString())) {
+                        continue;
+                    }
+                    java.util.UUID id = entity.getUUID();
+                    alive.add(id);
+                    net.minecraft.server.level.ServerBossEvent bar = TITAN_KING_BARS.computeIfAbsent(id, k -> {
+                        var b = new net.minecraft.server.level.ServerBossEvent(
+                                java.util.UUID.randomUUID(),
+                                net.minecraft.network.chat.Component.literal("Titan King"),
+                                net.minecraft.world.BossEvent.BossBarColor.BLUE,
+                                net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS);
+                        b.setCreateWorldFog(true);
+                        b.setDarkenScreen(true);
+                        return b;
+                    });
+                    if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
+                        bar.setProgress(Math.max(0f, Math.min(1f, living.getHealth() / living.getMaxHealth())));
+                    }
+                    bar.addPlayer(player);
+                }
+            }
+        }
+        for (var entry : new java.util.ArrayList<>(TITAN_KING_BARS.entrySet())) {
+            if (!alive.contains(entry.getKey())) {
+                entry.getValue().removeAllPlayers();
+                TITAN_KING_BARS.remove(entry.getKey());
+            }
+        }
+    }
     private static final java.util.Map<java.util.UUID, Long> CHEESE_DUE = new java.util.HashMap<>();
 
     private static void tickMoonCheese(net.minecraft.server.MinecraftServer server) {
@@ -567,6 +614,7 @@ public final class GalactifunSpace {
             tickLaunches(server);
             tickTrades(server);
             tickMoonCheese(server);
+            tickTitanKingBars(server);
             GalactifunKnowledge.tick();
             for (ServerLevel level : server.getAllLevels()) {
                 tickPads(level);
