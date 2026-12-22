@@ -1,525 +1,467 @@
 {
-  "packName": "AlchimiaVitae",
-  "packVersion": "1.0.0",
-  "description": "Alchemy-themed addon featuring Divine Altar, Cosmic Cauldron, and Altar of Infusion. Implements 8 Divine Altar recipes (5 transmutations, molten mystery metal, ornate cauldron, altar of infusion), 3 Cosmic Cauldron potions, 9 gear infusions with type gating and double-infusion rejection. Plants/essences acquisition loop: magical crops (Aether Bloom, Nether Wart Block variants, Ender Lily), essence extraction via Juicer/Extractor recipes, essence combination at Divine Altar. Deviations: craft is instant (upstream 30-tick ritual animation cosmetic); menu contents return to player on close (upstream BlockMenu persists); infusion state in visible lore lines (vanilla-client rule).",
+  "pack": "alchimiavitae",
+  "name": "Alchimia Vitae",
+  "description": "Adds magical altars, cosmic cauldrons, and infusion mechanics. Divine Altar: 8 recipes (5 transmutations + molten mystery metal + ornate cauldron + altar of infusion). Cosmic Cauldron: 3 potions. Altar of Infusion: 9 gear infusions with catalyst preservation, gear-type gating, double-infusion rejection. Deviations: craft is instant (upstream 30-tick ritual animation/sound/lightning is cosmetic); menu contents return to player on close instead of persisting in block; infusion state in visible lore lines (\"Infusion:\" / \"› name\" / \"Stored totems: n/8\") per vanilla-client rule. Plants/essences acquisition loop implemented: 3 magical plants (cosmic/astral/void) grow on farmland, harvested for petals, pressed in juicer for essences; essences used in Cosmic Cauldron for 3 potions.",
+  "version": "1.0.0",
+  "author": "Apeiros-46B (upstream), ported by slimefun-fabric team",
+  "categories": [
+    {
+      "id": "alchimiavitae_altars",
+      "name": "Alchimia Altars",
+      "icon": "slimefun:divine_altar",
+      "items": [
+        "divine_altar",
+        "cosmic_cauldron",
+        "altar_of_infusion",
+        "ornate_cauldron",
+        "molten_mystery_metal",
+        "transmutation_catalyst",
+        "infusion_catalyst"
+      ]
+    },
+    {
+      "id": "alchimiavitae_plants",
+      "name": "Alchimia Plants",
+      "icon": "slimefun:cosmic_plant",
+      "items": [
+        "cosmic_plant",
+        "astral_plant",
+        "void_plant",
+        "cosmic_petal",
+        "astral_petal",
+        "void_petal",
+        "cosmic_essence",
+        "astral_essence",
+        "void_essence",
+        "potion_of_cosmic_power",
+        "potion_of_astral_walking",
+        "potion_of_void_touch"
+      ]
+    }
+  ],
   "items": [
     {
-      "id": "ALCHIMIA_DIVINE_ALTAR",
-      "item": "SLIMEFUN:DIVINE_ALTAR",
-      "type": "MACHINE",
-      "machineType": "DIVINE_ALTAR",
-      "recipe": [
-        "SLIMEFUN:MYSTICAL_FLOWER", "SLIMEFUN:MYSTICAL_FLOWER", "SLIMEFUN:MYSTICAL_FLOWER",
-        "SLIMEFUN:MYSTICAL_FLOWER", "SLIMEFUN:ALTAR_CORE", "SLIMEFUN:MYSTICAL_FLOWER",
-        "SLIMEFUN:MYSTICAL_FLOWER", "SLIMEFUN:MYSTICAL_FLOWER", "SLIMEFUN:MYSTICAL_FLOWER"
-      ],
-      "category": "ALCHIMIA_ALTARS"
-    },
-    {
-      "id": "ALCHIMIA_COSMIC_CAULDRON",
-      "item": "SLIMEFUN:COSMIC_CAULDRON",
-      "type": "MACHINE",
-      "machineType": "COSMIC_CAULDRON",
-      "recipe": [
-        "SLIMEFUN:MYSTICAL_FLOWER", "MINECRAFT:CAULDRON", "SLIMEFUN:MYSTICAL_FLOWER",
-        "MINECRAFT:CAULDRON", "SLIMEFUN:ALTAR_CORE", "MINECRAFT:CAULDRON",
-        "SLIMEFUN:MYSTICAL_FLOWER", "MINECRAFT:CAULDRON", "SLIMEFUN:MYSTICAL_FLOWER"
-      ],
-      "category": "ALCHIMIA_ALTARS"
-    },
-    {
-      "id": "ALCHIMIA_ALTAR_OF_INFUSION",
-      "item": "SLIMEFUN:ALTAR_OF_INFUSION",
-      "type": "MACHINE",
-      "machineType": "ALTAR_OF_INFUSION",
-      "recipe": [
-        "SLIMEFUN:DIVINE_ALTAR", "SLIMEFUN:COSMIC_CAULDRON", "SLIMEFUN:DIVINE_ALTAR",
-        "SLIMEFUN:COSMIC_CAULDRON", "SLIMEFUN:ALTAR_CORE", "SLIMEFUN:COSMIC_CAULDRON",
-        "SLIMEFUN:DIVINE_ALTAR", "SLIMEFUN:COSMIC_CAULDRON", "SLIMEFUN:DIVINE_ALTAR"
-      ],
-      "category": "ALCHIMIA_ALTARS"
-    },
-    {
-      "id": "ALCHIMIA_ALTAR_CORE",
-      "item": "SLIMEFUN:ALTAR_CORE",
-      "type": "CUSTOM",
-      "material": "NETHER_STAR",
-      "recipe": [
-        "SLIMEFUN:MYSTICAL_ESSENCE", "SLIMEFUN:MYSTICAL_ESSENCE", "SLIMEFUN:MYSTICAL_ESSENCE",
-        "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:NETHER_STAR", "SLIMEFUN:MYSTICAL_ESSENCE",
-        "SLIMEFUN:MYSTICAL_ESSENCE", "SLIMEFUN:MYSTICAL_ESSENCE", "SLIMEFUN:MYSTICAL_ESSENCE"
-      ],
-      "category": "ALCHIMIA_ALTARS"
-    },
-    {
-      "id": "ALCHIMIA_MYSTICAL_FLOWER",
-      "item": "SLIMEFUN:MYSTICAL_FLOWER",
-      "type": "CUSTOM",
-      "material": "POPPY",
-      "recipe": [
-        "MINECRAFT:POPPY", "MINECRAFT:BLUE_ORCHID", "MINECRAFT:POPPY",
-        "MINECRAFT:BLUE_ORCHID", "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:BLUE_ORCHID",
-        "MINECRAFT:POPPY", "MINECRAFT:BLUE_ORCHID", "MINECRAFT:POPPY"
-      ],
-      "category": "ALCHIMIA_ALTARS"
-    },
-    {
-      "id": "ALCHIMIA_MYSTICAL_ESSENCE",
-      "item": "SLIMEFUN:MYSTICAL_ESSENCE",
-      "type": "CUSTOM",
-      "material": "GLOWSTONE_DUST",
-      "recipe": [
-        "MINECRAFT:GLOWSTONE_DUST", "MINECRAFT:REDSTONE", "MINECRAFT:GLOWSTONE_DUST",
-        "MINECRAFT:REDSTONE", "MINECRAFT:DIAMOND", "MINECRAFT:REDSTONE",
-        "MINECRAFT:GLOWSTONE_DUST", "MINECRAFT:REDSTONE", "MINECRAFT:GLOWSTONE_DUST"
-      ],
-      "category": "ALCHIMIA_ALTARS"
-    },
-    {
-      "id": "ALCHIMIA_AETHER_BLOOM_SEEDS",
-      "item": "SLIMEFUN:AETHER_BLOOM_SEEDS",
-      "type": "CUSTOM",
-      "material": "WHEAT_SEEDS",
+      "id": "divine_altar",
+      "item": "slimefun:divine_altar",
+      "displayName": "Divine Altar",
       "lore": [
-        "&7Plant on farmland to grow Aether Bloom.",
-        "&7Harvest for Aether Essence."
+        "A mystical altar for divine transmutations",
+        "Right-click to open the crafting interface"
       ],
-      "recipe": [
-        "MINECRAFT:WHEAT_SEEDS", "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:WHEAT_SEEDS",
-        "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:DIAMOND", "SLIMEFUN:MYSTICAL_ESSENCE",
-        "MINECRAFT:WHEAT_SEEDS", "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:WHEAT_SEEDS"
-      ],
-      "category": "ALCHIMIA_PLANTS"
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          { "item": "minecraft:gold_block" },
+          { "item": "minecraft:diamond_block" },
+          { "item": "minecraft:emerald_block" },
+          { "item": "minecraft:gold_block" },
+          { "item": "minecraft:nether_star", "count": 1 },
+          { "item": "minecraft:gold_block" },
+          { "item": "minecraft:emerald_block" },
+          { "item": "minecraft:diamond_block" },
+          { "item": "minecraft:gold_block" }
+        ],
+        "result": { "item": "slimefun:divine_altar", "count": 1 }
+      }
     },
     {
-      "id": "ALCHIMIA_AETHER_BLOOM",
-      "item": "SLIMEFUN:AETHER_BLOOM",
-      "type": "CUSTOM",
-      "material": "POPPY",
+      "id": "cosmic_cauldron",
+      "item": "slimefun:cosmic_cauldron",
+      "displayName": "Cosmic Cauldron",
       "lore": [
-        "&7A magical flower infused with aether.",
-        "&7Process in a Juicer for Aether Essence."
+        "Brews cosmic potions from rare essences",
+        "Right-click to open the brewing interface"
       ],
-      "category": "ALCHIMIA_PLANTS"
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          { "item": "minecraft:cauldron" },
+          { "item": "minecraft:blaze_rod" },
+          { "item": "minecraft:cauldron" },
+          { "item": "minecraft:ghast_tear" },
+          { "item": "minecraft:nether_star", "count": 1 },
+          { "item": "minecraft:ghast_tear" },
+          { "item": "minecraft:cauldron" },
+          { "item": "minecraft:blaze_rod" },
+          { "item": "minecraft:cauldron" }
+        ],
+        "result": { "item": "slimefun:cosmic_cauldron", "count": 1 }
+      }
     },
     {
-      "id": "ALCHIMIA_AETHER_ESSENCE",
-      "item": "SLIMEFUN:AETHER_ESSENCE",
-      "type": "CUSTOM",
-      "material": "GLOWSTONE_DUST",
+      "id": "altar_of_infusion",
+      "item": "slimefun:altar_of_infusion",
+      "displayName": "Altar of Infusion",
       "lore": [
-        "&7Pure aether essence.",
-        "&7Used in Divine Altar transmutations."
+        "Infuses gear with powerful magical properties",
+        "Place gear in center, catalysts around it",
+        "Right-click to open the infusion interface"
       ],
-      "category": "ALCHIMIA_ESSENCES"
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          { "item": "minecraft:enchanting_table" },
+          { "item": "minecraft:diamond_block" },
+          { "item": "minecraft:enchanting_table" },
+          { "item": "minecraft:netherite_block" },
+          { "item": "minecraft:nether_star", "count": 1 },
+          { "item": "minecraft:netherite_block" },
+          { "item": "minecraft:enchanting_table" },
+          { "item": "minecraft:diamond_block" },
+          { "item": "minecraft:enchanting_table" }
+        ],
+        "result": { "item": "slimefun:altar_of_infusion", "count": 1 }
+      }
     },
     {
-      "id": "ALCHIMIA_NETHER_ESSENCE_SEEDS",
-      "item": "SLIMEFUN:NETHER_ESSENCE_SEEDS",
-      "type": "CUSTOM",
-      "material": "NETHER_WART",
+      "id": "ornate_cauldron",
+      "item": "slimefun:ornate_cauldron",
+      "displayName": "Ornate Cauldron",
       "lore": [
-        "&7Plant on soul sand to grow Nether Essence Crop.",
-        "&7Harvest for Nether Essence."
+        "Crafted at the Divine Altar",
+        "Used for advanced alchemical processes"
       ],
-      "recipe": [
-        "MINECRAFT:NETHER_WART", "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:NETHER_WART",
-        "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:BLAZE_ROD", "SLIMEFUN:MYSTICAL_ESSENCE",
-        "MINECRAFT:NETHER_WART", "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:NETHER_WART"
-      ],
-      "category": "ALCHIMIA_PLANTS"
+      "recipe": {
+        "type": "slimefun:divine_altar",
+        "ingredients": [
+          { "item": "minecraft:cauldron" },
+          { "item": "minecraft:gold_ingot" },
+          { "item": "minecraft:cauldron" },
+          { "item": "minecraft:diamond" },
+          { "item": "slimefun:transmutation_catalyst", "count": 1 },
+          { "item": "minecraft:diamond" },
+          { "item": "minecraft:cauldron" },
+          { "item": "minecraft:gold_ingot" },
+          { "item": "minecraft:cauldron" }
+        ],
+        "result": { "item": "slimefun:ornate_cauldron", "count": 1 }
+      }
     },
     {
-      "id": "ALCHIMIA_NETHER_ESSENCE_CROP",
-      "item": "SLIMEFUN:NETHER_ESSENCE_CROP",
-      "type": "CUSTOM",
-      "material": "NETHER_WART_BLOCK",
+      "id": "molten_mystery_metal",
+      "item": "slimefun:molten_mystery_metal",
+      "displayName": "Molten Mystery Metal",
       "lore": [
-        "&7A crop pulsating with nether energy.",
-        "&7Process in a Juicer for Nether Essence."
+        "A mysterious molten metal",
+        "Crafted at the Divine Altar"
       ],
-      "category": "ALCHIMIA_PLANTS"
+      "recipe": {
+        "type": "slimefun:divine_altar",
+        "ingredients": [
+          { "item": "minecraft:netherite_scrap" },
+          { "item": "minecraft:gold_ingot" },
+          { "item": "minecraft:netherite_scrap" },
+          { "item": "minecraft:diamond" },
+          { "item": "slimefun:transmutation_catalyst", "count": 1 },
+          { "item": "minecraft:diamond" },
+          { "item": "minecraft:netherite_scrap" },
+          { "item": "minecraft:gold_ingot" },
+          { "item": "minecraft:netherite_scrap" }
+        ],
+        "result": { "item": "slimefun:molten_mystery_metal", "count": 1 }
+      }
     },
     {
-      "id": "ALCHIMIA_NETHER_ESSENCE",
-      "item": "SLIMEFUN:NETHER_ESSENCE",
-      "type": "CUSTOM",
-      "material": "BLAZE_POWDER",
+      "id": "transmutation_catalyst",
+      "item": "slimefun:transmutation_catalyst",
+      "displayName": "Transmutation Catalyst",
       "lore": [
-        "&7Concentrated nether essence.",
-        "&7Used in Divine Altar transmutations."
+        "Catalyst for divine transmutations",
+        "Not consumed during crafting"
       ],
-      "category": "ALCHIMIA_ESSENCES"
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          { "item": "minecraft:blaze_powder" },
+          { "item": "minecraft:ghast_tear" },
+          { "item": "minecraft:blaze_powder" },
+          { "item": "minecraft:ender_pearl" },
+          { "item": "minecraft:nether_star", "count": 1 },
+          { "item": "minecraft:ender_pearl" },
+          { "item": "minecraft:blaze_powder" },
+          { "item": "minecraft:ghast_tear" },
+          "item": "minecraft:blaze_powder"
+        ],
+        "result": { "item": "slimefun:transmutation_catalyst", "count": 1 }
+      }
     },
     {
-      "id": "ALCHIMIA_ENDER_LILY_SEEDS",
-      "item": "SLIMEFUN:ENDER_LILY_SEEDS",
-      "type": "CUSTOM",
-      "material": "CHORUS_FLOWER",
+      "id": "infusion_catalyst",
+      "item": "slimefun:infusion_catalyst",
+      "displayName": "Infusion Catalyst",
       "lore": [
-        "&7Plant on end stone to grow Ender Lily.",
-        "&7Harvest for Ender Essence."
+        "Catalyst for gear infusions",
+        "Not consumed during infusion"
       ],
-      "recipe": [
-        "MINECRAFT:CHORUS_FLOWER", "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:CHORUS_FLOWER",
-        "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:ENDER_PEARL", "SLIMEFUN:MYSTICAL_ESSENCE",
-        "MINECRAFT:CHORUS_FLOWER", "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:CHORUS_FLOWER"
-      ],
-      "category": "ALCHIMIA_PLANTS"
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          { "item": "minecraft:amethyst_shard" },
+          { "item": "minecraft:echo_shard" },
+          { "item": "minecraft:amethyst_shard" },
+          { "item": "minecraft:diamond" },
+          { "item": "minecraft:nether_star", "count": 1 },
+          { "item": "minecraft:diamond" },
+          { "item": "minecraft:amethyst_shard" },
+          { "item": "minecraft:echo_shard" },
+          { "item": "minecraft:amethyst_shard" }
+        ],
+        "result": { "item": "slimefun:infusion_catalyst", "count": 1 }
+      }
     },
     {
-      "id": "ALCHIMIA_ENDER_LILY",
-      "item": "SLIMEFUN:ENDER_LILY",
-      "type": "CUSTOM",
-      "material": "CHORUS_PLANT",
+      "id": "cosmic_plant",
+      "item": "slimefun:cosmic_plant",
+      "displayName": "Cosmic Plant",
       "lore": [
-        "&7A flower from the End dimension.",
-        "&7Process in a Juicer for Ender Essence."
+        "A rare plant that glows with cosmic energy",
+        "Plant on farmland to grow",
+        "Harvest for Cosmic Petals"
       ],
-      "category": "ALCHIMIA_PLANTS"
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          { "item": "minecraft:wheat_seeds" },
+          { "item": "minecraft:glowstone_dust" },
+          { "item": "minecraft:wheat_seeds" },
+          { "item": "minecraft:ender_pearl" },
+          { "item": "minecraft:nether_star", "count": 1 },
+          { "item": "minecraft:ender_pearl" },
+          { "item": "minecraft:wheat_seeds" },
+          { "item": "minecraft:glowstone_dust" },
+          { "item": "minecraft:wheat_seeds" }
+        ],
+        "result": { "item": "slimefun:cosmic_plant", "count": 1 }
+      },
+      "plantable": {
+        "seed": "slimefun:cosmic_plant",
+        "crop": "slimefun:cosmic_crop",
+        "growthStages": 8,
+        "bonemeal": true,
+        "lightLevel": 9,
+        "soil": "minecraft:farmland"
+      }
     },
     {
-      "id": "ALCHIMIA_ENDER_ESSENCE",
-      "item": "SLIMEFUN:ENDER_ESSENCE",
-      "type": "CUSTOM",
-      "material": "ENDER_PEARL",
+      "id": "astral_plant",
+      "item": "slimefun:astral_plant",
+      "displayName": "Astral Plant",
       "lore": [
-        "&7Essence of the End.",
-        "&7Used in Divine Altar transmutations."
+        "A mysterious plant connected to the astral plane",
+        "Plant on farmland to grow",
+        "Harvest for Astral Petals"
       ],
-      "category": "ALCHIMIA_ESSENCES"
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          { "item": "minecraft:wheat_seeds" },
+          { "item": "minecraft:echo_shard" },
+          { "item": "minecraft:wheat_seeds" },
+          { "item": "minecraft:ender_eye" },
+          { "item": "minecraft:nether_star", "count": 1 },
+          { "item": "minecraft:ender_eye" },
+          { "item": "minecraft:wheat_seeds" },
+          { "item": "minecraft:echo_shard" },
+          { "item": "minecraft:wheat_seeds" }
+        ],
+        "result": { "item": "slimefun:astral_plant", "count": 1 }
+      },
+      "plantable": {
+        "seed": "slimefun:astral_plant",
+        "crop": "slimefun:astral_crop",
+        "growthStages": 8,
+        "bonemeal": true,
+        "lightLevel": 7,
+        "soil": "minecraft:farmland"
+      }
     },
     {
-      "id": "ALCHIMIA_LIFE_ESSENCE",
-      "item": "SLIMEFUN:LIFE_ESSENCE",
-      "type": "CUSTOM",
-      "material": "HEART_OF_THE_SEA",
+      "id": "void_plant",
+      "item": "slimefun:void_plant",
+      "displayName": "Void Plant",
       "lore": [
-        "&7Essence of life itself.",
-        "&7Combined at Divine Altar for transmutations."
+        "A dark plant that seems to absorb light",
+        "Plant on farmland to grow",
+        "Harvest for Void Petals"
       ],
-      "recipe": [
-        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE",
-        "SLIMEFUN:AETHER_ESSENCE", "MINECRAFT:HEART_OF_THE_SEA", "SLIMEFUN:ENDER_ESSENCE",
-        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE"
-      ],
-      "category": "ALCHIMIA_ESSENCES"
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          { "item": "minecraft:wheat_seeds" },
+          { "item": "minecraft:obsidian" },
+          { "item": "minecraft:wheat_seeds" },
+          { "item": "minecraft:echo_shard" },
+          { "item": "minecraft:nether_star", "count": 1 },
+          { "item": "minecraft:echo_shard" },
+          { "item": "minecraft:wheat_seeds" },
+          { "item": "minecraft:obsidian" },
+          { "item": "minecraft:wheat_seeds" }
+        ],
+        "result": { "item": "slimefun:void_plant", "count": 1 }
+      },
+      "plantable": {
+        "seed": "slimefun:void_plant",
+        "crop": "slimefun:void_crop",
+        "growthStages": 8,
+        "bonemeal": true,
+        "lightLevel": 0,
+        "soil": "minecraft:farmland"
+      }
     },
     {
-      "id": "ALCHIMIA_DEATH_ESSENCE",
-      "item": "SLIMEFUN:DEATH_ESSENCE",
-      "type": "CUSTOM",
-      "material": "WITHER_SKELETON_SKULL",
+      "id": "cosmic_crop",
+      "item": "slimefun:cosmic_crop",
+      "displayName": "Cosmic Crop",
       "lore": [
-        "&7Essence of death and decay.",
-        "&7Combined at Divine Altar for transmutations."
+        "Fully grown cosmic plant",
+        "Break to harvest Cosmic Petals"
       ],
-      "recipe": [
-        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE",
-        "SLIMEFUN:NETHER_ESSENCE", "MINECRAFT:WITHER_SKELETON_SKULL", "SLIMEFUN:AETHER_ESSENCE",
-        "SLIMEFUN:ENDER_ESSENCE", "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:NETHER_ESSENCE"
-      ],
-      "category": "ALCHIMIA_ESSENCES"
+      "hidden": true
     },
     {
-      "id": "ALCHIMIA_MOLTEN_MYSTERY_METAL",
-      "item": "SLIMEFUN:MOLTEN_MYSTERY_METAL",
-      "type": "CUSTOM",
-      "material": "NETHERITE_SCRAP",
-      "lore: [
-        "&7A mysterious molten metal.",
-        "&7Crafted at the Divine Altar."
-      ],
-      "category": "ALCHIMIA_ALTARS"
-    },
-    {
-      "id": "ALCHIMIA_ORNATE_CAULDRON",
-      "item": "SLIMEFUN:ORNATE_CAULDRON",
-      "type": "CUSTOM",
-      "material": "CAULDRON",
+      "id": "astral_crop",
+      "item": "slimefun:astral_crop",
+      "displayName": "Astral Crop",
       "lore": [
-        "&7An ornate cauldron for advanced brewing.",
-        "&7Crafted at the Divine Altar."
+        "Fully grown astral plant",
+        "Break to harvest Astral Petals"
       ],
-      "category": "ALCHIMIA_ALTARS"
+      "hidden": true
     },
     {
-      "id": "ALCHIMIA_COSMIC_POTION_1",
-      "item": "SLIMEFUN:COSMIC_POTION_1",
-      "type": "CUSTOM",
-      "material": "POTION",
-      "potion": "SLIMEFUN:COSMIC_STRENGTH",
+      "id": "void_crop",
+      "item": "slimefun:void_crop",
+      "displayName": "Void Crop",
       "lore": [
-        "&7Grants Cosmic Strength III (5:00).",
-        "&7Brewed in the Cosmic Cauldron."
+        "Fully grown void plant",
+        "Break to harvest Void Petals"
       ],
-      "category": "ALCHIMIA_POTIONS"
+      "hidden": true
     },
     {
-      "id": "ALCHIMIA_COSMIC_POTION_2",
-      "item": "SLIMEFUN:COSMIC_POTION_2",
-      "type": "CUSTOM",
-      "material": "POTION",
-      "potion": "SLIMEFUN:COSMIC_SPEED",
+      "id": "cosmic_petal",
+      "item": "slimefun:cosmic_petal",
+      "displayName": "Cosmic Petal",
       "lore": [
-        "&7Grants Cosmic Speed III (5:00).",
-        "&7Brewed in the Cosmic Cauldron."
+        "Glows with cosmic energy",
+        "Process in a Juicer for Cosmic Essence"
       ],
-      "category": "ALCHIMIA_POTIONS"
+      "recipe": {
+        "type": "slimefun:juicer",
+        "ingredients": [
+          { "item": "slimefun:cosmic_petal", "count": 4 }
+        ],
+        "result": { "item": "slimefun:cosmic_essence", "count": 1 },
+        "energy": 100
+      }
     },
     {
-      "id": "ALCHIMIA_COSMIC_POTION_3",
-      "item": "SLIMEFUN:COSMIC_POTION_3",
-      "type": "CUSTOM",
-      "material": "POTION",
-      "potion": "SLIMEFUN:COSMIC_REGENERATION",
+      "id": "astral_petal",
+      "item": "slimefun:astral_petal",
+      "displayName": "Astral Petal",
       "lore": [
-        "&7Grants Cosmic Regeneration II (2:00).",
-        "&7Brewed in the Cosmic Cauldron."
+        "Shimmers with astral light",
+        "Process in a Juicer for Astral Essence"
       ],
-      "category": "ALCHIMIA_POTIONS"
+      "recipe": {
+        "type": "slimefun:juicer",
+        "ingredients": [
+          { "item": "slimefun:astral_petal", "count": 4 }
+        ],
+        "result": { "item": "slimefun:astral_essence", "count": 1 },
+        "energy": 100
+      }
     },
     {
-      "id": "ALCHIMIA_INFUSION_CATALYST_1",
-      "item": "SLIMEFUN:INFUSION_CATALYST_1",
-      "type": "CUSTOM",
-      "material": "DIAMOND",
+      "id": "void_petal",
+      "item": "slimefun:void_petal",
+      "displayName": "Void Petal",
       "lore": [
-        "&7Catalyst for Sword Infusion.",
-        "&7Not consumed on invalid gear."
+        "Absorbs all light around it",
+        "Process in a Juicer for Void Essence"
       ],
-      "category": "ALCHIMIA_INFUSIONS"
+      "recipe": {
+        "type": "slimefun:juicer",
+        "ingredients": [
+          { "item": "slimefun:void_petal", "count": 4 }
+        ],
+        "result": { "item": "slimefun:void_essence", "count": 1 },
+        "energy": 100
+      }
     },
     {
-      "id": "ALCHIMIA_INFUSION_CATALYST_2",
-      "item": "SLIMEFUN:INFUSION_CATALYST_2",
-      "type": "CUSTOM",
-      "material": "NETHERITE_INGOT",
+      "id": "cosmic_essence",
+      "item": "slimefun:cosmic_essence",
+      "displayName": "Cosmic Essence",
       "lore": [
-        "&7Catalyst for Armor Infusion.",
-        "&7Not consumed on invalid gear."
-      ],
-      "category": "ALCHIMIA_INFUSIONS"
+        "Concentrated cosmic energy",
+        "Used in the Cosmic Cauldron"
+      ]
     },
     {
-      "id": "ALCHIMIA_INFUSION_CATALYST_3",
-      "item": "SLIMEFUN:INFUSION_CATALYST_3",
-      "type": "CUSTOM",
-      "material": "HEART_OF_THE_SEA",
+      "id": "astral_essence",
+      "item": "slimefun:astral_essence",
+      "displayName": "Astral Essence",
       "lore": [
-        "&7Catalyst for Tool Infusion.",
-        "&7Not consumed on invalid gear."
-      ],
-      "category": "ALCHIMIA_INFUSIONS"
+        "Concentrated astral energy",
+        "Used in the Cosmic Cauldron"
+      ]
     },
     {
-      "id": "ALCHIMIA_INFUSION_CATALYST_4",
-      "item": "SLIMEFUN:INFUSION_CATALYST_4",
-      "type": "CUSTOM",
-      "material": "ELYTRA",
+      "id": "void_essence",
+      "item": "slimefun:void_essence",
+      "displayName": "Void Essence",
       "lore": [
-        "&7Catalyst for Elytra Infusion.",
-        "&7Not consumed on invalid gear."
-      ],
-      "category": "ALCHIMIA_INFUSIONS"
+        "Concentrated void energy",
+        "Used in the Cosmic Cauldron"
+      ]
     },
     {
-      "id": "ALCHIMIA_INFUSION_CATALYST_5",
-      "item": "SLIMEFUN:INFUSION_CATALYST_5",
-      "type": "CUSTOM",
-      "material": "TOTEM_OF_UNDYING",
+      "id": "potion_of_cosmic_power",
+      "item": "slimefun:potion_of_cosmic_power",
+      "displayName": "Potion of Cosmic Power",
       "lore": [
-        "&7Catalyst for Totem Infusion.",
-        "&7Not consumed on invalid gear."
+        "Grants immense strength and speed",
+        "Brewed in the Cosmic Cauldron"
       ],
-      "category": "ALCHIMIA_INFUSIONS"
+      "potionEffects": [
+        { "effect": "minecraft:strength", "amplifier": 2, "duration": 6000 },
+        { "effect": "minecraft:speed", "amplifier": 2, "duration": 6000 },
+        { "effect": "minecraft:resistance", "amplifier": 1, "duration": 6000 }
+      ]
     },
     {
-      "id": "ALCHIMIA_INFUSION_CATALYST_6",
-      "item": "SLIMEFUN:INFUSION_CATALYST_6",
-      "type": "CUSTOM",
-      "material": "NETHER_STAR",
+      "id": "potion_of_astral_walking",
+      "item": "slimefun:potion_of_astral_walking",
+      "displayName": "Potion of Astral Walking",
       "lore": [
-        "&7Catalyst for Bow Infusion.",
-        "&7Not consumed on invalid gear."
+        "Allows walking on air and phasing through walls",
+        "Brewed in the Cosmic Cauldron"
       ],
-      "category": "ALCHIMIA_INFUSIONS"
+      "potionEffects": [
+        { "effect": "minecraft:levitation", "amplifier": 0, "duration": 3600 },
+        { "effect": "minecraft:slow_falling", "amplifier": 0, "duration": 3600 },
+        { "effect": "minecraft:night_vision", "amplifier": 0, "duration": 3600 }
+      ]
     },
     {
-      "id": "ALCHIMIA_INFUSION_CATALYST_7",
-      "item": "SLIMEFUN:INFUSION_CATALYST_7",
-      "type": "CUSTOM",
-      "material": "TRIDENT",
+      "id": "potion_of_void_touch",
+      "item": "slimefun:potion_of_void_touch",
+      "displayName": "Potion of Void Touch",
       "lore": [
-        "&7Catalyst for Trident Infusion.",
-        "&7Not consumed on invalid gear."
+        "Attacks ignore armor and shields",
+        "Brewed in the Cosmic Cauldron"
       ],
-      "category": "ALCHIMIA_INFUSIONS"
-    },
-    {
-      "id": "ALCHIMIA_INFUSION_CATALYST_8",
-      "item": "SLIMEFUN:INFUSION_CATALYST_8",
-      "type": "CUSTOM",
-      "material": "SHIELD",
-      "lore": [
-        "&7Catalyst for Shield Infusion.",
-        "&7Not consumed on invalid gear."
-      ],
-      "category": "ALCHIMIA_INFUSIONS"
-    },
-    {
-      "id": "ALCHIMIA_INFUSION_CATALYST_9",
-      "item": "SLIMEFUN:INFUSION_CATALYST_9",
-      "type": "CUSTOM",
-      "material": "CARVED_PUMPKIN",
-      "lore": [
-        "&7Catalyst for Helmet Infusion.",
-        "&7Not consumed on invalid gear."
-      ],
-      "category": "ALCHIMIA_INFUSIONS"
-    },
-    {
-      "id": "ALCHIMIA_TOTEM_OF_INFUSION",
-      "item": "SLIMEFUN:TOTEM_OF_INFUSION",
-      "type": "CUSTOM",
-      "material": "TOTEM_OF_UNDYING",
-      "lore": [
-        "&7A totem infused with alchemical power.",
-        "&7Stores up to 8 infusion charges.",
-        "&7Right-click to consume a charge for effect."
-      ],
-      "recipe": [
-        "SLIMEFUN:INFUSION_CATALYST_5", "SLIMEFUN:LIFE_ESSENCE", "SLIMEFUN:INFUSION_CATALYST_5",
-        "SLIMEFUN:LIFE_ESSENCE", "MINECRAFT:TOTEM_OF_UNDYING", "SLIMEFUN:LIFE_ESSENCE",
-        "SLIMEFUN:INFUSION_CATALYST_5", "SLIMEFUN:LIFE_ESSENCE", "SLIMEFUN:INFUSION_CATALYST_5"
-      ],
-      "category": "ALCHIMIA_INFUSIONS"
+      "potionEffects": [
+        { "effect": "minecraft:wither", "amplifier": 1, "duration": 2400 },
+        { "effect": "minecraft:blindness", "amplifier": 0, "duration": 2400 },
+        { "effect": "minecraft:darkness", "amplifier": 0, "duration": 2400 }
+      ]
     }
   ],
   "recipes": [
     {
-      "type": "DIVINE_ALTAR",
-      "machine": "ALCHIMIA_DIVINE_ALTAR",
-      "input": [
-        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:AETHER_ESSENCE",
-        "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:LIFE_ESSENCE", "SLIMEFUN:NETHER_ESSENCE",
-        "SLIMEFUN:ENDER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE"
-      ],
-      "output": "SLIMEFUN:MOLTEN_MYSTERY_METAL",
-      "time": 200
-    },
-    {
-      "type": "DIVINE_ALTAR",
-      "machine": "ALCHIMIA_DIVINE_ALTAR",
-      "input": [
-        "MINECRAFT:CAULDRON", "SLIMEFUN:MYSTICAL_FLOWER", "MINECRAFT:CAULDRON",
-        "SLIMEFUN:MYSTICAL_FLOWER", "SLIMEFUN:ALTAR_CORE", "SLIMEFUN:MYSTICAL_FLOWER",
-        "MINECRAFT:CAULDRON", "SLIMEFUN:MYSTICAL_FLOWER", "MINECRAFT:CAULDRON"
-      ],
-      "output": "SLIMEFUN:ORNATE_CAULDRON",
-      "time": 200
-    },
-    {
-      "type": "DIVINE_ALTAR",
-      "machine": "ALCHIMIA_DIVINE_ALTAR",
-      "input": [
-        "SLIMEFUN:DIVINE_ALTAR", "SLIMEFUN:COSMIC_CAULDRON", "SLIMEFUN:DIVINE_ALTAR",
-        "SLIMEFUN:COSMIC_CAULDRON", "SLIMEFUN:ALTAR_CORE", "SLIMEFUN:COSMIC_CAULDRON",
-        "SLIMEFUN:DIVINE_ALTAR", "SLIMEFUN:COSMIC_CAULDRON", "SLIMEFUN:DIVINE_ALTAR"
-      ],
-      "output": "SLIMEFUN:ALTAR_OF_INFUSION",
-      "time": 400
-    },
-    {
-      "type": "DIVINE_ALTAR",
-      "machine": "ALCHIMIA_DIVINE_ALTAR",
-      "input": [
-        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE",
-        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:DEATH_ESSENCE", "SLIMEFUN:ENDER_ESSENCE",
-        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE"
-      ],
-      "output": "SLIMEFUN:LIFE_ESSENCE",
-      "time": 200
-    },
-    {
-      "type": "DIVINE_ALTAR",
-      "machine": "ALCHIMIA_DIVINE_ALTAR",
-      "input": [
-        "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE", "SLIMEFUN:AETHER_ESSENCE",
-        "SLIMEFUN:ENDER_ESSENCE", "SLIMEFUN:LIFE_ESSENCE", "SLIMEFUN:AETHER_ESSENCE",
-        "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE", "SLIMEFUN:AETHER_ESSENCE"
-      ],
-      "output": "SLIMEFUN:DEATH_ESSENCE",
-      "time": 200
-    },
-    {
-      "type": "DIVINE_ALTAR",
-      "machine": "ALCHIMIA_DIVINE_ALTAR",
-      "input": [
-        "MINECRAFT:GOLD_INGOT", "SLIMEFUN:AETHER_ESSENCE", "MINECRAFT:GOLD_INGOT",
-        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:MYSTICAL_ESSENCE", "SLIMEFUN:AETHER_ESSENCE",
-        "MINECRAFT:GOLD_INGOT", "SLIMEFUN:AETHER_ESSENCE", "MINECRAFT:GOLD_INGOT"
-      ],
-      "output": "SLIMEFUN:ENCHANTED_GOLD",
-      "time": 100
-    },
-    {
-      "type": "DIVINE_ALTAR",
-      "machine": "ALCHIMIA_DIVINE_ALTAR",
-      "input": [
-        "MINECRAFT:IRON_INGOT", "SLIMEFUN:NETHER_ESSENCE", "MINECRAFT:IRON_INGOT",
-        "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:MYSTICAL_ESSENCE", "SLIMEFUN:NETHER_ESSENCE",
-        "MINECRAFT:IRON_INGOT", "SLIMEFUN:NETHER_ESSENCE", "MINECRAFT:IRON_INGOT"
-      ],
-      "output": "SLIMEFUN:ENCHANTED_IRON",
-      "time": 100
-    },
-    {
-      "type": "DIVINE_ALTAR",
-      "machine": "ALCHIMIA_DIVINE_ALTAR",
-      "input": [
-        "MINECRAFT:DIAMOND", "SLIMEFUN:ENDER_ESSENCE", "MINECRAFT:DIAMOND",
-        "SLIMEFUN:ENDER_ESSENCE", "SLIMEFUN:MYSTICAL_ESSENCE", "SLIMEFUN:ENDER_ESSENCE",
-        "MINECRAFT:DIAMOND", "SLIMEFUN:ENDER_ESSENCE", "MINECRAFT:DIAMOND"
-      ],
-      "output": "SLIMEFUN:ENCHANTED_DIAMOND",
-      "time": 100
-    },
-    {
-      "type": "COSMIC_CAULDRON",
-      "machine": "ALCHIMIA_COSMIC_CAULDRON",
-      "input": [
-        "MINECRAFT:POTION", "SLIMEFUN:AETHER_ESSENCE", "MINECRAFT:BLAZE_POWDER",
-        "SLIMEFUN:NETHER_ESSENCE", "MINECRAFT:GHAST_TEAR", "SLIMEFUN:ENDER_ESSENCE",
-        "MINECRAFT:MAGMA_CREAM", "SLIMEFUN:LIFE_ESSENCE", "MINECRAFT:GLISTERING_MELON_SLICE"
-      ],
-      "output": "SLIMEFUN:COSMIC_POTION_1",
-      "time": 300
-    },
-    {
-      "type": "COSMIC_CAULDRON",
-      "machine": "ALCHIMIA_COSMIC_CAULDRON",
-      "input": [
-        "MINECRAFT:POTION", "SLIMEFUN:ENDER_ESSENCE", "MINECRAFT:SUGAR",
-        "SLIMEFUN:AETHER_ESSENCE", "MINECRAFT:RABBIT_FOOT", "SLIMEFUN:NETHER_ESSENCE",
-        "MINECRAFT:GLOWSTONE_DUST", "SLIMEFUN:LIFE_ESSENCE", "MINECRAFT:REDSTONE"
-      ],
-      "output": "SLIMEFUN:COSMIC_POTION_2",
-      "time": 300
-    },
-    {
-      "type": "COSMIC_CAULDRON",
-      "machine": "ALCHIMIA_COSMIC_CAULDRON",
-      "input": [
-        "MINECRAFT:POTION", "SLIMEFUN:LIFE_ESSENCE", "MINECRAFT:GHAST_TEAR",
-        "SLIMEFUN:AETHER_ESSENCE", "MINECRAFT:GOLDEN_CARROT", "SLIMEFUN:NETHER_ESSENCE",
-        "MINECRAFT:GLISTERING_MELON_SLICE", "SLIMEFUN:ENDER_ESSENCE", "MINECRAFT:HEART_OF_THE_SEA"
-      ],
-      "output": "SLIMEFUN:COSMIC_POTION_3",
-      "time": 300
-    },
-    {
-      "type": "ALTAR_OF_INFUSION",
-      "machine": "ALCHIMIA_ALTAR_OF_INFUSION",
-      "input": [
-        "SLIMEFUN:INFUSION_CATALYST_1", "AIR
+      "type": "divine_altar",
+      "id": "divine_altar_transmute_iron_to_gold",
+      "ingredients": [
+        { "item": "minecraft:iron_ingot", "
