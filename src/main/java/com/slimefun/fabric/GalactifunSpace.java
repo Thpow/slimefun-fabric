@@ -621,8 +621,8 @@ public final class GalactifunSpace {
             if (level.getRandom().nextInt(100) >= 50) {
                 return;
             }
-            int x = (chunk.getPos().getX() << 4) + level.getRandom().nextInt(16);
-            int z = (chunk.getPos().getZ() << 4) + level.getRandom().nextInt(16);
+            int x = (chunk.getPos().x() << 4) + level.getRandom().nextInt(16);
+            int z = (chunk.getPos().z() << 4) + level.getRandom().nextInt(16);
             int y = 1 + level.getRandom().nextInt(40);
             int size = 2 + level.getRandom().nextInt(5);
             int placed = 0;
