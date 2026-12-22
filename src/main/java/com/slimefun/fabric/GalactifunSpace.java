@@ -1001,21 +1001,57 @@ public final class GalactifunSpace {
                 openRocketSelector(serverPlayer, level, hit.getBlockPos(), id);
                 return InteractionResult.FAIL;
             }
-            if ("GF_PLANETARY_ANALYZER".equals(id) || "GF_OBSERVATORY".equals(id)) {
+            if ("GF_PLANETARY_ANALYZER".equals(id)) {
                 Planet current = BY_DIM.get(level.dimension().identifier().toString());
                 if (current == null) {
                     serverPlayer.sendSystemMessage(Component.literal("You must be on a planet to use this!"));
                     return InteractionResult.FAIL;
                 }
-                if ("GF_PLANETARY_ANALYZER".equals(id)) {
-                    GalactifunKnowledge.analyze(serverPlayer, current);
-                } else {
-                    GalactifunKnowledge.observe(serverPlayer, current);
+                GalactifunKnowledge.analyze(serverPlayer, current);
+                return InteractionResult.FAIL;
+            }
+            // upstream Observatory is a multiblock structure (MultiBlockMachine):
+            // side columns iron_block/piston/iron_block, center piston/lunar-glass/piston —
+            // clicking the observatory block only fires when the structure stands
+            if ("GF_OBSERVATORY".equals(id)) {
+                Planet current = BY_DIM.get(level.dimension().identifier().toString());
+                if (current == null) {
+                    serverPlayer.sendSystemMessage(Component.literal("You must be on a planet to use this!"));
+                    return InteractionResult.FAIL;
                 }
+                if (!observatoryStructure(level, hit.getBlockPos())) {
+                    serverPlayer.sendSystemMessage(Component.literal(
+                            "The observatory requires its structure: piston columns capped with iron blocks."));
+                    return InteractionResult.FAIL;
+                }
+                GalactifunKnowledge.observe(serverPlayer, current);
                 return InteractionResult.FAIL;
             }
             return InteractionResult.PASS;
         });
+    }
+
+    /** Upstream Observatory multiblock: a 3-wide vertical wall — side columns
+     *  iron_block/piston/iron_block, center column piston/(lunar glass)/piston.
+     *  The clicked observatory block sits at the wall center; either horizontal
+     *  axis is accepted. */
+    private static boolean observatoryStructure(Level level, net.minecraft.core.BlockPos center) {
+        for (net.minecraft.core.Direction axis : new net.minecraft.core.Direction[] {
+                net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.EAST}) {
+            if (observatoryColumn(level, center.relative(axis))
+                    && observatoryColumn(level, center.relative(axis.getOpposite()))
+                    && level.getBlockState(center.above()).is(net.minecraft.world.level.block.Blocks.PISTON)
+                    && level.getBlockState(center.below()).is(net.minecraft.world.level.block.Blocks.PISTON)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean observatoryColumn(Level level, net.minecraft.core.BlockPos mid) {
+        return level.getBlockState(mid).is(net.minecraft.world.level.block.Blocks.PISTON)
+                && level.getBlockState(mid.above()).is(net.minecraft.world.level.block.Blocks.IRON_BLOCK)
+                && level.getBlockState(mid.below()).is(net.minecraft.world.level.block.Blocks.IRON_BLOCK);
     }
 
     // ---- rocket block state ----
