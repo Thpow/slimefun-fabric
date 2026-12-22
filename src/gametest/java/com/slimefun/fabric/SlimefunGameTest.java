@@ -2743,4 +2743,99 @@ public final class SlimefunGameTest {
         for (var plate : java.util.List.of(pos, pos.above(3))) storage.removeBlock(dim, plate.getX(), plate.getY(), plate.getZ());
         helper.succeed();
     }
+
+    /** ExtraTools machine-table parity: upstream Vaporizer water -> bucket + 4 salt
+     *  takes 8 seconds (16 Slimefun ticks), and the Cobblestone Generator works
+     *  once every two Slimefun ticks for exactly 32 J per cobblestone. */
+    @GameTest(maxTicks = 40)
+    public void extraToolsMachineTimingParity(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+
+        BlockPos vaporizer = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos regulator = vaporizer.east();
+        BlockPos capacitor = vaporizer.east(2);
+        String vaporizerKey = com.slimefun.fabric.electric.Electric.posKey(dim, vaporizer);
+        String regulatorKey = com.slimefun.fabric.electric.Electric.posKey(dim, regulator);
+        String capacitorKey = com.slimefun.fabric.electric.Electric.posKey(dim, capacitor);
+        storage.putBlock(dim, vaporizer.getX(), vaporizer.getY(), vaporizer.getZ(), "VAPORIZER");
+        storage.putBlock(dim, regulator.getX(), regulator.getY(), regulator.getZ(), "ENERGY_REGULATOR");
+        storage.putBlock(dim, capacitor.getX(), capacitor.getY(), capacitor.getZ(), "MEDIUM_CAPACITOR");
+        storage.setCharge(capacitorKey, 512);
+
+        var input = new net.minecraft.nbt.ListTag();
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.WATER_BUCKET)));
+        storage.machineState(vaporizerKey).put("in", input);
+        storage.touchMachines();
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        for (int i = 0; i < 15; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        var state = storage.machineState(vaporizerKey);
+        helper.assertValueEqual(state.getIntOr("progress_max", 0), 16, "vaporizer progress ticks");
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
+                "water vaporization must not finish before 16 machine ticks");
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        boolean bucket = false;
+        int salt = 0;
+        for (net.minecraft.nbt.Tag tag : storage.machineState(vaporizerKey).getListOrEmpty("out")) {
+            ItemStack out = com.slimefun.fabric.electric.Electric.decodeStack(tag.asCompound().orElse(new net.minecraft.nbt.CompoundTag()));
+            bucket |= out.is(Items.BUCKET);
+            if ("SALT".equals(SlimefunItems.idOf(out))) {
+                salt += out.getCount();
+            }
+        }
+        helper.assertTrue(bucket && salt == 4, "water bucket should vaporize to bucket + 4 salt");
+        helper.assertValueEqual(storage.charge(capacitorKey), 512 - 17 * 16,
+                "vaporizer should consume 16 J for each active machine tick");
+
+        BlockPos generator = helper.absolutePos(new BlockPos(1, 1, 4));
+        BlockPos generatorRegulator = generator.south();
+        BlockPos generatorCapacitor = generator.south(2);
+        String generatorKey = com.slimefun.fabric.electric.Electric.posKey(dim, generator);
+        String generatorRegulatorKey = com.slimefun.fabric.electric.Electric.posKey(dim, generatorRegulator);
+        String generatorCapacitorKey = com.slimefun.fabric.electric.Electric.posKey(dim, generatorCapacitor);
+        storage.putBlock(dim, generator.getX(), generator.getY(), generator.getZ(), "COBBLESTONE_GENERATOR");
+        storage.putBlock(dim, generatorRegulator.getX(), generatorRegulator.getY(), generatorRegulator.getZ(), "ENERGY_REGULATOR");
+        storage.putBlock(dim, generatorCapacitor.getX(), generatorCapacitor.getY(), generatorCapacitor.getZ(), "MEDIUM_CAPACITOR");
+        storage.setCharge(generatorCapacitorKey, 64);
+
+        ExtraToolsMechanics.tick(server);
+        int firstCount = countCobble(storage.machineState(generatorKey));
+        int firstCharge = storage.charge(generatorCapacitorKey);
+        ExtraToolsMechanics.tick(server);
+        int secondCount = countCobble(storage.machineState(generatorKey));
+        ExtraToolsMechanics.tick(server);
+        int thirdCount = countCobble(storage.machineState(generatorKey));
+        helper.assertTrue(firstCount == 1 && secondCount == 1 && thirdCount == 2,
+                "cobblestone generator should produce on every second machine tick: "
+                        + firstCount + "/" + secondCount + "/" + thirdCount);
+        helper.assertTrue(firstCharge == 32 && storage.charge(generatorCapacitorKey) == 0,
+                "each generated cobblestone should consume exactly 32 J");
+
+        for (BlockPos pos : List.of(vaporizer, regulator, capacitor, generator, generatorRegulator, generatorCapacitor)) {
+            storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+        }
+        for (String key : List.of(vaporizerKey, regulatorKey, capacitorKey, generatorKey, generatorRegulatorKey, generatorCapacitorKey)) {
+            storage.clearCharge(key);
+            storage.clearMachineState(key);
+        }
+        helper.succeed();
+    }
+
+    private static int countCobble(net.minecraft.nbt.CompoundTag state) {
+        int count = 0;
+        for (net.minecraft.nbt.Tag tag : state.getListOrEmpty("out")) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(tag.asCompound().orElse(new net.minecraft.nbt.CompoundTag()));
+            if (stack.is(Items.COBBLESTONE)) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
 }
