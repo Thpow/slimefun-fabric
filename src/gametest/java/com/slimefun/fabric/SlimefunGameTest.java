@@ -6418,6 +6418,32 @@ public final class SlimefunGameTest {
 
 
     @GameTest(maxTicks = 40)
+    public void galactifunAssemblyTableCraftsRocket(GameTestHelper helper) {
+        // upstream assembly table: 6x6 grid crafting; verify tier-one rocket grid assembles
+        net.minecraft.nbt.CompoundTag state = new net.minecraft.nbt.CompoundTag();
+        state.putInt("joules", InfinityExpansionMechanics.COST);
+        var book = InfinityExpansionMechanics.book("GF_ASSEMBLY_TABLE");
+        helper.assertTrue(book != null, "assembly table book must exist");
+        String shape = book.getAsJsonObject("recipes").get("GF_ROCKET_TIER_ONE")
+                .getAsString().replace(" ", "");
+        var key = book.getAsJsonObject("key");
+        for (int i = 0; i < shape.length(); i++) {
+            char symbol = shape.charAt(i);
+            if (symbol != '.') {
+                InfinityExpansionMechanics.write(state, "in", i,
+                        SlimefunItems.stack(key.get(String.valueOf(symbol)).getAsString()));
+            }
+        }
+        helper.assertTrue(InfinityExpansionMechanics.craft(state, "GF_ASSEMBLY_TABLE"),
+                "charged assembly table should craft the rocket");
+        helper.assertTrue("GF_ROCKET_TIER_ONE".equals(SlimefunItems.idOf(
+                InfinityExpansionMechanics.read(state, "out", 0))),
+                "assembly table should output the tier-one rocket, got "
+                        + SlimefunItems.idOf(InfinityExpansionMechanics.read(state, "out", 0)));
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void litexRecyclerProducesScrap(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream Recycler: any input item consumed, 10 progress units, 1 scrap out
         var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickMachine",
