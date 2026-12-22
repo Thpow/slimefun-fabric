@@ -8371,6 +8371,22 @@
             }
           ]
         }
+      ],
+      "ClayExperimentTable": [
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "CT_ELEMENT_SILICON",
+              "count": 5
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_CLAY_SILICON_INGOT"
+            }
+          ]
+        }
       ]
     }
   }
