@@ -195,6 +195,15 @@ public final class SlimefunBlocks {
                                     BlockStateProperties.ROTATION_16, rot), 3);
                         }
                     }
+                    // polymer-style visual carrier: some machines render through
+                    // unused note_block states retextured in the resource pack
+                    if (p.sfId().equals("ELECTRIC_FURNACE") && placed.is(Blocks.NOTE_BLOCK)) {
+                        level.setBlock(pos, placed
+                                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE_BLOCK_INSTRUMENT,
+                                        net.minecraft.world.level.block.state.properties.Instrument.HAT)
+                                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE, 7)
+                                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
+                    }
                     get(level).putBlock(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(), p.sfId());
                     get(level).putBlockOwner(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
                             p.owner().toString());

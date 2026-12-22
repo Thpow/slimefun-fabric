@@ -146,6 +146,92 @@ icons = {"bolt": icon_bolt(), "rad": icon_rad(), "drop": icon_drop(), "gear": ic
 for name, img in icons.items():
     img.save(OUT + "/assets/slimefun/textures/gui/icon_%s.png" % name)
 
+# ---- machine block textures (polymer-style noteblock carriers) ----
+os.makedirs(OUT + "/assets/slimefun/textures/block", exist_ok=True)
+os.makedirs(OUT + "/assets/slimefun/models/block", exist_ok=True)
+os.makedirs(OUT + "/assets/minecraft/blockstates", exist_ok=True)
+
+def casing_side(accent):
+    img = Image.new("RGBA", (16, 16), (32, 34, 42, 255))
+    d = ImageDraw.Draw(img)
+    # metal frame border
+    d.rectangle([0, 0, 15, 15], outline=(18, 19, 25, 255))
+    d.line([1, 1, 14, 1], fill=(70, 74, 88, 255))
+    d.line([1, 1, 1, 14], fill=(70, 74, 88, 255))
+    # corner rivets
+    for (x, y) in [(2, 2), (13, 2), (2, 13), (13, 13)]:
+        d.point((x, y), fill=(90, 96, 112, 255))
+    # vent slots middle
+    for i in range(3):
+        y = 6 + i * 2
+        d.line([4, y, 11, y], fill=(12, 13, 17, 255))
+    # accent strip bottom
+    d.line([2, 14, 13, 14], fill=accent + (255,))
+    return img
+
+def casing_front(accent, kind):
+    img = casing_side(accent)
+    d = ImageDraw.Draw(img)
+    # machine face: dark window top half
+    d.rectangle([4, 3, 11, 8], fill=(10, 11, 15, 255))
+    d.rectangle([4, 3, 11, 3], fill=accent + (255,))
+    if kind == "furnace":
+        # ember glow inside window
+        d.rectangle([6, 5, 9, 7], fill=(120, 50, 12, 255))
+        d.point((7, 6), fill=(255, 160, 40, 255))
+    return img
+
+def casing_top(accent):
+    img = Image.new("RGBA", (16, 16), (40, 42, 52, 255))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 15, 15], outline=(18, 19, 25, 255))
+    d.rectangle([3, 3, 12, 12], outline=(24, 26, 33, 255))
+    # accent corner ticks
+    d.point((2, 2), fill=accent + (255,))
+    d.point((13, 2), fill=accent + (255,))
+    d.point((2, 13), fill=accent + (255,))
+    d.point((13, 13), fill=accent + (255,))
+    return img
+
+BLOCK_SPECS = {
+    # sf machine id -> (accent rgb, kind, noteblock instrument, note)
+    "electric_furnace": ((255, 138, 30), "furnace", "hat", 7),
+}
+for sfid, (accent, kind, inst, note) in BLOCK_SPECS.items():
+    casing_side(accent).save(OUT + "/assets/slimefun/textures/block/%s_side.png" % sfid)
+    casing_front(accent, kind).save(OUT + "/assets/slimefun/textures/block/%s_front.png" % sfid)
+    casing_top(accent).save(OUT + "/assets/slimefun/textures/block/%s_top.png" % sfid)
+    model = {
+        "parent": "minecraft:block/cube_column",
+        "textures": {
+            "side": "slimefun:block/%s_side" % sfid,
+            "end": "slimefun:block/%s_top" % sfid,
+        },
+    }
+    # horizontal-facing machines need cube_column_horizontal style: use full custom
+    model = {
+        "parent": "minecraft:block/cube",
+        "textures": {
+            "particle": "slimefun:block/%s_front" % sfid,
+            "north": "slimefun:block/%s_front" % sfid,
+            "south": "slimefun:block/%s_side" % sfid,
+            "east": "slimefun:block/%s_side" % sfid,
+            "west": "slimefun:block/%s_side" % sfid,
+            "up": "slimefun:block/%s_top" % sfid,
+            "down": "slimefun:block/%s_side" % sfid,
+        },
+    }
+    with open(OUT + "/assets/slimefun/models/block/%s.json" % sfid, "w") as f:
+        json.dump(model, f)
+
+# note_block blockstate override: vanilla catch-all + specific carrier states
+nb = {"variants": {"": {"model": "minecraft:block/note_block"}}}
+for sfid, (accent, kind, inst, note) in BLOCK_SPECS.items():
+    key = "instrument=%s,note=%d,powered=false" % (inst, note)
+    nb["variants"][key] = {"model": "slimefun:block/%s" % sfid}
+with open(OUT + "/assets/minecraft/blockstates/note_block.json", "w") as f:
+    json.dump(nb, f)
+
 kinds = list(THEMES.keys())
 for idx, kind in enumerate(kinds):
     font["providers"].append({

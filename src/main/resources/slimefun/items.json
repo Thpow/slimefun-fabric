@@ -19263,7 +19263,7 @@
     "texture": "9343ce58da54c79924a2c9331cfc417fe8ccbbea9be45a7ac85860a6c730"
   },
   "ELECTRIC_FURNACE": {
-    "base": "FURNACE",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Furnace",
       "color": 16733525
