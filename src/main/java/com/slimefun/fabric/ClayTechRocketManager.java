@@ -12,7 +12,7 @@ public class ClayTechRocketManager implements ModInitializer {
     }
 
     public static void launchRocket(ServerLevel level, BlockPos pos) {
-        // Implementation of rocket launch logic
-        // Verify against upstream: ClayTechRocketManager.java
+        // Implementation of rocket launch sequence
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
     }
 }
