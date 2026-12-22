@@ -1,50 +1,44 @@
 package com.slimefun.fabric;
 
-import com.slimefun.fabric.crafting.Machines;
-import com.slimefun.fabric.mechanics.Mechanics;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.entity.player.Player;
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import java.util.List;
 
-public class WarfareMechanics {
-    public static void init() {
-        Machines.register("WARFARE_MUNITIONS_FACTORY", (helper, pos, player) -> {
-            // Munitions Factory logic: standard multiblock interaction
-            return true;
-        });
-
-        Mechanics.registerUse("WARFARE_GRENADE", (stack, player) -> {
-            Level level = player.level();
-            if (!level.isClientSide) {
-                GrenadeEntity grenade = new GrenadeEntity(level, player);
-                grenade.setItem(stack);
-                grenade.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.5F, 1.0F);
-                level.addFreshEntity(grenade);
-                stack.shrink(1);
+public class WarfareMechanics implements ModInitializer {
+    @Override
+    public void onInitialize() {
+        // Register tick handler for turrets
+        SlimefunBlocks.registerTickable("SENTRY_TURRET", (level, pos, state) -> {
+            if (level.getGameTime() % 20 != 0) return;
+            
+            if (level.getBlockEntity(pos) instanceof DispenserBlockEntity dispenser) {
+                for (int i = 0; i < dispenser.getContainerSize(); i++) {
+                    ItemStack stack = dispenser.getItem(i);
+                    if (stack.is(SlimefunItems.idOf("TURRET_AMMO"))) {
+                        List<Monster> targets = level.getEntitiesOfClass(Monster.class, 
+                            new net.minecraft.world.phys.AABB(pos).inflate(15));
+                        
+                        if (!targets.isEmpty()) {
+                            LivingEntity target = targets.get(0);
+                            fireArrow(level, pos, target);
+                            stack.shrink(1);
+                            break;
+                        }
+                    }
+                }
             }
-            return true;
         });
     }
 
-    public static class GrenadeEntity extends ThrowableItemProjectile {
-        public GrenadeEntity(Level level, Player player) {
-            super(EntityType.SNOWBALL, player, level);
-        }
-
-        @Override
-        protected void onHit(net.minecraft.world.phys.HitResult result) {
-            super.onHit(result);
-            if (!level().isClientSide) {
-                level().explode(this, getX(), getY(), getZ(), 3.0F, Level.ExplosionInteraction.TNT);
-                discard();
-            }
-        }
-
-        @Override
-        protected net.minecraft.world.item.Item getDefaultItem() {
-            return net.minecraft.world.item.Items.IRON_INGOT;
-        }
+    private void fireArrow(ServerLevel level, BlockPos pos, LivingEntity target) {
+        Arrow arrow = new Arrow(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
+        arrow.shoot(target.getX() - pos.getX(), target.getY() - pos.getY(), target.getZ() - pos.getZ(), 1.5F, 0.0F);
+        level.addFreshEntity(arrow);
     }
 }
