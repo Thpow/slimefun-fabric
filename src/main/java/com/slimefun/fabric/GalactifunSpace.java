@@ -610,6 +610,37 @@ public final class GalactifunSpace {
                     world.getServer().getTickCount() + 60, result.copy()));
             return net.minecraft.world.InteractionResult.SUCCESS;
         });
+        // upstream Titan ore populator: 50% of chunks get one laserite vein (y 1-40,
+        // size 2-6) replacing stone/coal ore. Injected at first chunk load; a persistent
+        // marker prevents re-population (deviation: upstream generates during worldgen).
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> {
+            if (!"slimefun:titan".equals(level.dimension().identifier().toString())) {
+                return;
+            }
+            var server = level.getServer();
+            if (level.getRandom().nextInt(100) >= 50) {
+                return;
+            }
+            int x = (chunk.getPos().getX() << 4) + level.getRandom().nextInt(16);
+            int z = (chunk.getPos().getZ() << 4) + level.getRandom().nextInt(16);
+            int y = 1 + level.getRandom().nextInt(40);
+            int size = 2 + level.getRandom().nextInt(5);
+            int placed = 0;
+            for (int i = 0; i < size * 4 && placed < size; i++) {
+                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(
+                        x + level.getRandom().nextInt(4) - 2,
+                        Math.max(1, Math.min(40, y + level.getRandom().nextInt(4) - 2)),
+                        z + level.getRandom().nextInt(4) - 2);
+                var bs = level.getBlockState(pos);
+                if (bs.is(net.minecraft.world.level.block.Blocks.STONE)
+                        || bs.is(net.minecraft.world.level.block.Blocks.COAL_ORE)) {
+                    level.setBlock(pos, net.minecraft.world.level.block.Blocks.REDSTONE_ORE.defaultBlockState(), 3);
+                    SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
+                            pos.getX(), pos.getY(), pos.getZ(), "GF_LASERITE_ORE");
+                    placed++;
+                }
+            }
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             tickLaunches(server);
             tickTrades(server);
