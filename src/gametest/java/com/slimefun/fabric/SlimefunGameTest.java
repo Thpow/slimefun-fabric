@@ -651,10 +651,19 @@ public final class SlimefunGameTest {
      *  external addon jar in run/mods. Proves the plug-together architecture. */
     @GameTest(maxTicks = 20)
     public void externalAddonJarComposes(GameTestHelper helper) {
-        helper.assertTrue(SlimefunItems.get("DYED_SMALL_BACKPACK_WHITE") != null,
-                "dyedbackpacks content must load from the external addon jar, not embedded core data");
-        helper.assertTrue(SlimefunItems.get("DYED_SMALL_BACKPACK_ORANGE") != null,
-                "dyedbackpacks variants present");
+        // one sentinel item per extracted addon — if a jar fails to load, its
+        // content silently vanishes; this makes the build notice.
+        String[][] sentinels = {
+                {"dyedbackpacks", "DYED_SMALL_BACKPACK_WHITE"},
+                {"luckyblocks", "LUCKY_BLOCK"},
+                {"slimytreetaps", "TREE_TAP"},
+                {"miniblocks", "STONEMINIBLOCK"},
+                {"extragear", "COPPER_SWORD"},
+        };
+        for (String[] s : sentinels) {
+            helper.assertTrue(SlimefunItems.get(s[1]) != null,
+                    s[0] + " content must load from the external addon jar (missing item " + s[1] + ")");
+        }
         helper.succeed();
     }
 
