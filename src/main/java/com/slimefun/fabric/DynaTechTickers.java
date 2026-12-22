@@ -36,6 +36,12 @@ public final class DynaTechTickers implements ModInitializer {
             for (String key : storage.keysWithId("DYNATECH_BARBED_WIRE")) {
                 tickBarbed(server, storage, key);
             }
+            for (String key : storage.keysWithId("DYNATECH_POTION_SPRINKLER")) {
+                tickSprinkler(server, storage, key);
+            }
+            for (String key : storage.keysWithId("DYNATECH_WIRELESS_CHARGER")) {
+                tickWirelessCharger(server, storage, key);
+            }
         });
     }
 
@@ -131,5 +137,68 @@ public final class DynaTechTickers implements ModInitializer {
             pushed = true;
         }
         if (pushed) storage.setCharge(key, storage.charge(key) - 8);
+    }
+
+    /** Upstream PotionSprinkler: a potion item in the machine (not consumed) applies its
+     *  base effect to each living entity within 10 blocks exactly once per machine. */
+    private static void tickSprinkler(net.minecraft.server.MinecraftServer server,
+            SlimefunStorage storage, String key) {
+        ServerLevel level = levelOf(server, key);
+        if (level == null) return;
+        BlockPos pos = posOf(key);
+        if (!level.hasChunkAt(pos)) return;
+        if (storage.charge(key) < 64) return;
+        var state = storage.machineState(key);
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        net.minecraft.world.item.alchemy.PotionContents contents = null;
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.is(Items.POTION)) {
+                contents = stack.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+                break;
+            }
+        }
+        if (contents == null) return;
+        String applied = state.getStringOr("sprinkler_done", "");
+        java.util.Set<String> done = new java.util.HashSet<>(java.util.Arrays.asList(applied.split(",")));
+        boolean any = false;
+        AABB box = new AABB(pos).inflate(10);
+        for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box)) {
+            String id = entity.getStringUUID();
+            if (done.contains(id)) continue;
+            for (var effect : contents.getAllEffects()) {
+                entity.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect));
+            }
+            done.add(id);
+            any = true;
+        }
+        if (any) {
+            storage.setCharge(key, storage.charge(key) - 64);
+            state.putString("sprinkler_done", String.join(",", done));
+        }
+    }
+
+    /** Upstream WirelessCharger: recharges slimefun rechargeable items in player
+     *  inventories within 10 blocks, machine energy cost per item per tick. */
+    private static void tickWirelessCharger(net.minecraft.server.MinecraftServer server,
+            SlimefunStorage storage, String key) {
+        ServerLevel level = levelOf(server, key);
+        if (level == null) return;
+        BlockPos pos = posOf(key);
+        if (!level.hasChunkAt(pos)) return;
+        if (storage.charge(key) < 16) return;
+        AABB box = new AABB(pos).inflate(16);
+        for (Player p : level.getEntitiesOfClass(Player.class, box)) {
+            for (int slot = 0; slot < p.getInventory().getContainerSize(); slot++) {
+                ItemStack stack = p.getInventory().getItem(slot);
+                if (stack.isEmpty()) continue;
+                float capacity = ItemCharge.capacityOf(stack);
+                if (capacity <= 0) continue;
+                if (ItemCharge.getCharge(stack) < capacity && storage.charge(key) >= 16) {
+                    storage.setCharge(key, storage.charge(key) - 16);
+                    ItemCharge.addCharge(stack, 16);
+                }
+            }
+        }
     }
 }
