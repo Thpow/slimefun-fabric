@@ -3707,9 +3707,12 @@ public final class SlimefunGameTest {
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, rocket);
         var hit = new net.minecraft.world.phys.BlockHitResult(
                 net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        helper.assertTrue("CT_ROCKET_LAUNCHER".equals(
+                com.slimefun.fabric.SlimefunBlocks.idAt(level, pos)),
+                "launcher id visible in storage, got " + com.slimefun.fabric.SlimefunBlocks.idAt(level, pos));
         var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
                 .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
-        helper.assertTrue(result.consumesAction(), "rocket launcher interaction must consume the click");
+        helper.assertTrue(result.consumesAction(), "rocket launcher interaction must consume the click, got " + result);
         // countdown pending: player must receive launch messages — verify by aborting:
         // switch to empty hand and let the countdown tick abort the launch
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);

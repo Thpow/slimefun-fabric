@@ -194,8 +194,14 @@ public final class SlimefunMod implements ModInitializer {
                         // accumulation across parallel test structures and starve the tick
                         // loop (LocalMobCapCalculator hot loop) — tests spawn entities explicitly
                         var rules = server.getGameRules();
-                        // NOTE: disabling mob spawning breaks summon-spell tests
-                        // (SPAWN_FIENDS/HEALING_MIST regressions) — keep natural spawns on
+                        // jstack shows NaturalSpawner.createState/LocalMobCapCalculator
+                        // saturating the server thread for the entire run — the mobcap
+                        // scan is O(entities x players) per tick and natural spawns
+                        // replenish what the cull removes. summon spells add entities
+                        // directly, which this gamerule does not gate; the earlier
+                        // regression attribution was the mock-player cull bug instead.
+                        rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS, false, server);
+                        rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MONSTERS, false, server);
                         // accumulated test-structure chunks tick forever across batches;
                         // random ticks (crop/fire/ice) are the dominant per-chunk cost and
                         // no test depends on them (growth tests invoke logic directly)
