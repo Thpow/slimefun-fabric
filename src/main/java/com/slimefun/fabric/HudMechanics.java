@@ -79,6 +79,24 @@ public class HudMechanics implements ModInitializer {
                .append(Component.literal(fmt(charge) + " / " + fmt(capacity) + " J")
                        .setStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0xFFD23C)))
                .append(Component.literal("  §8·  §f" + pct + "%  §8·  §7" + name));
+            // active craft: segmented progress bar (pipe chars — guaranteed in
+            // the vanilla font, unlike unicode blocks)
+            var st = storage.machineStateOrNull(key);
+            if (st != null) {
+                int prog = st.getIntOr("progress", 0);
+                int progMax = st.getIntOr("progress_max", 0);
+                if (prog > 0 && progMax > 0) {
+                    int segs = Math.min(10, (int) (prog * 10L / progMax));
+                    int ppct = Math.min(100, (int) (prog * 100L / progMax));
+                    var bar = Component.literal("  §8[");
+                    bar.append(Component.literal("|".repeat(segs))
+                            .setStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x55FF55)));
+                    bar.append(Component.literal("|".repeat(10 - segs))
+                            .setStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x2A2F38)));
+                    bar.append(Component.literal("§8] §a" + ppct + "%"));
+                    out.append(bar);
+                }
+            }
         } else {
             out.append(Component.literal(GEAR).setStyle(FONT)).append(Component.literal(" "))
                .append(Component.literal("§7" + name));
