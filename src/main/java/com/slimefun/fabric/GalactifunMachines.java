@@ -76,16 +76,10 @@ public final class GalactifunMachines {
                 return true;
             }
             state.putInt("progress", ticks);
-            // upstream InfinityLib MachineBlock: inputs are consumed at completion,
-            // atomically with output — while output is blocked the input stays put.
-            Ingredient activeInput = recipe.in().getFirst();
-            int activeSlot = inputSlot(inv, activeInput);
-            if (activeSlot < 0) {
-                clearOperation(state);
-                return false;
-            }
+            // upstream AContainer.findNextRecipe: inputs are consumed when the
+            // operation STARTS, so completion only pushes the pre-validated
+            // outputs (retried each tick while output slots are blocked)
             if (!output(inv, recipe.out().stream().map(Ingredient::stack).toList())) return false;
-            inv.removeItem(activeSlot, activeInput.count());
             clearOperation(state);
             return true;
         }
@@ -97,8 +91,9 @@ public final class GalactifunMachines {
             int slot = inputSlot(inv, input);
             if (slot < 0) continue;
             List<ItemStack> products = recipe.out().stream().map(Ingredient::stack).toList();
-            // upstream AContainer: the machine starts whenever inputs are present;
-            // output space is only needed when the operation completes
+            // upstream AContainer.findNextRecipe: output fit is checked before
+            // starting and inputs are consumed immediately (consumeItem)
+            inv.removeItem(slot, input.count());
             state.putInt("gf_recipe", i);
             state.putInt("progress", 1);
             state.putInt("progress_max", recipe.seconds() * 2);

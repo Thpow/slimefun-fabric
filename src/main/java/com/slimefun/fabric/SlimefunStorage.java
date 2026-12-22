@@ -243,8 +243,17 @@ public final class SlimefunStorage extends SavedData {
 
     public void putBlock(String dim, int x, int y, int z, String sfId) {
         CompoundTag blocks = data.getCompoundOrEmpty("blocks");
-        blocks.putString(blockKey(dim, x, y, z), sfId);
+        String key = blockKey(dim, x, y, z);
+        blocks.putString(key, sfId);
         data.put("blocks", blocks);
+        if (mirrorBuilt) {
+            String old = mirror.put(key, sfId);
+            if (old != null && !old.equals(sfId)) {
+                Set<String> oldSet = byId.get(old);
+                if (oldSet != null) oldSet.remove(key);
+            }
+            byId.computeIfAbsent(sfId, k -> new HashSet<>()).add(key);
+        }
         setDirty();
     }
 
@@ -329,8 +338,16 @@ public final class SlimefunStorage extends SavedData {
 
     public void removeBlock(String dim, int x, int y, int z) {
         CompoundTag blocks = data.getCompoundOrEmpty("blocks");
-        if (blocks.contains(blockKey(dim, x, y, z))) {
-            blocks.remove(blockKey(dim, x, y, z));
+        String key = blockKey(dim, x, y, z);
+        if (blocks.contains(key)) {
+            blocks.remove(key);
+            if (mirrorBuilt) {
+                String old = mirror.remove(key);
+                if (old != null) {
+                    Set<String> oldSet = byId.get(old);
+                    if (oldSet != null) oldSet.remove(key);
+                }
+            }
             setDirty();
         }
     }
@@ -380,14 +397,38 @@ public final class SlimefunStorage extends SavedData {
         return id.isEmpty() ? null : id;
     }
 
-        /** @return every tracked slimefun block as {@code "dim;x;y;z" -> slimefun_id}. */
+        /** @return every tracked slimefun block as {@code "dim;x;y;z" -> slimefun_id}.
+     *  Live read-only mirror — do not mutate; maintained alongside the NBT store so
+     *  per-tick scanners do not copy the whole map every call. */
     public Map<String, String> blockMap() {
-        Map<String, String> out = new HashMap<>();
+        ensureMirror();
+        return mirror;
+    }
+
+    private final Map<String, String> mirror = new HashMap<>();
+    private final Map<String, Set<String>> byId = new HashMap<>();
+    private boolean mirrorBuilt = false;
+
+    private void ensureMirror() {
+        if (mirrorBuilt) return;
+        mirror.clear();
+        byId.clear();
         CompoundTag blocks = data.getCompoundOrEmpty("blocks");
         for (String key : blocks.keySet()) {
-            out.put(key, blocks.getStringOr(key, ""));
+            String id = blocks.getStringOr(key, "");
+            mirror.put(key, id);
+            byId.computeIfAbsent(id, k -> new HashSet<>()).add(key);
         }
-        return out;
+        mirrorBuilt = true;
+    }
+
+    /** @return keys (copied) of tracked blocks with the given slimefun id — O(1) lookup
+     *  for per-tick scanners that would otherwise scan the entire block map. */
+    public Set<String> keysWithId(String id) {
+        ensureMirror();
+        Set<String> set = byId.get(id);
+        if (set == null || set.isEmpty()) return Set.of();
+        return new HashSet<>(set);
     }
 
     /** Mutable per-position machine state (virtual inventory + progress + fuel). */
@@ -430,6 +471,9 @@ public final class SlimefunStorage extends SavedData {
 
     /** SF4 /sf cleardata: wipes all placed-block data (player data is kept). */
     public void clearBlockData() {
+        mirrorBuilt = false;
+        mirror.clear();
+        byId.clear();
         for (String key : new String[] {
                 "blocks", "block_owners", "machines", "charge", "geo", "pedestals",
                 "block_inventories"}) {

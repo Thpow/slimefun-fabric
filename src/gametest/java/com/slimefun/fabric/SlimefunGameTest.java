@@ -3339,8 +3339,10 @@ public final class SlimefunGameTest {
         inv.setItem(0, new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
         for (int i = 3; i < 8; i++) inv.setItem(i, new ItemStack(net.minecraft.world.item.Items.STONE, 64));
         for (int i = 0; i < 19; i++) GalactifunMachines.tick(storage, key, "GF_ELECTROLYZER");
+        // upstream AContainer: input was consumed when the operation started;
+        // completion stalls on the blocked output slots without dropping anything
         helper.assertTrue(!GalactifunMachines.tick(storage, key, "GF_ELECTROLYZER") && inv.getItem(2).isEmpty()
-                && !inv.getItem(0).isEmpty(), "partial output when blocked");
+                && inv.getItem(0).isEmpty(), "input consumed at start; output retried while blocked");
         inv.setItem(3, ItemStack.EMPTY);
         GalactifunMachines.tick(storage, key, "GF_ELECTROLYZER");
         helper.assertTrue("GF_ATMOSPHERIC_GAS_WATER".equals(SlimefunItems.idOf(inv.getItem(2)))
