@@ -480,16 +480,17 @@ public final class GalactifunSpace {
         int startX = chunk.getPos().x() << 4;
         int startZ = chunk.getPos().z() << 4;
         net.minecraft.core.BlockPos best = null;
+        // chunk-local reads only — level.getBlockState inside CHUNK_GENERATE routes
+        // through getChunk and cascades/deadlocks generation (same class as the
+        // heightmap deadlock); placements write into the chunk directly
+        var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = level.getMaxY() - 1; y >= minY; y--) {
-                    net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(startX + x, y, startZ + z);
-                    if (!level.getBlockState(pos).isAir()) {
-                        if (y + 1 >= minY) {
-                            var peak = pos.above();
-                            if (best == null || peak.getY() > best.getY()) {
-                                best = peak;
-                            }
+                    pos.set(startX + x, y, startZ + z);
+                    if (!chunk.getBlockState(pos).isAir()) {
+                        if (y + 1 >= minY && (best == null || y + 1 > best.getY())) {
+                            best = new net.minecraft.core.BlockPos(startX + x, y + 1, startZ + z);
                         }
                         break;
                     }
@@ -499,11 +500,11 @@ public final class GalactifunSpace {
         if (best == null) {
             return;
         }
-        level.setBlock(best, net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState(), 3);
+        chunk.setBlockState(best, net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState(), 0);
         for (int dy = 1; dy <= 7; dy++) {
             var below = best.below(dy);
-            if (!level.getBlockState(below).isAir()) {
-                level.setBlock(below, net.minecraft.world.level.block.Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
+            if (!chunk.getBlockState(below).isAir()) {
+                chunk.setBlockState(below, net.minecraft.world.level.block.Blocks.MAGMA_BLOCK.defaultBlockState(), 0);
             }
         }
     }
