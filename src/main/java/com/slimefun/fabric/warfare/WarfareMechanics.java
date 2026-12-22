@@ -1,28 +1,31 @@
 package com.slimefun.fabric.warfare;
 
 import com.slimefun.fabric.SlimefunItems;
-import com.slimefun.fabric.api.SlimefunAddon;
+import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.mechanics.Mechanics;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.level.Level;
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.world.entity.projectile.LargeFireball;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
-public class WarfareMechanics implements SlimefunAddon {
-
+public class WarfareMechanics implements ModInitializer {
     @Override
     public void onInitialize() {
-        Mechanics.register("warfare_turret", (block, player) -> {
-            Level level = block.getLevel();
-            BlockPos pos = block.getPos();
-            level.getEntitiesOfClass(Monster.class, new net.minecraft.world.phys.AABB(pos).inflate(10.0)).stream().findFirst().ifPresent(target -> {
-                level.explode(null, target.getX(), target.getY(), target.getZ(), 2.0f, Level.ExplosionInteraction.TNT);
-            });
+        Machines.registerMultiblock("MISSILE_LAUNCHER", (player, blockPos) -> {
+            ItemStack held = player.getMainHandItem();
+            if (SlimefunItems.idOf(held).equals("WARFARE_MISSILE")) {
+                launchMissile(player.serverLevel(), blockPos.above());
+                held.shrink(1);
+                return true;
+            }
+            return false;
         });
+    }
 
-        Mechanics.register("warfare_tank", (block, player) -> {
-            // Tank movement logic: simple forward thrust
-            player.push(player.getLookAngle().x * 0.5, 0.1, player.getLookAngle().z * 0.5);
-        });
+    private void launchMissile(ServerLevel level, BlockPos pos) {
+        LargeFireball fireball = new LargeFireball(level, pos.getX(), pos.getY(), pos.getZ(), 0, 1, 0, 1);
+        fireball.explosionPower = 3;
+        level.addFreshEntity(fireball);
     }
 }
