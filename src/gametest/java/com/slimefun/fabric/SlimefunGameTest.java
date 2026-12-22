@@ -2831,4 +2831,303 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    // ================= TranscEndence machines =================
+
+    /** Registers an electric net (regulator + capacitor + machine) in storage
+     *  at three adjacent positions and returns [machineKey, capKey]. */
+    private static String[] teNet(SlimefunStorage storage, String dim, BlockPos base,
+            String machineId, int charge) {
+        BlockPos cap = base.east();
+        BlockPos reg = cap.east();
+        storage.putBlock(dim, base.getX(), base.getY(), base.getZ(), machineId);
+        storage.putBlock(dim, cap.getX(), cap.getY(), cap.getZ(), "ENERGIZED_CAPACITOR");
+        storage.putBlock(dim, reg.getX(), reg.getY(), reg.getZ(), "ENERGY_REGULATOR");
+        String capKey = dim + ";" + cap.getX() + ";" + cap.getY() + ";" + cap.getZ();
+        storage.setCharge(capKey, charge);
+        return new String[] {
+            dim + ";" + base.getX() + ";" + base.getY() + ";" + base.getZ(), capKey};
+    }
+
+    private static void teCleanup(SlimefunStorage storage, String dim, BlockPos base) {
+        for (BlockPos p : new BlockPos[] {base, base.east(), base.east().east()}) {
+            storage.removeBlock(dim, p.getX(), p.getY(), p.getZ());
+            String key = dim + ";" + p.getX() + ";" + p.getY() + ";" + p.getZ();
+            storage.clearMachineState(key);
+            storage.clearCharge(key);
+        }
+    }
+
+    private static net.minecraft.nbt.ListTag teIn(ItemStack... stacks) {
+        net.minecraft.nbt.ListTag inv = new net.minecraft.nbt.ListTag();
+        for (ItemStack s : stacks) {
+            inv.add(com.slimefun.fabric.electric.Electric.encodeStack(s));
+        }
+        return inv;
+    }
+
+    /** Quirp Oscillator (upstream QuirpOscillator): End-only, one random quirp
+     *  every 10 machine ticks for 128 J drawn from the net's capacitor pool. */
+    @GameTest(maxTicks = 40)
+    public void quirpOscillatorProducesQuirpInEnd(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerLevel end =
+                server.getLevel(net.minecraft.world.level.Level.END);
+        helper.assertTrue(end != null, "end dimension should exist");
+        String dim = end.dimension().identifier().toString();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 2, 1));
+        String[] keys = teNet(storage, dim, base, "QUIRP_OSCILLATOR", 10000);
+        var state = storage.machineState(keys[0]);
+
+        int before = storage.charge(keys[1]);
+        for (int i = 0; i < 9; i++) {
+            TransMachines.tickOscillator(storage, storage.blockMap(), keys[0], end, state);
+        }
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
+                "oscillator should not emit before the 10-tick cadence");
+        TransMachines.tickOscillator(storage, storage.blockMap(), keys[0], end, state);
+        var out = state.getListOrEmpty("out");
+        helper.assertTrue(!out.isEmpty(), "oscillator should emit a quirp on cadence tick");
+        ItemStack produced = com.slimefun.fabric.electric.Electric.decodeStack(
+                out.getCompoundOrEmpty(0));
+        String producedId = SlimefunItems.idOf(produced);
+        helper.assertTrue(producedId != null && producedId.startsWith("QUIRP_"),
+                "output should be a quirp, got " + producedId);
+        helper.assertTrue(storage.charge(keys[1]) == before - 128,
+                "one emission should draw exactly 128 J, delta "
+                        + (before - storage.charge(keys[1])));
+        teCleanup(storage, dim, base);
+        helper.succeed();
+    }
+
+    /** The oscillator is End-only upstream: no production in the overworld. */
+    @GameTest(maxTicks = 40)
+    public void quirpOscillatorSilentOutsideEnd(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 2, 1));
+        String[] keys = teNet(storage, dim, base, "QUIRP_OSCILLATOR", 10000);
+        var state = storage.machineState(keys[0]);
+        int before = storage.charge(keys[1]);
+        for (int i = 0; i < 25; i++) {
+            TransMachines.tickOscillator(storage, storage.blockMap(), keys[0],
+                    helper.getLevel(), state);
+        }
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
+                "oscillator must not emit outside the End");
+        helper.assertTrue(storage.charge(keys[1]) == before,
+                "no energy may be drawn outside the End");
+        teCleanup(storage, dim, base);
+        helper.succeed();
+    }
+
+    /** Polarizer affinities (upstream Polarizer.getPolarizedChances with
+     *  polarizer-affinity-chance 40): vertical boosts up/down to 80% combined,
+     *  horizontal boosts left/right to 80% combined. */
+    @GameTest(maxTicks = 40)
+    public void quirpOscillatorPolarizerAffinities(GameTestHelper helper) {
+        net.minecraft.nbt.CompoundTag state = new net.minecraft.nbt.CompoundTag();
+        state.put("in", teIn(SlimefunItems.stack("VERTICAL_POLARIZER")));
+        int vertical = 0;
+        int samples = 4000;
+        for (int i = 0; i < samples; i++) {
+            String pick = TransMachines.pickQuirp(state);
+            if ("QUIRP_UP".equals(pick) || "QUIRP_DOWN".equals(pick)) {
+                vertical++;
+            }
+        }
+        helper.assertTrue(vertical > 2900 && vertical < 3700,
+                "vertical polarizer should affine ~80% of picks to up/down, got "
+                        + vertical + "/" + samples);
+
+        state.put("in", teIn(SlimefunItems.stack("HORIZONTAL_POLARIZER")));
+        int horizontal = 0;
+        for (int i = 0; i < samples; i++) {
+            String pick = TransMachines.pickQuirp(state);
+            if ("QUIRP_LEFT".equals(pick) || "QUIRP_RIGHT".equals(pick)) {
+                horizontal++;
+            }
+        }
+        helper.assertTrue(horizontal > 2900 && horizontal < 3700,
+                "horizontal polarizer should affine ~80% of picks to left/right, got "
+                        + horizontal + "/" + samples);
+        helper.succeed();
+    }
+
+    /** Zot Overloader (upstream ZotOverloader): one charge point per machine
+     *  tick for 1024 J; same-spin quirps feed 1:1, off-spin 16:1; charge is
+     *  visible in the zot's lore. */
+    @GameTest(maxTicks = 40)
+    public void zotOverloaderChargesZotWithVisibleLore(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerLevel end =
+                server.getLevel(net.minecraft.world.level.Level.END);
+        String dim = end.dimension().identifier().toString();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 2, 1));
+        String[] keys = teNet(storage, dim, base, "ZOT_OVERLOADER", 100000);
+        var state = storage.machineState(keys[0]);
+        state.put("in", teIn(SlimefunItems.stack("ZOT_UP"),
+                SlimefunItems.stack("QUIRP_UP", 64)));
+
+        int before = storage.charge(keys[1]);
+        TransMachines.tickOverloader(storage, storage.blockMap(), keys[0], end, state);
+        var inv = state.getListOrEmpty("in");
+        ItemStack zot = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(0));
+        ItemStack quirps = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(1));
+        helper.assertTrue(TransMachines.zotCharge(zot) == 1,
+                "zot should carry visible charge 1, lore: " + zot.get(
+                        net.minecraft.core.component.DataComponents.LORE));
+        helper.assertTrue(quirps.getCount() == 63,
+                "same-spin charging is 1:1, remaining " + quirps.getCount());
+        helper.assertTrue(storage.charge(keys[1]) == before - 1024,
+                "one charge point should draw exactly 1024 J");
+
+        // off-spin costs 16 per point
+        state.put("in", teIn(SlimefunItems.stack("ZOT_UP"),
+                SlimefunItems.stack("QUIRP_DOWN", 64)));
+        TransMachines.tickOverloader(storage, storage.blockMap(), keys[0], end, state);
+        inv = state.getListOrEmpty("in");
+        zot = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(0));
+        quirps = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(1));
+        helper.assertTrue(TransMachines.zotCharge(zot) == 1,
+                "off-spin charge should increment once");
+        helper.assertTrue(quirps.getCount() == 48,
+                "off-spin charging is 16:1, remaining " + quirps.getCount());
+
+        // insufficient off-spin stack stalls the machine (upstream break)
+        state.put("in", teIn(SlimefunItems.stack("ZOT_UP"),
+                SlimefunItems.stack("QUIRP_DOWN", 15)));
+        int chargeBefore = storage.charge(keys[1]);
+        TransMachines.tickOverloader(storage, storage.blockMap(), keys[0], end, state);
+        inv = state.getListOrEmpty("in");
+        zot = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(0));
+        helper.assertTrue(TransMachines.zotCharge(zot) == 0,
+                "fewer than 16 off-spin quirps must stall charging");
+        helper.assertTrue(storage.charge(keys[1]) == chargeBefore,
+                "stalled charging must not draw energy");
+        teCleanup(storage, dim, base);
+        helper.succeed();
+    }
+
+    /** At the required 1000 charge the zot converts to its tier-2 counterpart. */
+    @GameTest(maxTicks = 40)
+    public void zotOverloaderCompletesIntoTier2Zot(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerLevel end =
+                server.getLevel(net.minecraft.world.level.Level.END);
+        String dim = end.dimension().identifier().toString();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 2, 1));
+        String[] keys = teNet(storage, dim, base, "ZOT_OVERLOADER", 100000);
+        var state = storage.machineState(keys[0]);
+
+        ItemStack zot = SlimefunItems.stack("ZOT_LEFT");
+        java.util.List<net.minecraft.network.chat.Component> lore = new java.util.ArrayList<>(
+                zot.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines());
+        lore.removeIf(l -> l.getString().startsWith("Charge: "));
+        lore.add(net.minecraft.network.chat.Component.literal("Charge: 999/1000"));
+        zot.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lore));
+        state.put("in", teIn(zot, SlimefunItems.stack("QUIRP_LEFT", 64)));
+
+        TransMachines.tickOverloader(storage, storage.blockMap(), keys[0], end, state);
+        var inv = state.getListOrEmpty("in");
+        ItemStack result = com.slimefun.fabric.electric.Electric.decodeStack(
+                inv.getCompoundOrEmpty(0));
+        helper.assertTrue("ZOT_LEFT_2".equals(SlimefunItems.idOf(result)),
+                "fully charged zot should become ZOT_LEFT_2, got " + SlimefunItems.idOf(result));
+        teCleanup(storage, dim, base);
+        helper.succeed();
+    }
+
+    /** The overloader is End-only upstream: no charging in the overworld. */
+    @GameTest(maxTicks = 40)
+    public void zotOverloaderSilentOutsideEnd(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 2, 1));
+        String[] keys = teNet(storage, dim, base, "ZOT_OVERLOADER", 100000);
+        var state = storage.machineState(keys[0]);
+        state.put("in", teIn(SlimefunItems.stack("ZOT_UP"),
+                SlimefunItems.stack("QUIRP_UP", 64)));
+        int before = storage.charge(keys[1]);
+        for (int i = 0; i < 5; i++) {
+            TransMachines.tickOverloader(storage, storage.blockMap(), keys[0],
+                    helper.getLevel(), state);
+        }
+        ItemStack zot = com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty("in").getCompoundOrEmpty(0));
+        helper.assertTrue(TransMachines.zotCharge(zot) == 0,
+                "overloader must not charge outside the End");
+        helper.assertTrue(storage.charge(keys[1]) == before,
+                "no energy may be drawn outside the End");
+        teCleanup(storage, dim, base);
+        helper.succeed();
+    }
+
+    /** Annihilator/cycler/stabilizer run as standard electric machines through
+     *  the real Electric.tick path (upstream: 256 J/t, 8 s crafts). */
+    @GameTest(maxTicks = 60)
+    public void transcEndenceElectricMachinesCraftUpstreamRecipes(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        String dim = helper.getLevel().dimension().identifier().toString();
+
+        // annihilator: QUIRP_UP + QUIRP_DOWN -> QUIRPCONDENSATE
+        BlockPos base = helper.absolutePos(new BlockPos(1, 2, 1));
+        String[] keys = teNet(storage, dim, base, "QUIRP_ANNIHILATOR", 100000);
+        storage.machineState(keys[0]).put("in",
+                teIn(SlimefunItems.stack("QUIRP_UP"), SlimefunItems.stack("QUIRP_DOWN")));
+        for (int i = 0; i < 20; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        var out = storage.machineState(keys[0]).getListOrEmpty("out");
+        helper.assertTrue(!out.isEmpty(), "annihilator should have output after 8s of ticks");
+        ItemStack produced = com.slimefun.fabric.electric.Electric.decodeStack(
+                out.getCompoundOrEmpty(0));
+        helper.assertTrue("QUIRPCONDENSATE".equals(SlimefunItems.idOf(produced)),
+                "annihilator output should be condensate, got " + SlimefunItems.idOf(produced));
+        var inLeft = storage.machineState(keys[0]).getListOrEmpty("in");
+        for (int i = 0; i < inLeft.size(); i++) {
+            helper.assertTrue(com.slimefun.fabric.electric.Electric
+                            .decodeStack(inLeft.getCompoundOrEmpty(i)).isEmpty(),
+                    "annihilator inputs should be consumed");
+        }
+        teCleanup(storage, dim, base);
+
+        // cycler: QUIRP_UP -> QUIRP_RIGHT (clockwise rotation)
+        base = helper.absolutePos(new BlockPos(4, 2, 1));
+        keys = teNet(storage, dim, base, "QUIRP_CYCLER", 100000);
+        storage.machineState(keys[0]).put("in", teIn(SlimefunItems.stack("QUIRP_UP")));
+        for (int i = 0; i < 20; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        out = storage.machineState(keys[0]).getListOrEmpty("out");
+        helper.assertTrue(!out.isEmpty(), "cycler should have output after 8s of ticks");
+        produced = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
+        helper.assertTrue("QUIRP_RIGHT".equals(SlimefunItems.idOf(produced)),
+                "cycler rotates UP -> RIGHT, got " + SlimefunItems.idOf(produced));
+        teCleanup(storage, dim, base);
+
+        // stabilizer: UNSTABLEINGOT + QUIRPCONDENSATE -> UNSTABLEINGOT2
+        base = helper.absolutePos(new BlockPos(7, 2, 1));
+        keys = teNet(storage, dim, base, "STABILIZER", 100000);
+        storage.machineState(keys[0]).put("in",
+                teIn(SlimefunItems.stack("UNSTABLEINGOT"), SlimefunItems.stack("QUIRPCONDENSATE")));
+        for (int i = 0; i < 20; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        out = storage.machineState(keys[0]).getListOrEmpty("out");
+        helper.assertTrue(!out.isEmpty(), "stabilizer should have output after 8s of ticks");
+        produced = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
+        helper.assertTrue("UNSTABLEINGOT2".equals(SlimefunItems.idOf(produced)),
+                "stabilizer should stabilize one step, got " + SlimefunItems.idOf(produced));
+        teCleanup(storage, dim, base);
+        helper.succeed();
+    }
 }

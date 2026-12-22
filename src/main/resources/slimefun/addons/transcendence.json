@@ -1,7 +1,7 @@
 {
  "id": "transcendence",
  "name": "TranscEndence",
- "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). Implemented: nanobot crafter multiblock recipes; quirp annihilator/cycler/stabilizer as standard electric machines (1024 J cap, 256 J/t, 8 s crafts, upstream recipes); quirp oscillator and zot overloader as custom End-only machines (TransMachines) � oscillator emits a random quirp every ~5 s for 128 J with polarizer-affined spin chances (vertical/horizontal polarizer in an input slot, affinity 40), overloader charges zots with visible-lore charge (1 quirp same spin / 16 off-spin per point, 1024 J per point, 1000 points to charge into tier-2 zots); daxi consume-once permanent effects with death refund. Deviations: oscillator/overloader use the standard 2-input/6-output machine GUI instead of upstream's custom chest menu layouts (zot goes in one input slot, quirps in the other); oscillator production cadence is per-block rather than one global upstream decrement counter; daxi armor-stand summon animation and unstable-ingot instability/insta-death mechanic are not ported.",
+ "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). Implemented: nanobot crafter multiblock recipes; quirp annihilator/cycler/stabilizer as standard electric machines (1024 J cap, 256 J/t, 8 s crafts, upstream recipes); quirp oscillator and zot overloader as custom End-only machines (TransMachines) - oscillator emits a random quirp every ~5 s for 128 J with polarizer-affined spin chances (vertical/horizontal polarizer in an input slot, affinity 40), overloader charges zots with visible-lore charge (1 quirp same spin / 16 off-spin per point, 1024 J per point, 1000 points to charge into tier-2 zots); daxi consume-once permanent effects with death refund. Deviations: oscillator/overloader use the standard 2-input/6-output machine GUI instead of upstream's custom chest menu layouts (zot goes in one input slot, quirps in the other); oscillator production cadence is per-block rather than one global upstream decrement counter; daxi armor-stand summon animation and unstable-ingot instability/insta-death mechanic are not ported.",
  "items": {
   "TE_INFO": {
    "base": "WRITTEN_BOOK",
@@ -766,11 +766,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u00e2\u2021\u00a8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u00e2\u0161\u00a1 ",
        "color": 16777045
       },
       {
@@ -782,11 +782,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u00e2\u2021\u00a8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u00e2\u0161\u00a1 ",
        "color": 16777045
       },
       {
@@ -822,11 +822,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u00e2\u2021\u00a8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u00e2\u0161\u00a1 ",
        "color": 16777045
       },
       {
@@ -838,11 +838,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u00e2\u2021\u00a8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u00e2\u0161\u00a1 ",
        "color": 16777045
       },
       {
@@ -878,11 +878,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u00e2\u2021\u00a8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u00e2\u0161\u00a1 ",
        "color": 16777045
       },
       {
@@ -894,11 +894,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u00e2\u2021\u00a8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u00e2\u0161\u00a1 ",
        "color": 16777045
       },
       {
@@ -934,11 +934,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u00e2\u2021\u00a8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u00e2\u0161\u00a1 ",
        "color": 16777045
       },
       {
@@ -950,11 +950,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u00e2\u2021\u00a8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u00e2\u0161\u00a1 ",
        "color": 16777045
       },
       {
@@ -990,11 +990,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u00e2\u2021\u00a8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u00e2\u0161\u00a1 ",
        "color": 16777045
       },
       {
@@ -1006,11 +1006,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u00e2\u2021\u00a8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u00e2\u0161\u00a1 ",
        "color": 16777045
       },
       {
@@ -1051,11 +1051,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u00e2\u2021\u00a8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u00e2\u0161\u00a1 ",
        "color": 16777045
       },
       {
@@ -1067,11 +1067,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u00e2\u2021\u00a8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u00e2\u0161\u00a1 ",
        "color": 16777045
       },
       {
@@ -1103,82 +1103,6 @@
    "outCount": 1,
    "grid": [
     null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "QUIRP_OSCILLATOR",
-   "group": "te_transcendence",
-   "out": "QUIRP_UP",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "QUIRP_OSCILLATOR"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "QUIRP_OSCILLATOR",
-   "group": "te_transcendence",
-   "out": "QUIRP_DOWN",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "QUIRP_OSCILLATOR"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "QUIRP_OSCILLATOR",
-   "group": "te_transcendence",
-   "out": "QUIRP_LEFT",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "QUIRP_OSCILLATOR"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "QUIRP_OSCILLATOR",
-   "group": "te_transcendence",
-   "out": "QUIRP_RIGHT",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "QUIRP_OSCILLATOR"
-    },
     null,
     null,
     null,
@@ -1421,25 +1345,6 @@
    ]
   },
   {
-   "type": "ZOT_OVERLOADER",
-   "group": "te_transcendence",
-   "out": "ZOT_UP_2",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ZOT_UP"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
    "type": "NANOBOT_CRAFTER",
    "group": "te_transcendence",
    "out": "ZOT_DOWN",
@@ -1472,25 +1377,6 @@
     {
      "sf": "QUIRP_DOWN"
     }
-   ]
-  },
-  {
-   "type": "ZOT_OVERLOADER",
-   "group": "te_transcendence",
-   "out": "ZOT_DOWN_2",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ZOT_DOWN"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
    ]
   },
   {
@@ -1529,25 +1415,6 @@
    ]
   },
   {
-   "type": "ZOT_OVERLOADER",
-   "group": "te_transcendence",
-   "out": "ZOT_LEFT_2",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ZOT_LEFT"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
    "type": "NANOBOT_CRAFTER",
    "group": "te_transcendence",
    "out": "ZOT_RIGHT",
@@ -1580,25 +1447,6 @@
     {
      "sf": "QUIRP_RIGHT"
     }
-   ]
-  },
-  {
-   "type": "ZOT_OVERLOADER",
-   "group": "te_transcendence",
-   "out": "ZOT_RIGHT_2",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ZOT_RIGHT"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
    ]
   },
   {
@@ -2216,6 +2064,18 @@
     "energy": 256,
     "speed": 1,
     "class": "Stabilizer"
+   },
+   "QUIRP_OSCILLATOR": {
+    "capacity": 512,
+    "energy": 128,
+    "speed": 1,
+    "class": "QuirpOscillator"
+   },
+   "ZOT_OVERLOADER": {
+    "capacity": 2048,
+    "energy": 1024,
+    "speed": 1,
+    "class": "ZotOverloader"
    }
   },
   "machineRecipes": {
