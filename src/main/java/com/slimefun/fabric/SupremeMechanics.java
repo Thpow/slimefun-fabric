@@ -36,6 +36,9 @@ public final class SupremeMechanics {
     public static void register() {
         SupremeGear.register();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            // throttled: per-tick armor rescans cost equipment NBT reads + effect
+            // add/remove churn per player; 10 ticks matches upstream task cadence
+            if (server.getTickCount() % 10 != 0) return;
             for (ServerPlayer player : server.getPlayerList().getPlayers()) applyArmor(player);
         });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->

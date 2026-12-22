@@ -69,6 +69,9 @@ public final class HotbarPetMechanics implements ModInitializer {
             return InteractionResult.CONSUME;
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            // throttled: pet inventory scans per player per tick were a measurable
+            // slice of aggregate tick cost with many players
+            if (server.getTickCount() % 10 != 0) return;
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 completeMeal(player);
             }
