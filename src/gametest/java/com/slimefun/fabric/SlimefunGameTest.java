@@ -2831,4 +2831,251 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+    /** TranscEndence Oscillator: exact upstream polarizer chance bands and the
+     *  shared decrement cadence (initial 20 -> first production at unique tick
+     *  20, then every 10 machine ticks). */
+    @GameTest(maxTicks = 20)
+    public void transmachOscillatorChancesAndCadence(GameTestHelper helper) {
+        assertTransmachOscRoll(helper, 24, ItemStack.EMPTY, "QUIRP_UP");
+        assertTransmachOscRoll(helper, 25, ItemStack.EMPTY, "QUIRP_DOWN");
+        assertTransmachOscRoll(helper, 49, ItemStack.EMPTY, "QUIRP_DOWN");
+        assertTransmachOscRoll(helper, 50, ItemStack.EMPTY, "QUIRP_LEFT");
+        assertTransmachOscRoll(helper, 74, ItemStack.EMPTY, "QUIRP_LEFT");
+        assertTransmachOscRoll(helper, 75, ItemStack.EMPTY, "QUIRP_RIGHT");
+
+        ItemStack vertical = SlimefunItems.stack("VERTICAL_POLARIZER");
+        assertTransmachOscRoll(helper, 39, vertical, "QUIRP_UP");
+        assertTransmachOscRoll(helper, 40, vertical, "QUIRP_DOWN");
+        assertTransmachOscRoll(helper, 79, vertical, "QUIRP_DOWN");
+        assertTransmachOscRoll(helper, 80, vertical, "QUIRP_LEFT");
+        assertTransmachOscRoll(helper, 89, vertical, "QUIRP_LEFT");
+        assertTransmachOscRoll(helper, 90, vertical, "QUIRP_RIGHT");
+
+        ItemStack horizontal = SlimefunItems.stack("HORIZONTAL_POLARIZER");
+        assertTransmachOscRoll(helper, 9, horizontal, "QUIRP_UP");
+        assertTransmachOscRoll(helper, 10, horizontal, "QUIRP_DOWN");
+        assertTransmachOscRoll(helper, 19, horizontal, "QUIRP_DOWN");
+        assertTransmachOscRoll(helper, 20, horizontal, "QUIRP_LEFT");
+        assertTransmachOscRoll(helper, 59, horizontal, "QUIRP_LEFT");
+        assertTransmachOscRoll(helper, 60, horizontal, "QUIRP_RIGHT");
+
+        int decrement = 20;
+        int firstProduction = -1;
+        for (int tick = 1; tick <= 20; tick++) {
+            decrement = TranscendenceMachines.nextOscillatorDecrement(decrement);
+            if (TranscendenceMachines.oscillatorProduces(decrement)) {
+                firstProduction = tick;
+            }
+        }
+        helper.assertTrue(firstProduction == 20,
+                "initial decrement=20 should first produce on unique tick 20, got " + firstProduction);
+        for (int tick = 1; tick <= 9; tick++) {
+            decrement = TranscendenceMachines.nextOscillatorDecrement(decrement);
+            helper.assertFalse(TranscendenceMachines.oscillatorProduces(decrement),
+                    "oscillator should not produce again before ten ticks have elapsed");
+        }
+        decrement = TranscendenceMachines.nextOscillatorDecrement(decrement);
+        helper.assertTrue(TranscendenceMachines.oscillatorProduces(decrement),
+                "oscillator should produce again on the tenth following unique tick");
+
+        net.minecraft.nbt.CompoundTag state = new net.minecraft.nbt.CompoundTag();
+        TranscendenceMachines.writeSlot(state, "out", 0, SlimefunItems.stack("QUIRP_UP", 64));
+        TranscendenceMachines.writeSlot(state, "out", 1, SlimefunItems.stack("QUIRP_DOWN", 64));
+        helper.assertFalse(TranscendenceMachines.fitsOscillatorOutput(state,
+                SlimefunItems.stack("QUIRP_UP")), "full output slots must block production before energy use");
+        TranscendenceMachines.writeSlot(state, "out", 1, ItemStack.EMPTY);
+        helper.assertTrue(TranscendenceMachines.fitsOscillatorOutput(state,
+                SlimefunItems.stack("QUIRP_UP")), "an empty output slot should fit a quirp");
+
+        for (int slot = 0; slot < 45; slot++) {
+            boolean oscillatorFunctional = slot == 19 || slot == 24 || slot == 25;
+            boolean overloaderFunctional = slot >= 19 && slot <= 22 || slot == 25;
+            helper.assertTrue(TranscendenceMachinesMenu.isDecoration(slot, false) != oscillatorFunctional,
+                    "oscillator slot " + slot + " functionality mismatch");
+            helper.assertTrue(TranscendenceMachinesMenu.isDecoration(slot, true) != overloaderFunctional,
+                    "overloader slot " + slot + " functionality mismatch");
+        }
+        helper.succeed();
+    }
+
+    private void assertTransmachOscRoll(GameTestHelper helper, int roll, ItemStack polarizer, String expected) {
+        ItemStack out = TranscendenceMachines.oscillatorOutput(roll, polarizer);
+        helper.assertTrue(expected.equals(SlimefunItems.idOf(out)),
+                "oscillator roll " + roll + " expected " + expected + " got " + SlimefunItems.idOf(out));
+    }
+
+    /** TranscEndence Zot Overloader: 1:1 same-spin input, 16:1 differing-spin
+     *  input, visible charge lore increments by one per operation, and the zot
+     *  converts to its red _2 form at exactly 1000. */
+    @GameTest(maxTicks = 20)
+    public void transmachOverloaderChargesZotWithUpstreamCosts(GameTestHelper helper) {
+        ItemStack zot = SlimefunItems.stack("ZOT_UP");
+        ItemStack same = SlimefunItems.stack("QUIRP_UP", 2);
+        TranscendenceMachines.OverloaderStep step =
+                TranscendenceMachines.overloaderStep(zot, same);
+        helper.assertTrue(step != null, "same-spin input should charge the zot");
+        helper.assertTrue(step.input().getCount() == 1,
+                "same-spin operation should consume exactly one quirp");
+        helper.assertTrue("ZOT_UP".equals(SlimefunItems.idOf(step.zot())),
+                "partially charged zot should keep its base id");
+        helper.assertTrue(TranscendenceMachines.zotCharge(step.zot()) == 1,
+                "same-spin operation should add exactly one charge");
+        helper.assertTrue(step.zot().get(net.minecraft.core.component.DataComponents.LORE)
+                        .lines().stream().anyMatch(line -> line.getString().contains("Charge: 1/1000")),
+                "charge must be visible in lore");
+
+        ItemStack fifteen = SlimefunItems.stack("QUIRP_DOWN", 15);
+        helper.assertTrue(TranscendenceMachines.overloaderStep(zot, fifteen) == null,
+                "fifteen differing-spin quirps must not be enough");
+        helper.assertTrue(fifteen.getCount() == 15,
+                "an insufficient differing-spin input must not be consumed");
+        ItemStack sixteen = SlimefunItems.stack("QUIRP_DOWN", 16);
+        step = TranscendenceMachines.overloaderStep(zot, sixteen);
+        helper.assertTrue(step != null && step.input().isEmpty(),
+                "sixteen differing-spin quirps should be consumed for one charge");
+
+        ItemStack almostFull = SlimefunItems.stack("ZOT_UP");
+        TranscendenceMachines.setZotCharge(almostFull, 999);
+        step = TranscendenceMachines.overloaderStep(almostFull, SlimefunItems.stack("QUIRP_UP"));
+        helper.assertTrue(step != null && "ZOT_UP_2".equals(SlimefunItems.idOf(step.zot())),
+                "charge 999 + one operation should convert to ZOT_UP_2");
+        helper.assertTrue(TranscendenceMachines.zotCharge(step.zot()) == 1000,
+                "converted zot should show the full 1000/1000 charge");
+        helper.succeed();
+    }
+
+    /** Annihilator behavioral path: opposite quirps begin an 8-second/16-tick
+     *  electric operation and produce condensate rather than instant output. */
+    @GameTest(maxTicks = 30)
+    public void transmachAnnihilatorProcessesOppositeQuirps(GameTestHelper helper) {
+        transmachAssertMachine(helper, "QUIRP_ANNIHILATOR", 1024, 256);
+        transmachRunElectricMachine(helper, "QUIRP_ANNIHILATOR",
+                SlimefunItems.stack("QUIRP_UP"), SlimefunItems.stack("QUIRP_DOWN"),
+                "QUIRPCONDENSATE");
+        helper.succeed();
+    }
+
+    /** Cycler behavioral path: up rotates to right through the real electric
+     *  machine runtime with the upstream 8-second recipe. */
+    @GameTest(maxTicks = 30)
+    public void transmachCyclerRotatesQuirpSpin(GameTestHelper helper) {
+        transmachAssertMachine(helper, "QUIRP_CYCLER", 1024, 256);
+        transmachRunElectricMachine(helper, "QUIRP_CYCLER",
+                SlimefunItems.stack("QUIRP_UP"), ItemStack.EMPTY, "QUIRP_RIGHT");
+        helper.succeed();
+    }
+
+    /** Stabilizer behavioral path: unstable ingot + condensate advances one
+     *  stabilization tier through the real electric machine runtime. */
+    @GameTest(maxTicks = 30)
+    public void transmachStabilizerAdvancesUnstableIngot(GameTestHelper helper) {
+        transmachAssertMachine(helper, "STABILIZER", 1024, 256);
+        transmachRunElectricMachine(helper, "STABILIZER",
+                SlimefunItems.stack("UNSTABLEINGOT"), SlimefunItems.stack("QUIRPCONDENSATE"),
+                "UNSTABLEINGOT2");
+        helper.succeed();
+    }
+
+    private void transmachAssertMachine(GameTestHelper helper, String id, int capacity, int energy) {
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        helper.assertTrue(cfg != null, id + " should be annotated as an electric machine");
+        helper.assertTrue(cfg.capacity() == capacity && cfg.energy() == energy && cfg.speed() == 1,
+                id + " config should be capacity=" + capacity + ", energy=" + energy + ", speed=1");
+        var recipes = com.slimefun.fabric.electric.Electric.recipesFor(id);
+        helper.assertTrue(!recipes.isEmpty() && recipes.get(0).seconds() == 8,
+                id + " first upstream recipe should take 8 seconds");
+    }
+
+    private void transmachRunElectricMachine(GameTestHelper helper, String id,
+            ItemStack first, ItemStack second, String expectedOutput) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var server = player.level().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos machine = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos regulator = machine.east();
+        BlockPos capacitor = regulator.east();
+        helper.getLevel().setBlockAndUpdate(machine, Blocks.STONE.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(regulator, Blocks.STONE.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(capacitor, Blocks.STONE.defaultBlockState());
+        storage.putBlock(dim, machine.getX(), machine.getY(), machine.getZ(), id);
+        storage.putBlock(dim, regulator.getX(), regulator.getY(), regulator.getZ(), "ENERGY_REGULATOR");
+        storage.putBlock(dim, capacitor.getX(), capacitor.getY(), capacitor.getZ(), "LARGE_CAPACITOR");
+        String machineKey = com.slimefun.fabric.electric.Electric.posKey(dim, machine);
+        String capacitorKey = com.slimefun.fabric.electric.Electric.posKey(dim, capacitor);
+        storage.setCharge(capacitorKey, 8192);
+
+        net.minecraft.nbt.CompoundTag state = storage.machineState(machineKey);
+        net.minecraft.nbt.ListTag inputs = new net.minecraft.nbt.ListTag();
+        inputs.add(com.slimefun.fabric.electric.Electric.encodeStack(first.copy()));
+        if (!second.isEmpty()) {
+            inputs.add(com.slimefun.fabric.electric.Electric.encodeStack(second.copy()));
+        }
+        state.put("in", inputs);
+        storage.touchMachines();
+
+        for (int i = 0; i < 16; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        helper.assertTrue(TranscendenceMachines.slot(state, "out", 0).isEmpty(),
+                id + " must not finish before its 16 processing ticks elapsed");
+        com.slimefun.fabric.electric.Electric.tick(server);
+        ItemStack output = TranscendenceMachines.slot(state, "out", 0);
+        helper.assertTrue(expectedOutput.equals(SlimefunItems.idOf(output)),
+                id + " expected output " + expectedOutput + " got " + SlimefunItems.idOf(output));
+        helper.assertTrue(TranscendenceMachines.slot(state, "in", 0).isEmpty(),
+                id + " should consume its first input when the operation starts");
+        helper.assertTrue(storage.charge(capacitorKey) < 8192,
+                id + " should draw energy from the network while processing");
+    }
+
+
+    /** Custom consumers keep upstream-style internal buffers: capacitor energy
+     *  first fills the machine buffer, then operations consume that buffer. */
+    @GameTest(maxTicks = 20)
+    public void transmachCustomMachinesUseInternalEnergyBuffers(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        storage.putBlock(dim, 101, 70, 101, "QUIRP_OSCILLATOR");
+        storage.putBlock(dim, 102, 70, 101, "ENERGY_REGULATOR");
+        storage.putBlock(dim, 103, 70, 101, "LARGE_CAPACITOR");
+        String machineKey = dim + ";101;70;101";
+        String capacitorKey = dim + ";103;70;101";
+
+        storage.setCharge(capacitorKey, 100);
+        TranscendenceMachines.fillMachineCharge(storage, storage.blockMap(), machineKey,
+                TranscendenceMachines.OSCILLATOR_CAPACITY);
+        helper.assertTrue(storage.charge(machineKey) == 100 && storage.charge(capacitorKey) == 0,
+                "a partial capacitor pool should move into the oscillator buffer");
+        helper.assertFalse(TranscendenceMachines.consumeCharge(storage, machineKey,
+                TranscendenceMachines.OSCILLATOR_CHARGE),
+                "a 100 J buffer must not pay the oscillator's 128 J operation cost");
+        helper.assertTrue(storage.charge(machineKey) == 100,
+                "failed payment must leave the internal buffer untouched");
+
+        storage.setCharge(capacitorKey, 412);
+        TranscendenceMachines.fillMachineCharge(storage, storage.blockMap(), machineKey,
+                TranscendenceMachines.OSCILLATOR_CAPACITY);
+        helper.assertTrue(storage.charge(machineKey) == TranscendenceMachines.OSCILLATOR_CAPACITY,
+                "the oscillator buffer should cap at its upstream 512 J capacity");
+        helper.assertTrue(TranscendenceMachines.consumeCharge(storage, machineKey,
+                TranscendenceMachines.OSCILLATOR_CHARGE),
+                "a full oscillator buffer should pay one 128 J production step");
+        helper.assertTrue(storage.charge(machineKey) == 384,
+                "one oscillator operation should leave 384 J in the internal buffer");
+
+        storage.putBlock(dim, 111, 70, 101, "QUIRP_OSCILLATOR");
+        storage.putBlock(dim, 112, 70, 101, "LARGE_CAPACITOR");
+        String isolatedMachine = dim + ";111;70;101";
+        String isolatedCapacitor = dim + ";112;70;101";
+        storage.setCharge(isolatedCapacitor, 512);
+        TranscendenceMachines.fillMachineCharge(storage, storage.blockMap(), isolatedMachine,
+                TranscendenceMachines.OSCILLATOR_CAPACITY);
+        helper.assertTrue(storage.charge(isolatedMachine) == 0
+                        && storage.charge(isolatedCapacitor) == 512,
+                "a capacitor network without an energy regulator must not charge the machine");
+        helper.succeed();
+    }
+
 }

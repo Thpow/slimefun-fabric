@@ -281,6 +281,10 @@ public final class TranscendenceMachines implements ModInitializer {
                 oscillatorDecrement = nextOscillatorDecrement(oscillatorDecrement);
                 oscillatorUniqueTicked = true;
             }
+            // EnergyNet fills consumer buffers independently of the block ticker:
+            // even frozen machines and machines in the wrong dimension can charge.
+            fillMachineCharge(storage, blocks, entry.getKey(),
+                    oscillator ? OSCILLATOR_CAPACITY : OVERLOADER_CAPACITY);
             if (SlimefunItems.disabledFor(server, id)
                     || SlimefunCommands.tickSkipped(entry.getKey())) {
                 continue;
@@ -302,7 +306,7 @@ public final class TranscendenceMachines implements ModInitializer {
         ItemStack output = oscillatorOutput(level.getRandom().nextInt(100),
                 slot(state, "polarizer", 0));
         if (output.isEmpty() || !fitsOscillatorOutput(state, output)
-                || !drain(storage, blocks, pos, OSCILLATOR_CHARGE)) {
+                || !consumeCharge(storage, pos, OSCILLATOR_CHARGE)) {
             return;
         }
         pushOscillatorOutput(state, output);
@@ -352,11 +356,11 @@ public final class TranscendenceMachines implements ModInitializer {
         for (int inputIndex = 0; inputIndex < 4; inputIndex++) {
             ItemStack input = slot(state, "in", inputIndex);
             String inputId = SlimefunItems.idOf(input);
-            if (inputId == null || !inputId.startsWith("QUIRP_")) {
+            if (inputId == null || !inputId.startsWith("QUIRP_") || spin(inputId) == null) {
                 continue;
             }
             OverloaderStep step = overloaderStep(zot.copy(), input.copy());
-            if (step != null && drain(storage, blocks, pos, OVERLOADER_CHARGE)) {
+            if (step != null && consumeCharge(storage, pos, OVERLOADER_CHARGE)) {
                 writeSlot(state, "zot", 0, step.zot());
                 writeSlot(state, "in", inputIndex, step.input());
                 storage.touchMachines();
@@ -383,33 +387,43 @@ public final class TranscendenceMachines implements ModInitializer {
 
     // ---------------- energy-network bridge ----------------
 
-    /** Drain from the capacitor pool of this machine's bounded six-directional net. */
-    private static boolean drain(SlimefunStorage storage, Map<String, String> blocks,
-            String pos, int amount) {
-        List<String> capacitors = networkCapacitors(blocks, pos);
-        int available = 0;
-        for (String capacitor : capacitors) {
-            available += storage.charge(capacitor);
-            if (available >= amount) {
+    /**
+     * Move as much capacitor energy as possible into this consumer's internal
+     * buffer, mirroring EnergyNet's per-consumer charge before use. Unlike the
+     * consumption call this is partial: a partly filled buffer stays filled.
+     */
+    static void fillMachineCharge(SlimefunStorage storage, Map<String, String> blocks,
+            String pos, int capacity) {
+        int current = storage.charge(pos);
+        int remaining = capacity - current;
+        if (remaining <= 0) {
+            return;
+        }
+        int moved = 0;
+        for (String capacitor : networkCapacitors(blocks, pos)) {
+            int charge = storage.charge(capacitor);
+            int used = Math.min(charge, remaining - moved);
+            if (used > 0) {
+                storage.setCharge(capacitor, charge - used);
+                moved += used;
+            }
+            if (moved == remaining) {
                 break;
             }
         }
-        if (available < amount) {
+        if (moved > 0) {
+            storage.setCharge(pos, current + moved);
+        }
+    }
+
+    /** Consume from the machine's upstream-style internal energy buffer. */
+    static boolean consumeCharge(SlimefunStorage storage, String pos, int amount) {
+        int charge = storage.charge(pos);
+        if (charge < amount) {
             return false;
         }
-        int remaining = amount;
-        for (String capacitor : capacitors) {
-            int charge = storage.charge(capacitor);
-            int used = Math.min(charge, remaining);
-            if (used > 0) {
-                storage.setCharge(capacitor, charge - used);
-                remaining -= used;
-            }
-            if (remaining == 0) {
-                return true;
-            }
-        }
-        return false;
+        storage.setCharge(pos, charge - amount);
+        return true;
     }
 
     private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
