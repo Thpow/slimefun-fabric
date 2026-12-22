@@ -390,6 +390,25 @@ public final class GalactifunSpace {
             }
         }
     }
+
+    /** upstream LakePopulator: every air block below maxY in the chunk becomes liquid. */
+    private static void floodBelow(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.world.level.chunk.LevelChunk chunk, int maxY,
+            net.minecraft.world.level.block.Block liquid) {
+        int startX = chunk.getPos().x() << 4;
+        int startZ = chunk.getPos().z() << 4;
+        var state = liquid.defaultBlockState();
+        for (int x = startX; x < startX + 16; x++) {
+            for (int z = startZ; z < startZ + 16; z++) {
+                for (int y = level.getMinY(); y < maxY; y++) {
+                    net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(x, y, z);
+                    if (level.getBlockState(pos).isAir()) {
+                        level.setBlock(pos, state, 3);
+                    }
+                }
+            }
+        }
+    }
     private static final java.util.Set<String> ALIEN_NAMES = java.util.Set.of(
             "Firestorm", "Skywhale", "Martian", "The Zerix", "Mutant Creeper", "Leech", "Titan", "Titan King");
 
@@ -673,6 +692,16 @@ public final class GalactifunSpace {
         // marker prevents re-population (deviation: upstream generates during worldgen).
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> {
             String dimId = level.dimension().identifier().toString();
+            // upstream LakePopulator: venus floods air below y75 with lava, io below
+            // y75 lava, titan below y58 water — not decorative lakes but full low-fill
+            switch (dimId) {
+                case "slimefun:venus", "slimefun:io" ->
+                        floodBelow(level, chunk, dimId.equals("slimefun:venus") ? 75 : 75,
+                                net.minecraft.world.level.block.Blocks.LAVA);
+                case "slimefun:titan" ->
+                        floodBelow(level, chunk, 58, net.minecraft.world.level.block.Blocks.WATER);
+                default -> { }
+            }
             // claytech moon populators (merged-pack deviation: claytech's own moon world
             // is unified with galactifun's the_moon): veins of clay fusion ore (3-4 tries,
             // size 3-6), coal (8-10 tries, 12-18), copper (5-8 tries, 5-8), diamond (2-3
