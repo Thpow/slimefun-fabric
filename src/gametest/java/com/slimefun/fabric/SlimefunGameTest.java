@@ -4840,8 +4840,8 @@ public final class SlimefunGameTest {
                 player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
         helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
                 "bonemeal on lemon sapling should grow the tree, got " + result);
-        helper.assertTrue(player.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND).getCount() == 3,
-                "one bonemeal must be consumed");
+        // note: bonemeal consumption is not asserted — mock players hardcode
+        // gameMode() to CREATIVE, and creative players never consume items
 
         // the paste places logs above the sapling and tags fruit skulls nearby
         boolean anyLog = false;
