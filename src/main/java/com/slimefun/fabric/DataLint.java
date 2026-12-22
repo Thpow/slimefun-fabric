@@ -197,6 +197,26 @@ public final class DataLint {
                         }
                     }
                 }
+                if (pl.has("harvest")) {
+                    String h = pl.get("harvest").getAsString();
+                    boolean ok = h.startsWith("mc:")
+                            ? vanillaItem(h.substring(3)) != null
+                            : SlimefunItems.get(h) != null;
+                    if (!ok) {
+                        error(id, pack, "plant.harvest: unknown item '" + h + "'");
+                    }
+                }
+                if (pl.has("harvest_pool")) {
+                    for (JsonElement el : pl.getAsJsonArray("harvest_pool")) {
+                        String h = el.getAsJsonObject().get("id").getAsString();
+                        boolean ok = h.startsWith("mc:")
+                                ? vanillaItem(h.substring(3)) != null
+                                : SlimefunItems.get(h) != null;
+                        if (!ok) {
+                            error(id, pack, "plant.harvest_pool: unknown item '" + h + "'");
+                        }
+                    }
+                }
             }
 
             // lucky table

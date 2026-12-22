@@ -61,7 +61,8 @@ import net.minecraft.world.level.block.Blocks;
 public final class Mechanics {
 
     /** Parsed "plant" field. */
-    public record Plant(List<Block> on, int growSeconds, String harvest, int harvestCount) {}
+    public record Plant(List<Block> on, int growSeconds, String harvest, int harvestCount,
+            java.util.List<com.slimefun.fabric.crafting.Ingredient> harvestPool) {}
     /** Parsed "capture" field. {@code into} may contain {@code {mob}} which is
      * replaced by the captured entity's lowercase id (e.g. MOB_EGG_{mob}). */
     public record Capture(String into, java.util.Set<String> entities,
@@ -129,8 +130,23 @@ public final class Mechanics {
                 String harvest = p.has("harvest") ? p.get("harvest").getAsString() : null;
                 int grow = p.has("grow_seconds") ? p.get("grow_seconds").getAsInt() : 300;
                 int cnt = p.has("harvest_count") ? p.get("harvest_count").getAsInt() : 1;
-                if (!on.isEmpty() && harvest != null) {
-                    PLANTS.put(id, new Plant(on, grow, harvest, cnt));
+                java.util.List<com.slimefun.fabric.crafting.Ingredient> pool = new ArrayList<>();
+                if (p.has("harvest_pool")) {
+                    for (JsonElement he : p.getAsJsonArray("harvest_pool")) {
+                        JsonObject ho = he.getAsJsonObject();
+                        com.slimefun.fabric.crafting.Ingredient ing = harvestIngredient(
+                                ho.get("id").getAsString(), 1);
+                        if (ing != null) {
+                            int weight = ho.has("weight") ? ho.get("weight").getAsInt() : 1;
+                            for (int w = 0; w < weight; w++) {
+                                pool.add(ing);
+                            }
+                        }
+                    }
+                }
+                if (!on.isEmpty() && (harvest != null || !pool.isEmpty() || p.has("grow_seconds"))) {
+                    // harvest may be absent: cultivation breed-only flora still plant+grow
+                    PLANTS.put(id, new Plant(on, grow, harvest, cnt, pool));
                 }
             }
             if (d.has("lucky")) {
@@ -489,14 +505,47 @@ public final class Mechanics {
         long ready = state.getLongOr("t", now) + plant.growSeconds() * 20L;
         if (now < ready) {
             sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                    "Still growing... (" + (ready - now) / 20 / 60 + " min left)"));
+                    "Still growing... (" + (ready - now) / 20 + "s left)"));
             return InteractionResult.SUCCESS;
         }
-        Block.popResource(level, pos.above(), Ingredient.sf(
-                plant.harvest(), plant.harvestCount()).stack());
-        state.putLong("t", now);
+        // upstream cultivation: harvestless flora are breed-only parents
+        if (plant.harvest() == null && plant.harvestPool().isEmpty()) {
+            sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "Fully grown. This flora is for breeding, not harvesting."));
+            return InteractionResult.SUCCESS;
+        }
+        com.slimefun.fabric.crafting.Ingredient drop;
+        if (!plant.harvestPool().isEmpty()) {
+            // upstream RandomizedSet: weighted random harvest result
+            drop = plant.harvestPool().get(level.getRandom().nextInt(plant.harvestPool().size()));
+        } else {
+            drop = harvestIngredient(plant.harvest(), plant.harvestCount());
+        }
+        if (drop != null) {
+            Block.popResource(level, pos.above(), drop.stack());
+        }
+        // upstream HarvestablePlant.harvest: resets to growth stage 1 (not 0), so
+        // regrowth takes only a fraction of the initial grow time. plants have 2
+        // stages (half time), bushes 3 (two-thirds of the time already credited).
+        long credit = sfId != null && sfId.startsWith("CLT_BUSH_")
+                ? plant.growSeconds() * 20L * 2 / 3
+                : plant.growSeconds() * 20L / 2;
+        state.putLong("t", now - credit);
         st.touchMachines();
         return InteractionResult.SUCCESS;
+    }
+
+    /** Build an ingredient from a harvest id: "mc:xxx" for vanilla, otherwise an sf id. */
+    private static com.slimefun.fabric.crafting.Ingredient harvestIngredient(String id, int count) {
+        if (id != null && id.startsWith("mc:")) {
+            net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                    .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(id.substring(3)));
+            if (item != null && item != net.minecraft.world.item.Items.AIR) {
+                return com.slimefun.fabric.crafting.Ingredient.of(item, count);
+            }
+            return null;
+        }
+        return com.slimefun.fabric.crafting.Ingredient.sf(id, count);
     }
 
     private static void processPendingPlants(net.minecraft.server.MinecraftServer server) {
