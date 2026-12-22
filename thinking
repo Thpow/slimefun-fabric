@@ -1,1 +1,17 @@
-I need to read
+I need to:
+1. Read PARITY.md litexpansion section
+2. Read full litexpansion.json (currently truncated)
+3. Read full Electric.java (currently truncated)
+4. Read upstream Java source at C:/Users/thoma/omniworkers/upstream/litexpansion
+5. Read SlimefunGameTest.java
+6. Read AGENTS.md fully
+
+I only have the `thinking` tool visible, but I need to read files. Let me proceed with thinking to organize, then attempt file reads. The output format requires ===FILE: path=== blocks.
+
+Let me plan the parity work:
+- Verify generators in litexpansion.json match upstream (solar ADVANCED/HYBRID/ULTIMATE day+night, plus MAGMA_GENERATOR, CARBONADO_GENERATOR, etc.)
+- Implement missing generator KINDs in Electric.java
+- Handle solar day/night + dimension logic (nether=always-day, end=always-night if upstream does)
+- Add GameTest methods prefixed litexGen in SlimefunGameTest.java
+
+I need actual file contents first.
