@@ -147,6 +147,8 @@ final class MachineSpecials {
             // MiniBlocks upstream: reducer full block -> its miniblock head 1s, expander reverse.
             case "BlockReducer" -> runTimed(state, 1, () -> miniReduce(state));
             case "BlockExpander" -> runTimed(state, 1, () -> miniExpand(state));
+            // FluffyMachines upstream: cobble/andesite/diorite/granite -> random washer dust, 4s.
+            case "ElectricDustFabricator" -> runTimed(state, 4, () -> dustFabricate(state));
             default -> false;
         };
     }
@@ -1522,5 +1524,14 @@ final class MachineSpecials {
             return true;
         }
         return false;
+    }
+
+    private static boolean dustFabricate(CompoundTag state) {
+        ItemStack in = take(state, s -> s.is(Items.COBBLESTONE) || s.is(Items.ANDESITE)
+                || s.is(Items.DIORITE) || s.is(Items.GRANITE), 1);
+        if (in.isEmpty()) return false;
+        String dust = WASHER_DUSTS[java.util.concurrent.ThreadLocalRandom.current().nextInt(WASHER_DUSTS.length)];
+        give(state, SlimefunItems.get(dust) != null ? SlimefunItems.stack(dust) : new ItemStack(Items.FLINT));
+        return true;
     }
 }
