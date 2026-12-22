@@ -545,14 +545,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
      * requires an ENERGY_REGULATOR.
      */
     private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
-        Set<String> electrical = new HashSet<>();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            String id = entry.getValue();
-            if (Electric.isElectric(id)
-                    || "GENERATOR_CORE".equals(id) || "CRANK_GENERATOR".equals(id)) {
-                electrical.add(entry.getKey());
-            }
-        }
+        // lazy electrical classification during BFS — never prescan the full map
+        java.util.function.Predicate<String> electrical = id -> id != null
+                && (Electric.isElectric(id) || "GENERATOR_CORE".equals(id) || "CRANK_GENERATOR".equals(id));
         Set<String> capacitorIds = capacitorIds();
         Set<String> seen = new HashSet<>();
         ArrayDeque<String> queue = new ArrayDeque<>();
@@ -571,7 +566,7 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 capacitors.add(current);
             }
             for (String neighbor : neighbors(current)) {
-                if (electrical.contains(neighbor) && seen.add(neighbor)) {
+                if (electrical.test(blocks.get(neighbor)) && seen.add(neighbor)) {
                     queue.addLast(neighbor);
                 }
             }

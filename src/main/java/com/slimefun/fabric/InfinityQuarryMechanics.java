@@ -201,15 +201,23 @@ public final class InfinityQuarryMechanics implements ModInitializer {
         return false;
     }
 
+    private static Set<String> cachedCapacitorIds;
+
     private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
-        Set<String> capacitorIds = new java.util.HashSet<>();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            if (Electric.isElectric(entry.getValue()) && Electric.machine(entry.getValue()) == null
-                    && Electric.generator(entry.getValue()) == null
-                    && !"ENERGY_REGULATOR".equals(entry.getValue())
-                    && !"ENERGY_CONNECTOR".equals(entry.getValue())) {
-                capacitorIds.add(entry.getValue());
+        // capacitor ids are constant for the lifetime of the data — the full-map
+        // scan to discover them ran once per query per tick before caching
+        Set<String> capacitorIds = cachedCapacitorIds;
+        if (capacitorIds == null) {
+            capacitorIds = new java.util.HashSet<>();
+            for (Map.Entry<String, String> entry : blocks.entrySet()) {
+                if (Electric.isElectric(entry.getValue()) && Electric.machine(entry.getValue()) == null
+                        && Electric.generator(entry.getValue()) == null
+                        && !"ENERGY_REGULATOR".equals(entry.getValue())
+                        && !"ENERGY_CONNECTOR".equals(entry.getValue())) {
+                    capacitorIds.add(entry.getValue());
+                }
             }
+            cachedCapacitorIds = capacitorIds;
         }
         ArrayDeque<String> queue = new ArrayDeque<>();
         Set<String> seen = new java.util.HashSet<>();

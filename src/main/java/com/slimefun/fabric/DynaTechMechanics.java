@@ -1373,12 +1373,7 @@ public final class DynaTechMechanics implements ModInitializer {
 
     /** Same bounded six-directional net walk as ExtraToolsMechanics. */
     private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
-        Set<String> electrical = new HashSet<>();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            if (Electric.isElectric(entry.getValue())) {
-                electrical.add(entry.getKey());
-            }
-        }
+        // lazy electrical classification during BFS — never prescan the full map
         Set<String> capacitorIds = SlimefunData.electric.getAsJsonObject("capacitors").keySet();
         Set<String> seen = new HashSet<>();
         List<String> result = new ArrayList<>();
@@ -1395,7 +1390,7 @@ public final class DynaTechMechanics implements ModInitializer {
                 result.add(current);
             }
             for (String neighbor : neighbors(current)) {
-                if (electrical.contains(neighbor) && seen.add(neighbor)) {
+                if (Electric.isElectric(blocks.get(neighbor)) && seen.add(neighbor)) {
                     queue.addLast(neighbor);
                 }
             }
