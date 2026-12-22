@@ -5606,6 +5606,872 @@
         "item": "STICKY_RESIN",
         "count": 1
       }
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        }
+      ],
+      "out": "COAL",
+      "outCount": 20
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        null
+      ],
+      "out": "COPPER_DUST"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        }
+      ],
+      "out": "DIAMOND"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null
+      ],
+      "out": "GOLD_ORE",
+      "outCount": 2
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        }
+      ],
+      "out": "IRON_ORE",
+      "outCount": 2
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null
+      ],
+      "out": "LAPIS_LAZULI",
+      "outCount": 9
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        }
+      ],
+      "out": "REDSTONE",
+      "outCount": 24
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        }
+      ],
+      "out": "TIN_DUST",
+      "outCount": 5
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null
+      ],
+      "out": "CHISELED_STONE_BRICKS",
+      "outCount": 48
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null
+      ],
+      "out": "CLAY_BALL",
+      "outCount": 48
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null
+      ],
+      "out": "GLASS",
+      "outCount": 32
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        }
+      ],
+      "out": "GLOWSTONE",
+      "outCount": 8
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null
+      ],
+      "out": "GRASS_BLOCK",
+      "outCount": 16
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        }
+      ],
+      "out": "MOSSY_COBBLESTONE",
+      "outCount": 16
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        }
+      ],
+      "out": "MYCELIUM",
+      "outCount": 24
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null
+      ],
+      "out": "NETHERRACK",
+      "outCount": 16
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        null
+      ],
+      "out": "OBSIDIAN",
+      "outCount": 12
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null
+      ],
+      "out": "SANDSTONE",
+      "outCount": 16
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "SNOW_BLOCK",
+      "outCount": 4
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "STONE",
+      "outCount": 16
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "OAK_LOG",
+      "outCount": 8
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null
+      ],
+      "out": "WHITE_WOOL",
+      "outCount": 12
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null
+      ],
+      "out": "BONE",
+      "outCount": 32
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        }
+      ],
+      "out": "CACTUS",
+      "outCount": 48
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null
+      ],
+      "out": "COCOA_BEANS",
+      "outCount": 32
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        }
+      ],
+      "out": "FEATHER",
+      "outCount": 32
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null
+      ],
+      "out": "FLINT",
+      "outCount": 32
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        }
+      ],
+      "out": "GUNPOWDER",
+      "outCount": 15
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null
+      ],
+      "out": "INK_SAC",
+      "outCount": 48
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null
+      ],
+      "out": "LAVA_BUCKET"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null
+      ],
+      "out": "WATER_BUCKET"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        }
+      ],
+      "out": "SNOWBALL",
+      "outCount": 16
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        }
+      ],
+      "out": "SUGAR_CANE",
+      "outCount": 48
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null
+      ],
+      "out": "VINE",
+      "outCount": 24
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "litex_uu",
+      "grid": [
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        null,
+        null,
+        {
+          "sf": "UU_MATTER"
+        },
+        null,
+        {
+          "sf": "UU_MATTER"
+        }
+      ],
+      "out": "STICKY_RESIN"
     }
   ],
   "researches": [
