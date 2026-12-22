@@ -3693,6 +3693,36 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 30)
+    public void gardenClocheProducesPlantDrops(GameTestHelper helper) throws ReflectiveOperationException {
+        var tick = com.slimefun.fabric.electric.MachineSpecials.class.getDeclaredMethod("tick",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class,
+                String.class, com.slimefun.fabric.electric.Electric.MachineCfg.class,
+                net.minecraft.nbt.CompoundTag.class);
+        tick.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String key = "test-garden-cloche";
+        storage.clearMachineState(key);
+        var state = storage.machineState(key);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("CLT_PLANT_DIRT")));
+        state.put("in", in);
+        var cfg = new com.slimefun.fabric.electric.Electric.MachineCfg(1000, 100, 1, "GardenCloche");
+        boolean produced = false;
+        for (int i = 0; i < 200 && !produced; i++) {
+            tick.invoke(null, storage, helper.getLevel(), key, "CLT_GARDEN_CLOCHE", cfg, state);
+            var out = state.getListOrEmpty("out");
+            for (int j = 0; j < out.size(); j++) {
+                var stack = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(j));
+                if (!stack.isEmpty()) {
+                    produced = true;
+                }
+            }
+        }
+        helper.assertTrue(produced, "cloche should roll a plant drop within 200 ticks at rate 0.05");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 30)
     public void claytechRocketLaunchStartsCountdownAndAbortsWithoutRocket(GameTestHelper helper) {
         var level = helper.getLevel();
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
