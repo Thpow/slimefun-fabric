@@ -1186,10 +1186,15 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             tickEnderNodes(server);
         }
         Set<UUID> online = new HashSet<>();
+        // per-player equipment scans throttled with the rest of the class — every-tick
+        // helmet NBT reads per player were showing up hot in gametest jstack samples
+        boolean slowTick = tick % 10 == 0;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             UUID id = player.getUUID();
             online.add(id);
-            tickHat(player);
+            if (slowTick) {
+                tickHat(player);
+            }
             FluffyMachinesElevator.step(player);
             boolean sneaking = player.isShiftKeyDown();
             boolean wasSneaking = SNEAKING.getOrDefault(id, false);
