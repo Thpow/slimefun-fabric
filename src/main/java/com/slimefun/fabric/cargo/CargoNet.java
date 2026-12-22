@@ -90,10 +90,9 @@ public final class CargoNet {
             }
             tickCounter = 0;
             SlimefunStorage storage = SlimefunStorage.get(server);
-            for (Map.Entry<String, String> e : storage.blockMap().entrySet()) {
-                if ("CARGO_MANAGER".equals(e.getValue())
-                        && !com.slimefun.fabric.SlimefunCommands.tickSkipped(e.getKey())) {
-                    tickManager(storage, server, e.getKey());
+            for (String key : storage.keysWithId("CARGO_MANAGER")) {
+                if (!com.slimefun.fabric.SlimefunCommands.tickSkipped(key)) {
+                    tickManager(storage, server, key);
                 }
             }
         });
