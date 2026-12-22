@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractArrowAccessor",
+    "FurnaceLitAccessor",
     "BrewingSlotGuardMixin",
     "BrewingStandGuardMixin",
     "CartographyGuardMixin",

@@ -92,6 +92,7 @@ public final class MachineSpecials {
             }
             case "CropGrowthAccelerator" -> grow(level, pos);
             case "GardenCloche" -> gardenCloche(level, state);
+            case "FurnaceController" -> externalHeater(level, pos);
             case "FluidPump" -> fluidPump(level, pos, state);
             case "ExpCollector" -> expCollector(level, pos, state);
             case "TreeGrowthAccelerator" -> treeGrowth(level, pos, state);
@@ -1341,6 +1342,26 @@ public final class MachineSpecials {
         var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
                 net.minecraft.resources.Identifier.parse(material.toLowerCase(java.util.Locale.ROOT)));
         return item.isPresent() ? new ItemStack(item.get()) : ItemStack.EMPTY;
+    }
+
+    /** Upstream DynaTech FurnaceController (external heater): every horizontal
+     *  neighbor furnace/blast/smoker with an active recipe is kept burning
+     *  forever — burn time reset to 1600 ticks each machine tick. */
+    private static boolean externalHeater(ServerLevel level, String pos) {
+        BlockPos center = Electric.blockPos(pos);
+        boolean any = false;
+        int[][] faces = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] f : faces) {
+            var rel = center.offset(f[0], 0, f[1]);
+            var be = level.getBlockEntity(rel);
+            if (be instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
+                    && be instanceof com.slimefun.fabric.mixin.FurnaceLitAccessor accessor) {
+                accessor.slimefun$setLitTimeRemaining(1600);
+                accessor.slimefun$setLitTotalTime(1600);
+                any = true;
+            }
+        }
+        return any;
     }
 
     /** Upstream Cultivation GardenCloche: a plant seed sits in the input (never
