@@ -101,6 +101,10 @@ final class MachineSpecials {
             // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
             case "ClayCobblestoneGenerator" -> runTimed(state, 1,
                     () -> give(state, new ItemStack(Items.COBBLESTONE)));
+            // DynaTech WeatherController: sunflower/lilac/creeper-head in the input (not consumed)
+            // sets clear/rain/thunder for 1200 ticks when not already in that state
+            // (upstream WeatherController.tick). 26.3 weather API is per-level WeatherData.
+            case "WeatherController" -> weatherControl(level, state);
             // DynaTech Orechid: every 10 machine ticks converts each of the 8 horizontal
             // neighbors whose material is registered (stone/netherrack/deepslate) into a
             // weighted-random ore (upstream Orechid.tick). Energy charged per conversion.
@@ -1459,6 +1463,40 @@ final class MachineSpecials {
 
     private static void addSingularity(String input, String output, int amount) {
         SINGULARITY_INPUTS.put(input, new Object[]{output, amount});
+    }
+
+    private static boolean weatherControl(ServerLevel level, CompoundTag state) {
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        String wanted = null;
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            if (stack.is(Items.SUNFLOWER)) wanted = "clear";
+            else if (stack.is(Items.LILAC)) wanted = "rain";
+            else if (stack.is(Items.CREEPER_HEAD)) wanted = "thunder";
+            if (wanted != null) break;
+        }
+        if (wanted == null) return false;
+        var weather = level.getWeatherData();
+        switch (wanted) {
+            case "clear" -> {
+                if (!weather.isRaining() && !weather.isThundering()) return false;
+                weather.setClearWeatherTime(1200);
+                weather.setRaining(false);
+                weather.setThundering(false);
+            }
+            case "rain" -> {
+                if (weather.isRaining()) return false;
+                weather.setRaining(true);
+                weather.setRainTime(1200);
+            }
+            default -> {
+                if (weather.isThundering()) return false;
+                weather.setThundering(true);
+                weather.setThunderTime(1200);
+            }
+        }
+        return true;
     }
 
     private static final java.util.Map<String, java.util.List<Object[]>> ORECHID_ORES = java.util.Map.of(
