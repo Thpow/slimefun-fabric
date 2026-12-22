@@ -87,7 +87,13 @@ public final class InfinityQuarryMechanics implements ModInitializer {
         }
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
+        java.util.List<Map.Entry<String, String>> quarryBlocks = new java.util.ArrayList<>();
+        for (String qid : QUARRIES.keySet()) {
+            for (String key : storage.keysWithId(qid)) {
+                quarryBlocks.add(Map.entry(key, qid));
+            }
+        }
+        for (Map.Entry<String, String> entry : quarryBlocks) {
             Quarry quarry = QUARRIES.get(entry.getValue());
             if (quarry == null || Addons.disabled("infinityexpansion")
                     || SlimefunItems.disabledFor(server, entry.getValue())
