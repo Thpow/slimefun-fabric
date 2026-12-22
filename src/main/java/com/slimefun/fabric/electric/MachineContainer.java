@@ -33,13 +33,29 @@ public final class MachineContainer implements WorldlyContainer {
         this.insertable = insertable;
     }
 
+    // broadcastChanges queries every slot of every open menu every tick; NBT-decoding
+    // per query was the menu CPU spiral (jstack-verified in gametest runs). machine
+    // ticks write fresh CompoundTag instances into the list, so reference identity of
+    // the backing tag is a correct invalidation key.
+    private final java.util.Map<Integer, CompoundTag> slotTags = new java.util.HashMap<>();
+    private final java.util.Map<Integer, ItemStack> slotStacks = new java.util.HashMap<>();
+
     private ItemStack at(int slot) {
         CompoundTag state = st.machineState(key);
         String list = slot < 2 ? "in" : "out";
         int i = slot < 2 ? slot : slot - 2;
         ListTag inv = state.getListOrEmpty(list);
-        return i < inv.size()
-                ? Electric.decodeStack(inv.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
+        if (i >= inv.size()) {
+            return ItemStack.EMPTY;
+        }
+        CompoundTag tag = inv.getCompoundOrEmpty(i);
+        if (slotTags.get(slot) == tag) {
+            return slotStacks.get(slot);
+        }
+        ItemStack decoded = Electric.decodeStack(tag);
+        slotTags.put(slot, tag);
+        slotStacks.put(slot, decoded);
+        return decoded;
     }
 
     private void put(int slot, ItemStack stack) {
