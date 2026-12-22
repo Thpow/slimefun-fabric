@@ -80,10 +80,8 @@ def window(kind, accent, bg, panel, titlebar):
     d.rectangle([2, 2, w - 3, 14], fill=titlebar + (255,))
     d.line([3, 14, w - 4, 14], fill=accent + (255,))
     motif(d, kind, accent + (255,), w)
-    # machine screen area (chest zone) — subtle panel tint + scanlines
+    # machine screen area (chest zone) — subtle panel tint
     d.rectangle([4, 16, w - 5, 125], fill=panel + (255,))
-    for sy in range(20, 125, 4):
-        d.line([5, sy, w - 6, sy], fill=(0, 0, 0, 26))
     # player-inventory zone: raised lighter panel so the hardcoded dark
     # 'Inventory' label stays readable — like a keyboard deck under the monitor
     d.rectangle([3, 129, w - 4, h - 4], fill=(42, 46, 58, 255))
