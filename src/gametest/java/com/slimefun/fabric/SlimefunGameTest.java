@@ -3693,6 +3693,75 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void claytechFuelInjectorAddsFiveFuelPerCycle(GameTestHelper helper) throws ReflectiveOperationException {
+        var tick = com.slimefun.fabric.electric.MachineSpecials.class.getDeclaredMethod("tick",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class,
+                String.class, com.slimefun.fabric.electric.Electric.MachineCfg.class,
+                net.minecraft.nbt.CompoundTag.class);
+        tick.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String key = "test-claytech-fuel-injector";
+        storage.clearMachineState(key);
+        var state = storage.machineState(key);
+        var rocket = SlimefunItems.stack("CT_ROCKET_1");
+        var fuel = SlimefunItems.stack("CT_MIXED_ROCKET_FUEL").copyWithCount(4);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(rocket));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(fuel));
+        state.put("in", in);
+        var cfg = new com.slimefun.fabric.electric.Electric.MachineCfg(256, 64, 1, "ClayFuelInjector");
+        for (int i = 0; i < 16; i++) {
+            tick.invoke(null, storage, helper.getLevel(), key, "CT_CLAY_ROCKET_FUEL_INJECTOR", cfg, state);
+        }
+        var out0 = com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty("in").getCompoundOrEmpty(0));
+        var lore = out0.get(net.minecraft.core.component.DataComponents.LORE);
+        helper.assertTrue(lore != null && lore.lines().getFirst().getString().equals("Current Fuel Level: 5/125"),
+                "fuel injector must add +5 fuel after one 8s cycle, lore: "
+                        + (lore == null ? "none" : lore.lines().getFirst().getString()));
+        var fuelLeft = com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty("in").getCompoundOrEmpty(1));
+        helper.assertTrue(fuelLeft.getCount() == 3, "one mixed fuel consumed, got " + fuelLeft.getCount());
+        helper.succeed();
+    }
+
+    @GameTest
+    public void claytechOxygenInjectorRequiresLeavesAndAddsOxygen(GameTestHelper helper) throws ReflectiveOperationException {
+        var tick = com.slimefun.fabric.electric.MachineSpecials.class.getDeclaredMethod("tick",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class,
+                String.class, com.slimefun.fabric.electric.Electric.MachineCfg.class,
+                net.minecraft.nbt.CompoundTag.class);
+        tick.setAccessible(true);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        String key = level.dimension().identifier() + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+        storage.clearMachineState(key);
+        var state = storage.machineState(key);
+        var suit = SlimefunItems.stack("CT_SPACESUIT_HELMET");
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(suit));
+        state.put("in", in);
+        var cfg = new com.slimefun.fabric.electric.Electric.MachineCfg(256, 80, 1, "ClayOxygenInjector");
+        // without leaves above: no progress
+        for (int i = 0; i < 20; i++) {
+            tick.invoke(null, storage, level, key, "CT_CLAY_SPACESUIT_OXYGEN_INJECTOR", cfg, state);
+        }
+        helper.assertTrue(state.getIntOr("specialProgress", 0) == 0, "oxygen injector must not run without leaves above");
+        level.setBlock(pos.above(), net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState(), 3);
+        for (int i = 0; i < 16; i++) {
+            tick.invoke(null, storage, level, key, "CT_CLAY_SPACESUIT_OXYGEN_INJECTOR", cfg, state);
+        }
+        var out0 = com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty("in").getCompoundOrEmpty(0));
+        var lore = out0.get(net.minecraft.core.component.DataComponents.LORE);
+        boolean oxygenLine = lore != null && lore.lines().stream().anyMatch(l -> l.getString().equals("Oxygen: 5/40"));
+        helper.assertTrue(oxygenLine, "oxygen injector must add +5 oxygen after one cycle, lore: "
+                + (lore == null ? "none" : lore.lines().toString()));
+        helper.succeed();
+    }
+
+    @GameTest
     public void dynatechCokeOvenConvertsCoalToCoke(GameTestHelper helper) {
         var level = helper.getLevel();
         var server = level.getServer();

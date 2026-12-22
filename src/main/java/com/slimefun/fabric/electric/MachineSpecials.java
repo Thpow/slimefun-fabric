@@ -138,6 +138,15 @@ public final class MachineSpecials {
             // time instead: bee 1500s / robotic 900s / advanced robotic 300s (upstream
             // MaterialHive.findNextRecipe). Per-material mineralized apiary variants
             // are not ported (deviation, see pack description).
+            // ClayTech RocketFuelInjector: rocket + mixed fuel in inputs, 8s per cycle,
+            // each cycle adds +5 fuel to the rocket's visible fuel lore up to max
+            // (upstream RocketFuelInjector.tick: consume 1 MIXED_ROCKET_FUEL, MachineRecipe 8s).
+            // Deviation: rocket is not hidden mid-cycle (upstream swaps in a bedrock placeholder).
+            // ClayTech SpaceSuitOxygenInjector: spacesuit piece in inputs + a leaves
+            // block directly above the machine, per cycle +5 oxygen to the visible
+            // "Oxygen: X/Y" lore line (upstream SpaceSuitOxygenInjector.tick).
+            case "ClayOxygenInjector" -> oxygenInject(level, pos, state);
+            case "ClayFuelInjector" -> fuelInject(state);
             case "MaterialHive" -> materialHive(state);
             // LiteXpansion Recycler: consumes any one input item at start, 5s (10 progress
             // units at 2 machine ticks/s), produces 1 SCRAP (upstream Recycler.tick).
@@ -1287,6 +1296,150 @@ public final class MachineSpecials {
             "DAMASCUS_STEEL_INGOT", "HARDENED_METAL_INGOT", "REINFORCED_ALLOY_INGOT", "FERROSILICON",
             "GILDED_IRON", "NICKEL_INGOT", "COBALT_INGOT", "REDSTONE_ALLOY", "SYNTHETIC_DIAMOND",
             "SYNTHETIC_EMERALD", "SYNTHETIC_SAPPHIRE", "CARBONADO");
+
+    private static final java.util.regex.Pattern FUEL_LORE = java.util.regex.Pattern.compile(
+            "^Current Fuel Level: (\\d+)/(\\d+)$");
+
+    private static boolean fuelInject(CompoundTag state) {
+        ListTag inv = state.getListOrEmpty("in");
+        // locate rocket + fuel anywhere in inputs
+        int rocketSlot = -1;
+        int fuelSlot = -1;
+        int fuelNow = 0;
+        int fuelMax = 0;
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) {
+                continue;
+            }
+            String sf = SlimefunItems.idOf(stack);
+            if ("CT_MIXED_ROCKET_FUEL".equals(sf)) {
+                fuelSlot = i;
+            } else if (sf != null && sf.matches("CT_ROCKET_\\d+")) {
+                var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
+                if (lore != null) {
+                    for (var line : lore.lines()) {
+                        var m = FUEL_LORE.matcher(line.getString());
+                        if (m.matches()) {
+                            fuelNow = Integer.parseInt(m.group(1));
+                            fuelMax = Integer.parseInt(m.group(2));
+                            rocketSlot = i;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        if (rocketSlot < 0 || fuelSlot < 0 || fuelNow >= fuelMax) {
+            state.putInt("specialProgress", 0);
+            return false;
+        }
+        int progress = state.getIntOr("specialProgress", 0) + 1;
+        if (progress < 16) { // 8s at 2 machine ticks/s
+            state.putInt("specialProgress", progress);
+            return true;
+        }
+        state.putInt("specialProgress", 0);
+        // consume one fuel, add +5 rocket fuel capped at max
+        ItemStack fuel = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(fuelSlot));
+        fuel.shrink(1);
+        writeSlotDirect(inv, fuelSlot, fuel);
+        ItemStack rocket = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(rocketSlot));
+        int newFuel = Math.min(fuelMax, fuelNow + 5);
+        var lore = rocket.get(net.minecraft.core.component.DataComponents.LORE);
+        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+        for (var line : lore.lines()) {
+            String text = line.getString();
+            if (FUEL_LORE.matcher(text).matches()) {
+                lines.add(net.minecraft.network.chat.Component.literal(
+                        "Current Fuel Level: " + newFuel + "/" + fuelMax));
+            } else {
+                lines.add(line);
+            }
+        }
+        rocket.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lines));
+        writeSlotDirect(inv, rocketSlot, rocket);
+        state.put("in", inv);
+        return true;
+    }
+
+    private static void writeSlotDirect(ListTag inv, int slot, ItemStack stack) {
+        while (inv.size() <= slot) {
+            inv.add(new CompoundTag());
+        }
+        if (stack.isEmpty()) {
+            inv.set(slot, new CompoundTag());
+        } else {
+            inv.set(slot, com.slimefun.fabric.electric.Electric.encodeStack(stack));
+        }
+    }
+
+    private static final java.util.regex.Pattern OXYGEN_LORE = java.util.regex.Pattern.compile(
+            "^Oxygen: (\\d+)/(\\d+)$");
+
+    private static boolean oxygenInject(ServerLevel level, String pos, CompoundTag state) {
+        // upstream: a leaves block directly above the machine is required
+        var center = com.slimefun.fabric.electric.Electric.blockPos(pos);
+        var above = level.getBlockState(center.above());
+        if (!above.is(net.minecraft.tags.BlockTags.LEAVES)) {
+            state.putInt("specialProgress", 0);
+            return false;
+        }
+        ListTag inv = state.getListOrEmpty("in");
+        int suitSlot = -1;
+        int oxyNow = 0;
+        int oxyMax = 0;
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) {
+                continue;
+            }
+            var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
+            if (lore == null) {
+                continue;
+            }
+            for (var line : lore.lines()) {
+                var m = OXYGEN_LORE.matcher(line.getString());
+                if (m.matches()) {
+                    oxyNow = Integer.parseInt(m.group(1));
+                    oxyMax = Integer.parseInt(m.group(2));
+                    suitSlot = i;
+                    break;
+                }
+            }
+            if (suitSlot >= 0) {
+                break;
+            }
+        }
+        if (suitSlot < 0 || oxyNow >= oxyMax) {
+            state.putInt("specialProgress", 0);
+            return false;
+        }
+        int progress = state.getIntOr("specialProgress", 0) + 1;
+        if (progress < 16) { // 8s at 2 machine ticks/s
+            state.putInt("specialProgress", progress);
+            return true;
+        }
+        state.putInt("specialProgress", 0);
+        ItemStack suit = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(suitSlot));
+        int newOxy = Math.min(oxyMax, oxyNow + 5);
+        var lore = suit.get(net.minecraft.core.component.DataComponents.LORE);
+        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+        for (var line : lore.lines()) {
+            String text = line.getString();
+            if (OXYGEN_LORE.matcher(text).matches()) {
+                lines.add(net.minecraft.network.chat.Component.literal("Oxygen: " + newOxy + "/" + oxyMax));
+            } else {
+                lines.add(line);
+            }
+        }
+        suit.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lines));
+        writeSlotDirect(inv, suitSlot, suit);
+        state.put("in", inv);
+        return true;
+    }
 
     private static boolean materialHive(CompoundTag state) {
         int progress = state.getIntOr("progress", 0);
