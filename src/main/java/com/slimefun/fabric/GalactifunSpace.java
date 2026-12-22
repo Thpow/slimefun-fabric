@@ -224,6 +224,32 @@ public final class GalactifunSpace {
         }
     }
 
+
+    private record PendingTrade(java.util.UUID entity, long deliverTick, net.minecraft.world.item.ItemStack result) {}
+
+    private static final java.util.Map<java.util.UUID, PendingTrade> PENDING_TRADES = new java.util.HashMap<>();
+
+    private static void tickTrades(net.minecraft.server.MinecraftServer server) {
+        if (PENDING_TRADES.isEmpty()) {
+            return;
+        }
+        long now = server.getTickCount();
+        for (PendingTrade trade : new java.util.ArrayList<>(PENDING_TRADES.values())) {
+            if (trade.deliverTick() > now) {
+                continue;
+            }
+            PENDING_TRADES.remove(trade.entity());
+            for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+                if (level.getEntity(trade.entity()) instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager zv) {
+                    zv.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
+                    zv.removeEffect(net.minecraft.world.effect.MobEffects.SLOWNESS);
+                    level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level,
+                            zv.getX(), zv.getY() + 0.5, zv.getZ(), trade.result().copy()));
+                    break;
+                }
+            }
+        }
+    }
     private static final java.util.Set<String> ALIEN_NAMES = java.util.Set.of(
             "Firestorm", "Skywhale", "Martian", "The Zerix", "Mutant Creeper", "Leech", "Titan", "Titan King");
 
@@ -389,8 +415,48 @@ public final class GalactifunSpace {
                         new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RED_SAND)));
             }
         });
+        // upstream Martian trades: right-click with a trade item, martian holds it
+        // (offhand + slowness) and drops the result after 60 ticks
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (world.isClientSide() || !(entity instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager zv)) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            var name = zv.getCustomName();
+            if (name == null || (!"Martian".equals(name.getString()) && !"The Zerix".equals(name.getString()))) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            var held = player.getItemInHand(hand);
+            if (held.isEmpty()) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            net.minecraft.world.item.ItemStack result = null;
+            int cost = 1;
+            String sf = SlimefunItems.idOf(held);
+            if ("REINFORCED_PLATE".equals(sf)) {
+                result = SlimefunItems.stack("TUNGSTEN_INGOT");
+            } else if (held.is(net.minecraft.world.item.Items.IRON_SWORD)) {
+                result = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+            } else if (held.is(net.minecraft.world.item.Items.IRON_ORE)) {
+                result = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT);
+            }
+            if (result == null || result.isEmpty() || held.getCount() < cost) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            zv.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, held.copy());
+            zv.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.SLOWNESS,
+                    Integer.MAX_VALUE, 100, false, false));
+            if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)
+                    || sp.gameMode.getGameModeForPlayer() != net.minecraft.world.level.GameType.CREATIVE) {
+                held.shrink(cost);
+            }
+            PENDING_TRADES.put(zv.getUUID(), new PendingTrade(zv.getUUID(),
+                    world.getServer().getTickCount() + 60, result.copy()));
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             tickLaunches(server);
+            tickTrades(server);
             GalactifunKnowledge.tick();
             for (ServerLevel level : server.getAllLevels()) {
                 tickPads(level);
