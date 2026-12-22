@@ -211,6 +211,16 @@ public final class TinkerSmelteryMenu extends AbstractContainerMenu {
         private final SlimefunStorage storage;
         private final ItemStack border;
 
+        private static ItemStack chromeDeco(int slot) {
+            if (slot == 4) {
+                return com.slimefun.fabric.ComputerGui.titleChip("Tinker Smeltery");
+            }
+            int col = slot % 9;
+            boolean edge = slot < 9 || slot >= 45 || col == 0 || col == 8;
+            return edge ? com.slimefun.fabric.ComputerGui.bezel()
+                    : com.slimefun.fabric.ComputerGui.screen();
+        }
+
         SmelteryContainer(String key, Player player) {
             this.key = key;
             this.storage = SlimefunStorage.get(player.level().getServer());
@@ -292,7 +302,7 @@ public final class TinkerSmelteryMenu extends AbstractContainerMenu {
             return switch (slot) {
                 case ALLOY_BUTTON -> named(Items.BLAST_FURNACE, "Mix Alloys");
                 case POUR_BUTTON -> named(Items.BUCKET, "Pour Metal");
-                default -> border.copy();
+                default -> chromeDeco(slot);
             };
         }
 
