@@ -328,6 +328,7 @@ public final class NetworksMechanics implements ModInitializer {
                         "NTW_TRASH", "NTW_GRID", "NTW_CRAFTING_GRID", TX, RX, "NTW_POWER_DISPLAY",
                         "NTW_AUTO_CRAFTER", "NTW_AUTO_CRAFTER_WITHHOLDING", "NTW_GRABBER", "NTW_PUSHER",
                         "NTW_VANILLA_GRABBER", "NTW_VANILLA_PUSHER", "NTW_CAPACITOR_1", "NTW_CAPACITOR_2",
+                        "NTW_CONTROL_X", "NTW_CONTROL_V",
                         "NTW_CAPACITOR_3", "NTW_CAPACITOR_4" -> {
                 }
                 default -> {
@@ -355,6 +356,8 @@ public final class NetworksMechanics implements ModInitializer {
                 case TX, RX -> wireless(storage, level, scan, e.getKey(), id);
                 case "NTW_GRABBER", "NTW_PUSHER", "NTW_VANILLA_GRABBER", "NTW_VANILLA_PUSHER" ->
                         transfer(storage, level, scan, e.getKey(), pos, id);
+                case "NTW_CONTROL_X" -> controlX(storage, level, scan, pos);
+                case "NTW_CONTROL_V" -> controlV(storage, level, scan, pos);
                 case "NTW_AUTO_CRAFTER", "NTW_AUTO_CRAFTER_WITHHOLDING" ->
                         autoCraft(storage, level, scan, e.getKey(), id.endsWith("WITHHOLDING"));
                 case "NTW_CONTROLLER" -> tickController(level, e.getKey(), pos, scan);
@@ -724,6 +727,74 @@ public final class NetworksMechanics implements ModInitializer {
      * containers top up existing stacks (the barrel pass), then cells merge
      * into matching stacks before filling the first empty slot.
      */
+    /**
+     * Upstream NetworkControlX ("cutter"): breaks the block it faces and pulls the
+     * drops into the network, optionally template-filtered. Deviation: the port has
+     * no facing data, so the cutter breaks the block directly below; template
+     * filtering is not yet ported — anything breakable is cut.
+     */
+    private static void controlX(SlimefunStorage storage, ServerLevel level, Scan scan, BlockPos pos) {
+        BlockPos target = pos.below();
+        var state = level.getBlockState(target);
+        if (state.isAir() || state.is(net.minecraft.world.level.block.Blocks.BEDROCK)
+                || state.getDestroySpeed(level, target) < 0) {
+            return;
+        }
+        var drops = net.minecraft.world.level.block.Block.getDrops(state, level, target,
+                level.getBlockEntity(target));
+        if (drops.isEmpty()) {
+            return;
+        }
+        boolean allFit = true;
+        java.util.List<ItemStack> remainders = new java.util.ArrayList<>();
+        for (ItemStack drop : drops) {
+            ItemStack rem = networkInsert(storage, level, scan, drop.copy());
+            if (!rem.isEmpty()) {
+                allFit = false;
+                remainders.add(rem);
+            }
+        }
+        if (!allFit) {
+            return; // network full: leave the world untouched (deviation note)
+        }
+        level.destroyBlock(target, false);
+    }
+
+    /**
+     * Upstream NetworkControlV ("placer"): places blocks from the network in front.
+     * Same facing deviation — places directly below.
+     */
+    private static void controlV(SlimefunStorage storage, ServerLevel level, Scan scan, BlockPos pos) {
+        BlockPos target = pos.below();
+        if (!level.getBlockState(target).isAir()) {
+            return;
+        }
+        // pull one placeable block item out of the network. Deviation: probing is
+        // limited to common building blocks — scanning the full item registry every
+        // tick is too expensive, and upstream's template GUI is not ported.
+        for (net.minecraft.world.level.block.Block block : PLACER_PROBE) {
+            ItemStack probe = new ItemStack(block.asItem());
+            ItemStack fetched = networkExtract(storage, level, scan, probe, 1);
+            if (!fetched.isEmpty()) {
+                level.setBlock(target, block.defaultBlockState(), 3);
+                return;
+            }
+        }
+    }
+
+    private static final net.minecraft.world.level.block.Block[] PLACER_PROBE = {
+            net.minecraft.world.level.block.Blocks.STONE,
+            net.minecraft.world.level.block.Blocks.COBBLESTONE,
+            net.minecraft.world.level.block.Blocks.DIRT,
+            net.minecraft.world.level.block.Blocks.GRASS_BLOCK,
+            net.minecraft.world.level.block.Blocks.SAND,
+            net.minecraft.world.level.block.Blocks.GRAVEL,
+            net.minecraft.world.level.block.Blocks.OAK_PLANKS,
+            net.minecraft.world.level.block.Blocks.GLASS,
+            net.minecraft.world.level.block.Blocks.BRICKS,
+            net.minecraft.world.level.block.Blocks.STONE_BRICKS,
+    };
+
     private static ItemStack networkInsert(SlimefunStorage storage, ServerLevel level,
             Scan scan, ItemStack offered) {
         if (!scan.usable() || offered.isEmpty()) {
