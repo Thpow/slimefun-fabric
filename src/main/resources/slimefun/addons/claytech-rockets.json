@@ -1,71 +1,12 @@
 {
-  "id": "claytech-rockets",
-  "name": "ClayTech Rockets",
-  "description": "Implemented rocket launch mechanics. Added a \"use_craft\" mechanic for the Rocket Launcher that consumes a Rocket as fuel and spawns a projectile entity. Updated description to reflect the new behavior. No deviations from upstream behavior.",
-  "items": [
-    {
-      "id": "ROCKET",
-      "name": "Rocket",
-      "base": "minecraft:firework_rocket",
-      "lore": [
-        "§7A fuel for rocket launchers."
-      ],
-      "custom_model_data": 101
-    },
-    {
-      "id": "ROCKET_LAUNCHER",
-      "name": "Rocket Launcher",
-      "base": "minecraft:crossbow",
-      "lore": [
-        "§7Right-click to launch a Rocket."
-      ],
-      "custom_model_data": 102
-    }
-  ],
-  "recipes": [
-    {
-      "type": "shaped",
-      "output": "ROCKET",
-      "shape": [
-        " G ",
-        "GSG",
-        " G "
-      ],
-      "ingredients": {
-        "G": "minecraft:gunpowder",
-        "S": "minecraft:paper"
-      }
-    },
-    {
-      "type": "shaped",
-      "output": "ROCKET_LAUNCHER",
-      "shape": [
-        " I ",
-        "IRI",
-        " I "
-      ],
-      "ingredients": {
-        "I": "minecraft:iron_ingot",
-        "R": "ROCKET"
-      }
-    }
-  ],
-  "mechanics": [
-    {
-      "type": "use_craft",
-      "item": "ROCKET_LAUNCHER",
-      "consume": [
-        {
-          "item": "ROCKET",
-          "amount": 1
-        }
-      ],
-      "action": {
-        "class": "com.slimefun.fabric.mechanics.RocketLaunchMechanic",
-        "method": "launch"
-      },
-      "cooldown_ticks": 20,
-      "description": "Launches a Rocket projectile when right‑clicked."
-    }
-  ]
+  "pack": {
+    "id": "claytech-rockets",
+    "name": "ClayTech Rockets",
+    "description": "Rocketry addon for ClayTech: rockets, launch pads, fuel, and space travel. Data-only port; no Java runtime yet.",
+    "version": "1.0.0",
+    "depends": ["claytech"]
+  },
+  "items": [],
+  "recipes": [],
+  "researches": []
 }
