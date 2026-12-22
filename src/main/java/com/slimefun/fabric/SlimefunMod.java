@@ -234,30 +234,21 @@ public final class SlimefunMod implements ModInitializer {
                             }
                         });
                         // mock players leak out of finished tests and each one costs
-                        // menu broadcasts + attribute updates per tick; there are no
-                        // real players in the gametest run, so cap the population.
+                        // menu broadcasts + band/pet/ticker scans per tick — jstack
+                        // samples show the aggregate saturating the server thread.
+                        // a test spawns its players fresh and no test outlives maxTicks
+                        // 340, so any player older than 500 ticks is a guaranteed leak
+                        // regardless of what it holds — discard unconditionally.
                         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(srv -> {
-                            if (srv.getTickCount() % 40 != 0) {
+                            if (srv.getTickCount() % 20 != 0) {
                                 return;
                             }
-                            java.util.List<net.minecraft.server.level.ServerPlayer> players = srv.getPlayerList().getPlayers();
-                            if (players.size() <= 20) {
-                                return;
-                            }
-                            java.util.List<net.minecraft.server.level.ServerPlayer> sorted = new java.util.ArrayList<>(players);
-                            sorted.sort(java.util.Comparator.comparingInt((net.minecraft.server.level.ServerPlayer pl) -> pl.tickCount).reversed());
-                            int toRemove = players.size() - 20;
-                            for (net.minecraft.server.level.ServerPlayer pl : sorted) {
-                                if (toRemove <= 0) {
-                                    break;
-                                }
-                                pl.closeContainer();
-                                // only discard empty-handed idle players: spell/machine
-                                // tests hold items, and discarding their caster mid-test
-                                // aborts multi-tick effects (tempest/fiends/mist failures)
-                                if (pl.getInventory().isEmpty() && pl.getActiveEffects().isEmpty()) {
+                            for (net.minecraft.server.level.ServerPlayer pl
+                                    : new java.util.ArrayList<>(srv.getPlayerList().getPlayers())) {
+                                if (pl.tickCount > 500) {
+                                    pl.closeContainer();
+                                    pl.getInventory().clearContent();
                                     pl.discard();
-                                    toRemove--;
                                 }
                             }
                         });
