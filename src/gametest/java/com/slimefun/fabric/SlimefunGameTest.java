@@ -6412,4 +6412,57 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest(maxTicks = 40)
+    public void litexRecyclerProducesScrap(GameTestHelper helper) throws ReflectiveOperationException {
+        // upstream Recycler: any input item consumed, 10 progress units, 1 scrap out
+        var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickMachine",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class,
+                String.class, com.slimefun.fabric.electric.Electric.MachineCfg.class);
+        tick.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String id = "SCRAP_MACHINE";
+        storage.clearMachineState(id);
+        var state = storage.machineState(id);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COBBLESTONE)));
+        state.put("in", in);
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        for (int i = 0; i <= 10; i++) {
+            tick.invoke(null, storage, helper.getLevel(), id, id, cfg);
+        }
+        var out = state.getListOrEmpty("out");
+        helper.assertTrue(!out.isEmpty(), "recycler produced nothing, progress=" + state.getIntOr("progress", -1));
+        var output = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
+        helper.assertTrue("SCRAP".equals(SlimefunItems.idOf(output)),
+                "wrong output: " + SlimefunItems.idOf(output));
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void warfareIonSeparatorProducesRareEarth(GameTestHelper helper) throws ReflectiveOperationException {
+        var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickMachine",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class,
+                String.class, com.slimefun.fabric.electric.Electric.MachineCfg.class);
+        tick.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String id = "ION_EXCHANGE_SEPARATOR";
+        storage.clearMachineState(id);
+        var state = storage.machineState(id);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("MONAZITE")));
+        state.put("in", in);
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        for (int i = 0; i <= 20; i++) {
+            tick.invoke(null, storage, helper.getLevel(), id, id, cfg);
+        }
+        var out = state.getListOrEmpty("out");
+        helper.assertTrue(!out.isEmpty(), "ion separator produced nothing");
+        var output = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
+        String oid = SlimefunItems.idOf(output);
+        helper.assertTrue(java.util.Set.of("HOLMIUM_INGOT", "ERBIUM_INGOT", "YTTERBIUM_INGOT").contains(oid),
+                "wrong output: " + oid);
+        helper.succeed();
+    }
+
 }
