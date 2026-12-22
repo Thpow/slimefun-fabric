@@ -123,6 +123,12 @@ final class MachineSpecials {
             // MaterialHive.findNextRecipe). Per-material mineralized apiary variants
             // are not ported (deviation, see pack description).
             case "MaterialHive" -> materialHive(state);
+            // LiteXpansion Recycler: consumes any one input item at start, 5s (10 progress
+            // units at 2 machine ticks/s), produces 1 SCRAP (upstream Recycler.tick).
+            case "Recycler" -> recycler(state);
+            // LiteXpansion MassFabricator: consumes 1 SCRAP per progress tick (10 total),
+            // produces 1 UU_MATTER (upstream MassFabricator.tick).
+            case "MassFabricator" -> massFabricate(state);
             default -> false;
         };
     }
@@ -1300,5 +1306,45 @@ final class MachineSpecials {
         var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
                 net.minecraft.resources.Identifier.parse(material.toLowerCase(java.util.Locale.ROOT)));
         return item.isPresent() ? new ItemStack(item.get()) : ItemStack.EMPTY;
+    }
+
+    private static boolean recycler(CompoundTag state) {
+        int progress = state.getIntOr("progress", 0);
+        if (progress < 0) return false;
+        if (progress >= 10) {
+            give(state, com.slimefun.fabric.SlimefunItems.stack("SCRAP"));
+            state.putInt("progress", -1);
+            return true;
+        }
+        if (progress > 0) {
+            state.putInt("progress", progress + 1);
+            return true;
+        }
+        // start: consume any one input item
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (!stack.isEmpty()) {
+                stack.shrink(1);
+                Electric.writeSlot(inv, i, stack);
+                state.put("in", inv);
+                state.putInt("progress", 1);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean massFabricate(CompoundTag state) {
+        int progress = state.getIntOr("progress", 0);
+        if (progress >= 10) {
+            give(state, com.slimefun.fabric.SlimefunItems.stack("UU_MATTER"));
+            state.putInt("progress", 0);
+            return true;
+        }
+        // upstream consumes one scrap per progress tick including the first
+        if (!takeOneOf(state, "SCRAP")) return false;
+        state.putInt("progress", progress + 1);
+        return true;
     }
 }
