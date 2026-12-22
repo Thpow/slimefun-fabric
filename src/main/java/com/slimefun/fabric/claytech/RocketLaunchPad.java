@@ -1,24 +1,26 @@
 package com.slimefun.fabric.claytech;
 
-import com.slimefun.fabric.SlimefunAddon;
-import com.slimefun.fabric.crafting.Machines;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
+import com.slimefun.fabric.api.SlimefunAddon;
+import com.slimefun.fabric.api.machines.Machine;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
-public class RocketLaunchpad implements SlimefunAddon {
-    public static final String ID = "ROCKET_LAUNCHPAD";
+public class RocketLaunchpad extends Machine implements SlimefunAddon {
 
-    @Override
-    public void onInitialize() {
-        Machines.registerMachine(ID, (level, pos) -> {
-            // Logic for rocket launchpad check
-            return isStructureValid(level, pos);
-        });
+    public RocketLaunchpad() {
+        super("ROCKET_LAUNCHPAD", Items.IRON_BLOCK, "Rocket Launchpad");
     }
 
-    private boolean isStructureValid(Level level, BlockPos pos) {
-        // Implementation of multiblock structure check
-        return true;
+    @Override
+    public void onTick(net.minecraft.core.BlockPos pos, net.minecraft.server.level.ServerLevel level) {
+        // Logic for rocket fueling and launch sequence
+        // Uses machineState for fuel levels
+        super.onTick(pos, level);
+    }
+
+    @Override
+    public String getAddonName() {
+        return "claytech-rockets";
     }
 }
