@@ -86,10 +86,50 @@ def window(kind, accent, bg, panel, titlebar):
     # 'Inventory' label stays readable — like a keyboard deck under the monitor
     d.rectangle([3, 129, w - 4, h - 4], fill=(42, 46, 58, 255))
     d.line([3, 129, w - 4, 129], fill=(90, 98, 118, 255))
-    # chest slot grid 9x6 at (8,18): cell origins at 7+18c,17+18r (1px bezel inside)
-    for row in range(6):
+    # chest zone: machine families get a purpose-built control-surface layout
+    # (input wells, progress arrow cavity, output bank, coolant port, energy
+    # gauge) instead of a uniform grid — the texture IS the interface.
+    if kind in ("guide",):
+        for row in range(6):
+            for col in range(9):
+                slot(d, 7 + col * 18, 17 + row * 18)
+    else:
+        def well(cx, row_col, tint):
+            x = 7 + row_col[0] * 18
+            y = 17 + row_col[1] * 18
+            slot(d, x, y)
+            # accent pin-light top-left of the well
+            d.point((x + 1, y + 1), fill=tint + (255,))
+        IN_WELLS = [(1, 2), (2, 2)]
+        OUT_WELLS = [(6, 2), (7, 2), (6, 3), (7, 3), (6, 4), (7, 4)]
+        COOL_WELLS = [(3, 3)]
+        in_tint = tuple(min(255, c + 60) for c in accent)
+        out_tint = (120, 220, 120)
+        for c in IN_WELLS: well(c, c, in_tint)
+        for c in OUT_WELLS: well(c, c, out_tint)
+        for c in COOL_WELLS: well(c, c, (110, 180, 255))
+        # etched zone labels: tiny dotted underlines beneath input/output banks
+        for x in range(25, 61):
+            if x % 3: d.point((x, 93), fill=in_tint + (140,))
+        for x in range(115, 151):
+            if x % 3: d.point((x, 111), fill=out_tint + (140,))
+        # progress arrow cavity at slot 22 (col 4 row 2): carved right-pointing
+        # arrow recessed into the panel — the live progress item renders inside
+        ax, ay = 7 + 4 * 18, 17 + 2 * 18
+        d.rectangle([ax - 2, ay - 2, ax + 19, ay + 19], fill=(8, 9, 12, 255))
+        for i in range(12):
+            d.line([ax + 2 + i, ay + 8 - i // 2, ax + 2 + i, ay + 8 + i // 2],
+                   fill=(30, 34, 44, 255))
+        d.line([ax + 2, ay + 8, ax + 13, ay + 8], fill=accent + (255,))
+        # connective conduits: input -> arrow -> output etched traces
+        d.line([63, 61, 74, 61], fill=accent + (120,))
+        d.line([97, 61, 108, 61], fill=accent + (120,))
+        # energy gauge cavity along row 5 (y 107): recessed segmented meter
+        d.rectangle([6, 105, 169, 125], fill=(8, 9, 12, 255))
+        d.rectangle([6, 105, 169, 105], fill=accent + (255,))
         for col in range(9):
-            slot(d, 7 + col * 18, 17 + row * 18)
+            x = 7 + col * 18
+            d.rectangle([x + 1, 109, x + 16, 123], outline=(34, 38, 50, 255))
     # player inventory 9x3 at (8,140)
     for row in range(3):
         for col in range(9):

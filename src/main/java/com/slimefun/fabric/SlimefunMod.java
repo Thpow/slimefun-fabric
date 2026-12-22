@@ -320,7 +320,24 @@ public final class SlimefunMod implements ModInitializer {
         book.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
                 net.minecraft.world.item.component.CustomData.of(tag));
         book.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
-                net.minecraft.network.chat.Component.literal("Slimefun Guide"));
+                net.minecraft.network.chat.Component.literal("Slimefun Guide")
+                        .withStyle(net.minecraft.network.chat.Style.EMPTY
+                                .withColor(0x33E0FF).withItalic(false)));
+        book.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(java.util.List.of(
+                        net.minecraft.network.chat.Component.literal(
+                                "Right-click to open")
+                                .withStyle(net.minecraft.network.chat.Style.EMPTY
+                                        .withColor(0x8A95A8).withItalic(false)),
+                        net.minecraft.network.chat.Component.literal(
+                                "Every machine, item and addon")
+                                .withStyle(net.minecraft.network.chat.Style.EMPTY
+                                        .withColor(0x556070).withItalic(false)))));
+        book.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
+                new net.minecraft.world.item.component.CustomModelData(
+                        java.util.List.of(2300001.0f), java.util.List.of(),
+                        java.util.List.of(), java.util.List.of()));
+        book.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         return book;
     }
 }

@@ -220,16 +220,16 @@ public final class MachineMenu extends AbstractContainerMenu {
             if (slot >= 45) {
                 // energy strip: cells fill left-to-right with charge fraction
                 if (capacity <= 0) {
-                    return com.slimefun.fabric.ComputerGui.bezel();
+                    return ItemStack.EMPTY;
                 }
                 int pct = Math.min(100, charge * 100 / capacity);
                 boolean filled = (slot - 45) < Math.round(charge * 9.0 / capacity);
                 return com.slimefun.fabric.ComputerGui.energyCell(filled, pct, charge, capacity);
             }
-            int col = slot % 9;
-            boolean edge = slot < 9 || col == 0 || col == 8;
-            return edge ? com.slimefun.fabric.ComputerGui.bezel()
-                    : com.slimefun.fabric.ComputerGui.screen();
+            // texture-driven interface: the window texture carries the frame,
+            // labels and slot wells — dead chrome slots stay empty so nothing
+            // double-draws over it. Live data (lamp/title/energy/progress) remain.
+            return ItemStack.EMPTY;
         }
 
         private CompoundTag state() {
