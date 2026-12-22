@@ -25,7 +25,27 @@ public final class MachineMenu extends AbstractContainerMenu {
 
     private static final int[] INPUT_SLOTS = {19, 20};
     private static final int[] OUTPUT_SLOTS = {24, 25, 33, 34, 42, 43};
+    private static final Layout DEFAULT_LAYOUT = new Layout(INPUT_SLOTS, OUTPUT_SLOTS);
+    private static final Layout DISSOLVER_LAYOUT = new Layout(
+            new int[] {2, 3, 4, 5, 6},
+            new int[] {38, 39, 40, 41, 42, 47, 48, 49, 50, 51});
+    private static final Layout COMBINER_LAYOUT = new Layout(
+            new int[] {10, 11, 12, 19, 20, 21}, new int[] {25});
+    private static final Layout CYCLOTRON_LAYOUT = new Layout(
+            new int[] {19, 20}, new int[] {24, 25});
+    private static final Layout RTG_LAYOUT = new Layout(
+            new int[] {19, 20}, new int[] {15, 16, 17, 24, 25, 26, 33, 34, 35});
     private static final int PROGRESS_SLOT = 22;
+
+    private record Layout(int[] inputs, int[] outputs) {}
+
+    private static Layout layoutFor(String id) {
+        if ("CHEMICAL_DISSOLVER".equals(id)) return DISSOLVER_LAYOUT;
+        if ("CHEMICAL_COMBINER".equals(id)) return COMBINER_LAYOUT;
+        if ("CYCLOTRON".equals(id)) return CYCLOTRON_LAYOUT;
+        if ("RTG_1".equals(id) || "RTG_2".equals(id)) return RTG_LAYOUT;
+        return DEFAULT_LAYOUT;
+    }
     private static final int COOLANT_SLOT = 30;
 
     /** Optional click handler for decorative "button" slots (android UI). */
@@ -36,6 +56,7 @@ public final class MachineMenu extends AbstractContainerMenu {
 
     private final ButtonHandler buttons;
     private final String posKey;
+    private final Layout layout;
 
     private MachineMenu(int syncId, Inventory playerInv, Container machineInv) {
         this(syncId, playerInv, machineInv, null, null);
@@ -46,8 +67,9 @@ public final class MachineMenu extends AbstractContainerMenu {
         super(MenuType.GENERIC_9x6, syncId);
         this.posKey = posKey;
         this.buttons = buttons;
+        this.layout = machineInv instanceof MachineContainer machine ? machine.layout : DEFAULT_LAYOUT;
         for (int i = 0; i < 54; i++) {
-            if (isBorder(i) || i == PROGRESS_SLOT) {
+            if (isBorder(i, this.layout) || i == PROGRESS_SLOT) {
                 addSlot(new DecoSlot(machineInv, i, 0, 0));
             } else {
                 addSlot(new Slot(machineInv, i, 0, 0));
@@ -63,10 +85,10 @@ public final class MachineMenu extends AbstractContainerMenu {
         }
     }
 
-    private static boolean isBorder(int slot) {
+    private static boolean isBorder(int slot, Layout layout) {
         int col = slot % 9;
-        for (int i : INPUT_SLOTS) if (i == slot) return false;
-        for (int i : OUTPUT_SLOTS) if (i == slot) return false;
+        for (int i : layout.inputs()) if (i == slot) return false;
+        for (int i : layout.outputs()) if (i == slot) return false;
         if (slot == COOLANT_SLOT) return false;
         return slot < 9 || slot >= 45 || col == 0 || col == 8;
     }
@@ -114,8 +136,14 @@ public final class MachineMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            if (!moveItemStackTo(stack, INPUT_SLOTS[0], INPUT_SLOTS[0] + 1, false)
-                    && !moveItemStackTo(stack, INPUT_SLOTS[1], INPUT_SLOTS[1] + 1, false)) {
+            boolean moved = false;
+            for (int input : layout.inputs()) {
+                if (moveItemStackTo(stack, input, input + 1, false)) {
+                    moved = true;
+                    break;
+                }
+            }
+            if (!moved) {
                 return ItemStack.EMPTY;
             }
         }
@@ -161,12 +189,14 @@ public final class MachineMenu extends AbstractContainerMenu {
         private final String key;
         private final SlimefunStorage storage;
         private final Player player;
+        private final Layout layout;
         private final SimpleContainer border = new SimpleContainer(1);
 
         MachineContainer(String key, Player player) {
             this.key = key;
             this.player = player;
             this.storage = SlimefunStorage.get(player.level().getServer());
+            this.layout = layoutFor(this.storage.blockMap().get(key));
             border.setItem(0, new ItemStack(Items.STAINED_GLASS_PANE.gray()));
         }
 
@@ -175,8 +205,8 @@ public final class MachineMenu extends AbstractContainerMenu {
         }
 
         private String section(int slot) {
-            for (int i = 0; i < INPUT_SLOTS.length; i++) if (INPUT_SLOTS[i] == slot) return "in:" + i;
-            for (int i = 0; i < OUTPUT_SLOTS.length; i++) if (OUTPUT_SLOTS[i] == slot) return "out:" + i;
+            for (int i = 0; i < layout.inputs().length; i++) if (layout.inputs()[i] == slot) return "in:" + i;
+            for (int i = 0; i < layout.outputs().length; i++) if (layout.outputs()[i] == slot) return "out:" + i;
             if (slot == COOLANT_SLOT) return "cool:0";
             return null;
         }

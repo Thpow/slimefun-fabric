@@ -34,6 +34,7 @@ public final class DataLint {
         lintRecipes();
         lintResearches();
         lintElectric();
+        lintSlimeChem();
         lintTinkerMaterials();
         lintTinkerSmeltery();
         lintCrystamae();
@@ -285,6 +286,12 @@ public final class DataLint {
                     }
                 }
             }
+        }
+    }
+
+    private static void lintSlimeChem() {
+        for (String error : ChemReactions.validate()) {
+            error("slimechem chemistry", "slimechem", error);
         }
     }
 

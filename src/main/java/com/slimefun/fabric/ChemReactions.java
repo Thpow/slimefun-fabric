@@ -438,6 +438,16 @@ public final class ChemReactions {
     /** Registry cross-checks used by DataLint; no silent chemistry fallbacks. */
     public static List<String> validate() {
         List<String> errors = new ArrayList<>();
+        for (String machine : List.of("CHEMICAL_DISSOLVER", "CHEMICAL_COMBINER", "CYCLOTRON")) {
+            if (Electric.machine(machine) == null) {
+                errors.add(machine + ": missing electric machineConfig entry");
+            }
+        }
+        for (String generator : List.of("RTG_1", "RTG_2")) {
+            if (Electric.generator(generator) == null) {
+                errors.add(generator + ": missing electric generator config entry");
+            }
+        }
         Map<String, Isotope> table = isotopes();
         if (table.size() != 3097) {
             errors.add("chemistry.isotopes should contain upstream's 3097 isotopes, got " + table.size());
