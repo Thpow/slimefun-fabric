@@ -955,10 +955,11 @@ public final class GalactifunSpace {
     private static void tickPads(ServerLevel level) {
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         String dim = level.dimension().identifier().toString();
-        for (Map.Entry<String, String> entry : storage.blockMap().entrySet()) {
-            if (!"GF_LAUNCH_PAD_CORE".equals(entry.getValue()) || !entry.getKey().startsWith(dim + ";")) {
+        for (String padKey : storage.keysWithId("GF_LAUNCH_PAD_CORE")) {
+            if (!padKey.startsWith(dim + ";")) {
                 continue;
             }
+            Map.Entry<String, String> entry = Map.entry(padKey, "GF_LAUNCH_PAD_CORE");
             BlockPos padPos = parsePos(entry.getKey());
             BlockPos rocketPos = padPos.above();
             String rocketId = SlimefunBlocks.idAt(level, rocketPos);

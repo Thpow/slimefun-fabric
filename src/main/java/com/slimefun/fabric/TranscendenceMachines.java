@@ -266,13 +266,21 @@ public final class TranscendenceMachines implements ModInitializer {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
         boolean oscillatorUniqueTicked = false;
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            String id = entry.getValue();
+        java.util.List<String> tickKeys = new java.util.ArrayList<>();
+        tickKeys.addAll(storage.keysWithId("QUIRP_OSCILLATOR"));
+        tickKeys.addAll(storage.keysWithId("ZOT_OVERLOADER"));
+        for (String tickKey : tickKeys) {
+            Map.Entry<String, String> entry = null;
+            String id = null;
+            {
+                // per-id indexed scan: keysWithId keys carry the dim;x;y;z of each
+                // tracked oscillator/overloader, so recover the id from membership
+                boolean osc = storage.keysWithId("QUIRP_OSCILLATOR").contains(tickKey);
+                id = osc ? "QUIRP_OSCILLATOR" : "ZOT_OVERLOADER";
+                entry = Map.entry(tickKey, id);
+            }
             boolean oscillator = "QUIRP_OSCILLATOR".equals(id);
             boolean overloader = "ZOT_OVERLOADER".equals(id);
-            if (!oscillator && !overloader) {
-                continue;
-            }
             ServerLevel level = levelFor(server, entry.getKey());
             if (level == null || !level.isLoaded(Electric.blockPos(entry.getKey()))) {
                 continue;

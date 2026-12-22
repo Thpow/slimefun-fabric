@@ -452,11 +452,16 @@ public final class CultivationMechanics implements ModInitializer {
             return;
         }
         SlimefunStorage storage = SlimefunStorage.get(server);
-        for (Map.Entry<String, String> e : storage.blockMap().entrySet()) {
-            String id = e.getValue();
-            if (!id.startsWith("CLT_PLANT_")) {
-                continue;
+        // per-id index lookups: scanning the whole block map every tick is the
+        // dominant cost once thousands of test blocks accumulate (jstack-verified)
+        java.util.List<Map.Entry<String, String>> plantBlocks = new java.util.ArrayList<>();
+        for (String plantId : PLANTS.keySet()) {
+            for (String key : storage.keysWithId(plantId)) {
+                plantBlocks.add(Map.entry(key, plantId));
             }
+        }
+        for (Map.Entry<String, String> e : plantBlocks) {
+            String id = e.getValue();
             PlantInfo info = PLANTS.get(id);
             if (info == null) {
                 continue;

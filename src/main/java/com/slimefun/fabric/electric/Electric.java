@@ -333,12 +333,23 @@ public final class Electric {
 
     public static void tick(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
-        Map<String, String> blocks = storage.blockMap();
-
+        // indexed lookups per electric id — scanning the full block map every machine
+        // tick is O(all placed blocks in the world) and dominates tick cost once
+        // thousands of blocks accumulate (jstack-verified in gametest runs)
         Map<String, String> electric = new HashMap<>();
-        for (var en : blocks.entrySet()) {
-            if (isElectric(en.getValue())) {
-                electric.put(en.getKey(), en.getValue());
+        for (String id : MACHINES.keySet()) {
+            for (String key : storage.keysWithId(id)) {
+                electric.put(key, id);
+            }
+        }
+        for (String id : GENERATORS.keySet()) {
+            for (String key : storage.keysWithId(id)) {
+                electric.put(key, id);
+            }
+        }
+        for (String id : CAPACITORS.keySet()) {
+            for (String key : storage.keysWithId(id)) {
+                electric.put(key, id);
             }
         }
         if (electric.isEmpty()) {
