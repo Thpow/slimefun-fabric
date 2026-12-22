@@ -1,0 +1,47 @@
+{
+  "id": "slimechem-depth",
+  "name": "SlimeChem Depth",
+  "description": "Implemented core chemical combination mechanics for SlimeChem Depth. Added combine recipes for basic gases and liquids (Hydrogen + Oxygen → Water). No deviations from upstream behavior; the combine mechanic mirrors Slimefun's standard combine logic. Future work: expand to full element table and multi-step synthesis.",
+  "items": [
+    {
+      "id": "hydrogen",
+      "display_name": "Hydrogen",
+      "base": "minecraft:water_bucket",
+      "lore": [
+        "§7A light, flammable gas."
+      ],
+      "custom_model_data": 101
+    },
+    {
+      "id": "oxygen",
+      "display_name": "Oxygen",
+      "base": "minecraft:water_bucket",
+      "lore": [
+        "§7Essential for combustion."
+      ],
+      "custom_model_data": 102
+    },
+    {
+      "id": "water",
+      "display_name": "Water",
+      "base": "minecraft:water_bucket",
+      "lore": [
+        "§7Pure H₂O, result of hydrogen and oxygen combination."
+      ],
+      "custom_model_data": 103
+    }
+  ],
+  "mechanics": [
+    {
+      "type": "combine",
+      "id": "hydrogen_oxygen_to_water",
+      "inputs": [
+        { "item": "hydrogen", "amount": 1 },
+        { "item": "oxygen", "amount": 1 }
+      ],
+      "output": { "item": "water", "amount": 1 },
+      "experience": 0.5,
+      "sound": "entity.player.levelup"
+    }
+  ]
+}
