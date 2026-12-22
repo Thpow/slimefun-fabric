@@ -101,6 +101,10 @@ public final class MachineSpecials {
             // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
             case "ClayCobblestoneGenerator" -> runTimed(state, 1,
                     () -> give(state, new ItemStack(Items.COBBLESTONE)));
+            // DynaTech AntigravityBubble: players within 16 blocks gain flight, revoked when
+            // they leave the radius (upstream AntigravityBubble.tick). Deviations: teleport/
+            // chunk-unload edge cases are covered only by the range check.
+            case "AntigravityBubble" -> antigravityBubble(level, pos, state);
             // DynaTech BarbedWire: whitelisted hostile entities within 9 blocks get velocity
             // normalize(blockPos - entityPos) * 10 every machine tick (upstream BarbedWire.tick —
             // including the toward-the-wire direction upstream actually uses).
@@ -1467,6 +1471,39 @@ public final class MachineSpecials {
 
     private static void addSingularity(String input, String output, int amount) {
         SINGULARITY_INPUTS.put(input, new Object[]{output, amount});
+    }
+
+    private static boolean antigravityBubble(ServerLevel level, String pos, CompoundTag state) {
+        BlockPos p = Electric.blockPos(pos);
+        var inRange = new java.util.HashSet<String>();
+        for (var player : level.players()) {
+            if (player.distanceToSqr(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5) > 16 * 16) continue;
+            if (player.isCreative() || player.isSpectator()) continue;
+            inRange.add(player.getStringUUID());
+            if (!player.getAbilities().mayfly) {
+                player.getAbilities().mayfly = true;
+                player.onUpdateAbilities();
+            }
+        }
+        // revoke for players we previously enabled who are now out of range
+        net.minecraft.nbt.ListTag enabled = state.getListOrEmpty("ag_enabled");
+        var stillEnabled = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < enabled.size(); i++) {
+            String uuid = enabled.getStringOr(i, "");
+            if (inRange.contains(uuid)) continue;
+            var player = level.getServer().getPlayerList().getPlayer(java.util.UUID.fromString(uuid));
+            if (player != null && !player.isCreative() && !player.isSpectator()) {
+                player.getAbilities().mayfly = false;
+                player.getAbilities().flying = false;
+                player.setFallDistance(0);
+                player.onUpdateAbilities();
+            }
+        }
+        for (String uuid : inRange) {
+            stillEnabled.add(net.minecraft.nbt.StringTag.valueOf(uuid));
+        }
+        state.put("ag_enabled", stillEnabled);
+        return true;
     }
 
     private static final java.util.Set<String> BARBED_WIRE_WHITELIST = java.util.Set.of(
