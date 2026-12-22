@@ -6352,4 +6352,29 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest(maxTicks = 60)
+    public void galactifunForcefieldFillsLightBlocks(GameTestHelper helper) {
+        // upstream ForcefieldGenerator: activation fills non-solid blocks in facing direction
+        // with light-level-6 blocks up to 64 steps; deactivation removes them
+        var level = helper.getLevel();
+        BlockPos gen = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlock(gen, net.minecraft.world.level.block.Blocks.DISPENSER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,
+                        net.minecraft.core.Direction.EAST), 3);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, gen.getX(), gen.getY(), gen.getZ(), "GF_ENVIRONMENTAL_FORCEFIELD_GENERATOR");
+        var state = storage.machineState(dim + ";" + gen.getX() + ";" + gen.getY() + ";" + gen.getZ());
+        com.slimefun.fabric.GalactifunMechanics.forcefield(level, gen, state, true);
+        helper.assertTrue(level.getBlockState(gen.east()).is(net.minecraft.world.level.block.Blocks.LIGHT),
+                "forcefield should place light block, got " + level.getBlockState(gen.east()).getBlock());
+        helper.assertTrue(level.getBlockState(gen.east()).getValue(net.minecraft.world.level.block.LightBlock.LEVEL) == 6,
+                "light level should be 6");
+        com.slimefun.fabric.GalactifunMechanics.forcefield(level, gen, state, false);
+        helper.assertTrue(level.getBlockState(gen.east()).isAir(),
+                "deactivation should remove light blocks");
+        helper.succeed();
+    }
+
 }

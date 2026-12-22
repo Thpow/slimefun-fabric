@@ -22,6 +22,37 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
     @Override
     public void onInitialize() {
         register();
+        registerPoweredBedrock();
+    }
+
+    /** Upstream PoweredBedrock: block becomes bedrock while charge >= 10000 per slimefun
+     *  tick (deducted each tick), reverts to netherite block when starved. */
+    private static void registerPoweredBedrock() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % 10 != 0) return;
+            var storage = com.slimefun.fabric.SlimefunStorage.get(server);
+            for (String key : storage.keysWithId("POWERED_BEDROCK")) {
+                String[] p = key.split(";");
+                if (p.length != 4) continue;
+                var level = server.getLevel(net.minecraft.resources.ResourceKey.create(
+                        net.minecraft.core.registries.Registries.DIMENSION,
+                        net.minecraft.resources.Identifier.parse(p[0])));
+                if (level == null) continue;
+                var pos = new net.minecraft.core.BlockPos(
+                        Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]));
+                if (!level.hasChunkAt(pos)) continue;
+                int charge = storage.charge(key);
+                var current = level.getBlockState(pos);
+                if (charge >= 10000) {
+                    storage.setCharge(key, charge - 10000);
+                    if (!current.is(net.minecraft.world.level.block.Blocks.BEDROCK)) {
+                        level.setBlock(pos, net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState(), 3);
+                    }
+                } else if (!current.is(net.minecraft.world.level.block.Blocks.NETHERITE_BLOCK)) {
+                    level.setBlock(pos, net.minecraft.world.level.block.Blocks.NETHERITE_BLOCK.defaultBlockState(), 3);
+                }
+            }
+        });
     }
 
     public static void register() {

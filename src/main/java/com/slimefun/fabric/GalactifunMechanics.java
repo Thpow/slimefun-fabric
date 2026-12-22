@@ -64,6 +64,8 @@ public final class GalactifunMechanics implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        registerForcefield();
+
         loadDefinitions();
 
         UseItemCallback.EVENT.register((player, level, hand) -> {
@@ -289,4 +291,87 @@ public final class GalactifunMechanics implements ModInitializer {
         String id = SlimefunItems.idOf(stack);
         return id == null ? null : SUITS.get(id);
     }
+
+    /** Upstream ForcefieldGenerator: right-click toggles; activation fills up to 64 non-solid
+     *  blocks in the facing direction with invisible light blocks; active drains 64 energy
+     *  per slimefun tick and auto-deactivates when charge runs out. Deviation: light blocks
+     *  orphaned if the generator is broken while active (upstream cleans up on break). */
+    private static void registerForcefield() {
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (level.isClientSide() || hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
+                return InteractionResult.PASS;
+            }
+            String id = com.slimefun.fabric.SlimefunBlocks.idAt(level, hit.getBlockPos());
+            if (!"GF_ENVIRONMENTAL_FORCEFIELD_GENERATOR".equals(id)) {
+                return InteractionResult.PASS;
+            }
+            var storage = com.slimefun.fabric.SlimefunStorage.get(level.getServer());
+            String key = level.dimension().identifier().toString() + ";" + hit.getBlockPos().getX()
+                    + ";" + hit.getBlockPos().getY() + ";" + hit.getBlockPos().getZ();
+            var state = storage.machineState(key);
+            boolean active = state.getBooleanOr("ff_active", false);
+            if (active) {
+                forcefield(level, hit.getBlockPos(), state, false);
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Deactivated"));
+            } else {
+                forcefield(level, hit.getBlockPos(), state, true);
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Activated"));
+            }
+            return InteractionResult.SUCCESS;
+        });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % 10 != 0) return;
+            var storage = com.slimefun.fabric.SlimefunStorage.get(server);
+            for (String key : storage.keysWithId("GF_ENVIRONMENTAL_FORCEFIELD_GENERATOR")) {
+                var state = storage.machineState(key);
+                if (!state.getBooleanOr("ff_active", false)) continue;
+                int charge = storage.charge(key);
+                if (charge < 64) {
+                    String[] p = key.split(";");
+                    var lvl = server.getLevel(net.minecraft.resources.ResourceKey.create(
+                            net.minecraft.core.registries.Registries.DIMENSION,
+                            net.minecraft.resources.Identifier.parse(p[0])));
+                    if (lvl != null) {
+                        forcefield(lvl, new net.minecraft.core.BlockPos(
+                                Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])), state, false);
+                    }
+                } else {
+                    storage.setCharge(key, charge - 64);
+                }
+            }
+        });
+    }
+
+    static void forcefield(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos,
+            net.minecraft.nbt.CompoundTag state, boolean activate) {
+        var blockState = level.getBlockState(pos);
+        if (!(blockState.getBlock() instanceof net.minecraft.world.level.block.DispenserBlock)) {
+            // facing unknown for non-directional replacements; use stored direction or north
+        }
+        net.minecraft.core.Direction dir = blockState.hasProperty(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING)
+                ? blockState.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING)
+                : net.minecraft.core.Direction.NORTH;
+        net.minecraft.core.BlockPos.MutableBlockPos cur = pos.mutable();
+        for (int i = 0; i < 64; i++) {
+            cur.move(dir);
+            var bs = level.getBlockState(cur);
+            if (activate) {
+                if (bs.isSolidRender()) break;
+                if (bs.isAir() || !bs.isSolidRender()) {
+                    var light = net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 6);
+                    level.setBlock(cur, light, 3);
+                }
+            } else {
+                if (bs.is(net.minecraft.world.level.block.Blocks.LIGHT)) {
+                    level.setBlock(cur, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                } else if (bs.isSolidRender()) {
+                    break;
+                }
+            }
+        }
+        state.putBoolean("ff_active", activate);
+    }
+
 }
