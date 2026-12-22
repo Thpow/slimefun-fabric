@@ -101,6 +101,12 @@ public final class MachineSpecials {
             // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
             case "ClayCobblestoneGenerator" -> runTimed(state, 1,
                     () -> give(state, new ItemStack(Items.COBBLESTONE)));
+            // DynaTech PotionSprinkler: a potion in the input applies its first effect to
+            // effect-less living entities within 10 blocks; the potion is consumed after 8
+            // applications (upstream PotionSprinkler.tick). Deviation: vanilla potion
+            // contents determine effect/duration/amplifier directly rather than the bukkit
+            // upgradeable/extendable inversion upstream uses.
+            case "PotionSprinkler" -> potionSprinkle(level, pos, state);
             // DynaTech AntigravityBubble: players within 16 blocks gain flight, revoked when
             // they leave the radius (upstream AntigravityBubble.tick). Deviations: teleport/
             // chunk-unload edge cases are covered only by the range check.
@@ -1471,6 +1477,46 @@ public final class MachineSpecials {
 
     private static void addSingularity(String input, String output, int amount) {
         SINGULARITY_INPUTS.put(input, new Object[]{output, amount});
+    }
+
+    private static boolean potionSprinkle(ServerLevel level, String pos, CompoundTag state) {
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        ItemStack potion = ItemStack.EMPTY;
+        int slot = -1;
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (!stack.isEmpty() && stack.is(Items.POTION)) {
+                potion = stack;
+                slot = i;
+                break;
+            }
+        }
+        if (potion.isEmpty()) return false;
+        var contents = potion.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+        if (contents == null) return false;
+        var effects = new java.util.ArrayList<net.minecraft.world.effect.MobEffectInstance>();
+        contents.getAllEffects().forEach(effects::add);
+        if (effects.isEmpty()) return false;
+        var prototype = effects.get(0);
+        BlockPos p = Electric.blockPos(pos);
+        int applied = state.getIntOr("sprinkler_applied", 0);
+        boolean any = false;
+        for (var entity : level.getEntities((net.minecraft.world.entity.Entity) null,
+                new net.minecraft.world.phys.AABB(p).inflate(10))) {
+            if (!(entity instanceof net.minecraft.world.entity.LivingEntity living)) continue;
+            if (!living.getActiveEffects().isEmpty()) continue;
+            living.addEffect(new net.minecraft.world.effect.MobEffectInstance(prototype));
+            applied++;
+            any = true;
+        }
+        if (applied >= 8) {
+            potion.shrink(1);
+            Electric.writeSlot(inv, slot, potion);
+            state.put("in", inv);
+            applied = 0;
+        }
+        state.putInt("sprinkler_applied", applied);
+        return any;
     }
 
     private static boolean antigravityBubble(ServerLevel level, String pos, CompoundTag state) {
