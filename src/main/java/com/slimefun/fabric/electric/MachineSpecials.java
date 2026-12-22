@@ -1492,13 +1492,14 @@ public final class MachineSpecials {
             source = second;
             target = first;
         } else return false;
-        var pages = new java.util.ArrayList<String>();
         var writable = source.get(net.minecraft.core.component.DataComponents.WRITABLE_BOOK_CONTENT);
         var written = source.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+        var pages = new java.util.ArrayList<net.minecraft.server.network.Filterable<String>>();
         if (writable != null) {
-            writable.pages().forEach(p -> pages.add(p));
+            pages.addAll(writable.pages());
         } else if (written != null) {
-            written.pages().forEach(p -> pages.add(p.getString()));
+            written.getPages(false).forEach(c -> pages.add(
+                    net.minecraft.server.network.Filterable.passThrough(c.getString())));
         }
         if (pages.isEmpty()) return false;
         int seconds = pages.size() * 4;
@@ -1510,8 +1511,7 @@ public final class MachineSpecials {
         state.putInt("copy_progress", 0);
         ItemStack copy = target.copyWithCount(1);
         copy.set(net.minecraft.core.component.DataComponents.WRITABLE_BOOK_CONTENT,
-                new net.minecraft.world.item.component.WritableBookContent(
-                        java.util.List.copyOf(pages)));
+                new net.minecraft.world.item.component.WritableBookContent(java.util.List.copyOf(pages)));
         target.shrink(1);
         Electric.writeSlot(inv, target == first ? firstSlot : secondSlot, target);
         state.put("in", inv);
