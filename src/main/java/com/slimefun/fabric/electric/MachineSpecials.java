@@ -144,6 +144,9 @@ final class MachineSpecials {
             // only when the Nuclear addon is present — not ported here).
             case "IonExchangeSeparator" -> runTimed(state, 10, () -> ionSeparate(state));
             case "SingularityConstructor" -> singularityConstruct(state, id);
+            // MiniBlocks upstream: reducer full block -> its miniblock head 1s, expander reverse.
+            case "BlockReducer" -> runTimed(state, 1, () -> miniReduce(state));
+            case "BlockExpander" -> runTimed(state, 1, () -> miniExpand(state));
             default -> false;
         };
     }
@@ -1479,6 +1482,43 @@ final class MachineSpecials {
                 state.putInt("sc_progress", 0);
                 state.remove("sc_input");
             }
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean miniReduce(CompoundTag state) {
+        ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+            String mini = path.toUpperCase(java.util.Locale.ROOT) + "MINIBLOCK";
+            if (com.slimefun.fabric.SlimefunItems.stack(mini).isEmpty()) continue;
+            stack.shrink(1);
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, i, stack);
+            state.put("in", inv);
+            give(state, com.slimefun.fabric.SlimefunItems.stack(mini));
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean miniExpand(CompoundTag state) {
+        ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
+            if (sid == null || !sid.endsWith("MINIBLOCK")) continue;
+            String blockPath = sid.substring(0, sid.length() - "MINIBLOCK".length()).toLowerCase(java.util.Locale.ROOT);
+            var blockItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                    net.minecraft.resources.Identifier.parse(blockPath));
+            if (blockItem.isEmpty()) continue;
+            stack.shrink(1);
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, i, stack);
+            state.put("in", inv);
+            give(state, new ItemStack(blockItem.get()));
             return true;
         }
         return false;
