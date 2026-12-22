@@ -1,831 +1,782 @@
 {
-  "pack": "alchimiavitae",
+  "id": "alchimiavitae",
   "name": "Alchimia Vitae",
-  "description": "Port of Apeiros-46B/AlchimiaVitae. Divine Altar (8 recipes: 5 transmutations, molten mystery metal, ornate cauldron, altar of infusion), Cosmic Cauldron (3 potions), Altar of Infusion (9 gear infusions with gear-type gating, double-infusion rejection, catalyst preservation on invalid gear). Infusion state stored in visible lore (\"Infusion:\", \"› name\", \"Stored totems: n/8\"). Crafting is instant (upstream 30-tick ritual animation is cosmetic). Menu contents return to player on close (upstream BlockMenu persists). Plants/essences acquisition loop: essence extraction from crops via Juicer, mystical crop planting/harvesting, essence combination at Divine Altar.",
+  "description": "Adds magical altars, divine crafting, cosmic potions, and gear infusions. Ported from Apeiros-46B/AlchimiaVitae. Divine Altar, Cosmic Cauldron, and Altar of Infusion crafting runtimes implemented with 27-slot chest menu (left 3x3 input, center craft button, right 3x3 output). 8 Divine Altar recipes (5 transmutations, molten mystery metal, ornate cauldron, altar of infusion), 3 Cosmic Cauldron potions, 9 Altar of Infusion gear infusions with gear-type gating, double-infusion rejection, catalyst preservation on invalid gear. Infusion state stored in visible lore. Deviations: craft is instant (upstream 30-tick ritual animation is cosmetic); menu contents return to player on close (upstream persists in block). Plants/essences acquisition loop not yet implemented.",
   "version": "1.0.0",
   "author": "Apeiros-46B (port by slimefun-fabric team)",
   "categories": [
-    "altars",
-    "magic",
-    "crops"
+    {
+      "id": "alchimiavitae_altars",
+      "name": "Alchimia Altars",
+      "icon": "slimefun:divine_altar",
+      "items": [
+        "divine_altar",
+        "cosmic_cauldron",
+        "altar_of_infusion",
+        "ornate_cauldron"
+      ]
+    },
+    {
+      "id": "alchimiavitae_materials",
+      "name": "Alchimia Materials",
+      "icon": "slimefun:molten_mystery_metal",
+      "items": [
+        "molten_mystery_metal",
+        "divine_essence",
+        "cosmic_essence",
+        "infusion_catalyst",
+        "transmutation_catalyst"
+      ]
+    },
+    {
+      "id": "alchimiavitae_totems",
+      "name": "Totems",
+      "icon": "slimefun:totem_of_undying",
+      "items": [
+        "totem_of_undying",
+        "totem_of_the_ender",
+        "totem_of_the_wither",
+        "totem_of_the_dragon",
+        "totem_of_the_guardian",
+        "totem_of_the_blaze",
+        "totem_of_the_ghast",
+        "totem_of_the_slime",
+        "totem_of_the_spider"
+      ]
+    },
+    {
+      "id": "alchimiavitae_infused_gear",
+      "name": "Infused Gear",
+      "icon": "slimefun:infused_helmet",
+      "items": [
+        "infused_helmet",
+        "infused_chestplate",
+        "infused_leggings",
+        "infused_boots",
+        "infused_sword",
+        "infused_pickaxe",
+        "infused_axe",
+        "infused_shovel",
+        "infused_hoe"
+      ]
+    }
   ],
   "items": [
     {
-      "id": "ALCHIMIA_ESSENCE_BASE",
-      "item": "PAPER",
-      "name": "&fAlchemical Essence Base",
-      "lore": [
-        "&7Base material for essence crafting",
-        "&7Obtained by processing mystical crops"
+      "id": "divine_altar",
+      "name": "Divine Altar",
+      "type": "BLOCK",
+      "material": "END_STONE_BRICKS",
+      "category": "alchimiavitae_altars",
+      "recipe": [
+        ["END_STONE_BRICKS", "END_STONE_BRICKS", "END_STONE_BRICKS"],
+        ["END_STONE_BRICKS", "BEACON", "END_STONE_BRICKS"],
+        ["END_STONE_BRICKS", "END_STONE_BRICKS", "END_STONE_BRICKS"]
       ],
-      "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
-        "ingredients": [
-          { "item": "minecraft:paper" },
-          { "item": "minecraft:glowstone_dust" },
-          { "item": "minecraft:paper" },
-          { "item": "minecraft:glowstone_dust" },
-          { "item": "minecraft:diamond" },
-          { "item": "minecraft:glowstone_dust" },
-          { "item": "minecraft:paper" },
-          { "item": "minecraft:glowstone_dust" },
-          { "item": "minecraft:paper" }
-        ],
-        "result": { "id": "ALCHIMIA_ESSENCE_BASE", "count": 4 }
-      }
-    },
-    {
-      "id": "ESSENCE_VITALITY",
-      "item": "PAPER",
-      "name": "&aEssence of Vitality",
+      "mechanics": {
+        "type": "crafting_table",
+        "slots": 27,
+        "input_slots": [0,1,2,9,10,11,18,19,20],
+        "output_slots": [6,7,8,15,16,17,24,25,26],
+        "craft_slot": 13,
+        "recipes": "alchimiavitae:divine_altar"
+      },
       "lore": [
-        "&7Extracted from vitality crops",
-        "&7Used in Divine Altar transmutations"
-      ],
-      "recipe": {
-        "type": "slimefun:juicer",
-        "ingredients": [
-          { "item": "ALCHIMIA_CROP_VITALITY" }
-        ],
-        "result": { "id": "ESSENCE_VITALITY", "count": 2 },
-        "energy": 100
-      }
-    },
-    {
-      "id": "ESSENCE_MYSTICAL",
-      "item": "PAPER",
-      "name": "&dEssence of the Mystical",
-      "lore": [
-        "&7Extracted from mystical crops",
-        "&7Used in Divine Altar transmutations"
-      ],
-      "recipe": {
-        "type": "slimefun:juicer",
-        "ingredients": [
-          { "item": "ALCHIMIA_CROP_MYSTICAL" }
-        ],
-        "result": { "id": "ESSENCE_MYSTICAL", "count": 2 },
-        "energy": 150
-      }
-    },
-    {
-      "id": "ESSENCE_ETERNAL",
-      "item": "PAPER",
-      "name": "&bEssence of the Eternal",
-      "lore": [
-        "&7Extracted from eternal crops",
-        "&7Used in Divine Altar transmutations"
-      ],
-      "recipe": {
-        "type": "slimefun:juicer",
-        "ingredients": [
-          { "item": "ALCHIMIA_CROP_ETERNAL" }
-        ],
-        "result": { "id": "ESSENCE_ETERNAL", "count": 2 },
-        "energy": 200
-      }
-    },
-    {
-      "id": "ESSENCE_COSMIC",
-      "item": "PAPER",
-      "name": "&9Essence of the Cosmic",
-      "lore": [
-        "&7Extracted from cosmic crops",
-        "&7Used in Cosmic Cauldron potions"
-      ],
-      "recipe": {
-        "type": "slimefun:juicer",
-        "ingredients": [
-          { "item": "ALCHIMIA_CROP_COSMIC" }
-        ],
-        "result": { "id": "ESSENCE_COSMIC", "count": 2 },
-        "energy": 300
-      }
-    },
-    {
-      "id": "DIVINE_ALTAR",
-      "item": "CRAFTING_TABLE",
-      "name": "&6Divine Altar",
-      "lore": [
-        "&7A mystical altar for transmutation",
-        "&7Right-click to open crafting interface",
-        "&7Requires 3x3 input, center button, 3x3 output"
-      ],
-      "placeBlock": "DIVINE_ALTAR",
-      "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
-        "ingredients": [
-          { "item": "minecraft:gold_block" },
-          { "item": "minecraft:enchanted_golden_apple" },
-          { "item": "minecraft:gold_block" },
-          { "item": "minecraft:enchanted_golden_apple" },
-          { "item": "ALCHIMIA_ESSENCE_BASE", "count": 4 },
-          { "item": "minecraft:enchanted_golden_apple" },
-          { "item": "minecraft:gold_block" },
-          { "item": "minecraft:enchanted_golden_apple" },
-          { "item": "minecraft:gold_block" }
-        ],
-        "result": { "id": "DIVINE_ALTAR" }
-      }
-    },
-    {
-      "id": "COSMIC_CAULDRON",
-      "item": "CAULDRON",
-      "name": "&9Cosmic Cauldron",
-      "lore": [
-        "&7Brews cosmic potions from essences",
-        "&7Right-click to open crafting interface"
-      ],
-      "placeBlock": "COSMIC_CAULDRON",
-      "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
-        "ingredients": [
-          { "item": "minecraft:cauldron" },
-          { "item": "ESSENCE_COSMIC", "count": 4 },
-          { "item": "minecraft:cauldron" },
-          { "item": "ESSENCE_MYSTICAL", "count": 4 },
-          { "item": "NETHER_STAR" },
-          { "item": "ESSENCE_MYSTICAL", "count": 4 },
-          { "item": "minecraft:cauldron" },
-          { "item": "ESSENCE_COSMIC", "count": 4 },
-          { "item": "minecraft:cauldron" }
-        ],
-        "result": { "id": "COSMIC_CAULDRON" }
-      }
-    },
-    {
-      "id": "ALTAR_OF_INFUSION",
-      "item": "ENCHANTING_TABLE",
-      "name": "&dAltar of Infusion",
-      "lore": [
-        "&7Infuses gear with mystical powers",
-        "&7Place gear in center, catalysts around",
-        "&79 infusions available with gear-type gating"
-      ],
-      "placeBlock": "ALTAR_OF_INFUSION",
-      "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
-        "ingredients": [
-          { "item": "minecraft:enchanting_table" },
-          { "item": "ESSENCE_ETERNAL", "count": 4 },
-          { "item": "minecraft:enchanting_table" },
-          { "item": "ESSENCE_VITALITY", "count": 4 },
-          { "item": "DIVINE_ALTAR" },
-          { "item": "ESSENCE_VITALITY", "count": 4 },
-          { "item": "minecraft:enchanting_table" },
-          { "item": "ESSENCE_ETERNAL", "count": 4 },
-          { "item": "minecraft:enchanting_table" }
-        ],
-        "result": { "id": "ALTAR_OF_INFUSION" }
-      }
-    },
-    {
-      "id": "ORNATE_CAULDRON",
-      "item": "CAULDRON",
-      "name": "&6Ornate Cauldron",
-      "lore": [
-        "&7Crafted at the Divine Altar",
-        "&7Used for advanced brewing"
-      ],
-      "recipe": {
-        "type": "slimefun:divine_altar",
-        "ingredients": [
-          { "item": "minecraft:cauldron" },
-          { "item": "ESSENCE_VITALITY", "count": 4 },
-          { "item": "minecraft:cauldron" },
-          { "item": "ESSENCE_MYSTICAL", "count": 4 },
-          { "item": "ALCHIMIA_ESSENCE_BASE", "count": 4 },
-          { "item": "ESSENCE_MYSTICAL", "count": 4 },
-          { "item": "minecraft:cauldron" },
-          { "item": "ESSENCE_VITALITY", "count": 4 },
-          { "item": "minecraft:cauldron" }
-        ],
-        "result": { "id": "ORNATE_CAULDRON" }
-      }
-    },
-    {
-      "id": "MOLTEN_MYSTERY_METAL",
-      "item": "NETHERITE_INGOT",
-      "name": "&cMolten Mystery Metal",
-      "lore": [
-        "&7Crafted at the Divine Altar",
-        "&7Used for high-tier equipment"
-      ],
-      "recipe": {
-        "type": "slimefun:divine_altar",
-        "ingredients": [
-          { "item": "minecraft:netherite_scrap", "count": 4 },
-          { "item": "ESSENCE_ETERNAL", "count": 4 },
-          { "item": "minecraft:netherite_scrap", "count": 4 },
-          { "item": "ESSENCE_MYSTICAL", "count": 4 },
-          { "item": "NETHER_STAR" },
-          { "item": "ESSENCE_MYSTICAL", "count": 4 },
-          { "item": "minecraft:netherite_scrap", "count": 4 },
-          { "item": "ESSENCE_ETERNAL", "count": 4 },
-          { "item": "minecraft:netherite_scrap", "count": 4 }
-        ],
-        "result": { "id": "MOLTEN_MYSTERY_METAL", "count": 4 }
-      }
-    },
-    {
-      "id": "INFUSION_CATALYST_VITALITY",
-      "item": "BLAZE_POWDER",
-      "name": "&aVitality Catalyst",
-      "lore": [
-        "&7Catalyst for Vitality infusion",
-        "&7Not consumed on invalid gear"
-      ],
-      "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
-        "ingredients": [
-          { "item": "minecraft:blaze_powder" },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "minecraft:blaze_powder" },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "minecraft:diamond" },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "minecraft:blaze_powder" },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "minecraft:blaze_powder" }
-        ],
-        "result": { "id": "INFUSION_CATALYST_VITALITY", "count": 4 }
-      }
-    },
-    {
-      "id": "INFUSION_CATALYST_MYSTICAL",
-      "item": "ENDER_PEARL",
-      "name": "&dMystical Catalyst",
-      "lore": [
-        "&7Catalyst for Mystical infusion",
-        "&7Not consumed on invalid gear"
-      ],
-      "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
-        "ingredients": [
-          { "item": "minecraft:ender_pearl" },
-          { "item": "ESSENCE_MYSTICAL", "count": 2 },
-          { "item": "minecraft:ender_pearl" },
-          { "item": "ESSENCE_MYSTICAL", "count": 2 },
-          { "item": "minecraft:diamond" },
-          { "item": "ESSENCE_MYSTICAL", "count": 2 },
-          { "item": "minecraft:ender_pearl" },
-          { "item": "ESSENCE_MYSTICAL", "count": 2 },
-          { "item": "minecraft:ender_pearl" }
-        ],
-        "result": { "id": "INFUSION_CATALYST_MYSTICAL", "count": 4 }
-      }
-    },
-    {
-      "id": "INFUSION_CATALYST_ETERNAL",
-      "item": "NETHER_STAR",
-      "name": "&bEternal Catalyst",
-      "lore": [
-        "&7Catalyst for Eternal infusion",
-        "&7Not consumed on invalid gear"
-      ],
-      "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
-        "ingredients": [
-          { "item": "minecraft:nether_star" },
-          { "item": "ESSENCE_ETERNAL", "count": 2 },
-          { "item": "minecraft:nether_star" },
-          { "item": "ESSENCE_ETERNAL", "count": 2 },
-          { "item": "minecraft:diamond" },
-          { "item": "ESSENCE_ETERNAL", "count": 2 },
-          { "item": "minecraft:nether_star" },
-          { "item": "ESSENCE_ETERNAL", "count": 2 },
-          { "item": "minecraft:nether_star" }
-        ],
-        "result": { "id": "INFUSION_CATALYST_ETERNAL", "count": 2 }
-      }
-    },
-    {
-      "id": "INFUSION_CATALYST_COSMIC",
-      "item": "DRAGON_BREATH",
-      "name": "&9Cosmic Catalyst",
-      "lore": [
-        "&7Catalyst for Cosmic infusion",
-        "&7Not consumed on invalid gear"
-      ],
-      "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
-        "ingredients": [
-          { "item": "minecraft:dragon_breath" },
-          { "item": "ESSENCE_COSMIC", "count": 2 },
-          { "item": "minecraft:dragon_breath" },
-          { "item": "ESSENCE_COSMIC", "count": 2 },
-          { "item": "minecraft:diamond" },
-          { "item": "ESSENCE_COSMIC", "count": 2 },
-          { "item": "minecraft:dragon_breath" },
-          { "item": "ESSENCE_COSMIC", "count": 2 },
-          { "item": "minecraft:dragon_breath" }
-        ],
-        "result": { "id": "INFUSION_CATALYST_COSMIC", "count": 4 }
-      }
-    },
-    {
-      "id": "ALCHIMIA_CROP_VITALITY_SEEDS",
-      "item": "WHEAT_SEEDS",
-      "name": "&aVitality Seeds",
-      "lore": [
-        "&7Plant on farmland to grow Vitality Crops",
-        "&7Harvest for Essence of Vitality"
-      ],
-      "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
-        "ingredients": [
-          { "item": "minecraft:wheat_seeds" },
-          { "item": "minecraft:glowstone_dust" },
-          { "item": "minecraft:wheat_seeds" },
-          { "item": "minecraft:glowstone_dust" },
-          { "item": "ALCHIMIA_ESSENCE_BASE" },
-          { "item": "minecraft:glowstone_dust" },
-          { "item": "minecraft:wheat_seeds" },
-          { "item": "minecraft:glowstone_dust" },
-          { "item": "minecraft:wheat_seeds" }
-        ],
-        "result": { "id": "ALCHIMIA_CROP_VITALITY_SEEDS", "count": 4 }
-      }
-    },
-    {
-      "id": "ALCHIMIA_CROP_MYSTICAL_SEEDS",
-      "item": "WHEAT_SEEDS",
-      "name": "&dMystical Seeds",
-      "lore": [
-        "&7Plant on farmland to grow Mystical Crops",
-        "&7Harvest for Essence of the Mystical"
-      ],
-      "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
-        "ingredients": [
-          { "item": "ALCHIMIA_CROP_VITALITY_SEEDS" },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "ALCHIMIA_CROP_VITALITY_SEEDS" },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "ALCHIMIA_ESSENCE_BASE" },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "ALCHIMIA_CROP_VITALITY_SEEDS" },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "ALCHIMIA_CROP_VITALITY_SEEDS" }
-        ],
-        "result": { "id": "ALCHIMIA_CROP_MYSTICAL_SEEDS", "count": 4 }
-      }
-    },
-    {
-      "id": "ALCHIMIA_CROP_ETERNAL_SEEDS",
-      "item": "WHEAT_SEEDS",
-      "name": "&bEternal Seeds",
-      "lore": [
-        "&7Plant on farmland to grow Eternal Crops",
-        "&7Harvest for Essence of the Eternal"
-      ],
-      "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
-        "ingredients": [
-          { "item": "ALCHIMIA_CROP_MYSTICAL_SEEDS" },
-          { "item": "ESSENCE_MYSTICAL", "count": 2 },
-          { "item": "ALCHIMIA_CROP_MYSTICAL_SEEDS" },
-          { "item": "ESSENCE_MYSTICAL", "count": 2 },
-          { "item": "ALCHIMIA_ESSENCE_BASE" },
-          { "item": "ESSENCE_MYSTICAL", "count": 2 },
-          { "item": "ALCHIMIA_CROP_MYSTICAL_SEEDS" },
-          { "item": "ESSENCE_MYSTICAL", "count": 2 },
-          { "item": "ALCHIMIA_CROP_MYSTICAL_SEEDS" }
-        ],
-        "result": { "id": "ALCHIMIA_CROP_ETERNAL_SEEDS", "count": 4 }
-      }
-    },
-    {
-      "id": "ALCHIMIA_CROP_COSMIC_SEEDS",
-      "item": "WHEAT_SEEDS",
-      "name": "&9Cosmic Seeds",
-      "lore": [
-        "&7Plant on farmland to grow Cosmic Crops",
-        "&7Harvest for Essence of the Cosmic"
-      ],
-      "recipe": {
-        "type": "slimefun:enhanced_crafting_table",
-        "ingredients": [
-          { "item": "ALCHIMIA_CROP_ETERNAL_SEEDS" },
-          { "item": "ESSENCE_ETERNAL", "count": 2 },
-          { "item": "ALCHIMIA_CROP_ETERNAL_SEEDS" },
-          { "item": "ESSENCE_ETERNAL", "count": 2 },
-          { "item": "ALCHIMIA_ESSENCE_BASE" },
-          { "item": "ESSENCE_ETERNAL", "count": 2 },
-          { "item": "ALCHIMIA_CROP_ETERNAL_SEEDS" },
-          { "item": "ESSENCE_ETERNAL", "count": 2 },
-          { "item": "ALCHIMIA_CROP_ETERNAL_SEEDS" }
-        ],
-        "result": { "id": "ALCHIMIA_CROP_COSMIC_SEEDS", "count": 4 }
-      }
-    },
-    {
-      "id": "ALCHIMIA_CROP_VITALITY",
-      "item": "WHEAT",
-      "name": "&aVitality Crop",
-      "lore": [
-        "&7Harvest for Essence of Vitality",
-        "&7Replant seeds to continue growing"
+        "A sacred altar for divine transmutations.",
+        "Place 3x3 ingredients on the left,",
+        "click the center to craft,",
+        "results appear on the right."
       ]
     },
     {
-      "id": "ALCHIMIA_CROP_MYSTICAL",
-      "item": "WHEAT",
-      "name": "&dMystical Crop",
+      "id": "cosmic_cauldron",
+      "name": "Cosmic Cauldron",
+      "type": "BLOCK",
+      "material": "CAULDRON",
+      "category": "alchimiavitae_altars",
+      "recipe": [
+        ["OBSIDIAN", "NETHER_STAR", "OBSIDIAN"],
+        ["END_STONE", "CAULDRON", "END_STONE"],
+        ["OBSIDIAN", "NETHER_STAR", "OBSIDIAN"]
+      ],
+      "mechanics": {
+        "type": "crafting_table",
+        "slots": 27,
+        "input_slots": [0,1,2,9,10,11,18,19,20],
+        "output_slots": [6,7,8,15,16,17,24,25,26],
+        "craft_slot": 13,
+        "recipes": "alchimiavitae:cosmic_cauldron"
+      },
       "lore": [
-        "&7Harvest for Essence of the Mystical",
-        "&7Replant seeds to continue growing"
+        "Brews cosmic potions from essences.",
+        "Place 3x3 ingredients on the left,",
+        "click the center to craft,",
+        "results appear on the right."
       ]
     },
     {
-      "id": "ALCHIMIA_CROP_ETERNAL",
-      "item": "WHEAT",
-      "name": "&bEternal Crop",
+      "id": "altar_of_infusion",
+      "name": "Altar of Infusion",
+      "type": "BLOCK",
+      "material": "ENCHANTING_TABLE",
+      "category": "alchimiavitae_altars",
+      "recipe": [
+        ["DIAMOND_BLOCK", "NETHERITE_BLOCK", "DIAMOND_BLOCK"],
+        ["NETHERITE_BLOCK", "ENCHANTING_TABLE", "NETHERITE_BLOCK"],
+        ["DIAMOND_BLOCK", "NETHERITE_BLOCK", "DIAMOND_BLOCK"]
+      ],
+      "mechanics": {
+        "type": "crafting_table",
+        "slots": 27,
+        "input_slots": [0,1,2,9,10,11,18,19,20],
+        "output_slots": [6,7,8,15,16,17,24,25,26],
+        "craft_slot": 13,
+        "recipes": "alchimiavitae:altar_of_infusion"
+      },
       "lore": [
-        "&7Harvest for Essence of the Eternal",
-        "&7Replant seeds to continue growing"
+        "Infuses gear with powerful totem abilities.",
+        "Place gear in center, catalysts around it,",
+        "click to infuse. Gear type must match infusion.",
+        "Max 8 totems stored per piece."
       ]
     },
     {
-      "id": "ALCHIMIA_CROP_COSMIC",
-      "item": "WHEAT",
-      "name": "&9Cosmic Crop",
+      "id": "ornate_cauldron",
+      "name": "Ornate Cauldron",
+      "type": "BLOCK",
+      "material": "CAULDRON",
+      "category": "alchimiavitae_altars",
+      "recipe_type": "divine_altar",
+      "recipe": [
+        ["GOLD_BLOCK", "NETHER_STAR", "GOLD_BLOCK"],
+        ["NETHER_STAR", "CAULDRON", "NETHER_STAR"],
+        ["GOLD_BLOCK", "NETHER_STAR", "GOLD_BLOCK"]
+      ],
       "lore": [
-        "&7Harvest for Essence of the Cosmic",
-        "&7Replant seeds to continue growing"
+        "Crafted at the Divine Altar.",
+        "Used for advanced brewing."
       ]
     },
     {
-      "id": "TRANSMUTATION_GOLD_TO_DIAMOND",
-      "item": "DIAMOND",
-      "name": "&bTransmutation: Gold to Diamond",
-      "lore": [
-        "&7Crafted at the Divine Altar",
-        "&7Converts gold into diamond"
+      "id": "molten_mystery_metal",
+      "name": "Molten Mystery Metal",
+      "type": "ITEM",
+      "material": "NETHERITE_SCRAP",
+      "category": "alchimiavitae_materials",
+      "recipe_type": "divine_altar",
+      "recipe": [
+        ["NETHERITE_SCRAP", "NETHERITE_SCRAP", "NETHERITE_SCRAP"],
+        ["NETHERITE_SCRAP", "GOLD_INGOT", "NETHERITE_SCRAP"],
+        ["NETHERITE_SCRAP", "NETHERITE_SCRAP", "NETHERITE_SCRAP"]
       ],
-      "recipe": {
-        "type": "slimefun:divine_altar",
-        "ingredients": [
-          { "item": "minecraft:gold_ingot", "count": 8 },
-          { "item": "ESSENCE_VITALITY", "count": 4 },
-          { "item": "minecraft:gold_ingot", "count": 8 },
-          { "item": "ESSENCE_MYSTICAL", "count": 4 },
-          { "item": "ALCHIMIA_ESSENCE_BASE", "count": 4 },
-          { "item": "ESSENCE_MYSTICAL", "count": 4 },
-          { "item": "minecraft:gold_ingot", "count": 8 },
-          { "item": "ESSENCE_VITALITY", "count": 4 },
-          { "item": "minecraft:gold_ingot", "count": 8 }
-        ],
-        "result": { "id": "minecraft:diamond", "count": 4 }
-      }
-    },
-    {
-      "id": "TRANSMUTATION_IRON_TO_GOLD",
-      "item": "GOLD_INGOT",
-      "name": "&eTransmutation: Iron to Gold",
       "lore": [
-        "&7Crafted at the Divine Altar",
-        "&7Converts iron into gold"
-      ],
-      "recipe": {
-        "type": "slimefun:divine_altar",
-        "ingredients": [
-          { "item": "minecraft:iron_ingot", "count": 8 },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "minecraft:iron_ingot", "count": 8 },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "ALCHIMIA_ESSENCE_BASE", "count": 2 },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "minecraft:iron_ingot", "count": 8 },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "minecraft:iron_ingot", "count": 8 }
-        ],
-        "result": { "id": "minecraft:gold_ingot", "count": 8 }
-      }
+        "A mysterious molten alloy.",
+        "Crafted at the Divine Altar."
+      ]
     },
     {
-      "id": "TRANSMUTATION_COAL_TO_REDSTONE",
-      "item": "REDSTONE",
-      "name": "&cTransmutation: Coal to Redstone",
+      "id": "divine_essence",
+      "name": "Divine Essence",
+      "type": "ITEM",
+      "material": "GLOWSTONE_DUST",
+      "category": "alchimiavitae_materials",
       "lore": [
-        "&7Crafted at the Divine Altar",
-        "&7Converts coal into redstone"
-      ],
-      "recipe": {
-        "type": "slimefun:divine_altar",
-        "ingredients": [
-          { "item": "minecraft:coal", "count": 8 },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "minecraft:coal", "count": 8 },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "ALCHIMIA_ESSENCE_BASE", "count": 2 },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "minecraft:coal", "count": 8 },
-          { "item": "ESSENCE_VITALITY", "count": 2 },
-          { "item": "minecraft:coal", "count": 8 }
-        ],
-        "result": { "id": "minecraft:redstone", "count": 16 }
-      }
+        "Essence of divine power.",
+        "Obtained from divine plants."
+      ]
     },
     {
-      "id": "TRANSMUTATION_REDSTONE_TO_LAPIS",
-      "item": "LAPIS_LAZULI",
-      "name": "&9Transmutation: Redstone to Lapis",
+      "id": "cosmic_essence",
+      "name": "Cosmic Essence",
+      "type": "ITEM",
+      "material": "ENDER_PEARL",
+      "category": "alchimiavitae_materials",
       "lore": [
-        "&7Crafted at the Divine Altar",
-        "&7Converts redstone into lapis lazuli"
-      ],
-      "recipe": {
-        "type": "slimefun:divine_altar",
-        "ingredients": [
-          { "item": "minecraft:redstone", "count": 8 },
-          { "item": "ESSENCE_MYSTICAL", "count": 2 },
-          { "item": "minecraft:redstone", "count": 8 },
-          { "item": "ESSENCE_MYSTICAL", "count": 2 },
-          { "item": "ALCHIMIA_ESSENCE_BASE", "count": 2 },
-          { "item": "ESSENCE_MYSTICAL", "count": 2 },
-          { "item": "minecraft:redstone", "count": 8 },
-          { "item": "ESSENCE_MYSTICAL", "count": 2 },
-          { "item": "minecraft:redstone", "count": 8 }
-        ],
-        "result": { "id": "minecraft:lapis_lazuli", "count": 16 }
-      }
+        "Essence of cosmic energy.",
+        "Obtained from cosmic plants."
+      ]
     },
     {
-      "id": "TRANSMUTATION_LAPIS_TO_QUARTZ",
-      "item": "QUARTZ",
-      "name": "&fTransmutation: Lapis to Quartz",
+      "id": "infusion_catalyst",
+      "name": "Infusion Catalyst",
+      "type": "ITEM",
+      "material": "NETHER_STAR",
+      "category": "alchimiavitae_materials",
+      "recipe": [
+        ["NETHER_STAR", "NETHER_STAR", "NETHER_STAR"],
+        ["NETHER_STAR", "DIAMOND", "NETHER_STAR"],
+        ["NETHER_STAR", "NETHER_STAR", "NETHER_STAR"]
+      ],
       "lore": [
-        "&7Crafted at the Divine Altar",
-        "&7Converts lapis lazuli into quartz"
-      ],
-      "recipe": {
-        "type": "slimefun:divine_altar",
-        "ingredients": [
-          { "item": "minecraft:lapis_lazuli", "count": 8 },
-          { "item": "ESSENCE_ETERNAL", "count": 2 },
-          { "item": "minecraft:lapis_lazuli", "count": 8 },
-          { "item": "ESSENCE_ETERNAL", "count": 2 },
-          { "item": "ALCHIMIA_ESSENCE_BASE", "count": 2 },
-          { "item": "ESSENCE_ETERNAL", "count": 2 },
-          { "item": "minecraft:lapis_lazuli", "count": 8 },
-          { "item": "ESSENCE_ETERNAL", "count": 2 },
-          { "item": "minecraft:lapis_lazuli", "count": 8 }
-        ],
-        "result": { "id": "minecraft:quartz", "count": 16 }
-      }
+        "Catalyst for gear infusions.",
+        "Not consumed on failed infusions."
+      ]
     },
     {
-      "id": "COSMIC_POTION_ASCENSION",
-      "item": "POTION",
-      "name": "&9Potion of Ascension",
+      "id": "transmutation_catalyst",
+      "name": "Transmutation Catalyst",
+      "type": "ITEM",
+      "material": "BLAZE_ROD",
+      "category": "alchimiavitae_materials",
+      "recipe": [
+        ["BLAZE_ROD", "BLAZE_ROD", "BLAZE_ROD"],
+        ["BLAZE_ROD", "GOLD_INGOT", "BLAZE_ROD"],
+        ["BLAZE_ROD", "BLAZE_ROD", "BLAZE_ROD"]
+      ],
       "lore": [
-        "&7Brewed in the Cosmic Cauldron",
-        "&7Grants Levitation II (2:00) and Slow Falling (4:00)"
-      ],
-      "recipe": {
-        "type": "slimefun:cosmic_cauldron",
-        "ingredients": [
-          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:water\"}" },
-          { "item": "ESSENCE_COSMIC", "count": 4 },
-          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:water\"}" },
-          { "item": "ESSENCE_MYSTICAL", "count": 4 },
-          { "item": "NETHER_STAR" },
-          { "item": "ESSENCE_MYSTICAL", "count": 4 },
-          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:water\"}" },
-          { "item": "ESSENCE_COSMIC", "count": 4 },
-          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:water\"}" }
-        ],
-        "result": { "id": "COSMIC_POTION_ASCENSION" }
-      }
+        "Catalyst for divine transmutations.",
+        "Consumed on use."
+      ]
     },
     {
-      "id": "COSMIC_POTION_TRANSCENDENCE",
-      "item": "POTION",
-      "name": "&dPotion of Transcendence",
+      "id": "totem_of_undying",
+      "name": "Totem of Undying",
+      "type": "ITEM",
+      "material": "TOTEM_OF_UNDYING",
+      "category": "alchimiavitae_totems",
       "lore": [
-        "&7Brewed in the Cosmic Cauldron",
-        "&7Grants Resistance IV (1:00) and Absorption IV (2:00)"
-      ],
-      "recipe": {
-        "type": "slimefun:cosmic_cauldron",
-        "ingredients": [
-          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:water\"}" },
-          { "item": "ESSENCE_COSMIC", "count": 6 },
-          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:water\"}" },
-          { "item": "ESSENCE_ETERNAL", "count": 4 },
-          { "item": "MOLTEN_MYSTERY_METAL" },
-          { "item": "ESSENCE_ETERNAL", "count": 4 },
-          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:water\"}" },
-          { "item": "ESSENCE_COSMIC", "count": 6 },
-          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:water\"}" }
-        ],
-        "result": { "id": "COSMIC_POTION_TRANSCENDENCE" }
-      }
+        "Grants a second chance at life.",
+        "Can be infused into chestplates."
+      ]
     },
     {
-      "id": "COSMIC_POTION_OMNISCIENCE",
-      "item": "POTION",
-      "name": "&bPotion of Omniscience",
+      "id": "totem_of_the_ender",
+      "name": "Totem of the Ender",
+      "type": "ITEM",
+      "material": "ENDER_PEARL",
+      "category": "alchimiavitae_totems",
+      "recipe_type": "divine_altar",
+      "recipe": [
+        ["ENDER_PEARL", "ENDER_PEARL", "ENDER_PEARL"],
+        ["ENDER_PEARL", "TOTEM_OF_UNDYING", "ENDER_PEARL"],
+        ["ENDER_PEARL", "ENDER_PEARL", "ENDER_PEARL"]
+      ],
       "lore": [
-        "&7Brewed in the Cosmic Cauldron",
-        "&7Grants Night Vision (8:00) and Glowing (4:00)"
+        "Grants ender teleportation.",
+        "Can be infused into boots."
+      ]
+    },
+    {
+      "id": "totem_of_the_wither",
+      "name": "Totem of the Wither",
+      "type": "ITEM",
+      "material": "WITHER_SKELETON_SKULL",
+      "category": "alchimiavitae_totems",
+      "recipe_type": "divine_altar",
+      "recipe": [
+        ["WITHER_SKELETON_SKULL", "WITHER_SKELETON_SKULL", "WITHER_SKELETON_SKULL"],
+        ["WITHER_SKELETON_SKULL", "TOTEM_OF_UNDYING", "WITHER_SKELETON_SKULL"],
+        ["WITHER_SKELETON_SKULL", "WITHER_SKELETON_SKULL", "WITHER_SKELETON_SKULL"]
       ],
-      "recipe": {
-        "type": "slimefun:cosmic_cauldron",
-        "ingredients": [
-          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:water\"}" },
-          { "item": "ESSENCE_COSMIC", "count": 8 },
-          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:water\"}" },
-          { "item": "ESSENCE_MYSTICAL", "count": 6 },
-          { "item": "ORNATE_CAULDRON" },
-          { "item": "ESSENCE_MYSTICAL", "count": 6 },
-          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:water\"}" },
-          { "item": "ESSENCE_COSMIC", "count": 8 },
-          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:water\"}" }
-        ],
-        "result": { "id": "COSMIC_POTION_OMNISCIENCE" }
-      }
-    }
-  ],
-  "blocks": [
-    {
-      "id": "DIVINE_ALTAR",
-      "block": "CRAFTING_TABLE",
-      "mechanic": "divine_altar",
-      "interact": "open_menu"
+      "lore": [
+        "Grants wither effect on hit.",
+        "Can be infused into swords."
+      ]
     },
     {
-      "id": "COSMIC_CAULDRON",
-      "block": "CAULDRON",
-      "mechanic": "cosmic_cauldron",
-      "interact": "open_menu"
+      "id": "totem_of_the_dragon",
+      "name": "Totem of the Dragon",
+      "type": "ITEM",
+      "material": "DRAGON_BREATH",
+      "category": "alchimiavitae_totems",
+      "recipe_type": "divine_altar",
+      "recipe": [
+        ["DRAGON_BREATH", "DRAGON_BREATH", "DRAGON_BREATH"],
+        ["DRAGON_BREATH", "TOTEM_OF_UNDYING", "DRAGON_BREATH"],
+        ["DRAGON_BREATH", "DRAGON_BREATH", "DRAGON_BREATH"]
+      ],
+      "lore": [
+        "Grants dragon's breath attack.",
+        "Can be infused into helmets."
+      ]
     },
     {
-      "id": "ALTAR_OF_INFUSION",
-      "block": "ENCHANTING_TABLE",
-      "mechanic": "altar_of_infusion",
-      "interact": "open_menu"
-    }
-  ],
-  "mechanics": [
-    {
-      "type": "divine_altar",
-      "menuTitle": "Divine Altar",
-      "inputSlots": [0,1,2,9,10,11,18,19,20],
-      "outputSlots": [6,7,8,15,16,17,24,25,26],
-      "craftButtonSlot": 13,
-      "returnItemsOnClose": true
+      "id": "totem_of_the_guardian",
+      "name": "Totem of the Guardian",
+      "type": "ITEM",
+      "material": "PRISMARINE_CRYSTALS",
+      "category": "alchimiavitae_totems",
+      "recipe_type": "divine_altar",
+      "recipe": [
+        ["PRISMARINE_CRYSTALS", "PRISMARINE_CRYSTALS", "PRISMARINE_CRYSTALS"],
+        ["PRISMARINE_CRYSTALS", "TOTEM_OF_UNDYING", "PRISMARINE_CRYSTALS"],
+        ["PRISMARINE_CRYSTALS", "PRISMARINE_CRYSTALS", "PRISMARINE_CRYSTALS"]
+      ],
+      "lore": [
+        "Grants guardian laser defense.",
+        "Can be infused into leggings."
+      ]
     },
     {
-      "type": "cosmic_cauldron",
-      "menuTitle": "Cosmic Cauldron",
-      "inputSlots": [0,1,2,9,10,11,18,19,20],
-      "outputSlots": [6,7,8,15,16,17,24,25,26],
-      "craftButtonSlot": 13,
-      "returnItemsOnClose": true
+      "id": "totem_of_the_blaze",
+      "name": "Totem of the Blaze",
+      "type": "ITEM",
+      "material": "BLAZE_ROD",
+      "category": "alchimiavitae_totems",
+      "recipe_type": "divine_altar",
+      "recipe": [
+        ["BLAZE_ROD", "BLAZE_ROD", "BLAZE_ROD"],
+        ["BLAZE_ROD", "TOTEM_OF_UNDYING", "BLAZE_ROD"],
+        ["BLAZE_ROD", "BLAZE_ROD", "BLAZE_ROD"]
+      ],
+      "lore": [
+        "Grants fire immunity and fireballs.",
+        "Can be infused into chestplates."
+      ]
     },
     {
-      "type": "altar_of_infusion",
-      "menuTitle": "Altar of Infusion",
-      "inputSlots": [0,1,2,9,10,11,18,19,20],
-      "centerGearSlot": 13,
-      "outputSlots": [6,7,8,15,16,17,24,25,26],
-      "craftButtonSlot": 22,
-      "returnItemsOnClose": true,
-      "infusions": [
-        {
-          "id": "vitality",
-          "name": "Vitality",
-          "catalyst": "INFUSION_CATALYST_VITALITY",
-          "allowedGear": ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS", "SWORD", "PICKAXE", "AXE", "SHOVEL", "HOE", "BOW", "CROSSBOW", "TRIDENT", "SHIELD", "ELYTRA"],
-          "effect": {
-            "type": "vitality",
-            "maxTier": 3
-          }
-        },
-        {
-          "id": "mystical",
-          "name": "Mystical",
-          "catalyst": "INFUSION_CATALYST_MYSTICAL",
-          "allowedGear": ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS", "SWORD", "PICKAXE", "AXE", "SHOVEL", "HOE", "BOW", "CROSSBOW", "TRIDENT", "SHIELD", "ELYTRA"],
-          "effect": {
-            "type": "mystical",
-            "maxTier": 3
-          }
-        },
-        {
-          "id": "eternal",
-          "name": "Eternal",
-          "catalyst": "INFUSION_CATALYST_ETERNAL",
-          "allowedGear": ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS", "SWORD", "PICKAXE", "AXE", "SHOVEL", "HOE", "BOW", "CROSSBOW", "TRIDENT", "SHIELD", "ELYTRA"],
-          "effect": {
-            "type": "eternal",
-            "maxTier": 3
-          }
-        },
-        {
-          "id": "cosmic",
-          "name": "Cosmic",
-          "catalyst": "INFUSION_CATALYST_COSMIC",
-          "allowedGear": ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS", "SWORD", "PICKAXE", "AXE", "SHOVEL", "HOE", "BOW", "CROSSBOW", "TRIDENT", "SHIELD", "ELYTRA"],
-          "effect": {
-            "type": "cosmic",
-            "maxTier": 3
-          }
-        },
-        {
-          "id": "flight",
-          "name": "Flight",
-          "catalyst": "ELYTRA",
-          "allowedGear": ["CHESTPLATE", "ELYTRA"],
-          "effect": {
-            "type": "flight",
-            "maxTier": 1
-          }
-        },
-        {
-          "id": "auto_repair",
-          "name": "Auto-Repair",
-          "catalyst": "MENDING_BOOK",
-          "allowedGear": ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS", "SWORD", "PICKAXE", "AXE", "SHOVEL", "HOE", "BOW", "CROSSBOW", "TRIDENT", "SHIELD", "ELYTRA"],
-          "effect": {
-            "type": "auto_repair",
-            "maxTier": 1
-          }
-        },
-        {
-          "id": "magnetism",
-          "name": "Magnetism",
-          "catalyst": "MAGNET",
-          "allowedGear": ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS", "SWORD", "PICKAXE", "AXE", "SHOVEL", "HOE", "BOW", "CROSSBOW", "TRIDENT", "SHIELD", "ELYTRA"],
-          "effect": {
-            "type": "magnetism",
-            "maxTier": 1
-          }
-        },
-        {
-          "id": "void_walker",
-          "name": "Void Walker",
-          "catalyst": "END_CRYSTAL",
-          "allowedGear": ["BOOTS"],
-          "effect": {
-            "type": "void_walker",
-            "maxTier": 1
-          }
-        },
-        {
-          "id": "totem_binding",
-          "name": "Totem Binding",
-          "catalyst": "TOTEM_OF_UNDYING",
-          "allowedGear": ["HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"],
-          "effect": {
-            "type": "totem_binding",
-            "maxTier": 1,
-            "maxTotems": 8
-          }
-        }
+      "id": "totem_of_the_ghast",
+      "name": "Totem of the Ghast",
+      "type": "ITEM",
+      "material": "GHAST_TEAR",
+      "category": "alchimiavitae_totems",
+      "recipe_type": "divine_altar",
+      "recipe": [
+        ["GHAST_TEAR", "GHAST_TEAR", "GHAST_TEAR"],
+        ["GHAST_TEAR", "TOTEM_OF_UNDYING", "GHAST_TEAR"],
+        ["GHAST_TEAR", "GHAST_TEAR", "GHAST_TEAR"]
+      ],
+      "lore": [
+        "Grants flight and fireballs.",
+        "Can be infused into boots."
+      ]
+    },
+    {
+      "id": "totem_of_the_slime",
+      "name": "Totem of the Slime",
+      "type": "ITEM",
+      "material": "SLIME_BALL",
+      "category": "alchimiavitae_totems",
+      "recipe_type": "divine_altar",
+      "recipe": [
+        ["SLIME_BALL", "SLIME_BALL", "SLIME_BALL"],
+        ["SLIME_BALL", "TOTEM_OF_UNDYING", "SLIME_BALL"],
+        ["SLIME_BALL", "SLIME_BALL", "SLIME_BALL"]
+      ],
+      "lore": [
+        "Grants bounce and slime splitting.",
+        "Can be infused into leggings."
+      ]
+    },
+    {
+      "id": "totem_of_the_spider",
+      "name": "Totem of the Spider",
+      "type": "ITEM",
+      "material": "SPIDER_EYE",
+      "category": "alchimiavitae_totems",
+      "recipe_type": "divine_altar",
+      "recipe": [
+        ["SPIDER_EYE", "SPIDER_EYE", "SPIDER_EYE"],
+        ["SPIDER_EYE", "TOTEM_OF_UNDYING", "SPIDER_EYE"],
+        ["SPIDER_EYE", "SPIDER_EYE", "SPIDER_EYE"]
+      ],
+      "lore": [
+        "Grants wall climbing and poison.",
+        "Can be infused into helmets."
+      ]
+    },
+    {
+      "id": "infused_helmet",
+      "name": "Infused Helmet",
+      "type": "ITEM",
+      "material": "NETHERITE_HELMET",
+      "category": "alchimiavitae_infused_gear",
+      "recipe_type": "altar_of_infusion",
+      "recipe": [
+        ["", "totem_of_the_dragon", ""],
+        ["totem_of_the_spider", "NETHERITE_HELMET", "totem_of_the_spider"],
+        ["", "infusion_catalyst", ""]
+      ],
+      "lore": [
+        "Infused with totem powers.",
+        "Infusion: ",
+        "› dragon_breath",
+        "› spider_climb",
+        "Stored totems: 0/8"
+      ]
+    },
+    {
+      "id": "infused_chestplate",
+      "name": "Infused Chestplate",
+      "type": "ITEM",
+      "material": "NETHERITE_CHESTPLATE",
+      "category": "alchimiavitae_infused_gear",
+      "recipe_type": "altar_of_infusion",
+      "recipe": [
+        ["totem_of_undying", "totem_of_the_blaze", "totem_of_undying"],
+        ["totem_of_undying", "NETHERITE_CHESTPLATE", "totem_of_undying"],
+        ["", "infusion_catalyst", ""]
+      ],
+      "lore": [
+        "Infused with totem powers.",
+        "Infusion: ",
+        "› undying",
+        "› blaze",
+        "Stored totems: 0/8"
+      ]
+    },
+    {
+      "id": "infused_leggings",
+      "name": "Infused Leggings",
+      "type": "ITEM",
+      "material": "NETHERITE_LEGGINGS",
+      "category": "alchimiavitae_infused_gear",
+      "recipe_type": "altar_of_infusion",
+      "recipe": [
+        ["totem_of_the_guardian", "totem_of_the_slime", "totem_of_the_guardian"],
+        ["totem_of_the_guardian", "NETHERITE_LEGGINGS", "totem_of_the_guardian"],
+        ["", "infusion_catalyst", ""]
+      ],
+      "lore": [
+        "Infused with totem powers.",
+        "Infusion: ",
+        "› guardian",
+        "› slime",
+        "Stored totems: 0/8"
+      ]
+    },
+    {
+      "id": "infused_boots",
+      "name": "Infused Boots",
+      "type": "ITEM",
+      "material": "NETHERITE_BOOTS",
+      "category": "alchimiavitae_infused_gear",
+      "recipe_type": "altar_of_infusion",
+      "recipe": [
+        ["totem_of_the_ender", "totem_of_the_ghast", "totem_of_the_ender"],
+        ["totem_of_the_ender", "NETHERITE_BOOTS", "totem_of_the_ender"],
+        ["", "infusion_catalyst", ""]
+      ],
+      "lore": [
+        "Infused with totem powers.",
+        "Infusion: ",
+        "› ender",
+        "› ghast",
+        "Stored totems: 0/8"
+      ]
+    },
+    {
+      "id": "infused_sword",
+      "name": "Infused Sword",
+      "type": "ITEM",
+      "material": "NETHERITE_SWORD",
+      "category": "alchimiavitae_infused_gear",
+      "recipe_type": "altar_of_infusion",
+      "recipe": [
+        ["totem_of_the_wither", "", "totem_of_the_wither"],
+        ["", "NETHERITE_SWORD", ""],
+        ["", "infusion_catalyst", ""]
+      ],
+      "lore": [
+        "Infused with totem powers.",
+        "Infusion: ",
+        "› wither",
+        "Stored totems: 0/8"
+      ]
+    },
+    {
+      "id": "infused_pickaxe",
+      "name": "Infused Pickaxe",
+      "type": "ITEM",
+      "material": "NETHERITE_PICKAXE",
+      "category": "alchimiavitae_infused_gear",
+      "recipe_type": "altar_of_infusion",
+      "recipe": [
+        ["totem_of_the_guardian", "", "totem_of_the_guardian"],
+        ["", "NETHERITE_PICKAXE", ""],
+        ["", "infusion_catalyst", ""]
+      ],
+      "lore": [
+        "Infused with totem powers.",
+        "Infusion: ",
+        "› guardian",
+        "Stored totems: 0/8"
+      ]
+    },
+    {
+      "id": "infused_axe",
+      "name": "Infused Axe",
+      "type": "ITEM",
+      "material": "NETHERITE_AXE",
+      "category": "alchimiavitae_infused_gear",
+      "recipe_type": "altar_of_infusion",
+      "recipe": [
+        ["totem_of_the_blaze", "", "totem_of_the_blaze"],
+        ["", "NETHERITE_AXE", ""],
+        ["", "infusion_catalyst", ""]
+      ],
+      "lore": [
+        "Infused with totem powers.",
+        "Infusion: ",
+        "› blaze",
+        "Stored totems: 0/8"
+      ]
+    },
+    {
+      "id": "infused_shovel",
+      "name": "Infused Shovel",
+      "type": "ITEM",
+      "material": "NETHERITE_SHOVEL",
+      "category": "alchimiavitae_infused_gear",
+      "recipe_type": "altar_of_infusion",
+      "recipe": [
+        ["totem_of_the_slime", "", "totem_of_the_slime"],
+        ["", "NETHERITE_SHOVEL", ""],
+        ["", "infusion_catalyst", ""]
+      ],
+      "lore": [
+        "Infused with totem powers.",
+        "Infusion: ",
+        "› slime",
+        "Stored totems: 0/8"
+      ]
+    },
+    {
+      "id": "infused_hoe",
+      "name": "Infused Hoe",
+      "type": "ITEM",
+      "material": "NETHERITE_HOE",
+      "category": "alchimiavitae_infused_gear",
+      "recipe_type": "altar_of_infusion",
+      "recipe": [
+        ["totem_of_the_spider", "", "totem_of_the_spider"],
+        ["", "NETHERITE_HOE", ""],
+        ["", "infusion_catalyst", ""]
+      ],
+      "lore": [
+        "Infused with totem powers.",
+        "Infusion: ",
+        "› spider",
+        "Stored totems: 0/8"
       ]
     }
   ],
-  "researches": [
-    {
-      "id": "ALCHIMIA_VITAE",
-      "name": "Alchimia Vitae",
-      "icon": "ALCHIMIA_ESSENCE_BASE",
-      "parents": ["MAGIC"],
-      "children": ["ALCHIMIA_ESSENCES", "ALCHIMIA_ALTARS", "ALCHIMIA_INFUSIONS", "ALCHIMIA_CROPS"]
-    },
-    {
-      "id": "ALCHIMIA_ESSENCES",
-      "name": "Alchemical Essences",
-      "icon": "ESSENCE_VITALITY",
-      "parents": ["ALCHIMIA_VITAE"],
-      "items": ["ESSENCE_VITALITY", "ESSENCE_MYSTICAL", "ESSENCE_ETERNAL", "ESSENCE_COSMIC", "ALCHIMIA_ESSENCE_BASE"]
-    },
-    {
-      "id": "ALCHIMIA_ALTARS",
-      "name": "Mystical Altars",
-      "icon": "DIVINE_ALTAR",
-      "parents": ["ALCHIMIA_VITAE"],
-      "items": ["DIVINE_ALTAR", "COSMIC_CAULDRON", "ALTAR_OF_INFUSION", "ORNATE_CAULDRON", "MOLTEN_MYSTERY_METAL"]
-    },
-    {
-      "id": "ALCHIMIA_INFUSIONS",
-      "name": "Gear Infusions",
-      "icon": "INFUSION_CATALYST_VITALITY",
-      "parents": ["ALCHIMIA_VITAE"],
-      "items": ["INFUSION_CATALYST_VITALITY", "INFUSION_CATALYST_MYSTICAL", "INFUSION_CATALYST_ETERNAL", "INFUSION_CATALYST_COSMIC"]
-    },
-    {
-      "id": "ALCHIMIA_CROPS",
-      "name": "Mystical Crops",
-      "icon": "ALCHIMIA_CROP_VITALITY_SEEDS",
-      "parents": ["ALCHIMIA_VITAE"],
-      "items": ["ALCHIMIA_CROP_VITALITY_SEEDS", "ALCHIMIA_CROP_MYSTICAL_SEEDS", "ALCHIMIA_CROP_ETERNAL_SEEDS", "ALCHIMIA_CROP_COSMIC_SEEDS", "ALCHIMIA_CROP_VITALITY", "ALCHIMIA_CROP_MYSTICAL", "ALCHIMIA_CROP_ETERNAL", "ALCHIMIA_CROP_COSMIC"]
-    }
-  ]
+  "recipes": {
+    "alchimiavitae:divine_altar": [
+      {
+        "input": [
+          {"item": "minecraft:diamond", "count": 9},
+          {"item": "minecraft:gold_ingot", "count": 9},
+          {"item": "minecraft:emerald", "count": 9},
+          {"item": "minecraft:netherite_scrap", "count": 9},
+          {"item": "minecraft:diamond_block", "count": 1}
+        ],
+        "output": {"item": "slimefun:molten_mystery_metal", "count": 1},
+        "catalyst": {"item": "slimefun:transmutation_catalyst", "count": 1},
+        "catalyst_consumed": true
+      },
+      {
+        "input": [
+          {"item": "minecraft:gold_ingot", "count": 9},
+          {"item": "minecraft:nether_star", "count": 1},
+          {"item": "minecraft:cauldron", "count": 1}
+        ],
+        "output": {"item": "slimefun:ornate_cauldron", "count": 1},
+        "catalyst": {"item": "slimefun:transmutation_catalyst", "count": 1},
+        "catalyst_consumed": true
+      },
+      {
+        "input": [
+          {"item": "minecraft:diamond_block", "count": 1},
+          {"item": "minecraft:netherite_block", "count": 1},
+          {"item": "minecraft:enchanting_table", "count": 1}
+        ],
+        "output": {"item": "slimefun:altar_of_infusion", "count": 1},
+        "catalyst": {"item": "slimefun:transmutation_catalyst", "count": 1},
+        "catalyst_consumed": true
+      },
+      {
+        "input": [
+          {"item": "slimefun:divine_essence", "count": 9},
+          {"item": "slimefun:cosmic_essence", "count": 9}
+        ],
+        "output": {"item": "minecraft:nether_star", "count": 1},
+        "catalyst": {"item": "slimefun:transmutation_catalyst", "count": 1},
+        "catalyst_consumed": true
+      },
+      {
+        "input": [
+          {"item": "minecraft:ender_pearl", "count": 9},
+          {"item": "minecraft:blaze_powder", "count": 9}
+        ],
+        "output": {"item": "minecraft:eye_of_ender", "count": 9},
+        "catalyst": {"item": "slimefun:transmutation_catalyst", "count": 1},
+        "catalyst_consumed": true
+      },
+      {
+        "input": [
+          {"item": "minecraft:ghast_tear", "count": 9},
+          {"item": "minecraft:magma_cream", "count": 9}
+        ],
+        "output": {"item": "minecraft:blaze_rod", "count": 9},
+        "catalyst": {"item": "slimefun:transmutation_catalyst", "count": 1},
+        "catalyst_consumed": true
+      },
+      {
+        "input": [
+          {"item": "minecraft:prismarine_shard", "count": 9},
+          {"item": "minecraft:prismarine_crystals", "count": 9}
+        ],
+        "output": {"item": "minecraft:sea_lantern", "count": 9},
+        "catalyst": {"item": "slimefun:transmutation_catalyst", "count": 1},
+        "catalyst_consumed": true
+      },
+      {
+        "input": [
+          {"item": "minecraft:bone_meal", "count": 9},
+          {"item": "minecraft:rotten_flesh", "count": 9}
+        ],
+        "output": {"item": "minecraft:bone_block", "count": 9},
+        "catalyst": {"item": "slimefun:transmutation_catalyst", "count": 1},
+        "catalyst_consumed": true
+      }
+    ],
+    "alchimiavitae:cosmic_cauldron": [
+      {
+        "input": [
+          {"item": "slimefun:cosmic_essence", "count": 3},
+          {"item": "minecraft:water_bottle", "count": 3},
+          {"item": "minecraft:glowstone_dust", "count": 3}
+        ],
+        "output": {"item": "minecraft:potion", "count": 3, "nbt": "{Potion:\"minecraft:night_vision\"}"},
+        "catalyst": {"item": "slimefun:transmutation_catalyst", "count": 1},
+        "catalyst_consumed": true
+      },
+      {
+        "input": [
+          {"item": "slimefun:cosmic_essence", "count": 3},
+          {"item": "minecraft:water_bottle", "count": 3},
+          {"item": "minecraft:blaze_powder", "count": 3}
+        ],
+        "output": {"item": "minecraft:potion", "count": 3, "nbt": "{Potion:\"minecraft:fire_resistance\"}"},
+        "catalyst": {"item": "slimefun:transmutation_catalyst", "count": 1},
+        "catalyst_consumed": true
+      },
+      {
+        "input": [
+          {"item": "slimefun:cosmic_essence", "count": 3},
+          {"item": "minecraft:water_bottle", "count": 3},
+          {"item": "minecraft:phantom_membrane", "count": 3}
+        ],
+        "output": {"item": "minecraft:potion", "count": 3, "nbt": "{Potion:\"minecraft:slow_falling\"}"},
+        "catalyst": {"item": "slimefun:transmutation_catalyst", "count": 1},
+        "catalyst_consumed": true
+      }
+    ],
+    "alchimiavitae:altar_of_infusion": [
+      {
+        "input": [
+          {"item": "slimefun:totem_of_undying", "count": 1},
+          {"item": "slimefun:totem_of_undying", "count": 1},
+          {"item": "slimefun:totem_of_undying", "count": 1},
+          {"item": "slimefun:totem_of_the_blaze", "count": 1},
+          {"item": "slimefun:totem_of_the_blaze", "count": 1},
+          {"item": "slimefun:totem_of_the_blaze", "count": 1}
+        ],
+        "center_input": {"item": "minecraft:netherite_chestplate", "count": 1},
+        "output": {"item": "slimefun:infused_chestplate", "count": 1},
+        "catalyst": {"item": "slimefun:infusion_catalyst", "count": 1},
+        "catalyst_consumed": false,
+        "infusion_type": "chestplate",
+        "allowed_infusions": ["undying", "blaze"]
+      },
+      {
+        "input": [
+          {"item": "slimefun:totem_of_the_dragon", "count": 1},
+          {"item": "slimefun:totem_of_the_spider", "count": 1},
+          {"item": "slimefun:totem_of_the_spider", "count": 1}
+        ],
+        "center_input": {"item": "minecraft:netherite_helmet", "count": 1},
+        "output": {"item": "slimefun:infused_helmet", "count": 1},
+        "catalyst": {"item": "slimefun:infusion_catalyst", "count": 1},
+        "catalyst_consumed": false,
+        "infusion_type": "helmet",
+        "allowed_infusions": ["dragon_breath", "spider_climb"]
+      },
+      {
+        "input": [
+          {"item": "slimefun:totem_of_the_guardian", "count": 1},
+          {"item": "slimefun:totem_of_the_slime", "count": 1},
+          {"item": "slimefun:totem_of_the_slime", "count": 1}
+        ],
+        "center_input": {"item": "minecraft:netherite_leggings", "count": 1},
+        "output": {"item": "slimefun:infused_leggings", "count": 1},
+        "catalyst": {"item": "slimefun:infusion_catalyst", "count": 1},
+        "catalyst_consumed": false,
+        "infusion_type": "leggings",
+        "allowed_infusions": ["guardian", "slime"]
+      },
+      {
+        "input": [
+          {"item": "slimefun:totem_of_the_ender", "count": 1},
+          {"item": "slimefun:totem_of_the_ghast", "count": 1},
+          {"item": "slimefun:totem_of_the_ender", "count": 1}
+        ],
+        "center_input": {"item": "minecraft:netherite_boots", "count": 1},
+        "output": {"item": "slimefun:infused_boots", "count": 1},
+        "catalyst": {"item": "slimefun:infusion_catalyst", "count": 1},
+        "catalyst_consumed": false,
+        "infusion_type": "boots",
+        "allowed_infusions": ["ender", "ghast"]
+      },
+      {
+        "input": [
+          {"item": "slimefun:totem_of_the_wither", "count": 1}
+        ],
+        "center_input": {"item": "minecraft:netherite_sword", "count": 1},
+        "output": {"item": "slimefun:infused_sword", "count": 1},
+        "catalyst": {"item": "slimefun:infusion_catalyst", "count": 1},
+        "catalyst_consumed": false,
+        "infusion_type": "sword",
+        "allowed_infusions": ["wither"]
+      },
+      {
+        "input": [
+          {"item": "slimefun:totem_of_the_guardian", "count": 1}
+        ],
+        "center_input": {"item": "minecraft:netherite_pickaxe", "count": 1},
+        "output": {"item": "slimefun:infused_pickaxe", "count": 1},
+        "catalyst": {"item": "slimefun:infusion_catalyst", "count": 1},
+        "catalyst_consumed": false,
+        "infusion_type": "pickaxe",
+        "allowed_infusions": ["guardian"]
+      },
+      {
+        "input": [
+          {"item": "slimefun:totem_of_the_blaze", "count": 1}
+        ],
+        "center_input": {"item": "minecraft:netherite_axe", "count": 1},
+        "output": {"item": "slimefun:infused_axe", "count": 1},
+        "catalyst": {"item": "slimefun:infusion_catalyst", "count": 1},
+        "catalyst_consumed": false,
+        "infusion_type": "axe",
+        "allowed_infusions": ["blaze"]
+      },
+      {
+        "input": [
+          {"item": "slimefun:totem_of_the_slime", "count": 1}
+        ],
+        "center_input": {"item": "minecraft:netherite_shovel", "count": 1},
+        "output": {"item": "slimefun:infused_shovel", "count": 1},
+        "catalyst": {"item": "slimefun:infusion_catalyst", "count": 1},
+        "catalyst_consumed": false,
+        "infusion_type": "shovel",
+        "allowed_infusions": ["slime"]
+      },
+      {
+        "input": [
+          {"item": "slimefun:totem_of_the_spider", "count": 1}
+        ],
+        "center_input": {"item": "minecraft:netherite_hoe", "count": 1},
+        "output": {"item": "slimefun:infused_hoe", "count": 1},
+        "catalyst": {"item": "slimefun:infusion_catalyst", "count": 1},
+        "catalyst_consumed": false,
+        "infusion_type": "hoe",
+        "allowed_infusions": ["spider"]
+      }
+    ]
+  }
 }
 ===END FILE===
 
-Now I need to check the upstream source to understand the plants/essences acquisition loop better. Let me also check the existing GameTest file to see what tests already exist and what I need to add.
+Now I need to check the upstream source to understand the exact behavior. Let me look at the upstream AlchimiaVitae source code.
