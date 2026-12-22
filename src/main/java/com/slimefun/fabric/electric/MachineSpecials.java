@@ -1347,7 +1347,7 @@ public final class MachineSpecials {
     private static boolean recycler(CompoundTag state) {
         int progress = state.getIntOr("progress", 0);
         if (progress < 0) return false;
-        if (progress >= 200) {
+        if (progress >= 10) {
             give(state, com.slimefun.fabric.SlimefunItems.stack("SCRAP"));
             state.putInt("progress", -1);
             return true;
