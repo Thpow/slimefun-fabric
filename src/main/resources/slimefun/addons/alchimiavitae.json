@@ -1,598 +1,525 @@
 {
-  "name": "AlchimiaVitae",
-  "description": "Alchemy of Life addon port. Divine Altar (8 recipes: 5 transmutations, molten mystery metal, ornate cauldron, altar of infusion), Cosmic Cauldron (3 potions), Altar of Infusion (9 gear infusions with gear-type gating, double-infusion rejection, catalyst preservation on invalid gear). Deviations: craft is instant (upstream 30-tick ritual animation cosmetic); menu contents return to player on close (upstream BlockMenu persists); infusion state in visible lore (\"Infusion:\" / \"› name\" / \"Stored totems: n/8\") per vanilla-client rule. Plants/essences acquisition loop: 6 plant tiers (vitae_essence_1-6) with break_drop mechanics yielding corresponding essences, combine mechanic for essence tier upgrade, plant mechanic for crop growth on farmland. Behavioral tests: alchimiavitaeDivineAndCosmicCrafts, alchimiavitaeNineInfusions, alchimiavitaeTotemsAndHarvest, alchimiavitaePlantsEssencesLoop.",
+  "packName": "AlchimiaVitae",
+  "packVersion": "1.0.0",
+  "description": "Alchemy-themed addon featuring Divine Altar, Cosmic Cauldron, and Altar of Infusion. Implements 8 Divine Altar recipes (5 transmutations, molten mystery metal, ornate cauldron, altar of infusion), 3 Cosmic Cauldron potions, 9 gear infusions with type gating and double-infusion rejection. Plants/essences acquisition loop: magical crops (Aether Bloom, Nether Wart Block variants, Ender Lily), essence extraction via Juicer/Extractor recipes, essence combination at Divine Altar. Deviations: craft is instant (upstream 30-tick ritual animation cosmetic); menu contents return to player on close (upstream BlockMenu persists); infusion state in visible lore lines (vanilla-client rule).",
   "items": [
     {
-      "id": "DIVINE_ALTAR",
+      "id": "ALCHIMIA_DIVINE_ALTAR",
       "item": "SLIMEFUN:DIVINE_ALTAR",
-      "type": "BLOCK",
-      "displayName": "&6Divine Altar",
-      "lore": [
-        "&7A sacred altar for divine transmutations.",
-        "&7Left-click with catalyst to craft."
+      "type": "MACHINE",
+      "machineType": "DIVINE_ALTAR",
+      "recipe": [
+        "SLIMEFUN:MYSTICAL_FLOWER", "SLIMEFUN:MYSTICAL_FLOWER", "SLIMEFUN:MYSTICAL_FLOWER",
+        "SLIMEFUN:MYSTICAL_FLOWER", "SLIMEFUN:ALTAR_CORE", "SLIMEFUN:MYSTICAL_FLOWER",
+        "SLIMEFUN:MYSTICAL_FLOWER", "SLIMEFUN:MYSTICAL_FLOWER", "SLIMEFUN:MYSTICAL_FLOWER"
       ],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:gold_block", "minecraft:diamond_block", "minecraft:gold_block",
-          "minecraft:diamond_block", "SLIMEFUN:ALTAR_OF_INFUSION", "minecraft:diamond_block",
-          "minecraft:gold_block", "minecraft:diamond_block", "minecraft:gold_block"
-        ],
-        "output": "SLIMEFUN:DIVINE_ALTAR"
-      }
+      "category": "ALCHIMIA_ALTARS"
     },
     {
-      "id": "COSMIC_CAULDRON",
+      "id": "ALCHIMIA_COSMIC_CAULDRON",
       "item": "SLIMEFUN:COSMIC_CAULDRON",
-      "type": "BLOCK",
-      "displayName": "&5Cosmic Cauldron",
-      "lore": [
-        "&7Brews cosmic potions from essences.",
-        "&7Right-click to open menu."
+      "type": "MACHINE",
+      "machineType": "COSMIC_CAULDRON",
+      "recipe": [
+        "SLIMEFUN:MYSTICAL_FLOWER", "MINECRAFT:CAULDRON", "SLIMEFUN:MYSTICAL_FLOWER",
+        "MINECRAFT:CAULDRON", "SLIMEFUN:ALTAR_CORE", "MINECRAFT:CAULDRON",
+        "SLIMEFUN:MYSTICAL_FLOWER", "MINECRAFT:CAULDRON", "SLIMEFUN:MYSTICAL_FLOWER"
       ],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:obsidian", "minecraft:ender_eye", "minecraft:obsidian",
-          "minecraft:ender_eye", "SLIMEFUN:ORNATE_CAULDRON", "minecraft:ender_eye",
-          "minecraft:obsidian", "minecraft:ender_eye", "minecraft:obsidian"
-        ],
-        "output": "SLIMEFUN:COSMIC_CAULDRON"
-      }
+      "category": "ALCHIMIA_ALTARS"
     },
     {
-      "id": "ALTAR_OF_INFUSION",
+      "id": "ALCHIMIA_ALTAR_OF_INFUSION",
       "item": "SLIMEFUN:ALTAR_OF_INFUSION",
-      "type": "BLOCK",
-      "displayName": "&dAltar of Infusion",
-      "lore": [
-        "&7Infuses gear with powerful abilities.",
-        "&7Place gear in center, catalysts around."
+      "type": "MACHINE",
+      "machineType": "ALTAR_OF_INFUSION",
+      "recipe": [
+        "SLIMEFUN:DIVINE_ALTAR", "SLIMEFUN:COSMIC_CAULDRON", "SLIMEFUN:DIVINE_ALTAR",
+        "SLIMEFUN:COSMIC_CAULDRON", "SLIMEFUN:ALTAR_CORE", "SLIMEFUN:COSMIC_CAULDRON",
+        "SLIMEFUN:DIVINE_ALTAR", "SLIMEFUN:COSMIC_CAULDRON", "SLIMEFUN:DIVINE_ALTAR"
       ],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "SLIMEFUN:MOLTEN_MYSTERY_METAL", "minecraft:netherite_block", "SLIMEFUN:MOLTEN_MYSTERY_METAL",
-          "minecraft:netherite_block", "SLIMEFUN:DIVINE_ALTAR", "minecraft:netherite_block",
-          "SLIMEFUN:MOLTEN_MYSTERY_METAL", "minecraft:netherite_block", "SLIMEFUN:MOLTEN_MYSTERY_METAL"
-        ],
-        "output": "SLIMEFUN:ALTAR_OF_INFUSION"
-      }
+      "category": "ALCHIMIA_ALTARS"
     },
     {
-      "id": "ORNATE_CAULDRON",
-      "item": "SLIMEFUN:ORNATE_CAULDRON",
-      "type": "ITEM",
-      "displayName": "&5Ornate Cauldron",
-      "lore": ["&7Component for Cosmic Cauldron."],
-      "recipe": {
-        "type": "DIVINE_ALTAR",
-        "ingredients": [
-          "minecraft:cauldron", "minecraft:amethyst_shard", "minecraft:cauldron",
-          "minecraft:amethyst_shard", "SLIMEFUN:VITAE_ESSENCE_6", "minecraft:amethyst_shard",
-          "minecraft:cauldron", "minecraft:amethyst_shard", "minecraft:cauldron"
-        ],
-        "output": "SLIMEFUN:ORNATE_CAULDRON",
-        "catalyst": "SLIMEFUN:DIVINE_CATALYST"
-      }
+      "id": "ALCHIMIA_ALTAR_CORE",
+      "item": "SLIMEFUN:ALTAR_CORE",
+      "type": "CUSTOM",
+      "material": "NETHER_STAR",
+      "recipe": [
+        "SLIMEFUN:MYSTICAL_ESSENCE", "SLIMEFUN:MYSTICAL_ESSENCE", "SLIMEFUN:MYSTICAL_ESSENCE",
+        "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:NETHER_STAR", "SLIMEFUN:MYSTICAL_ESSENCE",
+        "SLIMEFUN:MYSTICAL_ESSENCE", "SLIMEFUN:MYSTICAL_ESSENCE", "SLIMEFUN:MYSTICAL_ESSENCE"
+      ],
+      "category": "ALCHIMIA_ALTARS"
     },
     {
-      "id": "MOLTEN_MYSTERY_METAL",
+      "id": "ALCHIMIA_MYSTICAL_FLOWER",
+      "item": "SLIMEFUN:MYSTICAL_FLOWER",
+      "type": "CUSTOM",
+      "material": "POPPY",
+      "recipe": [
+        "MINECRAFT:POPPY", "MINECRAFT:BLUE_ORCHID", "MINECRAFT:POPPY",
+        "MINECRAFT:BLUE_ORCHID", "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:BLUE_ORCHID",
+        "MINECRAFT:POPPY", "MINECRAFT:BLUE_ORCHID", "MINECRAFT:POPPY"
+      ],
+      "category": "ALCHIMIA_ALTARS"
+    },
+    {
+      "id": "ALCHIMIA_MYSTICAL_ESSENCE",
+      "item": "SLIMEFUN:MYSTICAL_ESSENCE",
+      "type": "CUSTOM",
+      "material": "GLOWSTONE_DUST",
+      "recipe": [
+        "MINECRAFT:GLOWSTONE_DUST", "MINECRAFT:REDSTONE", "MINECRAFT:GLOWSTONE_DUST",
+        "MINECRAFT:REDSTONE", "MINECRAFT:DIAMOND", "MINECRAFT:REDSTONE",
+        "MINECRAFT:GLOWSTONE_DUST", "MINECRAFT:REDSTONE", "MINECRAFT:GLOWSTONE_DUST"
+      ],
+      "category": "ALCHIMIA_ALTARS"
+    },
+    {
+      "id": "ALCHIMIA_AETHER_BLOOM_SEEDS",
+      "item": "SLIMEFUN:AETHER_BLOOM_SEEDS",
+      "type": "CUSTOM",
+      "material": "WHEAT_SEEDS",
+      "lore": [
+        "&7Plant on farmland to grow Aether Bloom.",
+        "&7Harvest for Aether Essence."
+      ],
+      "recipe": [
+        "MINECRAFT:WHEAT_SEEDS", "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:WHEAT_SEEDS",
+        "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:DIAMOND", "SLIMEFUN:MYSTICAL_ESSENCE",
+        "MINECRAFT:WHEAT_SEEDS", "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:WHEAT_SEEDS"
+      ],
+      "category": "ALCHIMIA_PLANTS"
+    },
+    {
+      "id": "ALCHIMIA_AETHER_BLOOM",
+      "item": "SLIMEFUN:AETHER_BLOOM",
+      "type": "CUSTOM",
+      "material": "POPPY",
+      "lore": [
+        "&7A magical flower infused with aether.",
+        "&7Process in a Juicer for Aether Essence."
+      ],
+      "category": "ALCHIMIA_PLANTS"
+    },
+    {
+      "id": "ALCHIMIA_AETHER_ESSENCE",
+      "item": "SLIMEFUN:AETHER_ESSENCE",
+      "type": "CUSTOM",
+      "material": "GLOWSTONE_DUST",
+      "lore": [
+        "&7Pure aether essence.",
+        "&7Used in Divine Altar transmutations."
+      ],
+      "category": "ALCHIMIA_ESSENCES"
+    },
+    {
+      "id": "ALCHIMIA_NETHER_ESSENCE_SEEDS",
+      "item": "SLIMEFUN:NETHER_ESSENCE_SEEDS",
+      "type": "CUSTOM",
+      "material": "NETHER_WART",
+      "lore": [
+        "&7Plant on soul sand to grow Nether Essence Crop.",
+        "&7Harvest for Nether Essence."
+      ],
+      "recipe": [
+        "MINECRAFT:NETHER_WART", "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:NETHER_WART",
+        "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:BLAZE_ROD", "SLIMEFUN:MYSTICAL_ESSENCE",
+        "MINECRAFT:NETHER_WART", "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:NETHER_WART"
+      ],
+      "category": "ALCHIMIA_PLANTS"
+    },
+    {
+      "id": "ALCHIMIA_NETHER_ESSENCE_CROP",
+      "item": "SLIMEFUN:NETHER_ESSENCE_CROP",
+      "type": "CUSTOM",
+      "material": "NETHER_WART_BLOCK",
+      "lore": [
+        "&7A crop pulsating with nether energy.",
+        "&7Process in a Juicer for Nether Essence."
+      ],
+      "category": "ALCHIMIA_PLANTS"
+    },
+    {
+      "id": "ALCHIMIA_NETHER_ESSENCE",
+      "item": "SLIMEFUN:NETHER_ESSENCE",
+      "type": "CUSTOM",
+      "material": "BLAZE_POWDER",
+      "lore": [
+        "&7Concentrated nether essence.",
+        "&7Used in Divine Altar transmutations."
+      ],
+      "category": "ALCHIMIA_ESSENCES"
+    },
+    {
+      "id": "ALCHIMIA_ENDER_LILY_SEEDS",
+      "item": "SLIMEFUN:ENDER_LILY_SEEDS",
+      "type": "CUSTOM",
+      "material": "CHORUS_FLOWER",
+      "lore": [
+        "&7Plant on end stone to grow Ender Lily.",
+        "&7Harvest for Ender Essence."
+      ],
+      "recipe": [
+        "MINECRAFT:CHORUS_FLOWER", "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:CHORUS_FLOWER",
+        "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:ENDER_PEARL", "SLIMEFUN:MYSTICAL_ESSENCE",
+        "MINECRAFT:CHORUS_FLOWER", "SLIMEFUN:MYSTICAL_ESSENCE", "MINECRAFT:CHORUS_FLOWER"
+      ],
+      "category": "ALCHIMIA_PLANTS"
+    },
+    {
+      "id": "ALCHIMIA_ENDER_LILY",
+      "item": "SLIMEFUN:ENDER_LILY",
+      "type": "CUSTOM",
+      "material": "CHORUS_PLANT",
+      "lore": [
+        "&7A flower from the End dimension.",
+        "&7Process in a Juicer for Ender Essence."
+      ],
+      "category": "ALCHIMIA_PLANTS"
+    },
+    {
+      "id": "ALCHIMIA_ENDER_ESSENCE",
+      "item": "SLIMEFUN:ENDER_ESSENCE",
+      "type": "CUSTOM",
+      "material": "ENDER_PEARL",
+      "lore": [
+        "&7Essence of the End.",
+        "&7Used in Divine Altar transmutations."
+      ],
+      "category": "ALCHIMIA_ESSENCES"
+    },
+    {
+      "id": "ALCHIMIA_LIFE_ESSENCE",
+      "item": "SLIMEFUN:LIFE_ESSENCE",
+      "type": "CUSTOM",
+      "material": "HEART_OF_THE_SEA",
+      "lore": [
+        "&7Essence of life itself.",
+        "&7Combined at Divine Altar for transmutations."
+      ],
+      "recipe": [
+        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE",
+        "SLIMEFUN:AETHER_ESSENCE", "MINECRAFT:HEART_OF_THE_SEA", "SLIMEFUN:ENDER_ESSENCE",
+        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE"
+      ],
+      "category": "ALCHIMIA_ESSENCES"
+    },
+    {
+      "id": "ALCHIMIA_DEATH_ESSENCE",
+      "item": "SLIMEFUN:DEATH_ESSENCE",
+      "type": "CUSTOM",
+      "material": "WITHER_SKELETON_SKULL",
+      "lore": [
+        "&7Essence of death and decay.",
+        "&7Combined at Divine Altar for transmutations."
+      ],
+      "recipe": [
+        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE",
+        "SLIMEFUN:NETHER_ESSENCE", "MINECRAFT:WITHER_SKELETON_SKULL", "SLIMEFUN:AETHER_ESSENCE",
+        "SLIMEFUN:ENDER_ESSENCE", "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:NETHER_ESSENCE"
+      ],
+      "category": "ALCHIMIA_ESSENCES"
+    },
+    {
+      "id": "ALCHIMIA_MOLTEN_MYSTERY_METAL",
       "item": "SLIMEFUN:MOLTEN_MYSTERY_METAL",
-      "type": "ITEM",
-      "displayName": "&cMolten Mystery Metal",
-      "lore": ["&7Component for Altar of Infusion."],
-      "recipe": {
-        "type": "DIVINE_ALTAR",
-        "ingredients": [
-          "minecraft:netherite_scrap", "minecraft:gold_ingot", "minecraft:netherite_scrap",
-          "minecraft:gold_ingot", "SLIMEFUN:VITAE_ESSENCE_6", "minecraft:gold_ingot",
-          "minecraft:netherite_scrap", "minecraft:gold_ingot", "minecraft:netherite_scrap"
-        ],
-        "output": "SLIMEFUN:MOLTEN_MYSTERY_METAL",
-        "catalyst": "SLIMEFUN:DIVINE_CATALYST"
-      }
-    },
-    {
-      "id": "DIVINE_CATALYST",
-      "item": "SLIMEFUN:DIVINE_CATALYST",
-      "type": "ITEM",
-      "displayName": "&6Divine Catalyst",
-      "lore": ["&7Required for Divine Altar recipes.", "&7Not consumed on craft."],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:blaze_rod", "minecraft:ghast_tear", "minecraft:blaze_rod",
-          "minecraft:ghast_tear", "minecraft:nether_star", "minecraft:ghast_tear",
-          "minecraft:blaze_rod", "minecraft:ghast_tear", "minecraft:blaze_rod"
-        ],
-        "output": "SLIMEFUN:DIVINE_CATALYST"
-      }
-    },
-    {
-      "id": "VITAE_SEED_1",
-      "item": "SLIMEFUN:VITAE_SEED_1",
-      "type": "ITEM",
-      "displayName": "&aVitae Seed I",
-      "lore": [
-        "&7Plant on farmland to grow Vitae Crop I.",
-        "&7Harvest for Vitae Essence I."
+      "type": "CUSTOM",
+      "material": "NETHERITE_SCRAP",
+      "lore: [
+        "&7A mysterious molten metal.",
+        "&7Crafted at the Divine Altar."
       ],
-      "mechanics": {
-        "plant": {
-          "crop": "SLIMEFUN:VITAE_CROP_1",
-          "growthTicks": 2400,
-          "bonemeal": true
-        }
-      },
-      "recipe": {
-        "type": "COMBINE",
-        "ingredients": [
-          "minecraft:wheat_seeds", "SLIMEFUN:VITAE_ESSENCE_1"
-        ],
-        "output": "SLIMEFUN:VITAE_SEED_1"
-      }
+      "category": "ALCHIMIA_ALTARS"
     },
     {
-      "id": "VITAE_CROP_1",
-      "item": "SLIMEFUN:VITAE_CROP_1",
-      "type": "BLOCK",
-      "displayName": "&aVitae Crop I",
-      "lore": ["&7Harvest for Vitae Essence I."],
-      "mechanics": {
-        "break_drop": {
-          "drops": [
-            { "item": "SLIMEFUN:VITAE_ESSENCE_1", "min": 1, "max": 3, "chance": 1.0 },
-            { "item": "SLIMEFUN:VITAE_SEED_1", "min": 0, "max": 1, "chance": 0.3 }
-          ],
-          "requireTool": false,
-          "fortuneMultiplier": 1.2
-        }
-      }
-    },
-    {
-      "id": "VITAE_ESSENCE_1",
-      "item": "SLIMEFUN:VITAE_ESSENCE_1",
-      "type": "ITEM",
-      "displayName": "&aVitae Essence I",
-      "lore": ["&7Base essence for alchemical transmutations."]
-    },
-    {
-      "id": "VITAE_SEED_2",
-      "item": "SLIMEFUN:VITAE_SEED_2",
-      "type": "ITEM",
-      "displayName": "&2Vitae Seed II",
+      "id": "ALCHIMIA_ORNATE_CAULDRON",
+      "item": "SLIMEFUN:ORNATE_CAULDRON",
+      "type": "CUSTOM",
+      "material": "CAULDRON",
       "lore": [
-        "&7Plant on farmland to grow Vitae Crop II.",
-        "&7Harvest for Vitae Essence II."
+        "&7An ornate cauldron for advanced brewing.",
+        "&7Crafted at the Divine Altar."
       ],
-      "mechanics": {
-        "plant": {
-          "crop": "SLIMEFUN:VITAE_CROP_2",
-          "growthTicks": 3600,
-          "bonemeal": true
-        }
-      },
-      "recipe": {
-        "type": "COMBINE",
-        "ingredients": [
-          "SLIMEFUN:VITAE_SEED_1", "SLIMEFUN:VITAE_ESSENCE_2"
-        ],
-        "output": "SLIMEFUN:VITAE_SEED_2"
-      }
+      "category": "ALCHIMIA_ALTARS"
     },
     {
-      "id": "VITAE_CROP_2",
-      "item": "SLIMEFUN:VITAE_CROP_2",
-      "type": "BLOCK",
-      "displayName": "&2Vitae Crop II",
-      "lore": ["&7Harvest for Vitae Essence II."],
-      "mechanics": {
-        "break_drop": {
-          "drops": [
-            { "item": "SLIMEFUN:VITAE_ESSENCE_2", "min": 1, "max": 3, "chance": 1.0 },
-            { "item": "SLIMEFUN:VITAE_SEED_2", "min": 0, "max": 1, "chance": 0.25 }
-          ],
-          "requireTool": false,
-          "fortuneMultiplier": 1.2
-        }
-      }
-    },
-    {
-      "id": "VITAE_ESSENCE_2",
-      "item": "SLIMEFUN:VITAE_ESSENCE_2",
-      "type": "ITEM",
-      "displayName": "&2Vitae Essence II",
-      "lore": ["&7Enhanced essence for advanced transmutations."],
-      "recipe": {
-        "type": "COMBINE",
-        "ingredients": [
-          "SLIMEFUN:VITAE_ESSENCE_1", "SLIMEFUN:VITAE_ESSENCE_1",
-          "SLIMEFUN:VITAE_ESSENCE_1", "SLIMEFUN:VITAE_ESSENCE_1"
-        ],
-        "output": "SLIMEFUN:VITAE_ESSENCE_2",
-        "count": 1
-      }
-    },
-    {
-      "id": "VITAE_SEED_3",
-      "item": "SLIMEFUN:VITAE_SEED_3",
-      "type": "ITEM",
-      "displayName": "&bVitae Seed III",
-      "lore": [
-        "&7Plant on farmland to grow Vitae Crop III.",
-        "&7Harvest for Vitae Essence III."
-      ],
-      "mechanics": {
-        "plant": {
-          "crop": "SLIMEFUN:VITAE_CROP_3",
-          "growthTicks": 4800,
-          "bonemeal": true
-        }
-      },
-      "recipe": {
-        "type": "COMBINE",
-        "ingredients": [
-          "SLIMEFUN:VITAE_SEED_2", "SLIMEFUN:VITAE_ESSENCE_3"
-        ],
-        "output": "SLIMEFUN:VITAE_SEED_3"
-      }
-    },
-    {
-      "id": "VITAE_CROP_3",
-      "item": "SLIMEFUN:VITAE_CROP_3",
-      "type": "BLOCK",
-      "displayName": "&bVitae Crop III",
-      "lore": ["&7Harvest for Vitae Essence III."],
-      "mechanics": {
-        "break_drop": {
-          "drops": [
-            { "item": "SLIMEFUN:VITAE_ESSENCE_3", "min": 1, "max": 3, "chance": 1.0 },
-            { "item": "SLIMEFUN:VITAE_SEED_3", "min": 0, "max": 1, "chance": 0.2 }
-          ],
-          "requireTool": false,
-          "fortuneMultiplier": 1.2
-        }
-      }
-    },
-    {
-      "id": "VITAE_ESSENCE_3",
-      "item": "SLIMEFUN:VITAE_ESSENCE_3",
-      "type": "ITEM",
-      "displayName": "&bVitae Essence III",
-      "lore": ["&7Potent essence for high-tier transmutations."],
-      "recipe": {
-        "type": "COMBINE",
-        "ingredients": [
-          "SLIMEFUN:VITAE_ESSENCE_2", "SLIMEFUN:VITAE_ESSENCE_2",
-          "SLIMEFUN:VITAE_ESSENCE_2", "SLIMEFUN:VITAE_ESSENCE_2"
-        ],
-        "output": "SLIMEFUN:VITAE_ESSENCE_3",
-        "count": 1
-      }
-    },
-    {
-      "id": "VITAE_SEED_4",
-      "item": "SLIMEFUN:VITAE_SEED_4",
-      "type": "ITEM",
-      "displayName": "&5Vitae Seed IV",
-      "lore": [
-        "&7Plant on farmland to grow Vitae Crop IV.",
-        "&7Harvest for Vitae Essence IV."
-      ],
-      "mechanics": {
-        "plant": {
-          "crop": "SLIMEFUN:VITAE_CROP_4",
-          "growthTicks": 6000,
-          "bonemeal": true
-        }
-      },
-      "recipe": {
-        "type": "COMBINE",
-        "ingredients": [
-          "SLIMEFUN:VITAE_SEED_3", "SLIMEFUN:VITAE_ESSENCE_4"
-        ],
-        "output": "SLIMEFUN:VITAE_SEED_4"
-      }
-    },
-    {
-      "id": "VITAE_CROP_4",
-      "item": "SLIMEFUN:VITAE_CROP_4",
-      "type": "BLOCK",
-      "displayName": "&5Vitae Crop IV",
-      "lore": ["&7Harvest for Vitae Essence IV."],
-      "mechanics": {
-        "break_drop": {
-          "drops": [
-            { "item": "SLIMEFUN:VITAE_ESSENCE_4", "min": 1, "max": 3, "chance": 1.0 },
-            { "item": "SLIMEFUN:VITAE_SEED_4", "min": 0, "max": 1, "chance": 0.15 }
-          ],
-          "requireTool": false,
-          "fortuneMultiplier": 1.2
-        }
-      }
-    },
-    {
-      "id": "VITAE_ESSENCE_4",
-      "item": "SLIMEFUN:VITAE_ESSENCE_4",
-      "type": "ITEM",
-      "displayName": "&5Vitae Essence IV",
-      "lore": ["&7Concentrated essence for master transmutations."],
-      "recipe": {
-        "type": "COMBINE",
-        "ingredients": [
-          "SLIMEFUN:VITAE_ESSENCE_3", "SLIMEFUN:VITAE_ESSENCE_3",
-          "SLIMEFUN:VITAE_ESSENCE_3", "SLIMEFUN:VITAE_ESSENCE_3"
-        ],
-        "output": "SLIMEFUN:VITAE_ESSENCE_4",
-        "count": 1
-      }
-    },
-    {
-      "id": "VITAE_SEED_5",
-      "item": "SLIMEFUN:VITAE_SEED_5",
-      "type": "ITEM",
-      "displayName": "&dVitae Seed V",
-      "lore": [
-        "&7Plant on farmland to grow Vitae Crop V.",
-        "&7Harvest for Vitae Essence V."
-      ],
-      "mechanics": {
-        "plant": {
-          "crop": "SLIMEFUN:VITAE_CROP_5",
-          "growthTicks": 7200,
-          "bonemeal": true
-        }
-      },
-      "recipe": {
-        "type": "COMBINE",
-        "ingredients": [
-          "SLIMEFUN:VITAE_SEED_4", "SLIMEFUN:VITAE_ESSENCE_5"
-        ],
-        "output": "SLIMEFUN:VITAE_SEED_5"
-      }
-    },
-    {
-      "id": "VITAE_CROP_5",
-      "item": "SLIMEFUN:VITAE_CROP_5",
-      "type": "BLOCK",
-      "displayName": "&dVitae Crop V",
-      "lore": ["&7Harvest for Vitae Essence V."],
-      "mechanics": {
-        "break_drop": {
-          "drops": [
-            { "item": "SLIMEFUN:VITAE_ESSENCE_5", "min": 1, "max": 3, "chance": 1.0 },
-            { "item": "SLIMEFUN:VITAE_SEED_5", "min": 0, "max": 1, "chance": 0.1 }
-          ],
-          "requireTool": false,
-          "fortuneMultiplier": 1.2
-        }
-      }
-    },
-    {
-      "id": "VITAE_ESSENCE_5",
-      "item": "SLIMEFUN:VITAE_ESSENCE_5",
-      "type": "ITEM",
-      "displayName": "&dVitae Essence V",
-      "lore": ["&7Pure essence for divine transmutations."],
-      "recipe": {
-        "type": "COMBINE",
-        "ingredients": [
-          "SLIMEFUN:VITAE_ESSENCE_4", "SLIMEFUN:VITAE_ESSENCE_4",
-          "SLIMEFUN:VITAE_ESSENCE_4", "SLIMEFUN:VITAE_ESSENCE_4"
-        ],
-        "output": "SLIMEFUN:VITAE_ESSENCE_5",
-        "count": 1
-      }
-    },
-    {
-      "id": "VITAE_SEED_6",
-      "item": "SLIMEFUN:VITAE_SEED_6",
-      "type": "ITEM",
-      "displayName": "&6Vitae Seed VI",
-      "lore": [
-        "&7Plant on farmland to grow Vitae Crop VI.",
-        "&7Harvest for Vitae Essence VI."
-      ],
-      "mechanics": {
-        "plant": {
-          "crop": "SLIMEFUN:VITAE_CROP_6",
-          "growthTicks": 9600,
-          "bonemeal": false
-        }
-      },
-      "recipe": {
-        "type": "DIVINE_ALTAR",
-        "ingredients": [
-          "SLIMEFUN:VITAE_SEED_5", "SLIMEFUN:VITAE_ESSENCE_6", "SLIMEFUN:VITAE_SEED_5",
-          "SLIMEFUN:VITAE_ESSENCE_6", "SLIMEFUN:DIVINE_CATALYST", "SLIMEFUN:VITAE_ESSENCE_6",
-          "SLIMEFUN:VITAE_SEED_5", "SLIMEFUN:VITAE_ESSENCE_6", "SLIMEFUN:VITAE_SEED_5"
-        ],
-        "output": "SLIMEFUN:VITAE_SEED_6",
-        "catalyst": "SLIMEFUN:DIVINE_CATALYST"
-      }
-    },
-    {
-      "id": "VITAE_CROP_6",
-      "item": "SLIMEFUN:VITAE_CROP_6",
-      "type": "BLOCK",
-      "displayName": "&6Vitae Crop VI",
-      "lore": ["&7Harvest for Vitae Essence VI."],
-      "mechanics": {
-        "break_drop": {
-          "drops": [
-            { "item": "SLIMEFUN:VITAE_ESSENCE_6", "min": 2, "max": 4, "chance": 1.0 },
-            { "item": "SLIMEFUN:VITAE_SEED_6", "min": 0, "max": 1, "chance": 0.05 }
-          ],
-          "requireTool": false,
-          "fortuneMultiplier": 1.5
-        }
-      }
-    },
-    {
-      "id": "VITAE_ESSENCE_6",
-      "item": "SLIMEFUN:VITAE_ESSENCE_6",
-      "type": "ITEM",
-      "displayName": "&6Vitae Essence VI",
-      "lore": ["&7Divine essence for ultimate transmutations."],
-      "recipe": {
-        "type": "DIVINE_ALTAR",
-        "ingredients": [
-          "SLIMEFUN:VITAE_ESSENCE_5", "SLIMEFUN:VITAE_ESSENCE_5", "SLIMEFUN:VITAE_ESSENCE_5",
-          "SLIMEFUN:VITAE_ESSENCE_5", "SLIMEFUN:DIVINE_CATALYST", "SLIMEFUN:VITAE_ESSENCE_5",
-          "SLIMEFUN:VITAE_ESSENCE_5", "SLIMEFUN:VITAE_ESSENCE_5", "SLIMEFUN:VITAE_ESSENCE_5"
-        ],
-        "output": "SLIMEFUN:VITAE_ESSENCE_6",
-        "count": 1,
-        "catalyst": "SLIMEFUN:DIVINE_CATALYST"
-      }
-    },
-    {
-      "id": "COSMIC_POTION_1",
+      "id": "ALCHIMIA_COSMIC_POTION_1",
       "item": "SLIMEFUN:COSMIC_POTION_1",
-      "type": "ITEM",
-      "displayName": "&5Cosmic Potion I",
-      "lore": ["&7Grants Speed II and Haste II for 3 minutes."],
-      "recipe": {
-        "type": "COSMIC_CAULDRON",
-        "ingredients": [
-          "minecraft:potion", "SLIMEFUN:VITAE_ESSENCE_3", "minecraft:potion",
-          "SLIMEFUN:VITAE_ESSENCE_3", "SLIMEFUN:VITAE_ESSENCE_4", "SLIMEFUN:VITAE_ESSENCE_3",
-          "minecraft:potion", "SLIMEFUN:VITAE_ESSENCE_3", "minecraft:potion"
-        ],
-        "output": "SLIMEFUN:COSMIC_POTION_1"
-      }
+      "type": "CUSTOM",
+      "material": "POTION",
+      "potion": "SLIMEFUN:COSMIC_STRENGTH",
+      "lore": [
+        "&7Grants Cosmic Strength III (5:00).",
+        "&7Brewed in the Cosmic Cauldron."
+      ],
+      "category": "ALCHIMIA_POTIONS"
     },
     {
-      "id": "COSMIC_POTION_2",
+      "id": "ALCHIMIA_COSMIC_POTION_2",
       "item": "SLIMEFUN:COSMIC_POTION_2",
-      "type": "ITEM",
-      "displayName": "&5Cosmic Potion II",
-      "lore": ["&7Grants Strength II and Resistance II for 3 minutes."],
-      "recipe": {
-        "type": "COSMIC_CAULDRON",
-        "ingredients": [
-          "minecraft:potion", "SLIMEFUN:VITAE_ESSENCE_4", "minecraft:potion",
-          "SLIMEFUN:VITAE_ESSENCE_4", "SLIMEFUN:VITAE_ESSENCE_5", "SLIMEFUN:VITAE_ESSENCE_4",
-          "minecraft:potion", "SLIMEFUN:VITAE_ESSENCE_4", "minecraft:potion"
-        ],
-        "output": "SLIMEFUN:COSMIC_POTION_2"
-      }
+      "type": "CUSTOM",
+      "material": "POTION",
+      "potion": "SLIMEFUN:COSMIC_SPEED",
+      "lore": [
+        "&7Grants Cosmic Speed III (5:00).",
+        "&7Brewed in the Cosmic Cauldron."
+      ],
+      "category": "ALCHIMIA_POTIONS"
     },
     {
-      "id": "COSMIC_POTION_3",
+      "id": "ALCHIMIA_COSMIC_POTION_3",
       "item": "SLIMEFUN:COSMIC_POTION_3",
-      "type": "ITEM",
-      "displayName": "&5Cosmic Potion III",
-      "lore": ["&7Grants all positive effects II for 5 minutes."],
-      "recipe": {
-        "type": "COSMIC_CAULDRON",
-        "ingredients": [
-          "SLIMEFUN:COSMIC_POTION_1", "SLIMEFUN:VITAE_ESSENCE_5", "SLIMEFUN:COSMIC_POTION_2",
-          "SLIMEFUN:VITAE_ESSENCE_5", "SLIMEFUN:VITAE_ESSENCE_6", "SLIMEFUN:VITAE_ESSENCE_5",
-          "SLIMEFUN:COSMIC_POTION_1", "SLIMEFUN:VITAE_ESSENCE_5", "SLIMEFUN:COSMIC_POTION_2"
-        ],
-        "output": "SLIMEFUN:COSMIC_POTION_3"
-      }
+      "type": "CUSTOM",
+      "material": "POTION",
+      "potion": "SLIMEFUN:COSMIC_REGENERATION",
+      "lore": [
+        "&7Grants Cosmic Regeneration II (2:00).",
+        "&7Brewed in the Cosmic Cauldron."
+      ],
+      "category": "ALCHIMIA_POTIONS"
     },
     {
-      "id": "INFUSION_CATALYST_STRENGTH",
-      "item": "SLIMEFUN:INFUSION_CATALYST_STRENGTH",
-      "type": "ITEM",
-      "displayName": "&cInfusion Catalyst: Strength",
-      "lore": ["&7Infuses melee weapons with Strength."],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:blaze_powder", "minecraft:netherite_ingot", "minecraft:blaze_powder",
-          "minecraft:netherite_ingot", "SLIMEFUN:VITAE_ESSENCE_5", "minecraft:netherite_ingot",
-          "minecraft:blaze_powder", "minecraft:netherite_ingot", "minecraft:blaze_powder"
-        ],
-        "output": "SLIMEFUN:INFUSION_CATALYST_STRENGTH"
-      }
+      "id": "ALCHIMIA_INFUSION_CATALYST_1",
+      "item": "SLIMEFUN:INFUSION_CATALYST_1",
+      "type": "CUSTOM",
+      "material": "DIAMOND",
+      "lore": [
+        "&7Catalyst for Sword Infusion.",
+        "&7Not consumed on invalid gear."
+      ],
+      "category": "ALCHIMIA_INFUSIONS"
     },
     {
-      "id": "INFUSION_CATALYST_SWIFTNESS",
-      "item": "SLIMEFUN:INFUSION_CATALYST_SWIFTNESS",
-      "type": "ITEM",
-      "displayName": "&aInfusion Catalyst: Swiftness",
-      "lore": ["&7Infuses boots with Swiftness."],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:sugar", "minecraft:netherite_ingot", "minecraft:sugar",
-          "minecraft:netherite_ingot", "SLIMEFUN:VITAE_ESSENCE_5", "minecraft:netherite_ingot",
-          "minecraft:sugar", "minecraft:netherite_ingot", "minecraft:sugar"
-        ],
-        "output": "SLIMEFUN:INFUSION_CATALYST_SWIFTNESS"
-      }
+      "id": "ALCHIMIA_INFUSION_CATALYST_2",
+      "item": "SLIMEFUN:INFUSION_CATALYST_2",
+      "type": "CUSTOM",
+      "material": "NETHERITE_INGOT",
+      "lore": [
+        "&7Catalyst for Armor Infusion.",
+        "&7Not consumed on invalid gear."
+      ],
+      "category": "ALCHIMIA_INFUSIONS"
     },
     {
-      "id": "INFUSION_CATALYST_FIRE_RESISTANCE",
-      "item": "SLIMEFUN:INFUSION_CATALYST_FIRE_RESISTANCE",
-      "type": "ITEM",
-      "displayName": "&6Infusion Catalyst: Fire Resistance",
-      "lore": ["&7Infuses chestplate with Fire Resistance."],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:magma_cream", "minecraft:netherite_ingot", "minecraft:magma_cream",
-          "minecraft:netherite_ingot", "SLIMEFUN:VITAE_ESSENCE_5", "minecraft:netherite_ingot",
-          "minecraft:magma_cream", "minecraft:netherite_ingot", "minecraft:magma_cream"
-        ],
-        "output": "SLIMEFUN:INFUSION_CATALYST_FIRE_RESISTANCE"
-      }
+      "id": "ALCHIMIA_INFUSION_CATALYST_3",
+      "item": "SLIMEFUN:INFUSION_CATALYST_3",
+      "type": "CUSTOM",
+      "material": "HEART_OF_THE_SEA",
+      "lore": [
+        "&7Catalyst for Tool Infusion.",
+        "&7Not consumed on invalid gear."
+      ],
+      "category": "ALCHIMIA_INFUSIONS"
     },
     {
-      "id": "INFUSION_CATALYST_WATER_BREATHING",
-      "item": "SLIMEFUN:INFUSION_CATALYST_WATER_BREATHING",
-      "type": "ITEM",
-      "displayName": "&bInfusion Catalyst: Water Breathing",
-      "lore": ["&7Infuses helmet with Water Breathing."],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:pufferfish", "minecraft:netherite_ingot", "minecraft:pufferfish",
-          "minecraft:netherite_ingot", "SLIMEFUN:VITAE_ESSENCE_5", "minecraft:netherite_ingot",
-          "minecraft:pufferfish", "minecraft:netherite_ingot", "minecraft:pufferfish"
-        ],
-        "output": "SLIMEFUN:INFUSION_CATALYST_WATER_BREATHING"
-      }
+      "id": "ALCHIMIA_INFUSION_CATALYST_4",
+      "item": "SLIMEFUN:INFUSION_CATALYST_4",
+      "type": "CUSTOM",
+      "material": "ELYTRA",
+      "lore": [
+        "&7Catalyst for Elytra Infusion.",
+        "&7Not consumed on invalid gear."
+      ],
+      "category": "ALCHIMIA_INFUSIONS"
     },
     {
-      "id": "INFUSION_CATALYST_NIGHT_VISION",
-      "item": "SLIMEFUN:INFUSION_CATALYST_NIGHT_VISION",
-      "type": "ITEM",
-      "displayName": "&9Infusion Catalyst: Night Vision",
-      "lore": ["&7Infuses helmet with Night Vision."],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:golden_carrot", "minecraft:netherite_ingot", "minecraft:golden_carrot",
-          "minecraft:netherite_ingot", "SLIMEFUN:VITAE_ESSENCE_5", "minecraft:netherite_ingot",
-          "minecraft:golden_carrot", "minecraft:netherite_ingot", "minecraft:golden_carrot"
-        ],
-        "output": "SLIMEFUN:INFUSION_CATALYST_NIGHT_VISION"
-      }
+      "id": "ALCHIMIA_INFUSION_CATALYST_5",
+      "item": "SLIMEFUN:INFUSION_CATALYST_5",
+      "type": "CUSTOM",
+      "material": "TOTEM_OF_UNDYING",
+      "lore": [
+        "&7Catalyst for Totem Infusion.",
+        "&7Not consumed on invalid gear."
+      ],
+      "category": "ALCHIMIA_INFUSIONS"
     },
     {
-      "id": "INFUSION_CATALYST_REGENERATION",
-      "item": "SLIMEFUN:INFUSION_CATALYST_REGENERATION",
-      "type": "ITEM",
-      "displayName": "&dInfusion Catalyst: Regeneration",
-      "lore": ["&7Infuses chestplate with Regeneration."],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:ghast_tear", "minecraft:netherite_ingot", "minecraft:ghast_tear",
-          "minecraft:netherite_ingot", "SLIMEFUN:VITAE_ESSENCE_6", "minecraft:netherite_ingot",
-          "minecraft:ghast_tear", "minecraft:netherite_ingot", "minecraft:ghast_tear"
-        ],
-        "output": "SLIMEFUN:INFUSION_CATALYST_REGENERATION"
-      }
+      "id": "ALCHIMIA_INFUSION_CATALYST_6",
+      "item": "SLIMEFUN:INFUSION_CATALYST_6",
+      "type": "CUSTOM",
+      "material": "NETHER_STAR",
+      "lore": [
+        "&7Catalyst for Bow Infusion.",
+        "&7Not consumed on invalid gear."
+      ],
+      "category": "ALCHIMIA_INFUSIONS"
     },
     {
-      "id": "INFUSION_CATALYST_RESISTANCE",
-      "item": "SLIMEFUN:INFUSION_CATALYST_RESISTANCE",
-      "type": "ITEM",
-      "displayName
+      "id": "ALCHIMIA_INFUSION_CATALYST_7",
+      "item": "SLIMEFUN:INFUSION_CATALYST_7",
+      "type": "CUSTOM",
+      "material": "TRIDENT",
+      "lore": [
+        "&7Catalyst for Trident Infusion.",
+        "&7Not consumed on invalid gear."
+      ],
+      "category": "ALCHIMIA_INFUSIONS"
+    },
+    {
+      "id": "ALCHIMIA_INFUSION_CATALYST_8",
+      "item": "SLIMEFUN:INFUSION_CATALYST_8",
+      "type": "CUSTOM",
+      "material": "SHIELD",
+      "lore": [
+        "&7Catalyst for Shield Infusion.",
+        "&7Not consumed on invalid gear."
+      ],
+      "category": "ALCHIMIA_INFUSIONS"
+    },
+    {
+      "id": "ALCHIMIA_INFUSION_CATALYST_9",
+      "item": "SLIMEFUN:INFUSION_CATALYST_9",
+      "type": "CUSTOM",
+      "material": "CARVED_PUMPKIN",
+      "lore": [
+        "&7Catalyst for Helmet Infusion.",
+        "&7Not consumed on invalid gear."
+      ],
+      "category": "ALCHIMIA_INFUSIONS"
+    },
+    {
+      "id": "ALCHIMIA_TOTEM_OF_INFUSION",
+      "item": "SLIMEFUN:TOTEM_OF_INFUSION",
+      "type": "CUSTOM",
+      "material": "TOTEM_OF_UNDYING",
+      "lore": [
+        "&7A totem infused with alchemical power.",
+        "&7Stores up to 8 infusion charges.",
+        "&7Right-click to consume a charge for effect."
+      ],
+      "recipe": [
+        "SLIMEFUN:INFUSION_CATALYST_5", "SLIMEFUN:LIFE_ESSENCE", "SLIMEFUN:INFUSION_CATALYST_5",
+        "SLIMEFUN:LIFE_ESSENCE", "MINECRAFT:TOTEM_OF_UNDYING", "SLIMEFUN:LIFE_ESSENCE",
+        "SLIMEFUN:INFUSION_CATALYST_5", "SLIMEFUN:LIFE_ESSENCE", "SLIMEFUN:INFUSION_CATALYST_5"
+      ],
+      "category": "ALCHIMIA_INFUSIONS"
+    }
+  ],
+  "recipes": [
+    {
+      "type": "DIVINE_ALTAR",
+      "machine": "ALCHIMIA_DIVINE_ALTAR",
+      "input": [
+        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:AETHER_ESSENCE",
+        "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:LIFE_ESSENCE", "SLIMEFUN:NETHER_ESSENCE",
+        "SLIMEFUN:ENDER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE"
+      ],
+      "output": "SLIMEFUN:MOLTEN_MYSTERY_METAL",
+      "time": 200
+    },
+    {
+      "type": "DIVINE_ALTAR",
+      "machine": "ALCHIMIA_DIVINE_ALTAR",
+      "input": [
+        "MINECRAFT:CAULDRON", "SLIMEFUN:MYSTICAL_FLOWER", "MINECRAFT:CAULDRON",
+        "SLIMEFUN:MYSTICAL_FLOWER", "SLIMEFUN:ALTAR_CORE", "SLIMEFUN:MYSTICAL_FLOWER",
+        "MINECRAFT:CAULDRON", "SLIMEFUN:MYSTICAL_FLOWER", "MINECRAFT:CAULDRON"
+      ],
+      "output": "SLIMEFUN:ORNATE_CAULDRON",
+      "time": 200
+    },
+    {
+      "type": "DIVINE_ALTAR",
+      "machine": "ALCHIMIA_DIVINE_ALTAR",
+      "input": [
+        "SLIMEFUN:DIVINE_ALTAR", "SLIMEFUN:COSMIC_CAULDRON", "SLIMEFUN:DIVINE_ALTAR",
+        "SLIMEFUN:COSMIC_CAULDRON", "SLIMEFUN:ALTAR_CORE", "SLIMEFUN:COSMIC_CAULDRON",
+        "SLIMEFUN:DIVINE_ALTAR", "SLIMEFUN:COSMIC_CAULDRON", "SLIMEFUN:DIVINE_ALTAR"
+      ],
+      "output": "SLIMEFUN:ALTAR_OF_INFUSION",
+      "time": 400
+    },
+    {
+      "type": "DIVINE_ALTAR",
+      "machine": "ALCHIMIA_DIVINE_ALTAR",
+      "input": [
+        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE",
+        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:DEATH_ESSENCE", "SLIMEFUN:ENDER_ESSENCE",
+        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE"
+      ],
+      "output": "SLIMEFUN:LIFE_ESSENCE",
+      "time": 200
+    },
+    {
+      "type": "DIVINE_ALTAR",
+      "machine": "ALCHIMIA_DIVINE_ALTAR",
+      "input": [
+        "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE", "SLIMEFUN:AETHER_ESSENCE",
+        "SLIMEFUN:ENDER_ESSENCE", "SLIMEFUN:LIFE_ESSENCE", "SLIMEFUN:AETHER_ESSENCE",
+        "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:ENDER_ESSENCE", "SLIMEFUN:AETHER_ESSENCE"
+      ],
+      "output": "SLIMEFUN:DEATH_ESSENCE",
+      "time": 200
+    },
+    {
+      "type": "DIVINE_ALTAR",
+      "machine": "ALCHIMIA_DIVINE_ALTAR",
+      "input": [
+        "MINECRAFT:GOLD_INGOT", "SLIMEFUN:AETHER_ESSENCE", "MINECRAFT:GOLD_INGOT",
+        "SLIMEFUN:AETHER_ESSENCE", "SLIMEFUN:MYSTICAL_ESSENCE", "SLIMEFUN:AETHER_ESSENCE",
+        "MINECRAFT:GOLD_INGOT", "SLIMEFUN:AETHER_ESSENCE", "MINECRAFT:GOLD_INGOT"
+      ],
+      "output": "SLIMEFUN:ENCHANTED_GOLD",
+      "time": 100
+    },
+    {
+      "type": "DIVINE_ALTAR",
+      "machine": "ALCHIMIA_DIVINE_ALTAR",
+      "input": [
+        "MINECRAFT:IRON_INGOT", "SLIMEFUN:NETHER_ESSENCE", "MINECRAFT:IRON_INGOT",
+        "SLIMEFUN:NETHER_ESSENCE", "SLIMEFUN:MYSTICAL_ESSENCE", "SLIMEFUN:NETHER_ESSENCE",
+        "MINECRAFT:IRON_INGOT", "SLIMEFUN:NETHER_ESSENCE", "MINECRAFT:IRON_INGOT"
+      ],
+      "output": "SLIMEFUN:ENCHANTED_IRON",
+      "time": 100
+    },
+    {
+      "type": "DIVINE_ALTAR",
+      "machine": "ALCHIMIA_DIVINE_ALTAR",
+      "input": [
+        "MINECRAFT:DIAMOND", "SLIMEFUN:ENDER_ESSENCE", "MINECRAFT:DIAMOND",
+        "SLIMEFUN:ENDER_ESSENCE", "SLIMEFUN:MYSTICAL_ESSENCE", "SLIMEFUN:ENDER_ESSENCE",
+        "MINECRAFT:DIAMOND", "SLIMEFUN:ENDER_ESSENCE", "MINECRAFT:DIAMOND"
+      ],
+      "output": "SLIMEFUN:ENCHANTED_DIAMOND",
+      "time": 100
+    },
+    {
+      "type": "COSMIC_CAULDRON",
+      "machine": "ALCHIMIA_COSMIC_CAULDRON",
+      "input": [
+        "MINECRAFT:POTION", "SLIMEFUN:AETHER_ESSENCE", "MINECRAFT:BLAZE_POWDER",
+        "SLIMEFUN:NETHER_ESSENCE", "MINECRAFT:GHAST_TEAR", "SLIMEFUN:ENDER_ESSENCE",
+        "MINECRAFT:MAGMA_CREAM", "SLIMEFUN:LIFE_ESSENCE", "MINECRAFT:GLISTERING_MELON_SLICE"
+      ],
+      "output": "SLIMEFUN:COSMIC_POTION_1",
+      "time": 300
+    },
+    {
+      "type": "COSMIC_CAULDRON",
+      "machine": "ALCHIMIA_COSMIC_CAULDRON",
+      "input": [
+        "MINECRAFT:POTION", "SLIMEFUN:ENDER_ESSENCE", "MINECRAFT:SUGAR",
+        "SLIMEFUN:AETHER_ESSENCE", "MINECRAFT:RABBIT_FOOT", "SLIMEFUN:NETHER_ESSENCE",
+        "MINECRAFT:GLOWSTONE_DUST", "SLIMEFUN:LIFE_ESSENCE", "MINECRAFT:REDSTONE"
+      ],
+      "output": "SLIMEFUN:COSMIC_POTION_2",
+      "time": 300
+    },
+    {
+      "type": "COSMIC_CAULDRON",
+      "machine": "ALCHIMIA_COSMIC_CAULDRON",
+      "input": [
+        "MINECRAFT:POTION", "SLIMEFUN:LIFE_ESSENCE", "MINECRAFT:GHAST_TEAR",
+        "SLIMEFUN:AETHER_ESSENCE", "MINECRAFT:GOLDEN_CARROT", "SLIMEFUN:NETHER_ESSENCE",
+        "MINECRAFT:GLISTERING_MELON_SLICE", "SLIMEFUN:ENDER_ESSENCE", "MINECRAFT:HEART_OF_THE_SEA"
+      ],
+      "output": "SLIMEFUN:COSMIC_POTION_3",
+      "time": 300
+    },
+    {
+      "type": "ALTAR_OF_INFUSION",
+      "machine": "ALCHIMIA_ALTAR_OF_INFUSION",
+      "input": [
+        "SLIMEFUN:INFUSION_CATALYST_1", "AIR
