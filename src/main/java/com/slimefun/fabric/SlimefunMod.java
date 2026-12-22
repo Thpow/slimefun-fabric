@@ -155,6 +155,7 @@ public final class SlimefunMod implements ModInitializer {
         SupremeMechanics.register();
         new SupremeGearMechanics().onInitialize();
         new CrystamaeHistoriaMagic().onInitialize();
+        SfcalcMechanics.register();
         CoreOreChunkMechanics.register();
         new ExtraHeadsMechanics().onInitialize();
         new FoxyMobs().onInitialize();

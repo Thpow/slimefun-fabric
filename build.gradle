@@ -54,26 +54,6 @@ tasks.named("deleteGameTestRunDir") {
 }
 
 
-// Extracted-addon composition: addons that have left the monorepo arrive as
-// external mod jars (their own repos/releases). Until per-addon releases exist,
-// the pilot jar is checked in under tools/pilot; once published, fetch from the
-// GitHub release instead. Copied into both dev and gametest run dirs.
-tasks.register("installExtractedAddons", Copy) {
-	mustRunAfter "processResources"
-	from("tools/pilot") {
-		into "."
-	}
-	into layout.buildDirectory.dir("run/gameTest/mods")
-}
-tasks.register("installExtractedAddonsDev", Copy) {
-	from("tools/pilot") {
-		into "."
-	}
-	into "run/mods"
-}
-tasks.named("runGameTest") {
-	dependsOn "installExtractedAddons"
-}
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"

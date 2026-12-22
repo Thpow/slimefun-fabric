@@ -1,0 +1,1696 @@
+{
+ "id": "slimytreetaps",
+ "name": "SlimyTreeTaps",
+ "description": "Tap unstripped logs for resin (12/24/32%) or scrape for amber (16%). Uses vanilla build permissions and preserves log axis. Electric Rubber Factory and Resin Extractor. Hold the Magical Mirror while naming it in chat to bind a visible destination; click its frame to travel for one plain Ender Pearl.",
+ "items": {
+  "TREE_TAP": {
+   "base": "WOODEN_HOE",
+   "name": {
+    "text": "Tree Tap",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Tree Tap",
+    "color": 16755200
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Chance: ",
+       "color": 11184810
+      },
+      {
+       "text": "12%",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click any Log",
+       "color": 16777045
+      },
+      {
+       "text": " to harvest Resin",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Chance: ",
+       "color": 11184810
+      },
+      {
+       "text": "12%",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click any Log",
+       "color": 16777045
+      },
+      {
+       "text": " to harvest Resin",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "REINFORCED_TREE_TAP": {
+   "base": "IRON_HOE",
+   "name": {
+    "text": "Reinforced Tree Tap",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Reinforced Tree Tap",
+    "color": 16755200
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Chance: ",
+       "color": 11184810
+      },
+      {
+       "text": "24%",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click any Log",
+       "color": 16777045
+      },
+      {
+       "text": " to harvest Resin",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Chance: ",
+       "color": 11184810
+      },
+      {
+       "text": "24%",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click any Log",
+       "color": 16777045
+      },
+      {
+       "text": " to harvest Resin",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DIAMOND_TREE_TAP": {
+   "base": "DIAMOND_HOE",
+   "name": {
+    "text": "Diamond Tree Tap",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Diamond Tree Tap",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Chance: ",
+       "color": 11184810
+      },
+      {
+       "text": "32%",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click any Log",
+       "color": 16777045
+      },
+      {
+       "text": " to harvest Resin",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Chance: ",
+       "color": 11184810
+      },
+      {
+       "text": "32%",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click any Log",
+       "color": 16777045
+      },
+      {
+       "text": " to harvest Resin",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "TREE_SCRAPER": {
+   "base": "GOLDEN_SHOVEL",
+   "name": {
+    "text": "Tree Scraper",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Tree Scraper",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Chance: ",
+       "color": 11184810
+      },
+      {
+       "text": "16%",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click any Log",
+       "color": 16777045
+      },
+      {
+       "text": " to harvest Amber",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Chance: ",
+       "color": 11184810
+      },
+      {
+       "text": "16%",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click any Log",
+       "color": 16777045
+      },
+      {
+       "text": " to harvest Amber",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "STICKY_RESIN": {
+   "base": "BROWN_DYE",
+   "name": {
+    "text": "Sticky Resin",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Sticky Resin",
+    "color": 16755200
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Can be turned into Rubber",
+     "color": 11184810
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Can be turned into Rubber",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "STT_RUBBER": {
+   "base": "FIREWORK_STAR",
+   "name": {
+    "text": "Rubber",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Rubber",
+    "color": 16777045
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "An alternative source of plastic",
+     "color": 11184810
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "An alternative source of plastic",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "RAW_PLASTIC": {
+   "base": "PAPER",
+   "name": {
+    "text": "Raw Plastic",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Raw Plastic",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "RUBBER_FACTORY": {
+   "base": "SMOKER",
+   "name": {
+    "text": "Rubber Factory",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Rubber Factory",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Speed: 1x",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "12 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Speed: 1x",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "12 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "RESIN_EXTRACTOR": {
+   "base": "SMITHING_TABLE",
+   "name": {
+    "text": "Resin Extractor",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Resin Extractor",
+    "color": 16733525
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "End-Game Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Speed: 1x",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "32 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "End-Game Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Speed: 1x",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "32 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "RESIN_EXTRACTOR_2": {
+   "base": "SMITHING_TABLE",
+   "name": {
+    "parts": [
+     {
+      "text": "Resin Extractor ",
+      "color": 16733525
+     },
+     {
+      "text": "(II)",
+      "color": 16777045
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Resin Extractor ",
+      "color": 16733525
+     },
+     {
+      "text": "(II)",
+      "color": 16777045
+     }
+    ]
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "End-Game Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Speed: 2x",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "56 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "End-Game Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Speed: 2x",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "56 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "AMBER": {
+   "base": "PLAYER_HEAD",
+   "texture": "ac7f7b72fc3e733828fcccc0ca8278aca2633aa33a231c93a682d14ac54aa0c4",
+   "name": {
+    "text": "Amber",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Amber",
+    "color": 16755200
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A hardened gem acquired from Resin",
+     "color": 16777045
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A hardened gem acquired from Resin",
+     "color": 16777045
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "AMBER_BLOCK": {
+   "base": "SHROOMLIGHT",
+   "name": {
+    "text": "Block of Amber",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Block of Amber",
+    "color": 16755200
+   },
+   "class": "SlimefunItem"
+  },
+  "BLUE_ENDER_PEARL": {
+   "base": "PLAYER_HEAD",
+   "texture": "38be8abd66d09a58ce12d377544d726d25cad7e979e8c2481866be94d3b32f",
+   "name": {
+    "text": "Blue Ender Pearl",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Blue Ender Pearl",
+    "color": 5592575
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "This item can be used to",
+     "color": 11184810
+    },
+    {
+     "text": "craft Magical Mirrors",
+     "color": 11184810
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "This item can be used to",
+     "color": 11184810
+    },
+    {
+     "text": "craft Magical Mirrors",
+     "color": 11184810
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "MAGICAL_MIRROR": {
+   "base": "BLUE_STAINED_GLASS_PANE",
+   "name": {
+    "parts": [
+     {
+      "text": "Magical Mirror ",
+      "color": 5592575
+     },
+     {
+      "text": "(Unbound)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Magical Mirror ",
+      "color": 5592575
+     },
+     {
+      "text": "(Unbound)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to bind this Mirror",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": "to your current location.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Place a bound mirror into an",
+     "color": 11184810
+    },
+    {
+     "text": "Item Frame and then click on",
+     "color": 11184810
+    },
+    {
+     "text": "that Item Frame to teleport.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Teleports cost ",
+       "color": 11184810
+      },
+      {
+       "text": "1 Ender Pearl",
+       "color": 5636090
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to bind this Mirror",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": "to your current location.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Place a bound mirror into an",
+     "color": 11184810
+    },
+    {
+     "text": "Item Frame and then click on",
+     "color": 11184810
+    },
+    {
+     "text": "that Item Frame to teleport.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Teleports cost ",
+       "color": 11184810
+      },
+      {
+       "text": "1 Ender Pearl",
+       "color": 5636090
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  }
+ },
+ "groups": {
+  "tree_taps": {
+   "key": "tree_taps",
+   "name": {
+    "text": "Slimy TreeTaps",
+    "color": 16755200
+   },
+   "icon": {
+    "sf": "TREE_TAP"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tree_taps",
+   "out": "TREE_TAP",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "oak_log",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "oak_log",
+     "count": 1
+    },
+    null,
+    {
+     "item": "oak_log",
+     "count": 1
+    },
+    null,
+    {
+     "item": "bowl",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tree_taps",
+   "out": "REINFORCED_TREE_TAP",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "HARDENED_METAL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "oak_log",
+     "count": 1
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TREE_TAP",
+     "count": 1
+    },
+    null,
+    {
+     "item": "oak_log",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "COBALT_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tree_taps",
+   "out": "DIAMOND_TREE_TAP",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "item": "diamond",
+     "count": 1
+    },
+    {
+     "item": "oak_log",
+     "count": 1
+    },
+    {
+     "item": "diamond",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_TREE_TAP",
+     "count": 1
+    },
+    null,
+    {
+     "item": "oak_log",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "CARBONADO",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tree_taps",
+   "out": "TREE_SCRAPER",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "item": "gold_ingot",
+     "count": 1
+    },
+    null,
+    {
+     "item": "gold_ingot",
+     "count": 1
+    },
+    {
+     "sf": "TREE_TAP",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    {
+     "sf": "BRONZE_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "tree_taps",
+   "out": "STICKY_RESIN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "TREE_TAP",
+     "count": 1
+    },
+    {
+     "item": "oak_log",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "tree_taps",
+   "out": "AMBER",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "TREE_SCRAPER",
+     "count": 1
+    },
+    {
+     "item": "oak_log",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tree_taps",
+   "out": "RUBBER_FACTORY",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "HEATING_COIL",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SOLDER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_FURNACE_2",
+     "count": 1
+    },
+    {
+     "sf": "SOLDER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SOLDER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_CAPACITOR",
+     "count": 1
+    },
+    {
+     "sf": "SOLDER_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tree_taps",
+   "out": "RESIN_EXTRACTOR",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "DIAMOND_TREE_TAP",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "GOLD_24K",
+     "count": 1
+    },
+    {
+     "sf": "CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_24K",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "RUBBER_FACTORY",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tree_taps",
+   "out": "RESIN_EXTRACTOR_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REINFORCED_ALLOY_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DIAMOND_TREE_TAP",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_24K",
+     "count": 1
+    },
+    {
+     "sf": "CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_24K",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "RESIN_EXTRACTOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "HEATED_PRESSURE_CHAMBER",
+   "group": "tree_taps",
+   "out": "STT_RUBBER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STICKY_RESIN",
+     "count": 2
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "HEATED_PRESSURE_CHAMBER",
+   "group": "tree_taps",
+   "out": "RAW_PLASTIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STT_RUBBER",
+     "count": 2
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "HEATED_PRESSURE_CHAMBER",
+   "group": "tree_taps",
+   "out": "PLASTIC_SHEET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "RAW_PLASTIC",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "tree_taps",
+   "out": "AMBER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STICKY_RESIN",
+     "count": 4
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tree_taps",
+   "out": "AMBER_BLOCK",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "AMBER",
+     "count": 1
+    },
+    {
+     "sf": "AMBER",
+     "count": 1
+    },
+    {
+     "sf": "AMBER",
+     "count": 1
+    },
+    {
+     "sf": "AMBER",
+     "count": 1
+    },
+    {
+     "sf": "AMBER",
+     "count": 1
+    },
+    {
+     "sf": "AMBER",
+     "count": 1
+    },
+    {
+     "sf": "AMBER",
+     "count": 1
+    },
+    {
+     "sf": "AMBER",
+     "count": 1
+    },
+    {
+     "sf": "AMBER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tree_taps",
+   "out": "BLUE_ENDER_PEARL",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "lapis_block",
+     "count": 1
+    },
+    {
+     "sf": "AMBER_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "lapis_block",
+     "count": 1
+    },
+    {
+     "sf": "AMBER_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "ender_pearl",
+     "count": 1
+    },
+    {
+     "sf": "AMBER_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "lapis_block",
+     "count": 1
+    },
+    {
+     "sf": "AMBER_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "lapis_block",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tree_taps",
+   "out": "MAGICAL_MIRROR",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "glass",
+     "count": 1
+    },
+    {
+     "sf": "AMBER",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 1
+    },
+    {
+     "sf": "AMBER",
+     "count": 1
+    },
+    {
+     "sf": "BLUE_ENDER_PEARL",
+     "count": 1
+    },
+    {
+     "sf": "AMBER",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 1
+    },
+    {
+     "sf": "AMBER",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "tree_taps",
+   "id": 4060,
+   "name": "Tree Taps",
+   "cost": 15,
+   "items": [
+    "TREE_TAP",
+    "REINFORCED_TREE_TAP",
+    "DIAMOND_TREE_TAP",
+    "STICKY_RESIN",
+    "STT_RUBBER",
+    "RAW_PLASTIC"
+   ]
+  },
+  {
+   "key": "rubber_automation",
+   "id": 4061,
+   "name": "Automated Rubber",
+   "cost": 20,
+   "items": [
+    "RUBBER_FACTORY",
+    "RESIN_EXTRACTOR",
+    "RESIN_EXTRACTOR_2"
+   ]
+  },
+  {
+   "key": "amber",
+   "id": 4062,
+   "name": "Amber",
+   "cost": 20,
+   "items": [
+    "TREE_SCRAPER",
+    "AMBER",
+    "AMBER_BLOCK"
+   ]
+  },
+  {
+   "key": "magical_mirror",
+   "id": 4063,
+   "name": "Magical Mirror",
+   "cost": 30,
+   "items": [
+    "BLUE_ENDER_PEARL",
+    "MAGICAL_MIRROR"
+   ]
+  }
+ ],
+ "electric": {
+  "machineConfig": {
+   "RUBBER_FACTORY": {
+    "capacity": 256,
+    "energy": 6,
+    "speed": 1,
+    "class": "RubberFactory"
+   },
+   "RESIN_EXTRACTOR": {
+    "capacity": 1024,
+    "energy": 16,
+    "speed": 1,
+    "class": "ResinExtractor"
+   },
+   "RESIN_EXTRACTOR_2": {
+    "capacity": 2048,
+    "energy": 28,
+    "speed": 2,
+    "class": "ResinExtractor"
+   }
+  },
+  "machineRecipes": {
+   "RubberFactory": [
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 2
+      }
+     ],
+     "out": [
+      {
+       "sf": "STT_RUBBER",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "sf": "STT_RUBBER",
+       "count": 2
+      }
+     ],
+     "out": [
+      {
+       "sf": "RAW_PLASTIC",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "RAW_PLASTIC",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "PLASTIC_SHEET",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "ResinExtractor": [
+    {
+     "seconds": 14,
+     "in": [
+      {
+       "item": "oak_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 14,
+     "in": [
+      {
+       "item": "spruce_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 14,
+     "in": [
+      {
+       "item": "birch_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 14,
+     "in": [
+      {
+       "item": "jungle_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 14,
+     "in": [
+      {
+       "item": "acacia_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 14,
+     "in": [
+      {
+       "item": "dark_oak_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 14,
+     "in": [
+      {
+       "item": "mangrove_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 14,
+     "in": [
+      {
+       "item": "cherry_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 14,
+     "in": [
+      {
+       "item": "pale_oak_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 14,
+     "in": [
+      {
+       "item": "crimson_stem",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 14,
+     "in": [
+      {
+       "item": "warped_stem",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

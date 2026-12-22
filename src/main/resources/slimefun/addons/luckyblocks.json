@@ -1,0 +1,538 @@
+{
+ "id": "luckyblocks",
+ "name": "LuckyBlocks",
+ "description": "Lucky Blocks roll their configured weighted item, mob, effect, explosion, and XP outcomes when broken. Configurable chunk-population world generation is not implemented.",
+ "items": {
+  "LUCKY_BLOCK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Lucky Block",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Lucky Block",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Luck: ",
+       "color": 11184810
+      },
+      {
+       "text": "0",
+       "color": 16777215
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Break it for a random surprise!",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "b3b710b08b523bba7efba07c629ba0895ad61126d26c86beb3845603a97426c",
+   "lucky": [
+    {
+     "weight": 8,
+     "sf": "MAGIC_LUMP_1"
+    },
+    {
+     "weight": 6,
+     "sf": "ALUMINUM_INGOT"
+    },
+    {
+     "weight": 4,
+     "sf": "GOLD_4K"
+    },
+    {
+     "weight": 6,
+     "sf": "SULFATE"
+    },
+    {
+     "mob": "zombie",
+     "weight": 8
+    },
+    {
+     "mob": "creeper",
+     "weight": 6
+    },
+    {
+     "mob": "cow",
+     "weight": 8
+    },
+    {
+     "mob": "pig",
+     "weight": 8
+    },
+    {
+     "explosion": true,
+     "weight": 4
+    },
+    {
+     "effect": "speed",
+     "duration": 600,
+     "level": 2,
+     "weight": 6
+    },
+    {
+     "effect": "poison",
+     "duration": 200,
+     "level": 1,
+     "weight": 5
+    },
+    {
+     "xp": 100,
+     "weight": 8
+    },
+    {
+     "item": "TALISMAN_MINER",
+     "weight": 2
+    },
+    {
+     "weight": 4,
+     "sf": "BASIC_CIRCUIT_BOARD"
+    }
+   ]
+  },
+  "LUCKY_BLOCK_LUCKY": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Very lucky Block",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Very lucky Block",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Luck: ",
+       "color": 11184810
+      },
+      {
+       "text": "+80",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Break it for a random surprise!",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "b3b710b08b523bba7efba07c629ba0895ad61126d26c86beb3845603a97426c",
+   "lucky": [
+    {
+     "weight": 8,
+     "sf": "MAGIC_LUMP_1"
+    },
+    {
+     "weight": 6,
+     "sf": "ALUMINUM_INGOT"
+    },
+    {
+     "weight": 4,
+     "sf": "GOLD_4K"
+    },
+    {
+     "weight": 6,
+     "sf": "SULFATE"
+    },
+    {
+     "mob": "cow",
+     "weight": 8
+    },
+    {
+     "mob": "pig",
+     "weight": 8
+    },
+    {
+     "effect": "speed",
+     "duration": 600,
+     "level": 2,
+     "weight": 6
+    },
+    {
+     "xp": 100,
+     "weight": 8
+    },
+    {
+     "item": "TALISMAN_MINER",
+     "weight": 2
+    },
+    {
+     "weight": 4,
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "weight": 3,
+     "sf": "BLISTERING_INGOT"
+    },
+    {
+     "xp": 300,
+     "weight": 8
+    }
+   ]
+  },
+  "LUCKY_BLOCK_UNLUCKY": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Very unlucky Block",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Very unlucky Block",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Luck: ",
+       "color": 11184810
+      },
+      {
+       "text": "-80",
+       "color": 16733525
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Break it for a random surprise!",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "b3b710b08b523bba7efba07c629ba0895ad61126d26c86beb3845603a97426c",
+   "lucky": [
+    {
+     "mob": "creeper",
+     "weight": 15
+    },
+    {
+     "mob": "zombie",
+     "weight": 15
+    },
+    {
+     "mob": "skeleton",
+     "weight": 10
+    },
+    {
+     "explosion": true,
+     "weight": 12
+    },
+    {
+     "effect": "poison",
+     "duration": 300,
+     "level": 1,
+     "weight": 12
+    },
+    {
+     "effect": "slowness",
+     "duration": 300,
+     "level": 2,
+     "weight": 10
+    },
+    {
+     "weight": 10,
+     "sf": "MAGIC_LUMP_1"
+    },
+    {
+     "xp": 20,
+     "weight": 10
+    }
+   ]
+  },
+  "PANDORAS_BOX": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Pandora's Box",
+    "color": 11141375
+   },
+   "name_en": {
+    "text": "Pandora's Box",
+    "color": 11141375
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Luck: ",
+       "color": 11184810
+      },
+      {
+       "text": "ERROR",
+       "color": 16733525,
+       "italic": true
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Break it for a random surprise!",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "86c7dde512871bd607b77e6635ad39f44f2d5b4729e60273f1b14fba9a86a",
+   "lucky": [
+    {
+     "weight": 8,
+     "sf": "MAGIC_LUMP_1"
+    },
+    {
+     "weight": 6,
+     "sf": "ALUMINUM_INGOT"
+    },
+    {
+     "weight": 4,
+     "sf": "GOLD_4K"
+    },
+    {
+     "weight": 6,
+     "sf": "SULFATE"
+    },
+    {
+     "mob": "zombie",
+     "weight": 8
+    },
+    {
+     "mob": "creeper",
+     "weight": 6
+    },
+    {
+     "mob": "cow",
+     "weight": 8
+    },
+    {
+     "mob": "pig",
+     "weight": 8
+    },
+    {
+     "explosion": true,
+     "weight": 4
+    },
+    {
+     "effect": "speed",
+     "duration": 600,
+     "level": 2,
+     "weight": 6
+    },
+    {
+     "effect": "poison",
+     "duration": 200,
+     "level": 1,
+     "weight": 5
+    },
+    {
+     "xp": 100,
+     "weight": 8
+    },
+    {
+     "item": "TALISMAN_MINER",
+     "weight": 2
+    },
+    {
+     "weight": 4,
+     "sf": "BASIC_CIRCUIT_BOARD"
+    }
+   ]
+  }
+ },
+ "groups": {
+  "lucky_blocks": {
+   "key": "lucky_blocks",
+   "name": {
+    "text": "Lucky Blocks",
+    "color": 16777215
+   },
+   "icon": {
+    "sf": "LUCKY_BLOCK"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "lucky_blocks",
+   "out": "LUCKY_BLOCK",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "GOLD_12K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_12K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_12K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_12K",
+     "count": 1
+    },
+    {
+     "item": "dispenser",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_12K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_12K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_12K",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_12K",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "lucky_blocks",
+   "out": "LUCKY_BLOCK_LUCKY",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "GOLD_12K",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "GOLD_12K",
+     "count": 1
+    },
+    {
+     "sf": "LUCKY_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_12K",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "GOLD_12K",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "lucky_blocks",
+   "out": "LUCKY_BLOCK_UNLUCKY",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "item": "spider_eye",
+     "count": 1
+    },
+    null,
+    {
+     "item": "spider_eye",
+     "count": 1
+    },
+    {
+     "sf": "LUCKY_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "spider_eye",
+     "count": 1
+    },
+    null,
+    {
+     "item": "spider_eye",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "lucky_blocks",
+   "out": "PANDORAS_BOX",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "oak_planks",
+     "count": 1
+    },
+    {
+     "item": "lapis_block",
+     "count": 1
+    },
+    {
+     "item": "oak_planks",
+     "count": 1
+    },
+    {
+     "item": "lapis_block",
+     "count": 1
+    },
+    {
+     "sf": "LUCKY_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "lapis_block",
+     "count": 1
+    },
+    {
+     "item": "oak_planks",
+     "count": 1
+    },
+    {
+     "item": "lapis_block",
+     "count": 1
+    },
+    {
+     "item": "oak_planks",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "lucky_blocks",
+   "id": 4010,
+   "name": "Lucky Blocks",
+   "cost": 15,
+   "items": [
+    "LUCKY_BLOCK",
+    "LUCKY_BLOCK_LUCKY",
+    "LUCKY_BLOCK_UNLUCKY",
+    "PANDORAS_BOX"
+   ]
+  }
+ ]
+}

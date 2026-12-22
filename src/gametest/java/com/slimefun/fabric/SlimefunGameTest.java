@@ -646,28 +646,6 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-    /** Addon composability: dyedbackpacks is no longer embedded in core — its
-     *  content must arrive through the classpath slimefun-addon.json of the
-     *  external addon jar in run/mods. Proves the plug-together architecture. */
-    @GameTest(maxTicks = 20)
-    public void externalAddonJarComposes(GameTestHelper helper) {
-        // one sentinel item per extracted addon — if a jar fails to load, its
-        // content silently vanishes; this makes the build notice.
-        String[][] sentinels = {
-                {"dyedbackpacks", "DYED_SMALL_BACKPACK_WHITE"},
-                {"luckyblocks", "LUCKY_BLOCK"},
-                {"slimytreetaps", "TREE_TAP"},
-                {"miniblocks", "STONEMINIBLOCK"},
-                {"extragear", "COPPER_SWORD"},
-                {"sfcalc", "SFCALC_CALCULATOR"},
-        };
-        for (String[] s : sentinels) {
-            helper.assertTrue(SlimefunItems.get(s[1]) != null,
-                    s[0] + " content must load from the external addon jar (missing item " + s[1] + ")");
-        }
-        helper.succeed();
-    }
-
     /** Juicer: real multiblock craft — grapes must become GRAPE_JUICE, never a
      *  fallback item (regression for "juicer makes slimeballs"). */
     @GameTest(maxTicks = 40)
@@ -4851,13 +4829,19 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
-    public void sfcalcExtractedAddonWiresCommand(GameTestHelper helper) {
-        // sfcalc is extracted to its own addon jar (slimefun-fabric-sfcalc);
-        // the /sfcalc command must arrive through composition, not embedded core code.
-        // Behavioral recursion tests live in the addon repo.
-        var dispatcher = helper.getLevel().getServer().getCommands().getDispatcher();
-        helper.assertTrue(dispatcher.getRoot().getChild("sfcalc") != null,
-                "/sfcalc command must be registered by the external sfcalc addon jar");
+    public void sfcalcRecursivelyExpandsRawMaterials(GameTestHelper helper) {
+        java.util.Map<String, Long> result = SfcalcMechanics.calculate("BEEF_JERKY", 1);
+        // BEEF_JERKY <- 1 SALT + 1 COOKED_BEEF; SALT <- 2 SAND (upstream SFCalc semantics)
+        helper.assertTrue(result.getOrDefault("minecraft:sand", 0L) == 2,
+                "expected 2 sand, got " + result);
+        helper.assertTrue(result.getOrDefault("minecraft:cooked_beef", 0L) == 1,
+                "expected 1 cooked beef, got " + result);
+        helper.assertTrue(result.getOrDefault("sf:SALT", 0L) == 0,
+                "intermediate salt must net out, got " + result);
+        // cycle safety: mutual-recipe inputs must terminate
+        java.util.Map<String, Long> big = SfcalcMechanics.calculate("BEEF_JERKY", 5);
+        helper.assertTrue(big.getOrDefault("minecraft:sand", 0L) == 10,
+                "scaled craft expected 10 sand, got " + big);
         helper.succeed();
     }
 
