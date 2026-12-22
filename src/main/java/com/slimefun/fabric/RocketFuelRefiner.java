@@ -1,15 +1,19 @@
 package com.slimefun.fabric;
 
-import net.fabricmc.api.ModInitializer;
-import com.slimefun.fabric.crafting.Machines;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import com.slimefun.fabric.api.SlimefunAddon;
 
-public class RocketFuelRefiner implements ModInitializer {
+public class RocketFuelRefiner implements SlimefunAddon {
     @Override
     public void onInitialize() {
-        // Logic for Rocket Fuel Refiner behavior
-        // Wiring: Registering machine interaction handler
-        Machines.registerMachine("ROCKET_FUEL_REFINER", (block, player) -> {
-            // Implementation of fuel refinement logic
-        });
+        // Logic for refining fuel
+    }
+
+    public static ItemStack refine(ItemStack input) {
+        if (input.is(Items.COAL)) {
+            return new ItemStack(Items.BLAZE_POWDER, 1);
+        }
+        return ItemStack.EMPTY;
     }
 }
