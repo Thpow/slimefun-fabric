@@ -646,6 +646,18 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Addon composability: dyedbackpacks is no longer embedded in core — its
+     *  content must arrive through the classpath slimefun-addon.json of the
+     *  external addon jar in run/mods. Proves the plug-together architecture. */
+    @GameTest(maxTicks = 20)
+    public void externalAddonJarComposes(GameTestHelper helper) {
+        helper.assertTrue(SlimefunItems.get("DYED_SMALL_BACKPACK_WHITE") != null,
+                "dyedbackpacks content must load from the external addon jar, not embedded core data");
+        helper.assertTrue(SlimefunItems.get("DYED_SMALL_BACKPACK_ORANGE") != null,
+                "dyedbackpacks variants present");
+        helper.succeed();
+    }
+
     /** Juicer: real multiblock craft — grapes must become GRAPE_JUICE, never a
      *  fallback item (regression for "juicer makes slimeballs"). */
     @GameTest(maxTicks = 40)
