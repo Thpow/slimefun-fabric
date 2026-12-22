@@ -332,6 +332,36 @@ public final class GalactifunSpace {
             }
         }
     }
+
+    /** Places {@code tries} compact ore veins in the chunk, size minSize..maxSize,
+     * replacing stone, y 1-100. When sfId is non-null the blocks are registered as
+     * that slimefun item so they drop correctly. */
+    private static void injectVein(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.world.level.chunk.LevelChunk chunk, net.minecraft.util.RandomSource random,
+            net.minecraft.server.MinecraftServer server, int tries, int minSize, int maxSize,
+            net.minecraft.world.level.block.Block oreBlock, String sfId) {
+        for (int t = 0; t < tries; t++) {
+            int x = (chunk.getPos().x() << 4) + random.nextInt(16);
+            int z = (chunk.getPos().z() << 4) + random.nextInt(16);
+            int y = 1 + random.nextInt(100);
+            int size = minSize + random.nextInt(maxSize - minSize + 1);
+            int placed = 0;
+            for (int i = 0; i < size * 3 && placed < size; i++) {
+                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(
+                        x + random.nextInt(3) - 1,
+                        Math.max(1, Math.min(100, y + random.nextInt(3) - 1)),
+                        z + random.nextInt(3) - 1);
+                if (level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.STONE)) {
+                    level.setBlock(pos, oreBlock.defaultBlockState(), 3);
+                    if (sfId != null) {
+                        SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
+                                pos.getX(), pos.getY(), pos.getZ(), sfId);
+                    }
+                    placed++;
+                }
+            }
+        }
+    }
     private static final java.util.Set<String> ALIEN_NAMES = java.util.Set.of(
             "Firestorm", "Skywhale", "Martian", "The Zerix", "Mutant Creeper", "Leech", "Titan", "Titan King");
 
@@ -614,7 +644,25 @@ public final class GalactifunSpace {
         // size 2-6) replacing stone/coal ore. Injected at first chunk load; a persistent
         // marker prevents re-population (deviation: upstream generates during worldgen).
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> {
-            if (!"slimefun:titan".equals(level.dimension().identifier().toString())) {
+            String dimId = level.dimension().identifier().toString();
+            // claytech moon populators (merged-pack deviation: claytech's own moon world
+            // is unified with galactifun's the_moon): veins of clay fusion ore (3-4 tries,
+            // size 3-6), coal (8-10 tries, 12-18), copper (5-8 tries, 5-8), diamond (2-3
+            // tries, 3-5) replacing stone, y 1-100 — simplified compact veins
+            if ("slimefun:the_moon".equals(dimId)) {
+                var server2 = level.getServer();
+                var random = level.getRandom();
+                injectVein(level, chunk, random, server2, 3 + random.nextInt(2), 3, 6,
+                        net.minecraft.world.level.block.Blocks.IRON_BLOCK, "CT_CLAY_FUSION_ORE");
+                injectVein(level, chunk, random, server2, 8 + random.nextInt(3), 12, 18,
+                        net.minecraft.world.level.block.Blocks.COAL_ORE, null);
+                injectVein(level, chunk, random, server2, 5 + random.nextInt(4), 5, 8,
+                        net.minecraft.world.level.block.Blocks.COPPER_ORE, null);
+                injectVein(level, chunk, random, server2, 2 + random.nextInt(2), 3, 5,
+                        net.minecraft.world.level.block.Blocks.DIAMOND_ORE, null);
+                return;
+            }
+            if (!"slimefun:titan".equals(dimId)) {
                 return;
             }
             var server = level.getServer();
