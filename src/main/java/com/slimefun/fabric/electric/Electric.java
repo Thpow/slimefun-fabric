@@ -352,6 +352,11 @@ public final class Electric {
                 electric.put(key, id);
             }
         }
+        for (String id : COMPONENTS) {
+            for (String key : storage.keysWithId(id)) {
+                electric.put(key, id);
+            }
+        }
         if (electric.isEmpty()) {
             return;
         }
