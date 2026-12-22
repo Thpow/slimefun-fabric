@@ -8440,6 +8440,26 @@
             }
           ]
         }
+      ],
+      "ClayWitherKiller": [
+        {
+          "seconds": 40,
+          "in": [
+            {
+              "item": "WITHER_SKELETON_SKULL",
+              "count": 3
+            },
+            {
+              "item": "SOUL_SAND",
+              "count": 4
+            }
+          ],
+          "out": [
+            {
+              "item": "NETHER_STAR"
+            }
+          ]
+        }
       ]
     }
   }
