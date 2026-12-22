@@ -1,17 +1,12 @@
 package com.slimefun.fabric;
 
 import net.fabricmc.api.ModInitializer;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import com.slimefun.fabric.crafting.SlimefunRecipes;
 
 public class RocketFuelRefiner implements ModInitializer {
     @Override
     public void onInitialize() {
-        // Logic for Rocket Fuel Refiner: Converts Coal/Oil to Rocket Fuel
-        // Registered via Mechanics engine in claytech.json
-    }
-
-    public static boolean isFuel(ItemStack stack) {
-        return stack.is(Items.COAL) || stack.is(Items.CHARCOAL);
+        // Registering the custom recipe type for the Rocket Fuel Refiner
+        SlimefunRecipes.registerType("ROCKET_FUEL_REFINING", "Rocket Fuel Refining");
     }
 }
