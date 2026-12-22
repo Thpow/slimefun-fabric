@@ -1,0 +1,3 @@
+{
+  "content": "package com.slimefun.fabric;\n\nimport com.slimefun4.api.SlimefunAddon;\nimport com.slimefun4.api.SlimefunPlugin;\n\npublic class AlchimiaVitae implements SlimefunAddon {\n    @Override\n    public void onInitialize() {\n        // TODO: Data is loaded automatically from JSON files.\n        // Mechanics are registered via data-driven annotations or Mechanics subclasses.\n        // TODO: Register any block entities or item custom models here.\n    }\n}\n"
+}
