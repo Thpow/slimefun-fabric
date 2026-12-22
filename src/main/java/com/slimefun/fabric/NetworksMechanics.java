@@ -210,6 +210,37 @@ public final class NetworksMechanics implements ModInitializer {
             return InteractionResult.PASS;
         }
         String id = SlimefunBlocks.idAt(level, hit.getBlockPos());
+        // upstream NetworkCrayon: right-click controller toggles crayon visualization
+        ItemStack heldTool = player.getItemInHand(hand);
+        String heldToolId = SlimefunItems.idOf(heldTool);
+        if ("NTW_CONTROLLER".equals(id) && "NTW_CRAYON".equals(heldToolId)) {
+            SlimefunStorage storage0 = SlimefunStorage.get(serverLevel.getServer());
+            String key0 = blockKey(level, hit.getBlockPos());
+            var st = storage0.machineState(key0);
+            boolean had = st.getBooleanOr("crayon", false);
+            st.putBoolean("crayon", !had);
+            storage0.touchMachines();
+            player.sendSystemMessage(Component.literal(had ? "Crayon removed from network." : "Crayon added to network."));
+            return InteractionResult.FAIL;
+        }
+        // upstream NetworkProbe: right-click controller displays per-type node counts
+        if ("NTW_CONTROLLER".equals(id) && "NTW_PROBE".equals(heldToolId)) {
+            SlimefunStorage storage0 = SlimefunStorage.get(serverLevel.getServer());
+            String key0 = blockKey(level, hit.getBlockPos());
+            Scan scan = scanNetwork(storage0.blockMap(), dimensionOf(key0), hit.getBlockPos());
+            java.util.Map<String, Integer> counts = new java.util.HashMap<>();
+            for (String nodeKey : scan.nodes()) {
+                String nodeId = storage0.blockMap().get(nodeKey);
+                if (nodeId != null) {
+                    counts.merge(nodeId, 1, Integer::sum);
+                }
+            }
+            player.sendSystemMessage(Component.literal("Network probe — " + scan.nodes().size() + " nodes:"));
+            counts.entrySet().stream().sorted(java.util.Map.Entry.<String, Integer>comparingByValue().reversed())
+                    .forEach(en -> player.sendSystemMessage(Component.literal(
+                            "  " + en.getKey() + ": " + en.getValue())));
+            return InteractionResult.FAIL;
+        }
         // Remote binding: sneak-right-click a plain NTW_GRID with a remote in hand.
         // Upstream NetworkRemote.setGrid stores the grid Location in item PDC; here the
         // binding lives in a visible lore line per the vanilla-client rule.
