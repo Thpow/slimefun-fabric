@@ -5898,7 +5898,7 @@
       "GENERATOR": {
         "production": 10,
         "capacity": 4000,
-        "kind": "LXGenerator"
+        "kind": "CoalGenerator"
       }
     },
     "capacitors": {

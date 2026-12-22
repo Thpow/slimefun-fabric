@@ -318,6 +318,18 @@ public final class DataLint {
         // item exists but has no machineConfig entry is INERT — the machine consumes
         // nothing and never runs. Warning-level until burn-down completes; flip to
         // error() once the list is empty.
+        if (SlimefunData.electric.has("generators")) {
+            for (Map.Entry<String, JsonElement> g
+                    : SlimefunData.electric.getAsJsonObject("generators").entrySet()) {
+                if (!g.getValue().isJsonObject()) continue;
+                JsonObject go = g.getValue().getAsJsonObject();
+                if (go.has("kind") && !com.slimefun.fabric.electric.Electric
+                        .isSupportedGeneratorKind(go.get("kind").getAsString())) {
+                    error(g.getKey(), "electric", "generator kind '" + go.get("kind").getAsString()
+                            + "' is not handled by the runtime — generator is dead");
+                }
+            }
+        }
         java.util.Set<String> configured = new java.util.HashSet<>(
                 SlimefunData.electric.getAsJsonObject("machineConfig").keySet());
         java.util.Set<String> deadTypes = new java.util.TreeSet<>();

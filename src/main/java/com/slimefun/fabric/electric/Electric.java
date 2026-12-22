@@ -44,6 +44,25 @@ public final class Electric {
 
     public record MachineCfg(int capacity, int energy, int speed, String cls) {}
 
+    /** Kinds the runtime actually generates power for — anything else in data is a
+     *  dead generator (silent inactivity bug class). Fuel-based kinds generate by
+     *  burning their CLASS_FUELS entries; the rest are explicitly handled. */
+    public static boolean isSupportedGeneratorKind(String kind) {
+        if (com.slimefun.fabric.ChemReactions.isRtgKind(kind)) {
+            return true;
+        }
+        // any kind with configured fuels runs through the generic fuel-burning path
+        if (CLASS_FUELS.containsKey(kind)) {
+            return true;
+        }
+        return switch (kind) {
+            case "solar", "hydro", "geothermal", "lunar", "infinity", "InfinityReactor",
+                    "BioGenerator", "CoalGenerator", "CombustionGenerator", "LavaGenerator",
+                    "MagnesiumGenerator", "NetherStarReactor", "NuclearReactor" -> true;
+            default -> false;
+        };
+    }
+
     public record GenCfg(int production, int capacity, String kind, int day, int night, boolean litexDims) {}
 
     public record MRecipe(int seconds, List<Ingredient> in, List<Ingredient> out) {}
