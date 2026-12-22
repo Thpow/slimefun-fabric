@@ -283,11 +283,8 @@ public final class GalactifunStargate {
 
     private static List<Gate> allGates(net.minecraft.server.MinecraftServer server) {
         List<Gate> gates = new ArrayList<>();
-        for (Map.Entry<String, String> entry : SlimefunStorage.get(server).blockMap().entrySet()) {
-            if (!"GF_STARGATE_CONTROLLER".equals(entry.getValue())) {
-                continue;
-            }
-            Gate gate = parseGate(server, entry.getKey());
+        for (String key : SlimefunStorage.get(server).keysWithId("GF_STARGATE_CONTROLLER")) {
+            Gate gate = parseGate(server, key);
             if (gate != null) {
                 gates.add(gate);
             }
