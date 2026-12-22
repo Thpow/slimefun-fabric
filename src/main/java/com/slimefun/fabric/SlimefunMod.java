@@ -246,7 +246,9 @@ public final class SlimefunMod implements ModInitializer {
                             for (net.minecraft.server.level.ServerPlayer pl
                                     : new java.util.ArrayList<>(srv.getPlayerList().getPlayers())) {
                                 if (pl.tickCount > 500) {
-                                    pl.closeContainer();
+                                    // no closeContainer: the player is discarded anyway and
+                                    // transferState on big machine menus was showing up in
+                                    // jstack samples as a measurable cost
                                     pl.getInventory().clearContent();
                                     pl.discard();
                                 }
