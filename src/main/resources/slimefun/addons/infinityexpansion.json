@@ -8314,19 +8314,19 @@
         "capacity": 240,
         "energy": 240,
         "speed": 1,
-        "class": "ElectricOreGrinder"
+        "class": "UraniumExtractor"
       },
       "COBBLE_PRESS": {
         "capacity": 120,
         "energy": 120,
         "speed": 1,
-        "class": "ElectricPress"
+        "class": "CobblePress"
       },
       "DECOMPRESSOR": {
         "capacity": 60,
         "energy": 60,
         "speed": 1,
-        "class": "ElectricPress"
+        "class": "Decompressor"
       },
       "VOID_HARVESTER": {
         "capacity": 120,
@@ -8729,6 +8729,339 @@
             {
               "sf": "SOLAR_PANEL",
               "count": 64
+            }
+          ]
+        }
+      ],
+      "UraniumExtractor": [
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "item": "COBBLESTONE",
+              "count": 4
+            }
+          ],
+          "out": [
+            {
+              "sf": "SMALL_URANIUM"
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "item": "ANDESITE",
+              "count": 4
+            }
+          ],
+          "out": [
+            {
+              "sf": "SMALL_URANIUM"
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "item": "STONE",
+              "count": 4
+            }
+          ],
+          "out": [
+            {
+              "sf": "SMALL_URANIUM"
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "item": "DIORITE",
+              "count": 4
+            }
+          ],
+          "out": [
+            {
+              "sf": "SMALL_URANIUM"
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "item": "GRANITE",
+              "count": 4
+            }
+          ],
+          "out": [
+            {
+              "sf": "SMALL_URANIUM"
+            }
+          ]
+        }
+      ],
+      "CobblePress": [
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "item": "COBBLESTONE",
+              "count": 64
+            }
+          ],
+          "out": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_1",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_1",
+              "count": 64
+            }
+          ],
+          "out": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_2",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_2",
+              "count": 64
+            }
+          ],
+          "out": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_3",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_3",
+              "count": 64
+            }
+          ],
+          "out": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_4",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_4",
+              "count": 64
+            }
+          ],
+          "out": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_5",
+              "count": 8
+            }
+          ]
+        }
+      ],
+      "Decompressor": [
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "item": "EMERALD_BLOCK"
+            }
+          ],
+          "out": [
+            {
+              "item": "EMERALD",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "item": "DIAMOND_BLOCK"
+            }
+          ],
+          "out": [
+            {
+              "item": "DIAMOND",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "item": "GOLD_BLOCK"
+            }
+          ],
+          "out": [
+            {
+              "item": "GOLD_INGOT",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "item": "IRON_BLOCK"
+            }
+          ],
+          "out": [
+            {
+              "item": "IRON_INGOT",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "item": "NETHERITE_BLOCK"
+            }
+          ],
+          "out": [
+            {
+              "item": "NETHERITE_INGOT",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "item": "REDSTONE_BLOCK"
+            }
+          ],
+          "out": [
+            {
+              "item": "REDSTONE",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "item": "LAPIS_BLOCK"
+            }
+          ],
+          "out": [
+            {
+              "item": "LAPIS_LAZULI",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "item": "COAL_BLOCK"
+            }
+          ],
+          "out": [
+            {
+              "item": "COAL",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "item": "QUARTZ_BLOCK"
+            }
+          ],
+          "out": [
+            {
+              "item": "QUARTZ",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_2"
+            }
+          ],
+          "out": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_1",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_3"
+            }
+          ],
+          "out": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_2",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_4"
+            }
+          ],
+          "out": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_3",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_5"
+            }
+          ],
+          "out": [
+            {
+              "sf": "COMPRESSED_COBBLESTONE_4",
+              "count": 8
             }
           ]
         }
