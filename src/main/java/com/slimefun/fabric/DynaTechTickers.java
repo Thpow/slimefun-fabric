@@ -69,19 +69,28 @@ public final class DynaTechTickers implements ModInitializer {
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(i));
             if (stack.isEmpty()) continue;
-            var ws = level.getLevelData();
-            if (stack.is(Items.SUNFLOWER) && (level.isRaining() || level.isThundering())) {
-                level.setWeatherParameters(1200, 0, false, false);
+            var weather = level.getWeatherData();
+            if (stack.is(Items.SUNFLOWER) && (weather.isRaining() || weather.isThundering())) {
+                weather.setClearWeatherTime(1200);
+                weather.setRaining(false);
+                weather.setThundering(false);
                 storage.setCharge(key, storage.charge(key) - 128);
                 return;
             }
-            if (stack.is(Items.LILAC) && !level.isRaining()) {
-                level.setWeatherParameters(0, 1200, true, false);
+            if (stack.is(Items.LILAC) && !weather.isRaining()) {
+                weather.setClearWeatherTime(0);
+                weather.setRaining(true);
+                weather.setThundering(false);
+                weather.setRainTime(1200);
                 storage.setCharge(key, storage.charge(key) - 128);
                 return;
             }
-            if (stack.is(Items.CREEPER_HEAD) && !level.isThundering()) {
-                level.setWeatherParameters(0, 1200, true, true);
+            if (stack.is(Items.CREEPER_HEAD) && !weather.isThundering()) {
+                weather.setClearWeatherTime(0);
+                weather.setRaining(true);
+                weather.setThundering(true);
+                weather.setRainTime(1200);
+                weather.setThunderTime(1200);
                 storage.setCharge(key, storage.charge(key) - 128);
                 return;
             }
@@ -133,7 +142,6 @@ public final class DynaTechTickers implements ModInitializer {
         for (var mob : level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, box)) {
             var dir = mob.position().subtract(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5).normalize().scale(1.5);
             mob.setDeltaMovement(dir);
-            mob.markHurt();
             pushed = true;
         }
         if (pushed) storage.setCharge(key, storage.charge(key) - 8);
