@@ -199,6 +199,28 @@ public final class SlimefunMod implements ModInitializer {
                         // random ticks (crop/fire/ice) are the dominant per-chunk cost and
                         // no test depends on them (growth tests invoke logic directly)
                         rules.set(net.minecraft.world.level.gamerules.GameRules.RANDOM_TICK_SPEED, 0, server);
+                        // mock players leak out of finished tests and each one costs
+                        // menu broadcasts + attribute updates per tick; there are no
+                        // real players in the gametest run, so cap the population.
+                        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(srv -> {
+                            if (srv.getTickCount() % 40 != 0) {
+                                return;
+                            }
+                            java.util.List<net.minecraft.server.level.ServerPlayer> players = srv.getPlayerList().getPlayers();
+                            if (players.size() <= 20) {
+                                return;
+                            }
+                            java.util.List<net.minecraft.server.level.ServerPlayer> sorted = new java.util.ArrayList<>(players);
+                            sorted.sort(java.util.Comparator.comparingInt((net.minecraft.server.level.ServerPlayer pl) -> pl.tickCount).reversed());
+                            int toRemove = players.size() - 20;
+                            for (net.minecraft.server.level.ServerPlayer pl : sorted) {
+                                if (toRemove-- <= 0) {
+                                    break;
+                                }
+                                pl.closeContainer();
+                                pl.discard();
+                            }
+                        });
 
                     }
                 });
