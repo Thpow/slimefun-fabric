@@ -362,6 +362,34 @@ public final class GalactifunSpace {
             }
         }
     }
+
+    /** Shallow variant for kreep rock: y 21-30 (upstream MoonKreepPopulator). */
+    private static void injectShallowVein(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.world.level.chunk.LevelChunk chunk, net.minecraft.util.RandomSource random,
+            net.minecraft.server.MinecraftServer server, int tries, int minSize, int maxSize,
+            net.minecraft.world.level.block.Block oreBlock, String sfId) {
+        for (int t = 0; t < tries; t++) {
+            int x = (chunk.getPos().x() << 4) + random.nextInt(16);
+            int z = (chunk.getPos().z() << 4) + random.nextInt(16);
+            int y = 30 - random.nextInt(9) - 1;
+            int size = minSize + random.nextInt(maxSize - minSize + 1);
+            int placed = 0;
+            for (int i = 0; i < size * 3 && placed < size; i++) {
+                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(
+                        x + random.nextInt(3) - 1,
+                        Math.max(1, Math.min(30, y + random.nextInt(3) - 1)),
+                        z + random.nextInt(3) - 1);
+                if (level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.STONE)) {
+                    level.setBlock(pos, oreBlock.defaultBlockState(), 3);
+                    if (sfId != null) {
+                        SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
+                                pos.getX(), pos.getY(), pos.getZ(), sfId);
+                    }
+                    placed++;
+                }
+            }
+        }
+    }
     private static final java.util.Set<String> ALIEN_NAMES = java.util.Set.of(
             "Firestorm", "Skywhale", "Martian", "The Zerix", "Mutant Creeper", "Leech", "Titan", "Titan King");
 
@@ -660,6 +688,9 @@ public final class GalactifunSpace {
                         net.minecraft.world.level.block.Blocks.COPPER_ORE, null);
                 injectVein(level, chunk, random, server2, 2 + random.nextInt(2), 3, 5,
                         net.minecraft.world.level.block.Blocks.DIAMOND_ORE, null);
+                // upstream MoonKreepPopulator: shallow kreep rock veins (y 21-30, size 3-6)
+                injectShallowVein(level, chunk, random, server2, 1, 3, 6,
+                        net.minecraft.world.level.block.Blocks.GRANITE, "CT_KREEP_ROCK");
                 return;
             }
             if (!"slimefun:titan".equals(dimId)) {
