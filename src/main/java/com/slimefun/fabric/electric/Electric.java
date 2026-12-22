@@ -823,7 +823,10 @@ public final class Electric {
         for (Ingredient w : want) {
             boolean found = false;
             for (int i = 0; i < remaining.size(); i++) {
-                if (w.matchesIgnoreCount(remaining.get(i))) {
+                // count-aware: a recipe ingredient requiring N items must not match a
+                // smaller stack — otherwise multi-count recipes (supreme tier upgrades,
+                // claytech rocket parts) craft nearly free.
+                if (w.matchesIgnoreCount(remaining.get(i)) && remaining.get(i).getCount() >= w.count()) {
                     remaining.remove(i);
                     found = true;
                     break;
