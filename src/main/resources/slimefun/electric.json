@@ -1,3470 +1,3476 @@
 {
- "machineConfig": {
-  "CHARGING_BENCH": {
-   "capacity": 128,
-   "energy": 10,
-   "speed": 1,
-   "class": "ChargingBench"
-  },
-  "ELECTRIC_FURNACE": {
-   "capacity": 64,
-   "energy": 2,
-   "speed": 1,
-   "class": "ElectricFurnace"
-  },
-  "ELECTRIC_FURNACE_2": {
-   "capacity": 128,
-   "energy": 3,
-   "speed": 2,
-   "class": "ElectricFurnace"
-  },
-  "ELECTRIC_FURNACE_3": {
-   "capacity": 128,
-   "energy": 5,
-   "speed": 4,
-   "class": "ElectricFurnace"
-  },
-  "ELECTRIC_GOLD_PAN": {
-   "capacity": 128,
-   "energy": 1,
-   "speed": 1,
-   "class": "ElectricGoldPan"
-  },
-  "ELECTRIC_GOLD_PAN_2": {
-   "capacity": 128,
-   "energy": 2,
-   "speed": 3,
-   "class": "ElectricGoldPan"
-  },
-  "ELECTRIC_GOLD_PAN_3": {
-   "capacity": 512,
-   "energy": 7,
-   "speed": 10,
-   "class": "ElectricGoldPan"
-  },
-  "ELECTRIC_DUST_WASHER": {
-   "capacity": 128,
-   "energy": 3,
-   "speed": 1,
-   "class": "ElectricDustWasher"
-  },
-  "ELECTRIC_DUST_WASHER_2": {
-   "capacity": 128,
-   "energy": 5,
-   "speed": 2,
-   "class": "ElectricDustWasher"
-  },
-  "ELECTRIC_DUST_WASHER_3": {
-   "capacity": 512,
-   "energy": 15,
-   "speed": 10,
-   "class": "ElectricDustWasher"
-  },
-  "ELECTRIC_INGOT_FACTORY": {
-   "capacity": 256,
-   "energy": 4,
-   "speed": 1,
-   "class": "ElectricIngotFactory"
-  },
-  "ELECTRIC_INGOT_FACTORY_2": {
-   "capacity": 256,
-   "energy": 7,
-   "speed": 2,
-   "class": "ElectricIngotFactory"
-  },
-  "ELECTRIC_INGOT_FACTORY_3": {
-   "capacity": 512,
-   "energy": 20,
-   "speed": 8,
-   "class": "ElectricIngotFactory"
-  },
-  "ELECTRIFIED_CRUCIBLE": {
-   "capacity": 1024,
-   "energy": 24,
-   "speed": 1,
-   "class": "ElectrifiedCrucible"
-  },
-  "ELECTRIFIED_CRUCIBLE_2": {
-   "capacity": 1024,
-   "energy": 40,
-   "speed": 2,
-   "class": "ElectrifiedCrucible"
-  },
-  "ELECTRIFIED_CRUCIBLE_3": {
-   "capacity": 1024,
-   "energy": 60,
-   "speed": 4,
-   "class": "ElectrifiedCrucible"
-  },
-  "ELECTRIC_ORE_GRINDER": {
-   "capacity": 128,
-   "energy": 6,
-   "speed": 1,
-   "class": "ElectricOreGrinder"
-  },
-  "ELECTRIC_ORE_GRINDER_2": {
-   "capacity": 512,
-   "energy": 15,
-   "speed": 4,
-   "class": "ElectricOreGrinder"
-  },
-  "ELECTRIC_ORE_GRINDER_3": {
-   "capacity": 1024,
-   "energy": 45,
-   "speed": 10,
-   "class": "ElectricOreGrinder"
-  },
-  "HEATED_PRESSURE_CHAMBER": {
-   "capacity": 128,
-   "energy": 5,
-   "speed": 1,
-   "class": "HeatedPressureChamber"
-  },
-  "HEATED_PRESSURE_CHAMBER_2": {
-   "capacity": 256,
-   "energy": 22,
-   "speed": 5,
-   "class": "HeatedPressureChamber"
-  },
-  "ELECTRIC_INGOT_PULVERIZER": {
-   "capacity": 512,
-   "energy": 7,
-   "speed": 1,
-   "class": "ElectricIngotPulverizer"
-  },
-  "AUTO_DRIER": {
-   "capacity": 128,
-   "energy": 5,
-   "speed": 1,
-   "class": "AutoDrier"
-  },
-  "AUTO_BREWER": {
-   "capacity": 128,
-   "energy": 6,
-   "speed": 1,
-   "class": "AutoBrewer"
-  },
-  "ELECTRIC_PRESS": {
-   "capacity": 256,
-   "energy": 8,
-   "speed": 1,
-   "class": "ElectricPress"
-  },
-  "ELECTRIC_PRESS_2": {
-   "capacity": 1024,
-   "energy": 20,
-   "speed": 3,
-   "class": "ElectricPress"
-  },
-  "AUTO_ENCHANTER": {
-   "capacity": 128,
-   "energy": 9,
-   "speed": 1,
-   "class": "AutoEnchanter"
-  },
-  "AUTO_ENCHANTER_2": {
-   "capacity": 1024,
-   "energy": 24,
-   "speed": 3,
-   "class": "AutoEnchanter"
-  },
-  "AUTO_DISENCHANTER": {
-   "capacity": 128,
-   "energy": 9,
-   "speed": 1,
-   "class": "AutoDisenchanter"
-  },
-  "AUTO_DISENCHANTER_2": {
-   "capacity": 1024,
-   "energy": 24,
-   "speed": 3,
-   "class": "AutoDisenchanter"
-  },
-  "AUTO_ANVIL": {
-   "capacity": 128,
-   "energy": 12,
-   "speed": 1,
-   "class": "AutoAnvil"
-  },
-  "AUTO_ANVIL_2": {
-   "capacity": 256,
-   "energy": 16,
-   "speed": 1,
-   "class": "AutoAnvil"
-  },
-  "BOOK_BINDER": {
-   "capacity": 256,
-   "energy": 16,
-   "speed": 1,
-   "class": "BookBinder"
-  },
-  "GPS_TRANSMITTER": {
-   "capacity": 0,
-   "energy": 1,
-   "speed": 1,
-   "class": "GPSTransmitter"
-  },
-  "GPS_TRANSMITTER_2": {
-   "capacity": 0,
-   "energy": 3,
-   "speed": 1,
-   "class": "GPSTransmitter"
-  },
-  "GPS_TRANSMITTER_3": {
-   "capacity": 0,
-   "energy": 11,
-   "speed": 1,
-   "class": "GPSTransmitter"
-  },
-  "GPS_TRANSMITTER_4": {
-   "capacity": 0,
-   "energy": 43,
-   "speed": 1,
-   "class": "GPSTransmitter"
-  },
-  "OIL_PUMP": {
-   "capacity": 256,
-   "energy": 14,
-   "speed": 1,
-   "class": "OilPump"
-  },
-  "GEO_MINER": {
-   "capacity": 512,
-   "energy": 24,
-   "speed": 1,
-   "class": "GEOMiner"
-  },
-  "REFINERY": {
-   "capacity": 256,
-   "energy": 16,
-   "speed": 1,
-   "class": "Refinery"
-  },
-  "FOOD_FABRICATOR": {
-   "capacity": 256,
-   "energy": 7,
-   "speed": 1,
-   "class": "FoodFabricator"
-  },
-  "FOOD_FABRICATOR_2": {
-   "capacity": 512,
-   "energy": 24,
-   "speed": 6,
-   "class": "FoodFabricator"
-  },
-  "FOOD_COMPOSTER": {
-   "capacity": 256,
-   "energy": 8,
-   "speed": 1,
-   "class": "FoodComposter"
-  },
-  "FOOD_COMPOSTER_2": {
-   "capacity": 512,
-   "energy": 26,
-   "speed": 10,
-   "class": "FoodComposter"
-  },
-  "CROP_GROWTH_ACCELERATOR": {
-   "capacity": 0,
-   "energy": 25,
-   "speed": 1,
-   "class": "CropGrowthAccelerator"
-  },
-  "CROP_GROWTH_ACCELERATOR_2": {
-   "capacity": 0,
-   "energy": 30,
-   "speed": 1,
-   "class": "CropGrowthAccelerator"
-  },
-  "FREEZER": {
-   "capacity": 256,
-   "energy": 9,
-   "speed": 1,
-   "class": "Freezer"
-  },
-  "FREEZER_2": {
-   "capacity": 256,
-   "energy": 15,
-   "speed": 2,
-   "class": "Freezer"
-  },
-  "FREEZER_3": {
-   "capacity": 256,
-   "energy": 21,
-   "speed": 3,
-   "class": "Freezer"
-  },
-  "CARBON_PRESS": {
-   "capacity": 256,
-   "energy": 10,
-   "speed": 1,
-   "class": "CarbonPress"
-  },
-  "CARBON_PRESS_2": {
-   "capacity": 512,
-   "energy": 25,
-   "speed": 3,
-   "class": "CarbonPress"
-  },
-  "CARBON_PRESS_3": {
-   "capacity": 512,
-   "energy": 90,
-   "speed": 15,
-   "class": "CarbonPress"
-  },
-  "ELECTRIC_SMELTERY": {
-   "capacity": 512,
-   "energy": 10,
-   "speed": 1,
-   "class": "ElectricSmeltery"
-  },
-  "ELECTRIC_SMELTERY_2": {
-   "capacity": 1024,
-   "energy": 20,
-   "speed": 3,
-   "class": "ElectricSmeltery"
-  },
-  "VANILLA_AUTO_CRAFTER": {
-   "capacity": 256,
-   "energy": 16,
-   "speed": 1,
-   "class": "VanillaAutoCrafter"
-  },
-  "ENHANCED_AUTO_CRAFTER": {
-   "capacity": 256,
-   "energy": 16,
-   "speed": 1,
-   "class": "EnhancedAutoCrafter"
-  },
-  "ARMOR_AUTO_CRAFTER": {
-   "capacity": 256,
-   "energy": 32,
-   "speed": 1,
-   "class": "ArmorAutoCrafter"
-  },
-  "PRODUCE_COLLECTOR": {
-   "capacity": 256,
-   "energy": 16,
-   "speed": 1,
-   "class": "ProduceCollector"
-  },
-  "IRON_GOLEM_ASSEMBLER": {
-   "capacity": 4096,
-   "energy": 2048,
-   "speed": 1,
-   "class": "IronGolemAssembler"
-  },
-  "WITHER_ASSEMBLER": {
-   "capacity": 4096,
-   "energy": 4096,
-   "speed": 1,
-   "class": "WitherAssembler"
-  },
-  "BLOCKREDUCER": {
-   "capacity": 192,
-   "energy": 64,
-   "speed": 1,
-   "class": "BlockReducer"
-  },
-  "BLOCKEXPANDER": {
-   "capacity": 192,
-   "energy": 64,
-   "speed": 1,
-   "class": "BlockExpander"
-  },
-  "AV_EXP_CRYSTALLIZER": {
-   "capacity": 64,
-   "energy": 16,
-   "speed": 1,
-   "class": "AVExpCrystallizer"
-  },
-  "AV_PLANT_INFUSION_CHAMBER": {
-   "capacity": 128,
-   "energy": 32,
-   "speed": 1,
-   "class": "AVPlantInfusion"
-  },
-  "MACERATOR": {
-   "capacity": 3845,
-   "energy": 769,
-   "speed": 1,
-   "class": "LitexMacerator"
-  },
-  "CONVER": {
-   "capacity": 3845,
-   "energy": 769,
-   "speed": 1,
-   "class": "LitexConverter"
-  },
-  "RUBBER_SYNTHESIZER": {
-   "capacity": 3845,
-   "energy": 769,
-   "speed": 1,
-   "class": "LitexRubberSynth"
-  }
- },
- "generators": {
-  "SOLAR_GENERATOR": {
-   "day": 2,
-   "night": 0,
-   "capacity": 0,
-   "kind": "solar"
-  },
-  "SOLAR_GENERATOR_2": {
-   "day": 8,
-   "night": 0,
-   "capacity": 0,
-   "kind": "solar"
-  },
-  "SOLAR_GENERATOR_3": {
-   "day": 32,
-   "night": 0,
-   "capacity": 0,
-   "kind": "solar"
-  },
-  "SOLAR_GENERATOR_4": {
-   "day": 128,
-   "night": 64,
-   "capacity": 0,
-   "kind": "solar"
-  },
-  "COAL_GENERATOR": {
-   "production": 8,
-   "capacity": 64,
-   "kind": "CoalGenerator"
-  },
-  "COAL_GENERATOR_2": {
-   "production": 15,
-   "capacity": 256,
-   "kind": "CoalGenerator"
-  },
-  "BIO_REACTOR": {
-   "production": 4,
-   "capacity": 128,
-   "kind": "BioGenerator"
-  },
-  "MAGNESIUM_GENERATOR": {
-   "production": 18,
-   "capacity": 128,
-   "kind": "MagnesiumGenerator"
-  },
-  "LAVA_GENERATOR": {
-   "production": 10,
-   "capacity": 512,
-   "kind": "LavaGenerator"
-  },
-  "LAVA_GENERATOR_2": {
-   "production": 20,
-   "capacity": 1024,
-   "kind": "LavaGenerator"
-  },
-  "COMBUSTION_REACTOR": {
-   "production": 12,
-   "capacity": 256,
-   "kind": "CombustionGenerator"
-  },
-  "NUCLEAR_REACTOR": {
-   "production": 250,
-   "capacity": 16384,
-   "kind": "NuclearReactor"
-  },
-  "NETHERSTAR_REACTOR": {
-   "production": 512,
-   "capacity": 32768,
-   "kind": "NetherStarReactor"
-  }
- },
- "capacitors": {
-  "SMALL_CAPACITOR": 128,
-  "MEDIUM_CAPACITOR": 512,
-  "BIG_CAPACITOR": 1024,
-  "LARGE_CAPACITOR": 8192,
-  "CARBONADO_EDGED_CAPACITOR": 65536,
-  "ENERGIZED_CAPACITOR": 524288
- },
- "machineRecipes": {
-  "CarbonPress": [
-   {
-    "seconds": 15,
-    "in": [
-     {
-      "item": "CHARCOAL",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "item": "COAL",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 20,
-    "in": [
-     {
-      "item": "COAL",
-      "count": 8
-     }
-    ],
-    "out": [
-     {
-      "sf": "CARBON",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 180,
-    "in": [
-     {
-      "item": "COAL_BLOCK",
-      "count": 8
-     }
-    ],
-    "out": [
-     {
-      "sf": "CARBON",
-      "count": 9
-     }
-    ]
-   },
-   {
-    "seconds": 30,
-    "in": [
-     {
-      "sf": "CARBON",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "sf": "COMPRESSED_CARBON",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 60,
-    "in": [
-     {
-      "sf": "CARBON_CHUNK",
-      "count": 1
-     },
-     {
-      "sf": "SYNTHETIC_DIAMOND",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "RAW_CARBONADO",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 60,
-    "in": [
-     {
-      "sf": "CARBON_CHUNK",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "SYNTHETIC_DIAMOND",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 90,
-    "in": [
-     {
-      "sf": "RAW_CARBONADO",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "CARBONADO",
-      "count": 1
-     }
-    ]
-   }
-  ],
-  "ElectricFurnace": [
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "unknown": "new ItemStack(input)"
-     }
-    ],
-    "out": [
-     {
-      "unknown": "recipe.getResult()"
-     }
-    ]
-   }
-  ],
-  "ElectricPress": [
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "sf": "STONE_CHUNK",
-      "count": 3
-     }
-    ],
-    "out": [
-     {
-      "item": "COBBLESTONE",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "item": "FLINT",
-      "count": 6
-     }
-    ],
-    "out": [
-     {
-      "item": "COBBLESTONE",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 5,
-    "in": [
-     {
-      "item": "GLASS",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "item": "GLASS_PANE",
-      "count": 3
-     }
-    ]
-   },
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "item": "SNOWBALL",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "item": "SNOW_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "item": "MAGMA_CREAM",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "item": "MAGMA_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "item": "SLIME_BALL",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "SLIME_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 3,
-    "in": [
-     {
-      "item": "DRIED_KELP",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "DRIED_KELP_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 3,
-    "in": [
-     {
-      "item": "BONE_MEAL",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "BONE_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 3,
-    "in": [
-     {
-      "item": "CLAY_BALL",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "item": "CLAY",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 3,
-    "in": [
-     {
-      "item": "BRICK",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "item": "BRICKS",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 6,
-    "in": [
-     {
-      "sf": "COPPER_INGOT",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "COPPER_WIRE",
-      "count": 3
-     }
-    ]
-   },
-   {
-    "seconds": 16,
-    "in": [
-     {
-      "sf": "STEEL_INGOT",
-      "count": 8
-     }
-    ],
-    "out": [
-     {
-      "sf": "STEEL_PLATE",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 18,
-    "in": [
-     {
-      "sf": "REINFORCED_ALLOY_INGOT",
-      "count": 8
-     }
-    ],
-    "out": [
-     {
-      "sf": "REINFORCED_PLATE",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 8,
-    "in": [
-     {
-      "item": "NETHER_WART",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "MAGIC_LUMP_1",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "MAGIC_LUMP_1",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "sf": "MAGIC_LUMP_2",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 12,
-    "in": [
-     {
-      "sf": "MAGIC_LUMP_2",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "sf": "MAGIC_LUMP_3",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "item": "ENDER_EYE",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "ENDER_LUMP_1",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 12,
-    "in": [
-     {
-      "sf": "ENDER_LUMP_1",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "sf": "ENDER_LUMP_2",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 14,
-    "in": [
-     {
-      "sf": "ENDER_LUMP_2",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "sf": "ENDER_LUMP_3",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 18,
-    "in": [
-     {
-      "sf": "TINY_URANIUM",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "sf": "SMALL_URANIUM",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 24,
-    "in": [
-     {
-      "sf": "SMALL_URANIUM",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "sf": "URANIUM",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "item": "QUARTZ",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "item": "QUARTZ_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "item": "IRON_NUGGET",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "IRON_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "item": "GOLD_NUGGET",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "GOLD_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "item": "COAL",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "COAL_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "item": "SAND",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "item": "SANDSTONE",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "item": "RED_SAND",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "item": "RED_SANDSTONE",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 5,
-    "in": [
-     {
-      "item": "IRON_INGOT",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "IRON_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 5,
-    "in": [
-     {
-      "item": "GOLD_INGOT",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "GOLD_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 6,
-    "in": [
-     {
-      "item": "REDSTONE",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "REDSTONE_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 6,
-    "in": [
-     {
-      "item": "LAPIS_LAZULI",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "LAPIS_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 8,
-    "in": [
-     {
-      "item": "EMERALD",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "EMERALD_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 8,
-    "in": [
-     {
-      "item": "DIAMOND",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "DIAMOND_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 16,
-    "in": [
-     {
-      "item": "NETHERITE_INGOT",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "NETHERITE_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "item": "AMETHYST_SHARD",
-      "count": 4
-     }
-    ],
-    "out": [
-     {
-      "item": "AMETHYST_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 5,
-    "in": [
-     {
-      "item": "COPPER_INGOT",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "COPPER_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 5,
-    "in": [
-     {
-      "item": "RAW_IRON",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "RAW_IRON_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 5,
-    "in": [
-     {
-      "item": "RAW_GOLD",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "RAW_GOLD_BLOCK",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 5,
-    "in": [
-     {
-      "item": "RAW_COPPER",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "RAW_COPPER_BLOCK",
-      "count": 1
-     }
-    ]
-   }
-  ],
-  "ElectrifiedCrucible": [
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "item": "BUCKET",
-      "count": 1
-     },
-     {
-      "item": "COBBLESTONE",
-      "count": 16
-     }
-    ],
-    "out": [
-     {
-      "item": "LAVA_BUCKET",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 8,
-    "in": [
-     {
-      "item": "BUCKET",
-      "count": 1
-     },
-     {
-      "item": "NETHERRACK",
-      "count": 16
-     }
-    ],
-    "out": [
-     {
-      "item": "LAVA_BUCKET",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 8,
-    "in": [
-     {
-      "item": "BUCKET",
-      "count": 1
-     },
-     {
-      "item": "STONE",
-      "count": 12
-     }
-    ],
-    "out": [
-     {
-      "item": "LAVA_BUCKET",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 8,
-    "in": [
-     {
-      "item": "BUCKET",
-      "count": 1
-     },
-     {
-      "item": "TERRACOTTA",
-      "count": 12
-     }
-    ],
-    "out": [
-     {
-      "item": "LAVA_BUCKET",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "item": "BUCKET",
-      "count": 1
-     },
-     {
-      "item": "OBSIDIAN",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "item": "LAVA_BUCKET",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 8,
-    "in": [
-     {
-      "item": "BUCKET",
-      "count": 1
-     },
-     {
-      "unknown": "new ItemStack(terracotta, 12)"
-     }
-    ],
-    "out": [
-     {
-      "item": "LAVA_BUCKET",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "item": "BUCKET",
-      "count": 1
-     },
-     {
-      "unknown": "new ItemStack(leaves, 16)"
-     }
-    ],
-    "out": [
-     {
-      "item": "WATER_BUCKET",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "item": "BUCKET",
-      "count": 1
-     },
-     {
-      "item": "BLACKSTONE",
-      "count": 8
-     }
-    ],
-    "out": [
-     {
-      "item": "LAVA_BUCKET",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "item": "BUCKET",
-      "count": 1
-     },
-     {
-      "item": "BASALT",
-      "count": 12
-     }
-    ],
-    "out": [
-     {
-      "item": "LAVA_BUCKET",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "item": "BUCKET",
-      "count": 1
-     },
-     {
-      "item": "COBBLED_DEEPSLATE",
-      "count": 12
-     }
-    ],
-    "out": [
-     {
-      "item": "LAVA_BUCKET",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "item": "BUCKET",
-      "count": 1
-     },
-     {
-      "item": "DEEPSLATE",
-      "count": 10
-     }
-    ],
-    "out": [
-     {
-      "item": "LAVA_BUCKET",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "item": "BUCKET",
-      "count": 1
-     },
-     {
-      "item": "TUFF",
-      "count": 8
-     }
-    ],
-    "out": [
-     {
-      "item": "LAVA_BUCKET",
-      "count": 1
-     }
-    ]
-   }
-  ],
-  "FoodComposter": [
-   {
-    "seconds": 30,
-    "in": [
-     {
-      "sf": "ORGANIC_FOOD_WHEAT",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "FERTILIZER_WHEAT",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 30,
-    "in": [
-     {
-      "sf": "ORGANIC_FOOD_CARROT",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "FERTILIZER_CARROT",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 30,
-    "in": [
-     {
-      "sf": "ORGANIC_FOOD_POTATO",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "FERTILIZER_POTATO",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 30,
-    "in": [
-     {
-      "sf": "ORGANIC_FOOD_SEEDS",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "FERTILIZER_SEEDS",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 30,
-    "in": [
-     {
-      "sf": "ORGANIC_FOOD_BEETROOT",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "FERTILIZER_BEETROOT",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 30,
-    "in": [
-     {
-      "sf": "ORGANIC_FOOD_MELON",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "FERTILIZER_MELON",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 30,
-    "in": [
-     {
-      "sf": "ORGANIC_FOOD_APPLE",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "FERTILIZER_APPLE",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 30,
-    "in": [
-     {
-      "sf": "ORGANIC_FOOD_KELP",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "FERTILIZER_KELP",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 30,
-    "in": [
-     {
-      "sf": "ORGANIC_FOOD_COCOA",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "FERTILIZER_COCOA",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 30,
-    "in": [
-     {
-      "sf": "ORGANIC_FOOD_SWEET_BERRIES",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "FERTILIZER_SWEET_BERRIES",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 30,
-    "in": [
-     {
-      "sf": "ORGANIC_FOOD_SEAGRASS",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "FERTILIZER_SEAGRASS",
-      "count": 2
-     }
-    ]
-   }
-  ],
-  "FoodFabricator": [
-   {
-    "seconds": 12,
-    "in": [
-     {
-      "sf": "CAN",
-      "count": 1
-     },
-     {
-      "item": "WHEAT",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "ORGANIC_FOOD_WHEAT",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 12,
-    "in": [
-     {
-      "sf": "CAN",
-      "count": 1
-     },
-     {
-      "item": "CARROT",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "ORGANIC_FOOD_CARROT",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 12,
-    "in": [
-     {
-      "sf": "CAN",
-      "count": 1
-     },
-     {
-      "item": "POTATO",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "ORGANIC_FOOD_POTATO",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 12,
-    "in": [
-     {
-      "sf": "CAN",
-      "count": 1
-     },
-     {
-      "item": "WHEAT_SEEDS",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "ORGANIC_FOOD_SEEDS",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 12,
-    "in": [
-     {
-      "sf": "CAN",
-      "count": 1
-     },
-     {
-      "item": "BEETROOT",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "ORGANIC_FOOD_BEETROOT",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 12,
-    "in": [
-     {
-      "sf": "CAN",
-      "count": 1
-     },
-     {
-      "item": "MELON_SLICE",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "ORGANIC_FOOD_MELON",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 12,
-    "in": [
-     {
-      "sf": "CAN",
-      "count": 1
-     },
-     {
-      "item": "APPLE",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "ORGANIC_FOOD_APPLE",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 12,
-    "in": [
-     {
-      "sf": "CAN",
-      "count": 1
-     },
-     {
-      "item": "DRIED_KELP",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "ORGANIC_FOOD_KELP",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 12,
-    "in": [
-     {
-      "sf": "CAN",
-      "count": 1
-     },
-     {
-      "item": "COCOA_BEANS",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "ORGANIC_FOOD_COCOA",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 12,
-    "in": [
-     {
-      "sf": "CAN",
-      "count": 1
-     },
-     {
-      "item": "SWEET_BERRIES",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "ORGANIC_FOOD_SWEET_BERRIES",
-      "count": 2
-     }
-    ]
-   },
-   {
-    "seconds": 12,
-    "in": [
-     {
-      "sf": "CAN",
-      "count": 1
-     },
-     {
-      "item": "SEAGRASS",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "ORGANIC_FOOD_SEAGRASS",
-      "count": 2
-     }
-    ]
-   }
-  ],
-  "Freezer": [
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "item": "ICE",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "PACKED_ICE",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 6,
-    "in": [
-     {
-      "item": "PACKED_ICE",
-      "count": 9
-     }
-    ],
-    "out": [
-     {
-      "item": "BLUE_ICE",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 4,
-    "in": [
-     {
-      "item": "ICE",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "item": "PACKED_ICE",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 6,
-    "in": [
-     {
-      "item": "PACKED_ICE",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "item": "BLUE_ICE",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 2,
-    "in": [
-     {
-      "item": "WATER_BUCKET",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "item": "BUCKET",
-      "count": 1
-     },
-     {
-      "item": "ICE",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 8,
-    "in": [
-     {
-      "item": "LAVA_BUCKET",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "item": "BUCKET",
-      "count": 1
-     },
-     {
-      "item": "OBSIDIAN",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 8,
-    "in": [
-     {
-      "item": "BLUE_ICE",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "REACTOR_COLLANT_CELL",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 6,
-    "in": [
-     {
-      "item": "SNOW_BLOCK",
-      "count": 2
-     }
-    ],
-    "out": [
-     {
-      "item": "ICE",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 6,
-    "in": [
-     {
-      "item": "MAGMA_CREAM",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "item": "SLIME_BALL",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 6,
-    "in": [
-     {
-      "item": "MAGMA_BLOCK",
-      "count": 2
-     }
-    ],
-    "out": [
-     {
-      "item": "SLIME_BLOCK",
-      "count": 1
-     }
-    ]
-   }
-  ],
-  "HeatedPressureChamber": [
-   {
-    "seconds": 45,
-    "in": [
-     {
-      "sf": "BUCKET_OF_OIL",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "PLASTIC_SHEET",
-      "count": 8
-     }
-    ]
-   },
-   {
-    "seconds": 30,
-    "in": [
-     {
-      "sf": "GOLD_24K",
-      "count": 1
-     },
-     {
-      "sf": "URANIUM",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "BLISTERING_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 30,
-    "in": [
-     {
-      "sf": "BLISTERING_INGOT",
-      "count": 1
-     },
-     {
-      "sf": "CARBONADO",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "BLISTERING_INGOT_2",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 60,
-    "in": [
-     {
-      "sf": "BLISTERING_INGOT_2",
-      "count": 1
-     },
-     {
-      "item": "NETHER_STAR",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "BLISTERING_INGOT_3",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 90,
-    "in": [
-     {
-      "sf": "PLUTONIUM",
-      "count": 1
-     },
-     {
-      "sf": "URANIUM",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "BOOSTED_URANIUM",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 60,
-    "in": [
-     {
-      "sf": "NETHER_ICE",
-      "count": 1
-     },
-     {
-      "sf": "PLUTONIUM",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "ENRICHED_NETHER_ICE",
-      "count": 4
-     }
-    ]
-   },
-   {
-    "seconds": 45,
-    "in": [
-     {
-      "sf": "ENRICHED_NETHER_ICE",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "NETHER_ICE_COOLANT_CELL",
-      "count": 8
-     }
-    ]
-   },
-   {
-    "seconds": 8,
-    "in": [
-     {
-      "sf": "MAGNESIUM_DUST",
-      "count": 1
-     },
-     {
-      "sf": "SALT",
-      "count": 1
-     }
-    ],
-    "out": [
-     {
-      "sf": "MAGNESIUM_SALT",
-      "count": 1
-     }
-    ]
-   }
-  ],
-  "ElectricSmeltery": [
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "DAMASCUS_STEEL_INGOT"
-     },
-     {
-      "sf": "HARDENED_METAL_INGOT"
-     },
-     {
-      "sf": "CORINTHIAN_BRONZE_INGOT"
-     },
-     {
-      "sf": "SOLDER_INGOT"
-     },
-     {
-      "sf": "BILLON_INGOT"
-     },
-     {
-      "sf": "GOLD_24K"
-     }
-    ],
-    "out": [
-     {
-      "sf": "REINFORCED_ALLOY_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "DAMASCUS_STEEL_INGOT"
-     },
-     {
-      "sf": "DURALUMIN_INGOT"
-     },
-     {
-      "sf": "COMPRESSED_CARBON"
-     },
-     {
-      "sf": "ALUMINUM_BRONZE_INGOT"
-     }
-    ],
-    "out": [
-     {
-      "sf": "HARDENED_METAL_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "STEEL_INGOT"
-     },
-     {
-      "sf": "IRON_DUST"
-     },
-     {
-      "sf": "CARBON"
-     },
-     {
-      "item": "IRON_INGOT"
-     }
-    ],
-    "out": [
-     {
-      "sf": "DAMASCUS_STEEL_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "IRON_DUST"
-     },
-     {
-      "sf": "CARBON"
-     },
-     {
-      "item": "IRON_INGOT"
-     }
-    ],
-    "out": [
-     {
-      "sf": "STEEL_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "COPPER_DUST"
-     },
-     {
-      "sf": "TIN_DUST"
-     },
-     {
-      "sf": "COPPER_INGOT"
-     }
-    ],
-    "out": [
-     {
-      "sf": "BRONZE_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "ALUMINUM_DUST"
-     },
-     {
-      "sf": "COPPER_DUST"
-     },
-     {
-      "sf": "ALUMINUM_INGOT"
-     }
-    ],
-    "out": [
-     {
-      "sf": "DURALUMIN_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "SILVER_DUST"
-     },
-     {
-      "sf": "COPPER_DUST"
-     },
-     {
-      "sf": "SILVER_INGOT"
-     }
-    ],
-    "out": [
-     {
-      "sf": "BILLON_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "COPPER_DUST"
-     },
-     {
-      "sf": "ZINC_DUST"
-     },
-     {
-      "sf": "COPPER_INGOT"
-     }
-    ],
-    "out": [
-     {
-      "sf": "BRASS_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "ALUMINUM_DUST"
-     },
-     {
-      "sf": "BRASS_INGOT"
-     },
-     {
-      "sf": "ALUMINUM_INGOT"
-     }
-    ],
-    "out": [
-     {
-      "sf": "ALUMINUM_BRASS_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "ALUMINUM_DUST"
-     },
-     {
-      "sf": "BRONZE_INGOT"
-     },
-     {
-      "sf": "ALUMINUM_INGOT"
-     }
-    ],
-    "out": [
-     {
-      "sf": "ALUMINUM_BRONZE_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "SILVER_DUST"
-     },
-     {
-      "sf": "GOLD_DUST"
-     },
-     {
-      "sf": "COPPER_DUST"
-     },
-     {
-      "sf": "BRONZE_INGOT"
-     }
-    ],
-    "out": [
-     {
-      "sf": "CORINTHIAN_BRONZE_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "LEAD_DUST"
-     },
-     {
-      "sf": "TIN_DUST"
-     },
-     {
-      "sf": "LEAD_INGOT"
-     }
-    ],
-    "out": [
-     {
-      "sf": "SOLDER_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "ALUMINUM_DUST"
-     },
-     {
-      "item": "GLASS"
-     },
-     {
-      "item": "GLASS_PANE"
-     },
-     {
-      "sf": "ALUMINUM_INGOT"
-     },
-     {
-      "item": "LAPIS_LAZULI"
-     }
-    ],
-    "out": [
-     {
-      "sf": "SYNTHETIC_SAPPHIRE",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "SYNTHETIC_DIAMOND"
-     },
-     {
-      "sf": "CARBON_CHUNK"
-     },
-     {
-      "item": "GLASS_PANE"
-     }
-    ],
-    "out": [
-     {
-      "sf": "RAW_CARBONADO",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "IRON_DUST"
-     },
-     {
-      "item": "IRON_INGOT"
-     },
-     {
-      "sf": "COPPER_DUST"
-     }
-    ],
-    "out": [
-     {
-      "sf": "NICKEL_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "IRON_DUST"
-     },
-     {
-      "sf": "COPPER_DUST"
-     },
-     {
-      "sf": "NICKEL_INGOT"
-     }
-    ],
-    "out": [
-     {
-      "sf": "COBALT_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "item": "IRON_INGOT"
-     },
-     {
-      "sf": "IRON_DUST"
-     },
-     {
-      "sf": "SILICON"
-     }
-    ],
-    "out": [
-     {
-      "sf": "FERROSILICON",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "COPPER_DUST"
-     }
-    ],
-    "out": [
-     {
-      "sf": "COPPER_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "TIN_DUST"
-     }
-    ],
-    "out": [
-     {
-      "sf": "TIN_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "SILVER_DUST"
-     }
-    ],
-    "out": [
-     {
-      "sf": "SILVER_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "LEAD_DUST"
-     }
-    ],
-    "out": [
-     {
-      "sf": "LEAD_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "ALUMINUM_DUST"
-     }
-    ],
-    "out": [
-     {
-      "sf": "ALUMINUM_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "ZINC_DUST"
-     }
-    ],
-    "out": [
-     {
-      "sf": "ZINC_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "MAGNESIUM_DUST"
-     }
-    ],
-    "out": [
-     {
-      "sf": "MAGNESIUM_INGOT",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "GOLD_DUST"
-     },
-     {
-      "sf": "GOLD_22K"
-     }
-    ],
-    "out": [
-     {
-      "sf": "GOLD_24K",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "GOLD_DUST"
-     },
-     {
-      "sf": "GOLD_20K"
-     }
-    ],
-    "out": [
-     {
-      "sf": "GOLD_22K",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "GOLD_DUST"
-     },
-     {
-      "sf": "GOLD_18K"
-     }
-    ],
-    "out": [
-     {
-      "sf": "GOLD_20K",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "GOLD_DUST"
-     },
-     {
-      "sf": "GOLD_16K"
-     }
-    ],
-    "out": [
-     {
-      "sf": "GOLD_18K",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "GOLD_DUST"
-     },
-     {
-      "sf": "GOLD_14K"
-     }
-    ],
-    "out": [
-     {
-      "sf": "GOLD_16K",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "GOLD_DUST"
-     },
-     {
-      "sf": "GOLD_12K"
-     }
-    ],
-    "out": [
-     {
-      "sf": "GOLD_14K",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "GOLD_DUST"
-     },
-     {
-      "sf": "GOLD_10K"
-     }
-    ],
-    "out": [
-     {
-      "sf": "GOLD_12K",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "GOLD_DUST"
-     },
-     {
-      "sf": "GOLD_8K"
-     }
-    ],
-    "out": [
-     {
-      "sf": "GOLD_10K",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "GOLD_DUST"
-     },
-     {
-      "sf": "GOLD_6K"
-     }
-    ],
-    "out": [
-     {
-      "sf": "GOLD_8K",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "GOLD_DUST"
-     },
-     {
-      "sf": "GOLD_4K"
-     }
-    ],
-    "out": [
-     {
-      "sf": "GOLD_6K",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "GOLD_DUST"
-     }
-    ],
-    "out": [
-     {
-      "sf": "GOLD_4K",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "item": "QUARTZ_BLOCK"
-     }
-    ],
-    "out": [
-     {
-      "sf": "SILICON",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "GOLD_24K"
-     },
-     {
-      "sf": "IRON_DUST"
-     }
-    ],
-    "out": [
-     {
-      "sf": "GILDED_IRON",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "SYNTHETIC_SAPPHIRE"
-     },
-     {
-      "sf": "ALUMINUM_DUST"
-     },
-     {
-      "sf": "ALUMINUM_INGOT"
-     },
-     {
-      "item": "GLASS_PANE"
-     }
-    ],
-    "out": [
-     {
-      "sf": "SYNTHETIC_EMERALD",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "item": "REDSTONE"
-     },
-     {
-      "item": "REDSTONE_BLOCK"
-     },
-     {
-      "sf": "FERROSILICON"
-     },
-     {
-      "sf": "HARDENED_METAL_INGOT"
-     }
-    ],
-    "out": [
-     {
-      "sf": "REDSTONE_ALLOY",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "NICKEL_INGOT"
-     },
-     {
-      "sf": "ALUMINUM_DUST"
-     },
-     {
-      "sf": "IRON_DUST"
-     },
-     {
-      "sf": "COBALT_INGOT"
-     }
-    ],
-    "out": [
-     {
-      "sf": "MAGNET",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "sf": "CHRISTMAS_CHOCOLATE_MILK"
-     }
-    ],
-    "out": [
-     {
-      "sf": "CHRISTMAS_HOT_CHOCOLATE",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "seconds": 10,
-    "in": [
-     {
-      "item": "SUGAR"
-     },
-     {
-      "item": "SUGAR"
-     }
-    ],
-    "out": [
-     {
-      "sf": "CHRISTMAS_CARAMEL",
-      "count": 1
-     }
-    ]
-   }
-  ]
- },
- "fuels": {
-  "BioGenerator": [
-   {
-    "item": "ROTTEN_FLESH",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "SPIDER_EYE",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "BONE",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "STRING",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "APPLE",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "item": "MELON_SLICE",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "item": "MELON",
-    "count": 1,
-    "seconds": 27
-   },
-   {
-    "item": "PUMPKIN",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "item": "PUMPKIN_SEEDS",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "item": "MELON_SEEDS",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "item": "WHEAT",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "item": "WHEAT_SEEDS",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "item": "CARROT",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "item": "POTATO",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "item": "SUGAR_CANE",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "item": "NETHER_WART",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "item": "RED_MUSHROOM",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "BROWN_MUSHROOM",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "VINE",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "CACTUS",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "LILY_PAD",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "CHORUS_FRUIT",
-    "count": 1,
-    "seconds": 8
-   },
-   {
-    "item": "KELP",
-    "count": 1,
-    "seconds": 1
-   },
-   {
-    "item": "DRIED_KELP",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "DRIED_KELP_BLOCK",
-    "count": 1,
-    "seconds": 20
-   },
-   {
-    "item": "SEAGRASS",
-    "count": 1,
-    "seconds": 1
-   },
-   {
-    "item": "SEA_PICKLE",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "BAMBOO",
-    "count": 1,
-    "seconds": 1
-   },
-   {
-    "item": "SWEET_BERRIES",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "COCOA_BEANS",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "BEETROOT",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "item": "BEETROOT_SEEDS",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "unknown": "new ItemStack(m)",
-    "seconds": 1
-   },
-   {
-    "item": "HONEYCOMB",
-    "count": 1,
-    "seconds": 4
-   },
-   {
-    "item": "HONEYCOMB_BLOCK",
-    "count": 1,
-    "seconds": 40
-   },
-   {
-    "item": "SHROOMLIGHT",
-    "count": 1,
-    "seconds": 4
-   },
-   {
-    "item": "CRIMSON_FUNGUS",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "WARPED_FUNGUS",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "sf": "STRANGE_NETHER_GOO",
-    "count": 1,
-    "seconds": 16
-   },
-   {
-    "item": "GLOW_BERRIES",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "SMALL_DRIPLEAF",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "item": "BIG_DRIPLEAF",
-    "count": 1,
-    "seconds": 3
-   },
-   {
-    "item": "GLOW_LICHEN",
-    "count": 1,
-    "seconds": 2
-   },
-   {
-    "item": "SPORE_BLOSSOM",
-    "count": 1,
-    "seconds": 20
-   },
-   {
-    "unknown": "new ItemStack(m)",
-    "seconds": 1
-   },
-   {
-    "unknown": "new ItemStack(m)",
-    "seconds": 1
-   },
-   {
-    "unknown": "new ItemStack(m)",
-    "seconds": 2
-   },
-   {
-    "unknown": "new ItemStack(m)",
-    "seconds": 2
-   },
-   {
-    "tag": "SMALL_FLOWERS",
-    "seconds": 1
-   },
-   {
-    "tag": "LEAVES",
-    "seconds": 1
-   },
-   {
-    "tag": "SAPLINGS",
-    "seconds": 1
-   },
-   {
-    "tag": "CORALS",
-    "seconds": 2
-   },
-   {
-    "tag": "CORAL_BLOCKS",
-    "seconds": 2
-   }
-  ],
-  "CoalGenerator": [
-   {
-    "item": "COAL_BLOCK",
-    "count": 1,
-    "seconds": 80
-   },
-   {
-    "item": "BLAZE_ROD",
-    "count": 1,
-    "seconds": 12
-   },
-   {
-    "item": "DRIED_KELP_BLOCK",
-    "count": 1,
-    "seconds": 20
-   },
-   {
-    "unknown": "new ItemStack(mat)",
-    "seconds": 5
-   },
-   {
-    "item": "COAL",
-    "count": 1,
-    "seconds": 8
-   },
-   {
-    "item": "CHARCOAL",
-    "count": 1,
-    "seconds": 8
-   },
-   {
-    "unknown": "new ItemStack(mat)",
-    "seconds": 4
-   },
-   {
-    "unknown": "new ItemStack(mat)",
-    "seconds": 1
-   },
-   {
-    "unknown": "new ItemStack(mat)",
-    "seconds": 1
-   },
-   {
-    "unknown": "new ItemStack(mat)",
-    "seconds": 1
-   },
-   {
-    "unknown": "new ItemStack(mat)",
-    "seconds": 1
-   },
-   {
-    "unknown": "new ItemStack(mat)",
-    "seconds": 3
-   },
-   {
-    "unknown": "new ItemStack(mat)",
-    "seconds": 2
-   },
-   {
-    "unknown": "new ItemStack(mat)",
-    "seconds": 2
-   },
-   {
-    "unknown": "new ItemStack(mat)",
-    "seconds": 2
-   },
-   {
-    "tag": "ITEMS_BOATS",
-    "seconds": 5
-   },
-   {
-    "tag": "LOGS",
-    "seconds": 4
-   },
-   {
-    "tag": "PLANKS",
-    "seconds": 1
-   },
-   {
-    "tag": "WOODEN_SLABS",
-    "seconds": 1
-   },
-   {
-    "tag": "WOODEN_BUTTONS",
-    "seconds": 1
-   },
-   {
-    "tag": "WOODEN_FENCES",
-    "seconds": 1
-   },
-   {
-    "tag": "WOODEN_TRAPDOORS",
-    "seconds": 3
-   },
-   {
-    "tag": "WOODEN_PRESSURE_PLATES",
-    "seconds": 2
-   },
-   {
-    "tag": "WOODEN_DOORS",
-    "seconds": 2
-   },
-   {
-    "tag": "STANDING_SIGNS",
-    "seconds": 2
-   }
-  ],
-  "CombustionGenerator": [
-   {
-    "sf": "BUCKET_OF_OIL",
-    "count": 1,
-    "seconds": 30
-   },
-   {
-    "sf": "BUCKET_OF_FUEL",
-    "count": 1,
-    "seconds": 90
-   }
-  ],
-  "LavaGenerator": [
-   {
-    "item": "LAVA_BUCKET",
-    "count": 1,
-    "seconds": 40
-   }
-  ],
-  "MagnesiumGenerator": [
-   {
-    "sf": "MAGNESIUM_SALT",
-    "count": 1,
-    "seconds": 20
-   }
-  ],
-  "NetherStarReactor": [
-   {
-    "item": "NETHER_STAR",
-    "count": 1,
-    "seconds": 1800
-   }
-  ],
-  "NuclearReactor": [
-   {
-    "sf": "URANIUM",
-    "count": 1,
-    "seconds": 1200,
-    "byproduct": {
-     "sf": "NEPTUNIUM",
-     "count": 1
+  "machineConfig": {
+    "CHARGING_BENCH": {
+      "capacity": 128,
+      "energy": 10,
+      "speed": 1,
+      "class": "ChargingBench"
+    },
+    "ELECTRIC_FURNACE": {
+      "capacity": 64,
+      "energy": 2,
+      "speed": 1,
+      "class": "ElectricFurnace"
+    },
+    "ELECTRIC_FURNACE_2": {
+      "capacity": 128,
+      "energy": 3,
+      "speed": 2,
+      "class": "ElectricFurnace"
+    },
+    "ELECTRIC_FURNACE_3": {
+      "capacity": 128,
+      "energy": 5,
+      "speed": 4,
+      "class": "ElectricFurnace"
+    },
+    "ELECTRIC_GOLD_PAN": {
+      "capacity": 128,
+      "energy": 1,
+      "speed": 1,
+      "class": "ElectricGoldPan"
+    },
+    "ELECTRIC_GOLD_PAN_2": {
+      "capacity": 128,
+      "energy": 2,
+      "speed": 3,
+      "class": "ElectricGoldPan"
+    },
+    "ELECTRIC_GOLD_PAN_3": {
+      "capacity": 512,
+      "energy": 7,
+      "speed": 10,
+      "class": "ElectricGoldPan"
+    },
+    "ELECTRIC_DUST_WASHER": {
+      "capacity": 128,
+      "energy": 3,
+      "speed": 1,
+      "class": "ElectricDustWasher"
+    },
+    "ELECTRIC_DUST_WASHER_2": {
+      "capacity": 128,
+      "energy": 5,
+      "speed": 2,
+      "class": "ElectricDustWasher"
+    },
+    "ELECTRIC_DUST_WASHER_3": {
+      "capacity": 512,
+      "energy": 15,
+      "speed": 10,
+      "class": "ElectricDustWasher"
+    },
+    "ELECTRIC_INGOT_FACTORY": {
+      "capacity": 256,
+      "energy": 4,
+      "speed": 1,
+      "class": "ElectricIngotFactory"
+    },
+    "ELECTRIC_INGOT_FACTORY_2": {
+      "capacity": 256,
+      "energy": 7,
+      "speed": 2,
+      "class": "ElectricIngotFactory"
+    },
+    "ELECTRIC_INGOT_FACTORY_3": {
+      "capacity": 512,
+      "energy": 20,
+      "speed": 8,
+      "class": "ElectricIngotFactory"
+    },
+    "ELECTRIFIED_CRUCIBLE": {
+      "capacity": 1024,
+      "energy": 24,
+      "speed": 1,
+      "class": "ElectrifiedCrucible"
+    },
+    "ELECTRIFIED_CRUCIBLE_2": {
+      "capacity": 1024,
+      "energy": 40,
+      "speed": 2,
+      "class": "ElectrifiedCrucible"
+    },
+    "ELECTRIFIED_CRUCIBLE_3": {
+      "capacity": 1024,
+      "energy": 60,
+      "speed": 4,
+      "class": "ElectrifiedCrucible"
+    },
+    "ELECTRIC_ORE_GRINDER": {
+      "capacity": 128,
+      "energy": 6,
+      "speed": 1,
+      "class": "ElectricOreGrinder"
+    },
+    "ELECTRIC_ORE_GRINDER_2": {
+      "capacity": 512,
+      "energy": 15,
+      "speed": 4,
+      "class": "ElectricOreGrinder"
+    },
+    "ELECTRIC_ORE_GRINDER_3": {
+      "capacity": 1024,
+      "energy": 45,
+      "speed": 10,
+      "class": "ElectricOreGrinder"
+    },
+    "HEATED_PRESSURE_CHAMBER": {
+      "capacity": 128,
+      "energy": 5,
+      "speed": 1,
+      "class": "HeatedPressureChamber"
+    },
+    "HEATED_PRESSURE_CHAMBER_2": {
+      "capacity": 256,
+      "energy": 22,
+      "speed": 5,
+      "class": "HeatedPressureChamber"
+    },
+    "ELECTRIC_INGOT_PULVERIZER": {
+      "capacity": 512,
+      "energy": 7,
+      "speed": 1,
+      "class": "ElectricIngotPulverizer"
+    },
+    "AUTO_DRIER": {
+      "capacity": 128,
+      "energy": 5,
+      "speed": 1,
+      "class": "AutoDrier"
+    },
+    "AUTO_BREWER": {
+      "capacity": 128,
+      "energy": 6,
+      "speed": 1,
+      "class": "AutoBrewer"
+    },
+    "ELECTRIC_PRESS": {
+      "capacity": 256,
+      "energy": 8,
+      "speed": 1,
+      "class": "ElectricPress"
+    },
+    "ELECTRIC_PRESS_2": {
+      "capacity": 1024,
+      "energy": 20,
+      "speed": 3,
+      "class": "ElectricPress"
+    },
+    "AUTO_ENCHANTER": {
+      "capacity": 128,
+      "energy": 9,
+      "speed": 1,
+      "class": "AutoEnchanter"
+    },
+    "AUTO_ENCHANTER_2": {
+      "capacity": 1024,
+      "energy": 24,
+      "speed": 3,
+      "class": "AutoEnchanter"
+    },
+    "AUTO_DISENCHANTER": {
+      "capacity": 128,
+      "energy": 9,
+      "speed": 1,
+      "class": "AutoDisenchanter"
+    },
+    "AUTO_DISENCHANTER_2": {
+      "capacity": 1024,
+      "energy": 24,
+      "speed": 3,
+      "class": "AutoDisenchanter"
+    },
+    "AUTO_ANVIL": {
+      "capacity": 128,
+      "energy": 12,
+      "speed": 1,
+      "class": "AutoAnvil"
+    },
+    "AUTO_ANVIL_2": {
+      "capacity": 256,
+      "energy": 16,
+      "speed": 1,
+      "class": "AutoAnvil"
+    },
+    "BOOK_BINDER": {
+      "capacity": 256,
+      "energy": 16,
+      "speed": 1,
+      "class": "BookBinder"
+    },
+    "GPS_TRANSMITTER": {
+      "capacity": 0,
+      "energy": 1,
+      "speed": 1,
+      "class": "GPSTransmitter"
+    },
+    "GPS_TRANSMITTER_2": {
+      "capacity": 0,
+      "energy": 3,
+      "speed": 1,
+      "class": "GPSTransmitter"
+    },
+    "GPS_TRANSMITTER_3": {
+      "capacity": 0,
+      "energy": 11,
+      "speed": 1,
+      "class": "GPSTransmitter"
+    },
+    "GPS_TRANSMITTER_4": {
+      "capacity": 0,
+      "energy": 43,
+      "speed": 1,
+      "class": "GPSTransmitter"
+    },
+    "OIL_PUMP": {
+      "capacity": 256,
+      "energy": 14,
+      "speed": 1,
+      "class": "OilPump"
+    },
+    "GEO_MINER": {
+      "capacity": 512,
+      "energy": 24,
+      "speed": 1,
+      "class": "GEOMiner"
+    },
+    "REFINERY": {
+      "capacity": 256,
+      "energy": 16,
+      "speed": 1,
+      "class": "Refinery"
+    },
+    "FOOD_FABRICATOR": {
+      "capacity": 256,
+      "energy": 7,
+      "speed": 1,
+      "class": "FoodFabricator"
+    },
+    "FOOD_FABRICATOR_2": {
+      "capacity": 512,
+      "energy": 24,
+      "speed": 6,
+      "class": "FoodFabricator"
+    },
+    "FOOD_COMPOSTER": {
+      "capacity": 256,
+      "energy": 8,
+      "speed": 1,
+      "class": "FoodComposter"
+    },
+    "FOOD_COMPOSTER_2": {
+      "capacity": 512,
+      "energy": 26,
+      "speed": 10,
+      "class": "FoodComposter"
+    },
+    "CROP_GROWTH_ACCELERATOR": {
+      "capacity": 0,
+      "energy": 25,
+      "speed": 1,
+      "class": "CropGrowthAccelerator"
+    },
+    "CROP_GROWTH_ACCELERATOR_2": {
+      "capacity": 0,
+      "energy": 30,
+      "speed": 1,
+      "class": "CropGrowthAccelerator"
+    },
+    "FREEZER": {
+      "capacity": 256,
+      "energy": 9,
+      "speed": 1,
+      "class": "Freezer"
+    },
+    "FREEZER_2": {
+      "capacity": 256,
+      "energy": 15,
+      "speed": 2,
+      "class": "Freezer"
+    },
+    "FREEZER_3": {
+      "capacity": 256,
+      "energy": 21,
+      "speed": 3,
+      "class": "Freezer"
+    },
+    "CARBON_PRESS": {
+      "capacity": 256,
+      "energy": 10,
+      "speed": 1,
+      "class": "CarbonPress"
+    },
+    "CARBON_PRESS_2": {
+      "capacity": 512,
+      "energy": 25,
+      "speed": 3,
+      "class": "CarbonPress"
+    },
+    "CARBON_PRESS_3": {
+      "capacity": 512,
+      "energy": 90,
+      "speed": 15,
+      "class": "CarbonPress"
+    },
+    "ELECTRIC_SMELTERY": {
+      "capacity": 512,
+      "energy": 10,
+      "speed": 1,
+      "class": "ElectricSmeltery"
+    },
+    "ELECTRIC_SMELTERY_2": {
+      "capacity": 1024,
+      "energy": 20,
+      "speed": 3,
+      "class": "ElectricSmeltery"
+    },
+    "VANILLA_AUTO_CRAFTER": {
+      "capacity": 256,
+      "energy": 16,
+      "speed": 1,
+      "class": "VanillaAutoCrafter"
+    },
+    "ENHANCED_AUTO_CRAFTER": {
+      "capacity": 256,
+      "energy": 16,
+      "speed": 1,
+      "class": "EnhancedAutoCrafter"
+    },
+    "ARMOR_AUTO_CRAFTER": {
+      "capacity": 256,
+      "energy": 32,
+      "speed": 1,
+      "class": "ArmorAutoCrafter"
+    },
+    "PRODUCE_COLLECTOR": {
+      "capacity": 256,
+      "energy": 16,
+      "speed": 1,
+      "class": "ProduceCollector"
+    },
+    "IRON_GOLEM_ASSEMBLER": {
+      "capacity": 4096,
+      "energy": 2048,
+      "speed": 1,
+      "class": "IronGolemAssembler"
+    },
+    "WITHER_ASSEMBLER": {
+      "capacity": 4096,
+      "energy": 4096,
+      "speed": 1,
+      "class": "WitherAssembler"
+    },
+    "BLOCKREDUCER": {
+      "capacity": 192,
+      "energy": 64,
+      "speed": 1,
+      "class": "BlockReducer"
+    },
+    "BLOCKEXPANDER": {
+      "capacity": 192,
+      "energy": 64,
+      "speed": 1,
+      "class": "BlockExpander"
+    },
+    "AV_EXP_CRYSTALLIZER": {
+      "capacity": 64,
+      "energy": 16,
+      "speed": 1,
+      "class": "AVExpCrystallizer"
+    },
+    "AV_PLANT_INFUSION_CHAMBER": {
+      "capacity": 128,
+      "energy": 32,
+      "speed": 1,
+      "class": "AVPlantInfusion"
+    },
+    "MACERATOR": {
+      "capacity": 3845,
+      "energy": 769,
+      "speed": 1,
+      "class": "LitexMacerator"
+    },
+    "CONVER": {
+      "capacity": 3845,
+      "energy": 769,
+      "speed": 1,
+      "class": "LitexConverter"
+    },
+    "RUBBER_SYNTHESIZER": {
+      "capacity": 3845,
+      "energy": 769,
+      "speed": 1,
+      "class": "LitexRubberSynth"
+    },
+    "CLT_GARDEN_CLOCHE": {
+      "capacity": 1000,
+      "energy": 100,
+      "speed": 1,
+      "class": "GardenCloche"
     }
-   },
-   {
-    "sf": "NEPTUNIUM",
-    "count": 1,
-    "seconds": 600,
-    "byproduct": {
-     "sf": "PLUTONIUM",
-     "count": 1
+  },
+  "generators": {
+    "SOLAR_GENERATOR": {
+      "day": 2,
+      "night": 0,
+      "capacity": 0,
+      "kind": "solar"
+    },
+    "SOLAR_GENERATOR_2": {
+      "day": 8,
+      "night": 0,
+      "capacity": 0,
+      "kind": "solar"
+    },
+    "SOLAR_GENERATOR_3": {
+      "day": 32,
+      "night": 0,
+      "capacity": 0,
+      "kind": "solar"
+    },
+    "SOLAR_GENERATOR_4": {
+      "day": 128,
+      "night": 64,
+      "capacity": 0,
+      "kind": "solar"
+    },
+    "COAL_GENERATOR": {
+      "production": 8,
+      "capacity": 64,
+      "kind": "CoalGenerator"
+    },
+    "COAL_GENERATOR_2": {
+      "production": 15,
+      "capacity": 256,
+      "kind": "CoalGenerator"
+    },
+    "BIO_REACTOR": {
+      "production": 4,
+      "capacity": 128,
+      "kind": "BioGenerator"
+    },
+    "MAGNESIUM_GENERATOR": {
+      "production": 18,
+      "capacity": 128,
+      "kind": "MagnesiumGenerator"
+    },
+    "LAVA_GENERATOR": {
+      "production": 10,
+      "capacity": 512,
+      "kind": "LavaGenerator"
+    },
+    "LAVA_GENERATOR_2": {
+      "production": 20,
+      "capacity": 1024,
+      "kind": "LavaGenerator"
+    },
+    "COMBUSTION_REACTOR": {
+      "production": 12,
+      "capacity": 256,
+      "kind": "CombustionGenerator"
+    },
+    "NUCLEAR_REACTOR": {
+      "production": 250,
+      "capacity": 16384,
+      "kind": "NuclearReactor"
+    },
+    "NETHERSTAR_REACTOR": {
+      "production": 512,
+      "capacity": 32768,
+      "kind": "NetherStarReactor"
     }
-   },
-   {
-    "sf": "BOOSTED_URANIUM",
-    "count": 1,
-    "seconds": 1500
-   }
-  ]
- },
- "classes": {
-  "CHARGING_BENCH": "ChargingBench",
-  "ELECTRIC_FURNACE": "ElectricFurnace",
-  "ELECTRIC_FURNACE_2": "ElectricFurnace",
-  "ELECTRIC_FURNACE_3": "ElectricFurnace",
-  "ELECTRIC_GOLD_PAN": "ElectricGoldPan",
-  "ELECTRIC_GOLD_PAN_2": "ElectricGoldPan",
-  "ELECTRIC_GOLD_PAN_3": "ElectricGoldPan",
-  "ELECTRIC_DUST_WASHER": "ElectricDustWasher",
-  "ELECTRIC_DUST_WASHER_2": "ElectricDustWasher",
-  "ELECTRIC_DUST_WASHER_3": "ElectricDustWasher",
-  "ELECTRIC_INGOT_FACTORY": "ElectricIngotFactory",
-  "ELECTRIC_INGOT_FACTORY_2": "ElectricIngotFactory",
-  "ELECTRIC_INGOT_FACTORY_3": "ElectricIngotFactory",
-  "ELECTRIFIED_CRUCIBLE": "ElectrifiedCrucible",
-  "ELECTRIFIED_CRUCIBLE_2": "ElectrifiedCrucible",
-  "ELECTRIFIED_CRUCIBLE_3": "ElectrifiedCrucible",
-  "ELECTRIC_ORE_GRINDER": "ElectricOreGrinder",
-  "ELECTRIC_ORE_GRINDER_2": "ElectricOreGrinder",
-  "ELECTRIC_ORE_GRINDER_3": "ElectricOreGrinder",
-  "HEATED_PRESSURE_CHAMBER": "HeatedPressureChamber",
-  "HEATED_PRESSURE_CHAMBER_2": "HeatedPressureChamber",
-  "ELECTRIC_INGOT_PULVERIZER": "ElectricIngotPulverizer",
-  "AUTO_DRIER": "AutoDrier",
-  "AUTO_BREWER": "AutoBrewer",
-  "ELECTRIC_PRESS": "ElectricPress",
-  "ELECTRIC_PRESS_2": "ElectricPress",
-  "AUTO_ENCHANTER": "AutoEnchanter",
-  "AUTO_ENCHANTER_2": "AutoEnchanter",
-  "AUTO_DISENCHANTER": "AutoDisenchanter",
-  "AUTO_DISENCHANTER_2": "AutoDisenchanter",
-  "AUTO_ANVIL": "AutoAnvil",
-  "AUTO_ANVIL_2": "AutoAnvil",
-  "BOOK_BINDER": "BookBinder",
-  "GPS_TRANSMITTER": "GPSTransmitter",
-  "GPS_TRANSMITTER_2": "GPSTransmitter",
-  "GPS_TRANSMITTER_3": "GPSTransmitter",
-  "GPS_TRANSMITTER_4": "GPSTransmitter",
-  "OIL_PUMP": "OilPump",
-  "GEO_MINER": "GEOMiner",
-  "REFINERY": "Refinery",
-  "FOOD_FABRICATOR": "FoodFabricator",
-  "FOOD_FABRICATOR_2": "FoodFabricator",
-  "FOOD_COMPOSTER": "FoodComposter",
-  "FOOD_COMPOSTER_2": "FoodComposter",
-  "CROP_GROWTH_ACCELERATOR": "CropGrowthAccelerator",
-  "CROP_GROWTH_ACCELERATOR_2": "CropGrowthAccelerator",
-  "FREEZER": "Freezer",
-  "FREEZER_2": "Freezer",
-  "FREEZER_3": "Freezer",
-  "CARBON_PRESS": "CarbonPress",
-  "CARBON_PRESS_2": "CarbonPress",
-  "CARBON_PRESS_3": "CarbonPress",
-  "ELECTRIC_SMELTERY": "ElectricSmeltery",
-  "ELECTRIC_SMELTERY_2": "ElectricSmeltery",
-  "VANILLA_AUTO_CRAFTER": "VanillaAutoCrafter",
-  "ENHANCED_AUTO_CRAFTER": "EnhancedAutoCrafter",
-  "ARMOR_AUTO_CRAFTER": "ArmorAutoCrafter",
-  "PRODUCE_COLLECTOR": "ProduceCollector",
-  "IRON_GOLEM_ASSEMBLER": "IronGolemAssembler",
-  "WITHER_ASSEMBLER": "WitherAssembler"
- },
- "gadgets": {
-  "DURALUMIN_JETPACK": {
-   "thrust": 0.35,
-   "capacity": 20.0
   },
-  "SOLDER_JETPACK": {
-   "thrust": 0.4,
-   "capacity": 30.0
+  "capacitors": {
+    "SMALL_CAPACITOR": 128,
+    "MEDIUM_CAPACITOR": 512,
+    "BIG_CAPACITOR": 1024,
+    "LARGE_CAPACITOR": 8192,
+    "CARBONADO_EDGED_CAPACITOR": 65536,
+    "ENERGIZED_CAPACITOR": 524288
   },
-  "BILLON_JETPACK": {
-   "thrust": 0.45,
-   "capacity": 45.0
+  "machineRecipes": {
+    "CarbonPress": [
+      {
+        "seconds": 15,
+        "in": [
+          {
+            "item": "CHARCOAL",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "item": "COAL",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 20,
+        "in": [
+          {
+            "item": "COAL",
+            "count": 8
+          }
+        ],
+        "out": [
+          {
+            "sf": "CARBON",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 180,
+        "in": [
+          {
+            "item": "COAL_BLOCK",
+            "count": 8
+          }
+        ],
+        "out": [
+          {
+            "sf": "CARBON",
+            "count": 9
+          }
+        ]
+      },
+      {
+        "seconds": 30,
+        "in": [
+          {
+            "sf": "CARBON",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "sf": "COMPRESSED_CARBON",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 60,
+        "in": [
+          {
+            "sf": "CARBON_CHUNK",
+            "count": 1
+          },
+          {
+            "sf": "SYNTHETIC_DIAMOND",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "RAW_CARBONADO",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 60,
+        "in": [
+          {
+            "sf": "CARBON_CHUNK",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "SYNTHETIC_DIAMOND",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 90,
+        "in": [
+          {
+            "sf": "RAW_CARBONADO",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "CARBONADO",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "ElectricFurnace": [
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "unknown": "new ItemStack(input)"
+          }
+        ],
+        "out": [
+          {
+            "unknown": "recipe.getResult()"
+          }
+        ]
+      }
+    ],
+    "ElectricPress": [
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "sf": "STONE_CHUNK",
+            "count": 3
+          }
+        ],
+        "out": [
+          {
+            "item": "COBBLESTONE",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "item": "FLINT",
+            "count": 6
+          }
+        ],
+        "out": [
+          {
+            "item": "COBBLESTONE",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "in": [
+          {
+            "item": "GLASS",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "item": "GLASS_PANE",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "item": "SNOWBALL",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "item": "SNOW_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "item": "MAGMA_CREAM",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "item": "MAGMA_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "item": "SLIME_BALL",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "SLIME_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 3,
+        "in": [
+          {
+            "item": "DRIED_KELP",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "DRIED_KELP_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 3,
+        "in": [
+          {
+            "item": "BONE_MEAL",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "BONE_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 3,
+        "in": [
+          {
+            "item": "CLAY_BALL",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "item": "CLAY",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 3,
+        "in": [
+          {
+            "item": "BRICK",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "item": "BRICKS",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "in": [
+          {
+            "sf": "COPPER_INGOT",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "COPPER_WIRE",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "seconds": 16,
+        "in": [
+          {
+            "sf": "STEEL_INGOT",
+            "count": 8
+          }
+        ],
+        "out": [
+          {
+            "sf": "STEEL_PLATE",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 18,
+        "in": [
+          {
+            "sf": "REINFORCED_ALLOY_INGOT",
+            "count": 8
+          }
+        ],
+        "out": [
+          {
+            "sf": "REINFORCED_PLATE",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "NETHER_WART",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "MAGIC_LUMP_1",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "MAGIC_LUMP_1",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "sf": "MAGIC_LUMP_2",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 12,
+        "in": [
+          {
+            "sf": "MAGIC_LUMP_2",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "sf": "MAGIC_LUMP_3",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "ENDER_EYE",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "ENDER_LUMP_1",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 12,
+        "in": [
+          {
+            "sf": "ENDER_LUMP_1",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "sf": "ENDER_LUMP_2",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 14,
+        "in": [
+          {
+            "sf": "ENDER_LUMP_2",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "sf": "ENDER_LUMP_3",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 18,
+        "in": [
+          {
+            "sf": "TINY_URANIUM",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "sf": "SMALL_URANIUM",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 24,
+        "in": [
+          {
+            "sf": "SMALL_URANIUM",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "sf": "URANIUM",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "item": "QUARTZ",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "item": "QUARTZ_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "item": "IRON_NUGGET",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "IRON_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "item": "GOLD_NUGGET",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "GOLD_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "item": "COAL",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "COAL_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "item": "SAND",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "item": "SANDSTONE",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "item": "RED_SAND",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "item": "RED_SANDSTONE",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "in": [
+          {
+            "item": "IRON_INGOT",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "IRON_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "in": [
+          {
+            "item": "GOLD_INGOT",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "GOLD_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "in": [
+          {
+            "item": "REDSTONE",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "REDSTONE_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "in": [
+          {
+            "item": "LAPIS_LAZULI",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "LAPIS_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "EMERALD",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "EMERALD_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "DIAMOND",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "DIAMOND_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 16,
+        "in": [
+          {
+            "item": "NETHERITE_INGOT",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "NETHERITE_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "item": "AMETHYST_SHARD",
+            "count": 4
+          }
+        ],
+        "out": [
+          {
+            "item": "AMETHYST_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "in": [
+          {
+            "item": "COPPER_INGOT",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "COPPER_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "in": [
+          {
+            "item": "RAW_IRON",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "RAW_IRON_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "in": [
+          {
+            "item": "RAW_GOLD",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "RAW_GOLD_BLOCK",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 5,
+        "in": [
+          {
+            "item": "RAW_COPPER",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "RAW_COPPER_BLOCK",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "ElectrifiedCrucible": [
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "COBBLESTONE",
+            "count": 16
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "NETHERRACK",
+            "count": 16
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "STONE",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "OBSIDIAN",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "unknown": "new ItemStack(terracotta, 12)"
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "unknown": "new ItemStack(leaves, 16)"
+          }
+        ],
+        "out": [
+          {
+            "item": "WATER_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "BLACKSTONE",
+            "count": 8
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "BASALT",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "COBBLED_DEEPSLATE",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "DEEPSLATE",
+            "count": 10
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "TUFF",
+            "count": 8
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "FoodComposter": [
+      {
+        "seconds": 30,
+        "in": [
+          {
+            "sf": "ORGANIC_FOOD_WHEAT",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "FERTILIZER_WHEAT",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 30,
+        "in": [
+          {
+            "sf": "ORGANIC_FOOD_CARROT",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "FERTILIZER_CARROT",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 30,
+        "in": [
+          {
+            "sf": "ORGANIC_FOOD_POTATO",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "FERTILIZER_POTATO",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 30,
+        "in": [
+          {
+            "sf": "ORGANIC_FOOD_SEEDS",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "FERTILIZER_SEEDS",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 30,
+        "in": [
+          {
+            "sf": "ORGANIC_FOOD_BEETROOT",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "FERTILIZER_BEETROOT",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 30,
+        "in": [
+          {
+            "sf": "ORGANIC_FOOD_MELON",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "FERTILIZER_MELON",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 30,
+        "in": [
+          {
+            "sf": "ORGANIC_FOOD_APPLE",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "FERTILIZER_APPLE",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 30,
+        "in": [
+          {
+            "sf": "ORGANIC_FOOD_KELP",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "FERTILIZER_KELP",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 30,
+        "in": [
+          {
+            "sf": "ORGANIC_FOOD_COCOA",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "FERTILIZER_COCOA",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 30,
+        "in": [
+          {
+            "sf": "ORGANIC_FOOD_SWEET_BERRIES",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "FERTILIZER_SWEET_BERRIES",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 30,
+        "in": [
+          {
+            "sf": "ORGANIC_FOOD_SEAGRASS",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "FERTILIZER_SEAGRASS",
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "FoodFabricator": [
+      {
+        "seconds": 12,
+        "in": [
+          {
+            "sf": "CAN",
+            "count": 1
+          },
+          {
+            "item": "WHEAT",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "ORGANIC_FOOD_WHEAT",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 12,
+        "in": [
+          {
+            "sf": "CAN",
+            "count": 1
+          },
+          {
+            "item": "CARROT",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "ORGANIC_FOOD_CARROT",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 12,
+        "in": [
+          {
+            "sf": "CAN",
+            "count": 1
+          },
+          {
+            "item": "POTATO",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "ORGANIC_FOOD_POTATO",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 12,
+        "in": [
+          {
+            "sf": "CAN",
+            "count": 1
+          },
+          {
+            "item": "WHEAT_SEEDS",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "ORGANIC_FOOD_SEEDS",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 12,
+        "in": [
+          {
+            "sf": "CAN",
+            "count": 1
+          },
+          {
+            "item": "BEETROOT",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "ORGANIC_FOOD_BEETROOT",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 12,
+        "in": [
+          {
+            "sf": "CAN",
+            "count": 1
+          },
+          {
+            "item": "MELON_SLICE",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "ORGANIC_FOOD_MELON",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 12,
+        "in": [
+          {
+            "sf": "CAN",
+            "count": 1
+          },
+          {
+            "item": "APPLE",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "ORGANIC_FOOD_APPLE",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 12,
+        "in": [
+          {
+            "sf": "CAN",
+            "count": 1
+          },
+          {
+            "item": "DRIED_KELP",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "ORGANIC_FOOD_KELP",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 12,
+        "in": [
+          {
+            "sf": "CAN",
+            "count": 1
+          },
+          {
+            "item": "COCOA_BEANS",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "ORGANIC_FOOD_COCOA",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 12,
+        "in": [
+          {
+            "sf": "CAN",
+            "count": 1
+          },
+          {
+            "item": "SWEET_BERRIES",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "ORGANIC_FOOD_SWEET_BERRIES",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "seconds": 12,
+        "in": [
+          {
+            "sf": "CAN",
+            "count": 1
+          },
+          {
+            "item": "SEAGRASS",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "ORGANIC_FOOD_SEAGRASS",
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "Freezer": [
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "item": "ICE",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "PACKED_ICE",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "in": [
+          {
+            "item": "PACKED_ICE",
+            "count": 9
+          }
+        ],
+        "out": [
+          {
+            "item": "BLUE_ICE",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 4,
+        "in": [
+          {
+            "item": "ICE",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "item": "PACKED_ICE",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "in": [
+          {
+            "item": "PACKED_ICE",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "item": "BLUE_ICE",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 2,
+        "in": [
+          {
+            "item": "WATER_BUCKET",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "ICE",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "OBSIDIAN",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BLUE_ICE",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "REACTOR_COLLANT_CELL",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "in": [
+          {
+            "item": "SNOW_BLOCK",
+            "count": 2
+          }
+        ],
+        "out": [
+          {
+            "item": "ICE",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "in": [
+          {
+            "item": "MAGMA_CREAM",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "item": "SLIME_BALL",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 6,
+        "in": [
+          {
+            "item": "MAGMA_BLOCK",
+            "count": 2
+          }
+        ],
+        "out": [
+          {
+            "item": "SLIME_BLOCK",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "HeatedPressureChamber": [
+      {
+        "seconds": 45,
+        "in": [
+          {
+            "sf": "BUCKET_OF_OIL",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "PLASTIC_SHEET",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "seconds": 30,
+        "in": [
+          {
+            "sf": "GOLD_24K",
+            "count": 1
+          },
+          {
+            "sf": "URANIUM",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "BLISTERING_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 30,
+        "in": [
+          {
+            "sf": "BLISTERING_INGOT",
+            "count": 1
+          },
+          {
+            "sf": "CARBONADO",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "BLISTERING_INGOT_2",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 60,
+        "in": [
+          {
+            "sf": "BLISTERING_INGOT_2",
+            "count": 1
+          },
+          {
+            "item": "NETHER_STAR",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "BLISTERING_INGOT_3",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 90,
+        "in": [
+          {
+            "sf": "PLUTONIUM",
+            "count": 1
+          },
+          {
+            "sf": "URANIUM",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "BOOSTED_URANIUM",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 60,
+        "in": [
+          {
+            "sf": "NETHER_ICE",
+            "count": 1
+          },
+          {
+            "sf": "PLUTONIUM",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "ENRICHED_NETHER_ICE",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "seconds": 45,
+        "in": [
+          {
+            "sf": "ENRICHED_NETHER_ICE",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "NETHER_ICE_COOLANT_CELL",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "sf": "MAGNESIUM_DUST",
+            "count": 1
+          },
+          {
+            "sf": "SALT",
+            "count": 1
+          }
+        ],
+        "out": [
+          {
+            "sf": "MAGNESIUM_SALT",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "ElectricSmeltery": [
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "DAMASCUS_STEEL_INGOT"
+          },
+          {
+            "sf": "HARDENED_METAL_INGOT"
+          },
+          {
+            "sf": "CORINTHIAN_BRONZE_INGOT"
+          },
+          {
+            "sf": "SOLDER_INGOT"
+          },
+          {
+            "sf": "BILLON_INGOT"
+          },
+          {
+            "sf": "GOLD_24K"
+          }
+        ],
+        "out": [
+          {
+            "sf": "REINFORCED_ALLOY_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "DAMASCUS_STEEL_INGOT"
+          },
+          {
+            "sf": "DURALUMIN_INGOT"
+          },
+          {
+            "sf": "COMPRESSED_CARBON"
+          },
+          {
+            "sf": "ALUMINUM_BRONZE_INGOT"
+          }
+        ],
+        "out": [
+          {
+            "sf": "HARDENED_METAL_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "STEEL_INGOT"
+          },
+          {
+            "sf": "IRON_DUST"
+          },
+          {
+            "sf": "CARBON"
+          },
+          {
+            "item": "IRON_INGOT"
+          }
+        ],
+        "out": [
+          {
+            "sf": "DAMASCUS_STEEL_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "IRON_DUST"
+          },
+          {
+            "sf": "CARBON"
+          },
+          {
+            "item": "IRON_INGOT"
+          }
+        ],
+        "out": [
+          {
+            "sf": "STEEL_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "COPPER_DUST"
+          },
+          {
+            "sf": "TIN_DUST"
+          },
+          {
+            "sf": "COPPER_INGOT"
+          }
+        ],
+        "out": [
+          {
+            "sf": "BRONZE_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "ALUMINUM_DUST"
+          },
+          {
+            "sf": "COPPER_DUST"
+          },
+          {
+            "sf": "ALUMINUM_INGOT"
+          }
+        ],
+        "out": [
+          {
+            "sf": "DURALUMIN_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "SILVER_DUST"
+          },
+          {
+            "sf": "COPPER_DUST"
+          },
+          {
+            "sf": "SILVER_INGOT"
+          }
+        ],
+        "out": [
+          {
+            "sf": "BILLON_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "COPPER_DUST"
+          },
+          {
+            "sf": "ZINC_DUST"
+          },
+          {
+            "sf": "COPPER_INGOT"
+          }
+        ],
+        "out": [
+          {
+            "sf": "BRASS_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "ALUMINUM_DUST"
+          },
+          {
+            "sf": "BRASS_INGOT"
+          },
+          {
+            "sf": "ALUMINUM_INGOT"
+          }
+        ],
+        "out": [
+          {
+            "sf": "ALUMINUM_BRASS_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "ALUMINUM_DUST"
+          },
+          {
+            "sf": "BRONZE_INGOT"
+          },
+          {
+            "sf": "ALUMINUM_INGOT"
+          }
+        ],
+        "out": [
+          {
+            "sf": "ALUMINUM_BRONZE_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "SILVER_DUST"
+          },
+          {
+            "sf": "GOLD_DUST"
+          },
+          {
+            "sf": "COPPER_DUST"
+          },
+          {
+            "sf": "BRONZE_INGOT"
+          }
+        ],
+        "out": [
+          {
+            "sf": "CORINTHIAN_BRONZE_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "LEAD_DUST"
+          },
+          {
+            "sf": "TIN_DUST"
+          },
+          {
+            "sf": "LEAD_INGOT"
+          }
+        ],
+        "out": [
+          {
+            "sf": "SOLDER_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "ALUMINUM_DUST"
+          },
+          {
+            "item": "GLASS"
+          },
+          {
+            "item": "GLASS_PANE"
+          },
+          {
+            "sf": "ALUMINUM_INGOT"
+          },
+          {
+            "item": "LAPIS_LAZULI"
+          }
+        ],
+        "out": [
+          {
+            "sf": "SYNTHETIC_SAPPHIRE",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "SYNTHETIC_DIAMOND"
+          },
+          {
+            "sf": "CARBON_CHUNK"
+          },
+          {
+            "item": "GLASS_PANE"
+          }
+        ],
+        "out": [
+          {
+            "sf": "RAW_CARBONADO",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "IRON_DUST"
+          },
+          {
+            "item": "IRON_INGOT"
+          },
+          {
+            "sf": "COPPER_DUST"
+          }
+        ],
+        "out": [
+          {
+            "sf": "NICKEL_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "IRON_DUST"
+          },
+          {
+            "sf": "COPPER_DUST"
+          },
+          {
+            "sf": "NICKEL_INGOT"
+          }
+        ],
+        "out": [
+          {
+            "sf": "COBALT_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "IRON_INGOT"
+          },
+          {
+            "sf": "IRON_DUST"
+          },
+          {
+            "sf": "SILICON"
+          }
+        ],
+        "out": [
+          {
+            "sf": "FERROSILICON",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "COPPER_DUST"
+          }
+        ],
+        "out": [
+          {
+            "sf": "COPPER_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "TIN_DUST"
+          }
+        ],
+        "out": [
+          {
+            "sf": "TIN_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "SILVER_DUST"
+          }
+        ],
+        "out": [
+          {
+            "sf": "SILVER_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "LEAD_DUST"
+          }
+        ],
+        "out": [
+          {
+            "sf": "LEAD_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "ALUMINUM_DUST"
+          }
+        ],
+        "out": [
+          {
+            "sf": "ALUMINUM_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "ZINC_DUST"
+          }
+        ],
+        "out": [
+          {
+            "sf": "ZINC_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "MAGNESIUM_DUST"
+          }
+        ],
+        "out": [
+          {
+            "sf": "MAGNESIUM_INGOT",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "GOLD_DUST"
+          },
+          {
+            "sf": "GOLD_22K"
+          }
+        ],
+        "out": [
+          {
+            "sf": "GOLD_24K",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "GOLD_DUST"
+          },
+          {
+            "sf": "GOLD_20K"
+          }
+        ],
+        "out": [
+          {
+            "sf": "GOLD_22K",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "GOLD_DUST"
+          },
+          {
+            "sf": "GOLD_18K"
+          }
+        ],
+        "out": [
+          {
+            "sf": "GOLD_20K",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "GOLD_DUST"
+          },
+          {
+            "sf": "GOLD_16K"
+          }
+        ],
+        "out": [
+          {
+            "sf": "GOLD_18K",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "GOLD_DUST"
+          },
+          {
+            "sf": "GOLD_14K"
+          }
+        ],
+        "out": [
+          {
+            "sf": "GOLD_16K",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "GOLD_DUST"
+          },
+          {
+            "sf": "GOLD_12K"
+          }
+        ],
+        "out": [
+          {
+            "sf": "GOLD_14K",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "GOLD_DUST"
+          },
+          {
+            "sf": "GOLD_10K"
+          }
+        ],
+        "out": [
+          {
+            "sf": "GOLD_12K",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "GOLD_DUST"
+          },
+          {
+            "sf": "GOLD_8K"
+          }
+        ],
+        "out": [
+          {
+            "sf": "GOLD_10K",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "GOLD_DUST"
+          },
+          {
+            "sf": "GOLD_6K"
+          }
+        ],
+        "out": [
+          {
+            "sf": "GOLD_8K",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "GOLD_DUST"
+          },
+          {
+            "sf": "GOLD_4K"
+          }
+        ],
+        "out": [
+          {
+            "sf": "GOLD_6K",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "GOLD_DUST"
+          }
+        ],
+        "out": [
+          {
+            "sf": "GOLD_4K",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "QUARTZ_BLOCK"
+          }
+        ],
+        "out": [
+          {
+            "sf": "SILICON",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "GOLD_24K"
+          },
+          {
+            "sf": "IRON_DUST"
+          }
+        ],
+        "out": [
+          {
+            "sf": "GILDED_IRON",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "SYNTHETIC_SAPPHIRE"
+          },
+          {
+            "sf": "ALUMINUM_DUST"
+          },
+          {
+            "sf": "ALUMINUM_INGOT"
+          },
+          {
+            "item": "GLASS_PANE"
+          }
+        ],
+        "out": [
+          {
+            "sf": "SYNTHETIC_EMERALD",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "REDSTONE"
+          },
+          {
+            "item": "REDSTONE_BLOCK"
+          },
+          {
+            "sf": "FERROSILICON"
+          },
+          {
+            "sf": "HARDENED_METAL_INGOT"
+          }
+        ],
+        "out": [
+          {
+            "sf": "REDSTONE_ALLOY",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "NICKEL_INGOT"
+          },
+          {
+            "sf": "ALUMINUM_DUST"
+          },
+          {
+            "sf": "IRON_DUST"
+          },
+          {
+            "sf": "COBALT_INGOT"
+          }
+        ],
+        "out": [
+          {
+            "sf": "MAGNET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "sf": "CHRISTMAS_CHOCOLATE_MILK"
+          }
+        ],
+        "out": [
+          {
+            "sf": "CHRISTMAS_HOT_CHOCOLATE",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "SUGAR"
+          },
+          {
+            "item": "SUGAR"
+          }
+        ],
+        "out": [
+          {
+            "sf": "CHRISTMAS_CARAMEL",
+            "count": 1
+          }
+        ]
+      }
+    ]
   },
-  "STEEL_JETPACK": {
-   "thrust": 0.5,
-   "capacity": 60.0
+  "fuels": {
+    "BioGenerator": [
+      {
+        "item": "ROTTEN_FLESH",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "SPIDER_EYE",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "BONE",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "STRING",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "APPLE",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "item": "MELON_SLICE",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "item": "MELON",
+        "count": 1,
+        "seconds": 27
+      },
+      {
+        "item": "PUMPKIN",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "item": "PUMPKIN_SEEDS",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "item": "MELON_SEEDS",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "item": "WHEAT",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "item": "WHEAT_SEEDS",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "item": "CARROT",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "item": "POTATO",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "item": "SUGAR_CANE",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "item": "NETHER_WART",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "item": "RED_MUSHROOM",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "BROWN_MUSHROOM",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "VINE",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "CACTUS",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "LILY_PAD",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "CHORUS_FRUIT",
+        "count": 1,
+        "seconds": 8
+      },
+      {
+        "item": "KELP",
+        "count": 1,
+        "seconds": 1
+      },
+      {
+        "item": "DRIED_KELP",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "DRIED_KELP_BLOCK",
+        "count": 1,
+        "seconds": 20
+      },
+      {
+        "item": "SEAGRASS",
+        "count": 1,
+        "seconds": 1
+      },
+      {
+        "item": "SEA_PICKLE",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "BAMBOO",
+        "count": 1,
+        "seconds": 1
+      },
+      {
+        "item": "SWEET_BERRIES",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "COCOA_BEANS",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "BEETROOT",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "item": "BEETROOT_SEEDS",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "unknown": "new ItemStack(m)",
+        "seconds": 1
+      },
+      {
+        "item": "HONEYCOMB",
+        "count": 1,
+        "seconds": 4
+      },
+      {
+        "item": "HONEYCOMB_BLOCK",
+        "count": 1,
+        "seconds": 40
+      },
+      {
+        "item": "SHROOMLIGHT",
+        "count": 1,
+        "seconds": 4
+      },
+      {
+        "item": "CRIMSON_FUNGUS",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "WARPED_FUNGUS",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "sf": "STRANGE_NETHER_GOO",
+        "count": 1,
+        "seconds": 16
+      },
+      {
+        "item": "GLOW_BERRIES",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "SMALL_DRIPLEAF",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "item": "BIG_DRIPLEAF",
+        "count": 1,
+        "seconds": 3
+      },
+      {
+        "item": "GLOW_LICHEN",
+        "count": 1,
+        "seconds": 2
+      },
+      {
+        "item": "SPORE_BLOSSOM",
+        "count": 1,
+        "seconds": 20
+      },
+      {
+        "unknown": "new ItemStack(m)",
+        "seconds": 1
+      },
+      {
+        "unknown": "new ItemStack(m)",
+        "seconds": 1
+      },
+      {
+        "unknown": "new ItemStack(m)",
+        "seconds": 2
+      },
+      {
+        "unknown": "new ItemStack(m)",
+        "seconds": 2
+      },
+      {
+        "tag": "SMALL_FLOWERS",
+        "seconds": 1
+      },
+      {
+        "tag": "LEAVES",
+        "seconds": 1
+      },
+      {
+        "tag": "SAPLINGS",
+        "seconds": 1
+      },
+      {
+        "tag": "CORALS",
+        "seconds": 2
+      },
+      {
+        "tag": "CORAL_BLOCKS",
+        "seconds": 2
+      }
+    ],
+    "CoalGenerator": [
+      {
+        "item": "COAL_BLOCK",
+        "count": 1,
+        "seconds": 80
+      },
+      {
+        "item": "BLAZE_ROD",
+        "count": 1,
+        "seconds": 12
+      },
+      {
+        "item": "DRIED_KELP_BLOCK",
+        "count": 1,
+        "seconds": 20
+      },
+      {
+        "unknown": "new ItemStack(mat)",
+        "seconds": 5
+      },
+      {
+        "item": "COAL",
+        "count": 1,
+        "seconds": 8
+      },
+      {
+        "item": "CHARCOAL",
+        "count": 1,
+        "seconds": 8
+      },
+      {
+        "unknown": "new ItemStack(mat)",
+        "seconds": 4
+      },
+      {
+        "unknown": "new ItemStack(mat)",
+        "seconds": 1
+      },
+      {
+        "unknown": "new ItemStack(mat)",
+        "seconds": 1
+      },
+      {
+        "unknown": "new ItemStack(mat)",
+        "seconds": 1
+      },
+      {
+        "unknown": "new ItemStack(mat)",
+        "seconds": 1
+      },
+      {
+        "unknown": "new ItemStack(mat)",
+        "seconds": 3
+      },
+      {
+        "unknown": "new ItemStack(mat)",
+        "seconds": 2
+      },
+      {
+        "unknown": "new ItemStack(mat)",
+        "seconds": 2
+      },
+      {
+        "unknown": "new ItemStack(mat)",
+        "seconds": 2
+      },
+      {
+        "tag": "ITEMS_BOATS",
+        "seconds": 5
+      },
+      {
+        "tag": "LOGS",
+        "seconds": 4
+      },
+      {
+        "tag": "PLANKS",
+        "seconds": 1
+      },
+      {
+        "tag": "WOODEN_SLABS",
+        "seconds": 1
+      },
+      {
+        "tag": "WOODEN_BUTTONS",
+        "seconds": 1
+      },
+      {
+        "tag": "WOODEN_FENCES",
+        "seconds": 1
+      },
+      {
+        "tag": "WOODEN_TRAPDOORS",
+        "seconds": 3
+      },
+      {
+        "tag": "WOODEN_PRESSURE_PLATES",
+        "seconds": 2
+      },
+      {
+        "tag": "WOODEN_DOORS",
+        "seconds": 2
+      },
+      {
+        "tag": "STANDING_SIGNS",
+        "seconds": 2
+      }
+    ],
+    "CombustionGenerator": [
+      {
+        "sf": "BUCKET_OF_OIL",
+        "count": 1,
+        "seconds": 30
+      },
+      {
+        "sf": "BUCKET_OF_FUEL",
+        "count": 1,
+        "seconds": 90
+      }
+    ],
+    "LavaGenerator": [
+      {
+        "item": "LAVA_BUCKET",
+        "count": 1,
+        "seconds": 40
+      }
+    ],
+    "MagnesiumGenerator": [
+      {
+        "sf": "MAGNESIUM_SALT",
+        "count": 1,
+        "seconds": 20
+      }
+    ],
+    "NetherStarReactor": [
+      {
+        "item": "NETHER_STAR",
+        "count": 1,
+        "seconds": 1800
+      }
+    ],
+    "NuclearReactor": [
+      {
+        "sf": "URANIUM",
+        "count": 1,
+        "seconds": 1200,
+        "byproduct": {
+          "sf": "NEPTUNIUM",
+          "count": 1
+        }
+      },
+      {
+        "sf": "NEPTUNIUM",
+        "count": 1,
+        "seconds": 600,
+        "byproduct": {
+          "sf": "PLUTONIUM",
+          "count": 1
+        }
+      },
+      {
+        "sf": "BOOSTED_URANIUM",
+        "count": 1,
+        "seconds": 1500
+      }
+    ]
   },
-  "DAMASCUS_STEEL_JETPACK": {
-   "thrust": 0.55,
-   "capacity": 75.0
+  "classes": {
+    "CHARGING_BENCH": "ChargingBench",
+    "ELECTRIC_FURNACE": "ElectricFurnace",
+    "ELECTRIC_FURNACE_2": "ElectricFurnace",
+    "ELECTRIC_FURNACE_3": "ElectricFurnace",
+    "ELECTRIC_GOLD_PAN": "ElectricGoldPan",
+    "ELECTRIC_GOLD_PAN_2": "ElectricGoldPan",
+    "ELECTRIC_GOLD_PAN_3": "ElectricGoldPan",
+    "ELECTRIC_DUST_WASHER": "ElectricDustWasher",
+    "ELECTRIC_DUST_WASHER_2": "ElectricDustWasher",
+    "ELECTRIC_DUST_WASHER_3": "ElectricDustWasher",
+    "ELECTRIC_INGOT_FACTORY": "ElectricIngotFactory",
+    "ELECTRIC_INGOT_FACTORY_2": "ElectricIngotFactory",
+    "ELECTRIC_INGOT_FACTORY_3": "ElectricIngotFactory",
+    "ELECTRIFIED_CRUCIBLE": "ElectrifiedCrucible",
+    "ELECTRIFIED_CRUCIBLE_2": "ElectrifiedCrucible",
+    "ELECTRIFIED_CRUCIBLE_3": "ElectrifiedCrucible",
+    "ELECTRIC_ORE_GRINDER": "ElectricOreGrinder",
+    "ELECTRIC_ORE_GRINDER_2": "ElectricOreGrinder",
+    "ELECTRIC_ORE_GRINDER_3": "ElectricOreGrinder",
+    "HEATED_PRESSURE_CHAMBER": "HeatedPressureChamber",
+    "HEATED_PRESSURE_CHAMBER_2": "HeatedPressureChamber",
+    "ELECTRIC_INGOT_PULVERIZER": "ElectricIngotPulverizer",
+    "AUTO_DRIER": "AutoDrier",
+    "AUTO_BREWER": "AutoBrewer",
+    "ELECTRIC_PRESS": "ElectricPress",
+    "ELECTRIC_PRESS_2": "ElectricPress",
+    "AUTO_ENCHANTER": "AutoEnchanter",
+    "AUTO_ENCHANTER_2": "AutoEnchanter",
+    "AUTO_DISENCHANTER": "AutoDisenchanter",
+    "AUTO_DISENCHANTER_2": "AutoDisenchanter",
+    "AUTO_ANVIL": "AutoAnvil",
+    "AUTO_ANVIL_2": "AutoAnvil",
+    "BOOK_BINDER": "BookBinder",
+    "GPS_TRANSMITTER": "GPSTransmitter",
+    "GPS_TRANSMITTER_2": "GPSTransmitter",
+    "GPS_TRANSMITTER_3": "GPSTransmitter",
+    "GPS_TRANSMITTER_4": "GPSTransmitter",
+    "OIL_PUMP": "OilPump",
+    "GEO_MINER": "GEOMiner",
+    "REFINERY": "Refinery",
+    "FOOD_FABRICATOR": "FoodFabricator",
+    "FOOD_FABRICATOR_2": "FoodFabricator",
+    "FOOD_COMPOSTER": "FoodComposter",
+    "FOOD_COMPOSTER_2": "FoodComposter",
+    "CROP_GROWTH_ACCELERATOR": "CropGrowthAccelerator",
+    "CROP_GROWTH_ACCELERATOR_2": "CropGrowthAccelerator",
+    "FREEZER": "Freezer",
+    "FREEZER_2": "Freezer",
+    "FREEZER_3": "Freezer",
+    "CARBON_PRESS": "CarbonPress",
+    "CARBON_PRESS_2": "CarbonPress",
+    "CARBON_PRESS_3": "CarbonPress",
+    "ELECTRIC_SMELTERY": "ElectricSmeltery",
+    "ELECTRIC_SMELTERY_2": "ElectricSmeltery",
+    "VANILLA_AUTO_CRAFTER": "VanillaAutoCrafter",
+    "ENHANCED_AUTO_CRAFTER": "EnhancedAutoCrafter",
+    "ARMOR_AUTO_CRAFTER": "ArmorAutoCrafter",
+    "PRODUCE_COLLECTOR": "ProduceCollector",
+    "IRON_GOLEM_ASSEMBLER": "IronGolemAssembler",
+    "WITHER_ASSEMBLER": "WitherAssembler"
   },
-  "REINFORCED_ALLOY_JETPACK": {
-   "thrust": 0.6,
-   "capacity": 100.0
-  },
-  "CARBONADO_JETPACK": {
-   "thrust": 0.7,
-   "capacity": 150.0
-  },
-  "ARMORED_JETPACK": {
-   "thrust": 0.5,
-   "capacity": 50.0
-  },
-  "DURALUMIN_MULTI_TOOL": {
-   "capacity": 20.0
-  },
-  "SOLDER_MULTI_TOOL": {
-   "capacity": 30.0
-  },
-  "BILLON_MULTI_TOOL": {
-   "capacity": 40.0
-  },
-  "STEEL_MULTI_TOOL": {
-   "capacity": 50.0
-  },
-  "DAMASCUS_STEEL_MULTI_TOOL": {
-   "capacity": 60.0
-  },
-  "REINFORCED_ALLOY_MULTI_TOOL": {
-   "capacity": 75.0
-  },
-  "CARBONADO_MULTI_TOOL": {
-   "capacity": 100.0
-  },
-  "SOLAR_HELMET": {
-   "chargeRate": 0.1
-  },
-  "DURALUMIN_JETBOOTS": {
-   "speed": 0.35,
-   "capacity": 20.0
-  },
-  "SOLDER_JETBOOTS": {
-   "speed": 0.4,
-   "capacity": 30.0
-  },
-  "BILLON_JETBOOTS": {
-   "speed": 0.45,
-   "capacity": 40.0
-  },
-  "STEEL_JETBOOTS": {
-   "speed": 0.5,
-   "capacity": 50.0
-  },
-  "DAMASCUS_STEEL_JETBOOTS": {
-   "speed": 0.55,
-   "capacity": 75.0
-  },
-  "REINFORCED_ALLOY_JETBOOTS": {
-   "speed": 0.6,
-   "capacity": 100.0
-  },
-  "CARBONADO_JETBOOTS": {
-   "speed": 0.7,
-   "capacity": 125.0
-  },
-  "ARMORED_JETBOOTS": {
-   "speed": 0.45,
-   "capacity": 50.0
-  },
-  "PORTABLE_TELEPORTER": {
-   "capacity": 50
+  "gadgets": {
+    "DURALUMIN_JETPACK": {
+      "thrust": 0.35,
+      "capacity": 20.0
+    },
+    "SOLDER_JETPACK": {
+      "thrust": 0.4,
+      "capacity": 30.0
+    },
+    "BILLON_JETPACK": {
+      "thrust": 0.45,
+      "capacity": 45.0
+    },
+    "STEEL_JETPACK": {
+      "thrust": 0.5,
+      "capacity": 60.0
+    },
+    "DAMASCUS_STEEL_JETPACK": {
+      "thrust": 0.55,
+      "capacity": 75.0
+    },
+    "REINFORCED_ALLOY_JETPACK": {
+      "thrust": 0.6,
+      "capacity": 100.0
+    },
+    "CARBONADO_JETPACK": {
+      "thrust": 0.7,
+      "capacity": 150.0
+    },
+    "ARMORED_JETPACK": {
+      "thrust": 0.5,
+      "capacity": 50.0
+    },
+    "DURALUMIN_MULTI_TOOL": {
+      "capacity": 20.0
+    },
+    "SOLDER_MULTI_TOOL": {
+      "capacity": 30.0
+    },
+    "BILLON_MULTI_TOOL": {
+      "capacity": 40.0
+    },
+    "STEEL_MULTI_TOOL": {
+      "capacity": 50.0
+    },
+    "DAMASCUS_STEEL_MULTI_TOOL": {
+      "capacity": 60.0
+    },
+    "REINFORCED_ALLOY_MULTI_TOOL": {
+      "capacity": 75.0
+    },
+    "CARBONADO_MULTI_TOOL": {
+      "capacity": 100.0
+    },
+    "SOLAR_HELMET": {
+      "chargeRate": 0.1
+    },
+    "DURALUMIN_JETBOOTS": {
+      "speed": 0.35,
+      "capacity": 20.0
+    },
+    "SOLDER_JETBOOTS": {
+      "speed": 0.4,
+      "capacity": 30.0
+    },
+    "BILLON_JETBOOTS": {
+      "speed": 0.45,
+      "capacity": 40.0
+    },
+    "STEEL_JETBOOTS": {
+      "speed": 0.5,
+      "capacity": 50.0
+    },
+    "DAMASCUS_STEEL_JETBOOTS": {
+      "speed": 0.55,
+      "capacity": 75.0
+    },
+    "REINFORCED_ALLOY_JETBOOTS": {
+      "speed": 0.6,
+      "capacity": 100.0
+    },
+    "CARBONADO_JETBOOTS": {
+      "speed": 0.7,
+      "capacity": 125.0
+    },
+    "ARMORED_JETBOOTS": {
+      "speed": 0.45,
+      "capacity": 50.0
+    },
+    "PORTABLE_TELEPORTER": {
+      "capacity": 50
+    }
   }
- }
 }
