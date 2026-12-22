@@ -5031,7 +5031,18 @@ public final class SlimefunGameTest {
         var storage = SlimefunStorage.get(level.getServer());
 
         BlockPos sapling = helper.absolutePos(new BlockPos(2, 2, 2));
-        // banana tree base is ACACIA_SAPLING upstream
+        // banana tree base is ACACIA_SAPLING upstream. upstream testBuild requires
+        // every design position air — clear the growth volume like open terrain
+        for (int cx = -4; cx <= 4; cx++) {
+            for (int cy = 0; cy <= 10; cy++) {
+                for (int cz = -4; cz <= 4; cz++) {
+                    if (cx == 0 && cy == 0 && cz == 0) {
+                        continue;
+                    }
+                    level.setBlockAndUpdate(sapling.offset(cx, cy, cz), Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
         level.setBlockAndUpdate(sapling, Blocks.ACACIA_SAPLING.defaultBlockState());
         storage.putBlock(dim, sapling.getX(), sapling.getY(), sapling.getZ(), "CLT_TREE_BANANA");
         boolean grew = false;

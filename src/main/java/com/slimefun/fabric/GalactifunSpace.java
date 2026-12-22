@@ -819,6 +819,28 @@ public final class GalactifunSpace {
                         floodBelow(level, chunk, 58, net.minecraft.world.level.block.Blocks.WATER);
                 default -> { }
             }
+            // upstream luckyblocks WorldGenerator: 2% of overworld chunks (config chance: 2,
+            // nether/end blacklisted) spawn a lucky block at the surface when the spot is
+            // air above a solid block
+            if ("minecraft:overworld".equals(dimId) && level.getRandom().nextInt(100) < 2) {
+                int lx = (chunk.getPos().x() << 4) + level.getRandom().nextInt(16);
+                int lz = (chunk.getPos().z() << 4) + level.getRandom().nextInt(16);
+                net.minecraft.core.BlockPos top = level.getHeightmapPos(
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                        new net.minecraft.core.BlockPos(lx, level.getMaxY(), lz));
+                if (!level.getBlockState(top).isSolidRender() && level.getBlockState(top.below()).isSolidRender()) {
+                    var luckyStack = SlimefunItems.stack("LUCKY_BLOCK");
+                    if (!luckyStack.isEmpty()) {
+                        level.setBlock(top, net.minecraft.world.level.block.Blocks.PLAYER_HEAD.defaultBlockState(), 3);
+                        if (level.getBlockEntity(top) != null) {
+                            level.getBlockEntity(top).applyComponentsFromItemStack(luckyStack);
+                            level.getBlockEntity(top).setChanged();
+                        }
+                        SlimefunStorage.get(level.getServer()).putBlock(dimId,
+                                top.getX(), top.getY(), top.getZ(), "LUCKY_BLOCK");
+                    }
+                }
+            }
             // upstream FallenSatellitePopulator: 0.5% of chunks on alien worlds get a
             // fallen satellite relic at the surface plus up to two broken solar panels
             if (dimId.startsWith("slimefun:") && !"slimefun:dimensionalhome".equals(dimId)
