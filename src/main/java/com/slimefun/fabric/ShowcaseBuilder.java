@@ -71,11 +71,11 @@ public final class ShowcaseBuilder {
         }
         set(x, y, z, base);
         if (sfId.equals("ELECTRIC_FURNACE")) {
-            var st = level().getBlockState(new net.minecraft.core.BlockPos(x, y, z));
+            var st = level.getBlockState(new net.minecraft.core.BlockPos(x, y, z));
             if (st.is(Blocks.NOTE_BLOCK)) {
-                level().setBlock(new net.minecraft.core.BlockPos(x, y, z), st
-                        .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE_BLOCK_INSTRUMENT,
-                                net.minecraft.world.level.block.state.properties.Instrument.HAT)
+                level.setBlock(new net.minecraft.core.BlockPos(x, y, z), st
+                        .setValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT,
+                                net.minecraft.world.level.block.state.properties.NoteBlockInstrument.HAT)
                         .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE, 7)
                         .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
             }

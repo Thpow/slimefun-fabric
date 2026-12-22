@@ -199,8 +199,8 @@ public final class SlimefunBlocks {
                     // unused note_block states retextured in the resource pack
                     if (p.sfId().equals("ELECTRIC_FURNACE") && placed.is(Blocks.NOTE_BLOCK)) {
                         level.setBlock(pos, placed
-                                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE_BLOCK_INSTRUMENT,
-                                        net.minecraft.world.level.block.state.properties.Instrument.HAT)
+                                .setValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT,
+                                        net.minecraft.world.level.block.state.properties.NoteBlockInstrument.HAT)
                                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE, 7)
                                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
                     }
