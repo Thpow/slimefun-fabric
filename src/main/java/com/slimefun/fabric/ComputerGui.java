@@ -94,6 +94,22 @@ public final class ComputerGui {
         return named(new ItemStack(Items.STAINED_GLASS_PANE.cyan()), "§b" + text);
     }
 
+    /** Negative-space-shifted GUI texture glyph + the machine name, for use as a
+     *  chest-menu title. Without the resource pack the glyph chars are absent and
+     *  the slot-based chrome carries the design alone (graceful fallback). */
+    public static Component windowTitle(String name) {
+        var font = net.minecraft.network.chat.Style.EMPTY.withFont(
+                new net.minecraft.network.chat.FontDescription.Resource(
+                        net.minecraft.resources.Identifier.parse("slimefun:gui")));
+        // -8px to window edge, glyph (176px wide), then back -160px so the
+        // machine name lands in the title bar at the vanilla position
+        String seq = "\uf803\ue000\uf806\uf805";
+        return Component.empty()
+                .append(Component.literal(seq).setStyle(font))
+                .append(Component.literal(name).setStyle(
+                        net.minecraft.network.chat.Style.EMPTY.withColor(0xC8D8E8)));
+    }
+
     private static ItemStack named(ItemStack stack, String legacyName) {
         stack.set(DataComponents.CUSTOM_NAME, Component.literal(legacyName));
         return stack;
