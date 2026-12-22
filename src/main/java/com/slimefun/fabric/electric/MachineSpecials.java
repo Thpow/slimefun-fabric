@@ -101,6 +101,10 @@ public final class MachineSpecials {
             // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
             case "ClayCobblestoneGenerator" -> runTimed(state, 1,
                     () -> give(state, new ItemStack(Items.COBBLESTONE)));
+            // ClayTech ElectricCopier: writable+writable copies pages mode 1, written+writable
+            // (either order) copies with generation copy-of-original mode 2; duration is
+            // 4s per page (upstream ClayElectricCopier.tick).
+            case "ClayElectricCopier" -> bookCopy(state);
             // DynaTech Orechid: every 10 machine ticks converts each of the 8 horizontal
             // neighbors whose material is registered (stone/netherrack/deepslate) into a
             // weighted-random ore (upstream Orechid.tick). Energy charged per conversion.
@@ -1459,6 +1463,60 @@ public final class MachineSpecials {
 
     private static void addSingularity(String input, String output, int amount) {
         SINGULARITY_INPUTS.put(input, new Object[]{output, amount});
+    }
+
+    private static boolean bookCopy(CompoundTag state) {
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        ItemStack first = ItemStack.EMPTY, second = ItemStack.EMPTY;
+        int firstSlot = -1, secondSlot = -1;
+        for (int i = 0; i < inv.size() && (first.isEmpty() || second.isEmpty()); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            if (first.isEmpty()) {
+                first = stack;
+                firstSlot = i;
+            } else {
+                second = stack;
+                secondSlot = i;
+            }
+        }
+        if (first.isEmpty() || second.isEmpty()) return false;
+        ItemStack source, target;
+        if (first.is(Items.WRITABLE_BOOK) && second.is(Items.WRITABLE_BOOK)) {
+            source = first;
+            target = second;
+        } else if (first.is(Items.WRITTEN_BOOK) && second.is(Items.WRITABLE_BOOK)) {
+            source = first;
+            target = second;
+        } else if (first.is(Items.WRITABLE_BOOK) && second.is(Items.WRITTEN_BOOK)) {
+            source = second;
+            target = first;
+        } else return false;
+        var pages = new java.util.ArrayList<String>();
+        var writable = source.get(net.minecraft.core.component.DataComponents.WRITABLE_BOOK_CONTENT);
+        var written = source.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+        if (writable != null) {
+            writable.pages().forEach(p -> pages.add(p));
+        } else if (written != null) {
+            written.pages().forEach(p -> pages.add(p.getString()));
+        }
+        if (pages.isEmpty()) return false;
+        int seconds = pages.size() * 4;
+        int progress = state.getIntOr("copy_progress", 0) + 1;
+        if (progress < seconds * 2) {
+            state.putInt("copy_progress", progress);
+            return true;
+        }
+        state.putInt("copy_progress", 0);
+        ItemStack copy = target.copyWithCount(1);
+        copy.set(net.minecraft.core.component.DataComponents.WRITABLE_BOOK_CONTENT,
+                new net.minecraft.world.item.component.WritableBookContent(
+                        java.util.List.copyOf(pages)));
+        target.shrink(1);
+        Electric.writeSlot(inv, target == first ? firstSlot : secondSlot, target);
+        state.put("in", inv);
+        give(state, copy);
+        return true;
     }
 
     private static final java.util.Map<String, java.util.List<Object[]>> ORECHID_ORES = java.util.Map.of(
