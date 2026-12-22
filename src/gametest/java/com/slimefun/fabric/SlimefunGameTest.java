@@ -4281,6 +4281,63 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** InfinityExpansion mob simulation chamber upstream-exact: zombie data card
+     *  (HOSTILE tier) consumes tier.energy+150 per slimefun tick, outputs weighted
+     *  card drops + tier xp every 20 slimefun ticks. Upstream source:
+     *  MobSimulationChamber#tick + MobData card registration. */
+    @GameTest(maxTicks = 60)
+    public void infinityMobSimChamberProduces(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos chamberPos = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos capPos = helper.absolutePos(new BlockPos(1, 1, 2));
+        level.setBlockAndUpdate(chamberPos, Blocks.DISPENSER.defaultBlockState());
+        level.setBlockAndUpdate(capPos, Blocks.DISPENSER.defaultBlockState());
+        String chamberKey = dim + ";" + chamberPos.getX() + ";" + chamberPos.getY() + ";" + chamberPos.getZ();
+        String capKey = dim + ";" + capPos.getX() + ";" + capPos.getY() + ";" + capPos.getZ();
+        storage.putBlock(dim, chamberPos.getX(), chamberPos.getY(), chamberPos.getZ(), "MOB_SIMULATION_CHAMBER");
+        storage.putBlock(dim, capPos.getX(), capPos.getY(), capPos.getZ(), "SMALL_CAPACITOR");
+        storage.setCharge(capKey, 100000);
+        storage.clearMachineState(chamberKey);
+        // insert a zombie card into the persisted menu card slot (37)
+        var state = storage.machineState(chamberKey);
+        var menu = new net.minecraft.nbt.ListTag();
+        while (menu.size() < 54) menu.add(new net.minecraft.nbt.CompoundTag());
+        menu.set(37, com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ZOMBIE_DATA_CARD")));
+        state.put("menu", menu);
+        storage.touchMachines();
+        var blocks = storage.blockMap();
+        // no output before the 20-tick output interval completes
+        for (int i = 0; i < 19; i++) {
+            InfinityMobSimMechanics.tickChamber(storage, blocks, (net.minecraft.server.level.ServerLevel) level, chamberKey);
+        }
+        helper.assertTrue(state.getIntOr("xp", 0) == 0,
+                "xp before first output interval: " + state.getIntOr("xp", 0));
+        // cross the interval: xp += tier xp (HOSTILE=2), rotten flesh appears in outputs
+        for (int i = 0; i < 24; i++) {
+            InfinityMobSimMechanics.tickChamber(storage, blocks, (net.minecraft.server.level.ServerLevel) level, chamberKey);
+        }
+        helper.assertTrue(state.getIntOr("xp", 0) >= 2,
+                "xp after output intervals: " + state.getIntOr("xp", 0));
+        boolean flesh = false;
+        var menuAfter = state.getListOrEmpty("menu");
+        for (int out : new int[] {13, 14, 15, 16, 22, 23, 24, 25, 31, 32, 33, 34, 40, 41, 42, 43}) {
+            var tag = menuAfter.getCompoundOrEmpty(out);
+            if (!tag.isEmpty()) {
+                ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(tag);
+                if (s.is(Items.ROTTEN_FLESH)) {
+                    flesh = true;
+                }
+            }
+        }
+        helper.assertTrue(flesh, "zombie card should produce rotten flesh in output slots");
+        // energy consumed: capacitor charge must have dropped below the initial 100000
+        helper.assertTrue(storage.charge(capKey) < 100000,
+                "chamber consumed no energy: charge=" + storage.charge(capKey));
+        helper.succeed();
+    }
+
     private void warfareProcess(GameTestHelper helper, String id, int ticks, String product, int count,
             ItemStack... inputs) throws ReflectiveOperationException {
         var electric = com.slimefun.fabric.electric.Electric.class;
