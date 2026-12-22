@@ -344,7 +344,7 @@ public final class DataLint {
                 "REACTOR", "NUCLEAR_REACTOR", "NETHER_STAR_REACTOR", "MULTIBLOCK", "MOB_DROP",
                 "KILLING", "BARTER", "VANILLA_CRAFTING_TABLE", "FURNACE", "BLAST_FURNACE", "SMOKER",
                 "SMITHING_TABLE", "GRINDSTONE", "ANVIL", "BREWING_STAND", "CAULDRON", "COMPOSTER",
-                "PICKAXE_OF_CONTAINMENT");
+                "PICKAXE_OF_CONTAINMENT", "QUANTUM_WORKBENCH");
         // multiblock machine types are non-electric by design: machines.json keys are
         // CamelCase (NanobotCrafter) — convert to UPPER_SNAKE for comparison with recipe types
         java.util.Set<String> multiblockTypes = new java.util.HashSet<>();

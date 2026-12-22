@@ -115,6 +115,11 @@ public final class NetworksMechanics implements ModInitializer {
     private static final String RX = "NTW_NETWORK_WIRELESS_RECEIVER";
     private static final int BUFFER = 25, OUTPUT = 16, BLUEPRINT = 10;
     private static final List<Integer> MATRIX = List.of(2, 3, 4, 11, 12, 13, 20, 21, 22);
+    // upstream NetworkQuantumWorkbench: 45-slot menu, inputs at 10-12/19-21/28-30,
+    // craft button 23, output 25
+    private static final List<Integer> QW_MATRIX = List.of(10, 11, 12, 19, 20, 21, 28, 29, 30);
+    private static final int QW_CRAFT = 23;
+    private static final int QW_OUTPUT = 25;
     private static final Map<String, Integer> CAPACITY = Map.of("NTW_CAPACITOR_1", 1000,
             "NTW_CAPACITOR_2", 10000, "NTW_CAPACITOR_3", 100000, "NTW_CAPACITOR_4", 1000000);
 
@@ -152,7 +157,8 @@ public final class NetworksMechanics implements ModInitializer {
             "NTW_POWER_DISPLAY",
             "NTW_RECIPE_ENCODER",
             "NTW_AUTO_CRAFTER",
-            "NTW_AUTO_CRAFTER_WITHHOLDING");
+            "NTW_AUTO_CRAFTER_WITHHOLDING",
+            "NTW_QUANTUM_WORKBENCH");
 
     /** sf id of a block being broken, captured in BEFORE for the AFTER handler. */
     private static final Map<UUID, String> BROKEN_NTW = new HashMap<>();
@@ -252,6 +258,10 @@ public final class NetworksMechanics implements ModInitializer {
                 } else {
                     openExporter(player, storage, key);
                 }
+                return InteractionResult.FAIL;
+            }
+            case "NTW_QUANTUM_WORKBENCH" -> {
+                openQuantumWorkbench(player, serverLevel, storage, key);
                 return InteractionResult.FAIL;
             }
             case "NTW_TRASH" -> {
@@ -1142,6 +1152,48 @@ public final class NetworksMechanics implements ModInitializer {
     // =====================================================================
     // Menus
     // =====================================================================
+
+    private static void openQuantumWorkbench(Player player, ServerLevel level, SlimefunStorage storage, String key) {
+        Set<Integer> slots = new HashSet<>(QW_MATRIX);
+        slots.add(QW_OUTPUT);
+        SimpleContainer icons = new SimpleContainer(45);
+        for (int i = 0; i < 45; i++) icons.setItem(i, new ItemStack(Items.STAINED_GLASS_PANE.gray()));
+        for (int slot : slots) icons.setItem(slot, ItemStack.EMPTY);
+        icons.setItem(QW_CRAFT, icon(new ItemStack(Items.CRAFTING_TABLE), "Click to entangle"));
+        IconLayer layer = new IconLayer(new SlotView(storage, key, 0, 45), icons);
+        player.openMenu(new SimpleMenuProvider((sync, inv, p) -> new NodeMenu(MenuType.GENERIC_9x5,
+                sync, inv, layer, 45, slots, (slot, button, type, pl) -> {
+                    if (slot == QW_CRAFT && "NTW_QUANTUM_WORKBENCH".equals(SlimefunBlocks.idAt(level, parseKey(key))))
+                        quantumCraft(storage, key);
+                }), SlimefunItems.stack("NTW_QUANTUM_WORKBENCH").getHoverName()));
+    }
+
+    /**
+     * upstream NetworkQuantumWorkbench.craft: output slot must be empty, inputs
+     * match a recipe positionally, one item consumed per non-empty input slot.
+     */
+    static void quantumCraft(SlimefunStorage storage, String key) {
+        if (!nodeSlot(storage, key, QW_OUTPUT).isEmpty()) return;
+        List<ItemStack> input = QW_MATRIX.stream().map(i -> nodeSlot(storage, key, i).copyWithCount(1)).toList();
+        recipes: for (var recipe : SlimefunRecipes.gridRecipes("QUANTUM_WORKBENCH")) {
+            for (int i = 0; i < 9; i++) {
+                var ingredient = recipe.grid()[i];
+                if (ingredient == null ? !input.get(i).isEmpty() : !ingredient.matches(input.get(i))) continue recipes;
+            }
+            ItemStack made = recipe.out().stack();
+            if (made.isEmpty()) continue;
+            for (int idx : QW_MATRIX) {
+                ItemStack st = nodeSlot(storage, key, idx);
+                if (!st.isEmpty()) {
+                    st.shrink(1);
+                    writeNodeSlot(storage, key, idx, st);
+                }
+            }
+            writeNodeSlot(storage, key, QW_OUTPUT, made);
+            storage.touchMachines();
+            return;
+        }
+    }
 
     private static void openWorkstation(Player player, ServerLevel level, SlimefunStorage storage,
             String key, String id) {

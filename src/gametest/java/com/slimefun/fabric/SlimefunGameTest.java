@@ -3123,6 +3123,34 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 100)
+    public void networksQuantumWorkbenchCrafts(GameTestHelper helper) {
+        // upstream NetworkQuantumWorkbench: positional 3x3 match, one consumed per
+        // input slot, output blocked while occupied
+        String bench = networksPlace(helper, 1, 1, "NTW_QUANTUM_WORKBENCH");
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        int[] slots = {10, 11, 12, 19, 20, 21, 28, 29, 30};
+        String[] ids = {"NTW_OPTIC_GLASS", "NTW_OPTIC_GLASS", "NTW_OPTIC_GLASS",
+                "NTW_OPTIC_CABLE", "CARGO_MOTOR", "NTW_OPTIC_CABLE",
+                "NTW_OPTIC_GLASS", "NTW_OPTIC_GLASS", "NTW_OPTIC_GLASS"};
+        for (int i = 0; i < 9; i++) {
+            NetworksMechanics.writeNodeSlot(storage, bench, slots[i],
+                    com.slimefun.fabric.SlimefunItems.stack(ids[i], 2));
+        }
+        NetworksMechanics.quantumCraft(storage, bench);
+        var out = NetworksMechanics.nodeSlot(storage, bench, 25);
+        helper.assertTrue("NTW_QUANTUM_STORAGE_1".equals(com.slimefun.fabric.SlimefunItems.idOf(out)),
+                "quantum storage 1 crafted, got " + out);
+        helper.assertTrue(NetworksMechanics.nodeSlot(storage, bench, 20).getCount() == 1,
+                "center input consumed by exactly one");
+        // upstream: craft is a no-op while the output slot is occupied
+        int before = NetworksMechanics.nodeSlot(storage, bench, 20).getCount();
+        NetworksMechanics.quantumCraft(storage, bench);
+        helper.assertTrue(NetworksMechanics.nodeSlot(storage, bench, 20).getCount() == before,
+                "output-occupied craft must not consume inputs");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
     public void networksCapacitorAndWireless(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
