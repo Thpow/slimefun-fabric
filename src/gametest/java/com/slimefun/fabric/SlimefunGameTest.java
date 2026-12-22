@@ -4514,9 +4514,9 @@ public final class SlimefunGameTest {
     public void litexpansionMachinesProcess(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream: macerator blaze rod -> 5 powder (5s); converter gold ingot -> GOLD_4K (5s); rubber synth oil -> rubber (13s)
         // machine ticks are 0.5s: completion needs seconds*2 ticks
-        warfareProcess(helper, "MACERATOR", 6, "BLAZE_POWDER", 5, new ItemStack(Items.BLAZE_ROD));
-        warfareProcess(helper, "CONVER", 6, "GOLD_4K", 1, new ItemStack(Items.GOLD_INGOT));
-        warfareProcess(helper, "RUBBER_SYNTHESIZER", 14, "RUBBER", 8, SlimefunItems.stack("BUCKET_OF_OIL"));
+        warfareProcess(helper, "MACERATOR", 11, "BLAZE_POWDER", 5, new ItemStack(Items.BLAZE_ROD));
+        warfareProcess(helper, "CONVER", 11, "GOLD_4K", 1, new ItemStack(Items.GOLD_INGOT));
+        warfareProcess(helper, "RUBBER_SYNTHESIZER", 27, "RUBBER", 8, SlimefunItems.stack("OIL_BUCKET"));
         helper.succeed();
     }
 
