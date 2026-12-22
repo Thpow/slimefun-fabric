@@ -101,6 +101,10 @@ final class MachineSpecials {
             // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
             case "ClayCobblestoneGenerator" -> runTimed(state, 1,
                     () -> give(state, new ItemStack(Items.COBBLESTONE)));
+            // DynaTech Orechid: every 10 machine ticks converts each of the 8 horizontal
+            // neighbors whose material is registered (stone/netherrack/deepslate) into a
+            // weighted-random ore (upstream Orechid.tick). Energy charged per conversion.
+            case "Orechid" -> orechid(level, pos, state);
             // TranscEndence Quirp Oscillator: End-only, one random quirp per 5s
             // (upstream decrement cycle ~10 slimefun ticks), 25/25/25/25 default;
             // a polarizer in the input skews spin chances 40/40/10/10 (not consumed —
@@ -1455,6 +1459,62 @@ final class MachineSpecials {
 
     private static void addSingularity(String input, String output, int amount) {
         SINGULARITY_INPUTS.put(input, new Object[]{output, amount});
+    }
+
+    private static final java.util.Map<String, java.util.List<Object[]>> ORECHID_ORES = java.util.Map.of(
+            "STONE", java.util.List.of(
+                    new Object[] {"COAL_ORE", 3}, new Object[] {"IRON_ORE", 2}, new Object[] {"GOLD_ORE", 2},
+                    new Object[] {"COPPER_ORE", 3}, new Object[] {"LAPIS_ORE", 3}, new Object[] {"REDSTONE_ORE", 3},
+                    new Object[] {"DIAMOND_ORE", 1}, new Object[] {"EMERALD_ORE", 1}),
+            "NETHERRACK", java.util.List.of(
+                    new Object[] {"NETHER_QUARTZ_ORE", 3}, new Object[] {"NETHER_GOLD_ORE", 3},
+                    new Object[] {"ANCIENT_DEBRIS", 3}, new Object[] {"BASALT", 5}, new Object[] {"BLACKSTONE", 5}),
+            "DEEPSLATE", java.util.List.of(
+                    new Object[] {"DEEPSLATE_COAL_ORE", 3}, new Object[] {"DEEPSLATE_IRON_ORE", 2},
+                    new Object[] {"DEEPSLATE_GOLD_ORE", 2}, new Object[] {"DEEPSLATE_COPPER_ORE", 3},
+                    new Object[] {"DEEPSLATE_LAPIS_ORE", 3}, new Object[] {"DEEPSLATE_REDSTONE_ORE", 3},
+                    new Object[] {"DEEPSLATE_DIAMOND_ORE", 1}, new Object[] {"DEEPSLATE_EMERALD_ORE", 1}));
+
+    private static boolean orechid(ServerLevel level, String pos, CompoundTag state) {
+        // upstream gate: DynaTech tick interval % 10 — the slimefun machine tick is 0.5s,
+        // so one conversion pass every 10 machine ticks (5s).
+        int counter = state.getIntOr("orechid_ticks", 0) + 1;
+        if (counter < 10) {
+            state.putInt("orechid_ticks", counter);
+            return true;
+        }
+        state.putInt("orechid_ticks", 0);
+        BlockPos p = Electric.blockPos(pos);
+        boolean any = false;
+        java.util.concurrent.ThreadLocalRandom random = java.util.concurrent.ThreadLocalRandom.current();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                BlockPos rel = p.offset(dx, 0, dz);
+                BlockState bs = level.getBlockState(rel);
+                String blockId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(bs.getBlock()).getPath()
+                        .toUpperCase();
+                java.util.List<Object[]> entries = ORECHID_ORES.get(blockId);
+                if (entries == null) continue;
+                int total = 0;
+                for (Object[] e : entries) total += (int) e[1];
+                int roll = random.nextInt(total);
+                String picked = entries.get(entries.size() - 1)[0].toString();
+                for (Object[] e : entries) {
+                    roll -= (int) e[1];
+                    if (roll < 0) {
+                        picked = e[0].toString();
+                        break;
+                    }
+                }
+                var key = net.minecraft.resources.Identifier.withDefaultNamespace(picked.toLowerCase());
+                var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(key);
+                if (block.isEmpty()) continue;
+                level.setBlock(rel, block.get().defaultBlockState(), 3);
+                any = true;
+            }
+        }
+        return any;
     }
 
     private static boolean singularityConstruct(CompoundTag state, String id) {

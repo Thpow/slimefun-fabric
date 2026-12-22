@@ -6470,6 +6470,43 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void dynatechOrechidConvertsStoneToOre(GameTestHelper helper) throws ReflectiveOperationException {
+        // upstream Orechid: every 10 machine ticks, horizontal stone neighbors convert to weighted ores
+        var tickM = com.slimefun.fabric.electric.MachineSpecials.class.getDeclaredMethod("tick",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class,
+                String.class, com.slimefun.fabric.electric.Electric.MachineCfg.class,
+                net.minecraft.nbt.CompoundTag.class);
+        tickM.setAccessible(true);
+        var level = helper.getLevel();
+        BlockPos machinePos = helper.absolutePos(net.minecraft.core.BlockPos.ZERO).above(5);
+        // place stone neighbors horizontally around the machine
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                level.setBlockAndUpdate(machinePos.offset(dx, 0, dz), Blocks.STONE.defaultBlockState());
+            }
+        }
+        String key = com.slimefun.fabric.electric.Electric.posKey(
+                level.dimension().identifier().toString(), machinePos);
+        var state = new net.minecraft.nbt.CompoundTag();
+        var cfg = com.slimefun.fabric.electric.Electric.machine("DYNATECH_ORECHID");
+        var storage = SlimefunStorage.get(level.getServer());
+        for (int i = 0; i < 12; i++) {
+            tickM.invoke(null, storage, level, key, "DYNATECH_ORECHID", cfg, state);
+        }
+        int ores = 0;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                var bs = level.getBlockState(machinePos.offset(dx, 0, dz));
+                if (!bs.is(Blocks.STONE) && !bs.is(Blocks.AIR)) ores++;
+            }
+        }
+        helper.assertTrue(ores >= 4, "orechid should convert most adjacent stone, got " + ores);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void litexMassFabricatorProducesUuMatter(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream MassFabricator: 200 scrap consumed one per progress tick -> 1 UU_MATTER
         var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickMachine",
