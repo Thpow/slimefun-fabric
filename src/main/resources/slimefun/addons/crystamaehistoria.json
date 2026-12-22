@@ -1,7 +1,7 @@
 {
  "id": "crystamaehistoria",
  "name": "CrystamaeHistoria",
- "description": "The magic of storytelling crystallized (port of Sefiraat's CrystamaeHistoria). Implemented: the Realisation Altar core loop — right-click a placed altar (tier 1-5) while holding an item to consume and 'realise' it, gated by the item's upstream block tier (blocks.yml: altar accepts tiers <= altar tier + 1); each realisation grows an amethyst bud nearby that matures and drops a Crystamae crystal (rarity rolled from the consumed item's upstream StoryChances, element random) when the large bud is broken; per-player realised-item/story counts are persisted and shown in chat, and tier-5 altars pick up items thrown on top. Simplifications vs upstream: items are consumed directly instead of chronicled 'storied' items (the Chronicler Panel is not implemented), crystal element is random rather than drawn from the story's shard profile, UNIQUE-rarity crystals and Arcane Sigil drops are not obtainable, non-vanilla items count as tier 1, and the altar is click-driven rather than a GUI machine. Not implemented: chronicling/stories, the Liquefaction Basin, staves/charged plates/spell casting (the addon data defines no castable spell items) and runes.",
+ "description": "The magic of storytelling crystallized (port of Sefiraat's CrystamaeHistoria). Implemented non-spell mechanics: Chronicler Panels turn eligible vanilla items into storied items using the upstream blocks.yml tiers, story counts, rarity rolls and uniform element pools; storied state, progress, story text, unique stories, enchant glint and GILDED status are visible in item names/lore for vanilla clients. Realisation Altars accept only fully storied items, realise one visible story at a time into tracked amethyst buds, grow buds at upstream rates, harvest them into shard-profile crystal drops (including UNIQUE-rarity crystals), apply gilded shard multipliers, and can drop Arcane Sigils from manually harvested gilded buds; breaking an altar kills its buds. Liquefaction Basins melt crystals at upstream rarity values, enforce tier capacities, reject overflow/invalid items, and use the extracted upstream three-crysta recipe table (including weather, date, biome and story/gilding rank requirements). Prismatic Gilders attract and consume prismatic crystals, store up to 5 charge, consume the item tier in charge to gild fully storied items, and explode when broken while charged. All 26 runes are Ancient Altar crafts catalysed by Arcane Sigils. Deviations/simplifications: GUI inventories are replaced by click-to-insert and empty-hand withdrawal; the basin's colored armor-stand liquid display is omitted (right-click reports contents); gilded items drop immediately rather than after the display-item delay; spell plates/staves/spell trophy and spell progression are intentionally left to the spell-system slice; upstream registration bugs for the gilding trophy and Oddish birthday trophy are not reproduced. The generated data still contains converter-created enhanced-crafting entries for 1000-use paintbrushes in addition to their correct liquefaction annotations; removing those duplicate guide recipes requires integrator-owned data cleanup.",
  "items": {
   "CRY_CRYSTAL_COMMON_ELEMENTAL": {
    "base": "PLAYER_HEAD",
@@ -16039,7 +16039,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16058,7 +16065,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16077,7 +16091,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16096,7 +16117,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16115,7 +16143,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16134,7 +16169,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16153,7 +16195,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16172,7 +16221,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16191,7 +16247,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16210,7 +16273,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16229,7 +16299,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16248,7 +16325,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16267,7 +16351,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16286,7 +16377,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16305,7 +16403,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16324,7 +16429,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",

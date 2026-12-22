@@ -2641,4 +2641,263 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+    /** Crystamae chronicling: a real panel pass turns a vanilla item into a
+     *  fully storied item whose state is visible in name/lore for vanilla clients. */
+    @GameTest(maxTicks = 80)
+    public void crystamachChroniclerCreatesVisibleFullyStoriedItem(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        String dim = level.dimension().identifier().toString();
+        SlimefunStorage.get(level.getServer()).putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(),
+                player.getUUID().toString());
+
+        helper.assertTrue(!CrystamaeMachines.canBeStoried(new ItemStack(Items.ARMOR_STAND), 1)
+                        && CrystamaeMachines.canBeStoried(new ItemStack(Items.ARMOR_STAND), 2),
+                "tier gates use upstream effective story tiers: tier-2 blocks need effective tier 2");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new ItemStack(Items.STONE));
+        helper.assertTrue(CrystamaeMachines.interactChronicler(player, level, pos, 4)
+                        == net.minecraft.world.InteractionResult.SUCCESS,
+                "stone should insert into a tier-4 chronicler");
+        for (int i = 0; i < 300; i++) {
+            CrystamaeMachines.processChronicler(level, pos, 4);
+        }
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        CrystamaeMachines.interactChronicler(player, level, pos, 4);
+
+        ItemStack storied = ItemStack.EMPTY;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack candidate = player.getInventory().getItem(slot);
+            if (CrystamaeMachines.isStoried(candidate)) {
+                storied = candidate;
+                break;
+            }
+        }
+        helper.assertTrue(!storied.isEmpty(), "chronicler should return a storied item");
+        helper.assertTrue(storied.getHoverName().getString().startsWith("Storied Stone"),
+                "storied state must be visible in the item name, got "
+                        + storied.getHoverName().getString());
+        helper.assertTrue(CrystamaeMachines.isFullyStoried(storied),
+                "300 tier-4 panel passes should complete stone's stories");
+        helper.assertTrue(CrystamaeMachines.hasVisibleUniqueStory(storied),
+                "completion should append the block's unique story");
+        boolean progressVisible = false;
+        boolean uniqueVisible = false;
+        for (var line : storied.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                net.minecraft.world.item.component.ItemLore.EMPTY).lines()) {
+            progressVisible |= line.getString().startsWith("Chronicled: ");
+            uniqueVisible |= line.getString().contains("[UNIQUE] Resolute");
+        }
+        helper.assertTrue(progressVisible, "story progress should be visible lore");
+        helper.assertTrue(uniqueVisible, "stone's upstream unique story should be visible lore");
+        helper.assertTrue(CrystamaeMachines.storiesUnlocked(level, player.getUUID()) > 0,
+                "completion should unlock the player's unique story statistic");
+        helper.succeed();
+    }
+
+    /** Crystamae realisation: a fully storied item produces tracked buds and the
+     *  final unique story realises into UNIQUE-rarity crystals from its shard profile. */
+    @GameTest(maxTicks = 120)
+    public void crystamachRealisationProducesUniqueCrystals(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        BlockPos altar = helper.absolutePos(new BlockPos(4, 2, 4));
+        String dim = level.dimension().identifier().toString();
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+                level.setBlockAndUpdate(altar.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+                level.setBlockAndUpdate(altar.offset(x, 0, z), Blocks.AIR.defaultBlockState());
+            }
+        }
+        level.setBlockAndUpdate(altar, Blocks.STONE.defaultBlockState());
+        SlimefunStorage.get(level.getServer()).putBlockOwner(dim, altar.getX(), altar.getY(), altar.getZ(),
+                player.getUUID().toString());
+
+        ItemStack stack = new ItemStack(Items.STONE);
+        CrystamaeMachines.makeStoried(stack, level);
+        for (int i = 0; i < 8 && !CrystamaeMachines.isFullyStoried(stack); i++) {
+            CrystamaeMachines.addNextStory(stack, level);
+        }
+        helper.assertTrue(CrystamaeMachines.isFullyStoried(stack),
+                "test setup should create a fully storied stone");
+        int expectedBuds = CrystamaeMachines.visibleStoryCount(stack) + 1;
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+        helper.assertTrue(CrystamaeMachines.interactAltar(player, level, altar, 1)
+                        == net.minecraft.world.InteractionResult.SUCCESS,
+                "fully storied tier-1 stone should insert into a tier-1 altar");
+
+        String blockKey = dim + ";" + altar.getX() + ";" + altar.getY() + ";" + altar.getZ();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        for (int pass = 0; pass < 1200; pass++) {
+            CrystamaeMachines.processAltar(level, storage, blockKey, altar, 1);
+        }
+        java.util.List<BlockPos> buds = new java.util.ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(altar.offset(-3, 0, -3), altar.offset(3, 0, 3))) {
+            var state = level.getBlockState(pos);
+            if (state.is(Blocks.SMALL_AMETHYST_BUD) || state.is(Blocks.MEDIUM_AMETHYST_BUD)
+                    || state.is(Blocks.LARGE_AMETHYST_BUD)) {
+                buds.add(pos.immutable());
+                level.setBlockAndUpdate(pos, Blocks.LARGE_AMETHYST_BUD.defaultBlockState());
+            }
+        }
+        helper.assertTrue(buds.size() >= expectedBuds,
+                "realisation should create at least one bud per story (expected " + expectedBuds
+                        + ", got " + buds.size() + ")");
+        for (BlockPos bud : buds) {
+            CrystamaeMachines.harvestLargeBud(level, bud, true);
+        }
+        boolean uniqueCrystal = false;
+        for (net.minecraft.world.entity.item.ItemEntity drop : level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(altar).inflate(7))) {
+            String id = SlimefunItems.idOf(drop.getItem());
+            if (id != null && id.startsWith("CRY_CRYSTAL_UNIQUE_")) {
+                uniqueCrystal = true;
+            }
+        }
+        helper.assertTrue(uniqueCrystal,
+                "the unique story should harvest into UNIQUE-rarity crystals");
+        helper.succeed();
+    }
+
+    /** Crystamae liquefaction: crystals melt into typed crysta and the upstream
+     *  three-type recipe table crafts through the real basin consume path. */
+    @GameTest(maxTicks = 80)
+    public void crystamachLiquefactionMeltsCrystalsAndCrafts(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos basin = helper.absolutePos(new BlockPos(1, 2, 1));
+        crystamachSpawnItem(level, basin, SlimefunItems.stack("CRY_CRYSTAL_COMMON_MECHANICAL", 5));
+        crystamachSpawnItem(level, basin, SlimefunItems.stack("CRY_CRYSTAL_COMMON_HUMAN", 5));
+        crystamachSpawnItem(level, basin, SlimefunItems.stack("CRY_CRYSTAL_COMMON_VOID", 5));
+        CrystamaeMachines.consumeBasinItems(level, basin, 500);
+        helper.assertTrue(CrystamaeMachines.basinAmount(level, basin, "MECHANICAL") == 5,
+                "five common mechanical crystals should melt to 5 crysta");
+        helper.assertTrue(CrystamaeMachines.basinAmount(level, basin, "HUMAN") == 5,
+                "five common human crystals should melt to 5 crysta");
+        helper.assertTrue(CrystamaeMachines.basinAmount(level, basin, "VOID") == 5,
+                "five common void crystals should melt to 5 crysta");
+
+        crystamachSpawnItem(level, basin, new ItemStack(Items.ARMOR_STAND));
+        CrystamaeMachines.consumeBasinItems(level, basin, 500);
+        boolean crafted = false;
+        for (net.minecraft.world.entity.item.ItemEntity drop : level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(basin).inflate(3))) {
+            if ("CRY_IMBUED_STAND".equals(SlimefunItems.idOf(drop.getItem()))) {
+                crafted = true;
+            }
+        }
+        helper.assertTrue(crafted, "armor stand + 5/5/5 crysta should craft an imbued stand");
+        helper.assertTrue(CrystamaeMachines.basinAmount(level, basin, "MECHANICAL") == 0
+                        && CrystamaeMachines.basinAmount(level, basin, "HUMAN") == 0
+                        && CrystamaeMachines.basinAmount(level, basin, "VOID") == 0,
+                "successful crafting should empty the basin");
+        helper.assertTrue(CrystamaeMachines.basinRecipeCount() == 97,
+                "upstream liquefaction recipe table should load all 97 registered non-spell recipes");
+        helper.succeed();
+    }
+
+    /** Crystamae gilding: prismatic crystals charge the gilder and charge is
+     *  consumed to add the visible gold GILDED lore line. */
+    @GameTest(maxTicks = 80)
+    public void crystamachPrismaticGilderChargesAndGilds(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        BlockPos gilder = helper.absolutePos(new BlockPos(1, 2, 1));
+        crystamachSpawnItem(level, gilder, SlimefunItems.stack("CRY_CRYSTAL_PRISMATIC"));
+        CrystamaeMachines.consumeGilderItems(level, gilder);
+        helper.assertTrue(CrystamaeMachines.gilderFill(level, gilder) == 1,
+                "one prismatic crystal should add one gilder charge");
+
+        ItemStack stack = new ItemStack(Items.STONE);
+        CrystamaeMachines.makeStoried(stack, level);
+        for (int i = 0; i < 8 && !CrystamaeMachines.isFullyStoried(stack); i++) {
+            CrystamaeMachines.addNextStory(stack, level);
+        }
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+        helper.assertTrue(CrystamaeMachines.interactGilder(player, level, gilder)
+                        == net.minecraft.world.InteractionResult.SUCCESS,
+                "fully storied tier-1 stone should gild with one charge");
+        helper.assertTrue(CrystamaeMachines.gilderFill(level, gilder) == 0,
+                "gilding a tier-1 item should consume one charge");
+        boolean gildedDrop = false;
+        for (net.minecraft.world.entity.item.ItemEntity drop : level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(gilder).inflate(3))) {
+            if (CrystamaeMachines.isGilded(drop.getItem())) {
+                gildedDrop = true;
+            }
+        }
+        helper.assertTrue(gildedDrop, "gilded item should drop with visible GILDED lore");
+        helper.assertTrue(CrystamaeMachines.storiesGilded(level, player.getUUID()) > 0,
+                "gilding should update the player's gilding statistic");
+        helper.succeed();
+    }
+
+    /** Crystamae runes: all 26 upstream rune recipes are Ancient Altar recipes
+     *  catalysed by Arcane Sigils and match through the real ritual matcher. */
+    @GameTest(maxTicks = 40)
+    public void crystamachRunesMatchThroughAncientAltar(GameTestHelper helper) {
+        var runes = CrystamaeRunes.runeRecipes();
+        helper.assertTrue(runes.size() == 26, "expected 26 rune recipes, got " + runes.size());
+        for (CrystamaeRunes.RuneRecipe rune : runes) {
+            helper.assertTrue(CrystamaeRunes.usesArcaneSigilCatalyst(rune.recipe()),
+                    rune.outputId() + " must use an Arcane Sigil catalyst");
+        }
+        var first = runes.get(0).recipe();
+        int[] ring = {0, 1, 2, 5, 8, 7, 6, 3};
+        java.util.List<ItemStack> inputs = new java.util.ArrayList<>();
+        for (int slot : ring) {
+            inputs.add(first.grid()[slot] == null ? ItemStack.EMPTY : first.grid()[slot].stack());
+        }
+        var match = CrystamaeRunes.match(SlimefunItems.stack("CRY_ARCANE_SIGIL"), inputs);
+        helper.assertTrue(match != null && match.out().sfId() != null
+                        && match.out().sfId().startsWith("CRY_RUNE_"),
+                "runes should match through the real Ancient Altar rotational matcher");
+        helper.succeed();
+    }
+
+    /** Crystamae Arcane Sigils: manually breaking a gilded realised bud can
+     *  drop sigils at the upstream rarity-percent rate. */
+    @GameTest(maxTicks = 80)
+    public void crystamachGildedBudCanDropArcaneSigil(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos budPos = helper.absolutePos(new BlockPos(1, 2, 1));
+        String dim = level.dimension().identifier().toString();
+        boolean sigil = false;
+        for (int attempt = 0; attempt < 100 && !sigil; attempt++) {
+            level.setBlockAndUpdate(budPos, Blocks.LARGE_AMETHYST_BUD.defaultBlockState());
+            var bud = new net.minecraft.nbt.CompoundTag();
+            bud.putInt("r", 4);
+            bud.putInt("t", 0);
+            bud.putBoolean("u", false);
+            bud.putBoolean("g", true);
+            bud.putString("m", "STONE");
+            SlimefunStorage.get(level.getServer()).machineState("crystamach_bud_index")
+                    .put(dim + ";" + budPos.getX() + ";" + budPos.getY() + ";" + budPos.getZ(), bud);
+            CrystamaeMachines.harvestLargeBud(level, budPos, true);
+            for (net.minecraft.world.entity.item.ItemEntity drop : level.getEntitiesOfClass(
+                    net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(budPos).inflate(4))) {
+                if ("CRY_ARCANE_SIGIL".equals(SlimefunItems.idOf(drop.getItem()))) {
+                    sigil = true;
+                }
+                drop.discard();
+            }
+        }
+        helper.assertTrue(sigil,
+                "100 mythical gilded harvests should produce an Arcane Sigil with overwhelming probability");
+        helper.succeed();
+    }
+
+    private static void crystamachSpawnItem(net.minecraft.server.level.ServerLevel level,
+            BlockPos pos, ItemStack stack) {
+        level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level,
+                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack));
+    }
+
 }

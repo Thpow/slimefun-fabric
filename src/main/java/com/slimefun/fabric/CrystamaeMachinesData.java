@@ -52,7 +52,7 @@ final class CrystamaeMachinesData {
         }
     }
 
-    static final Map<String, BlockDef> BLOCKS = loadBlocks();
+    static final Map<String, BlockDef> BLOCKS;
 
     private static Map<String, BlockDef> loadBlocks() {
         Map<String, int[]> shardProfiles = loadShardProfiles();
@@ -1092,6 +1092,10 @@ final class CrystamaeMachinesData {
             "YELLOW_WOOL|2|5|5|Soft! (yellow)",
             "ZOMBIE_HEAD|2|7|7|Decapitation (Zombie)",
     };
+
+    static {
+        BLOCKS = loadBlocks();
+    }
 
     private CrystamaeMachinesData() {}
 }
