@@ -64,7 +64,7 @@ the server; clients are **vanilla** (resource pack supplied separately).
 - Entity NBT: `saveWithoutId`/`load` take `ValueOutput`/`ValueInput` — use
   `TagValueOutput.createWithContext(ProblemReporter, HolderLookup.Provider)` /
   `TagValueInput.create(...)`.
-- `MobEffectInstance` takes `Holder<MobEffect>` (`BuiltInRegistries.ENCHANTMENT` does not exist).
+- `MobEffectInstance` takes `Holder<MobEffect>` (`BuiltInRegistries.Additions.ENCHANTMENT` does not exist).
 - Enchantments: `registryAccess.lookupOrThrow(Registries.ENCHANTMENT)` +
   `ResourceKey.create`; `BuiltInRegistries.ENCHANTMENT` does not exist.
 - Particles to one player: construct `ClientboundLevelParticlesPacket` directly.
@@ -74,7 +74,3 @@ the server; clients are **vanilla** (resource pack supplied separately).
   `gameMode.destroyBlock`.
 - JDK 25 + MC 26.3: G1 GC can crash with EXCEPTION_ACCESS_VIOLATION — server run
   config sets `-XX:+UseParallelGC` (in `build.gradle`).
-
-===END FILE===
-
-Now let me explore the repository structure to understand the existing code patterns.Let me explore the repository structure and existing patterns before implementing.
