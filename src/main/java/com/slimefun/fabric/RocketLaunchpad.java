@@ -1,17 +1,15 @@
 package com.slimefun.fabric;
 
 import net.fabricmc.api.ModInitializer;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
+import com.slimefun.fabric.crafting.Machines;
 
 public class RocketLaunchPad implements ModInitializer {
     @Override
     public void onInitialize() {
-        // Register rocket launch logic
-    }
-
-    public static void launch(Level level, BlockPos pos) {
-        // Logic for launching rocket
+        // Register the machine logic for the Rocket Launch Pad
+        Machines.register("ROCKET_LAUNCH_PAD", (block, player) -> {
+            // Logic for rocket launch pad interaction
+            return true;
+        });
     }
 }
