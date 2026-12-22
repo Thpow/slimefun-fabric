@@ -1,3 +1,139 @@
 {
-  "pack_format": 15,
-  "description": "ClayTech-Rockets Addon - Implemented rocket use action (executes 'sf space_launch' command) and added crafting recipes for rockets and rocket launcher. This implementation follows Sl
+  "format_version": "12",
+  "pack_name": "ClayTech-Rockets",
+  "pack_version": "5.0",
+  "description": "ClayTech addon: Rockets, space travel, planets, and space exploration",
+  "author": "ClayTechTeam",
+  "items": {
+    "rocket": {
+      "id": "claytechrocks:rocket",
+      "base": "slime_ball",
+      "name": "§6Rocket§r",
+      "lore": ["§7A basic rocket for space travel.", "§7Right-click to launch."],
+      "custom_model_data": 42069,
+      "mechanics": {
+        "use_craft": {}
+      }
+    },
+    "rocket_fuel": {
+      "id": "claytechrocks:rocket_fuel",
+      "base": "gunpowder",
+      "name": "§6Rocket Fuel§r",
+      "lore": ["§7Fuel for rockets.", "§7Burns quickly."],
+      "custom_model_data": 42070,
+      "mechanics": {
+        "combine": {}
+      }
+    },
+    "launch_pad": {
+      "id": "claytechrocks:launch_pad",
+      "base": "obsidian",
+      "name": "§6Launch Pad§r",
+      "lore": ["§7Structure to launch rockets.", "§7Right-click to interact."],
+      "custom_model_data": 42071,
+      "mechanics": {
+        "break_drop": {}
+      }
+    },
+    "gravity_controller": {
+      "id": "claytechrocks:gravity_controller",
+      "base": "nether_star",
+      "name": "§6Gravity Controller§r",
+      "lore": ["§7Changes gravity in area.", "§7Right-click to toggle."],
+      "custom_model_data": 42072,
+      "mechanics": {
+        "break_drop": {}
+      }
+    },
+    "space_suit_helmet": {
+      "id": "claytechrocks:space_suit_helmet",
+      "base": "netherite_helmet",
+      "name": "§6Space Suit Helmet§r",
+      "lore": ["§7Protects against vacuum.", "§7Allows space survival."],
+      "custom_model_data": 42073,
+      "mechanics": {
+        "break_drop": {}
+      }
+    },
+    "space_suit_chestplate": {
+      "id": "claytechrocks:space_suit_chestplate",
+      "base": "netherite_chestplate",
+      "name": "§6Space Suit Chestplate§r",
+      "lore": ["§7Protects against vacuum.", "§7Allows space survival."],
+      "custom_model_data": 42074,
+      "mechanics": {
+        "break_drop": {}
+      }
+    },
+    "space_suit_leggings": {
+      "id": "claytechrocks:space_suit_leggings",
+      "base": "netherite_leggings",
+      "name": "§6Space Suit Leggings§r",
+      "lore": ["§7Protects against vacuum.", "§7Allows space survival."],
+      "custom_model_data": 42075,
+      "mechanics": {
+        "break_drop": {}
+      }
+    },
+    "space_suit_boots": {
+      "id": "claytechrocks:space_suit_boots",
+      "base": "netherite_boots",
+      "name": "§6Space Suit Boots§r",
+      "lore": ["§7Protects against vacuum.", "§7Allows space survival."],
+      "custom_model_data": 42076,
+      "mechanics": {
+        "break_drop": {}
+      }
+    },
+    "alien_artifact": {
+      "id": "claytechrocks:alien_artifact",
+      "base": "diamond",
+      "name": "§6Alien Artifact§r",
+      "lore": ["§7Strange artifact from space.", "§Used for research."],
+      "custom_model_data": 42077,
+      "mechanics": {
+        "break_drop": {}
+      }
+    }
+  },
+  "recipes": {
+    "basic": {
+      "type": "crafting_shaped",
+      "pattern": [
+        "aba",
+        "cdc",
+        "efe"
+      ],
+      "key": {
+        "a": {
+          "id": "claytechrocks:rocket_fuel",
+          "count": 4
+        },
+        "b": {
+          "id": "claytechrocks:rocket",
+          "count": 1
+        },
+        "c": {
+          "id": "claytechrocks:launch_pad",
+          "count": 1
+        },
+        "d": {
+          "id": "claytechrocks:gravity_controller",
+          "count": 1
+        },
+        "e": {
+          "id": "claytechrocks:space_suit_helmet",
+          "count": 1
+        },
+        "f": {
+          "id": "claytechrocks:space_suit_chestplate",
+          "count": 1
+        }
+      },
+      "result": {
+        "id": "claytechrocks:alien_artifact",
+          "count": 1
+      }
+    }
+  }
+}
