@@ -8477,13 +8477,13 @@
         "capacity": 240,
         "energy": 240,
         "speed": 1,
-        "class": "ElectricIngotFactory"
+        "class": "IngotFormer"
       },
       "INFINITY_INGOT_FORMER": {
         "capacity": 7200,
         "energy": 7200,
-        "speed": 64,
-        "class": "ElectricIngotFactory"
+        "speed": 16,
+        "class": "InfinityIngotFormer"
       },
       "URANIUM_EXTRACTOR": {
         "capacity": 240,
@@ -9237,6 +9237,279 @@
             {
               "sf": "COMPRESSED_COBBLESTONE_4",
               "count": 8
+            }
+          ]
+        }
+      ],
+      "IngotFormer": [
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "COPPER_DUST",
+              "count": 8
+            }
+          ],
+          "out": [
+            {
+              "sf": "COPPER_INGOT",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "ZINC_DUST",
+              "count": 8
+            }
+          ],
+          "out": [
+            {
+              "sf": "ZINC_INGOT",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "TIN_DUST",
+              "count": 8
+            }
+          ],
+          "out": [
+            {
+              "sf": "TIN_INGOT",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "ALUMINUM_DUST",
+              "count": 8
+            }
+          ],
+          "out": [
+            {
+              "sf": "ALUMINUM_INGOT",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "LEAD_DUST",
+              "count": 8
+            }
+          ],
+          "out": [
+            {
+              "sf": "LEAD_INGOT",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "SILVER_DUST",
+              "count": 8
+            }
+          ],
+          "out": [
+            {
+              "sf": "SILVER_INGOT",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "MAGNESIUM_DUST",
+              "count": 8
+            }
+          ],
+          "out": [
+            {
+              "sf": "MAGNESIUM_INGOT",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "GOLD_DUST",
+              "count": 8
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_24K"
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "IRON_DUST",
+              "count": 8
+            }
+          ],
+          "out": [
+            {
+              "item": "IRON_INGOT",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "InfinityIngotFormer": [
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "COPPER_DUST",
+              "count": 64
+            }
+          ],
+          "out": [
+            {
+              "sf": "COPPER_INGOT",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "ZINC_DUST",
+              "count": 64
+            }
+          ],
+          "out": [
+            {
+              "sf": "ZINC_INGOT",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "TIN_DUST",
+              "count": 64
+            }
+          ],
+          "out": [
+            {
+              "sf": "TIN_INGOT",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "ALUMINUM_DUST",
+              "count": 64
+            }
+          ],
+          "out": [
+            {
+              "sf": "ALUMINUM_INGOT",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "LEAD_DUST",
+              "count": 64
+            }
+          ],
+          "out": [
+            {
+              "sf": "LEAD_INGOT",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "SILVER_DUST",
+              "count": 64
+            }
+          ],
+          "out": [
+            {
+              "sf": "SILVER_INGOT",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "MAGNESIUM_DUST",
+              "count": 64
+            }
+          ],
+          "out": [
+            {
+              "sf": "MAGNESIUM_INGOT",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "GOLD_DUST",
+              "count": 64
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_24K",
+              "count": 10
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "IRON_DUST",
+              "count": 64
+            }
+          ],
+          "out": [
+            {
+              "item": "IRON_INGOT",
+              "count": 32
             }
           ]
         }
