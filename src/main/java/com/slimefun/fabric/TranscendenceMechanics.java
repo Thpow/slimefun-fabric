@@ -65,6 +65,34 @@ public final class TranscendenceMechanics implements ModInitializer {
             return InteractionResult.CONSUME;
         });
 
+        // upstream StableTask: carrying an unstable ingot in survival deletes the
+        // items and kills the player in a fake explosion (checked every second).
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % 20 != 0) {
+                return;
+            }
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                if (player.isCreative() || player.isSpectator() || !player.isAlive()) {
+                    continue;
+                }
+                boolean unstable = false;
+                var inv = player.getInventory();
+                for (int i = 0; i < inv.getContainerSize(); i++) {
+                    ItemStack stack = inv.getItem(i);
+                    String id = SlimefunItems.idOf(stack);
+                    if (id != null && id.startsWith("UNSTABLEINGOT")) {
+                        stack.setCount(0);
+                        unstable = true;
+                    }
+                }
+                if (unstable) {
+                    player.level().explode(null, player.getX(), player.getY(), player.getZ(), 0f,
+                            net.minecraft.world.level.Level.ExplosionInteraction.NONE);
+                    player.setHealth(0);
+                }
+            }
+        });
+
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             loadDaxis();
             ServerPlayer player = handler.getPlayer();
