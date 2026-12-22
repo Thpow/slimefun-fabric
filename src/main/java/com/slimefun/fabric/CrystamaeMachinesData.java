@@ -58,7 +58,7 @@ final class CrystamaeMachinesData {
         Map<String, int[]> shardProfiles = loadShardProfiles();
         Map<String, BlockDef> out = new HashMap<>();
         for (String row : ROWS) {
-            String[] p = row.split("\|", -1);
+            String[] p = row.split("\\|", -1);
             List<Integer> pools = new ArrayList<>();
             if (!p[2].isEmpty()) {
                 for (String type : p[2].split(",")) {
