@@ -449,6 +449,22 @@ public final class GalactifunSpace {
             }
         }
     }
+
+    private static void placeRelic(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.server.MinecraftServer server, net.minecraft.core.BlockPos pos, String sfId) {
+        var stack = SlimefunItems.stack(sfId);
+        if (stack.isEmpty()) {
+            return;
+        }
+        var item = stack.getItem();
+        var block = net.minecraft.world.level.block.Block.byItem(item);
+        if (block == net.minecraft.world.level.block.Blocks.AIR) {
+            return;
+        }
+        level.setBlock(pos, block.defaultBlockState(), 3);
+        SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
+                pos.getX(), pos.getY(), pos.getZ(), sfId);
+    }
     private static final java.util.Set<String> ALIEN_NAMES = java.util.Set.of(
             "Firestorm", "Skywhale", "Martian", "The Zerix", "Mutant Creeper", "Leech", "Titan", "Titan King");
 
@@ -743,6 +759,27 @@ public final class GalactifunSpace {
                 case "slimefun:titan" ->
                         floodBelow(level, chunk, 58, net.minecraft.world.level.block.Blocks.WATER);
                 default -> { }
+            }
+            // upstream FallenSatellitePopulator: 0.5% of chunks on alien worlds get a
+            // fallen satellite relic at the surface plus up to two broken solar panels
+            if (dimId.startsWith("slimefun:") && !"slimefun:dimensionalhome".equals(dimId)
+                    && level.getRandom().nextDouble() * 100 < 0.5) {
+                var server3 = level.getServer();
+                int sx = (chunk.getPos().x() << 4) + level.getRandom().nextInt(16);
+                int sz = (chunk.getPos().z() << 4) + level.getRandom().nextInt(16);
+                net.minecraft.core.BlockPos surface = level.getHeightmapPos(
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                        new net.minecraft.core.BlockPos(sx, level.getMaxY(), sz));
+                placeRelic(level, server3, surface, "GF_FALLEN_SATELLITE_RELIC");
+                boolean xAxis = level.getRandom().nextBoolean();
+                int dir = 1;
+                for (int i = 0; i < 2; i++) {
+                    if (level.getRandom().nextBoolean()) {
+                        net.minecraft.core.BlockPos panelPos = surface.offset(xAxis ? dir : 0, 0, xAxis ? 0 : dir);
+                        placeRelic(level, server3, panelPos, "GF_BROKEN_SOLAR_PANEL_RELIC");
+                    }
+                    dir = -1;
+                }
             }
             // claytech moon populators (merged-pack deviation: claytech's own moon world
             // is unified with galactifun's the_moon): veins of clay fusion ore (3-4 tries,
