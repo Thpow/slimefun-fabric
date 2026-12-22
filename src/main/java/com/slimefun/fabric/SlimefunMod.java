@@ -184,7 +184,17 @@ public final class SlimefunMod implements ModInitializer {
         com.slimefun.fabric.item.Tools.register();
         SlimefunCommands.register();
         ServerLifecycleEvents.SERVER_STARTED.register(
-                server -> SlimefunItems.registryAccess = server.registryAccess());
+                server -> {
+                    SlimefunItems.registryAccess = server.registryAccess();
+                    if (server.getClass().getSimpleName().equals("GameTestServer") || Boolean.getBoolean("slimefun.gametest")) {
+                        // test harness only: natural mob spawning counts scale with entity
+                        // accumulation across parallel test structures and starve the tick
+                        // loop (LocalMobCapCalculator hot loop) — tests spawn entities explicitly
+                        var rules = server.getGameRules();
+                        rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS, false, server);
+                        rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MONSTERS, false, server);
+                    }
+                });
         LOGGER.info(
                 "Slimefun initialized: {} items, {} recipes, {} machines, {} researches",
                 SlimefunItems.count(),

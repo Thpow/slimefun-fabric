@@ -64,6 +64,11 @@ public final class Runes {
     }
 
     private static void tick(net.minecraft.server.MinecraftServer server) {
+        // throttled: getAllEntities() copies the full entity index per level — every-tick
+        // scanning starves the tick loop in entity-rich worlds
+        if (server.getTickCount() % 10 != 0) {
+            return;
+        }
         for (var level : server.getAllLevels()) {
             scanLevel(level, server.getTickCount());
         }

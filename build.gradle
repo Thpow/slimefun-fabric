@@ -17,6 +17,7 @@ loom {
 		}
 		gametest {
 			vmArg "-XX:+UseParallelGC"
+			vmArg "-Dslimefun.gametest=true"
 		}
 	}
 }

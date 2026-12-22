@@ -6278,7 +6278,7 @@ public final class SlimefunGameTest {
     }
 
 
-    //diag-off(maxTicks = 60)
+    @GameTest(maxTicks = 60)
     public void supremeTechMutationTransmutesUranium(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream TechMutation: URANIUM+URANIUM -> NEPTUNIUM, 15s base, chance 100
         warfareProcess(helper, "SUPREME_TECH_MUTATION_I", 30, "NEPTUNIUM", 1,
@@ -6287,7 +6287,7 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-    //diag-off(maxTicks = 60)
+    @GameTest(maxTicks = 60)
     public void supremeTechMutationFusesGenes(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream SetupTechComponents: DUST_NETHERITE + FIRE_RUNE -> GENE_BERSERK, 15s, chance 100
         warfareProcess(helper, "SUPREME_TECH_MUTATION_I", 30, "SUPREME_GENE_BERSERK", 1,
@@ -6297,7 +6297,7 @@ public final class SlimefunGameTest {
     }
 
 
-    //diag-off(maxTicks = 60)
+    @GameTest(maxTicks = 60)
     public void supremeTechGeneratorMaterializesCards(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream TechGenerator: CARD_SOLDER_INGOT -> SOLDER_INGOT, 15s base
         warfareProcess(helper, "SUPREME_TECH_GENERATOR", 30, "SOLDER_INGOT", 1,
@@ -6306,7 +6306,7 @@ public final class SlimefunGameTest {
     }
 
 
-    //diag-off(maxTicks = 60)
+    @GameTest(maxTicks = 60)
     public void supremeForgeIngotCompressesDusts(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream ForgeIngot: 32x LEAD_DUST -> 32x LEAD_INGOT, 15s base
         warfareProcess(helper, "SUPREME_FORGE_INGOT_I", 30, "LEAD_INGOT", 32,
