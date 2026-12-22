@@ -1,7 +1,7 @@
 {
  "id": "infinityexpansion",
  "name": "InfinityExpansion",
- "description": "InfinityExpansion: powered 6x6 Workbench (1000 J per network tick, 10 MJ per craft; chat recipe browser), four oscillator quarries and both singularity constructors at upstream defaults, and chargers for core gadgets. Infinity gear itself is not rechargeable. Legacy approximate core recipes remain, including singularities and mob cards; GEO quarry uses core mining. Mob simulation, storage, strainers and gear abilities remain partial. ExtremeFreezer: upstream ticksPerOutput(1) floored to 1s machine time.",
+ "description": "InfinityExpansion: powered 6x6 Workbench (1000 J per network tick, 10 MJ per craft; chat recipe browser), four oscillator quarries and both singularity constructors at upstream defaults, and chargers for core gadgets. Infinity gear itself is not rechargeable. Legacy approximate core recipes remain, including singularities and mob cards; GEO quarry uses core mining. Mob simulation, storage, strainers and gear abilities remain partial. ExtremeFreezer: upstream ticksPerOutput(1) floored to 1s machine time. Material generators upstream-verified: basic/advanced/infinity cobble gens passive-produce 1/4/64 cobblestone per second, obsidian gen 1/s. Resource synthesizer: 6 singularity-pair alloy recipes upstream-extracted.",
  "items": {
   "ADVANCED_GEO_MINER": {
    "base": "PLAYER_HEAD",

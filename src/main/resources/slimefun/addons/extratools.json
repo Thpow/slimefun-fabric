@@ -1,2010 +1,2023 @@
 {
-  "id": "extratools",
-  "name": "ExtraTools",
-  "description": "Useful tools and machines: Hammer, Gold Transmuter, Electric Composters, Cobblestone Generator, Vaporizer, Concrete Factory and Pulverizer. Hammer drops and machine recipes/timings follow the Alessio-Colombo/ExtraTools upstream. The Cobblestone Generator produces into GUI slots 24/25 once every two Slimefun ticks using network charge; machine inventories use the port's standard six-output chest GUI abstraction.",
-  "items": {
-    "HAMMER": {
-      "base": "IRON_PICKAXE",
-      "name": {
-        "text": "Hammer",
-        "color": 16733525
-      },
-      "name_en": {
-        "text": "Hammer",
-        "color": 16733525
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Pulverizes blocks",
-          "color": 5592575
-        }
-      ],
-      "class": "SlimefunItem"
+ "id": "extratools",
+ "name": "ExtraTools",
+ "description": "Useful tools and machines: Hammer, Gold Transmuter, Electric Composters, Cobblestone Generator, Vaporizer, Concrete Factory and Pulverizer. Hammer drops and machine recipes/timings follow the Alessio-Colombo/ExtraTools upstream. The Cobblestone Generator produces into GUI slots 24/25 once every two Slimefun ticks using network charge; machine inventories use the port's standard six-output chest GUI abstraction.",
+ "items": {
+  "HAMMER": {
+   "base": "IRON_PICKAXE",
+   "name": {
+    "text": "Hammer",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Hammer",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": ""
     },
-    "GOLD_TRANSMUTER": {
-      "base": "YELLOW_TERRACOTTA",
-      "name": {
-        "text": "Gold Transmuter",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Gold Transmuter",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "Advanced ",
-              "color": 16755200
-            },
-            {
-              "text": "Machine",
-              "color": 5592575
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "⚡ ",
-              "color": 16777045
-            },
-            {
-              "text": "256 J Buffer",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "⚡ ",
-              "color": 16777045
-            },
-            {
-              "text": "18 J/s",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "ELECTRIC_COMPOSTER": {
-      "base": "MAGENTA_TERRACOTTA",
-      "name": {
-        "text": "Electric Composter",
-        "color": 16733525
-      },
-      "name_en": {
-        "text": "Electric Composter",
-        "color": 16733525
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "Advanced ",
-              "color": 16755200
-            },
-            {
-              "text": "Machine",
-              "color": 5592575
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "Speed: ",
-              "color": 11184810
-            },
-            {
-              "text": "1x",
-              "color": 5636095
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "⚡ ",
-              "color": 16777045
-            },
-            {
-              "text": "256 J Buffer",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "⚡ ",
-              "color": 16777045
-            },
-            {
-              "text": "18 J/s",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "ELECTRIC_COMPOSTER_2": {
-      "base": "MAGENTA_TERRACOTTA",
-      "name": {
-        "parts": [
-          {
-            "text": "Electric Composter ",
-            "color": 16733525
-          },
-          {
-            "text": "(",
-            "color": 11184810
-          },
-          {
-            "text": "II",
-            "color": 16777045
-          },
-          {
-            "text": ")",
-            "color": 11184810
-          }
-        ]
-      },
-      "name_en": {
-        "parts": [
-          {
-            "text": "Electric Composter ",
-            "color": 16733525
-          },
-          {
-            "text": "(",
-            "color": 11184810
-          },
-          {
-            "text": "II",
-            "color": 16777045
-          },
-          {
-            "text": ")",
-            "color": 11184810
-          }
-        ]
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "Advanced ",
-              "color": 16755200
-            },
-            {
-              "text": "Machine",
-              "color": 5592575
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "Speed: ",
-              "color": 11184810
-            },
-            {
-              "text": "4x",
-              "color": 5636095
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "⚡ ",
-              "color": 16777045
-            },
-            {
-              "text": "256 J Buffer",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "⚡ ",
-              "color": 16777045
-            },
-            {
-              "text": "50 J/s",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "COBBLESTONE_GENERATOR": {
-      "base": "POLISHED_ANDESITE",
-      "name": {
-        "text": "Cobblestone Generator",
-        "color": 16733525
-      },
-      "name_en": {
-        "text": "Cobblestone Generator",
-        "color": 16733525
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "Advanced ",
-              "color": 16755200
-            },
-            {
-              "text": "Machine",
-              "color": 5592575
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "⚡ ",
-              "color": 16777045
-            },
-            {
-              "text": "256 J Buffer",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "⚡ ",
-              "color": 16777045
-            },
-            {
-              "text": "36 J/s",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "VAPORIZER": {
-      "base": "RED_STAINED_GLASS",
-      "name": {
-        "text": "Vaporizer",
-        "color": 16733525
-      },
-      "name_en": {
-        "text": "Vaporizer",
-        "color": 16733525
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "Advanced ",
-              "color": 16755200
-            },
-            {
-              "text": "Machine",
-              "color": 5592575
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "⚡ ",
-              "color": 16777045
-            },
-            {
-              "text": "256 J Buffer",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "⚡ ",
-              "color": 16777045
-            },
-            {
-              "text": "32 J/s",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "CONCRETE_FACTORY": {
-      "base": "BLACK_CONCRETE",
-      "name": {
-        "text": "Concrete Factory",
-        "color": 11141120
-      },
-      "name_en": {
-        "text": "Concrete Factory",
-        "color": 11141120
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "Advanced ",
-              "color": 16755200
-            },
-            {
-              "text": "Machine",
-              "color": 5592575
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "⚡ ",
-              "color": 16777045
-            },
-            {
-              "text": "256 J Buffer",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "⚡ ",
-              "color": 16777045
-            },
-            {
-              "text": "16 J/s",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "PULVERIZER": {
-      "base": "ORANGE_TERRACOTTA",
-      "name": {
-        "text": "Pulverizer",
-        "color": 16733525
-      },
-      "name_en": {
-        "text": "Pulverizer",
-        "color": 16733525
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "Advanced ",
-              "color": 16755200
-            },
-            {
-              "text": "Machine",
-              "color": 5592575
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "Speed: ",
-              "color": 11184810
-            },
-            {
-              "text": "1x",
-              "color": 5636095
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "⚡ ",
-              "color": 16777045
-            },
-            {
-              "text": "256 J Buffer",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "⇨ ",
-              "color": 5592405
-            },
-            {
-              "text": "⚡ ",
-              "color": 16777045
-            },
-            {
-              "text": "18 J/s",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
+    {
+     "text": "Pulverizes blocks",
+     "color": 5592575
     }
+   ],
+   "class": "SlimefunItem"
   },
-  "groups": {
-    "extra_tools": {
-      "key": "extra_tools",
-      "name": {
-        "text": "Extra Tools",
-        "color": 11141120
+  "GOLD_TRANSMUTER": {
+   "base": "YELLOW_TERRACOTTA",
+   "name": {
+    "text": "Gold Transmuter",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Gold Transmuter",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
       },
-      "icon": {
-        "item": "DIAMOND_AXE"
+      {
+       "text": "Advanced ",
+       "color": 16755200
+      },
+      {
+       "text": "Machine",
+       "color": 5592575
       }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "18 J/s",
+       "color": 11184810
+      }
+     ]
     }
+   ]
   },
-  "recipes": [
+  "ELECTRIC_COMPOSTER": {
+   "base": "MAGENTA_TERRACOTTA",
+   "name": {
+    "text": "Electric Composter",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Electric Composter",
+    "color": 16733525
+   },
+   "lore_en": [
     {
-      "type": "MAGIC_WORKBENCH",
-      "group": "extra_tools",
-      "out": "HAMMER",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "IRON_INGOT",
-          "count": 1
-        },
-        {
-          "item": "IRON_INGOT",
-          "count": 1
-        },
-        {
-          "item": "IRON_INGOT",
-          "count": 1
-        },
-        {
-          "item": "IRON_INGOT",
-          "count": 1
-        },
-        {
-          "item": "STICK",
-          "count": 1
-        },
-        {
-          "item": "IRON_INGOT",
-          "count": 1
-        },
-        null,
-        {
-          "item": "STICK",
-          "count": 1
-        },
-        null
-      ]
+     "text": ""
     },
     {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "extra_tools",
-      "out": "GOLD_TRANSMUTER",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "sf": "SILVER_INGOT",
-          "count": 1
-        },
-        null,
-        {
-          "sf": "ELECTRIC_MOTOR",
-          "count": 1
-        },
-        {
-          "sf": "GOLD_24K_BLOCK",
-          "count": 1
-        },
-        {
-          "sf": "ELECTRIC_MOTOR",
-          "count": 1
-        },
-        {
-          "item": "GOLDEN_PICKAXE",
-          "count": 1
-        },
-        {
-          "sf": "MEDIUM_CAPACITOR",
-          "count": 1
-        },
-        {
-          "item": "GOLDEN_PICKAXE",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "extra_tools",
-      "out": "ELECTRIC_COMPOSTER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "GILDED_IRON",
-          "count": 1
-        },
-        {
-          "sf": "MAGNESIUM_INGOT",
-          "count": 1
-        },
-        {
-          "sf": "GILDED_IRON",
-          "count": 1
-        },
-        {
-          "sf": "ELECTRIC_MOTOR",
-          "count": 1
-        },
-        {
-          "sf": "COMPOSTER",
-          "count": 1
-        },
-        {
-          "sf": "ELECTRIC_MOTOR",
-          "count": 1
-        },
-        {
-          "item": "IRON_HOE",
-          "count": 1
-        },
-        {
-          "sf": "MEDIUM_CAPACITOR",
-          "count": 1
-        },
-        {
-          "item": "IRON_HOE",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "extra_tools",
-      "out": "ELECTRIC_COMPOSTER_2",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "HARDENED_METAL_INGOT",
-          "count": 1
-        },
-        {
-          "sf": "BLISTERING_INGOT_3",
-          "count": 1
-        },
-        {
-          "sf": "HARDENED_METAL_INGOT",
-          "count": 1
-        },
-        {
-          "sf": "ELECTRIC_MOTOR",
-          "count": 1
-        },
-        {
-          "sf": "ELECTRIC_COMPOSTER",
-          "count": 1
-        },
-        {
-          "sf": "ELECTRIC_MOTOR",
-          "count": 1
-        },
-        {
-          "item": "DIAMOND_HOE",
-          "count": 1
-        },
-        {
-          "sf": "LARGE_CAPACITOR",
-          "count": 1
-        },
-        {
-          "item": "DIAMOND_HOE",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "extra_tools",
-      "out": "COBBLESTONE_GENERATOR",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "PROGRAMMABLE_ANDROID_MINER",
-          "count": 1
-        },
-        {
-          "sf": "MAGNESIUM_INGOT",
-          "count": 1
-        },
-        {
-          "sf": "PROGRAMMABLE_ANDROID_MINER",
-          "count": 1
-        },
-        {
-          "item": "WATER_BUCKET",
-          "count": 1
-        },
-        {
-          "sf": "BLISTERING_INGOT_3",
-          "count": 1
-        },
-        {
-          "item": "LAVA_BUCKET",
-          "count": 1
-        },
-        {
-          "sf": "PROGRAMMABLE_ANDROID_MINER",
-          "count": 1
-        },
-        {
-          "sf": "BIG_CAPACITOR",
-          "count": 1
-        },
-        {
-          "sf": "PROGRAMMABLE_ANDROID_MINER",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "extra_tools",
-      "out": "VAPORIZER",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "MAGMA_BLOCK",
-          "count": 1
-        },
-        {
-          "sf": "ELECTRIC_MOTOR",
-          "count": 1
-        },
-        {
-          "item": "MAGMA_BLOCK",
-          "count": 1
-        },
-        {
-          "sf": "HEATING_COIL",
-          "count": 1
-        },
-        {
-          "sf": "FLUID_PUMP",
-          "count": 1
-        },
-        {
-          "sf": "HEATING_COIL",
-          "count": 1
-        },
-        {
-          "item": "MAGMA_BLOCK",
-          "count": 1
-        },
-        {
-          "sf": "MEDIUM_CAPACITOR",
-          "count": 1
-        },
-        {
-          "item": "MAGMA_BLOCK",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "extra_tools",
-      "out": "CONCRETE_FACTORY",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "WATER_BUCKET",
-          "count": 1
-        },
-        {
-          "sf": "GILDED_IRON",
-          "count": 1
-        },
-        {
-          "item": "WATER_BUCKET",
-          "count": 1
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD",
-          "count": 1
-        },
-        {
-          "sf": "ELECTRIC_MOTOR",
-          "count": 1
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD",
-          "count": 1
-        },
-        {
-          "item": "WATER_BUCKET",
-          "count": 1
-        },
-        {
-          "sf": "SMALL_CAPACITOR",
-          "count": 1
-        },
-        {
-          "item": "WATER_BUCKET",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "extra_tools",
-      "out": "PULVERIZER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "SILICON",
-          "count": 1
-        },
-        {
-          "sf": "HARDENED_METAL_INGOT",
-          "count": 1
-        },
-        {
-          "sf": "SILICON",
-          "count": 1
-        },
-        {
-          "sf": "ELECTRIC_MOTOR",
-          "count": 1
-        },
-        {
-          "sf": "STEEL_PLATE",
-          "count": 1
-        },
-        {
-          "sf": "ELECTRIC_MOTOR",
-          "count": 1
-        },
-        {
-          "item": "IRON_PICKAXE",
-          "count": 1
-        },
-        {
-          "sf": "MEDIUM_CAPACITOR",
-          "count": 1
-        },
-        {
-          "item": "IRON_PICKAXE",
-          "count": 1
-        }
-      ]
-    }
-  ],
-  "researches": [
-    {
-      "key": "hammer",
-      "id": 3400,
-      "name": "Hammer",
-      "cost": 3,
-      "items": [
-        "HAMMER"
-      ]
-    },
-    {
-      "key": "gold_transmuter",
-      "id": 3401,
-      "name": "Gold Transmuter",
-      "cost": 12,
-      "items": [
-        "GOLD_TRANSMUTER"
-      ]
-    },
-    {
-      "key": "electric_composter",
-      "id": 3402,
-      "name": "Electric Composter",
-      "cost": 18,
-      "items": [
-        "ELECTRIC_COMPOSTER"
-      ]
-    },
-    {
-      "key": "electric_composter_2",
-      "id": 3403,
-      "name": "Electric Composter II",
-      "cost": 18,
-      "items": [
-        "ELECTRIC_COMPOSTER_2"
-      ]
-    },
-    {
-      "key": "cobblestone_generator",
-      "id": 3404,
-      "name": "Cobblestone Generator",
-      "cost": 40,
-      "items": [
-        "COBBLESTONE_GENERATOR"
-      ]
-    },
-    {
-      "key": "vaporizer",
-      "id": 3405,
-      "name": "Vaporizer",
-      "cost": 18,
-      "items": [
-        "VAPORIZER"
-      ]
-    },
-    {
-      "key": "concrete_factory",
-      "id": 3406,
-      "name": "Concrete Factory",
-      "cost": 12,
-      "items": [
-        "CONCRETE_FACTORY"
-      ]
-    },
-    {
-      "key": "pulverizer",
-      "id": 3407,
-      "name": "Pulverizer",
-      "cost": 18,
-      "items": [
-        "PULVERIZER"
-      ]
-    }
-  ],
-  "electric": {
-    "machineConfig": {
-      "GOLD_TRANSMUTER": {
-        "capacity": 256,
-        "energy": 9,
-        "speed": 1,
-        "class": "GoldTransmuter"
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
       },
-      "ELECTRIC_COMPOSTER": {
-        "capacity": 256,
-        "energy": 9,
-        "speed": 1,
-        "class": "ElectricComposter"
+      {
+       "text": "Advanced ",
+       "color": 16755200
       },
-      "ELECTRIC_COMPOSTER_2": {
-        "capacity": 256,
-        "energy": 25,
-        "speed": 4,
-        "class": "ElectricComposter"
-      },
-      "COBBLESTONE_GENERATOR": {
-        "capacity": 512,
-        "energy": 32,
-        "speed": 1,
-        "class": "CobblestoneGenerator"
-      },
-      "VAPORIZER": {
-        "capacity": 256,
-        "energy": 16,
-        "speed": 1,
-        "class": "Vaporizer"
-      },
-      "CONCRETE_FACTORY": {
-        "capacity": 256,
-        "energy": 8,
-        "speed": 1,
-        "class": "ConcreteFactory"
-      },
-      "PULVERIZER": {
-        "capacity": 256,
-        "energy": 25,
-        "speed": 4,
-        "class": "Pulverizer"
+      {
+       "text": "Machine",
+       "color": 5592575
       }
+     ]
     },
-    "machineRecipes": {
-      "GoldTransmuter": [
-        {
-          "seconds": 7,
-          "in": [
-            {
-              "sf": "GOLD_24K_BLOCK",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "item": "GOLD_BLOCK",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 2,
-          "in": [
-            {
-              "sf": "GOLD_4K",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "item": "GOLD_NUGGET",
-              "count": 4
-            }
-          ]
-        },
-        {
-          "seconds": 2,
-          "in": [
-            {
-              "sf": "GOLD_6K",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "item": "GOLD_NUGGET",
-              "count": 9
-            }
-          ]
-        },
-        {
-          "seconds": 3,
-          "in": [
-            {
-              "sf": "GOLD_8K",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "item": "GOLD_NUGGET",
-              "count": 13
-            }
-          ]
-        },
-        {
-          "seconds": 3,
-          "in": [
-            {
-              "sf": "GOLD_10K",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "item": "GOLD_NUGGET",
-              "count": 18
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "sf": "GOLD_12K",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "item": "GOLD_NUGGET",
-              "count": 22
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "sf": "GOLD_14K",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "item": "GOLD_NUGGET",
-              "count": 27
-            }
-          ]
-        },
-        {
-          "seconds": 5,
-          "in": [
-            {
-              "sf": "GOLD_16K",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "item": "GOLD_NUGGET",
-              "count": 31
-            }
-          ]
-        },
-        {
-          "seconds": 5,
-          "in": [
-            {
-              "sf": "GOLD_18K",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "item": "GOLD_NUGGET",
-              "count": 36
-            }
-          ]
-        },
-        {
-          "seconds": 6,
-          "in": [
-            {
-              "sf": "GOLD_20K",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "item": "GOLD_NUGGET",
-              "count": 40
-            }
-          ]
-        },
-        {
-          "seconds": 6,
-          "in": [
-            {
-              "sf": "GOLD_22K",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "item": "GOLD_NUGGET",
-              "count": 45
-            }
-          ]
-        },
-        {
-          "seconds": 7,
-          "in": [
-            {
-              "sf": "GOLD_24K",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "item": "GOLD_NUGGET",
-              "count": 49
-            }
-          ]
-        },
-        {
-          "seconds": 2,
-          "in": [
-            {
-              "item": "GOLD_INGOT",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "sf": "GOLD_DUST",
-              "count": 1
-            }
-          ]
-        }
-      ],
-      "ElectricComposter": [
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "OAK_LEAVES",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "SPRUCE_LEAVES",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "BIRCH_LEAVES",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "JUNGLE_LEAVES",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "ACACIA_LEAVES",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "DARK_OAK_LEAVES",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "MANGROVE_LEAVES",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "CHERRY_LEAVES",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "AZALEA_LEAVES",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "FLOWERING_AZALEA_LEAVES",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "OAK_SAPLING",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "SPRUCE_SAPLING",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "BIRCH_SAPLING",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "JUNGLE_SAPLING",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "ACACIA_SAPLING",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "DARK_OAK_SAPLING",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "MANGROVE_PROPAGULE",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "CHERRY_SAPLING",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "DIRT",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "STONE",
-              "count": 4
-            }
-          ],
-          "out": [
-            {
-              "item": "NETHERRACK",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "SAND",
-              "count": 2
-            }
-          ],
-          "out": [
-            {
-              "item": "SOUL_SAND",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "WHEAT",
-              "count": 4
-            }
-          ],
-          "out": [
-            {
-              "item": "NETHER_WART",
-              "count": 1
-            }
-          ]
-        }
-      ],
-      "Vaporizer": [
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "WATER_BUCKET",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "item": "BUCKET",
-              "count": 1
-            },
-            {
-              "sf": "SALT",
-              "count": 4
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "LAVA_BUCKET",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "item": "BUCKET",
-              "count": 1
-            },
-            {
-              "sf": "SULFATE",
-              "count": 16
-            }
-          ]
-        },
-        {
-          "seconds": 3,
-          "in": [
-            {
-              "item": "MAGMA_BLOCK",
-              "count": 1
-            }
-          ],
-          "out": [
-            {
-              "sf": "SULFATE",
-              "count": 1
-            }
-          ]
-        }
-      ],
-      "ConcreteFactory": [
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "WHITE_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "WHITE_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "ORANGE_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "ORANGE_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "MAGENTA_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "MAGENTA_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "LIGHT_BLUE_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "LIGHT_BLUE_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "YELLOW_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "YELLOW_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "LIME_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "LIME_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "PINK_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "PINK_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "GRAY_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "GRAY_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "LIGHT_GRAY_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "LIGHT_GRAY_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "CYAN_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "CYAN_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "PURPLE_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "PURPLE_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "BLUE_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "BLUE_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "BROWN_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "BROWN_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "GREEN_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "GREEN_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "RED_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "RED_CONCRETE",
-              "count": 8
-            }
-          ]
-        },
-        {
-          "seconds": 4,
-          "in": [
-            {
-              "item": "BLACK_CONCRETE_POWDER",
-              "count": 8
-            }
-          ],
-          "out": [
-            {
-              "item": "BLACK_CONCRETE",
-              "count": 8
-            }
-          ]
-        }
-      ],
-      "Pulverizer": [
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "STONE",
-              "count": 4
-            }
-          ],
-          "out": [
-            {
-              "item": "SAND",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "GRANITE",
-              "count": 4
-            }
-          ],
-          "out": [
-            {
-              "item": "SAND",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "DIORITE",
-              "count": 4
-            }
-          ],
-          "out": [
-            {
-              "item": "SAND",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "ANDESITE",
-              "count": 4
-            }
-          ],
-          "out": [
-            {
-              "item": "SAND",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "COBBLESTONE",
-              "count": 4
-            }
-          ],
-          "out": [
-            {
-              "item": "SAND",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "GRAVEL",
-              "count": 4
-            }
-          ],
-          "out": [
-            {
-              "item": "SAND",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "GRASS_BLOCK",
-              "count": 4
-            }
-          ],
-          "out": [
-            {
-              "item": "SAND",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "DIRT",
-              "count": 4
-            }
-          ],
-          "out": [
-            {
-              "item": "SAND",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "COARSE_DIRT",
-              "count": 4
-            }
-          ],
-          "out": [
-            {
-              "item": "SAND",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "PODZOL",
-              "count": 4
-            }
-          ],
-          "out": [
-            {
-              "item": "SAND",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "seconds": 8,
-          "in": [
-            {
-              "item": "NETHERRACK",
-              "count": 4
-            }
-          ],
-          "out": [
-            {
-              "item": "SOUL_SAND",
-              "count": 1
-            }
-          ]
-        }
-      ]
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Speed: ",
+       "color": 11184810
+      },
+      {
+       "text": "1x",
+       "color": 5636095
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "18 J/s",
+       "color": 11184810
+      }
+     ]
     }
+   ]
+  },
+  "ELECTRIC_COMPOSTER_2": {
+   "base": "MAGENTA_TERRACOTTA",
+   "name": {
+    "parts": [
+     {
+      "text": "Electric Composter ",
+      "color": 16733525
+     },
+     {
+      "text": "(",
+      "color": 11184810
+     },
+     {
+      "text": "II",
+      "color": 16777045
+     },
+     {
+      "text": ")",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Electric Composter ",
+      "color": 16733525
+     },
+     {
+      "text": "(",
+      "color": 11184810
+     },
+     {
+      "text": "II",
+      "color": 16777045
+     },
+     {
+      "text": ")",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced ",
+       "color": 16755200
+      },
+      {
+       "text": "Machine",
+       "color": 5592575
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Speed: ",
+       "color": 11184810
+      },
+      {
+       "text": "4x",
+       "color": 5636095
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "50 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "COBBLESTONE_GENERATOR": {
+   "base": "POLISHED_ANDESITE",
+   "name": {
+    "text": "Cobblestone Generator",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Cobblestone Generator",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced ",
+       "color": 16755200
+      },
+      {
+       "text": "Machine",
+       "color": 5592575
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "36 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "VAPORIZER": {
+   "base": "RED_STAINED_GLASS",
+   "name": {
+    "text": "Vaporizer",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Vaporizer",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced ",
+       "color": 16755200
+      },
+      {
+       "text": "Machine",
+       "color": 5592575
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "32 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "CONCRETE_FACTORY": {
+   "base": "BLACK_CONCRETE",
+   "name": {
+    "text": "Concrete Factory",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Concrete Factory",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced ",
+       "color": 16755200
+      },
+      {
+       "text": "Machine",
+       "color": 5592575
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "PULVERIZER": {
+   "base": "ORANGE_TERRACOTTA",
+   "name": {
+    "text": "Pulverizer",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Pulverizer",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced ",
+       "color": 16755200
+      },
+      {
+       "text": "Machine",
+       "color": 5592575
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "Speed: ",
+       "color": 11184810
+      },
+      {
+       "text": "1x",
+       "color": 5636095
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "18 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
   }
+ },
+ "groups": {
+  "extra_tools": {
+   "key": "extra_tools",
+   "name": {
+    "text": "Extra Tools",
+    "color": 11141120
+   },
+   "icon": {
+    "item": "DIAMOND_AXE"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "extra_tools",
+   "out": "HAMMER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extra_tools",
+   "out": "GOLD_TRANSMUTER",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_24K_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "item": "GOLDEN_PICKAXE",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_CAPACITOR",
+     "count": 1
+    },
+    {
+     "item": "GOLDEN_PICKAXE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extra_tools",
+   "out": "ELECTRIC_COMPOSTER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "GILDED_IRON",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_IRON",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "COMPOSTER",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "item": "IRON_HOE",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_CAPACITOR",
+     "count": 1
+    },
+    {
+     "item": "IRON_HOE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extra_tools",
+   "out": "ELECTRIC_COMPOSTER_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "HARDENED_METAL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "BLISTERING_INGOT_3",
+     "count": 1
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_COMPOSTER",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND_HOE",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_CAPACITOR",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND_HOE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extra_tools",
+   "out": "COBBLESTONE_GENERATOR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PROGRAMMABLE_ANDROID_MINER",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "PROGRAMMABLE_ANDROID_MINER",
+     "count": 1
+    },
+    {
+     "item": "WATER_BUCKET",
+     "count": 1
+    },
+    {
+     "sf": "BLISTERING_INGOT_3",
+     "count": 1
+    },
+    {
+     "item": "LAVA_BUCKET",
+     "count": 1
+    },
+    {
+     "sf": "PROGRAMMABLE_ANDROID_MINER",
+     "count": 1
+    },
+    {
+     "sf": "BIG_CAPACITOR",
+     "count": 1
+    },
+    {
+     "sf": "PROGRAMMABLE_ANDROID_MINER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extra_tools",
+   "out": "VAPORIZER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "MAGMA_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "item": "MAGMA_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "HEATING_COIL",
+     "count": 1
+    },
+    {
+     "sf": "FLUID_PUMP",
+     "count": 1
+    },
+    {
+     "sf": "HEATING_COIL",
+     "count": 1
+    },
+    {
+     "item": "MAGMA_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_CAPACITOR",
+     "count": 1
+    },
+    {
+     "item": "MAGMA_BLOCK",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extra_tools",
+   "out": "CONCRETE_FACTORY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "WATER_BUCKET",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_IRON",
+     "count": 1
+    },
+    {
+     "item": "WATER_BUCKET",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD",
+     "count": 1
+    },
+    {
+     "item": "WATER_BUCKET",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_CAPACITOR",
+     "count": 1
+    },
+    {
+     "item": "WATER_BUCKET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "extra_tools",
+   "out": "PULVERIZER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SILICON",
+     "count": 1
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILICON",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "item": "IRON_PICKAXE",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_CAPACITOR",
+     "count": 1
+    },
+    {
+     "item": "IRON_PICKAXE",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "hammer",
+   "id": 3400,
+   "name": "Hammer",
+   "cost": 3,
+   "items": [
+    "HAMMER"
+   ]
+  },
+  {
+   "key": "gold_transmuter",
+   "id": 3401,
+   "name": "Gold Transmuter",
+   "cost": 12,
+   "items": [
+    "GOLD_TRANSMUTER"
+   ]
+  },
+  {
+   "key": "electric_composter",
+   "id": 3402,
+   "name": "Electric Composter",
+   "cost": 18,
+   "items": [
+    "ELECTRIC_COMPOSTER"
+   ]
+  },
+  {
+   "key": "electric_composter_2",
+   "id": 3403,
+   "name": "Electric Composter II",
+   "cost": 18,
+   "items": [
+    "ELECTRIC_COMPOSTER_2"
+   ]
+  },
+  {
+   "key": "cobblestone_generator",
+   "id": 3404,
+   "name": "Cobblestone Generator",
+   "cost": 40,
+   "items": [
+    "COBBLESTONE_GENERATOR"
+   ]
+  },
+  {
+   "key": "vaporizer",
+   "id": 3405,
+   "name": "Vaporizer",
+   "cost": 18,
+   "items": [
+    "VAPORIZER"
+   ]
+  },
+  {
+   "key": "concrete_factory",
+   "id": 3406,
+   "name": "Concrete Factory",
+   "cost": 12,
+   "items": [
+    "CONCRETE_FACTORY"
+   ]
+  },
+  {
+   "key": "pulverizer",
+   "id": 3407,
+   "name": "Pulverizer",
+   "cost": 18,
+   "items": [
+    "PULVERIZER"
+   ]
+  }
+ ],
+ "electric": {
+  "machineConfig": {
+   "GOLD_TRANSMUTER": {
+    "capacity": 256,
+    "energy": 9,
+    "speed": 1,
+    "class": "GoldTransmuter"
+   },
+   "ELECTRIC_COMPOSTER": {
+    "capacity": 256,
+    "energy": 9,
+    "speed": 1,
+    "class": "ElectricComposter"
+   },
+   "ELECTRIC_COMPOSTER_2": {
+    "capacity": 256,
+    "energy": 25,
+    "speed": 4,
+    "class": "ElectricComposter"
+   },
+   "COBBLESTONE_GENERATOR": {
+    "capacity": 512,
+    "energy": 32,
+    "speed": 1,
+    "class": "ETCobbleGenerator"
+   },
+   "VAPORIZER": {
+    "capacity": 256,
+    "energy": 16,
+    "speed": 1,
+    "class": "Vaporizer"
+   },
+   "CONCRETE_FACTORY": {
+    "capacity": 256,
+    "energy": 8,
+    "speed": 1,
+    "class": "ConcreteFactory"
+   },
+   "PULVERIZER": {
+    "capacity": 256,
+    "energy": 25,
+    "speed": 4,
+    "class": "Pulverizer"
+   }
+  },
+  "machineRecipes": {
+   "GoldTransmuter": [
+    {
+     "seconds": 7,
+     "in": [
+      {
+       "sf": "GOLD_24K_BLOCK",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GOLD_BLOCK",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 2,
+     "in": [
+      {
+       "sf": "GOLD_4K",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GOLD_NUGGET",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "seconds": 2,
+     "in": [
+      {
+       "sf": "GOLD_6K",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GOLD_NUGGET",
+       "count": 9
+      }
+     ]
+    },
+    {
+     "seconds": 3,
+     "in": [
+      {
+       "sf": "GOLD_8K",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GOLD_NUGGET",
+       "count": 13
+      }
+     ]
+    },
+    {
+     "seconds": 3,
+     "in": [
+      {
+       "sf": "GOLD_10K",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GOLD_NUGGET",
+       "count": 18
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "sf": "GOLD_12K",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GOLD_NUGGET",
+       "count": 22
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "sf": "GOLD_14K",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GOLD_NUGGET",
+       "count": 27
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "in": [
+      {
+       "sf": "GOLD_16K",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GOLD_NUGGET",
+       "count": 31
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "in": [
+      {
+       "sf": "GOLD_18K",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GOLD_NUGGET",
+       "count": 36
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "sf": "GOLD_20K",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GOLD_NUGGET",
+       "count": 40
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "sf": "GOLD_22K",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GOLD_NUGGET",
+       "count": 45
+      }
+     ]
+    },
+    {
+     "seconds": 7,
+     "in": [
+      {
+       "sf": "GOLD_24K",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GOLD_NUGGET",
+       "count": 49
+      }
+     ]
+    },
+    {
+     "seconds": 2,
+     "in": [
+      {
+       "item": "GOLD_INGOT",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_DUST",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "ElectricComposter": [
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "OAK_LEAVES",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "SPRUCE_LEAVES",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "BIRCH_LEAVES",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "JUNGLE_LEAVES",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "ACACIA_LEAVES",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "DARK_OAK_LEAVES",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "MANGROVE_LEAVES",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "CHERRY_LEAVES",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "AZALEA_LEAVES",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "FLOWERING_AZALEA_LEAVES",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "OAK_SAPLING",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "SPRUCE_SAPLING",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "BIRCH_SAPLING",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "JUNGLE_SAPLING",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "ACACIA_SAPLING",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "DARK_OAK_SAPLING",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "MANGROVE_PROPAGULE",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "CHERRY_SAPLING",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "STONE",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "NETHERRACK",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "SAND",
+       "count": 2
+      }
+     ],
+     "out": [
+      {
+       "item": "SOUL_SAND",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "WHEAT",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "NETHER_WART",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "Vaporizer": [
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "WATER_BUCKET",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "BUCKET",
+       "count": 1
+      },
+      {
+       "sf": "SALT",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "LAVA_BUCKET",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "BUCKET",
+       "count": 1
+      },
+      {
+       "sf": "SULFATE",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 3,
+     "in": [
+      {
+       "item": "MAGMA_BLOCK",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "SULFATE",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "ConcreteFactory": [
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "WHITE_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "WHITE_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "ORANGE_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "ORANGE_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "MAGENTA_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "MAGENTA_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "LIGHT_BLUE_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "LIGHT_BLUE_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "YELLOW_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "YELLOW_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "LIME_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "LIME_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "PINK_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "PINK_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "GRAY_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "GRAY_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "LIGHT_GRAY_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "LIGHT_GRAY_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "CYAN_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "CYAN_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "PURPLE_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "PURPLE_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "BLUE_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "BLUE_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "BROWN_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "BROWN_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "GREEN_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "GREEN_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "RED_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "RED_CONCRETE",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "item": "BLACK_CONCRETE_POWDER",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "item": "BLACK_CONCRETE",
+       "count": 8
+      }
+     ]
+    }
+   ],
+   "Pulverizer": [
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "STONE",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "SAND",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "GRANITE",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "SAND",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "DIORITE",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "SAND",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "ANDESITE",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "SAND",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "COBBLESTONE",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "SAND",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "GRAVEL",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "SAND",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "GRASS_BLOCK",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "SAND",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "DIRT",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "SAND",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "COARSE_DIRT",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "SAND",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "PODZOL",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "SAND",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "item": "NETHERRACK",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "SOUL_SAND",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "ETCobbleGenerator": [
+    {
+     "seconds": 1,
+     "passive": true,
+     "in": [],
+     "out": [
+      {
+       "item": "COBBLESTONE",
+       "count": 1
+      }
+     ]
+    }
+   ]
+  }
+ }
 }

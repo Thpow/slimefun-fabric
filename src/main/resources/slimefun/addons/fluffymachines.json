@@ -1,7 +1,7 @@
 {
  "id": "fluffymachines",
  "name": "FluffyMachines",
- "description": "Warp pads, seven barrels, crank generator, foundry, ender chest nodes and watering can. Helicopter Hat prevents falls and refreshes short Levitation V while sneaking to avoid lingering flight. Alternate Elevator: step on plates to travel, owner right-click to rename; vanilla chest icons and plain chat instead of colored titles. Generic electric approximations for crafters, sprinkler and disenchanter. Remaining: specialty machines, portable chargers, dolly/wrenches, backpack loader/unloader, cargo manipulator and smart factory.",
+ "description": "Warp pads, seven barrels, crank generator, foundry, ender chest nodes and watering can. Helicopter Hat prevents falls and refreshes short Levitation V while sneaking to avoid lingering flight. Alternate Elevator: step on plates to travel, owner right-click to rename; vanilla chest icons and plain chat instead of colored titles. Generic electric approximations for crafters, sprinkler and disenchanter. Remaining: specialty machines, portable chargers, dolly/wrenches, backpack loader/unloader, cargo manipulator and smart factory. Auto-crafter family wired into the autocrafter engine: crafting table (vanilla recipes), enhanced crafting table, magic workbench, armor forge, table saw \u2014 sneak-click selects recipe from hand, crafts once per tick from inventory below.",
  "fluffymachines_mechanics": {
   "warp_pad_max_distance": 100,
   "crank_energy": 16,
