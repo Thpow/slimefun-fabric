@@ -26,7 +26,7 @@ def llm(prompt, retries=4):
     for attempt in range(retries):
         m = models[cur[0] % len(models)]
         try:
-            body = {"model": m, "messages": [{"role": "user", "content": prompt}], "max_tokens": 24000, "temperature": 0.2}
+            body = {"model": m, "messages": [{"role": "user", "content": prompt}], "max_tokens": 12000, "temperature": 0.2}
             req = urllib.request.Request(API, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
             r = urllib.request.urlopen(req, timeout=240)
             d = json.loads(r.read().decode())
