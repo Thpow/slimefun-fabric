@@ -51,7 +51,8 @@
     "TinkerCannotDropMixin",
     "TinkerHappyPiglinMixin",
     "ExoticTreesLeavesMixin",
-    "ExoticTreesSaplingMixin"
+    "ExoticTreesSaplingMixin",
+    "NoteBlockCarrierMixin"
   ],
   "injectors": {
     "defaultRequire": 1
