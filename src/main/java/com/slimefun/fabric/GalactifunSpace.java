@@ -994,6 +994,10 @@ public final class GalactifunSpace {
             if (id == null) {
                 return InteractionResult.PASS;
             }
+            if (("GF_LAUNCH_PAD_CORE".equals(id) || ROCKETS.containsKey(id))
+                    && com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+                return InteractionResult.PASS;
+            }
             if ("GF_LAUNCH_PAD_CORE".equals(id)) {
                 openPad(serverPlayer, level, hit.getBlockPos());
                 return InteractionResult.FAIL;
@@ -1335,7 +1339,7 @@ public final class GalactifunSpace {
                 }
                 super.clicked(slotId, button, type, clicker);
             }
-        }, Component.literal("Launch Pad")));
+        }, com.slimefun.fabric.ComputerGui.windowTitle("Launch Pad", "crafter")));
     }
 
     private static boolean isPadInputSlot(int slot) {
@@ -1370,8 +1374,13 @@ public final class GalactifunSpace {
             return false;
         }
 
+        private static final ItemStack BEZEL = com.slimefun.fabric.ComputerGui.bezel();
+
         @Override
         public ItemStack getItem(int slot) {
+            if (!isPadInputSlot(slot)) {
+                return BEZEL.copy();
+            }
             return padSlot(state, slot);
         }
 

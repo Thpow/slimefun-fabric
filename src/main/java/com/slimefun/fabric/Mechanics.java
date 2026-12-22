@@ -458,10 +458,31 @@ public final class Mechanics {
             return InteractionResult.FAIL;
         }
         if (heldPlant != null) {
+            // Explicit placement: vanilla BlockItem placement refuses sf-valid
+            // soils (e.g. sapling-base flora on farmland — farmland is not in
+            // vanilla's dirt tag), silently swallowing the plant. Place the base
+            // block ourselves, register it and start the grow timer directly.
+            SlimefunItems.SfItem plantDef = SlimefunItems.get(heldId);
             BlockPos candidate = level.getBlockState(pos).canBeReplaced()
                     ? pos : pos.relative(hit.getDirection());
-            PENDING_PLANTS.add(new PendingPlant(level, candidate.immutable(), heldId,
-                    level.getServer().getTickCount() + 2));
+            if (plantDef != null && plantDef.base() instanceof net.minecraft.world.item.BlockItem bi
+                    && level.getBlockState(candidate).canBeReplaced()
+                    && level instanceof ServerLevel) {
+                level.setBlock(candidate, bi.getBlock().defaultBlockState(), 3);
+                SlimefunBlocks.recordPlacement(level, candidate, heldId, player.getUUID());
+                String key = dimKey(level) + ";" + candidate.getX() + ";"
+                        + candidate.getY() + ";" + candidate.getZ();
+                SlimefunStorage st = SlimefunStorage.get(level.getServer());
+                st.machineState("plant:" + key).putLong("t", level.getGameTime());
+                st.touchMachines();
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
+                }
+                sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "Planted. It will be ready to harvest in "
+                                + (heldPlant.growSeconds() / 60) + " min."));
+                return InteractionResult.SUCCESS;
+            }
         }
         String sfId = SlimefunBlocks.idAt(level, pos);
         // Use-crafts: right-click a placed machine block (GCE chambers etc.)

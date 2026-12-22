@@ -14,6 +14,8 @@ public final class GalactifunWorld {
     private GalactifunWorld() {}
 
     public static void register() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
+                GalactifunWorld::tickPendingRelics);
         ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> {
             var dim = level.dimension().identifier();
             if (!dim.getNamespace().equals("slimefun") || GalactifunSpace.planetById(dim.getPath()) == null
@@ -64,14 +66,47 @@ public final class GalactifunWorld {
                 Blocks.DAYLIGHT_DETECTOR, "GF_BROKEN_SOLAR_PANEL_RELIC");
     }
 
+    private record PendingRelic(String dim, BlockPos pos, Block block, String id) {}
+    private static final java.util.List<PendingRelic> PENDING_RELICS = new java.util.ArrayList<>();
+
     private static void relic(ServerLevel level, LevelChunk chunk, BlockPos p, Block block, String id) {
-        // structure pieces can extend past the generating chunk's borders; place
-        // through the level so neighbouring chunks are written correctly (the
-        // previous chunk-containment check silently dropped border-crossing parts)
-        if (!level.getBlockState(p).isAir()) {
+        // structure pieces can extend past the generating chunk's borders.
+        // Reading/writing neighbour positions through the level during chunk
+        // generation deadlocks the main thread (watchdog kill), so in-chunk
+        // pieces write directly into the generating chunk and border-crossing
+        // pieces are deferred to the next server tick, when chunk loads are safe.
+        if (chunk.getPos().x() == p.getX() >> 4 && chunk.getPos().z() == p.getZ() >> 4) {
+            if (chunk.getBlockState(p).isAir()) {
+                chunk.setBlockState(p, block.defaultBlockState(), 0);
+                SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(), p.getX(), p.getY(), p.getZ(), id);
+            }
+        } else {
+            PENDING_RELICS.add(new PendingRelic(level.dimension().identifier().toString(), p.immutable(), block, id));
+        }
+    }
+
+    /** Processes relic pieces that fell outside their generating chunk. Called
+     *  from the server tick hook so chunk access never happens mid-generation. */
+    public static void tickPendingRelics(net.minecraft.server.MinecraftServer server) {
+        if (PENDING_RELICS.isEmpty()) {
             return;
         }
-        level.setBlockAndUpdate(p, block.defaultBlockState());
-        SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(), p.getX(), p.getY(), p.getZ(), id);
+        for (PendingRelic pending : new java.util.ArrayList<>(PENDING_RELICS)) {
+            ServerLevel level = server.getLevel(net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.DIMENSION,
+                    net.minecraft.resources.Identifier.parse(pending.dim())));
+            if (level == null) {
+                PENDING_RELICS.remove(pending);
+                continue;
+            }
+            if (level.isLoaded(pending.pos())) {
+                if (level.getBlockState(pending.pos()).isAir()) {
+                    level.setBlockAndUpdate(pending.pos(), pending.block().defaultBlockState());
+                    SlimefunStorage.get(server).putBlock(pending.dim(), pending.pos().getX(),
+                            pending.pos().getY(), pending.pos().getZ(), pending.id());
+                }
+                PENDING_RELICS.remove(pending);
+            }
+        }
     }
 }

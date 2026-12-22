@@ -2703,7 +2703,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MOB_DROP",
@@ -2723,7 +2724,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MOB_DROP",
@@ -2743,7 +2745,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -2763,7 +2766,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MOB_DROP",
@@ -2783,7 +2787,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MOB_DROP",
@@ -2803,7 +2808,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MOB_DROP",
@@ -2823,7 +2829,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MOB_DROP",
@@ -2843,7 +2850,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "ANCIENT_ALTAR",
@@ -3055,7 +3063,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MOB_DROP",
@@ -3075,7 +3084,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "ANCIENT_ALTAR",

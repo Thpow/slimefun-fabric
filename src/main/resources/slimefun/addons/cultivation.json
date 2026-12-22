@@ -29213,7 +29213,617 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "skeleton",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "creeper",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "spider",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "enderman",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "witch",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "pillager",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "vindicator",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "evoker",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "vex",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "ravager",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "drowned",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "husk",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "stray",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "cave_spider",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "phantom",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "piglin_brute",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zoglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "wither_skeleton",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "blaze",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "ghast",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "magma_cube",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "shulker",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "guardian",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "silverfish",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "endermite",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "slime",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "bogged",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_DARKNESS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "breeze",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -29233,7 +29843,575 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "pig",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "sheep",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "chicken",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "horse",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "donkey",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "llama",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "cat",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "rabbit",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "fox",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "wolf",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "cow",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "mooshroom",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "goat",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "frog",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "axolotl",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "cod",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "salmon",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "pufferfish",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "tropical_fish",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "squid",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "glow_squid",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "turtle",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "dolphin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "panda",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "polar_bear",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "bee",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_LIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "armadillo",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
   },
   {
    "type": "INTERACT",
@@ -29319,7 +30497,113 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_AIR",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "phantom",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_AIR",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "bee",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_AIR",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "parrot",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_AIR",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "vex",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_AIR",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "allay",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -29339,7 +30623,71 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_POWER",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "ender_dragon",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_POWER",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "warden",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "cultivation_plants",
+   "out": "CLT_PLANT_POWER",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "elder_guardian",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.05
   },
   {
    "type": "INTERACT",

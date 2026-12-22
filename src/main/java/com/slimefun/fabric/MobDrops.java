@@ -21,7 +21,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class MobDrops {
 
-    private static final Map<EntityType<?>, List<Ingredient>> DROPS = new HashMap<>();
+    private record Drop(Ingredient item, double chance) {}
+    private static final Map<EntityType<?>, List<Drop>> DROPS = new HashMap<>();
 
     public static void init() {
         for (JsonElement el : SlimefunData.recipes) {
@@ -53,7 +54,8 @@ public final class MobDrops {
             }
             Ingredient out = Ingredient.sf(r.get("out").getAsString(),
                     r.has("outCount") ? r.get("outCount").getAsInt() : 1);
-            DROPS.computeIfAbsent(type, k -> new ArrayList<>()).add(out);
+            double chance = r.has("chance") ? r.get("chance").getAsDouble() : 1.0;
+            DROPS.computeIfAbsent(type, k -> new ArrayList<>()).add(new Drop(out, chance));
         }
         if (!DROPS.isEmpty()) {
             SlimefunMod.LOGGER.info("Mob drops registered for {} entit(y|ies)", DROPS.size());
@@ -62,7 +64,7 @@ public final class MobDrops {
 
     public static void register() {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-            List<Ingredient> drops = DROPS.get(entity.getType());
+            List<Drop> drops = DROPS.get(entity.getType());
             if (drops == null || drops.isEmpty()) {
                 return;
             }
@@ -73,13 +75,25 @@ public final class MobDrops {
             if (!(living.level() instanceof net.minecraft.server.level.ServerLevel sl)) {
                 return;
             }
-            for (Ingredient drop : drops) {
-                // SF4 RandomMobDrop: golem-drop-chance defaults to 75.
-                if (drop.sfId() != null && drop.sfId().equals("BASIC_CIRCUIT_BOARD")
-                        && living.level().getRandom().nextInt(100) >= 75) {
+            // upstream SwordOfBeheading: 30% beheading base handled by head
+            // chance data; the sword multiplies head-drop odds (x1.8 upstream)
+            boolean beheading = false;
+            if (living.getKillCredit() instanceof Player p) {
+                String wid = SlimefunItems.idOf(p.getMainHandItem());
+                beheading = wid != null && wid.equals("SWORD_OF_BEHEADING");
+            }
+            for (Drop drop : drops) {
+                // upstream RandomMobDrop: per-recipe chance (heads/plants ~5%).
+                double chance = drop.chance();
+                if (beheading && drop.item().sfId() != null
+                        && drop.item().sfId().endsWith("_HEAD")) {
+                    chance = Math.min(1.0, chance * 1.8);
+                }
+                if (chance < 1.0
+                        && living.level().getRandom().nextDouble() >= chance) {
                     continue;
                 }
-                ItemStack stack = drop.stack();
+                ItemStack stack = drop.item().stack();
                 if (!stack.isEmpty()) {
                     living.spawnAtLocation(sl, stack);
                 }

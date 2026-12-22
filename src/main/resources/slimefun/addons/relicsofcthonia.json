@@ -4001,7 +4001,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4042,7 +4043,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4083,7 +4085,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4124,7 +4127,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4165,7 +4169,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4206,7 +4211,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4247,7 +4253,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4288,7 +4295,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4329,7 +4337,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4370,7 +4379,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4411,7 +4421,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4452,7 +4463,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4493,7 +4505,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4534,7 +4547,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4575,7 +4589,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4616,7 +4631,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4657,7 +4673,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4698,7 +4715,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4739,7 +4757,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4780,7 +4799,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4821,7 +4841,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4862,7 +4883,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4903,7 +4925,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4944,7 +4967,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -4985,7 +5009,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -5026,7 +5051,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -5067,7 +5093,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -5108,7 +5135,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -5149,7 +5177,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -5190,7 +5219,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -5231,7 +5261,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -5272,7 +5303,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "INTERACT",
@@ -5313,7 +5345,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MAGIC_WORKBENCH",

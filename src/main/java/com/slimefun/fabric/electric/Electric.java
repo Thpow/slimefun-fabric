@@ -290,6 +290,10 @@ public final class Electric {
             // the generic machine menu here would swallow the click (returns FAIL,
             // which halts the UseBlockCallback chain before the rocket handler).
             if (id != null && !"CT_ROCKET_LAUNCHER".equals(id)
+                    && com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            if (id != null && !"CT_ROCKET_LAUNCHER".equals(id)
                     && (MACHINES.containsKey(id) || GENERATORS.containsKey(id) || CAPACITORS.containsKey(id))) {
                 String key = posKey(dimKey(level), hit.getBlockPos());
                 var def = SlimefunItems.get(id);

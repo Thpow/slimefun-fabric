@@ -214,12 +214,13 @@ public final class SlimefunCommands {
             java.util.List<String> all = new java.util.ArrayList<>(SlimefunItems.ids());
             java.util.List<String> sub = all.stream()
                     .filter(s -> s.contains(needle) || needle.contains(s))
-                    .sorted().limit(8).toList();
+                    .sorted(java.util.Comparator.comparingInt(s -> editDistance(s, needle)))
+                    .limit(8).toList();
             java.util.List<String> sugg = new java.util.ArrayList<>(sub);
             if (sugg.isEmpty()) {
                 sugg = all.stream()
                         .sorted(java.util.Comparator.comparingInt(s -> editDistance(s, needle)))
-                        .limit(8).sorted().toList();
+                        .limit(8).toList();
             }
             player.sendSystemMessage(Component.literal("Unknown Slimefun item: " + id
                     + (sugg.isEmpty() ? "" : " — did you mean: " + String.join(", ", sugg))));

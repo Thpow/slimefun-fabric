@@ -87,7 +87,7 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
 
     public static void open(Player player, String key, String title) {
         player.openMenu(new SimpleMenuProvider((sync, inv, p) -> new GalactifunAssembly(sync, inv, key),
-                Component.literal(title)));
+                com.slimefun.fabric.ComputerGui.windowTitle(title, "crafter")));
     }
 
     GalactifunAssembly(int sync, Inventory inv, String key) {

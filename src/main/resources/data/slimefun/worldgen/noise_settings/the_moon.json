@@ -99,7 +99,7 @@
    "label": "PS"
   }
  ],
- "default_block": "minecraft:end_stone",
+ "default_block": "minecraft:tuff",
  "default_fluid": "minecraft:water",
  "disable_mob_generation": true,
  "legacy_random_source": false,

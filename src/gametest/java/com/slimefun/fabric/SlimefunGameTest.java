@@ -3447,6 +3447,9 @@ public final class SlimefunGameTest {
         BlockPos center = helper.absolutePos(new BlockPos(4, 3, 4));
         net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkAt(center);
         GalactifunWorld.satellite(level, chunk, center, true, true, true);
+        // border-crossing pieces defer to the tick queue (deadlock-safe design);
+        // outside worldgen it is safe to flush them synchronously
+        GalactifunWorld.tickPendingRelics(level.getServer());
 
         helper.assertTrue("GF_FALLEN_SATELLITE_RELIC".equals(SlimefunBlocks.idAt(level, center)),
                 "fallen satellite center should retain its Slimefun identity");
@@ -4123,6 +4126,49 @@ public final class SlimefunGameTest {
                 .invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.OFF_HAND);
         helper.assertTrue(player.getHealth() > 10.0f,
                 "Healing potion relic should restore health, current health: " + player.getHealth());
+        helper.succeed();
+    }
+
+
+    /** ExoticGarden flora: planting a grape bush on farmland places the block
+     *  explicitly (vanilla sapling placement rejects farmland), registers it,
+     *  starts the grow timer, and the plant survives vanilla neighbor-update
+     *  survival checks. Regression: plants silently vanished. */
+    @GameTest(maxTicks = 40)
+    public void grapeBushPlantsOnFarmland(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.getAbilities().instabuild = false;
+        forceClientLoaded(player);
+        com.slimefun.fabric.Researches.unlockAll(player);
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos soil = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlock(soil, Blocks.FARMLAND.defaultBlockState(), 3);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("GRAPE_BUSH", 4));
+
+        net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT
+                .invoker().interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(1, 2, 1),
+                                net.minecraft.core.Direction.UP, soil, false));
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
+                "planting should succeed, got " + result);
+        BlockPos plantPos = soil.above();
+        helper.assertTrue("GRAPE_BUSH".equals(
+                        com.slimefun.fabric.SlimefunBlocks.idAt(level, plantPos)),
+                "planted position should be sf-registered as GRAPE_BUSH, got "
+                        + com.slimefun.fabric.SlimefunBlocks.idAt(level, plantPos));
+        helper.assertTrue(!level.getBlockState(plantPos).isAir(),
+                "a real block should occupy the planted position");
+        helper.assertTrue(player.getMainHandItem().getCount() == 3,
+                "one bush should be consumed, count=" + player.getMainHandItem().getCount());
+        String key = level.dimension().identifier().toString() + ";" + plantPos.getX() + ";"
+                + plantPos.getY() + ";" + plantPos.getZ();
+        helper.assertTrue(com.slimefun.fabric.SlimefunStorage.get(level.getServer())
+                        .machineState("plant:" + key).contains("t"),
+                "grow timer should be running");
+        helper.assertTrue(level.getBlockState(plantPos).canSurvive(level, plantPos),
+                "sf flora must survive vanilla survival checks on farmland");
         helper.succeed();
     }
 

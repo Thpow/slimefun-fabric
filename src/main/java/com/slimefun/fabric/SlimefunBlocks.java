@@ -148,7 +148,7 @@ public final class SlimefunBlocks {
         if (def == null || !(def.base() instanceof BlockItem blockItem)) {
             return InteractionResult.PASS;
         }
-        if (NOT_PLACEABLE.contains(def.itemClass())) {
+        if (def.itemClass() != null && NOT_PLACEABLE.contains(def.itemClass())) {
             return InteractionResult.FAIL;
         }
         if (!Researches.isUnlocked(player, id)) {
@@ -250,6 +250,26 @@ public final class SlimefunBlocks {
             return (net.minecraft.util.Mth.floor(yaw * 4.0F / 360.0F + 0.5F) & 3) * 4;
         }
         return null;
+    }
+
+    /** Vanilla placement semantics: sneaking with a placeable block item bypasses
+     *  the block's interaction so the item can be placed against it. Machine GUI
+     *  handlers must check this before consuming the click — otherwise nothing
+     *  can ever be placed on machines, launch pads, rockets, etc. */
+    public static boolean bypassesInteraction(net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.InteractionHand hand) {
+        return player.isCrouching()
+                && player.getItemInHand(hand).getItem() instanceof BlockItem;
+    }
+
+    /** Directly record a slimefun block placement (used by mechanics that place
+     *  the base block themselves, e.g. explicit planting where vanilla BlockItem
+     *  placement would refuse valid slimefun soil). */
+    public static void recordPlacement(Level level, BlockPos pos, String sfId, java.util.UUID owner) {
+        get(level).putBlock(dimKey(level), pos.getX(), pos.getY(), pos.getZ(), sfId);
+        if (owner != null) {
+            get(level).putBlockOwner(dimKey(level), pos.getX(), pos.getY(), pos.getZ(), owner.toString());
+        }
     }
 
     private static String dimKey(Level level) {

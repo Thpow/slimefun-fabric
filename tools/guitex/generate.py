@@ -213,10 +213,14 @@ def casing_side(accent):
     # corner rivets
     for (x, y) in [(2, 2), (13, 2), (2, 13), (13, 13)]:
         d.point((x, y), fill=(90, 96, 112, 255))
-    # vent slots middle
+    # vent slots middle with bevel highlight
     for i in range(3):
         y = 6 + i * 2
         d.line([4, y, 11, y], fill=(12, 13, 17, 255))
+        d.line([4, y + 1, 11, y + 1], fill=(48, 52, 64, 255))
+    # panel seams
+    d.line([3, 2, 3, 13], fill=(24, 26, 33, 255))
+    d.line([12, 2, 12, 13], fill=(24, 26, 33, 255))
     # accent strip bottom
     d.line([2, 14, 13, 14], fill=accent + (255,))
     return img
@@ -224,13 +228,61 @@ def casing_side(accent):
 def casing_front(accent, kind):
     img = casing_side(accent)
     d = ImageDraw.Draw(img)
-    # machine face: dark window top half
-    d.rectangle([4, 3, 11, 8], fill=(10, 11, 15, 255))
-    d.rectangle([4, 3, 11, 3], fill=accent + (255,))
+    # recessed machine face plate
+    d.rectangle([3, 2, 12, 10], fill=(14, 15, 20, 255))
+    d.rectangle([3, 2, 12, 2], fill=accent + (255,))
+    a = accent + (255,)
+    dark = (8, 9, 12, 255)
     if kind == "furnace":
-        # ember glow inside window
-        d.rectangle([6, 5, 9, 7], fill=(120, 50, 12, 255))
-        d.point((7, 6), fill=(255, 160, 40, 255))
+        # firebox: ember glow with heat shimmer columns
+        d.rectangle([5, 4, 10, 9], fill=(60, 20, 6, 255))
+        for x in range(5, 11):
+            for y in range(4, 10):
+                heat = (9 - y) / 5.0
+                r = int(120 + 135 * heat); g = int(30 + 100 * heat); b = int(8 + 20 * heat)
+                if (x + y) % 2 == 0 or y > 7:
+                    d.point((x, y), fill=(r, g, b, 255))
+        d.rectangle([4, 4, 4, 9], fill=dark); d.rectangle([11, 4, 11, 9], fill=dark)
+    elif kind == "industrial":
+        # gear: teeth ring + hub
+        cx, cy = 7, 6
+        teeth = [(cx+3,cy),(cx-3,cy),(cx,cy-2),(cx,cy+2),(cx+2,cy-2),(cx-2,cy-2),(cx+2,cy+2),(cx-2,cy+2)]
+        for (x, y) in teeth: d.point((x, y), fill=(150, 155, 170, 255))
+        d.rectangle([cx-1, cy-1, cx+1, cy+1], fill=(100, 105, 120, 255))
+        d.point((cx, cy), fill=a)
+        # hazard ticks bottom of face
+        for i in range(4):
+            d.point((4 + i * 2, 9), fill=(200, 170, 40, 255))
+    elif kind == "crafter":
+        # blueprint grid window
+        d.rectangle([4, 3, 11, 8], fill=(16, 24, 40, 255))
+        for gx in (6, 8, 10):
+            d.line([gx, 3, gx, 8], fill=(40, 70, 130, 255))
+        for gy in (5, 7):
+            d.line([4, gy, 11, gy], fill=(40, 70, 130, 255))
+        d.point((7, 5), fill=a); d.point((9, 6), fill=(160, 200, 255, 255))
+    elif kind == "energy":
+        # bolt + charge segments
+        d.line([8, 3, 6, 6], fill=(255, 220, 60, 255))
+        d.line([6, 6, 8, 6], fill=(255, 220, 60, 255))
+        d.line([8, 6, 6, 9], fill=(255, 200, 40, 255))
+        for i in range(5):
+            col = a if i < 4 else (60, 64, 76, 255)
+            d.point((4 + i, 9), fill=col)
+    elif kind == "magic":
+        # rune circle: corner glyphs + center eye
+        for (x, y) in [(5, 4), (10, 4), (5, 8), (10, 8)]:
+            d.point((x, y), fill=a)
+        d.rectangle([7, 5, 8, 6], fill=(120, 60, 200, 255))
+        d.point((7, 5), fill=(220, 180, 255, 255))
+        d.line([6, 7, 9, 7], fill=(90, 45, 160, 255))
+    else:
+        # machine: terminal screen with scanlines + status pixel
+        d.rectangle([4, 3, 11, 7], fill=(6, 18, 22, 255))
+        for y in (4, 6):
+            d.line([5, y, 10, y], fill=(0, 90, 105, 255))
+        d.point((5, 3), fill=(0, 220, 200, 255))
+        d.point((10, 3), fill=a)
     return img
 
 def casing_top(accent):
