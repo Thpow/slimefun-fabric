@@ -788,6 +788,38 @@ public final class CultivationMechanics implements ModInitializer {
 
     // ---------------- helpers ----------------
 
+    /** Garden cloche support: growth rate for a plant seed id, or 0 if not a plant. */
+    public static double plantGrowthRate(String sfId) {
+        PlantInfo info = PLANTS.get(sfId);
+        return info == null ? 0 : info.rate();
+    }
+
+    /** Garden cloche support: roll one harvest drop for a plant seed id (null if none). */
+    public static net.minecraft.world.item.ItemStack rollPlantProduce(String sfId,
+            net.minecraft.util.RandomSource random) {
+        PlantInfo info = PLANTS.get(sfId);
+        if (info == null || info.drops().isEmpty()) {
+            return null;
+        }
+        Drop d = rollDrop(info, random);
+        if (d == null) {
+            return null;
+        }
+        net.minecraft.world.item.ItemStack stack = SlimefunItems.stack(d.itemId());
+        if (stack.isEmpty()) {
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                    net.minecraft.resources.Identifier.withDefaultNamespace(d.itemId()));
+            if (item != null) {
+                stack = new net.minecraft.world.item.ItemStack(item);
+            }
+        }
+        if (stack.isEmpty()) {
+            return null;
+        }
+        stack.setCount(d.amount());
+        return stack;
+    }
+
     private static Drop rollDrop(PlantInfo info,
             net.minecraft.util.RandomSource random) {
         int total = 0;

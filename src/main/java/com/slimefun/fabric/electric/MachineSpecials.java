@@ -91,6 +91,7 @@ public final class MachineSpecials {
                 yield true;
             }
             case "CropGrowthAccelerator" -> grow(level, pos);
+            case "GardenCloche" -> gardenCloche(level, state);
             case "FluidPump" -> fluidPump(level, pos, state);
             case "ExpCollector" -> expCollector(level, pos, state);
             case "TreeGrowthAccelerator" -> treeGrowth(level, pos, state);
@@ -1340,6 +1341,33 @@ public final class MachineSpecials {
         var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
                 net.minecraft.resources.Identifier.parse(material.toLowerCase(java.util.Locale.ROOT)));
         return item.isPresent() ? new ItemStack(item.get()) : ItemStack.EMPTY;
+    }
+
+    /** Upstream Cultivation GardenCloche: a plant seed sits in the input (never
+     *  consumed); each tick with sufficient charge, rolls the plant's growth rate
+     *  and on success produces one rolled harvest drop. */
+    private static boolean gardenCloche(ServerLevel level, CompoundTag state) {
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            String sfId = com.slimefun.fabric.SlimefunItems.idOf(stack);
+            if (sfId == null) {
+                continue;
+            }
+            double rate = com.slimefun.fabric.CultivationMechanics.plantGrowthRate(sfId);
+            if (rate <= 0) {
+                continue;
+            }
+            if (level.getRandom().nextDouble() >= rate) {
+                return true;
+            }
+            ItemStack produce = com.slimefun.fabric.CultivationMechanics.rollPlantProduce(sfId, level.getRandom());
+            if (produce != null) {
+                give(state, produce);
+            }
+            return true;
+        }
+        return false;
     }
 
     private static boolean recycler(CompoundTag state) {

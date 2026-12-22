@@ -1,7 +1,7 @@
 {
   "id": "cultivation",
   "name": "Cultivation",
-   "description": "Sefiraat's Cultivation: breedable plants, harvestable bushes/trees, produce processing and kitchen cooking. Seeds can be obtained from the listed mob, block and bucketing recipes; paired-parent INTERACT breeding recipes are usable as inventory combines (hold one parent seed and right-click with the other in your inventory). Crop sticks work on placed CLT_PLANT_* seeds: right-click a planted seed with CROP_STICKS to crop it (required for growth), a second set cross-crops it; plants tick every 10 game ticks and two mature cross-cropped parents placed linearly with an air block between them breed the paired child into the gap (5% per pair / 10% spread of the mother / black dust when incompatible). Right-click a mature plant to harvest its rolled produce. The Plant Analyser shows the plant name and growth state on shift-right-click. Bushes/trees show villager trades as BARTER_DROP and harvest through the existing planted-flora interaction. Kitchen counters now execute source-derived preparation, powered frying/grilling/oven, and finishing recipes. The Garden Cloche uses the existing CropGrowthAccelerator electric behavior for nearby vanilla crops. Still not implemented: genetics (level/speed/strength profiles, drop-amount scaling and mutations), cloche growth for Cultivation plants, seed-pack UI, recipe-unlock discovery, and potion-effect eating behaviour. The upstream display-entity plant model is approximated with head-skin textures plus item displays for the sticks, sprout and produce.",
+  "description": "Sefiraat's Cultivation: breedable plants, harvestable bushes/trees, produce processing and kitchen cooking. Seeds can be obtained from the listed mob, block and bucketing recipes; paired-parent INTERACT breeding recipes are usable as inventory combines (hold one parent seed and right-click with the other in your inventory). Crop sticks work on placed CLT_PLANT_* seeds: right-click a planted seed with CROP_STICKS to crop it (required for growth), a second set cross-crops it; plants tick every 10 game ticks and two mature cross-cropped parents placed linearly with an air block between them breed the paired child into the gap (5% per pair / 10% spread of the mother / black dust when incompatible). Right-click a mature plant to harvest its rolled produce. The Plant Analyser shows the plant name and growth state on shift-right-click. Bushes/trees show villager trades as BARTER_DROP and harvest through the existing planted-flora interaction. Kitchen counters now execute source-derived preparation, powered frying/grilling/oven, and finishing recipes. The Garden Cloche uses the existing CropGrowthAccelerator electric behavior for nearby vanilla crops. Still not implemented: genetics (level/speed/strength profiles, drop-amount scaling and mutations), cloche growth for Cultivation plants, seed-pack UI, recipe-unlock discovery, and potion-effect eating behaviour. The upstream display-entity plant model is approximated with head-skin textures plus item displays for the sticks, sprout and produce.",
   "items": {
     "CLT_GARDEN_CLOCHE": {
       "base": "GLASS",
@@ -4540,7 +4540,7 @@
           "color": 11184810
         },
         {
-          "text": "SefiDumb™",
+          "text": "SefiDumb\u2122",
           "color": 11184810
         }
       ],
@@ -6675,7 +6675,7 @@
       },
       "lore_en": [
         {
-          "text": "You can make Pokéballs out of these.",
+          "text": "You can make Pok\u00e9balls out of these.",
           "color": 11184810
         },
         {
@@ -7025,7 +7025,7 @@
       },
       "lore_en": [
         {
-          "text": "Oh, I thought they grew Glacé'd, shame!",
+          "text": "Oh, I thought they grew Glac\u00e9'd, shame!",
           "color": 11184810
         }
       ],
@@ -27558,7 +27558,7 @@
       },
       "lore_en": [
         {
-          "text": "What the actual &%£$",
+          "text": "What the actual &%\u00a3$",
           "color": 11184810
         },
         {
@@ -57762,10 +57762,10 @@
   "electric": {
     "machineConfig": {
       "CLT_GARDEN_CLOCHE": {
-        "capacity": 0,
+        "capacity": 1000,
         "energy": 100,
         "speed": 1,
-        "class": "CropGrowthAccelerator"
+        "class": "GardenCloche"
       }
     }
   },
