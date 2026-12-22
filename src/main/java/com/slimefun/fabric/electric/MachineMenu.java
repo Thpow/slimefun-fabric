@@ -69,10 +69,10 @@ public final class MachineMenu extends AbstractContainerMenu {
         this.buttons = buttons;
         this.layout = machineInv instanceof MachineContainer machine ? machine.layout : DEFAULT_LAYOUT;
         for (int i = 0; i < 54; i++) {
-            if (isBorder(i, this.layout) || i == PROGRESS_SLOT) {
-                addSlot(new DecoSlot(machineInv, i, 0, 0));
-            } else {
+            if (isFunctional(i, this.layout)) {
                 addSlot(new Slot(machineInv, i, 0, 0));
+            } else {
+                addSlot(new DecoSlot(machineInv, i, 0, 0));
             }
         }
         for (int row = 0; row < 3; row++) {
@@ -85,12 +85,10 @@ public final class MachineMenu extends AbstractContainerMenu {
         }
     }
 
-    private static boolean isBorder(int slot, Layout layout) {
-        int col = slot % 9;
-        for (int i : layout.inputs()) if (i == slot) return false;
-        for (int i : layout.outputs()) if (i == slot) return false;
-        if (slot == COOLANT_SLOT) return false;
-        return slot < 9 || slot >= 45 || col == 0 || col == 8;
+    private static boolean isFunctional(int slot, Layout layout) {
+        for (int i : layout.inputs()) if (i == slot) return true;
+        for (int i : layout.outputs()) if (i == slot) return true;
+        return slot == COOLANT_SLOT;
     }
 
     /** A slot the player cannot interact with (borders and progress display). */
@@ -197,7 +195,41 @@ public final class MachineMenu extends AbstractContainerMenu {
             this.player = player;
             this.storage = SlimefunStorage.get(player.level().getServer());
             this.layout = layoutFor(this.storage.blockMap().get(key));
-            border.setItem(0, new ItemStack(Items.STAINED_GLASS_PANE.gray()));
+        }
+
+        /** Computer-screen chrome: row 0 = status lamp + title chip on black bezel,
+         *  interior dead space = light screen surface, bottom row = energy gauge. */
+        private ItemStack deco(int slot) {
+            String id = storage.blockMap().get(key);
+            int charge = storage.charge(key);
+            int capacity = 0;
+            var cfg = id != null ? Electric.machine(id) : null;
+            if (cfg != null) {
+                capacity = cfg.capacity();
+            }
+            if (slot == 0) {
+                boolean working = state().getIntOr("progress", 0) > 0;
+                boolean powered = capacity == 0 || charge > 0;
+                return com.slimefun.fabric.ComputerGui.lamp(powered, working);
+            }
+            if (slot == 4) {
+                var def = id != null ? com.slimefun.fabric.SlimefunItems.get(id) : null;
+                String name = def != null ? def.name().getString() : "Machine";
+                return com.slimefun.fabric.ComputerGui.titleChip(name);
+            }
+            if (slot >= 45) {
+                // energy strip: cells fill left-to-right with charge fraction
+                if (capacity <= 0) {
+                    return com.slimefun.fabric.ComputerGui.bezel();
+                }
+                int pct = Math.min(100, charge * 100 / capacity);
+                boolean filled = (slot - 45) < Math.round(charge * 9.0 / capacity);
+                return com.slimefun.fabric.ComputerGui.energyCell(filled, pct, charge, capacity);
+            }
+            int col = slot % 9;
+            boolean edge = slot < 9 || col == 0 || col == 8;
+            return edge ? com.slimefun.fabric.ComputerGui.bezel()
+                    : com.slimefun.fabric.ComputerGui.screen();
         }
 
         private CompoundTag state() {
@@ -229,32 +261,16 @@ public final class MachineMenu extends AbstractContainerMenu {
         public ItemStack getItem(int slot) {
             if (slot == PROGRESS_SLOT) {
                 int progress = state().getIntOr("progress", 0);
-                if (progress <= 0) {
-                    return new ItemStack(Items.STAINED_GLASS_PANE.black());
-                }
-                // Fill animation: pane color warms as progress accumulates,
-                // capped at lime while working.
                 int max = state().getIntOr("progress_max", 0);
-                if (max <= 0) {
-                    ItemStack clock = new ItemStack(Items.CLOCK);
-                    clock.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
-                            Component.literal("Working... " + progress));
-                    return clock;
+                if (progress <= 0 || max <= 0) {
+                    return com.slimefun.fabric.ComputerGui.idleProgress();
                 }
-                int pct = Math.min(100, progress * 100 / max);
-                net.minecraft.world.item.Item icon =
-                        pct < 25 ? Items.STAINED_GLASS_PANE.lightGray()
-                      : pct < 50 ? Items.STAINED_GLASS_PANE.yellow()
-                      : pct < 75 ? Items.STAINED_GLASS_PANE.orange()
-                                 : Items.STAINED_GLASS_PANE.lime();
-                ItemStack arrow = new ItemStack(icon);
-                arrow.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
-                        Component.literal("Working... " + pct + "%"));
-                return arrow;
+                return com.slimefun.fabric.ComputerGui.progress(
+                        Math.min(1.0, (double) progress / max));
             }
             String section = section(slot);
             if (section == null) {
-                return border.getItem(0);
+                return deco(slot);
             }
             int idx = Integer.parseInt(section.substring(section.indexOf(':') + 1));
             ListTag inv = list(section);
