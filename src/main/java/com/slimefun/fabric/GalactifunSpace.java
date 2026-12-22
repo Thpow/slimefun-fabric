@@ -404,14 +404,19 @@ public final class GalactifunSpace {
             player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 200, Math.max(0, lvl - 1), false, false, false));
         }
 
-        // atmospheric effects reduced by matching suit resistance stat
-        applyAtmosphericEffect(player, planet.cold() - suitStat(player, "cold_resistance"), EffectKind.COLD);
-        applyAtmosphericEffect(player, planet.heat() - suitStat(player, "heat_resistance"), EffectKind.HEAT);
-        applyAtmosphericEffect(player, planet.radiation() - suitStat(player, "radiation_resistance"), EffectKind.RADIATION);
+        // atmospheric effects reduced by matching suit resistance stat and by
+        // powered protection blocks in range (upstream ProtectingBlock/protectionManager)
+        int coldProtect = protectionAt(player, "COLD");
+        int heatProtect = protectionAt(player, "HEAT");
+        int radProtect = protectionAt(player, "RADIATION");
+        applyAtmosphericEffect(player, planet.cold() - suitStat(player, "cold_resistance") - coldProtect, EffectKind.COLD);
+        applyAtmosphericEffect(player, planet.heat() - suitStat(player, "heat_resistance") - heatProtect, EffectKind.HEAT);
+        applyAtmosphericEffect(player, planet.radiation() - suitStat(player, "radiation_resistance") - radProtect, EffectKind.RADIATION);
 
-        // oxygen: one per second across the suit; doubling damage without
+        // oxygen: one per second across the suit; doubling damage without.
+        // upstream OxygenSealer: charged sealer within 1000 blocks supplies oxygen directly
         if (planet.oxygenRequired()) {
-            if (!consumeOxygen(player)) {
+            if (!oxygenSealed(player) && !consumeOxygen(player)) {
                 long damage = SUFFOCATION.merge(player.getUUID(), 2L, (a, b) -> a * b);
                 player.sendSystemMessage(Component.literal("You have run out of oxygen!"));
                 player.setHealth(Math.max(player.getHealth() - damage, 0));
@@ -419,6 +424,75 @@ public final class GalactifunSpace {
                 SUFFOCATION.remove(player.getUUID());
             }
         }
+    }
+
+    /** Upstream ProtectingBlock: tier*2 protection within (tier-1)*500+1000 blocks when
+     *  charged (energy = tier*256 per slimefun tick for heater/disperser, tier*512 cooling).
+     *  Machines are tracked in SlimefunStorage reverse index; charge is deducted once per
+     *  atmosphere step per machine (not per player). */
+    private static final java.util.Map<String, String[]> PROTECTORS = java.util.Map.of(
+            "COLD", new String[]{"GF_SPACE_HEATER_1", "GF_SPACE_HEATER_2", "GF_SPACE_HEATER_3"},
+            "HEAT", new String[]{"GF_COOLING_UNIT_1", "GF_COOLING_UNIT_2", "GF_COOLING_UNIT_3"},
+            "RADIATION", new String[]{"GF_ION_DISPERSER_1", "GF_ION_DISPERSER_2"});
+
+    static int protectionAt(ServerPlayer player, String effect) {
+        var storage = com.slimefun.fabric.SlimefunStorage.get(player.level().getServer());
+        if (storage == null) return 0;
+        String dim = player.level().dimension().identifier().toString();
+        int total = 0;
+        for (String id : PROTECTORS.getOrDefault(effect, new String[0])) {
+            int tier = id.endsWith("_3") ? 3 : id.endsWith("_2") ? 2 : 1;
+            int range = (tier - 1) * 500 + 1000;
+            long rangeSq = (long) range * range;
+            int perTickEnergy = tier * ("HEAT".equals(effect) ? 512 : 256);
+            for (String key : storage.keysWithId(id)) {
+                String[] parts = key.split(";");
+                if (parts.length != 4 || !parts[0].equals(dim)) continue;
+                long dx = Long.parseLong(parts[1]) - player.getBlockX();
+                long dy = Long.parseLong(parts[2]) - player.getBlockY();
+                long dz = Long.parseLong(parts[3]) - player.getBlockZ();
+                if (dx * dx + dy * dy + dz * dz > rangeSq) continue;
+                var state = storage.machineState(key);
+                long now = player.level().getServer().getTickCount();
+                if (state.getLongOr("gf_prot_paid", -1L) == now) {
+                    total += tier * 2;
+                    continue;
+                }
+                int charge = storage.charge(key);
+                if (charge >= perTickEnergy) {
+                    storage.setCharge(key, charge - perTickEnergy);
+                    state.putLong("gf_prot_paid", now);
+                    total += tier * 2;
+                }
+            }
+        }
+        return total;
+    }
+
+    /** Upstream OxygenSealer: range 1000, energy 64 per slimefun tick, supplies oxygen
+     *  to every player in range while charged. */
+    static boolean oxygenSealed(ServerPlayer player) {
+        var storage = com.slimefun.fabric.SlimefunStorage.get(player.level().getServer());
+        if (storage == null) return false;
+        String dim = player.level().dimension().identifier().toString();
+        for (String key : storage.keysWithId("GF_OXYGEN_SEALER")) {
+            String[] parts = key.split(";");
+            if (parts.length != 4 || !parts[0].equals(dim)) continue;
+            long dx = Long.parseLong(parts[1]) - player.getBlockX();
+            long dy = Long.parseLong(parts[2]) - player.getBlockY();
+            long dz = Long.parseLong(parts[3]) - player.getBlockZ();
+            if (dx * dx + dy * dy + dz * dz > 1000L * 1000L) continue;
+            var state = storage.machineState(key);
+            long now = player.level().getServer().getTickCount();
+            if (state.getLongOr("gf_prot_paid", -1L) == now) return true;
+            int charge = storage.charge(key);
+            if (charge >= 64) {
+                storage.setCharge(key, charge - 64);
+                state.putLong("gf_prot_paid", now);
+                return true;
+            }
+        }
+        return false;
     }
 
     static Planet planetById(String id) {

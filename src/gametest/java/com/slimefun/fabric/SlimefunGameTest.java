@@ -6314,4 +6314,42 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest(maxTicks = 60)
+    public void galactifunOxygenSealerSuppliesOxygen(GameTestHelper helper) {
+        // upstream OxygenSealer: charged sealer within 1000 blocks supplies oxygen directly
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setHealth(20.0f);
+        var level = helper.getLevel();
+        String dim = level.dimension().identifier().toString();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos pos = player.blockPosition();
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "GF_OXYGEN_SEALER");
+        storage.setCharge(dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ(), 10000);
+        var moon = GalactifunSpace.planetById("the_moon");
+        GalactifunSpace.tickPlayer(player, moon);
+        helper.assertTrue(player.getHealth() >= 20.0f,
+                "sealed player should not suffocate, health " + player.getHealth());
+        helper.assertTrue(storage.charge(dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ()) < 10000,
+                "sealer should consume charge");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void galactifunSpaceHeaterProtectsFromCold(GameTestHelper helper) {
+        // upstream SpaceHeater tier1: 2 protection within 1000 blocks when charged (256/tick)
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        String dim = level.dimension().identifier().toString();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos pos = player.blockPosition();
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "GF_SPACE_HEATER_1");
+        storage.setCharge(dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ(), 10000);
+        helper.assertTrue(GalactifunSpace.protectionAt(player, "COLD") == 2,
+                "tier1 heater should give 2 cold protection, got " + GalactifunSpace.protectionAt(player, "COLD"));
+        helper.succeed();
+    }
+
 }
