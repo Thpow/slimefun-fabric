@@ -409,6 +409,41 @@ public final class GalactifunSpace {
             }
         }
     }
+
+    /** upstream VolcanoPopulator: at the highest air column above minY in the chunk,
+     * lava at the peak with a 7-deep magma core below. */
+    private static void volcano(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.world.level.chunk.LevelChunk chunk, int minY) {
+        int startX = chunk.getPos().x() << 4;
+        int startZ = chunk.getPos().z() << 4;
+        net.minecraft.core.BlockPos best = null;
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y = level.getMaxY() - 1; y >= minY; y--) {
+                    net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(startX + x, y, startZ + z);
+                    if (!level.getBlockState(pos).isAir()) {
+                        if (y + 1 >= minY) {
+                            var peak = pos.above();
+                            if (best == null || peak.getY() > best.getY()) {
+                                best = peak;
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        if (best == null) {
+            return;
+        }
+        level.setBlock(best, net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState(), 3);
+        for (int dy = 1; dy <= 7; dy++) {
+            var below = best.below(dy);
+            if (!level.getBlockState(below).isAir()) {
+                level.setBlock(below, net.minecraft.world.level.block.Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
+            }
+        }
+    }
     private static final java.util.Set<String> ALIEN_NAMES = java.util.Set.of(
             "Firestorm", "Skywhale", "Martian", "The Zerix", "Mutant Creeper", "Leech", "Titan", "Titan King");
 
@@ -695,9 +730,11 @@ public final class GalactifunSpace {
             // upstream LakePopulator: venus floods air below y75 with lava, io below
             // y75 lava, titan below y58 water — not decorative lakes but full low-fill
             switch (dimId) {
-                case "slimefun:venus", "slimefun:io" ->
-                        floodBelow(level, chunk, dimId.equals("slimefun:venus") ? 75 : 75,
+                case "slimefun:venus", "slimefun:io" -> {
+                        floodBelow(level, chunk, 75,
                                 net.minecraft.world.level.block.Blocks.LAVA);
+                        volcano(level, chunk, dimId.equals("slimefun:venus") ? 117 : 115);
+                }
                 case "slimefun:titan" ->
                         floodBelow(level, chunk, 58, net.minecraft.world.level.block.Blocks.WATER);
                 default -> { }
