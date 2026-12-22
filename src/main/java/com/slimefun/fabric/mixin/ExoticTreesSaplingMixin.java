@@ -18,7 +18,8 @@ public abstract class ExoticTreesSaplingMixin {
     @Inject(method = "advanceTree", at = @At("HEAD"), cancellable = true)
     private void slimefun$growExoticTree(ServerLevel level, BlockPos pos,
             BlockState state, RandomSource random, CallbackInfo ci) {
-        if (ExoticTrees.growTracked(level, pos, state, random)) {
+        if (ExoticTrees.growTracked(level, pos, state, random)
+                || com.slimefun.fabric.CultivationTrees.growTracked(level, pos, state, random)) {
             ci.cancel();
         }
     }

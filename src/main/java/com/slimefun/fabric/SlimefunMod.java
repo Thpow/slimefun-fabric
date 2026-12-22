@@ -114,6 +114,29 @@ public final class SlimefunMod implements ModInitializer {
         new SoulJarMechanics().onInitialize();
         new ExoticGardenMechanics().onInitialize();
         new CultivationMechanics().onInitialize();
+        // upstream CultivationLeaves break: 20% chance of the tree sapling, nothing else.
+        // BEFORE is used because the storage id is removed by the destroy path
+        // before AFTER fires; the roll is cached per-position for the AFTER drop.
+        java.util.Map<String, String> cltLeafRolls = new java.util.concurrent.ConcurrentHashMap<>();
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
+            if (!level.isClientSide()) {
+                String tree = com.slimefun.fabric.CultivationTrees.treeOfLeaf(SlimefunBlocks.idAt(level, pos));
+                if (tree != null) {
+                    cltLeafRolls.put(pos.getX() + ";" + pos.getY() + ";" + pos.getZ(),
+                            level.getRandom().nextFloat() < 0.2f ? tree : "no");
+                }
+            }
+            return true;
+        });
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            if (level.isClientSide()) {
+                return;
+            }
+            String tree = cltLeafRolls.remove(pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
+            if (tree != null && !tree.equals("no")) {
+                net.minecraft.world.level.block.Block.popResource(level, pos, SlimefunItems.stack(tree));
+            }
+        });
         new HotbarPetMechanics().onInitialize();
         new SimpleMaterialGeneratorsMechanics().onInitialize();
         new SlimeChemMechanics().onInitialize();

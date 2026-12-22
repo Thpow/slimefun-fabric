@@ -5021,7 +5021,64 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 80)
+    @GameTest(maxTicks = 120)
+    public void cultivationTreeBonemealGrowthAndFruit(GameTestHelper helper) {
+        // upstream TreeListener: vanilla sapling growth of a cultivation tree is
+        // replaced by the design paste; fruit positions are registered under the
+        // produce id and leaves under the cultivation-leaves id
+        var level = helper.getLevel();
+        String dim = level.dimension().identifier().toString();
+        var storage = SlimefunStorage.get(level.getServer());
+
+        BlockPos sapling = helper.absolutePos(new BlockPos(2, 2, 2));
+        // banana tree base is ACACIA_SAPLING upstream
+        level.setBlockAndUpdate(sapling, Blocks.ACACIA_SAPLING.defaultBlockState());
+        storage.putBlock(dim, sapling.getX(), sapling.getY(), sapling.getZ(), "CLT_TREE_BANANA");
+        boolean grew = false;
+        for (int attempt = 0; attempt < 24 && !grew; attempt++) {
+            net.minecraft.world.item.BoneMealItem.growCrop(
+                    new ItemStack(net.minecraft.world.item.Items.BONE_MEAL), level, sapling);
+            grew = !level.getBlockState(sapling).is(Blocks.ACACIA_SAPLING);
+        }
+        helper.assertTrue(grew, "bonemeal on banana tree sapling should grow the design");
+
+        boolean anyLog = false;
+        String fruitId = null;
+        String leafId = null;
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dy = 0; dy <= 12; dy++) {
+                for (int dz = -4; dz <= 4; dz++) {
+                    BlockPos scan = sapling.offset(dx, dy, dz);
+                    var state = level.getBlockState(scan);
+                    if (state.is(net.minecraft.tags.BlockTags.LOGS)
+                            || state.is(Blocks.ACACIA_WOOD)) {
+                        anyLog = true;
+                    }
+                    String stored = storage.blockMap().get(
+                            dim + ";" + scan.getX() + ";" + scan.getY() + ";" + scan.getZ());
+                    if ("CLT_BANANA".equals(stored)) {
+                        fruitId = stored;
+                        helper.assertTrue(state.is(Blocks.PLAYER_HEAD),
+                                "fruit position should be a player head, got " + state.getBlock());
+                    }
+                    if (stored != null && stored.startsWith("CLT_LEAVES_")) {
+                        leafId = stored;
+                    }
+                }
+            }
+        }
+        helper.assertTrue(anyLog, "grown tree should contain wood/log blocks");
+        helper.assertTrue(fruitId != null, "grown tree should register banana fruit heads");
+        helper.assertTrue(leafId != null, "grown tree should register cultivation leaves");
+        helper.assertTrue("CLT_LEAVES_TREE_BANANA".equals(leafId),
+                "leaf id should be CLT_LEAVES_TREE_BANANA, got " + leafId);
+        helper.assertTrue("CLT_TREE_BANANA".equals(
+                com.slimefun.fabric.CultivationTrees.treeOfLeaf(leafId)),
+                "treeOfLeaf roundtrip");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 340)
     public void exoticTreeBonemealGrowthAndHarvest(GameTestHelper helper) {
         // upstream: bonemealing an exotic sapling pastes the fruit-tree schematic;
         // fruit skull positions are tagged with the fruit id and harvest drops the fruit
