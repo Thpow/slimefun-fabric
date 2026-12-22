@@ -9,6 +9,7 @@ import com.slimefun.fabric.item.Behaviors;
 import com.slimefun.fabric.item.PortableCrafter;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -194,6 +195,23 @@ public final class SlimefunMod implements ModInitializer {
                         var rules = server.getGameRules();
                         rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS, false, server);
                         rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MONSTERS, false, server);
+                        // Defense-in-depth: even with spawning off, leaked test entities
+                        // (summon-spell mobs, capture targets, collector bees) accumulate
+                        // across 50 parallel structures and the mobcap scan cost explodes.
+                        // Cull non-player entities beyond a budget every 100 ticks — test
+                        // lifecycles are short-lived so a 5s horizon is invisible to them.
+                        ServerTickEvents.END_SERVER_TICK.register(s -> {
+                            if (s.getTickCount() % 100 != 0) return;
+                            for (var level : s.getAllLevels()) {
+                                int count = 0;
+                                java.util.List<net.minecraft.world.entity.Entity> excess = new java.util.ArrayList<>();
+                                for (var entity : level.getAllEntities()) {
+                                    if (entity instanceof net.minecraft.world.entity.player.Player) continue;
+                                    if (++count > 200) excess.add(entity);
+                                }
+                                excess.forEach(net.minecraft.world.entity.Entity::discard);
+                            }
+                        });
                     }
                 });
         LOGGER.info(
