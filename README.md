@@ -18,6 +18,22 @@ plug-together semantics while you only ever install one mod.
 | **slimefun-fabric** (this repo) | Everything: engine + base Slimefun + all 37 addons. Energy networks, electric machines, multiblocks, the guide, researches, talismans, backpacks, GPS/cargo, resource-pack generation. |
 | [slimefun-fabric-resourcepack](https://github.com/Thpow/slimefun-fabric-resourcepack) | The unified resource pack: custom machine casing block textures, per-family GUI window textures, item art, HUD glyphs. Vanilla clients auto-download it; without it everything falls back to vanilla visuals. |
 
+
+## Playing: quickstart
+
+You spawn with the **Slimefun Guide** book (or `/sf guide` for a new one) — right-click it to browse every machine, item and addon. Most content is research-gated: click entries in the guide to unlock them with XP levels, or `/sf research all` to cheat everything open.
+
+**First power network** — everything electric needs a network, and every network needs exactly one core:
+
+1. **Energy Regulator** — the network core. Nothing generates or consumes without one.
+2. **A generator** next to it — e.g. the Coal Generator: right-click it, put fuel (coal, coal blocks, blaze rods…) in its input slot and it starts burning automatically.
+3. **A capacitor** touching the regulator/generator — buffers charge (Small → Energized tiers). Machines can draw through it.
+4. **Machines** adjacent to any network block — right-click to open the control surface: input wells left, output bank right, energy strip along the bottom. Look at any machine to see its live charge + craft progress in the HUD.
+
+Test-mode shortcuts: `/sf give <id>` spawns anything (wrong ids suggest close matches), `/sf give ENERGY_REGULATOR` / `COAL_GENERATOR` / `SMALL_CAPACITOR` / `ELECTRIC_FURNACE` is a working starter set.
+
+**Rockets (Galactifun)** — 3×3 launch pad floor with the core in the center, rocket placed on the core, fuel buckets loaded through the core's GUI, then right-click the rocket to pick a world and launch. Space suits need oxygen from the Oxygen Filler before you survive up there.
+
 ## The 37 addons
 
 | Addon | Description |
