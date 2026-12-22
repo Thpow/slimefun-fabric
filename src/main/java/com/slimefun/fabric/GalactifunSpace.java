@@ -189,7 +189,7 @@ public final class GalactifunSpace {
                 }
                 var entity = alien.type().create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
                 if (entity instanceof net.minecraft.world.entity.Mob mob) {
-                    mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rand.nextFloat() * 360, 0);
+                    mob.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
                     mob.setCustomName(net.minecraft.network.chat.Component.literal(alien.display()));
                     mob.setCustomNameVisible(true);
                     var attr = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
