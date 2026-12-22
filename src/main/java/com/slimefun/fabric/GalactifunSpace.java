@@ -103,6 +103,114 @@ public final class GalactifunSpace {
         BY_DIM.put(planet.dimension(), planet);
     }
 
+    // ---------------- aliens (upstream base/aliens + Alien#attemptSpawn) ----------------
+
+    /** Upstream alien stats: entity type, display name, max health, per-chunk spawn
+     *  chance percent, light rule (0 = dark <=7 default, 1 = any, 2 = bright >7). */
+    private record AlienSpecies(net.minecraft.world.entity.EntityType<?> type, String id, String display,
+            double health, double chance, int lightRule) {}
+
+    private static AlienSpecies species(net.minecraft.world.entity.EntityType<?> type, String id,
+            String display, double health, double chance, int lightRule) {
+        return new AlienSpecies(type, id, display, health, chance, lightRule);
+    }
+
+    private static final Map<String, List<AlienSpecies>> SPECIES = Map.of(
+            // upstream BaseUniverse: VENUS firestorm+skywhale, MARS martian,
+            // THE_MOON mutant creeper, TITAN leech+titan+titan king+skywhale
+            "slimefun:venus", List.of(
+                    species(net.minecraft.world.entity.EntityTypes.BLAZE, "FIRESTORM", "Firestorm", 40, 10, 1),
+                    species(net.minecraft.world.entity.EntityTypes.PHANTOM, "SKYWHALE", "Skywhale", 100, 3, 2)),
+            "slimefun:mars", List.of(
+                    species(net.minecraft.world.entity.EntityTypes.ZOMBIE_VILLAGER, "MARTIAN", "Martian", 32, 1, 1)),
+            "slimefun:the_moon", List.of(
+                    species(net.minecraft.world.entity.EntityTypes.CREEPER, "MUTANT_CREEPER", "Mutant Creeper", 40, 5, 0)),
+            "slimefun:titan", List.of(
+                    species(net.minecraft.world.entity.EntityTypes.SILVERFISH, "LEECH", "Leech", 10, 1, 0),
+                    species(net.minecraft.world.entity.EntityTypes.ILLUSIONER, "TITAN", "Titan", 32, 5, 0),
+                    species(net.minecraft.world.entity.EntityTypes.EVOKER, "TITAN_KING", "Titan King", 300, 0.1, 0),
+                    species(net.minecraft.world.entity.EntityTypes.PHANTOM, "SKYWHALE", "Skywhale", 100, 3, 2)));
+
+    /** Upstream AlienWorld#tickWorld mob spawning: cap = players x 8 (config default
+     *  max-per-player), species shuffled, per position chance% roll, spawn at the
+     *  highest block if air and the light rule passes. Deviation: spawn positions are
+     *  sampled around random players instead of iterating every loaded chunk (chunk
+     *  iteration is not exposed server-side); the per-chunk chance is preserved as a
+     *  per-sample chance at equivalent density. */
+    private static void tickAliens(ServerLevel level) {
+        List<AlienSpecies> species = SPECIES.get(level.dimension().identifier().toString());
+        if (species == null || species.isEmpty()) {
+            return;
+        }
+        List<ServerPlayer> players = level.players();
+        if (players.isEmpty()) {
+            return;
+        }
+        int cap = players.size() * 8;
+        int aliens = 0;
+        for (var entity : level.getAllEntities()) {
+            if (entity instanceof net.minecraft.world.entity.Mob mob && mob.isCustomNameVisible()
+                    && mob.getCustomName() != null && isAlienName(mob.getCustomName().getString())) {
+                aliens++;
+            }
+        }
+        if (aliens >= cap) {
+            return;
+        }
+        List<AlienSpecies> shuffled = new ArrayList<>(species);
+        java.util.Collections.shuffle(shuffled);
+        var rand = level.getRandom();
+        for (AlienSpecies alien : shuffled) {
+            if (aliens >= cap) {
+                break;
+            }
+            // ~one sample per player-chunk neighborhood per tick cycle
+            for (int sample = 0; sample < 4; sample++) {
+                if (rand.nextDouble() * 100 > alien.chance()) {
+                    continue;
+                }
+                ServerPlayer anchor = players.get(rand.nextInt(players.size()));
+                int x = anchor.getBlockX() + rand.nextInt(33) - 16;
+                int z = anchor.getBlockZ() + rand.nextInt(33) - 16;
+                var pos = level.getHeightmapPos(
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                        new net.minecraft.core.BlockPos(x, 64, z));
+                if (!level.getBlockState(pos).isAir()) {
+                    continue;
+                }
+                int light = level.getMaxLocalRawBrightness(pos);
+                boolean lightOk = switch (alien.lightRule()) {
+                    case 1 -> true;
+                    case 2 -> light > 7;
+                    default -> light <= 7;
+                };
+                if (!lightOk) {
+                    continue;
+                }
+                var entity = alien.type().create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+                if (entity instanceof net.minecraft.world.entity.Mob mob) {
+                    mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rand.nextFloat() * 360, 0);
+                    mob.setCustomName(net.minecraft.network.chat.Component.literal(alien.display()));
+                    mob.setCustomNameVisible(true);
+                    var attr = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+                    if (attr != null) {
+                        attr.setBaseValue(alien.health());
+                        mob.setHealth((float) alien.health());
+                    }
+                    level.addFreshEntity(mob);
+                    aliens++;
+                }
+            }
+        }
+    }
+
+    private static final java.util.Set<String> ALIEN_NAMES = java.util.Set.of(
+            "Firestorm", "Skywhale", "Martian", "Mutant Creeper", "Leech", "Titan", "Titan King");
+
+    static boolean isAlienName(String name) {
+        return name != null && ALIEN_NAMES.contains(name);
+    }
+
 
 
     private static Planet planetOrNull(String id) {
@@ -246,6 +354,9 @@ public final class GalactifunSpace {
                 tickPads(level);
                 if (server.getTickCount() % 20 == 0) {
                     tickAtmosphere(level);
+                }
+                if (server.getTickCount() % 60 == 0) {
+                    tickAliens(level);
                 }
             }
         });
