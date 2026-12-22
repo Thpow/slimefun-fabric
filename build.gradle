@@ -19,6 +19,9 @@ loom {
 			vmArg "-XX:+UseParallelGC"
 			vmArg "-Dslimefun.gametest=true"
 		}
+		// fabric's configureTests actually executes 'gameTest' (capital T), not loom's
+		// named 'gametest' config — vmArgs on the latter are dead config; the existing
+		// gameTest run is configured below outside the runs block.
 	}
 }
 
@@ -29,6 +32,13 @@ fabricApi {
 		enableGameTests = true
 		eula = true
 	}
+}
+
+// fabric's configureTests executes the 'gameTest' run config — NOT loom's named
+// 'gametest' one — so vmArgs must land here or they never reach the JVM.
+loom.runs.getByName("gameTest") {
+	vmArg "-XX:+UseParallelGC"
+	vmArg "-Dslimefun.gametest=true"
 }
 
 dependencies {

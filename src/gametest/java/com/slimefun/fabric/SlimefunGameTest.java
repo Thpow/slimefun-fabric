@@ -3155,7 +3155,7 @@ public final class SlimefunGameTest {
         // upstream NetworkRemote: sneak-click grid binds location (visible lore here),
         // right-click opens the grid within range, errors unbound / out of reach
         String grid = networksPlace(helper, 1, 1, "NTW_GRID");
-        var player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var player = helper.makeMockServerPlayerInLevel();
         var remote = com.slimefun.fabric.SlimefunItems.stack("NTW_REMOTE");
         helper.assertTrue(!remote.isEmpty(), "remote item should exist");
 
