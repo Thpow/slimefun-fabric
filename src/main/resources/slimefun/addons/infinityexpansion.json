@@ -8428,7 +8428,7 @@
     "capacity": 1000000,
     "energy": 1000000,
     "speed": 1,
-    "class": "ElectricSmeltery"
+    "class": "ResourceSynthesizer"
    },
    "GEAR_TRANSFORMER": {
     "capacity": 12000,
@@ -8625,6 +8625,110 @@
       {
        "item": "OBSIDIAN",
        "count": 1
+      }
+     ]
+    }
+   ],
+   "ResourceSynthesizer": [
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "IRON_SINGULARITY"
+      },
+      {
+       "sf": "COAL_SINGULARITY"
+      }
+     ],
+     "out": [
+      {
+       "sf": "REINFORCED_ALLOY_INGOT",
+       "count": 32
+      }
+     ]
+    },
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "IRON_SINGULARITY"
+      },
+      {
+       "sf": "REDSTONE_SINGULARITY"
+      }
+     ],
+     "out": [
+      {
+       "sf": "REDSTONE_ALLOY",
+       "count": 32
+      }
+     ]
+    },
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "DIAMOND_SINGULARITY"
+      },
+      {
+       "sf": "COAL_SINGULARITY"
+      }
+     ],
+     "out": [
+      {
+       "sf": "CARBONADO",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "GOLD_SINGULARITY"
+      },
+      {
+       "sf": "EMERALD_SINGULARITY"
+      }
+     ],
+     "out": [
+      {
+       "sf": "BLISTERING_INGOT_3",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "COPPER_SINGULARITY"
+      },
+      {
+       "sf": "ZINC_SINGULARITY"
+      }
+     ],
+     "out": [
+      {
+       "sf": "ELECTRO_MAGNET",
+       "count": 64
+      }
+     ]
+    },
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "IRON_SINGULARITY"
+      },
+      {
+       "sf": "QUARTZ_SINGULARITY"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SOLAR_PANEL",
+       "count": 64
       }
      ]
     }
