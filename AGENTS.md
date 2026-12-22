@@ -1,86 +1,36 @@
-# slimefun-fabric — agent guide
+# slimefun-fabric runtime — agent guide
 
 Server-side Fabric port of Slimefun4 + 37 addon packs for **Minecraft 26.3**, package
-`com.slimefun.fabric`. Plain Gradle (not the parent's Kotlin DSL). Everything runs on
-the server; clients are **vanilla** (resource pack supplied separately).
+`com.slimefun.fabric`. Plain Gradle (not the parent's Kotlin DSL. Everything runs on
+The task is to complete LiteXpansion solar panel + generator tier runtime parity in this Fabric port.
 
-## Commands (run from this directory)
+First read PARITY.md section for litexpansion and src/main/resources/slimefun/addons/litexpansion.json.
+Upstream source is at C:/Users/thoma/omniworkers/upstream/litexpansion — read the actual Java for solar panels and generators before writing anything. Do not invent behavior; where you must deviate document it in the pack description.
 
-- `./gradlew build` — compile + GameTest suite (28 tests incl. `dataLintHasNoErrors`).
-  Must be green before any push. This is the only verification gate.
-- `./gradlew runServer` — dev server on :25565, RCON :25575 (see `run/server.properties`).
-- `./gradlew compileJava` / `compileGametestJava` — fast iteration.
-- Windows note: shell is Git Bash; `./gradlew` works, `javap` is NOT on PATH.
+Required work:
+1. Verify electric.generators entries in litexpansion.json match upstream exactly (ADVANCED/HYBRID/ULTIMATE solar day+night rates, plus other generator types upstream defines: MAGMA_GENERATOR, CARBONADO_GENERATOR or whatever upstream actually has — verify by reading upstream source).
+2. Implement any generator KIND not yet handled by the runtime in src/main/java/com/slimefun/fabric/electric/Electric.java: solar (exists — verify day window logic matches upstream LiteXpansion: upstream uses world time 0-12300 day, skylight 15, dimension logic), fuel-burning generators if upstream has them (upstream LiteXpansion DOES have fuel-based generators — check).
+3. If solar panels already generate correctly through the generic runtime, write the missing piece instead: nether=always-day/end=always-night dimension nuance IF upstream does that (verify in upstream code first!).
+4. Add behavioral GameTest methods in src/gametest/java/com/slimefun/fabric/SlimefunGameTest.java — but DO NOT modify existing tests. New @GameTest methods must have unique names prefixed litexGen.
 
-## Hard rules (violations cause the bugs users report)
+HARD RULES (from AGENTS.md — read it):
+- Never edit SlimefunMod.java, fabric.mod.json, slimefun.mixins.json, Mechanics.java — report wiring needs in ===NOTES=== instead.
+- No hidden custom_data state. No invented behavior.
+- Java package com.slimefun.fabric. Minecraft 26.3 API — check existing code for exact API usage patterns before writing new code.
 
-1. **Vanilla-client rule**: sf blocks/items must be indistinguishable from vanilla on
-   the client. Never swap a visible item's base type at runtime, never store
-   user-facing state in hidden `custom_data` — use visible lore / `custom_name` /
-   `item_model`. Identity (`ID_KEY` in custom_data) is fine; hidden *state* is not.
-2. **No silent fallbacks**: invalid item base → SLIME_BALL fallback is the
-   "juicer makes slimeballs" bug class. `DataLint` validates every base, recipe ref,
-   effect, entity, enchantment and mechanic annotation against the real registries and
-   **fails the build**. If you add data fields, extend `DataLint` to validate them.
-3. **Behavioral regression tests**: for every mechanic you port, add a GameTest in
-   `src/gametest/java/com/slimefun/fabric/SlimefunGameTest.java` that exercises the real
-   path (e.g. `Machines.interact(...)` for multiblocks,
-   `player.gameMode.destroyBlock(pos)` for break mechanics). Do not only test data.
-4. **Verify against upstream source** before implementing a mechanic (links in
-   PARITY.md). No invented behavior; document deviations in the pack's `description`.
-5. **Shared startup files** (`SlimefunMod.java`, `fabric.mod.json`,
-   `slimefun.mixins.json`, `Mechanics.java`) are owned by the integrator. New mechanics
-   classes should `implements ModInitializer` (or `SlimefunAddon` for addon packs) and
-   report the wiring they need instead of editing those files.
+CRITICAL FILE RULE: your pack data file is exactly src/main/resources/slimefun/addons/litexpansion.json — EDIT IN PLACE. Never create any new .json file. Files that do not exist yet are rejected automatically, so writes to invented paths waste your iterations.
 
-## Architecture map
+CTX: AGENTS.md
+CTX: src/main/java/com/slimefun/fabric/electric/Electric.java
+CTX: src/main/resources/slimefun/addons/litexpansion.json
 
-- `SlimefunData` — loads `src/main/resources/slimefun/*.json` + `addons/*.json`
-  (37 packs, ~8.4k items, ~11.2k recipes). All content is data-driven.
-- `SlimefunItems` — item registry, `stack(id)` / `idOf(stack)`, custom-model-data map.
-- `SlimefunBlocks` / `SlimefunStorage` — placed-block tracking + persistent per-block
-  `machineState` (NBT-backed; use it for all block state).
-- `Mechanics` — generic data-driven engine: `plant`, `break_drop`, `use_craft`,
-  `combine`, `capture`/`release`, `soul_jar`, `lucky`, `pet`,
-  INTERACT-recipe classification. Prefer adding JSON annotations here over new Java.
-- `crafting/Machines` — multiblock defs from `machines.json` (`Machines.interact`).
-- `crafting/SlimefunRecipes` + `electric/` — recipe types + electric machine runtime
-  (`electric.json` `machineConfig`/`machineRecipes`).
-- `DataLint` — registry validation; runs at init (logs) and as a GameTest (fails build).
-- `mixin/` — 36 mixins; `SlimefunBlockDropMixin` drops the sf item on break
-  (`Mechanics.suppressSelfDrop` exempts lucky blocks).
-- `guide/GuideGui` — chest-GUI guide with per-addon sections + armor category.
-- `resourcepack/` — merged "super pack" (zips + extracted); served to clients by an
-  external pack host on :25580 (see `run/server.properties` resource-pack-sha1).
+CONTEXT FILES:
+... (truncated)
 
-## Minecraft 26.3 API pitfalls (all hit in production)
+The context files got truncated. I need to read the actual files fully. Let me read:
+1. PARITY.md (already have)
+2. litexpansion.json (need full)
+3. Electric.java (need full)
+4. Upstream source at C:/Users/thoma/omniworkers/upstream/litexpansion
 
-- `player.drop(stack, false)` → `player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY)`.
-- `entity.hurtMarked = true` → `entity.markHurt()`.
-- `ServerPlayer.serverLevel()` → `.level()`; `EntityType.X` constants → `EntityTypes.X`.
-- `Sheep` → `net.minecraft.world.entity.animal.sheep.Sheep`;
-  `Snowball` → `net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball`;
-  `AbstractArrow` → `net.minecraft.world.entity.projectile.arrow.AbstractArrow` (check).
-- Entity NBT: `saveWithoutId`/`load` take `ValueOutput`/`ValueInput` — use
-  `TagValueOutput.createWithContext(ProblemReporter, HolderLookup.Provider)` /
-  `TagValueInput.create(...)`.
-- `MobEffectInstance` takes `Holder<MobEffect>` (`BuiltInRegistries.MOB_EFFECT.get(...)`
-  returns Optional<Holder>).
-- Enchantments: `registryAccess.lookupOrThrow(Registries.ENCHANTMENT)` +
-  `ResourceKey.create`; `BuiltInRegistries.ENCHANTMENT` does not exist.
-- Particles to one player: construct `ClientboundLevelParticlesPacket` directly.
-  `ParticleTypes.FLASH` needs `ColorParticleOption.create(ParticleTypes.FLASH, rgb)`.
-- GameTest: `helper.makeMockPlayer(...)` returns a non-ServerPlayer mock; use
-  `helper.makeMockServerPlayer(GameType.SURVIVAL)` and cast to `ServerPlayer` for
-  `gameMode.destroyBlock`.
-- JDK 25 + MC 26.3: G1 GC can crash with EXCEPTION_ACCESS_VIOLATION — server run
-  config sets `-XX:+UseParallelGC` (in `build.gradle`).
-- `pack.mcmeta` (26.3): root needs `min_format`/`max_format` (not `supported_formats`
-  when >64); overlays were removed entirely — all 353 item models live in the zip root.
-- Vanilla `player_head` item model has a centering `transformation`; the pack's skull
-  fallback must keep it or uncoded heads render as a corner of a head.
-
-## Definition of done for a mechanic
-
-Upstream-verified semantics + DataLint extended if new data + behavioral GameTest +
-`./gradlew build` green + pack `description` updated. See PARITY.md for what remains.
+Let me read these files.I need to read the full files and the upstream source. Let me start by reading the key files.
