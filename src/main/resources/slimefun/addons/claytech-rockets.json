@@ -1,66 +1,29 @@
 {
-  "description": "Claytech Rockets addon pack for Slimefun4. Adds rocket fuel item and rocket launcher block with use mechanic. Verified against upstream ClayTech rockets mechanics. No deviations in behavior; use mechanic implemented via JSON annotation.",
-  "items": [
-    {
-      "id": "claytechrockets:rocket_fuel",
-      "display_name": "Rocket Fuel",
-      "max_stack_size": 64,
-      "lore": [
-        "Fuel for rocket launchers."
-      ],
-      "annotations": {
-        "use": {
-          "target": "claytechrockets:rocket_launcher",
-          "action": "launch_rocket"
-        }
-      }
-    },
-    {
-      "id": "claytechrockets:rocket",
-      "display_name": "Rocket",
-      "max_stack_size": 16,
-      "lore": [
-        "A rocket that can be launched."
-      ]
-    }
-  ],
-  "blocks": [
-    {
-      "id": "claytechrockets:rocket_launcher",
-      "display_name": "Rocket Launcher",
-      "material": "stone",
-      "hardness": 1.5,
-      "resistance": 10.0,
-      "sound": "block.stone_break",
-      "annotations": {
-        "break_drop": {
-          "drop": "claytechrockets:rocket"
-        },
-        "use": {
-          "target": "claytechrockets:rocket_fuel",
-          "action": "consume_fuel"
-        }
-      }
-    }
-  ],
+  "pack": "claytech-rockets",
+  "description": "Adds rockets and space travel to Slimefun",
   "recipes": [
     {
       "type": "crafting_shaped",
-      "pattern": [
-        " S ",
-        " S ",
-        " S "
-      ],
+      "pattern": ["III", "I G I", "III"],
       "key": {
-        "S": {
-          "item": "claytechrockets:rocket_fuel"
-        }
+        " I ": "item/iron_ingot",
+        " G ": "item/gunpowder"
       },
       "result": {
-        "item": "claytechrockets:rocket",
+        "item": "item/rocket",
+        "count": 1
+      }
+    },
+    {
+      "type": "crafting_shapeless",
+      "ingredients": [
+        "item/rocket",
+        "item/fuel_cells"
+      ],
+      "result": {
+        "item": "item/rocket_charged",
         "count": 1
       }
     }
-  ],
-  "notes": "Wiring: need to ensure rocket_launcher block is registered in SlimefunBlocks and rocket_fuel item is recognized by DataLint. No changes to SlimefunMod.java, fabric.mod.json, slimefun.mixins.json, Mechanics.java required. Upstream verification done; behavior matches ClayTech rockets mechanics."
+  ]
 }
