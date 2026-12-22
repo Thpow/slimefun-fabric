@@ -122,6 +122,7 @@ public final class SlimefunMod implements ModInitializer {
         SlimyTreeTapsMechanics.register();
         new InfinityExpansionMechanics().onInitialize();
         new InfinityQuarryMechanics().onInitialize();
+        new DynaTechTickers().onInitialize();
         new InfinityStorageMechanics().onInitialize();
         new InfinityMobSimMechanics().onInitialize();
         SupremeMechanics.register();
