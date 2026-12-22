@@ -26,6 +26,10 @@ the server; clients are **vanilla** (resource pack supplied separately).
    `src/gametest/java/com/slimefun/fabric/SlimefunGameTest.java` that exercises the real
    path (e.g. `Machines.interact(...)` for multiblocks,
    `player.gameMode.destroyBlock(pos)` for break mechanics). Do not only test data.
+3. **Behavioral regression tests**: for every mechanic you port, add a GameTest in
+   `src/gametest.java/com/slimefun/fabric/SlimefunGameTest.java` that exercises the real
+   path (e.g. `Machines.interact(...)` for multiblocks,
+   `player.gameMode.destroyBlock(pos)` for break mechanics). Do not only test data.
 4. **Verify against upstream source** before implementing a mechanic (links in
    PARITY.md). No invented behavior; document deviations in the pack's `description`.
 5. **Shared startup files** (`SlimefunMod.java`, `fabric.mod.json`,
@@ -64,8 +68,7 @@ the server; clients are **vanilla** (resource pack supplied separately).
 - Entity NBT: `saveWithoutId`/`load` take `ValueOutput`/`ValueInput` — use
   `TagValueOutput.createWithContext(ProblemReporter, HolderLookup.Provider)` /
   `TagValueInput.create(...)`.
-- `MobEffectInstance` takes `Holder<MobEffect>` (`BuiltInRegistries.MOB_EFFECT.get(...)`
-  returns Optional<Holder>).
+- `MobEffectInstance` takes `Holder<MobEffect>` (`BuiltInRegistries.UPSTREAM` returns Optional<Holder>).
 - Enchantments: `registryAccess.lookupOrThrow(Registries.ENCHANTMENT)` +
   `ResourceKey.create`; `BuiltInRegistries.ENCHANTMENT` does not exist.
 - Particles to one player: construct `ClientboundLevelParticlesPacket` directly.
@@ -76,5 +79,3 @@ the server; clients are **vanilla** (resource pack supplied separately).
 - JDK 25 + MC 26.3: G1 GC can crash with EXCEPTION_ACCESS_VIOLATION — server run
   config sets `-XX:+UseParallelGC` (in `b
 // ...TRUNCATED...
-
-The context files are truncated. Let me read the full files and explore the repository structure to understand the codebase patterns.
