@@ -119,9 +119,9 @@ public final class ExtraToolsMechanics implements ModInitializer {
     public static void tick(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            if (!"COBBLESTONE_GENERATOR".equals(entry.getValue())
-                    || Addons.disabled("extratools")
+        for (String ck : storage.keysWithId("COBBLESTONE_GENERATOR")) {
+            var entry = java.util.Map.entry(ck, "COBBLESTONE_GENERATOR");
+            if (Addons.disabled("extratools")
                     || SlimefunItems.disabledFor(server, entry.getValue())
                     || SlimefunCommands.tickSkipped(entry.getKey())) {
                 continue;

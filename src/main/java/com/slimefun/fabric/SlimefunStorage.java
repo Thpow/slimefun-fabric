@@ -452,6 +452,20 @@ public final class SlimefunStorage extends SavedData {
         return machines.getCompoundOrEmpty(key);
     }
 
+    /** Non-creating lookup: null when the block has no machine state. Unlike
+     *  {@link #machineState} this does not allocate+persist an empty tag, so tickers
+     *  can cheaply skip stateless blocks. */
+    public CompoundTag machineStateOrNull(String key) {
+        CompoundTag machines = data.getCompoundOrEmpty("machines");
+        return machines.contains(key) ? machines.getCompoundOrEmpty(key) : null;
+    }
+
+    /** Keys of all blocks carrying machine state — the small working set for
+     *  state-driven tickers (vs the full placed-block map). */
+    public java.util.Set<String> machineStateKeys() {
+        return new java.util.HashSet<>(data.getCompoundOrEmpty("machines").keySet());
+    }
+
     /** Move a machine's state tag to a new position key (android relocation). */
     public void moveMachineState(String fromKey, String toKey) {
         CompoundTag machines = data.getCompoundOrEmpty("machines");

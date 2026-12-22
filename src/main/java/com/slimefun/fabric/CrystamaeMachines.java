@@ -526,7 +526,15 @@ public final class CrystamaeMachines implements ModInitializer {
             return;
         }
         SlimefunStorage st = SlimefunStorage.get(server);
-        for (Map.Entry<String, String> e : st.blockMap().entrySet()) {
+        java.util.Set<String> tickKeys = new java.util.HashSet<>();
+        for (String tid : CHRONICLERS.keySet()) tickKeys.addAll(st.keysWithId(tid));
+        for (String tid : ALTARS.keySet()) tickKeys.addAll(st.keysWithId(tid));
+        for (String tid : BASINS.keySet()) tickKeys.addAll(st.keysWithId(tid));
+        tickKeys.addAll(st.keysWithId("CRY_PRISMATIC_GILDER"));
+        for (String tk : tickKeys) {
+            String tv = st.blockMap().get(tk);
+            if (tv == null) continue;
+            var e = java.util.Map.entry(tk, tv);
             ServerLevel level = levelFor(server, e.getKey());
             BlockPos pos = posFromKey(e.getKey());
             if (level == null || pos == null) {

@@ -384,7 +384,12 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
             return;
         }
         SlimefunStorage st = SlimefunStorage.get(server);
-        for (Map.Entry<String, String> e : st.blockMap().entrySet()) {
+        java.util.Set<String> altarKeys = new java.util.HashSet<>();
+        for (String tid : ALTARS.keySet()) altarKeys.addAll(st.keysWithId(tid));
+        for (String ak : altarKeys) {
+            String av = st.blockMap().get(ak);
+            if (av == null) continue;
+            var e = java.util.Map.entry(ak, av);
             Integer altarTier = ALTARS.get(e.getValue());
             if (altarTier == null) {
                 continue;

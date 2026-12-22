@@ -57,13 +57,18 @@ public final class DynaTechAutomation {
     public static void tick(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            String key = entry.getKey();
-            String id = entry.getValue();
+        // iterate only blocks carrying machine state — the full-map scan both cost
+        // O(all blocks) per tick and (worse) allocated+persisted empty state tags
+        // for every stateless block via creating machineState()
+        for (String key : storage.machineStateKeys()) {
+            String id = blocks.get(key);
             if (id == null || !Addons.isEnabled("dynatech") || SlimefunItems.disabledFor(server, id)) {
                 continue;
             }
-            CompoundTag state = storage.machineState(key);
+            CompoundTag state = storage.machineStateOrNull(key);
+            if (state == null) {
+                continue;
+            }
             String upgrades = state.getStringOr("upgrades", "");
             if (upgrades.isEmpty()) {
                 continue;
