@@ -111,6 +111,41 @@ for i in range(8):
 space_adv[chr(NEG_BASE + 8)] = 1
 font["providers"].append({"type": "space", "advances": space_adv})
 
+# ---- tiny HUD icons: 8x8 pixel art at 0xE100+ ----
+import math
+def icon_bolt():
+    img = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = (255, 210, 60, 255)
+    for (x, y) in [(4,0),(3,1),(4,1),(2,2),(3,2),(5,2),(2,3),(4,3),(1,4),(3,4),(2,5),(1,6),(2,6),(1,7)]:
+        d.point((x, y), fill=c)
+    return img
+def icon_rad():
+    img = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = (120, 255, 80, 255)
+    for (x, y) in [(3,0),(4,0),(3,1),(4,1),(1,2),(6,2),(0,3),(2,3),(5,3),(7,3),(0,4),(7,4),(1,5),(6,5),(2,6),(5,6),(3,3),(4,3),(3,4),(4,4)]:
+        d.point((x, y), fill=c)
+    return img
+def icon_drop():
+    img = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = (80, 170, 255, 255)
+    for (x, y) in [(3,0),(4,0),(3,1),(4,1),(2,2),(3,2),(4,2),(5,2),(2,3),(3,3),(4,3),(5,3),(1,4),(2,4),(3,4),(4,4),(5,4),(6,4),(1,5),(6,5),(2,6),(5,6),(3,7),(4,7)]:
+        d.point((x, y), fill=c)
+    return img
+def icon_gear():
+    img = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = (0, 200, 220, 255)
+    for (x, y) in [(3,0),(4,0),(1,1),(6,1),(0,3),(7,3),(2,2),(5,2),(2,5),(5,5),(0,4),(7,4),(1,6),(6,6),(3,7),(4,7),(3,3),(4,3),(3,4),(4,4)]:
+        d.point((x, y), fill=c)
+    return img
+
+icons = {"bolt": icon_bolt(), "rad": icon_rad(), "drop": icon_drop(), "gear": icon_gear()}
+for name, img in icons.items():
+    img.save(OUT + "/assets/slimefun/textures/gui/icon_%s.png" % name)
+
 kinds = list(THEMES.keys())
 for idx, kind in enumerate(kinds):
     font["providers"].append({
@@ -119,6 +154,14 @@ for idx, kind in enumerate(kinds):
         "ascent": 13,
         "height": 222,
         "chars": [chr(0xE000 + idx)]})
+
+for i, name in enumerate(icons):
+    font["providers"].append({
+        "type": "bitmap",
+        "file": "slimefun:gui/icon_%s.png" % name,
+        "ascent": 8,
+        "height": 8,
+        "chars": [chr(0xE100 + i)]})
 
 with open(OUT + "/assets/slimefun/font/gui.json", "w") as f:
     json.dump(font, f)

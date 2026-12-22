@@ -1,0 +1,94 @@
+package com.slimefun.fabric;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Actionbar HUD: looking at a slimefun machine shows a live status line —
+ * icon glyph (pack-supplied font bitmap, plain-text fallback otherwise),
+ * machine name, and stored charge for electric machines. Raycast-only, no
+ * scans, every 10 ticks per player not inside a menu.
+ */
+public class HudMechanics implements ModInitializer {
+
+    private static final net.minecraft.network.chat.Style FONT =
+            net.minecraft.network.chat.Style.EMPTY.withFont(
+                    new net.minecraft.network.chat.FontDescription.Resource(
+                            net.minecraft.resources.Identifier.parse("slimefun:gui")));
+
+    // icon glyphs in generator order: bolt=E100, rad=E101, drop=E102, gear=E103
+    private static final String BOLT = "\uE100";
+    private static final String GEAR = "\uE103";
+
+    private static int tick = 0;
+
+    @Override
+    public void onInitialize() {
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (++tick % 10 != 0) {
+                return;
+            }
+            SlimefunStorage storage = SlimefunStorage.get(server);
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                if (player.containerMenu != player.inventoryMenu) {
+                    continue; // inside a GUI — the menu itself carries the info
+                }
+                show(storage, player);
+            }
+        });
+    }
+
+    private static void show(SlimefunStorage storage, ServerPlayer player) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        Vec3 end = eye.add(look.scale(6.0));
+        var hit = player.level().clip(new ClipContext(eye, end,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        if (hit.getType() != HitResult.Type.BLOCK) {
+            return;
+        }
+        var pos = ((net.minecraft.world.phys.BlockHitResult) hit).getBlockPos();
+        String dim = player.level().dimension().identifier().toString();
+        String id = storage.blockId(dim, pos.getX(), pos.getY(), pos.getZ());
+        if (id == null) {
+            return;
+        }
+        var def = SlimefunItems.get(id);
+        String name = id;
+        if (def != null) {
+            try {
+                name = def.name().getString();
+            } catch (Throwable ignored) {
+            }
+        }
+
+        var out = Component.empty();
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        var gen = com.slimefun.fabric.electric.Electric.generator(id);
+        if (cfg != null || gen != null) {
+            String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+            int charge = storage.charge(key);
+            int capacity = cfg != null ? cfg.capacity() : gen.capacity();
+            int pct = capacity > 0 ? Math.min(100, (int) (charge * 100L / capacity)) : 0;
+            out.append(Component.literal(BOLT + " ").setStyle(FONT))
+               .append(Component.literal("⚡ " + fmt(charge) + " / " + fmt(capacity) + " J")
+                       .setStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0xFFD23C)))
+               .append(Component.literal("  §8▪  §f" + pct + "%  §8▪  §7" + name));
+        } else {
+            out.append(Component.literal(GEAR + " ").setStyle(FONT))
+               .append(Component.literal("§7" + name));
+        }
+        player.sendSystemMessage(out, true);
+    }
+
+    private static String fmt(long v) {
+        if (v >= 1_000_000) return (v / 1_000_000) + "M";
+        if (v >= 1_000) return (v / 1_000) + "k";
+        return Long.toString(v);
+    }
+}
