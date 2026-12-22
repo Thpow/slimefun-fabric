@@ -58,9 +58,22 @@ def appliedits(text):
         content = re.sub(r"\n?===END FILE===\s*$", "", content)
         if not path or ".." in path:
             continue
+        if not (path.startswith("src/") or path.startswith("tools/") or path.endswith(".md")
+                or path.startswith("run/") is False and "/" not in path):
+            if not path.startswith(("src/", "tools/")) and not path.endswith(".md"):
+                log("REJECTED bad root: %s" % path)
+                continue
         if not sane_java(path, content):
             log("REJECTED broken java: %s" % path)
             continue
+        # mass-deletion guard: never let a worker rewrite shrink an existing file
+        # below 60% of its size — small models truncate big JSON/Java when rewriting
+        fp_check = os.path.join(repo, path.replace("/", os.sep))
+        if os.path.exists(fp_check):
+            old_size = os.path.getsize(fp_check)
+            if old_size > 4000 and len(content) < old_size * 0.6:
+                log("REJECTED shrink %d->%d: %s" % (old_size, len(content), path))
+                continue
         fp = os.path.join(repo, path.replace("/", os.sep))
         os.makedirs(os.path.dirname(fp), exist_ok=True)
         open(fp, "w", encoding="utf-8", newline="\n").write(content)
