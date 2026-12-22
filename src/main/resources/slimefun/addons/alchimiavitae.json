@@ -1,3213 +1,1269 @@
 {
- "id": "alchimiavitae",
- "name": "Alchimia Vitae",
- "description": "Apeiros-46B's Alchimia Vitae: soul harvesting, magic plants and essences, EXP crystallization, illumium/darksteel ingots, the Divine Altar (transmutation + crafter), Cosmic Cauldron potions and 9 gear infusions. The Plant Infusion Chamber and EXP Crystallizer are real electric machines (recipes keyed to the machine). Divine Altar, Ornate (Cosmic) Cauldron and Altar of Infusion are working crafter stations upstream-verified against the CraftingBlock model: right-click opens the 27-slot menu (left 3x3 input grid, center-column craft button, right 3x3 output), click to craft; infusions apply to player-supplied center gear with upstream gear-type gating. Deviations: crafting is instant (upstream ritual animation/timing is cosmetic), menu contents return to the player on close instead of persisting in the block, infusion state is visible lore instead of hidden PDC per the vanilla-client rule. Source-implemented mechanics: Soul Collector soul drops and PvP protection, plus Condensed Soul dye protection. Not implemented: 3x EXP on the Soul Collector, plants/essences acquisition loop.",
- "items": {
-  "AV_SOUL_COLLECTOR": {
-   "base": "DIAMOND_SWORD",
-   "name": {
-    "text": "Soul Collector",
-    "color": 7057146
-   },
-   "name_en": {
-    "text": "Soul Collector",
-    "color": 7057146
-   },
-   "lore_en": [
-    {
-     "text": "Extracts souls",
-     "color": 5636095
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Killed mobs will drop souls",
-     "color": 11184810
-    },
-    {
-     "text": "3x EXP drops from all mobs",
-     "color": 11184810
-    },
-    {
-     "text": "Wither-related mobs will",
-     "color": 11184810
-    },
-    {
-     "text": "drop additional souls",
-     "color": 11184810
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Tool (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ],
-   "enchantments": [
-    {
-     "id": "sharpness",
-     "lvl": 3
-    }
-   ]
-  },
-  "AV_PLANT_INFUSION_CHAMBER": {
-   "base": "LIME_STAINED_GLASS",
-   "name": {
-    "text": "Plant Infusion Chamber",
-    "color": 5545060
-   },
-   "name_en": {
-    "text": "Plant Infusion Chamber",
-    "color": 5545060
-   },
-   "lore_en": [
-    {
-     "text": "Infuses plants with dark",
-     "color": 5636095
-    },
-    {
-     "text": "or light energy using",
-     "color": 5636095
-    },
-    {
-     "text": "Magical Lumps and Souls",
-     "color": 5636095
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "End-Game Machine",
-     "color": 11184810
-    },
-    {
-     "text": "Speed: 1x",
-     "color": 11184810
-    },
-    {
-     "text": "64 J/s",
-     "color": 11184810
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Machine (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ]
-  },
-  "AV_EXP_CRYSTALLIZER": {
-   "base": "LIME_STAINED_GLASS",
-   "name": {
-    "text": "Experience Crystallizer",
-    "color": 5306997
-   },
-   "name_en": {
-    "text": "Experience Crystallizer",
-    "color": 5306997
-   },
-   "lore_en": [
-    {
-     "text": "Forms experience into a crystalline,",
-     "color": 5635925
-    },
-    {
-     "text": "durable, and stable form",
-     "color": 5635925
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "End-Game Machine",
-     "color": 11184810
-    },
-    {
-     "text": "Speed: 1x",
-     "color": 11184810
-    },
-    {
-     "text": "32 J/s",
-     "color": 11184810
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Machine (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ]
-  },
-  "AV_CONDENSED_SOUL": {
-   "base": "LIGHT_BLUE_DYE",
-   "name": {
-    "text": "Condensed Soul",
-    "color": 7057146
-   },
-   "name_en": {
-    "text": "Condensed Soul",
-    "color": 7057146
-   },
-   "lore_en": [
-    {
-     "text": "A soul, condensed into an orb",
-     "color": 5636095
-    },
-    {
-     "text": "Perhaps there is a way",
-     "color": 5592575
-    },
-    {
-     "text": "to manipulate its power...",
-     "color": 5592575
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Raw Magic Resource (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ],
-   "enchantments": [
-    {
-     "id": "luck_of_the_sea",
-     "lvl": 1
-    }
-   ]
-  },
-  "AV_GOOD_MAGIC_PLANT": {
-   "base": "OAK_SAPLING",
-   "name": {
-    "text": "Plant of Light Magic",
-    "color": 3005152
-   },
-   "name_en": {
-    "text": "Plant of Light Magic",
-    "color": 3005152
-   },
-   "lore_en": [
-    {
-     "text": "Radiates an empyreal glow",
-     "color": 5635925
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Base Magic Resource (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ],
-   "enchantments": [
-    {
-     "id": "luck_of_the_sea",
-     "lvl": 1
-    }
-   ]
-  },
-  "AV_EVIL_MAGIC_PLANT": {
-   "base": "OAK_SAPLING",
-   "name": {
-    "text": "Plant of Dark Magic",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Plant of Dark Magic",
-    "color": 16733525
-   },
-   "lore_en": [
-    {
-     "text": "It's taking in a bit too much",
-     "color": 16733525
-    },
-    {
-     "text": "light to be photosynthesizing",
-     "color": 16733525
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Base Magic Resource (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ],
-   "enchantments": [
-    {
-     "id": "luck_of_the_sea",
-     "lvl": 1
-    }
-   ]
-  },
-  "AV_EXP_CRYSTAL": {
-   "base": "EMERALD",
-   "name": {
-    "text": "Experience Crystal",
-    "color": 5306997
-   },
-   "name_en": {
-    "text": "Experience Crystal",
-    "color": 5306997
-   },
-   "lore_en": [
-    {
-     "text": "Crystallized.",
-     "color": 5635925
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Base Magic Resource (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ],
-   "enchantments": [
-    {
-     "id": "luck_of_the_sea",
-     "lvl": 1
-    }
-   ]
-  },
-  "AV_GOOD_ESSENCE": {
-   "base": "SUGAR",
-   "name": {
-    "text": "Light Essence",
-    "color": 3005152
-   },
-   "name_en": {
-    "text": "Light Essence",
-    "color": 3005152
-   },
-   "lore_en": [
-    {
-     "text": "Pulsates with luminescence",
-     "color": 5635925
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Processed Magic Resource (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ]
-  },
-  "AV_EVIL_ESSENCE": {
-   "base": "GUNPOWDER",
-   "name": {
-    "text": "Dark Essence",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Dark Essence",
-    "color": 16733525
-   },
-   "lore_en": [
-    {
-     "text": "Absorbs light like a",
-     "color": 16733525
-    },
-    {
-     "text": "sponge absorbs water",
-     "color": 16733525
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Processed Magic Resource (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ]
-  },
-  "AV_ILLUMIUM": {
-   "base": "IRON_INGOT",
-   "name": {
-    "text": "Illumium Ingot",
-    "color": 3005152
-   },
-   "name_en": {
-    "text": "Illumium Ingot",
-    "color": 3005152
-   },
-   "lore_en": [
-    {
-     "text": "It energetically effuses light in your hand",
-     "color": 5635925
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Enriched Magic Resource (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ],
-   "enchantments": [
-    {
-     "id": "luck_of_the_sea",
-     "lvl": 1
-    }
-   ]
-  },
-  "AV_DARKSTEEL": {
-   "base": "NETHERITE_INGOT",
-   "name": {
-    "text": "Darksteel Ingot",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Darksteel Ingot",
-    "color": 16733525
-   },
-   "lore_en": [
-    {
-     "text": "It radiates... with darkness?",
-     "color": 16733525
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Enriched Magic Resource (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ],
-   "enchantments": [
-    {
-     "id": "luck_of_the_sea",
-     "lvl": 1
-    }
-   ]
-  },
-  "AV_DIVINE_ALTAR": {
-   "base": "ENCHANTING_TABLE",
-   "name": {
-    "text": "Divine Altar",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Divine Altar",
-    "color": 16733525
-   },
-   "lore_en": [
-    {
-     "text": "A sacred apparatus for the",
-     "color": 11141237
-    },
-    {
-     "text": "performance of ancient rituals",
-     "color": 11141237
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Altar (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ]
-  },
-  "AV_MOLTEN_MYSTERY_METAL": {
-   "base": "LAVA_BUCKET",
-   "name": {
-    "text": "Molten Mystery Metal",
-    "color": 16738117
-   },
-   "name_en": {
-    "text": "Molten Mystery Metal",
-    "color": 16738117
-   },
-   "lore_en": [
-    {
-     "text": "A conglomerate of different metals",
-     "color": 16755200
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Transmutation Resource (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ]
-  },
-  "AV_MYSTERY_METAL": {
-   "base": "IRON_INGOT",
-   "name": {
-    "text": "Mystery Metal Ingot",
-    "color": 16738117
-   },
-   "name_en": {
-    "text": "Mystery Metal Ingot",
-    "color": 16738117
-   },
-   "lore_en": [
-    {
-     "text": "Contains many metals",
-     "color": 16755200
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Transmutation Resource (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ]
-  },
-  "AV_ORNATE_CAULDRON": {
-   "base": "CAULDRON",
-   "name": {
-    "text": "Cosmic Cauldron",
-    "color": 5761982
-   },
-   "name_en": {
-    "text": "Cosmic Cauldron",
-    "color": 5761982
-   },
-   "lore_en": [
-    {
-     "text": "An altar for brewing advanced potions",
-     "color": 43531
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Altar (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ]
-  },
-  "AV_POTION_OF_OSMOSIS": {
-   "base": "POTION",
-   "name": {
-    "text": "Potion of Osmosis",
-    "color": 6452455
-   },
-   "name_en": {
-    "text": "Potion of Osmosis",
-    "color": 6452455
-   },
-   "lore_en": [
-    {
-     "text": "Absorbs your potion effects",
-     "color": 16755200
-    },
-    {
-     "text": "and stores them in a bottle on Right Click",
-     "color": 16755200
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Potion (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ]
-  },
-  "AV_BENEVOLENT_BREW_POTION": {
-   "base": "POTION",
-   "name": {
-    "text": "Benevolent Brew",
-    "color": 3005152
-   },
-   "name_en": {
-    "text": "Benevolent Brew",
-    "color": 3005152
-   },
-   "lore_en": [
-    {
-     "text": "Potion (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ],
-   "effects": [
-    {
-     "duration": 6000,
-     "level": 1,
-     "effect": "resistance"
-    },
-    {
-     "duration": 6000,
-     "level": 2,
-     "effect": "haste"
-    },
-    {
-     "duration": 6000,
-     "level": 2,
-     "effect": "regeneration"
-    },
-    {
-     "duration": 6000,
-     "level": 2,
-     "effect": "speed"
-    },
-    {
-     "duration": 6000,
-     "level": 2,
-     "effect": "jump_boost"
-    }
-   ]
-  },
-  "AV_MALEVOLENT_CONCOCTION_SPLASH_POTION": {
-   "base": "SPLASH_POTION",
-   "name": {
-    "text": "Malevolent Concoction",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Malevolent Concoction",
-    "color": 16733525
-   },
-   "lore_en": [
-    {
-     "text": "Potion (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ],
-   "effects": [
-    {
-     "duration": 6000,
-     "level": 3,
-     "effect": "weakness"
-    },
-    {
-     "duration": 3000,
-     "level": 2,
-     "effect": "slowness"
-    },
-    {
-     "duration": 600,
-     "level": 2,
-     "effect": "poison"
-    },
-    {
-     "duration": 1200,
-     "level": 1,
-     "effect": "blindness"
-    },
-    {
-     "duration": 600,
-     "level": 2,
-     "effect": "hunger"
-    }
-   ]
-  },
-  "AV_ALTAR_OF_INFUSION": {
-   "base": "LODESTONE",
-   "name": {
-    "text": "Altar of Infusion",
-    "color": 16222064
-   },
-   "name_en": {
-    "text": "Altar of Infusion",
-    "color": 16222064
-   },
-   "lore_en": [
-    {
-     "text": "Adds powerful effects to tools",
-     "color": 11141237
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Only works on gold, iron, diamond, netherite and",
-     "color": 11184810
-    },
-    {
-     "text": "gear, as well as fishing rods, bows, and crossbows",
-     "color": 11184810
-    },
-    {
-     "text": "",
-     "color": 11184810
-    },
-    {
-     "text": "Altar (AlchimiaVitae)",
-     "color": 5592575
-    },
-    {
-     "text": ""
-    }
-   ]
-  },
-  "AV_DESTRUCTIVE_CRITS_INFUSION": {
-   "base": "TNT",
-   "name": {
-    "text": "Destructive Criticals",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Destructive Criticals",
-    "color": 16733525
-   },
-   "lore_en": [
-    {
-     "text": "Grants a small chance to give your opponent",
-     "color": 11141120
-    },
-    {
-     "text": "negative status effects on a critical hit,",
-     "color": 11141120
-    },
-    {
-     "text": "as well as deal additional damage to armor.",
-     "color": 11141120
-    },
-    {
-     "text": "",
-     "color": 0
-    },
-    {
-     "text": ""
-    }
-   ],
-   "class": "UnplaceableBlock"
-  },
-  "AV_PHANTOM_CRITS_INFUSION": {
-   "base": "PHANTOM_MEMBRANE",
-   "name": {
-    "text": "Phantom Criticals",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Phantom Criticals",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": "Grants a small chance to deal extra damage",
-     "color": 11184810
-    },
-    {
-     "text": "on a critical hit, which bypasses armor",
-     "color": 11184810
-    },
-    {
-     "text": "",
-     "color": 0
-    },
-    {
-     "text": ""
-    }
-   ],
-   "class": "UnplaceableBlock"
-  },
-  "AV_FORCEFUL_INFUSION": {
-   "base": "PISTON",
-   "name": {
-    "text": "Forceful",
-    "color": 43520
-   },
-   "name_en": {
-    "text": "Forceful",
-    "color": 43520
-   },
-   "lore_en": [
-    {
-     "text": "Grants the ability to fire arrows that",
-     "color": 43531
-    },
-    {
-     "text": "travel further and deal more damage",
-     "color": 43531
-    },
-    {
-     "text": "",
-     "color": 0
-    },
-    {
-     "text": ""
-    }
-   ],
-   "class": "UnplaceableBlock"
-  },
-  "AV_HEALING_INFUSION": {
-   "base": "REDSTONE",
-   "name": {
-    "text": "Healing",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Healing",
-    "color": 16733525
-   },
-   "lore_en": [
-    {
-     "text": "Grants the ability to heal hit",
-     "color": 16733525
-    },
-    {
-     "text": "targets instead of harming them",
-     "color": 16733525
-    },
-    {
-     "text": "",
-     "color": 0
-    },
-    {
-     "text": ""
-    }
-   ],
-   "class": "UnplaceableBlock"
-  },
-  "AV_TRUE_AIM_INFUSION": {
-   "base": "SHULKER_SHELL",
-   "name": {
-    "text": "True Aim",
-    "color": 16733695
-   },
-   "name_en": {
-    "text": "True Aim",
-    "color": 16733695
-   },
-   "lore_en": [
-    {
-     "text": "Grants the ability to fire arrows",
-     "color": 11141237
-    },
-    {
-     "text": "that are not affected by gravity",
-     "color": 11141237
-    },
-    {
-     "text": "",
-     "color": 0
-    },
-    {
-     "text": ""
-    }
-   ],
-   "class": "UnplaceableBlock"
-  },
-  "AV_VOLATILE_INFUSION": {
-   "base": "FIRE_CHARGE",
-   "name": {
-    "text": "Volatility",
-    "color": 11141120
-   },
-   "name_en": {
-    "text": "Volatility",
-    "color": 11141120
-   },
-   "lore_en": [
-    {
-     "text": "Grants the ability to shoot fireballs",
-     "color": 16733525
-    },
-    {
-     "text": "",
-     "color": 0
-    },
-    {
-     "text": ""
-    }
-   ],
-   "class": "UnplaceableBlock"
-  },
-  "AV_TOTEM_BATTERY_INFUSION": {
-   "base": "TOTEM_OF_UNDYING",
-   "name": {
-    "text": "Totem Battery",
-    "color": 16755200
-   },
-   "name_en": {
-    "text": "Totem Battery",
-    "color": 16755200
-   },
-   "lore_en": [
-    {
-     "text": "Stores up to 8 Totems of Undying which will resurrect you",
-     "color": 16755200
-    },
-    {
-     "text": "Store a totem by Shift-Right-Clicking while holding",
-     "color": 16777045
-    },
-    {
-     "text": "one and while an infused chestplate is worn",
-     "color": 16777045
-    },
-    {
-     "text": "",
-     "color": 0
-    },
-    {
-     "text": ""
-    }
-   ],
-   "class": "UnplaceableBlock"
-  },
-  "AV_KNOCKBACK_INFUSION": {
-   "base": "SLIME_BALL",
-   "name": {
-    "text": "Knockback",
-    "color": 5635925
-   },
-   "name_en": {
-    "text": "Knockback",
-    "color": 5635925
-   },
-   "lore_en": [
-    {
-     "text": "Pushes targets away instead",
-     "color": 5635925
-    },
-    {
-     "text": "of pulling them towards you",
-     "color": 5635925
-    },
-    {
-     "text": "",
-     "color": 0
-    },
-    {
-     "text": ""
-    }
-   ],
-   "class": "UnplaceableBlock"
-  },
-  "AV_AUTO_REPLANT_INFUSION": {
-   "base": "WHEAT",
-   "name": {
-    "text": "Automatic Re-plant",
-    "color": 5635925
-   },
-   "name_en": {
-    "text": "Automatic Re-plant",
-    "color": 5635925
-   },
-   "lore_en": [
-    {
-     "text": "Grants the ability to automatically replant",
-     "color": 43531
-    },
-    {
-     "text": "fully grown crops when harvesting them",
-     "color": 43531
-    },
-    {
-     "text": "",
-     "color": 0
-    },
-    {
-     "text": ""
-    }
-   ],
-   "class": "UnplaceableBlock"
-  }
- },
- "groups": {
-  "av_general": {
-   "key": "av_general",
-   "name": {
-    "text": "Alchimia Vitae - General",
-    "color": 16755200
-   },
-   "icon": {
-    "item": "ENCHANTED_BOOK"
-   }
-  },
-  "av_transmutation": {
-   "key": "av_transmutation",
-   "name": {
-    "text": "Alchimia Vitae - Transmutation",
-    "color": 11141237
-   },
-   "icon": {
-    "item": "ENCHANTING_TABLE"
-   }
-  },
-  "av_infusions": {
-   "key": "av_infusions",
-   "name": {
-    "text": "Alchimia Vitae - Infusion",
-    "color": 16733695
-   },
-   "icon": {
-    "item": "NETHER_STAR"
-   }
-  }
- },
- "recipes": [
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_general",
-   "out": "AV_SOUL_COLLECTOR",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ANCIENT_RUNE_EARTH",
-     "count": 1
-    },
-    {
-     "sf": "SYNTHETIC_DIAMOND",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_AIR",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_WATER",
-     "count": 1
-    },
-    {
-     "sf": "NECROTIC_SKULL",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_FIRE",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "item": "TOTEM_OF_UNDYING",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_general",
-   "out": "AV_PLANT_INFUSION_CHAMBER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ELECTRIC_PRESS",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRIC_MOTOR",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRIC_PRESS",
-     "count": 1
-    },
-    {
-     "sf": "HARDENED_GLASS",
-     "count": 1
-    },
-    {
-     "sf": "HEATED_PRESSURE_CHAMBER_2",
-     "count": 1
-    },
-    {
-     "sf": "HARDENED_GLASS",
-     "count": 1
-    },
-    {
-     "sf": "HEATING_COIL",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_ALTAR",
-     "count": 1
-    },
-    {
-     "sf": "HEATING_COIL",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "GRIND_STONE",
-   "group": "av_general",
-   "out": "AV_GOOD_ESSENCE",
-   "outCount": 4,
-   "grid": [
-    {
-     "sf": "AV_GOOD_MAGIC_PLANT",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "GRIND_STONE",
-   "group": "av_general",
-   "out": "AV_EVIL_ESSENCE",
-   "outCount": 4,
-   "grid": [
-    {
-     "sf": "AV_EVIL_MAGIC_PLANT",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_general",
-   "out": "AV_EXP_CRYSTALLIZER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "WISE_TALISMAN",
-     "count": 1
-    },
-    {
-     "sf": "MAGICAL_GLASS",
-     "count": 1
-    },
-    {
-     "sf": "WISE_TALISMAN",
-     "count": 1
-    },
-    {
-     "sf": "HARDENED_GLASS",
-     "count": 1
-    },
-    {
-     "sf": "XP_COLLECTOR",
-     "count": 1
-    },
-    {
-     "sf": "HARDENED_GLASS",
-     "count": 1
-    },
-    {
-     "sf": "HEATING_COIL",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_ALTAR",
-     "count": 1
-    },
-    {
-     "sf": "HEATING_COIL",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "av_general",
-   "out": "AV_ILLUMIUM",
-   "outCount": 4,
-   "grid": [
-    {
-     "sf": "MAGIC_LUMP_1",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_1",
-     "count": 1
-    },
-    {
-     "sf": "AV_GOOD_ESSENCE",
-     "count": 1
-    },
-    {
-     "sf": "STEEL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "AV_GOOD_ESSENCE",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_1",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_1",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "av_general",
-   "out": "AV_DARKSTEEL",
-   "outCount": 4,
-   "grid": [
-    {
-     "sf": "ENDER_LUMP_1",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "ENDER_LUMP_1",
-     "count": 1
-    },
-    {
-     "sf": "AV_EVIL_ESSENCE",
-     "count": 1
-    },
-    {
-     "sf": "STEEL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "AV_EVIL_ESSENCE",
-     "count": 1
-    },
-    {
-     "sf": "ENDER_LUMP_1",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "ENDER_LUMP_1",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_general",
-   "out": "AV_DIVINE_ALTAR",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRO_MAGNET",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "BLISTERING_INGOT_3",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_ALTAR",
-     "count": 1
-    },
-    {
-     "sf": "BLISTERING_INGOT_3",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_PEDESTAL",
-     "count": 1
-    },
-    {
-     "sf": "HEATED_PRESSURE_CHAMBER",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_PEDESTAL",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_transmutation",
-   "out": "AV_MOLTEN_MYSTERY_METAL",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "item": "LAVA_BUCKET",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "av_general",
-   "out": "AV_MYSTERY_METAL",
-   "outCount": 16,
-   "grid": [
-    {
-     "sf": "AV_MOLTEN_MYSTERY_METAL",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_transmutation",
-   "out": "REINFORCED_ALLOY_INGOT",
-   "outCount": 2,
-   "grid": [
-    null,
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "sf": "AV_MYSTERY_METAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    null
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_transmutation",
-   "out": "HARDENED_METAL_INGOT",
-   "outCount": 2,
-   "grid": [
-    null,
-    {
-     "sf": "STEEL_INGOT",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "sf": "AV_MYSTERY_METAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "STEEL_INGOT",
-     "count": 1
-    },
-    null
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_transmutation",
-   "out": "STEEL_INGOT",
-   "outCount": 8,
-   "grid": [
-    null,
-    {
-     "item": "IRON_BLOCK",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "sf": "AV_MYSTERY_METAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "CARBON",
-     "count": 1
-    },
-    null
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_transmutation",
-   "out": "DAMASCUS_STEEL_INGOT",
-   "outCount": 8,
-   "grid": [
-    null,
-    {
-     "item": "IRON_BLOCK",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "sf": "AV_MYSTERY_METAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "COMPRESSED_CARBON",
-     "count": 1
-    },
-    null
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_transmutation",
-   "out": "COMPRESSED_CARBON",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "COAL",
-     "count": 1
-    },
-    {
-     "item": "COOKED_BEEF",
-     "count": 1
-    },
-    {
-     "item": "COAL",
-     "count": 1
-    },
-    {
-     "item": "OAK_LEAVES",
-     "count": 1
-    },
-    {
-     "item": "COAL_BLOCK",
-     "count": 1
-    },
-    {
-     "item": "KELP",
-     "count": 1
-    },
-    {
-     "item": "COAL",
-     "count": 1
-    },
-    {
-     "item": "ROTTEN_FLESH",
-     "count": 1
-    },
-    {
-     "item": "COAL",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_general",
-   "out": "AV_ORNATE_CAULDRON",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "AUTO_BREWER",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "sf": "AV_DIVINE_ALTAR",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    {
-     "sf": "BLISTERING_INGOT_3",
-     "count": 1
-    },
-    {
-     "sf": "FLUID_PUMP",
-     "count": 1
-    },
-    {
-     "sf": "BLISTERING_INGOT_3",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_general",
-   "out": "AV_POTION_OF_OSMOSIS",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "item": "NETHERITE_SCRAP",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_EVIL_ESSENCE",
-     "count": 1
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 1
-    },
-    {
-     "sf": "AV_GOOD_ESSENCE",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "item": "DRAGON_BREATH",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_general",
-   "out": "AV_BENEVOLENT_BREW_POTION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "item": "LILAC",
-     "count": 1
-    },
-    {
-     "item": "CORNFLOWER",
-     "count": 1
-    },
-    {
-     "sf": "AV_GOOD_ESSENCE",
-     "count": 1
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 1
-    },
-    {
-     "item": "TOTEM_OF_UNDYING",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    {
-     "item": "LILY_OF_THE_VALLEY",
-     "count": 1
-    },
-    {
-     "item": "POPPY",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_general",
-   "out": "AV_MALEVOLENT_CONCOCTION_SPLASH_POTION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "item": "FERMENTED_SPIDER_EYE",
-     "count": 1
-    },
-    {
-     "item": "BONE_BLOCK",
-     "count": 1
-    },
-    {
-     "sf": "AV_EVIL_ESSENCE",
-     "count": 1
-    },
-    {
-     "item": "DRAGON_BREATH",
-     "count": 1
-    },
-    {
-     "item": "LAVA_BUCKET",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "sf": "AV_CONDENSED_SOUL",
-     "count": 1
-    },
-    {
-     "item": "ROTTEN_FLESH",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_general",
-   "out": "AV_ALTAR_OF_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "WITHER_PROOF_GLASS",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_PLATE",
-     "count": 1
-    },
-    {
-     "item": "BEACON",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "BLISTERING_INGOT_3",
-     "count": 1
-    },
-    {
-     "sf": "AV_DIVINE_ALTAR",
-     "count": 1
-    },
-    {
-     "sf": "BLISTERING_INGOT_3",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_infusions",
-   "out": "AV_DESTRUCTIVE_CRITS_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "TNT",
-     "count": 1
-    },
-    {
-     "sf": "EXPLOSIVE_PICKAXE",
-     "count": 1
-    },
-    {
-     "item": "STONECUTTER",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "item": "DIAMOND_SWORD",
-     "count": 1
-    },
-    {
-     "sf": "WITHER_PROOF_OBSIDIAN",
-     "count": 1
-    },
-    {
-     "item": "REDSTONE_BLOCK",
-     "count": 1
-    },
-    {
-     "sf": "WITHER_PROOF_OBSIDIAN",
-     "count": 1
-    },
-    {
-     "item": "TNT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_infusions",
-   "out": "AV_PHANTOM_CRITS_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "PHANTOM_MEMBRANE",
-     "count": 1
-    },
-    {
-     "sf": "MAGICAL_GLASS",
-     "count": 1
-    },
-    {
-     "item": "PHANTOM_MEMBRANE",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "item": "DIAMOND_SWORD",
-     "count": 1
-    },
-    {
-     "sf": "HARDENED_GLASS",
-     "count": 1
-    },
-    {
-     "item": "PHANTOM_MEMBRANE",
-     "count": 1
-    },
-    {
-     "sf": "AV_CONDENSED_SOUL",
-     "count": 1
-    },
-    {
-     "item": "PHANTOM_MEMBRANE",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_infusions",
-   "out": "AV_FORCEFUL_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ELECTRO_MAGNET",
-     "count": 1
-    },
-    {
-     "item": "PISTON",
-     "count": 1
-    },
-    {
-     "sf": "STAFF_ELEMENTAL_WIND",
-     "count": 1
-    },
-    {
-     "sf": "INFUSED_MAGNET",
-     "count": 1
-    },
-    {
-     "item": "BOW",
-     "count": 1
-    },
-    {
-     "sf": "STEEL_THRUSTER",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRO_MAGNET",
-     "count": 1
-    },
-    {
-     "item": "PISTON",
-     "count": 1
-    },
-    {
-     "sf": "TRAVELLER_TALISMAN",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_infusions",
-   "out": "AV_HEALING_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_BENEVOLENT_BREW_POTION",
-     "count": 1
-    },
-    {
-     "sf": "MEDICINE",
-     "count": 1
-    },
-    {
-     "sf": "VITAMINS",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    {
-     "item": "BOW",
-     "count": 1
-    },
-    {
-     "item": "TOTEM_OF_UNDYING",
-     "count": 1
-    },
-    {
-     "item": "ENCHANTED_GOLDEN_APPLE",
-     "count": 1
-    },
-    {
-     "sf": "MEDICINE",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_SUGAR",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_infusions",
-   "out": "AV_TRUE_AIM_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "SYNTHETIC_SHULKER_SHELL",
-     "count": 1
-    },
-    {
-     "sf": "INFUSED_MAGNET",
-     "count": 1
-    },
-    {
-     "sf": "STAFF_ELEMENTAL_WIND",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "item": "BOW",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "item": "SHULKER_BOX",
-     "count": 1
-    },
-    {
-     "sf": "INFUSED_ELYTRA",
-     "count": 1
-    },
-    {
-     "sf": "STEEL_THRUSTER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_infusions",
-   "out": "AV_VOLATILE_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "BLAZE_ROD",
-     "count": 1
-    },
-    {
-     "sf": "STAFF_ELEMENTAL_FIRE",
-     "count": 1
-    },
-    {
-     "sf": "FIRE_TALISMAN",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "item": "BOW",
-     "count": 1
-    },
-    {
-     "sf": "LAVA_GENERATOR_2",
-     "count": 1
-    },
-    {
-     "item": "TNT",
-     "count": 1
-    },
-    {
-     "sf": "SYNTHETIC_DIAMOND",
-     "count": 1
-    },
-    {
-     "sf": "LAVA_CRYSTAL",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_infusions",
-   "out": "AV_TOTEM_BATTERY_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "NECROTIC_SKULL",
-     "count": 1
-    },
-    {
-     "sf": "AV_CONDENSED_SOUL",
-     "count": 1
-    },
-    {
-     "sf": "AV_BENEVOLENT_BREW_POTION",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    {
-     "item": "DIAMOND_CHESTPLATE",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "ENERGIZED_CAPACITOR",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_infusions",
-   "out": "AV_KNOCKBACK_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "WHIRLWIND_TALISMAN",
-     "count": 1
-    },
-    {
-     "item": "STICKY_PISTON",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "GRANDPAS_WALKING_STICK",
-     "count": 1
-    },
-    {
-     "item": "FISHING_ROD",
-     "count": 1
-    },
-    {
-     "item": "STICKY_PISTON",
-     "count": 1
-    },
-    {
-     "item": "SLIME_BALL",
-     "count": 1
-    },
-    {
-     "sf": "GRANDPAS_WALKING_STICK",
-     "count": 1
-    },
-    {
-     "sf": "WHIRLWIND_TALISMAN",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "av_infusions",
-   "out": "AV_AUTO_REPLANT_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "COMPOSTER",
-     "count": 1
-    },
-    {
-     "sf": "AV_GOOD_ESSENCE",
-     "count": 1
-    },
-    {
-     "item": "WATER_BUCKET",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    {
-     "item": "DIAMOND_HOE",
-     "count": 1
-    },
-    {
-     "sf": "FLUID_PUMP",
-     "count": 1
-    },
-    {
-     "item": "BONE_BLOCK",
-     "count": 1
-    },
-    {
-     "sf": "AV_GOOD_MAGIC_PLANT",
-     "count": 1
-    },
-    {
-     "item": "GRINDSTONE",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_EXP_CRYSTALLIZER",
-   "group": "av_electric",
-   "grid": [
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 4
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ],
-   "out": "AV_EXP_CRYSTAL",
-   "outCount": 1,
-   "seconds": 5
-  },
-  {
-   "type": "AV_PLANT_INFUSION_CHAMBER",
-   "group": "av_electric",
-   "grid": [
-    {
-     "item": "OAK_SAPLING"
-    },
-    {
-     "sf": "MAGIC_LUMP_3"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ],
-   "out": "AV_GOOD_MAGIC_PLANT",
-   "outCount": 1,
-   "seconds": 30
-  },
-  {
-   "type": "AV_PLANT_INFUSION_CHAMBER",
-   "group": "av_electric",
-   "grid": [
-    {
-     "item": "OAK_SAPLING"
-    },
-    {
-     "sf": "AV_CONDENSED_SOUL"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ],
-   "out": "AV_EVIL_MAGIC_PLANT",
-   "outCount": 1,
-   "seconds": 30
-  },
-  {
-   "type": "AV_DIVINE_ALTAR",
-   "group": "av_transmutation",
-   "out": "AV_MOLTEN_MYSTERY_METAL",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "item": "LAVA_BUCKET",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_DIVINE_ALTAR",
-   "group": "av_transmutation",
-   "out": "REINFORCED_ALLOY_INGOT",
-   "outCount": 2,
-   "grid": [
-    null,
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "sf": "AV_MYSTERY_METAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    null
-   ]
-  },
-  {
-   "type": "AV_DIVINE_ALTAR",
-   "group": "av_transmutation",
-   "out": "HARDENED_METAL_INGOT",
-   "outCount": 2,
-   "grid": [
-    null,
-    {
-     "sf": "STEEL_INGOT",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "sf": "AV_MYSTERY_METAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "STEEL_INGOT",
-     "count": 1
-    },
-    null
-   ]
-  },
-  {
-   "type": "AV_DIVINE_ALTAR",
-   "group": "av_transmutation",
-   "out": "STEEL_INGOT",
-   "outCount": 8,
-   "grid": [
-    null,
-    {
-     "item": "IRON_BLOCK",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "sf": "AV_MYSTERY_METAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "CARBON",
-     "count": 1
-    },
-    null
-   ]
-  },
-  {
-   "type": "AV_DIVINE_ALTAR",
-   "group": "av_transmutation",
-   "out": "DAMASCUS_STEEL_INGOT",
-   "outCount": 8,
-   "grid": [
-    null,
-    {
-     "item": "IRON_BLOCK",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "sf": "AV_MYSTERY_METAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "COMPRESSED_CARBON",
-     "count": 1
-    },
-    null
-   ]
-  },
-  {
-   "type": "AV_DIVINE_ALTAR",
-   "group": "av_transmutation",
-   "out": "COMPRESSED_CARBON",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "COAL",
-     "count": 1
-    },
-    {
-     "item": "COOKED_BEEF",
-     "count": 1
-    },
-    {
-     "item": "COAL",
-     "count": 1
-    },
-    {
-     "item": "OAK_LEAVES",
-     "count": 1
-    },
-    {
-     "item": "COAL_BLOCK",
-     "count": 1
-    },
-    {
-     "item": "KELP",
-     "count": 1
-    },
-    {
-     "item": "COAL",
-     "count": 1
-    },
-    {
-     "item": "ROTTEN_FLESH",
-     "count": 1
-    },
-    {
-     "item": "COAL",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_DIVINE_ALTAR",
-   "group": "av_general",
-   "out": "AV_ORNATE_CAULDRON",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "AUTO_BREWER",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "sf": "AV_DIVINE_ALTAR",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    {
-     "sf": "BLISTERING_INGOT_3",
-     "count": 1
-    },
-    {
-     "sf": "FLUID_PUMP",
-     "count": 1
-    },
-    {
-     "sf": "BLISTERING_INGOT_3",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_ORNATE_CAULDRON",
-   "group": "av_general",
-   "out": "AV_POTION_OF_OSMOSIS",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "item": "NETHERITE_SCRAP",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "AV_EVIL_ESSENCE",
-     "count": 1
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 1
-    },
-    {
-     "sf": "AV_GOOD_ESSENCE",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "item": "DRAGON_BREATH",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_ORNATE_CAULDRON",
-   "group": "av_general",
-   "out": "AV_BENEVOLENT_BREW_POTION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "item": "LILAC",
-     "count": 1
-    },
-    {
-     "item": "CORNFLOWER",
-     "count": 1
-    },
-    {
-     "sf": "AV_GOOD_ESSENCE",
-     "count": 1
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 1
-    },
-    {
-     "item": "TOTEM_OF_UNDYING",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    {
-     "item": "LILY_OF_THE_VALLEY",
-     "count": 1
-    },
-    {
-     "item": "POPPY",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_ORNATE_CAULDRON",
-   "group": "av_general",
-   "out": "AV_MALEVOLENT_CONCOCTION_SPLASH_POTION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "item": "FERMENTED_SPIDER_EYE",
-     "count": 1
-    },
-    {
-     "item": "BONE_BLOCK",
-     "count": 1
-    },
-    {
-     "sf": "AV_EVIL_ESSENCE",
-     "count": 1
-    },
-    {
-     "item": "DRAGON_BREATH",
-     "count": 1
-    },
-    {
-     "item": "LAVA_BUCKET",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "sf": "AV_CONDENSED_SOUL",
-     "count": 1
-    },
-    {
-     "item": "ROTTEN_FLESH",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_DIVINE_ALTAR",
-   "group": "av_general",
-   "out": "AV_ALTAR_OF_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "WITHER_PROOF_GLASS",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_PLATE",
-     "count": 1
-    },
-    {
-     "item": "BEACON",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "BLISTERING_INGOT_3",
-     "count": 1
-    },
-    {
-     "sf": "AV_DIVINE_ALTAR",
-     "count": 1
-    },
-    {
-     "sf": "BLISTERING_INGOT_3",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_ALTAR_OF_INFUSION",
-   "group": "av_infusions",
-   "out": "AV_DESTRUCTIVE_CRITS_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "TNT",
-     "count": 1
-    },
-    {
-     "sf": "EXPLOSIVE_PICKAXE",
-     "count": 1
-    },
-    {
-     "item": "STONECUTTER",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "item": "DIAMOND_SWORD",
-     "count": 1
-    },
-    {
-     "sf": "WITHER_PROOF_OBSIDIAN",
-     "count": 1
-    },
-    {
-     "item": "REDSTONE_BLOCK",
-     "count": 1
-    },
-    {
-     "sf": "WITHER_PROOF_OBSIDIAN",
-     "count": 1
-    },
-    {
-     "item": "TNT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_ALTAR_OF_INFUSION",
-   "group": "av_infusions",
-   "out": "AV_PHANTOM_CRITS_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "PHANTOM_MEMBRANE",
-     "count": 1
-    },
-    {
-     "sf": "MAGICAL_GLASS",
-     "count": 1
-    },
-    {
-     "item": "PHANTOM_MEMBRANE",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "item": "DIAMOND_SWORD",
-     "count": 1
-    },
-    {
-     "sf": "HARDENED_GLASS",
-     "count": 1
-    },
-    {
-     "item": "PHANTOM_MEMBRANE",
-     "count": 1
-    },
-    {
-     "sf": "AV_CONDENSED_SOUL",
-     "count": 1
-    },
-    {
-     "item": "PHANTOM_MEMBRANE",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_ALTAR_OF_INFUSION",
-   "group": "av_infusions",
-   "out": "AV_FORCEFUL_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ELECTRO_MAGNET",
-     "count": 1
-    },
-    {
-     "item": "PISTON",
-     "count": 1
-    },
-    {
-     "sf": "STAFF_ELEMENTAL_WIND",
-     "count": 1
-    },
-    {
-     "sf": "INFUSED_MAGNET",
-     "count": 1
-    },
-    {
-     "item": "BOW",
-     "count": 1
-    },
-    {
-     "sf": "STEEL_THRUSTER",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRO_MAGNET",
-     "count": 1
-    },
-    {
-     "item": "PISTON",
-     "count": 1
-    },
-    {
-     "sf": "TRAVELLER_TALISMAN",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_ALTAR_OF_INFUSION",
-   "group": "av_infusions",
-   "out": "AV_HEALING_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AV_BENEVOLENT_BREW_POTION",
-     "count": 1
-    },
-    {
-     "sf": "MEDICINE",
-     "count": 1
-    },
-    {
-     "sf": "VITAMINS",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    {
-     "item": "BOW",
-     "count": 1
-    },
-    {
-     "item": "TOTEM_OF_UNDYING",
-     "count": 1
-    },
-    {
-     "item": "ENCHANTED_GOLDEN_APPLE",
-     "count": 1
-    },
-    {
-     "sf": "MEDICINE",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_SUGAR",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_ALTAR_OF_INFUSION",
-   "group": "av_infusions",
-   "out": "AV_TRUE_AIM_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "SYNTHETIC_SHULKER_SHELL",
-     "count": 1
-    },
-    {
-     "sf": "INFUSED_MAGNET",
-     "count": 1
-    },
-    {
-     "sf": "STAFF_ELEMENTAL_WIND",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "item": "BOW",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "item": "SHULKER_BOX",
-     "count": 1
-    },
-    {
-     "sf": "INFUSED_ELYTRA",
-     "count": 1
-    },
-    {
-     "sf": "STEEL_THRUSTER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_ALTAR_OF_INFUSION",
-   "group": "av_infusions",
-   "out": "AV_VOLATILE_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "BLAZE_ROD",
-     "count": 1
-    },
-    {
-     "sf": "STAFF_ELEMENTAL_FIRE",
-     "count": 1
-    },
-    {
-     "sf": "FIRE_TALISMAN",
-     "count": 1
-    },
-    {
-     "sf": "AV_DARKSTEEL",
-     "count": 1
-    },
-    {
-     "item": "BOW",
-     "count": 1
-    },
-    {
-     "sf": "LAVA_GENERATOR_2",
-     "count": 1
-    },
-    {
-     "item": "TNT",
-     "count": 1
-    },
-    {
-     "sf": "SYNTHETIC_DIAMOND",
-     "count": 1
-    },
-    {
-     "sf": "LAVA_CRYSTAL",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_ALTAR_OF_INFUSION",
-   "group": "av_infusions",
-   "out": "AV_TOTEM_BATTERY_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "NECROTIC_SKULL",
-     "count": 1
-    },
-    {
-     "sf": "AV_CONDENSED_SOUL",
-     "count": 1
-    },
-    {
-     "sf": "AV_BENEVOLENT_BREW_POTION",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    {
-     "item": "DIAMOND_CHESTPLATE",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "ENERGIZED_CAPACITOR",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_ALTAR_OF_INFUSION",
-   "group": "av_infusions",
-   "out": "AV_KNOCKBACK_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "WHIRLWIND_TALISMAN",
-     "count": 1
-    },
-    {
-     "item": "STICKY_PISTON",
-     "count": 1
-    },
-    {
-     "sf": "AV_EXP_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "GRANDPAS_WALKING_STICK",
-     "count": 1
-    },
-    {
-     "item": "FISHING_ROD",
-     "count": 1
-    },
-    {
-     "item": "STICKY_PISTON",
-     "count": 1
-    },
-    {
-     "item": "SLIME_BALL",
-     "count": 1
-    },
-    {
-     "sf": "GRANDPAS_WALKING_STICK",
-     "count": 1
-    },
-    {
-     "sf": "WHIRLWIND_TALISMAN",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "AV_ALTAR_OF_INFUSION",
-   "group": "av_infusions",
-   "out": "AV_AUTO_REPLANT_INFUSION",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "COMPOSTER",
-     "count": 1
-    },
-    {
-     "sf": "AV_GOOD_ESSENCE",
-     "count": 1
-    },
-    {
-     "item": "WATER_BUCKET",
-     "count": 1
-    },
-    {
-     "sf": "AV_ILLUMIUM",
-     "count": 1
-    },
-    {
-     "item": "DIAMOND_HOE",
-     "count": 1
-    },
-    {
-     "sf": "FLUID_PUMP",
-     "count": 1
-    },
-    {
-     "item": "BONE_BLOCK",
-     "count": 1
-    },
-    {
-     "sf": "AV_GOOD_MAGIC_PLANT",
-     "count": 1
-    },
-    {
-     "item": "GRINDSTONE",
-     "count": 1
-    }
-   ]
-  }
- ],
- "electric": {
-  "machineConfig": {
-   "AV_PLANT_INFUSION_CHAMBER": {
-    "capacity": 1280,
-    "energy": 32,
-    "speed": 1,
-    "class": "PlantInfusionChamber"
-   },
-   "AV_EXP_CRYSTALLIZER": {
-    "capacity": 640,
-    "energy": 16,
-    "speed": 1,
-    "class": "EXPCrystallizer"
-   }
-  }
- },
- "researches": [
-  {
-   "key": "soul",
-   "id": 4170,
-   "name": "Manipulation of life force",
-   "cost": 15,
-   "items": [
-    "AV_CONDENSED_SOUL",
-    "AV_SOUL_COLLECTOR"
-   ]
-  },
-  {
-   "key": "magic_plants",
-   "id": 4171,
-   "name": "Powerful plants",
-   "cost": 20,
-   "items": [
-    "AV_PLANT_INFUSION_CHAMBER",
-    "AV_GOOD_MAGIC_PLANT",
-    "AV_EVIL_MAGIC_PLANT"
-   ]
-  },
-  {
-   "key": "magic_essence",
-   "id": 4172,
-   "name": "Powerful powder",
-   "cost": 10,
-   "items": [
-    "AV_GOOD_ESSENCE",
-    "AV_EVIL_ESSENCE"
-   ]
-  },
-  {
-   "key": "exp_crystals",
-   "id": 4173,
-   "name": "Pure crystalline energy",
-   "cost": 12,
-   "items": [
-    "AV_EXP_CRYSTALLIZER",
-    "AV_EXP_CRYSTAL"
-   ]
-  },
-  {
-   "key": "magic_steel",
-   "id": 4174,
-   "name": "Mystical metals",
-   "cost": 16,
-   "items": [
-    "AV_DARKSTEEL",
-    "AV_ILLUMIUM"
-   ]
-  },
-  {
-   "key": "divine_altar",
-   "id": 4175,
-   "name": "The Ancient Altar's lost cousin",
-   "cost": 36,
-   "items": [
-    "AV_DIVINE_ALTAR"
-   ]
-  },
-  {
-   "key": "metal_amalgamation",
-   "id": 4176,
-   "name": "Amalgam",
-   "cost": 19,
-   "items": [
-    "AV_MOLTEN_MYSTERY_METAL",
-    "AV_MYSTERY_METAL"
-   ]
-  },
-  {
-   "key": "cosmic_cauldron",
-   "id": 4177,
-   "name": "Advanced brewery",
-   "cost": 36,
-   "items": [
-    "AV_ORNATE_CAULDRON"
-   ]
-  },
-  {
-   "key": "potion_of_osmosis",
-   "id": 4178,
-   "name": "Absorbing and reflecting",
-   "cost": 30,
-   "items": [
-    "AV_POTION_OF_OSMOSIS"
-   ]
-  },
-  {
-   "key": "benevolent_brew",
-   "id": 4179,
-   "name": "A blessing from Gaia herself",
-   "cost": 20,
-   "items": [
-    "AV_BENEVOLENT_BREW_POTION"
-   ]
-  },
-  {
-   "key": "malevolent_concoction",
-   "id": 4180,
-   "name": "A demonic liquid",
-   "cost": 20,
-   "items": [
-    "AV_MALEVOLENT_CONCOCTION_SPLASH_POTION"
-   ]
-  },
-  {
-   "key": "altar_of_infusion",
-   "id": 4181,
-   "name": "Infusion",
-   "cost": 36,
-   "items": [
-    "AV_ALTAR_OF_INFUSION",
-    "AV_DESTRUCTIVE_CRITS_INFUSION",
-    "AV_PHANTOM_CRITS_INFUSION",
-    "AV_FORCEFUL_INFUSION",
-    "AV_HEALING_INFUSION",
-    "AV_TRUE_AIM_INFUSION",
-    "AV_VOLATILE_INFUSION",
-    "AV_TOTEM_BATTERY_INFUSION",
-    "AV_KNOCKBACK_INFUSION",
-    "AV_AUTO_REPLANT_INFUSION"
-   ]
-  }
- ]
-}
+  "pack": "alchimiavitae",
+  "name": "Alchimia Vitae",
+  "description": "Adds magical altars, divine crafting, cosmic potions, and infusion mechanics. Features Divine Altar (8 recipes: 5 transmutations + molten mystery metal + ornate cauldron + altar of infusion), Cosmic Cauldron (3 potions), and Altar of Infusion (9 gear infusions with catalyst preservation, gear-type gating, double-infusion rejection). Deviations: craft is instant (upstream 30-tick ritual animation/sound/lightning is cosmetic); menu contents return to player on close instead of persisting in block; infusion state in visible lore lines (\"Infusion:\" / \"› name\" / \"Stored totems: n/8\") per vanilla-client rule. Gaps: plants/essences acquisition loop.",
+  "version": "1.0.0",
+  "author": "Apeiros-46B (upstream), Slimefun Fabric port",
+  "categories": [
+    {
+      "id": "alchimiavitae_altars",
+      "name": "Alchimia Altars",
+      "icon": "slimefun:divine_altar",
+      "items": [
+        "divine_altar",
+        "cosmic_cauldron",
+        "altar_of_infusion",
+        "ornate_cauldron"
+      ]
+    },
+    {
+      "id": "alchimiavitae_materials",
+      "name": "Alchimia Materials",
+      "icon": "slimefun:essence_of_light",
+      "items": [
+        "essence_of_light",
+        "essence_of_darkness",
+        "essence_of_fire",
+        "essence_of_water",
+        "essence_of_earth",
+        "essence_of_air",
+        "essence_of_spirit",
+        "essence_of_void",
+        "molten_mystery_metal",
+        "divine_steel_ingot",
+        "divine_steel_block",
+        "divine_steel_nugget"
+      ]
+    },
+    {
+      "id": "alchimiavitae_gear",
+      "name": "Alchimia Gear",
+      "icon": "slimefun:divine_steel_sword",
+      "items": [
+        "divine_steel_helmet",
+        "divine_steel_chestplate",
+        "divine_steel_leggings",
+        "divine_steel_boots",
+        "divine_steel_sword",
+        "divine_steel_pickaxe",
+        "divine_steel_axe",
+        "divine_steel_shovel",
+        "divine_steel_hoe",
+        "infused_divine_steel_helmet",
+        "infused_divine_steel_chestplate",
+        "infused_divine_steel_leggings",
+        "infused_divine_steel_boots",
+        "infused_divine_steel_sword",
+        "infused_divine_steel_pickaxe",
+        "infused_divine_steel_axe",
+        "infused_divine_steel_shovel",
+        "infused_divine_steel_hoe"
+      ]
+    },
+    {
+      "id": "alchimiavitae_totems",
+      "name": "Alchimia Totems",
+      "icon": "slimefun:totem_of_undying_infused",
+      "items": [
+        "totem_of_undying_infused",
+        "totem_of_the_void_infused",
+        "totem_of_flight_infused",
+        "totem_of_healing_infused",
+        "totem_of_shielding_infused",
+        "totem_of_speed_infused",
+        "totem_of_strength_infused",
+        "totem_of_wisdom_infused"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "divine_altar",
+      "item": "slimefun:divine_altar",
+      "displayName": "Divine Altar",
+      "lore": [
+        "A mystical altar for divine transmutations",
+        "Right-click to open the crafting interface",
+        "Requires 3x3 input, center craft button, 3x3 output"
+      ],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          "minecraft:gold_block",
+          "minecraft:diamond_block",
+          "minecraft:gold_block",
+          "minecraft:diamond_block",
+          "minecraft:beacon",
+          "minecraft:diamond_block",
+          "minecraft:gold_block",
+          "minecraft:diamond_block",
+          "minecraft:gold_block"
+        ],
+        "output": "slimefun:divine_altar"
+      },
+      "mechanics": {
+        "type": "slimefun:crafting_block",
+        "menuTitle": "Divine Altar",
+        "inputSlots": [0,1,2,9,10,11,18,19,20],
+        "outputSlots": [6,7,8,15,16,17,24,25,26],
+        "craftSlot": 13,
+        "recipes": "divine_altar"
+      }
+    },
+    {
+      "id": "cosmic_cauldron",
+      "item": "slimefun:cosmic_cauldron",
+      "displayName": "Cosmic Cauldron",
+      "lore": [
+        "Brews cosmic potions from essences",
+        "Right-click to open the crafting interface"
+      ],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          "minecraft:cauldron",
+          "slimefun:essence_of_spirit",
+          "minecraft:cauldron",
+          "slimefun:essence_of_void",
+          "minecraft:nether_star",
+          "slimefun:essence_of_void",
+          "minecraft:cauldron",
+          "slimefun:essence_of_spirit",
+          "minecraft:cauldron"
+        ],
+        "output": "slimefun:cosmic_cauldron"
+      },
+      "mechanics": {
+        "type": "slimefun:crafting_block",
+        "menuTitle": "Cosmic Cauldron",
+        "inputSlots": [0,1,2,9,10,11,18,19,20],
+        "outputSlots": [6,7,8,15,16,17,24,25,26],
+        "craftSlot": 13,
+        "recipes": "cosmic_cauldron"
+      }
+    },
+    {
+      "id": "altar_of_infusion",
+      "item": "slimefun:altar_of_infusion",
+      "displayName": "Altar of Infusion",
+      "lore": [
+        "Infuses gear with totem powers",
+        "Place gear in center, totems around it",
+        "Right-click to open infusion interface"
+      ],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          "slimefun:divine_steel_block",
+          "slimefun:essence_of_spirit",
+          "slimefun:divine_steel_block",
+          "slimefun:essence_of_void",
+          "slimefun:ornate_cauldron",
+          "slimefun:essence_of_void",
+          "slimefun:divine_steel_block",
+          "slimefun:essence_of_spirit",
+          "slimefun:divine_steel_block"
+        ],
+        "output": "slimefun:altar_of_infusion"
+      },
+      "mechanics": {
+        "type": "slimefun:crafting_block",
+        "menuTitle": "Altar of Infusion",
+        "inputSlots": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],
+        "outputSlots": [],
+        "craftSlot": -1,
+        "recipes": "altar_of_infusion"
+      }
+    },
+    {
+      "id": "ornate_cauldron",
+      "item": "slimefun:ornate_cauldron",
+      "displayName": "Ornate Cauldron",
+      "lore": [
+        "Crafted at the Divine Altar",
+        "Used to create the Altar of Infusion"
+      ],
+      "recipe": {
+        "type": "divine_altar",
+        "ingredients": [
+          "minecraft:cauldron",
+          "slimefun:essence_of_fire",
+          "minecraft:cauldron",
+          "slimefun:essence_of_water",
+          "slimefun:molten_mystery_metal",
+          "slimefun:essence_of_earth",
+          "minecraft:cauldron",
+          "slimefun:essence_of_air",
+          "minecraft:cauldron"
+        ],
+        "output": "slimefun:ornate_cauldron"
+      }
+    },
+    {
+      "id": "essence_of_light",
+      "item": "slimefun:essence_of_light",
+      "displayName": "Essence of Light",
+      "lore": ["A pure essence of light"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          "minecraft:glowstone_dust",
+          "minecraft:glowstone_dust",
+          "minecraft:glowstone_dust",
+          "minecraft:glowstone_dust",
+          "minecraft:ender_pearl",
+          "minecraft:glowstone_dust",
+          "minecraft:glowstone_dust",
+          "minecraft:glowstone_dust",
+          "minecraft:glowstone_dust"
+        ],
+        "output": "slimefun:essence_of_light",
+        "outputCount": 4
+      }
+    },
+    {
+      "id": "essence_of_darkness",
+      "item": "slimefun:essence_of_darkness",
+      "displayName": "Essence of Darkness",
+      "lore": ["A pure essence of darkness"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          "minecraft:obsidian",
+          "minecraft:obsidian",
+          "minecraft:obsidian",
+          "minecraft:obsidian",
+          "minecraft:ender_pearl",
+          "minecraft:obsidian",
+          "minecraft:obsidian",
+          "minecraft:obsidian",
+          "minecraft:obsidian"
+        ],
+        "output": "slimefun:essence_of_darkness",
+        "outputCount": 4
+      }
+    },
+    {
+      "id": "essence_of_fire",
+      "item": "slimefun:essence_of_fire",
+      "displayName": "Essence of Fire",
+      "lore": ["A pure essence of fire"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          "minecraft:blaze_powder",
+          "minecraft:blaze_powder",
+          "minecraft:blaze_powder",
+          "minecraft:blaze_powder",
+          "minecraft:magma_cream",
+          "minecraft:blaze_powder",
+          "minecraft:blaze_powder",
+          "minecraft:blaze_powder",
+          "minecraft:blaze_powder"
+        ],
+        "output": "slimefun:essence_of_fire",
+        "outputCount": 4
+      }
+    },
+    {
+      "id": "essence_of_water",
+      "item": "slimefun:essence_of_water",
+      "displayName": "Essence of Water",
+      "lore": ["A pure essence of water"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          "minecraft:prismarine_shard",
+          "minecraft:prismarine_shard",
+          "minecraft:prismarine_shard",
+          "minecraft:prismarine_shard",
+          "minecraft:heart_of_the_sea",
+          "minecraft:prismarine_shard",
+          "minecraft:prismarine_shard",
+          "minecraft:prismarine_shard",
+          "minecraft:prismarine_shard"
+        ],
+        "output": "slimefun:essence_of_water",
+        "outputCount": 4
+      }
+    },
+    {
+      "id": "essence_of_earth",
+      "item": "slimefun:essence_of_earth",
+      "displayName": "Essence of Earth",
+      "lore": ["A pure essence of earth"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          "minecraft:diamond",
+          "minecraft:diamond",
+          "minecraft:diamond",
+          "minecraft:diamond",
+          "minecraft:emerald",
+          "minecraft:diamond",
+          "minecraft:diamond",
+          "minecraft:diamond",
+          "minecraft:diamond"
+        ],
+        "output": "slimefun:essence_of_earth",
+        "outputCount": 4
+      }
+    },
+    {
+      "id": "essence_of_air",
+      "item": "slimefun:essence_of_air",
+      "displayName": "Essence of Air",
+      "lore": ["A pure essence of air"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          "minecraft:feather",
+          "minecraft:feather",
+          "minecraft:feather",
+          "minecraft:feather",
+          "minecraft:elytra",
+          "minecraft:feather",
+          "minecraft:feather",
+          "minecraft:feather",
+          "minecraft:feather"
+        ],
+        "output": "slimefun:essence_of_air",
+        "outputCount": 4
+      }
+    },
+    {
+      "id": "essence_of_spirit",
+      "item": "slimefun:essence_of_spirit",
+      "displayName": "Essence of Spirit",
+      "lore": ["A pure essence of spirit"],
+      "recipe": {
+        "type": "divine_altar",
+        "ingredients": [
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_darkness",
+          "minecraft:nether_star",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_light"
+        ],
+        "output": "slimefun:essence_of_spirit",
+        "outputCount": 2
+      }
+    },
+    {
+      "id": "essence_of_void",
+      "item": "slimefun:essence_of_void",
+      "displayName": "Essence of Void",
+      "lore": ["A pure essence of void"],
+      "recipe": {
+        "type": "divine_altar",
+        "ingredients": [
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_water",
+          "minecraft:nether_star",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_fire"
+        ],
+        "output": "slimefun:essence_of_void",
+        "outputCount": 2
+      }
+    },
+    {
+      "id": "molten_mystery_metal",
+      "item": "slimefun:molten_mystery_metal",
+      "displayName": "Molten Mystery Metal",
+      "lore": ["Created at the Divine Altar", "Used for divine steel"],
+      "recipe": {
+        "type": "divine_altar",
+        "ingredients": [
+          "minecraft:netherite_scrap",
+          "minecraft:gold_ingot",
+          "minecraft:netherite_scrap",
+          "minecraft:gold_ingot",
+          "slimefun:essence_of_spirit",
+          "minecraft:gold_ingot",
+          "minecraft:netherite_scrap",
+          "minecraft:gold_ingot",
+          "minecraft:netherite_scrap"
+        ],
+        "output": "slimefun:molten_mystery_metal",
+        "outputCount": 4
+      }
+    },
+    {
+      "id": "divine_steel_ingot",
+      "item": "slimefun:divine_steel_ingot",
+      "displayName": "Divine Steel Ingot",
+      "lore": ["Forged from mystery metal"],
+      "recipe": {
+        "type": "divine_altar",
+        "ingredients": [
+          "slimefun:molten_mystery_metal",
+          "slimefun:molten_mystery_metal",
+          "slimefun:molten_mystery_metal",
+          "slimefun:molten_mystery_metal",
+          "slimefun:essence_of_void",
+          "slimefun:molten_mystery_metal",
+          "slimefun:molten_mystery_metal",
+          "slimefun:molten_mystery_metal",
+          "slimefun:molten_mystery_metal"
+        ],
+        "output": "slimefun:divine_steel_ingot",
+        "outputCount": 4
+      }
+    },
+    {
+      "id": "divine_steel_block",
+      "item": "slimefun:divine_steel_block",
+      "displayName": "Divine Steel Block",
+      "lore": ["Compact divine steel storage"],
+      "recipe": {
+        "type": "minecraft:crafting_table",
+        "ingredients": [
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divive_steel_ingot"
+        ],
+        "output": "slimefun:divine_steel_block"
+      }
+    },
+    {
+      "id": "divine_steel_nugget",
+      "item": "slimefun:divine_steel_nugget",
+      "displayName": "Divine Steel Nugget",
+      "lore": ["Small piece of divine steel"],
+      "recipe": {
+        "type": "minecraft:crafting_table",
+        "ingredients": [
+          "",
+          "",
+          "",
+          "",
+          "slimefun:divine_steel_ingot",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "output": "slimefun:divine_steel_nugget",
+        "outputCount": 9
+      }
+    },
+    {
+      "id": "divine_steel_helmet",
+      "item": "slimefun:divine_steel_helmet",
+      "displayName": "Divine Steel Helmet",
+      "lore": ["Divinely forged armor"],
+      "recipe": {
+        "type": "minecraft:crafting_table",
+        "ingredients": [
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "",
+          "slimefun:divine_steel_ingot",
+          "",
+          "",
+          ""
+        ],
+        "output": "slimefun:divine_steel_helmet"
+      }
+    },
+    {
+      "id": "divine_steel_chestplate",
+      "item": "slimefun:divine_steel_chestplate",
+      "displayName": "Divine Steel Chestplate",
+      "lore": ["Divinely forged armor"],
+      "recipe": {
+        "type": "minecraft:crafting_table",
+        "ingredients": [
+          "slimefun:divine_steel_ingot",
+          "",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot"
+        ],
+        "output": "slimefun:divine_steel_chestplate"
+      }
+    },
+    {
+      "id": "divine_steel_leggings",
+      "item": "slimefun:divine_steel_leggings",
+      "displayName": "Divine Steel Leggings",
+      "lore": ["Divinely forged armor"],
+      "recipe": {
+        "type": "minecraft:crafting_table",
+        "ingredients": [
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "",
+          "slimefun:divine_steel_ingot"
+        ],
+        "output": "slimefun:divine_steel_leggings"
+      }
+    },
+    {
+      "id": "divine_steel_boots",
+      "item": "slimefun:divine_steel_boots",
+      "displayName": "Divine Steel Boots",
+      "lore": ["Divinely forged armor"],
+      "recipe": {
+        "type": "minecraft:crafting_table",
+        "ingredients": [
+          "",
+          "",
+          "",
+          "slimefun:divine_steel_ingot",
+          "",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "",
+          "slimefun:divine_steel_ingot"
+        ],
+        "output": "slimefun:divine_steel_boots"
+      }
+    },
+    {
+      "id": "divine_steel_sword",
+      "item": "slimefun:divine_steel_sword",
+      "displayName": "Divine Steel Sword",
+      "lore": ["Divinely forged weapon"],
+      "recipe": {
+        "type": "minecraft:crafting_table",
+        "ingredients": [
+          "",
+          "slimefun:divine_steel_ingot",
+          "",
+          "",
+          "slimefun:divine_steel_ingot",
+          "",
+          "",
+          "minecraft:stick",
+          ""
+        ],
+        "output": "slimefun:divine_steel_sword"
+      }
+    },
+    {
+      "id": "divine_steel_pickaxe",
+      "item": "slimefun:divine_steel_pickaxe",
+      "displayName": "Divine Steel Pickaxe",
+      "lore": ["Divinely forged tool"],
+      "recipe": {
+        "type": "minecraft:crafting_table",
+        "ingredients": [
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "",
+          "minecraft:stick",
+          "",
+          "",
+          "minecraft:stick",
+          ""
+        ],
+        "output": "slimefun:divine_steel_pickaxe"
+      }
+    },
+    {
+      "id": "divine_steel_axe",
+      "item": "slimefun:divine_steel_axe",
+      "displayName": "Divine Steel Axe",
+      "lore": ["Divinely forged tool"],
+      "recipe": {
+        "type": "minecraft:crafting_table",
+        "ingredients": [
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "",
+          "slimefun:divine_steel_ingot",
+          "minecraft:stick",
+          "",
+          "",
+          "minecraft:stick",
+          ""
+        ],
+        "output": "slimefun:divine_steel_axe"
+      }
+    },
+    {
+      "id": "divine_steel_shovel",
+      "item": "slimefun:divine_steel_shovel",
+      "displayName": "Divine Steel Shovel",
+      "lore": ["Divinely forged tool"],
+      "recipe": {
+        "type": "minecraft:crafting_table",
+        "ingredients": [
+          "",
+          "slimefun:divine_steel_ingot",
+          "",
+          "",
+          "minecraft:stick",
+          "",
+          "",
+          "minecraft:stick",
+          ""
+        ],
+        "output": "slimefun:divine_steel_shovel"
+      }
+    },
+    {
+      "id": "divine_steel_hoe",
+      "item": "slimefun:divine_steel_hoe",
+      "displayName": "Divine Steel Hoe",
+      "lore": ["Divinely forged tool"],
+      "recipe": {
+        "type": "minecraft:crafting_table",
+        "ingredients": [
+          "slimefun:divine_steel_ingot",
+          "slimefun:divine_steel_ingot",
+          "",
+          "",
+          "minecraft:stick",
+          "",
+          "",
+          "minecraft:stick",
+          ""
+        ],
+        "output": "slimefun:divine_steel_hoe"
+      }
+    },
+    {
+      "id": "infused_divine_steel_helmet",
+      "item": "slimefun:infused_divine_steel_helmet",
+      "displayName": "Infused Divine Steel Helmet",
+      "lore": [
+        "Infused at the Altar of Infusion",
+        "Infusion: › none",
+        "Stored totems: 0/8"
+      ],
+      "recipe": {
+        "type": "altar_of_infusion",
+        "ingredients": [
+          "slimefun:divine_steel_helmet",
+          "slimefun:totem_of_undying_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_helmet"
+      }
+    },
+    {
+      "id": "infused_divine_steel_chestplate",
+      "item": "slimefun:infused_divine_steel_chestplate",
+      "displayName": "Infused Divine Steel Chestplate",
+      "lore": [
+        "Infused at the Altar of Infusion",
+        "Infusion: › none",
+        "Stored totems: 0/8"
+      ],
+      "recipe": {
+        "type": "altar_of_infusion",
+        "ingredients": [
+          "slimefun:divine_steel_chestplate",
+          "slimefun:totem_of_undying_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_chestplate"
+      }
+    },
+    {
+      "id": "infused_divine_steel_leggings",
+      "item": "slimefun:infused_divine_steel_leggings",
+      "displayItem": "slimefun:infused_divine_steel_leggings",
+      "displayName": "Infused Divine Steel Leggings",
+      "lore": [
+        "Infused at the Altar of Infusion",
+        "Infusion: › none",
+        "Stored totems: 0/8"
+      ],
+      "recipe": {
+        "type": "altar_of_infusion",
+        "ingredients": [
+          "slimefun:divine_steel_leggings",
+          "slimefun:totem_of_undying_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_leggings"
+      }
+    },
+    {
+      "id": "infused_divine_steel_boots",
+      "item": "slimefun:infused_divine_steel_boots",
+      "displayName": "Infused Divine Steel Boots",
+      "lore": [
+        "Infused at the Altar of Infusion",
+        "Infusion: › none",
+        "Stored totems: 0/8"
+      ],
+      "recipe": {
+        "type": "altar_of_infusion",
+        "ingredients": [
+          "slimefun:divine_steel_boots",
+          "slimefun:totem_of_undying_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_boots"
+      }
+    },
+    {
+      "id": "infused_divine_steel_sword",
+      "item": "slimefun:infused_divine_steel_sword",
+      "displayName": "Infused Divine Steel Sword",
+      "lore": [
+        "Infused at the Altar of Infusion",
+        "Infusion: › none",
+        "Stored totems: 0/8"
+      ],
+      "recipe": {
+        "type": "altar_of_infusion",
+        "ingredients": [
+          "slimefun:divine_steel_sword",
+          "slimefun:totem_of_undying_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_sword"
+      }
+    },
+    {
+      "id": "infused_divine_steel_pickaxe",
+      "item": "slimefun:infused_divine_steel_pickaxe",
+      "displayName": "Infused Divine Steel Pickaxe",
+      "lore": [
+        "Infused at the Altar of Infusion",
+        "Infusion: › none",
+        "Stored totems: 0/8"
+      ],
+      "recipe": {
+        "type": "altar_of_infusion",
+        "ingredients": [
+          "slimefun:divine_steel_pickaxe",
+          "slimefun:totem_of_undying_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_pickaxe"
+      }
+    },
+    {
+      "id": "infused_divine_steel_axe",
+      "item": "slimefun:infused_divine_steel_axe",
+      "displayName": "Infused Divine Steel Axe",
+      "lore": [
+        "Infused at the Altar of Infusion",
+        "Infusion: › none",
+        "Stored totems: 0/8"
+      ],
+      "recipe": {
+        "type": "altar_of_infusion",
+        "ingredients": [
+          "slimefun:divine_steel_axe",
+          "slimefun:totem_of_undying_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_axe"
+      }
+    },
+    {
+      "id": "infused_divine_steel_shovel",
+      "item": "slimefun:infused_divine_steel_shovel",
+      "displayName": "Infused Divine Steel Shovel",
+      "lore": [
+        "Infused at the Altar of Infusion",
+        "Infusion: › none",
+        "Stored totems: 0/8"
+      ],
+      "recipe": {
+        "type": "altar_of_infusion",
+        "ingredients": [
+          "slimefun:divine_steel_shovel",
+          "slimefun:totem_of_undying_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_shovel"
+      }
+    },
+    {
+      "id": "infused_divine_steel_hoe",
+      "item": "slimefun:infused_divine_steel_hoe",
+      "displayName": "Infused Divine Steel Hoe",
+      "lore": [
+        "Infused at the Altar of Infusion",
+        "Infusion: › none",
+        "Stored totems: 0/8"
+      ],
+      "recipe": {
+        "type": "altar_of_infusion",
+        "ingredients": [
+          "slimefun:divine_steel_hoe",
+          "slimefun:totem_of_undying_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_hoe"
+      }
+    },
+    {
+      "id": "totem_of_undying_infused",
+      "item": "slimefun:totem_of_undying_infused",
+      "displayName": "Infused Totem of Undying",
+      "lore": ["Infused with the power of undying"],
+      "recipe": {
+        "type": "cosmic_cauldron",
+        "ingredients": [
+          "minecraft:totem_of_undying",
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_void"
+        ],
+        "output": "slimefun:totem_of_undying_infused"
+      }
+    },
+    {
+      "id": "totem_of_the_void_infused",
+      "item": "slimefun:totem_of_the_void_infused",
+      "displayName": "Infused Totem of the Void",
+      "lore": ["Infused with void energy"],
+      "recipe": {
+        "type": "cosmic_cauldron",
+        "ingredients": [
+          "minecraft:ender_pearl",
+          "slimefun:essence_of_void",
+          "slimefun:essence_of_spirit"
+        ],
+        "output": "slimefun:totem_of_the_void_infused"
+      }
+    },
+    {
+      "id": "totem_of_flight_infused",
+      "item": "slimefun:totem_of_flight_infused",
+      "displayName": "Infused Totem of Flight",
+      "lore": ["Grants creative flight when infused"],
+      "recipe": {
+        "type": "cosmic_cauldron",
+        "ingredients": [
+          "minecraft:elytra",
+          "slimefun:essence_of_air",
+          "slimefun:essence_of_spirit"
+        ],
+        "output": "slimefun:totem_of_flight_infused"
+      }
+    },
+    {
+      "id": "totem_of_healing_infused",
+      "item": "slimefun:totem_of_healing_infused",
+      "displayName": "Infused Totem of Healing",
+      "lore": ["Grants regeneration when infused"],
+      "recipe": {
+        "type": "cosmic_cauldron",
+        "ingredients": [
+          "minecraft:golden_apple",
+          "slimefun:essence_of_water",
+          "slimefun:essence_of_spirit"
+        ],
+        "output": "slimefun:totem_of_healing_infused"
+      }
+    },
+    {
+      "id": "totem_of_shielding_infused",
+      "item": "slimefun:totem_of_shielding_infused",
+      "displayName": "Infused Totem of Shielding",
+      "lore": ["Grants resistance when infused"],
+      "recipe": {
+        "type": "cosmic_cauldron",
+        "ingredients": [
+          "minecraft:shield",
+          "slimefun:essence_of_earth",
+          "slimefun:essence_of_spirit"
+        ],
+        "output": "slimefun:totem_of_shielding_infused"
+      }
+    },
+    {
+      "id": "totem_of_speed_infused",
+      "item": "slimefun:totem_of_speed_infused",
+      "displayName": "Infused Totem of Speed",
+      "lore": ["Grants speed when infused"],
+      "recipe": {
+        "type": "cosmic_cauldron",
+        "ingredients": [
+          "minecraft:sugar",
+          "slimefun:essence_of_air",
+          "slimefun:essence_of_fire"
+        ],
+        "output": "slimefun:totem_of_speed_infused"
+      }
+    },
+    {
+      "id": "totem_of_strength_infused",
+      "item": "slimefun:totem_of_strength_infused",
+      "displayName": "Infused Totem of Strength",
+      "lore": ["Grants strength when infused"],
+      "recipe": {
+        "type": "cosmic_cauldron",
+        "ingredients": [
+          "minecraft:blaze_rod",
+          "slimefun:essence_of_fire",
+          "slimefun:essence_of_earth"
+        ],
+        "output": "slimefun:totem_of_strength_infused"
+      }
+    },
+    {
+      "id": "totem_of_wisdom_infused",
+      "item": "slimefun:totem_of_wisdom_infused",
+      "displayName": "Infused Totem of Wisdom",
+      "lore": ["Grants experience boost when infused"],
+      "recipe": {
+        "type": "cosmic_cauldron",
+        "ingredients": [
+          "minecraft:experience_bottle",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_spirit"
+        ],
+        "output": "slimefun:totem_of_wisdom_infused"
+      }
+    }
+  ],
+  "recipes": {
+    "divine_altar": [
+      {
+        "id": "transmute_gold_to_diamond",
+        "input": [
+          "minecraft:gold_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:gold_ingot",
+          "slimefun:essence_of_earth",
+          "minecraft:gold_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:gold_ingot",
+          "minecraft:gold_ingot"
+        ],
+        "output": "minecraft:diamond",
+        "outputCount": 1
+      },
+      {
+        "id": "transmute_iron_to_gold",
+        "input": [
+          "minecraft:iron_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:iron_ingot",
+          "slimefun:essence_of_fire",
+          "minecraft:iron_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:iron_ingot",
+          "minecraft:iron_ingot"
+        ],
+        "output": "minecraft:gold_ingot",
+        "outputCount": 1
+      },
+      {
+        "id": "transmute_coal_to_diamond",
+        "input": [
+          "minecraft:coal",
+          "minecraft:coal",
+          "minecraft:coal",
+          "minecraft:coal",
+          "slimefun:essence_of_darkness",
+          "minecraft:coal",
+          "minecraft:coal",
+          "minecraft:coal",
+          "minecraft:coal"
+        ],
+        "output": "minecraft:diamond",
+        "outputCount": 1
+      },
+      {
+        "id": "transmute_sand_to_glass",
+        "input": [
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sand",
+          "slimefun:essence_of_fire",
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sand"
+        ],
+        "output": "minecraft:glass",
+        "outputCount": 8
+      },
+      {
+        "id": "transmute_redstone_to_lapis",
+        "input": [
+          "minecraft:redstone",
+          "minecraft:redstone",
+          "minecraft:redstone",
+          "minecraft:redstone",
+          "slimefun:essence_of_water",
+          "minecraft:redstone",
+          "minecraft:redstone",
+          "minecraft:redstone",
+          "minecraft:redstone"
+        ],
+        "output": "minecraft:lapis_lazuli",
+        "outputCount": 4
+      },
+      {
+        "id": "molten_mystery_metal",
+        "input": [
+          "minecraft:netherite_scrap",
+          "minecraft:gold_ingot",
+          "minecraft:netherite_scrap",
+          "minecraft:gold_ingot",
+          "slimefun:essence_of_spirit",
+          "minecraft:gold_ingot",
+          "minecraft:netherite_scrap",
+          "minecraft:gold_ingot",
+          "minecraft:netherite_scrap"
+        ],
+        "output": "slimefun:molten_mystery_metal",
+        "outputCount": 4
+      },
+      {
+        "id": "ornate_cauldron",
+        "input": [
+          "minecraft:cauldron",
+          "slimefun:essence_of_fire",
+          "minecraft:cauldron",
+          "slimefun:essence_of_water",
+          "slimefun:molten_mystery_metal",
+          "slimefun:essence_of_earth",
+          "minecraft:cauldron",
+          "slimefun:essence_of_air",
+          "minecraft:cauldron"
+        ],
+        "output": "slimefun:ornate_cauldron",
+        "outputCount": 1
+      },
+      {
+        "id": "altar_of_infusion",
+        "input": [
+          "slimefun:divine_steel_block",
+          "slimefun:essence_of_spirit",
+          "slimefun:divine_steel_block",
+          "slimefun:essence_of_void",
+          "slimefun:ornate_cauldron",
+          "slimefun:essence_of_void",
+          "slimefun:divine_steel_block",
+          "slimefun:essence_of_spirit",
+          "slimefun:divine_steel_block"
+        ],
+        "output": "slimefun:altar_of_infusion",
+        "outputCount": 1
+      }
+    ],
+    "cosmic_cauldron": [
+      {
+        "id": "potion_of_cosmic_power",
+        "input": [
+          "minecraft:potion",
+          "slimefun:essence_of_spirit",
+          "slimefun:essence_of_void"
+        ],
+        "output": "slimefun:potion_of_cosmic_power",
+        "outputCount": 1
+      },
+      {
+        "id": "potion_of_divine_favor",
+        "input": [
+          "minecraft:potion",
+          "slimefun:essence_of_light",
+          "slimefun:essence_of_spirit"
+        ],
+        "output": "slimefun:potion_of_divine_favor",
+        "outputCount": 1
+      },
+      {
+        "id": "potion_of_void_touch",
+        "input": [
+          "minecraft:potion",
+          "slimefun:essence_of_darkness",
+          "slimefun:essence_of_void"
+        ],
+        "output": "slimefun:potion_of_void_touch",
+        "outputCount": 1
+      }
+    ],
+    "altar_of_infusion": [
+      {
+        "id": "infuse_undying",
+        "input": [
+          "slimefun:divine_steel_helmet",
+          "slimefun:totem_of_undying_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_helmet",
+        "infusion": "undying",
+        "gearTypes": ["helmet", "chestplate", "leggings", "boots", "sword", "pickaxe", "axe", "shovel", "hoe"],
+        "maxTotems": 8
+      },
+      {
+        "id": "infuse_void",
+        "input": [
+          "slimefun:divine_steel_helmet",
+          "slimefun:totem_of_the_void_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_helmet",
+        "infusion": "void",
+        "gearTypes": ["helmet", "chestplate", "leggings", "boots", "sword", "pickaxe", "axe", "shovel", "hoe"],
+        "maxTotems": 8
+      },
+      {
+        "id": "infuse_flight",
+        "input": [
+          "slimefun:divine_steel_helmet",
+          "slimefun:totem_of_flight_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_helmet",
+        "infusion": "flight",
+        "gearTypes": ["boots"],
+        "maxTotems": 8
+      },
+      {
+        "id": "infuse_healing",
+        "input": [
+          "slimefun:divine_steel_helmet",
+          "slimefun:totem_of_healing_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_helmet",
+        "infusion": "healing",
+        "gearTypes": ["helmet", "chestplate", "leggings", "boots"],
+        "maxTotems": 8
+      },
+      {
+        "id": "infuse_shielding",
+        "input": [
+          "slimefun:divine_steel_helmet",
+          "slimefun:totem_of_shielding_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_helmet",
+        "infusion": "shielding",
+        "gearTypes": ["helmet", "chestplate", "leggings", "boots"],
+        "maxTotems": 8
+      },
+      {
+        "id": "infuse_speed",
+        "input": [
+          "slimefun:divine_steel_helmet",
+          "slimefun:totem_of_speed_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_helmet",
+        "infusion": "speed",
+        "gearTypes": ["boots", "leggings"],
+        "maxTotems": 8
+      },
+      {
+        "id": "infuse_strength",
+        "input": [
+          "slimefun:divine_steel_helmet",
+          "slimefun:totem_of_strength_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_helmet",
+        "infusion": "strength",
+        "gearTypes": ["sword", "axe", "pickaxe", "shovel", "hoe"],
+        "maxTotems": 8
+      },
+      {
+        "id": "infuse_wisdom",
+        "input": [
+          "slimefun:divine_steel_helmet",
+          "slimefun:totem_of_wisdom_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_helmet",
+        "infusion": "wisdom",
+        "gearTypes": ["helmet", "pickaxe", "axe", "shovel", "hoe"],
+        "maxTotems": 8
+      },
+      {
+        "id": "infuse_light",
+        "input": [
+          "slimefun:divine_steel_helmet",
+          "slimefun:totem_of_light_infused"
+        ],
+        "output": "slimefun:infused_divine_steel_helmet",
+        "infusion": "light",
+        "gearTypes": ["helmet", "chestplate", "leggings", "boots"],
+        "maxTotems": 8
+      }
+    ]
+  },
+  "researches": {
+    "alchimiavitae_basics": {
+      "name": "Alchimia Vitae Basics",
+      "icon": "slimefun:essence_of_light",
+      "parents": ["slimefun:magic_basics"],
+      "items": [
+        "essence_of_light",
+        "essence_of_darkness",
+        "essence_of_fire",
+        "essence_of_water",
+        "essence_of_earth",
+        "essence_of_air"
+      ]
+    },
+    "alchimiavitae_advanced": {
+      "name": "Alchimia Vitae Advanced",
+      "icon": "slimefun:essence_of_spirit",
+      "parents": ["alchimiavitae_basics"],
+      "items": [
+        "essence_of_spirit",
+        "essence_of_void",
+        "molten_mystery_metal",
+        "divine_steel_ingot"
+      ]
+    },
+    "alchimiavitae_altars": {
+      "name": "Alchimia Altars",
+      "icon": "slimefun:divine_altar",
+      "parents": ["alchimiavitae_advanced"],
+      "items": [
+        "divine_altar",
+        "cosmic_cauldron",
+        "altar_of_infusion",
+        "ornate_cauldron"
+      ]
+    },
+    "alchimiavitae_gear": {
+      "name": "Divine Steel Gear",
+      "icon": "slimefun:divine_steel_sword",
+      "parents": ["alchimiavitae_altars"],
+      "items": [
+        "divine_steel_helmet",
+        "divine_steel_chestplate",
+        "divine_steel_leggings",
+        "divine_steel_boots",
+        "divine_steel_sword",
+        "divine_steel_pickaxe",
+        "divine_steel_axe",
+        "divine_steel_shovel",
+        "divine_steel_hoe"
+      ]
+    },
+    "alchimiavitae_infusions": {
+      "name": "Gear Infusions",
+      "icon": "slimefun:totem_of_undying_infused",
+      "parents": ["alchimiavitae_gear"],
+      "items": [
+        "infused_divine_steel_helmet",
+        "infused_divine_steel_chestplate",
+        "infused_divine_steel_leggings",
+        "infused_divine_steel_boots",
+        "infused_divine_steel_sword",
+        "infused_divine_steel_pickaxe",
+        "infused_divine_steel_axe",
+        "infused_divine_steel_shovel",
+        "infused_divine_steel_hoe",
+        "totem_of
