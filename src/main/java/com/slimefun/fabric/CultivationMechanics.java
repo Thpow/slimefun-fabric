@@ -810,7 +810,10 @@ public final class CultivationMechanics implements ModInitializer {
         if (d == null) {
             return null;
         }
-        net.minecraft.world.item.ItemStack stack = SlimefunItems.stack(d.itemId());
+        net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;
+        if (SlimefunItems.get(d.itemId()) != null) {
+            stack = SlimefunItems.stack(d.itemId());
+        }
         if (stack.isEmpty()) {
             var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
                     net.minecraft.resources.Identifier.withDefaultNamespace(d.itemId()));
