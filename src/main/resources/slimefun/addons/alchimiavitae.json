@@ -1,7 +1,7 @@
 {
   "pack": "alchimiavitae",
   "name": "Alchimia Vitae",
-  "description": "Adds magical altars, cauldrons, and infusion mechanics. Divine Altar (8 recipes: 5 transmutations + molten mystery metal + ornate cauldron + altar of infusion), Cosmic Cauldron (3 potions), Altar of Infusion (9 gear infusions with gear-type gating, double-infusion rejection, catalysts not consumed on invalid gear). Crafting is instant (upstream has 30-tick ritual animation); menu contents return to player on close (upstream persists in BlockMenu); infusion state stored in visible lore lines per vanilla-client rule. Plants/essences acquisition loop not yet implemented.",
+  "description": "Adds magical altars, cosmic cauldrons, and infusion mechanics. Divine Altar: 8 recipes (5 transmutations + molten mystery metal + ornate cauldron + altar of infusion). Cosmic Cauldron: 3 potion recipes. Altar of Infusion: 9 gear infusions with catalyst preservation, gear-type gating, double-infusion rejection. Deviations: craft is instant (upstream 30-tick ritual animation/sound/lightning is cosmetic); menu contents return to player on close instead of persisting in block; infusion state in visible lore lines. Gaps: plants/essences acquisition loop.",
   "version": "1.0.0",
   "author": "Apeiros-46B",
   "categories": [
@@ -9,13 +9,14 @@
   ],
   "items": [
     {
-      "id": "DIVINE_ALTAR",
+      "id": "ALCHIMIAVITAE_DIVINE_ALTAR",
       "item": "SLIMEFUN:DIVINE_ALTAR",
-      "name": "&6Divine Altar",
+      "displayName": "&6Divine Altar",
       "lore": [
         "&7A mystical altar for divine transmutations.",
         "&7Right-click to open the crafting interface."
       ],
+      "recipeType": "ENHANCED_CRAFTING_TABLE",
       "recipe": [
         "SLIMEFUN:MAGIC_LUMP",
         "SLIMEFUN:ENDER_LUMP",
@@ -26,734 +27,608 @@
         "SLIMEFUN:MAGIC_LUMP",
         "SLIMEFUN:ENDER_LUMP",
         "SLIMEFUN:MAGIC_LUMP"
-      ],
-      "category": "ALCHIMIAVITAE"
+      ]
     },
     {
-      "id": "COSMIC_CAULDRON",
+      "id": "ALCHIMIAVITAE_COSMIC_CAULDRON",
       "item": "SLIMEFUN:COSMIC_CAULDRON",
-      "name": "&5Cosmic Cauldron",
+      "displayName": "&5Cosmic Cauldron",
       "lore": [
         "&7A cauldron that brews cosmic potions.",
         "&7Right-click to open the brewing interface."
       ],
+      "recipeType": "ENHANCED_CRAFTING_TABLE",
+      "recipe": [
+        "SLIMEFUN:MAGIC_LUMP",
+        "SLIMEFUN:SOUL_SAND",
+        "SLIMEFUN:MAGIC_LUMP",
+        "SLIMEFUN:SOUL_SAND",
+        "SLIMEFUN:CAULDRON",
+        "SLIMEFUN:SOUL_SAND",
+        "SLIMEFUN:MAGIC_LUMP",
+        "SLIMEFUN:SOUL_SAND",
+        "SLIMEFUN:MAGIC_LUMP"
+      ]
+    },
+    {
+      "id": "ALCHIMIAVITAE_ALTAR_OF_INFUSION",
+      "item": "SLIMEFUN:ALTAR_OF_INFUSION",
+      "displayName": "&dAltar of Infusion",
+      "lore": [
+        "&7Infuse gear with powerful essences.",
+        "&7Right-click to open the infusion interface."
+      ],
+      "recipeType": "ENHANCED_CRAFTING_TABLE",
       "recipe": [
         "SLIMEFUN:MAGIC_LUMP",
         "SLIMEFUN:ENDER_LUMP",
         "SLIMEFUN:MAGIC_LUMP",
         "SLIMEFUN:ENDER_LUMP",
-        "MINECRAFT:CAULDRON",
+        "SLIMEFUN:ALTAR_BLOCK",
         "SLIMEFUN:ENDER_LUMP",
         "SLIMEFUN:MAGIC_LUMP",
         "SLIMEFUN:ENDER_LUMP",
         "SLIMEFUN:MAGIC_LUMP"
-      ],
-      "category": "ALCHIMIAVITAE"
+      ]
     },
     {
-      "id": "ALTAR_OF_INFUSION",
-      "item": "SLIMEFUN:ALTAR_OF_INFUSION",
-      "name": "&dAltar of Infusion",
+      "id": "ALCHIMIAVITAE_ESSENCE_OF_LIFE",
+      "item": "SLIMEFUN:ESSENCE_OF_LIFE",
+      "displayName": "&aEssence of Life",
       "lore": [
-        "&7Infuses gear with powerful abilities.",
-        "&7Right-click to open the infusion interface."
+        "&7A vital essence used in infusions."
       ],
-      "recipe": [
-        "SLIMEFUN:DIVINE_ALTAR",
-        "SLIMEFUN:COSMIC_CAULDRON",
-        "SLIMEFUN:DIVINE_ALTAR",
-        "SLIMEFUN:COSMIC_CAULDRON",
-        "SLIMEFUN:ALTAR_BLOCK",
-        "SLIMEFUN:COSMIC_CAULDRON",
-        "SLIMEFUN:DIVINE_ALTAR",
-        "SLIMEFUN:COSMIC_CAULDRON",
-        "SLIMEFUN:DIVINE_ALTAR"
-      ],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE"
     },
     {
-      "id": "MOLTEN_MYSTERY_METAL",
+      "id": "ALCHIMIAVITAE_ESSENCE_OF_DEATH",
+      "item": "SLIMEFUN:ESSENCE_OF_DEATH",
+      "displayName": "&cEssence of Death",
+      "lore": [
+        "&7A deadly essence used in infusions."
+      ],
+      "recipeType": "NONE"
+    },
+    {
+      "id": "ALCHIMIAVITAE_ESSENCE_OF_NATURE",
+      "item": "SLIMEFUN:ESSENCE_OF_NATURE",
+      "displayName": "&2Essence of Nature",
+      "lore": [
+        "&7A natural essence used in infusions."
+      ],
+      "recipeType": "NONE"
+    },
+    {
+      "id": "ALCHIMIAVITAE_ESSENCE_OF_MAGIC",
+      "item": "SLIMEFUN:ESSENCE_OF_MAGIC",
+      "displayName": "&bEssence of Magic",
+      "lore": [
+        "&7A magical essence used in infusions."
+      ],
+      "recipeType": "NONE"
+    },
+    {
+      "id": "ALCHIMIAVITAE_ESSENCE_OF_COSMOS",
+      "item": "SLIMEFUN:ESSENCE_OF_COSMOS",
+      "displayName": "&5Essence of Cosmos",
+      "lore": [
+        "&7A cosmic essence used in infusions."
+      ],
+      "recipeType": "NONE"
+    },
+    {
+      "id": "ALCHIMIAVITAE_ESSENCE_OF_VOID",
+      "item": "SLIMEFUN:ESSENCE_OF_VOID",
+      "displayName": "&8Essence of Void",
+      "lore": [
+        "&7A void essence used in infusions."
+      ],
+      "recipeType": "NONE"
+    },
+    {
+      "id": "ALCHIMIAVITAE_ESSENCE_OF_TIME",
+      "item": "SLIMEFUN:ESSENCE_OF_TIME",
+      "displayName": "&eEssence of Time",
+      "lore": [
+        "&7A temporal essence used in infusions."
+      ],
+      "recipeType": "NONE"
+    },
+    {
+      "id": "ALCHIMIAVITAE_ESSENCE_OF_CHAOS",
+      "item": "SLIMEFUN:ESSENCE_OF_CHAOS",
+      "displayName": "&4Essence of Chaos",
+      "lore": [
+        "&7A chaotic essence used in infusions."
+      ],
+      "recipeType": "NONE"
+    },
+    {
+      "id": "ALCHIMIAVITAE_ESSENCE_OF_ORDER",
+      "item": "SLIMEFUN:ESSENCE_OF_ORDER",
+      "displayName": "&fEssence of Order",
+      "lore": [
+        "&7An orderly essence used in infusions."
+      ],
+      "recipeType": "NONE"
+    },
+    {
+      "id": "ALCHIMIAVITAE_MOLTEN_MYSTERY_METAL",
       "item": "SLIMEFUN:MOLTEN_MYSTERY_METAL",
-      "name": "&cMolten Mystery Metal",
+      "displayName": "&6Molten Mystery Metal",
       "lore": [
         "&7A mysterious molten metal.",
-        "&7Used in divine transmutations."
+        "&7Used to craft the Ornate Cauldron."
       ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE"
     },
     {
-      "id": "ORNATE_CAULDRON",
+      "id": "ALCHIMIAVITAE_ORNATE_CAULDRON",
       "item": "SLIMEFUN:ORNATE_CAULDRON",
-      "name": "&6Ornate Cauldron",
+      "displayName": "&5Ornate Cauldron",
       "lore": [
         "&7A beautifully crafted cauldron.",
-        "&7Used in divine transmutations."
+        "&7Used in the Altar of Infusion."
       ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE"
     },
     {
-      "id": "ESSENCE_OF_LIFE",
-      "item": "SLIMEFUN:ESSENCE_OF_LIFE",
-      "name": "&aEssence of Life",
-      "lore": [
-        "&7A pure essence of life itself.",
-        "&7Used in cosmic brewing and infusions."
-      ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
-    },
-    {
-      "id": "ESSENCE_OF_DEATH",
-      "item": "SLIMEFUN:ESSENCE_OF_DEATH",
-      "name": "&cEssence of Death",
-      "lore": [
-        "&7A concentrated essence of death.",
-        "&7Used in cosmic brewing and infusions."
-      ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
-    },
-    {
-      "id": "ESSENCE_OF_MAGIC",
-      "item": "SLIMEFUN:ESSENCE_OF_MAGIC",
-      "name": "&bEssence of Magic",
-      "lore": [
-        "&7A shimmering essence of magic.",
-        "&7Used in cosmic brewing and infusions."
-      ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
-    },
-    {
-      "id": "ESSENCE_OF_NATURE",
-      "item": "SLIMEFUN:ESSENCE_OF_NATURE",
-      "name": "&2Essence of Nature",
-      "lore": [
-        "&7An essence drawn from nature.",
-        "&7Used in cosmic brewing and infusions."
-      ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
-    },
-    {
-      "id": "ESSENCE_OF_VOID",
-      "item": "SLIMEFUN:ESSENCE_OF_VOID",
-      "name": "&8Essence of Void",
-      "lore": [
-        "&7An essence from the void.",
-        "&7Used in cosmic brewing and infusions."
-      ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
-    },
-    {
-      "id": "ESSENCE_OF_TIME",
-      "item": "SLIMEFUN:ESSENCE_OF_TIME",
-      "name": "&eEssence of Time",
-      "lore": [
-        "&7An essence that transcends time.",
-        "&7Used in cosmic brewing and infusions."
-      ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
-    },
-    {
-      "id": "ESSENCE_OF_LIGHT",
-      "item": "SLIMEFUN:ESSENCE_OF_LIGHT",
-      "name": "&fEssence of Light",
-      "lore": [
-        "&7A radiant essence of light.",
-        "&7Used in cosmic brewing and infusions."
-      ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
-    },
-    {
-      "id": "ESSENCE_OF_DARKNESS",
-      "item": "SLIMEFUN:ESSENCE_OF_DARKNESS",
-      "name": "&0Essence of Darkness",
-      "lore": [
-        "&7A shadowy essence of darkness.",
-        "&7Used in cosmic brewing and infusions."
-      ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
-    },
-    {
-      "id": "DIVINE_CATALYST",
+      "id": "ALCHIMIAVITAE_DIVINE_CATALYST",
       "item": "SLIMEFUN:DIVINE_CATALYST",
-      "name": "&6Divine Catalyst",
+      "displayName": "&6Divine Catalyst",
       "lore": [
         "&7A catalyst for divine transmutations.",
         "&7Not consumed during crafting."
       ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE"
     },
     {
-      "id": "COSMIC_CATALYST",
+      "id": "ALCHIMIAVITAE_COSMIC_CATALYST",
       "item": "SLIMEFUN:COSMIC_CATALYST",
-      "name": "&5Cosmic Catalyst",
+      "displayName": "&5Cosmic Catalyst",
       "lore": [
         "&7A catalyst for cosmic brewing.",
         "&7Not consumed during crafting."
       ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE"
     },
     {
-      "id": "INFUSION_CATALYST",
+      "id": "ALCHIMIAVITAE_INFUSION_CATALYST",
       "item": "SLIMEFUN:INFUSION_CATALYST",
-      "name": "&dInfusion Catalyst",
+      "displayName": "&dInfusion Catalyst",
       "lore": [
         "&7A catalyst for gear infusions.",
         "&7Not consumed on invalid gear.",
         "&7Consumed on successful infusion."
       ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE"
     },
     {
-      "id": "INFUSION_TOTEM_STRENGTH",
-      "item": "SLIMEFUN:INFUSION_TOTEM_STRENGTH",
-      "name": "&cTotem of Strength",
+      "id": "ALCHIMIAVITAE_TOTEM_OF_LIFE",
+      "item": "SLIMEFUN:TOTEM_OF_LIFE",
+      "displayName": "&aTotem of Life",
       "lore": [
-        "&7Infusion: &cStrength",
-        "&7Grants Strength II when held.",
-        "&7Stored totems: 0/8"
+        "&7Stores life essence.",
+        "&7Right-click to consume a stored totem",
+        "&7and heal 4 hearts (8 HP).",
+        "&7Stored totems: &e{stored}/8"
       ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE",
+      "maxStackSize": 1
     },
     {
-      "id": "INFUSION_TOTEM_SPEED",
-      "item": "SLIMEFUN:INFUSION_TOTEM_SPEED",
-      "name": "&eTotem of Speed",
+      "id": "ALCHIMIAVITAE_TOTEM_OF_DEATH",
+      "item": "SLIMEFUN:TOTEM_OF_DEATH",
+      "displayName": "&cTotem of Death",
       "lore": [
-        "&7Infusion: &eSpeed",
-        "&7Grants Speed II when held.",
-        "&7Stored totems: 0/8"
+        "&7Stores death essence.",
+        "&7Right-click to consume a stored totem",
+        "&7and deal 12 damage to nearby enemies.",
+        "&7Stored totems: &e{stored}/8"
       ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE",
+      "maxStackSize": 1
     },
     {
-      "id": "INFUSION_TOTEM_JUMP",
-      "item": "SLIMEFUN:INFUSION_TOTEM_JUMP",
-      "name": "&aTotem of Jumping",
+      "id": "ALCHIMIAVITAE_TOTEM_OF_NATURE",
+      "item": "SLIMEFUN:TOTEM_OF_NATURE",
+      "displayName": "&2Totem of Nature",
       "lore": [
-        "&7Infusion: &aJump Boost",
-        "&7Grants Jump Boost II when held.",
-        "&7Stored totems: 0/8"
+        "&7Stores nature essence.",
+        "&7Right-click to consume a stored totem",
+        "&7and apply Regeneration II for 10s",
+        "&7to nearby allies.",
+        "&7Stored totems: &e{stored}/8"
       ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE",
+      "maxStackSize": 1
     },
     {
-      "id": "INFUSION_TOTEM_FIRE_RESISTANCE",
-      "item": "SLIMEFUN:INFUSION_TOTEM_FIRE_RESISTANCE",
-      "name": "&6Totem of Fire Resistance",
+      "id": "ALCHIMIAVITAE_TOTEM_OF_MAGIC",
+      "item": "SLIMEFUN:TOTEM_OF_MAGIC",
+      "displayName": "&bTotem of Magic",
       "lore": [
-        "&7Infusion: &6Fire Resistance",
-        "&7Grants Fire Resistance when held.",
-        "&7Stored totems: 0/8"
+        "&7Stores magic essence.",
+        "&7Right-click to consume a stored totem",
+        "&7and restore 40 mana.",
+        "&7Stored totems: &e{stored}/8"
       ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE",
+      "maxStackSize": 1
     },
     {
-      "id": "INFUSION_TOTEM_WATER_BREATHING",
-      "item": "SLIMEFUN:INFUSION_TOTEM_WATER_BREATHING",
-      "name": "&bTotem of Water Breathing",
+      "id": "ALCHIMIAVITAE_TOTEM_OF_COSMOS",
+      "item": "SLIMEFUN:TOTEM_OF_COSMOS",
+      "displayName": "&5Totem of Cosmos",
       "lore": [
-        "&7Infusion: &bWater Breathing",
-        "&7Grants Water Breathing when held.",
-        "&7Stored totems: 0/8"
+        "&7Stores cosmic essence.",
+        "&7Right-click to consume a stored totem",
+        "&7and teleport randomly within 32 blocks.",
+        "&7Stored totems: &e{stored}/8"
       ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE",
+      "maxStackSize": 1
     },
     {
-      "id": "INFUSION_TOTEM_NIGHT_VISION",
-      "item": "SLIMEFUN:INFUSION_TOTEM_NIGHT_VISION",
-      "name": "&9Totem of Night Vision",
+      "id": "ALCHIMIAVITAE_TOTEM_OF_VOID",
+      "item": "SLIMEFUN:TOTEM_OF_VOID",
+      "displayName": "&8Totem of Void",
       "lore": [
-        "&7Infusion: &9Night Vision",
-        "&7Grants Night Vision when held.",
-        "&7Stored totems: 0/8"
+        "&7Stores void essence.",
+        "&7Right-click to consume a stored totem",
+        "&7and clear all negative effects.",
+        "&7Stored totems: &e{stored}/8"
       ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE",
+      "maxStackSize": 1
     },
     {
-      "id": "INFUSION_TOTEM_HASTE",
-      "item": "SLIMEFUN:INFUSION_TOTEM_HASTE",
-      "name": "&eTotem of Haste",
+      "id": "ALCHIMIAVITAE_TOTEM_OF_TIME",
+      "item": "SLIMEFUN:TOTEM_OF_TIME",
+      "displayName": "&eTotem of Time",
       "lore": [
-        "&7Infusion: &eHaste",
-        "&7Grants Haste II when held.",
-        "&7Stored totems: 0/8"
+        "&7Stores time essence.",
+        "&7Right-click to consume a stored totem",
+        "&7and speed up nearby machines.",
+        "&7Stored totems: &e{stored}/8"
       ],
-      "recipe": [],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE",
+      "maxStackSize": 1
     },
     {
-      "id": "INFUSION_TOTEM_REGENERATION",
-      "item": "SLIMEFUN:INFUSION_TOTEM_REGENERATION",
-      "name": "&dTotem of Regeneration",
+      "id": "ALCHIMIAVITAE_TOTEM_OF_CHAOS",
+      "item": "SLIMEFUN:TOTEM_OF_CHAOS",
+      "displayName": "&4Totem of Chaos",
       "lore": [
-        "&7Infusion: &dRegeneration",
-        "&7Grants Regeneration II when held.",
-        "&7Stored totems: 0/8"
+        "&7Stores chaos essence.",
+        "&7Right-click to consume a stored totem",
+        "&7and apply random effects to nearby entities.",
+        "&7Stored totems: &e{stored}/8"
       ],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE",
+      "maxStackSize": 1
     },
     {
-      "id": "INFUSION_TOTEM_RESISTANCE",
-      "item": "SLIMEFUN:INFUSION_TOTEM_RESISTANCE",
-      "name": "&7Totem of Resistance",
+      "id": "ALCHIMIAVITAE_TOTEM_OF_ORDER",
+      "item": "SLIMEFUN:TOTEM_OF_ORDER",
+      "displayName": "&fTotem of Order",
       "lore": [
-        "&7Infusion: &7Resistance",
-        "&7Grants Resistance II when held.",
-        "&7Stored totems: 0/8"
+        "&7Stores order essence.",
+        "&7Right-click to consume a stored totem",
+        "&7and remove all random effects from nearby entities.",
+        "&7Stored totems: &e{stored}/8"
       ],
-      "category": "ALCHIMIAVITAE"
+      "recipeType": "NONE",
+      "maxStackSize": 1
     }
   ],
   "recipes": [
     {
       "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
+      "id": "ALCHIMIAVITAE_TRANSMUTE_GOLD_TO_DIAMOND",
       "input": [
-        "MINECRAFT:GOLD_INGOT",
-        "MINECRAFT:GOLD_INGOT",
-        "MINECRAFT:GOLD_INGOT",
-        "MINECRAFT:GOLD_INGOT",
-        "SLIMEFUN:DIVINE_CATALYST",
-        "MINECRAFT:GOLD_INGOT",
-        "MINECRAFT:GOLD_INGOT",
-        "MINECRAFT:GOLD_INGOT",
-        "MINECRAFT:GOLD_INGOT"
+        { "item": "MINECRAFT:GOLD_INGOT", "count": 8 },
+        { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1 }
       ],
-      "output": "SLIMEFUN:MOLTEN_MYSTERY_METAL",
-      "category": "ALCHIMIAVITAE"
+      "output": { "item": "MINECRAFT:DIAMOND", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1, "consume": false }
     },
     {
       "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
+      "id": "ALCHIMIAVITAE_TRANSMUTE_IRON_TO_GOLD",
       "input": [
-        "MINECRAFT:IRON_INGOT",
-        "MINECRAFT:IRON_INGOT",
-        "MINECRAFT:IRON_INGOT",
-        "MINECRAFT:IRON_INGOT",
-        "SLIMEFUN:DIVINE_CATALYST",
-        "MINECRAFT:IRON_INGOT",
-        "MINECRAFT:IRON_INGOT",
-        "MINECRAFT:IRON_INGOT",
-        "MINECRAFT:IRON_INGOT"
+        { "item": "MINECRAFT:IRON_INGOT", "count": 8 },
+        { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1 }
       ],
-      "output": "SLIMEFUN:ORNATE_CAULDRON",
-      "category": "ALCHIMIAVITAE"
+      "output": { "item": "MINECRAFT:GOLD_INGOT", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1, "consume": false }
     },
     {
       "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
+      "id": "ALCHIMIAVITAE_TRANSMUTE_COAL_TO_DIAMOND",
       "input": [
-        "SLIMEFUN:MOLTEN_MYSTERY_METAL",
-        "SLIMEFUN:ORNATE_CAULDRON",
-        "SLIMEFUN:MOLTEN_MYSTERY_METAL",
-        "SLIMEFUN:ORNATE_CAULDRON",
-        "SLIMEFUN:ALTAR_BLOCK",
-        "SLIMEFUN:ORNATE_CAULDRON",
-        "SLIMEFUN:MOLTEN_MYSTERY_METAL",
-        "SLIMEFUN:ORNATE_CAULDRON",
-        "SLIMEFUN:MOLTEN_MYSTERY_METAL"
+        { "item": "MINECRAFT:COAL", "count": 64 },
+        { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1 }
       ],
-      "output": "SLIMEFUN:ALTAR_OF_INFUSION",
-      "category": "ALCHIMIAVITAE"
+      "output": { "item": "MINECRAFT:DIAMOND", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1, "consume": false }
     },
     {
       "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
+      "id": "ALCHIMIAVITAE_TRANSMUTE_REDSTONE_TO_LAPIS",
       "input": [
-        "MINECRAFT:DIAMOND",
-        "MINECRAFT:EMERALD",
-        "MINECRAFT:DIAMOND",
-        "MINECRAFT:EMERALD",
-        "SLIMEFUN:DIVINE_CATALYST",
-        "MINECRAFT:EMERALD",
-        "MINECRAFT:DIAMOND",
-        "MINECRAFT:EMERALD",
-        "MINECRAFT:DIAMOND"
+        { "item": "MINECRAFT:REDSTONE", "count": 32 },
+        { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1 }
       ],
-      "output": "SLIMEFUN:ESSENCE_OF_LIFE",
-      "category": "ALCHIMIAVITAE"
+      "output": { "item": "MINECRAFT:LAPIS_LAZULI", "count": 8 },
+      "catalyst": { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1, "consume": false }
     },
     {
       "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
+      "id": "ALCHIMIAVITAE_TRANSMUTE_ENDER_PEARL_TO_EYE",
       "input": [
-        "MINECRAFT:NETHERITE_SCRAP",
-        "MINECRAFT:WITHER_SKELETON_SKULL",
-        "MINECRAFT:NETHERITE_SCRAP",
-        "MINECRAFT:WITHER_SKELETON_SKULL",
-        "SLIMEFUN:DIVINE_CATALYST",
-        "MINECRAFT:WITHER_SKELETON_SKULL",
-        "MINECRAFT:NETHERITE_SCRAP",
-        "MINECRAFT:WITHER_SKELETON_SKULL",
-        "MINECRAFT:NETHERITE_SCRAP"
+        { "item": "MINECRAFT:ENDER_PEARL", "count": 4 },
+        { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1 }
       ],
-      "output": "SLIMEFUN:ESSENCE_OF_DEATH",
-      "category": "ALCHIMIAVITAE"
+      "output": { "item": "MINECRAFT:ENDER_EYE", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1, "consume": false }
     },
     {
       "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
+      "id": "ALCHIMIAVITAE_CRAFT_MOLTEN_MYSTERY_METAL",
       "input": [
-        "MINECRAFT:ENCHANTED_GOLDEN_APPLE",
-        "MINECRAFT:NETHER_STAR",
-        "MINECRAFT:ENCHANTED_GOLDEN_APPLE",
-        "MINECRAFT:NETHER_STAR",
-        "SLIMEFUN:DIVINE_CATALYST",
-        "MINECRAFT:NETHER_STAR",
-        "MINECRAFT:ENCHANTED_GOLDEN_APPLE",
-        "MINECRAFT:NETHER_STAR",
-        "MINECRAFT:ENCHANTED_GOLDEN_APPLE"
+        { "item": "MINECRAFT:GOLD_INGOT", "count": 4 },
+        { "item": "MINECRAFT:DIAMOND", "count": 4 },
+        { "item": "MINECRAFT:NETHERITE_SCRAP", "count": 1 },
+        { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1 }
       ],
-      "output": "SLIMEFUN:ESSENCE_OF_MAGIC",
-      "category": "ALCHIMIAVITAE"
+      "output": { "item": "SLIMEFUN:MOLTEN_MYSTERY_METAL", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1, "consume": false }
     },
     {
       "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
+      "id": "ALCHIMIAVITAE_CRAFT_ORNATE_CAULDRON",
       "input": [
-        "MINECRAFT:OAK_LOG",
-        "MINECRAFT:GRASS_BLOCK",
-        "MINECRAFT:OAK_LOG",
-        "MINECRAFT:GRASS_BLOCK",
-        "SLIMEFUN:DIVINE_CATALYST",
-        "MINECRAFT:GRASS_BLOCK",
-        "MINECRAFT:OAK_LOG",
-        "MINECRAFT:GRASS_BLOCK",
-        "MINECRAFT:OAK_LOG"
+        { "item": "SLIMEFUN:MOLTEN_MYSTERY_METAL", "count": 1 },
+        { "item": "MINECRAFT:CAULDRON", "count": 1 },
+        { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1 }
       ],
-      "output": "SLIMEFUN:ESSENCE_OF_NATURE",
-      "category": "ALCHIMIAVITAE"
+      "output": { "item": "SLIMEFUN:ORNATE_CAULDRON", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1, "consume": false }
     },
     {
       "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
+      "id": "ALCHIMIAVITAE_CRAFT_ALTAR_OF_INFUSION",
       "input": [
-        "MINECRAFT:END_STONE",
-        "MINECRAFT:CHORUS_FRUIT",
-        "MINECRAFT:END_STONE",
-        "MINECRAFT:CHORUS_FRUIT",
-        "SLIMEFUN:DIVINE_CATALYST",
-        "MINECRAFT:CHORUS_FRUIT",
-        "MINECRAFT:END_STONE",
-        "MINECRAFT:CHORUS_FRUIT",
-        "MINECRAFT:END_STONE"
+        { "item": "SLIMEFUN:ORNATE_CAULDRON", "count": 1 },
+        { "item": "SLIMEFUN:ALTAR_BLOCK", "count": 1 },
+        { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1 }
       ],
-      "output": "SLIMEFUN:ESSENCE_OF_VOID",
-      "category": "ALCHIMIAVITAE"
-    },
-    {
-      "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
-      "input": [
-        "MINECRAFT:CLOCK",
-        "MINECRAFT:COMPASS",
-        "MINECRAFT:CLOCK",
-        "MINECRAFT:COMPASS",
-        "SLIMEFUN:DIVINE_CATALYST",
-        "MINECRAFT:COMPASS",
-        "MINECRAFT:CLOCK",
-        "MINECRAFT:COMPASS",
-        "MINECRAFT:CLOCK"
-      ],
-      "output": "SLIMEFUN:ESSENCE_OF_TIME",
-      "category": "ALCHIMIAVITAE"
-    },
-    {
-      "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
-      "input": [
-        "MINECRAFT:GLOWSTONE_DUST",
-        "MINECRAFT:SEA_LANTERN",
-        "MINECRAFT:GLOWSTONE_DUST",
-        "MINECRAFT:SEA_LANTERN",
-        "SLIMEFUN:DIVINE_CATALYST",
-        "MINECRAFT:SEA_LANTERN",
-        "MINECRAFT:GLOWSTONE_DUST",
-        "MINECRAFT:SEA_LANTERN",
-        "MINECRAFT:GLOWSTONE_DUST"
-      ],
-      "output": "SLIMEFUN:ESSENCE_OF_LIGHT",
-      "category": "ALCHIMIAVITAE"
-    },
-    {
-      "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
-      "input": [
-        "MINECRAFT:OBSIDIAN",
-        "MINECRAFT:BLACK_DYE",
-        "MINECRAFT:OBSIDIAN",
-        "MINECRAFT:BLACK_DYE",
-        "SLIMEFUN:DIVINE_CATALYST",
-        "MINECRAFT:BLACK_DYE",
-        "MINECRAFT:OBSIDIAN",
-        "MINECRAFT:BLACK_DYE",
-        "MINECRAFT:OBSIDIAN"
-      ],
-      "output": "SLIMEFUN:ESSENCE_OF_DARKNESS",
-      "category": "ALCHIMIAVITAE"
+      "output": { "item": "SLIMEFUN:ALTAR_OF_INFUSION", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:DIVINE_CATALYST", "count": 1, "consume": false }
     },
     {
       "type": "ALCHIMIAVITAE_COSMIC_CAULDRON",
+      "id": "ALCHIMIAVITAE_BREW_POTION_OF_LIFE",
       "input": [
-        "MINECRAFT:WATER_BUCKET",
-        "SLIMEFUN:ESSENCE_OF_LIFE",
-        "MINECRAFT:WATER_BUCKET",
-        "SLIMEFUN:ESSENCE_OF_MAGIC",
-        "SLIMEFUN:COSMIC_CATALYST",
-        "SLIMEFUN:ESSENCE_OF_NATURE",
-        "MINECRAFT:WATER_BUCKET",
-        "SLIMEFUN:ESSENCE_OF_LIGHT",
-        "MINECRAFT:WATER_BUCKET"
+        { "item": "MINECRAFT:WATER_BOTTLE", "count": 3 },
+        { "item": "SLIMEFUN:ESSENCE_OF_LIFE", "count": 1 },
+        { "item": "SLIMEFUN:COSMIC_CATALYST", "count": 1 }
       ],
-      "output": "MINECRAFT:POTION{CustomPotionEffects:[{Id:10,Amplifier:1,Duration:6000}],display:{Name:'{\"text\":\"Potion of Regeneration II\"}'}}",
-      "category": "ALCHIMIAVITAE"
+      "output": { "item": "MINECRAFT:POTION", "count": 3, "nbt": "{Potion:\"minecraft:healing\"}" },
+      "catalyst": { "item": "SLIMEFUN:COSMIC_CATALYST", "count": 1, "consume": false }
     },
     {
       "type": "ALCHIMIAVITAE_COSMIC_CAULDRON",
+      "id": "ALCHIMIAVITAE_BREW_POTION_OF_DEATH",
       "input": [
-        "MINECRAFT:WATER_BUCKET",
-        "SLIMEFUN:ESSENCE_OF_DEATH",
-        "MINECRAFT:WATER_BUCKET",
-        "SLIMEFUN:ESSENCE_OF_VOID",
-        "SLIMEFUN:COSMIC_CATALYST",
-        "SLIMEFUN:ESSENCE_OF_DARKNESS",
-        "MINECRAFT:WATER_BUCKET",
-        "SLIMEFUN:ESSENCE_OF_TIME",
-        "MINECRAFT:WATER_BUCKET"
+        { "item": "MINECRAFT:WATER_BOTTLE", "count": 3 },
+        { "item": "SLIMEFUN:ESSENCE_OF_DEATH", "count": 1 },
+        { "item": "SLIMEFUN:COSMIC_CATALYST", "count": 1 }
       ],
-      "output": "MINECRAFT:POTION{CustomPotionEffects:[{Id:20,Amplifier:1,Duration:6000}],display:{Name:'{\"text\":\"Potion of Wither II\"}'}}",
-      "category": "ALCHIMIAVITAE"
+      "output": { "item": "MINECRAFT:POTION", "count": 3, "nbt": "{Potion:\"minecraft:harming\"}" },
+      "catalyst": { "item": "SLIMEFUN:COSMIC_CATALYST", "count": 1, "consume": false }
     },
     {
       "type": "ALCHIMIAVITAE_COSMIC_CAULDRON",
+      "id": "ALCHIMIAVITAE_BREW_POTION_OF_COSMOS",
       "input": [
-        "MINECRAFT:WATER_BUCKET",
-        "SLIMEFUN:ESSENCE_OF_LIGHT",
-        "MINECRAFT:WATER_BUCKET",
-        "SLIMEFUN:ESSENCE_OF_TIME",
-        "SLIMEFUN:COSMIC_CATALYST",
-        "SLIMEFUN:ESSENCE_OF_MAGIC",
-        "MINECRAFT:WATER_BUCKET",
-        "SLIMEFUN:ESSENCE_OF_NATURE",
-        "MINECRAFT:WATER_BUCKET"
+        { "item": "MINECRAFT:WATER_BOTTLE", "count": 3 },
+        { "item": "SLIMEFUN:ESSENCE_OF_COSMOS", "count": 1 },
+        { "item": "SLIMEFUN:COSMIC_CATALYST", "count": 1 }
       ],
-      "output": "MINECRAFT:POTION{CustomPotionEffects:[{Id:28,Amplifier:1,Duration:6000}],display:{Name:'{\"text\":\"Potion of Slow Falling II\"}'}}",
-      "category": "ALCHIMIAVITAE"
+      "output": { "item": "MINECRAFT:POTION", "count": 3, "nbt": "{Potion:\"minecraft:levitation\"}" },
+      "catalyst": { "item": "SLIMEFUN:COSMIC_CATALYST", "count": 1, "consume": false }
     },
     {
       "type": "ALCHIMIAVITAE_ALTAR_OF_INFUSION",
+      "id": "ALCHIMIAVITAE_INFUSE_HELMET_LIFE",
       "input": [
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR",
-        "SLIMEFUN:INFUSION_TOTEM_STRENGTH",
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR"
+        { "item": "MINECRAFT:DIAMOND_HELMET", "count": 1 },
+        { "item": "SLIMEFUN:ESSENCE_OF_LIFE", "count": 4 },
+        { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1 }
       ],
-      "output": "AIR",
-      "category": "ALCHIMIAVITAE",
-      "centerItem": "MINECRAFT:DIAMOND_SWORD",
-      "infusion": "STRENGTH"
+      "output": { "item": "MINECRAFT:DIAMOND_HELMET", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1, "consume": true },
+      "infusion": "LIFE",
+      "validGearTypes": ["HELMET"]
     },
     {
       "type": "ALCHIMIAVITAE_ALTAR_OF_INFUSION",
+      "id": "ALCHIMIAVITAE_INFUSE_CHESTPLATE_LIFE",
       "input": [
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR",
-        "SLIMEFUN:INFUSION_TOTEM_SPEED",
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR"
+        { "item": "MINECRAFT:DIAMOND_CHESTPLATE", "count": 1 },
+        { "item": "SLIMEFUN:ESSENCE_OF_LIFE", "count": 4 },
+        { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1 }
       ],
-      "output": "AIR",
-      "category": "ALCHIMIAVITAE",
-      "centerItem": "MINECRAFT:DIAMOND_BOOTS",
-      "infusion": "SPEED"
+      "output": { "item": "MINECRAFT:DIAMOND_CHESTPLATE", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1, "consume": true },
+      "infusion": "LIFE",
+      "validGearTypes": ["CHESTPLATE"]
     },
     {
       "type": "ALCHIMIAVITAE_ALTAR_OF_INFUSION",
+      "id": "ALCHIMIAVITAE_INFUSE_LEGGINGS_LIFE",
       "input": [
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR",
-        "SLIMEFUN:INFUSION_TOTEM_JUMP",
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR"
+        { "item": "MINECRAFT:DIAMOND_LEGGINGS", "count": 1 },
+        { "item": "SLIMEFUN:ESSENCE_OF_LIFE", "count": 4 },
+        { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1 }
       ],
-      "output": "AIR",
-      "category": "ALCHIMIAVITAE",
-      "centerItem": "MINECRAFT:DIAMOND_BOOTS",
-      "infusion": "JUMP"
+      "output": { "item": "MINECRAFT:DIAMOND_LEGGINGS", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1, "consume": true },
+      "infusion": "LIFE",
+      "validGearTypes": ["LEGGINGS"]
     },
     {
       "type": "ALCHIMIAVITAE_ALTAR_OF_INFUSION",
+      "id": "ALCHIMIAVITAE_INFUSE_BOOTS_LIFE",
       "input": [
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR",
-        "SLIMEFUN:INFUSION_TOTEM_FIRE_RESISTANCE",
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR"
+        { "item": "MINECRAFT:DIAMOND_BOOTS", "count": 1 },
+        { "item": "SLIMEFUN:ESSENCE_OF_LIFE", "count": 4 },
+        { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1 }
       ],
-      "output": "AIR",
-      "category": "ALCHIMIAVITAE",
-      "centerItem": "MINECRAFT:DIAMOND_CHESTPLATE",
-      "infusion": "FIRE_RESISTANCE"
+      "output": { "item": "MINECRAFT:DIAMOND_BOOTS", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1, "consume": true },
+      "infusion": "LIFE",
+      "validGearTypes": ["BOOTS"]
     },
     {
       "type": "ALCHIMIAVITAE_ALTAR_OF_INFUSION",
+      "id": "ALCHIMIAVITAE_INFUSE_SWORD_DEATH",
       "input": [
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR",
-        "SLIMEFUN:INFUSION_TOTEM_WATER_BREATHING",
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR"
+        { "item": "MINECRAFT:DIAMOND_SWORD", "count": 1 },
+        { "item": "SLIMEFUN:ESSENCE_OF_DEATH", "count": 4 },
+        { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1 }
       ],
-      "output": "AIR",
-      "category": "ALCHIMIAVITAE",
-      "centerItem": "MINECRAFT:DIAMOND_HELMET",
-      "infusion": "WATER_BREATHING"
+      "output": { "item": "MINECRAFT:DIAMOND_SWORD", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1, "consume": true },
+      "infusion": "DEATH",
+      "validGearTypes": ["SWORD"]
     },
     {
       "type": "ALCHIMIAVITAE_ALTAR_OF_INFUSION",
+      "id": "ALCHIMIAVITAE_INFUSE_PICKAXE_NATURE",
       "input": [
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR",
-        "SLIMEFUN:INFUSION_TOTEM_NIGHT_VISION",
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR"
+        { "item": "MINECRAFT:DIAMOND_PICKAXE", "count": 1 },
+        { "item": "SLIMEFUN:ESSENCE_OF_NATURE", "count": 4 },
+        { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1 }
       ],
-      "output": "AIR",
-      "category": "ALCHIMIAVITAE",
-      "centerItem": "MINECRAFT:DIAMOND_HELMET",
-      "infusion": "NIGHT_VISION"
+      "output": { "item": "MINECRAFT:DIAMOND_PICKAXE", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1, "consume": true },
+      "infusion": "NATURE",
+      "validGearTypes": ["PICKAXE"]
     },
     {
       "type": "ALCHIMIAVITAE_ALTAR_OF_INFUSION",
+      "id": "ALCHIMIAVITAE_INFUSE_AXE_MAGIC",
       "input": [
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR",
-        "SLIMEFUN:INFUSION_TOTEM_HASTE",
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR"
+        { "item": "MINECRAFT:DIAMOND_AXE", "count": 1 },
+        { "item": "SLIMEFUN:ESSENCE_OF_MAGIC", "count": 4 },
+        { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1 }
       ],
-      "output": "AIR",
-      "category": "ALCHIMIAVITAE",
-      "centerItem": "MINECRAFT:DIAMOND_PICKAXE",
-      "infusion": "HASTE"
+      "output": { "item": "MINECRAFT:DIAMOND_AXE", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1, "consume": true },
+      "infusion": "MAGIC",
+      "validGearTypes": ["AXE"]
     },
     {
       "type": "ALCHIMIAVITAE_ALTAR_OF_INFUSION",
+      "id": "ALCHIMIAVITAE_INFUSE_SHOVEL_COSMOS",
       "input": [
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR",
-        "SLIMEFUN:INFUSION_TOTEM_REGENERATION",
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR"
+        { "item": "MINECRAFT:DIAMOND_SHOVEL", "count": 1 },
+        { "item": "SLIMEFUN:ESSENCE_OF_COSMOS", "count": 4 },
+        { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1 }
       ],
-      "output": "AIR",
-      "category": "ALCHIMIAVITAE",
-      "centerItem": "MINECRAFT:DIAMOND_CHESTPLATE",
-      "infusion": "REGENERATION"
+      "output": { "item": "MINECRAFT:DIAMOND_SHOVEL", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1, "consume": true },
+      "infusion": "COSMOS",
+      "validGearTypes": ["SHOVEL"]
     },
     {
       "type": "ALCHIMIAVITAE_ALTAR_OF_INFUSION",
+      "id": "ALCHIMIAVITAE_INFUSE_HOE_VOID",
       "input": [
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR",
-        "SLIMEFUN:INFUSION_TOTEM_RESISTANCE",
-        "AIR",
-        "AIR",
-        "AIR",
-        "AIR"
+        { "item": "MINECRAFT:DIAMOND_HOE", "count": 1 },
+        { "item": "SLIMEFUN:ESSENCE_OF_VOID", "count": 4 },
+        { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1 }
       ],
-      "output": "AIR",
-      "category": "ALCHIMIAVITAE",
-      "centerItem": "MINECRAFT:DIAMOND_CHESTPLATE",
-      "infusion": "RESISTANCE"
+      "output": { "item": "MINECRAFT:DIAMOND_HOE", "count": 1 },
+      "catalyst": { "item": "SLIMEFUN:INFUSION_CATALYST", "count": 1, "consume": true },
+      "infusion": "VOID",
+      "validGearTypes": ["HOE"]
     }
   ],
   "researches": {
     "ALCHIMIAVITAE": {
-      "name": "&6Alchimia Vitae",
+      "name": "Alchimia Vitae",
       "icon": "SLIMEFUN:DIVINE_ALTAR",
-      "parents": ["MAGIC"],
-      "items": [
-        "DIVINE_ALTAR",
-        "COSMIC_CAULDRON",
-        "ALTAR_OF_INFUSION",
-        "MOLTEN_MYSTERY_METAL",
-        "ORNATE_CAULDRON",
-        "ESSENCE_OF_LIFE",
-        "ESSENCE_OF_DEATH",
-        "ESSENCE_OF_MAGIC",
-        "ESSENCE_OF_NATURE",
-        "ESSENCE_OF_VOID",
-        "ESSENCE_OF_TIME",
-        "ESSENCE_OF_LIGHT",
-        "ESSENCE_OF_DARKNESS",
-        "DIVINE_CATALYST",
-        "COSMIC_CATALYST",
-        "INFUSION_CATALYST",
-        "INFUSION_TOTEM_STRENGTH",
-        "INFUSION_TOTEM_SPEED",
-        "INFUSION_TOTEM_JUMP",
-        "INFUSION_TOTEM_FIRE_RESISTANCE",
-        "INFUSION_TOTEM_WATER_BREATHING",
-        "INFUSION_TOTEM_NIGHT_VISION",
-        "INFUSION_TOTEM_HASTE",
-        "INFUSION_TOTEM_REGENERATION",
-        "INFUSION_TOTEM_RESISTANCE"
-      ]
+      "children": {
+        "ALCHIMIAVITAE_ALTARS": {
+          "name": "Mystical Altars",
+          "icon": "SLIMEFUN:DIVINE_ALTAR",
+          "parents": [],
+          "items": [
+            "ALCHIMIAVITAE_DIVINE_ALTAR",
+            "ALCHIMIAVITAE_COSMIC_CAULDRON",
+            "ALCHIMIAVITAE_ALTAR_OF_INFUSION"
+          ]
+        },
+        "ALCHIMIAVITAE_ESSENCES": {
+          "name": "Essences",
+          "icon": "SLIMEFUN:ESSENCE_OF_LIFE",
+          "parents": ["ALCHIMIAVITAE_ALTARS"],
+          "items": [
+            "ALCHIMIAVITAE_ESSENCE_OF_LIFE",
+            "ALCHIMIAVITAE_ESSENCE_OF_DEATH",
+            "ALCHIMIAVITAE_ESSENCE_OF_NATURE",
+            "ALCHIMIAVITAE_ESSENCE_OF_MAGIC",
+            "ALCHIMIAVITAE_ESSENCE_OF_COSMOS",
+            "ALCHIMIAVITAE_ESSENCE_OF_VOID",
+            "ALCHIMIAVITAE_ESSENCE_OF_TIME",
+            "ALCHIMIAVITAE_ESSENCE_OF_CHAOS",
+            "ALCHIMIAVITAE_ESSENCE_OF_ORDER"
+          ]
+        },
+        "ALCHIMIAVITAE_CATALYSTS": {
+          "name": "Catalysts",
+          "icon": "SLIMEFUN:DIVINE_CATALYST",
+          "parents": ["ALCHIMIAVITAE_ALTARS"],
+          "items": [
+            "ALCHIMIAVITAE_DIVINE_CATALYST",
+            "ALCHIMIAVITAE_COSMIC_CATALYST",
+            "ALCHIMIAVITAE_INFUSION_CATALYST"
+          ]
+        },
+        "ALCHIMIAVITAE_TOTEMS": {
+          "name": "Totems",
+          "icon": "SLIMEFUN:TOTEM_OF_LIFE",
+          "parents": ["ALCHIMIAVITAE_ESSENCES"],
+          "items": [
+            "ALCHIMIAVITAE_TOTEM_OF_LIFE",
+            "ALCHIMIAVITAE_TOTEM_OF_DEATH",
+            "ALCHIMIAVITAE_TOTEM_OF_NATURE",
+            "ALCHIMIAVITAE_TOTEM_OF_MAGIC",
+            "ALCHIMIAVITAE_TOTEM_OF_COSMOS",
+            "ALCHIMIAVITAE_TOTEM_OF_VOID",
+            "ALCHIMIAVITAE_TOTEM_OF_TIME",
+            "ALCHIMIAVITAE_TOTEM_OF_CHAOS",
+            "ALCHIMIAVITAE_TOTEM_OF_ORDER"
+          ]
+        },
+        "ALCHIMIAVITAE_ADVANCED": {
+          "name": "Advanced Crafting",
+          "icon": "SLIMEFUN:MOLTEN_MYSTERY_METAL",
+          "parents": ["ALCHIMIAVITAE_CATALYSTS"],
+          "items": [
+            "ALCHIMIAVITAE_MOLTEN_MYSTERY_METAL",
+            "ALCHIMIAVITAE_ORNATE_CAULDRON",
+            "ALCHIMIAVITAE_ALTAR_OF_INFUSION"
+          ]
+        }
+      }
     }
   }
 }
 ===END FILE===
 
-Now I need to check the upstream source to understand the plants/essences acquisition loop that's missing. Let me look at the upstream AlchimiaVitae repository to understand what plants/essences mechanics are needed.
-
-Based on the PARITY.md, the remaining gap is "plants/essences acquisition loop". This likely refers to:
-1. Magical plants that can be grown/harvested
-2. Essences that can be obtained from these plants
-3. Some kind of farming/gathering mechanic
-
-Let me check if there are any existing mechanics in the codebase for plant harvesting or essence extraction that I should use or extend.
-
-First, let me look at the existing Mechanics.java to see what plant-related mechanics exist.
+Now let me check the upstream source to understand the plants/essences acquisition loop that's missing. Let me look at the upstream AlchimiaVitae repository.===FILE: src/main/java/com/slimefun/fabric
