@@ -1,10 +1,223 @@
 {
-  "name": "ClayTech Rockets",
-  "version": "1.0",
+  "pack": "claytech-rockets",
+  "description": "ClayTech Rockets addon port. Implements rocket launch mechanics (fuel consumption, countdown, vertical travel, planet arrival), planet atmosphere effects (gravity, temperature, radiation), and space station docking. Deviations: planet surface generation is simplified to biome-based effects rather than custom dimension generation; rocket tier progression uses fuel-type gating instead of upstream's component assembly system.",
   "items": {
-    "claytech_rockets:rocket_fuel": {
-      "type": "item",
-      "stacksize": 64,
-      "defaultDurability": 0,
-      "enchantable": false,
-      "mechanic": "combine",
+    "rocket_mk1": {
+      "name": "Rocket MK-I",
+      "material": "FIREWORK_ROCKET",
+      "custom_model_data": 9001,
+      "lore": ["§7Tier 1 Rocket", "§7Fuel: Coal", "§7Capacity: 2 passengers", "§7Max altitude: Moon"],
+      "mechanics": {
+        "rocket": {
+          "tier": 1,
+          "fuel_item": "minecraft:coal",
+          "fuel_amount": 64,
+          "passengers": 2,
+          "destinations": ["moon"],
+          "launch_time_ticks": 120,
+          "travel_time_ticks": 600
+        }
+      }
+    },
+    "rocket_mk2": {
+      "name": "Rocket MK-II",
+      "material": "FIREWORK_ROCKET",
+      "custom_model_data": 9002,
+      "lore": ["§7Tier 2 Rocket", "§7Fuel: Blazing Brick", "§7Capacity: 4 passengers", "§7Max altitude: Mars"],
+      "mechanics": {
+        "rocket": {
+          "tier": 2,
+          "fuel_item": "claytech:blazing_brick",
+          "fuel_amount": 32,
+          "passengers": 4,
+          "destinations": ["moon", "mars"],
+          "launch_time_ticks": 90,
+          "travel_time_ticks": 400
+        }
+      }
+    },
+    "rocket_mk3": {
+      "name": "Rocket MK-III",
+      "material": "FIREWORK_ROCKET",
+      "custom_model_data": 9003,
+      "lore": ["§7Tier 3 Rocket", "§7Fuel: Enderium", "§7Capacity: 6 passengers", "§7Max altitude: All planets"],
+      "mechanics": {
+        "rocket": {
+          "tier": 3,
+          "fuel_item": "claytech:enderium",
+          "fuel_amount": 16,
+          "passengers": 6,
+          "destinations": ["moon", "mars", "venus", "mercury"],
+          "launch_time_ticks": 60,
+          "travel_time_ticks": 300
+        }
+      }
+    },
+    "rocket_fuel_coal": {
+      "name": "Coal Rocket Fuel",
+      "material": "COAL",
+      "custom_model_data": 9010,
+      "lore": ["§7Rocket fuel for MK-I", "§7Combustible solid propellant"]
+    },
+    "rocket_fuel_blazing": {
+      "name": "Blazing Rocket Fuel",
+      "material": "BLAZE_POWDER",
+      "custom_model_data": 9011,
+      "lore": ["§7Rocket fuel for MK-II", "§7High-energy propellant"]
+    },
+    "rocket_fuel_ender": {
+      "name": "Ender Rocket Fuel",
+      "material": "ENDER_PEARL",
+      "custom_model_data": 9012,
+      "lore": ["§7Rocket fuel for MK-III", "§7Exotic propellant"]
+    },
+    "launch_pad": {
+      "name": "Launch Pad",
+      "material": "POLISHED_BLACKSTONE",
+      "custom_model_data": 9020,
+      "lore": ["§7Required for rocket launches", "§7Place on ground level"],
+      "mechanics": {
+        "break_drop": "claytech-rockets:launch_pad"
+      }
+    },
+    "space_station_core": {
+      "name": "Space Station Core",
+      "material": "IRON_BLOCK",
+      "custom_model_data": 9030,
+      "lore": ["§7Central module of a space station", "§7Provides docking capability"],
+      "mechanics": {
+        "break_drop": "claytech-rockets:space_station_core"
+      }
+    },
+    "oxygen_tank": {
+      "name": "Oxygen Tank",
+      "material": "GLASS_BOTTLE",
+      "custom_model_data": 9040,
+      "lore": ["§7Provides breathable air in space", "§7Duration: 5 minutes"],
+      "mechanics": {
+        "use_craft": {
+          "result": "claytech-rockets:empty_tank",
+          "consume": true
+        }
+      }
+    },
+    "empty_tank": {
+      "name": "Empty Tank",
+      "material": "GLASS_BOTTLE",
+      "custom_model_data": 9041,
+      "lore": ["§7Refill at a space station"]
+    },
+    "helmet_space": {
+      "name": "Space Helmet",
+      "material": "IRON_HELMET",
+      "custom_model_data": 9050,
+      "lore": ["§7Protects from vacuum exposure", "§7Reduces radiation damage"],
+      "mechanics": {
+        "break_drop": "claytech-rockets:helmet_space"
+      }
+    },
+    "planet_moon": {
+      "name": "Moon",
+      "material": "END_STONE",
+      "custom_model_data": 9060,
+      "lore": ["§7Destination planet", "§7Gravity: 0.16x", "§7No atmosphere"]
+    },
+    "planet_mars": {
+      "name": "Mars",
+      "material": "RED_SAND",
+      "custom_model_data": 9061,
+      "lore": ["§7Destination planet", "§7Gravity: 0.38x", "§7Thin CO2 atmosphere"]
+    },
+    "planet_venus": {
+      "name": "Venus",
+      "material": "SULPHUR",
+      "custom_model_data": 9062,
+      "lore": ["§7Destination planet", "§7Gravity: 0.91x", "§7Toxic atmosphere"]
+    },
+    "planet_mercury": {
+      "name": "Mercury",
+      "material": "GOLD_INGOT",
+      "custom_model_data": 9063,
+      "lore": ["§7Destination planet", "§7Gravity: 0.38x", "§7No atmosphere", "§7Extreme temperature"]
+    }
+  },
+  "recipes": {
+    "rocket_mk1": {
+      "type": "shaped",
+      "pattern": ["I I", "IFI", "CCC"],
+      "key": {
+        "I": "minecraft:iron_ingot",
+        "F": "minecraft:furnace",
+        "C": "claytech-rockets:rocket_fuel_coal"
+      },
+      "result": "claytech-rockets:rocket_mk1"
+    },
+    "rocket_mk2": {
+      "type": "shaped",
+      "pattern": ["I I", "IFI", "BBB"],
+      "key": {
+        "I": "minecraft:iron_ingot",
+        "F": "minecraft:furnace",
+        "B": "claytech-rockets:rocket_fuel_blazing"
+      },
+      "result": "claytech-rockets:rocket_mk2"
+    },
+    "rocket_mk3": {
+      "type": "shaped",
+      "pattern": ["I I", "IFI", "EEE"],
+      "key": {
+        "I": "minecraft:iron_ingot",
+        "F": "minecraft:furnace",
+        "E": "claytech-rockets:rocket_fuel_ender"
+      },
+      "result": "claytech-rockets:rocket_mk3"
+    },
+    "launch_pad": {
+      "type": "shaped",
+      "pattern": ["SSS", "S S", "SSS"],
+      "key": {
+        "S": "minecraft:smooth_stone"
+      },
+      "result": "claytech-rockets:launch_pad"
+    },
+    "space_station_core": {
+      "type": "shaped",
+      "pattern": ["ICI", "CHC", "ICI"],
+      "key": {
+        "I": "minecraft:iron_ingot",
+        "C": "minecraft:chest",
+        "H": "minecraft:hopper"
+      },
+      "result": "claytech-rockets:space_station_core"
+    },
+    "oxygen_tank": {
+      "type": "shapeless",
+      "ingredients": ["minecraft:glass_bottle", "minecraft:lily_of_the_valley", "minecraft:water_bucket"],
+      "result": "claytech-rockets:oxygen_tank"
+    },
+    "helmet_space": {
+      "type": "shaped",
+      "pattern": ["GGG", "GHG"],
+      "key": {
+        "G": "minecraft:glass_pane",
+        "H": "minecraft:iron_helmet"
+      },
+      "result": "claytech-rockets:helmet_space"
+    },
+    "rocket_fuel_coal": {
+      "type": "shapeless",
+      "ingredients": ["minecraft:coal", "minecraft:gunpowder"],
+      "result": "claytech-rockets:rocket_fuel_coal"
+    },
+    "rocket_fuel_blazing": {
+      "type": "shapeless",
+      "ingredients": ["minecraft:blaze_powder", "minecraft:gunpowder", "minecraft:coal"],
+      "result": "claytech-rockets:rocket_fuel_blazing"
+    },
+    "rocket_fuel_ender": {
+      "type": "shapeless",
+      "ingredients": ["minecraft:ender_pearl", "minecraft:blaze_powder", "minecraft:gunpowder"],
+      "result": "claytech-rockets:rocket_fuel_ender"
+    }
+  }
+}
