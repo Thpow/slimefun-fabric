@@ -1,4958 +1,5124 @@
 {
- "id": "foxymachines",
- "name": "FoxyMachines",
+  "id": "foxymachines",
+  "name": "FoxyMachines",
   "description": "Machines, tools, and weapons. This server-side port supports the staffs, healing bow, Acri Arcum, berry trimmer, fill/sponge wands, position selector, improvement forge, potion mixer, gold refinery, forcefield dome, remote controller, sword effects, and sacrificial altar drops. Ghost blocks and upstream custom mob/boss AI are omitted. Chunk loaders use vanilla force-loaded chunks. Some custom machine UI controls are simplified; deviations are documented in worker-report.md.",
- "items": {
-  "ELECTRIC_WIND_STAFF": {
-   "base": "BLAZE_ROD",
-   "foxy_mechanics": {
-    "action": "wind_launch",
-    "launch_speed": 4.0,
-    "energy_cost": 0.75
-   },
-   "name": {
-    "text": "Electric Wind Staff",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Electric Wind Staff",
-    "color": 5636090
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Ride on the wind.",
-     "color": 11184810
-    },
-    {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405,
-       "obfuscated": true
+  "items": {
+    "ELECTRIC_WIND_STAFF": {
+      "base": "BLAZE_ROD",
+      "foxy_mechanics": {
+        "action": "wind_launch",
+        "launch_speed": 4.0,
+        "energy_cost": 0.75
       },
-      {
-       "text": "\u00e2\u0161\u00a1 ",
-       "color": 16777045
+      "name": {
+        "text": "Electric Wind Staff",
+        "color": 5636090
       },
-      {
-       "text": "0 / 100 J",
-       "color": 11184810
+      "name_en": {
+        "text": "Electric Wind Staff",
+        "color": 5636090
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Ride on the wind.",
+          "color": 11184810
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405,
+              "obfuscated": true
+            },
+            {
+              "text": "\u00e2\u0161\u00a1 ",
+              "color": 16777045
+            },
+            {
+              "text": "0 / 100 J",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "enchantments": [
+        {
+          "id": "unbreaking",
+          "lvl": 1
+        }
+      ]
+    },
+    "ELECTRIC_FIRE_STAFF": {
+      "base": "BLAZE_ROD",
+      "foxy_mechanics": {
+        "action": "fireball",
+        "projectile": "small",
+        "energy_cost": 0.75,
+        "speed": 2.0
+      },
+      "name": {
+        "text": "Electric Fire Staff",
+        "color": 11141120
+      },
+      "name_en": {
+        "text": "Electric Fire Staff",
+        "color": 11141120
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Create inferno.",
+          "color": 11184810
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405,
+              "obfuscated": true
+            },
+            {
+              "text": "\u00e2\u0161\u00a1 ",
+              "color": 16777045
+            },
+            {
+              "text": "0 / 100 J",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "enchantments": [
+        {
+          "id": "unbreaking",
+          "lvl": 1
+        }
+      ]
+    },
+    "ELECTRIC_FIRE_STAFF_II": {
+      "base": "BLAZE_ROD",
+      "foxy_mechanics": {
+        "action": "fireball",
+        "projectile": "large",
+        "energy_cost": 1.5,
+        "speed": 2.0
+      },
+      "name": {
+        "parts": [
+          {
+            "text": "Electric Fire Staff ",
+            "color": 11141120
+          },
+          {
+            "text": "- ",
+            "color": 11184810
+          },
+          {
+            "text": "II",
+            "color": 16777045
+          }
+        ]
+      },
+      "name_en": {
+        "parts": [
+          {
+            "text": "Electric Fire Staff ",
+            "color": 11141120
+          },
+          {
+            "text": "- ",
+            "color": 11184810
+          },
+          {
+            "text": "II",
+            "color": 16777045
+          }
+        ]
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Fire, fire, fire!",
+          "color": 11184810
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405,
+              "obfuscated": true
+            },
+            {
+              "text": "\u00e2\u0161\u00a1 ",
+              "color": 16777045
+            },
+            {
+              "text": "0 / 200 J",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "enchantments": [
+        {
+          "id": "unbreaking",
+          "lvl": 1
+        }
+      ]
+    },
+    "HEALING_BOW": {
+      "base": "BOW",
+      "name": {
+        "text": "Healing Bow",
+        "color": 11141120
+      },
+      "name_en": {
+        "text": "Healing Bow",
+        "color": 11141120
+      },
+      "lore_en": [
+        {
+          "text": "Healing II",
+          "color": 16733525
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "Finally a support weapon.",
+          "color": 5592405
+        }
+      ]
+    },
+    "REINFORCED_STRING": {
+      "base": "STRING",
+      "name": {
+        "text": "Reinforced String",
+        "color": 5636090
+      },
+      "name_en": {
+        "text": "Reinforced String",
+        "color": 5636090
       }
-     ]
-    }
-   ],
-   "enchantments": [
-    {
-     "id": "unbreaking",
-     "lvl": 1
-    }
-   ]
-  },
-  "ELECTRIC_FIRE_STAFF": {
-   "base": "BLAZE_ROD",
-   "foxy_mechanics": {
-    "action": "fireball",
-    "projectile": "small",
-    "energy_cost": 0.75,
-    "speed": 2.0
-   },
-   "name": {
-    "text": "Electric Fire Staff",
-    "color": 11141120
-   },
-   "name_en": {
-    "text": "Electric Fire Staff",
-    "color": 11141120
-   },
-   "lore_en": [
-    {
-     "text": ""
     },
-    {
-     "text": "Create inferno.",
-     "color": 11184810
+    "IMPROVEMENT_FORGE": {
+      "base": "SMITHING_TABLE",
+      "name": {
+        "text": "Improvement Forge",
+        "color": 5636090
+      },
+      "name_en": {
+        "text": "Improvement Forge",
+        "color": 5636090
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Used to improve Slimefun tools, weapons and armor.",
+          "color": 11184810
+        },
+        {
+          "text": ""
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405
+            },
+            {
+              "text": "End-Game Machine",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405
+            },
+            {
+              "text": "\u00e2\u0161\u00a1 ",
+              "color": 16777045
+            },
+            {
+              "text": "128 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ]
     },
-    {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405,
-       "obfuscated": true
+    "IMPROVEMENT_CORE": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Improvement Core",
+        "color": 5635925
       },
-      {
-       "text": "\u00e2\u0161\u00a1 ",
-       "color": 16777045
+      "name_en": {
+        "text": "Improvement Core",
+        "color": 5635925
       },
-      {
-       "text": "0 / 100 J",
-       "color": 11184810
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Combine it with a tool in Improvement Forge to improve it.",
+          "color": 11184810
+        }
+      ],
+      "texture": "faff2eb498e5c6a04484f0c9f785b448479ab213df95ec91176a308a12add70"
+    },
+    "POTION_MIXER": {
+      "base": "BREWING_STAND",
+      "name": {
+        "text": "Potion Mixer",
+        "color": 5636090
+      },
+      "name_en": {
+        "text": "Potion Mixer",
+        "color": 5636090
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Used to mix potions.",
+          "color": 11184810
+        },
+        {
+          "text": ""
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405
+            },
+            {
+              "text": "Good Machine",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405
+            },
+            {
+              "text": "\u00e2\u0161\u00a1 ",
+              "color": 16777045
+            },
+            {
+              "text": "28 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ]
+    },
+    "ELECTRIC_GOLD_REFINERY": {
+      "base": "GOLD_BLOCK",
+      "name": {
+        "text": "Electric Gold Refinery",
+        "color": 5636090
+      },
+      "name_en": {
+        "text": "Electric Gold Refinery",
+        "color": 5636090
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Refines gold dust to gold ingots.",
+          "color": 11184810
+        },
+        {
+          "text": ""
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405
+            },
+            {
+              "text": "End-Game Machine",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405
+            },
+            {
+              "text": "\u00e2\u0161\u00a1 ",
+              "color": 16777045
+            },
+            {
+              "text": "36 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ]
+    },
+    "CHUNK_LOADER": {
+      "base": "BEACON",
+      "name": {
+        "text": "Chunk Loader",
+        "color": 5636090
+      },
+      "name_en": {
+        "text": "Chunk Loader",
+        "color": 5636090
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Keeps chunk loaded.",
+          "color": 11184810
+        }
+      ]
+    },
+    "STABILIZED_BLISTERING_BLOCK": {
+      "base": "SNOW_BLOCK",
+      "name": {
+        "text": "Stabilized Blistering Block",
+        "color": 5636090
+      },
+      "name_en": {
+        "text": "Stabilized Blistering Block",
+        "color": 5636090
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "A stable material.",
+          "color": 11184810
+        }
+      ]
+    },
+    "BOOSTED_RAIL": {
+      "base": "RAIL",
+      "name": {
+        "text": "Boosted Rail",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Boosted Rail",
+        "color": 16777215
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Supports 2.5x the speed.",
+          "color": 11184810
+        }
+      ]
+    },
+    "BOOSTED_ACTIVATOR_RAIL": {
+      "base": "ACTIVATOR_RAIL",
+      "name": {
+        "text": "Boosted Activator Rail",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Boosted Activator Rail",
+        "color": 16777215
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Supports 2.5x the speed.",
+          "color": 11184810
+        }
+      ]
+    },
+    "BOOSTED_DETECTOR_RAIL": {
+      "base": "DETECTOR_RAIL",
+      "name": {
+        "text": "Boosted Detector Rail",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Boosted Detector Rail",
+        "color": 16777215
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Supports 2.5x the speed.",
+          "color": 11184810
+        }
+      ]
+    },
+    "BOOSTED_POWERED_RAIL": {
+      "base": "POWERED_RAIL",
+      "name": {
+        "text": "Boosted Powered Rail",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Boosted Powered Rail",
+        "color": 16777215
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Supports 2.5x the speed.",
+          "color": 11184810
+        }
+      ]
+    },
+    "BERRY_BUSH_TRIMMER": {
+      "base": "SHEARS",
+      "name": {
+        "text": "Sweet Berry Bush Trimmer",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Sweet Berry Bush Trimmer",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Removes thorns from sweet berry bushes.",
+          "color": 11184810
+        }
+      ]
+    },
+    "FORCEFIELD_DOME": {
+      "base": "OBSERVER",
+      "name": {
+        "text": "Forcefield Dome",
+        "color": 11141120
+      },
+      "name_en": {
+        "text": "Forcefield Dome",
+        "color": 11141120
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "When powered, creates a protective barrier",
+          "color": 11184810
+        },
+        {
+          "text": "with a 32-block radius.",
+          "color": 11184810
+        },
+        {
+          "text": "Will revert once unpowered or broken",
+          "color": 11184810
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405
+            },
+            {
+              "text": "\u00e2\u0161\u00a1 ",
+              "color": 16777045
+            },
+            {
+              "text": "6000 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ]
+    },
+    "REMOTE_CONTROLLER": {
+      "base": "NAME_TAG",
+      "name": {
+        "text": "Remote Controller",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Remote Controller",
+        "color": 16733525
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Allows you to control your Forcefield Dome from distance-",
+          "color": 11184810
+        },
+        {
+          "text": "Bind it using Shift + Right Click.",
+          "color": 11184810
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405,
+              "obfuscated": true
+            },
+            {
+              "text": "\u00e2\u0161\u00a1 ",
+              "color": 16777045
+            },
+            {
+              "text": "0 / 1000 J",
+              "color": 11184810
+            }
+          ]
+        }
+      ]
+    },
+    "FORCEFIELD_ENGINE": {
+      "base": "STRUCTURE_BLOCK",
+      "name": {
+        "text": "Forcefield Engine",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Forcefield Engine",
+        "color": 16777215
       }
-     ]
-    }
-   ],
-   "enchantments": [
-    {
-     "id": "unbreaking",
-     "lvl": 1
-    }
-   ]
-  },
-  "ELECTRIC_FIRE_STAFF_II": {
-   "base": "BLAZE_ROD",
-   "foxy_mechanics": {
-    "action": "fireball",
-    "projectile": "large",
-    "energy_cost": 1.5,
-    "speed": 2.0
-   },
-   "name": {
-    "parts": [
-     {
-      "text": "Electric Fire Staff ",
-      "color": 11141120
-     },
-     {
-      "text": "- ",
-      "color": 11184810
-     },
-     {
-      "text": "II",
-      "color": 16777045
-     }
-    ]
-   },
-   "name_en": {
-    "parts": [
-     {
-      "text": "Electric Fire Staff ",
-      "color": 11141120
-     },
-     {
-      "text": "- ",
-      "color": 11184810
-     },
-     {
-      "text": "II",
-      "color": 16777045
-     }
-    ]
-   },
-   "lore_en": [
-    {
-     "text": ""
     },
-    {
-     "text": "Fire, fire, fire!",
-     "color": 11184810
-    },
-    {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405,
-       "obfuscated": true
+    "FORCEFIELD_STABILIZER": {
+      "base": "STRUCTURE_VOID",
+      "name": {
+        "text": "Forcefield Stabilizer",
+        "color": 16777215
       },
-      {
-       "text": "\u00e2\u0161\u00a1 ",
-       "color": 16777045
-      },
-      {
-       "text": "0 / 200 J",
-       "color": 11184810
+      "name_en": {
+        "text": "Forcefield Stabilizer",
+        "color": 16777215
       }
-     ]
-    }
-   ],
-   "enchantments": [
-    {
-     "id": "unbreaking",
-     "lvl": 1
-    }
-   ]
-  },
-  "HEALING_BOW": {
-   "base": "BOW",
-   "name": {
-    "text": "Healing Bow",
-    "color": 11141120
-   },
-   "name_en": {
-    "text": "Healing Bow",
-    "color": 11141120
-   },
-   "lore_en": [
-    {
-     "text": "Healing II",
-     "color": 16733525
     },
-    {
-     "text": ""
-    },
-    {
-     "text": "Finally a support weapon.",
-     "color": 5592405
-    }
-   ]
-  },
-  "REINFORCED_STRING": {
-   "base": "STRING",
-   "name": {
-    "text": "Reinforced String",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Reinforced String",
-    "color": 5636090
-   }
-  },
-  "IMPROVEMENT_FORGE": {
-   "base": "SMITHING_TABLE",
-   "name": {
-    "text": "Improvement Forge",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Improvement Forge",
-    "color": 5636090
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Used to improve Slimefun tools, weapons and armor.",
-     "color": 11184810
-    },
-    {
-     "text": ""
-    },
-    {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405
+    "WIRELESS_TRANSMITTER": {
+      "base": "REPEATER",
+      "name": {
+        "text": "Wireless Transmitter",
+        "color": 16777215
       },
-      {
-       "text": "End-Game Machine",
-       "color": 11184810
+      "name_en": {
+        "text": "Wireless Transmitter",
+        "color": 16777215
       }
-     ]
     },
-    {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405
+    "DEMONIC_INGOT": {
+      "base": "GOLD_INGOT",
+      "name": {
+        "text": "Demonic Ingot",
+        "color": 16733525
       },
-      {
-       "text": "\u00e2\u0161\u00a1 ",
-       "color": 16777045
-      },
-      {
-       "text": "128 J/s",
-       "color": 11184810
+      "name_en": {
+        "text": "Demonic Ingot",
+        "color": 16733525
       }
-     ]
-    }
-   ]
-  },
-  "IMPROVEMENT_CORE": {
-   "base": "PLAYER_HEAD",
-   "name": {
-    "text": "Improvement Core",
-    "color": 5635925
-   },
-   "name_en": {
-    "text": "Improvement Core",
-    "color": 5635925
-   },
-   "lore_en": [
-    {
-     "text": ""
     },
-    {
-     "text": "Combine it with a tool in Improvement Forge to improve it.",
-     "color": 11184810
-    }
-   ],
-   "texture": "faff2eb498e5c6a04484f0c9f785b448479ab213df95ec91176a308a12add70"
-  },
-  "POTION_MIXER": {
-   "base": "BREWING_STAND",
-   "name": {
-    "text": "Potion Mixer",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Potion Mixer",
-    "color": 5636090
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Used to mix potions.",
-     "color": 11184810
-    },
-    {
-     "text": ""
-    },
-    {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405
+    "DEMONIC_PLATE": {
+      "base": "LIGHT_WEIGHTED_PRESSURE_PLATE",
+      "name": {
+        "text": "Demonic Plate",
+        "color": 16733525
       },
-      {
-       "text": "Good Machine",
-       "color": 11184810
+      "name_en": {
+        "text": "Demonic Plate",
+        "color": 16733525
       }
-     ]
     },
-    {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405
+    "AQUATIC_NETHERITE_INGOT": {
+      "base": "NETHERITE_INGOT",
+      "name": {
+        "text": "Aquatic Netherite Ingot",
+        "color": 5636090
       },
-      {
-       "text": "\u00e2\u0161\u00a1 ",
-       "color": 16777045
-      },
-      {
-       "text": "28 J/s",
-       "color": 11184810
+      "name_en": {
+        "text": "Aquatic Netherite Ingot",
+        "color": 5636090
       }
-     ]
-    }
-   ]
-  },
-  "ELECTRIC_GOLD_REFINERY": {
-   "base": "GOLD_BLOCK",
-   "name": {
-    "text": "Electric Gold Refinery",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Electric Gold Refinery",
-    "color": 5636090
-   },
-   "lore_en": [
-    {
-     "text": ""
     },
-    {
-     "text": "Refines gold dust to gold ingots.",
-     "color": 11184810
-    },
-    {
-     "text": ""
-    },
-    {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405
+    "DAMIENIUM": {
+      "base": "GOLD_INGOT",
+      "name": {
+        "text": "Damienium",
+        "color": 5635925
       },
-      {
-       "text": "End-Game Machine",
-       "color": 11184810
+      "name_en": {
+        "text": "Damienium",
+        "color": 5635925
       }
-     ]
     },
-    {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405
+    "SWEET_INGOT": {
+      "base": "GOLD_INGOT",
+      "name": {
+        "text": "Sweet Ingot",
+        "color": 16777045
       },
-      {
-       "text": "\u00e2\u0161\u00a1 ",
-       "color": 16777045
-      },
-      {
-       "text": "36 J/s",
-       "color": 11184810
+      "name_en": {
+        "text": "Sweet Ingot",
+        "color": 16777045
       }
-     ]
-    }
-   ]
-  },
-  "CHUNK_LOADER": {
-   "base": "BEACON",
-   "name": {
-    "text": "Chunk Loader",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Chunk Loader",
-    "color": 5636090
-   },
-   "lore_en": [
-    {
-     "text": ""
     },
-    {
-     "text": "Keeps chunk loaded.",
-     "color": 11184810
-    }
-   ]
-  },
-  "STABILIZED_BLISTERING_BLOCK": {
-   "base": "SNOW_BLOCK",
-   "name": {
-    "text": "Stabilized Blistering Block",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Stabilized Blistering Block",
-    "color": 5636090
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "A stable material.",
-     "color": 11184810
-    }
-   ]
-  },
-  "BOOSTED_RAIL": {
-   "base": "RAIL",
-   "name": {
-    "text": "Boosted Rail",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Boosted Rail",
-    "color": 16777215
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Supports 2.5x the speed.",
-     "color": 11184810
-    }
-   ]
-  },
-  "BOOSTED_ACTIVATOR_RAIL": {
-   "base": "ACTIVATOR_RAIL",
-   "name": {
-    "text": "Boosted Activator Rail",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Boosted Activator Rail",
-    "color": 16777215
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Supports 2.5x the speed.",
-     "color": 11184810
-    }
-   ]
-  },
-  "BOOSTED_DETECTOR_RAIL": {
-   "base": "DETECTOR_RAIL",
-   "name": {
-    "text": "Boosted Detector Rail",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Boosted Detector Rail",
-    "color": 16777215
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Supports 2.5x the speed.",
-     "color": 11184810
-    }
-   ]
-  },
-  "BOOSTED_POWERED_RAIL": {
-   "base": "POWERED_RAIL",
-   "name": {
-    "text": "Boosted Powered Rail",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Boosted Powered Rail",
-    "color": 16777215
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Supports 2.5x the speed.",
-     "color": 11184810
-    }
-   ]
-  },
-  "BERRY_BUSH_TRIMMER": {
-   "base": "SHEARS",
-   "name": {
-    "text": "Sweet Berry Bush Trimmer",
-    "color": 16777045
-   },
-   "name_en": {
-    "text": "Sweet Berry Bush Trimmer",
-    "color": 16777045
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Removes thorns from sweet berry bushes.",
-     "color": 11184810
-    }
-   ]
-  },
-  "FORCEFIELD_DOME": {
-   "base": "OBSERVER",
-   "name": {
-    "text": "Forcefield Dome",
-    "color": 11141120
-   },
-   "name_en": {
-    "text": "Forcefield Dome",
-    "color": 11141120
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "When powered, creates a protective barrier",
-     "color": 11184810
-    },
-    {
-     "text": "with a 32-block radius.",
-     "color": 11184810
-    },
-    {
-     "text": "Will revert once unpowered or broken",
-     "color": 11184810
-    },
-    {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405
+    "SWEETENED_SWEET_INGOT": {
+      "base": "GOLD_INGOT",
+      "name": {
+        "text": "Sweetened Sweet Ingot",
+        "color": 16777045
       },
-      {
-       "text": "\u00e2\u0161\u00a1 ",
-       "color": 16777045
-      },
-      {
-       "text": "6000 J/s",
-       "color": 11184810
+      "name_en": {
+        "text": "Sweetened Sweet Ingot",
+        "color": 16777045
       }
-     ]
-    }
-   ]
-  },
-  "REMOTE_CONTROLLER": {
-   "base": "NAME_TAG",
-   "name": {
-    "text": "Remote Controller",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Remote Controller",
-    "color": 16733525
-   },
-   "lore_en": [
-    {
-     "text": ""
     },
-    {
-     "text": "Allows you to control your Forcefield Dome from distance-",
-     "color": 11184810
-    },
-    {
-     "text": "Bind it using Shift + Right Click.",
-     "color": 11184810
-    },
-    {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405,
-       "obfuscated": true
+    "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS": {
+      "base": "POLISHED_BLACKSTONE_BRICKS",
+      "name": {
+        "text": "Sacrificial Blackstone Bricks",
+        "color": 16777215
       },
-      {
-       "text": "\u00e2\u0161\u00a1 ",
-       "color": 16777045
+      "name_en": {
+        "text": "Sacrificial Blackstone Bricks",
+        "color": 16777215
       },
-      {
-       "text": "0 / 1000 J",
-       "color": 11184810
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Used as a part of Sacrificial Altar.",
+          "color": 11184810
+        }
+      ]
+    },
+    "SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_WALL": {
+      "base": "POLISHED_BLACKSTONE_BRICK_WALL",
+      "name": {
+        "text": "Sacrificial Blackstone Brick Wall",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Sacrificial Blackstone Brick Wall",
+        "color": 16777215
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Used as a part of Sacrificial Altar.",
+          "color": 11184810
+        }
+      ]
+    },
+    "SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_STAIRS": {
+      "base": "POLISHED_BLACKSTONE_BRICK_STAIRS",
+      "name": {
+        "text": "Sacrificial Blackstone Brick Stairs",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Sacrificial Blackstone Brick Stairs",
+        "color": 16777215
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Used as a part of Sacrificial Altar.",
+          "color": 11184810
+        }
+      ]
+    },
+    "SACRIFICIAL_ALTAR_SOUL_TORCH": {
+      "base": "SOUL_TORCH",
+      "name": {
+        "text": "Sacrificial Soul Torch",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Sacrificial Soul Torch",
+        "color": 16777215
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Used as a part of Sacrificial Altar.",
+          "color": 11184810
+        }
+      ]
+    },
+    "SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE": {
+      "base": "POLISHED_BLACKSTONE_PRESSURE_PLATE",
+      "name": {
+        "text": "Sacrificial Mat",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Sacrificial Mat",
+        "color": 16777215
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Used as a part of Sacrificial Altar.",
+          "color": 11184810
+        }
+      ]
+    },
+    "CURSED_RABBIT_PAW": {
+      "base": "RABBIT_FOOT",
+      "name": {
+        "text": "Cursed Rabbit Paw",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Cursed Rabbit Paw",
+        "color": 16733525
       }
-     ]
-    }
-   ]
-  },
-  "FORCEFIELD_ENGINE": {
-   "base": "STRUCTURE_BLOCK",
-   "name": {
-    "text": "Forcefield Engine",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Forcefield Engine",
-    "color": 16777215
-   }
-  },
-  "FORCEFIELD_STABILIZER": {
-   "base": "STRUCTURE_VOID",
-   "name": {
-    "text": "Forcefield Stabilizer",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Forcefield Stabilizer",
-    "color": 16777215
-   }
-  },
-  "WIRELESS_TRANSMITTER": {
-   "base": "REPEATER",
-   "name": {
-    "text": "Wireless Transmitter",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Wireless Transmitter",
-    "color": 16777215
-   }
-  },
-  "DEMONIC_INGOT": {
-   "base": "GOLD_INGOT",
-   "name": {
-    "text": "Demonic Ingot",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Demonic Ingot",
-    "color": 16733525
-   }
-  },
-  "DEMONIC_PLATE": {
-   "base": "LIGHT_WEIGHTED_PRESSURE_PLATE",
-   "name": {
-    "text": "Demonic Plate",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Demonic Plate",
-    "color": 16733525
-   }
-  },
-  "AQUATIC_NETHERITE_INGOT": {
-   "base": "NETHERITE_INGOT",
-   "name": {
-    "text": "Aquatic Netherite Ingot",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Aquatic Netherite Ingot",
-    "color": 5636090
-   }
-  },
-  "DAMIENIUM": {
-   "base": "GOLD_INGOT",
-   "name": {
-    "text": "Damienium",
-    "color": 5635925
-   },
-   "name_en": {
-    "text": "Damienium",
-    "color": 5635925
-   }
-  },
-  "SWEET_INGOT": {
-   "base": "GOLD_INGOT",
-   "name": {
-    "text": "Sweet Ingot",
-    "color": 16777045
-   },
-   "name_en": {
-    "text": "Sweet Ingot",
-    "color": 16777045
-   }
-  },
-  "SWEETENED_SWEET_INGOT": {
-   "base": "GOLD_INGOT",
-   "name": {
-    "text": "Sweetened Sweet Ingot",
-    "color": 16777045
-   },
-   "name_en": {
-    "text": "Sweetened Sweet Ingot",
-    "color": 16777045
-   }
-  },
-  "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS": {
-   "base": "POLISHED_BLACKSTONE_BRICKS",
-   "name": {
-    "text": "Sacrificial Blackstone Bricks",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Sacrificial Blackstone Bricks",
-    "color": 16777215
-   },
-   "lore_en": [
-    {
-     "text": ""
     },
-    {
-     "text": "Used as a part of Sacrificial Altar.",
-     "color": 11184810
-    }
-   ]
-  },
-  "SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_WALL": {
-   "base": "POLISHED_BLACKSTONE_BRICK_WALL",
-   "name": {
-    "text": "Sacrificial Blackstone Brick Wall",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Sacrificial Blackstone Brick Wall",
-    "color": 16777215
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Used as a part of Sacrificial Altar.",
-     "color": 11184810
-    }
-   ]
-  },
-  "SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_STAIRS": {
-   "base": "POLISHED_BLACKSTONE_BRICK_STAIRS",
-   "name": {
-    "text": "Sacrificial Blackstone Brick Stairs",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Sacrificial Blackstone Brick Stairs",
-    "color": 16777215
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Used as a part of Sacrificial Altar.",
-     "color": 11184810
-    }
-   ]
-  },
-  "SACRIFICIAL_ALTAR_SOUL_TORCH": {
-   "base": "SOUL_TORCH",
-   "name": {
-    "text": "Sacrificial Soul Torch",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Sacrificial Soul Torch",
-    "color": 16777215
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Used as a part of Sacrificial Altar.",
-     "color": 11184810
-    }
-   ]
-  },
-  "SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE": {
-   "base": "POLISHED_BLACKSTONE_PRESSURE_PLATE",
-   "name": {
-    "text": "Sacrificial Mat",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Sacrificial Mat",
-    "color": 16777215
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Used as a part of Sacrificial Altar.",
-     "color": 11184810
-    }
-   ]
-  },
-  "CURSED_RABBIT_PAW": {
-   "base": "RABBIT_FOOT",
-   "name": {
-    "text": "Cursed Rabbit Paw",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Cursed Rabbit Paw",
-    "color": 16733525
-   }
-  },
-  "HUMAN_SKULL": {
-   "base": "SKELETON_SKULL",
-   "name": {
-    "text": "Human Skull",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Human Skull",
-    "color": 16733525
-   }
-  },
-  "BLOOD_INFUSED_SKULL": {
-   "base": "PLAYER_HEAD",
-   "name": {
-    "text": "Blood Infused Skull",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Blood Infused Skull",
-    "color": 16733525
-   },
-   "texture": "daa4e2294df370b9a50cb924cdda78f740b0fbaf5a687106178505c80a79addc"
-  },
-  "BLOOD": {
-   "base": "REDSTONE",
-   "name": {
-    "text": "Blood",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Blood",
-    "color": 16733525
-   }
-  },
-  "UNHOLY_WITHER_SKELETON_BONE": {
-   "base": "BONE",
-   "name": {
-    "text": "Unholy Wither Skeleton Bone",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Unholy Wither Skeleton Bone",
-    "color": 16733525
-   }
-  },
-  "PURIFIED_BONE": {
-   "base": "BONE",
-   "name": {
-    "text": "Purified Bone",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Purified Bone",
-    "color": 5636090
-   }
-  },
-  "PURE_BONE_DUST": {
-   "base": "BONE_MEAL",
-   "name": {
-    "text": "Pure Bone Dust",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Pure Bone Dust",
-    "color": 5636090
-   }
-  },
-  "BUCKET_OF_BLOOD": {
-   "base": "LAVA_BUCKET",
-   "name": {
-    "text": "Bucket of Blood",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Bucket of Blood",
-    "color": 16733525
-   }
-  },
-  "POSEIDONS_FISHING_ROD": {
-   "base": "FISHING_ROD",
-   "name": {
-    "text": "Poseidon's Fishing Rod",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Poseidon's Fishing Rod",
-    "color": 5636090
-   },
-   "lore_en": [
-    {
-     "text": "Poseidon's Blessing",
-     "color": 11184810
-    },
-    {
-     "text": ""
-    },
-    {
-     "text": "Can catch special items.",
-     "color": 11184810
-    }
-   ],
-   "enchantments": [
-    {
-     "id": "luck_of_the_sea",
-     "lvl": 5
-    },
-    {
-     "id": "lure",
-     "lvl": 3
-    }
-   ]
-  },
-  "POSEIDONS_BLESSING": {
-   "base": "HEART_OF_THE_SEA",
-   "name": {
-    "text": "Poseidon's Blessing",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Poseidon's Blessing",
-    "color": 5636090
-   }
-  },
-  "CURSED_SWORD": {
-   "base": "NETHERITE_SWORD",
-   "name": {
-    "text": "Cursed Sword",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Cursed Sword",
-    "color": 16733525
-   },
-   "lore_en": [
-    {
-     "text": "Life Steal I",
-     "color": 11184810
-    },
-    {
-     "text": "Armor Penetration I",
-     "color": 11184810
-    },
-    {
-     "text": ""
-    },
-    {
-     "text": "Confuses enemies. Increases damage.",
-     "color": 11184810
-    },
-    {
-     "text": "Can negatively affect wielder.",
-     "color": 11184810
-    }
-   ]
-  },
-  "CELESTIAL_SWORD": {
-   "base": "NETHERITE_SWORD",
-   "name": {
-    "text": "Celestial Sword",
-    "color": 16777045
-   },
-   "name_en": {
-    "text": "Celestial Sword",
-    "color": 16777045
-   },
-   "lore_en": [
-    {
-     "text": "Divine Smite II",
-     "color": 11184810
-    },
-    {
-     "text": "Armor Penetration V",
-     "color": 11184810
-    }
-   ]
-  },
-  "ELUCIDATOR": {
-   "base": "NETHERITE_SWORD",
-   "name": {
-    "text": "Elucidator",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Elucidator",
-    "color": 5636090
-   },
-   "lore_en": [
-    {
-     "text": "Damage III",
-     "color": 11184810
-    },
-    {
-     "text": "Life Steal II",
-     "color": 11184810
-    },
-    {
-     "text": "Armor Penetration II",
-     "color": 11184810
-    },
-    {
-     "text": "Overheal",
-     "color": 11184810
-    }
-   ],
-   "enchantments": [
-    {
-     "id": "sharpness",
-     "lvl": 10
-    },
-    {
-     "id": "looting",
-     "lvl": 5
-    }
-   ]
-  },
-  "MAGIC_LUMP_4": {
-   "base": "GOLD_NUGGET",
-   "name": {
-    "parts": [
-     {
-      "text": "Magical Lump ",
-      "color": 16755200
-     },
-     {
-      "text": "- ",
-      "color": 11184810
-     },
-     {
-      "text": "IV",
-      "color": 16777045
-     }
-    ]
-   },
-   "name_en": {
-    "parts": [
-     {
-      "text": "Magical Lump ",
-      "color": 16755200
-     },
-     {
-      "text": "- ",
-      "color": 11184810
-     },
-     {
-      "text": "IV",
-      "color": 16777045
-     }
-    ]
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Tier: IV",
-     "color": 16733525,
-     "italic": true
-    }
-   ]
-  },
-  "MAGIC_LUMP_5": {
-   "base": "GOLD_NUGGET",
-   "name": {
-    "parts": [
-     {
-      "text": "Magical Lump ",
-      "color": 16755200
-     },
-     {
-      "text": "- ",
-      "color": 11184810
-     },
-     {
-      "text": "V",
-      "color": 16777045
-     }
-    ]
-   },
-   "name_en": {
-    "parts": [
-     {
-      "text": "Magical Lump ",
-      "color": 16755200
-     },
-     {
-      "text": "- ",
-      "color": 11184810
-     },
-     {
-      "text": "V",
-      "color": 16777045
-     }
-    ]
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Tier: V",
-     "color": 16733525,
-     "italic": true
-    }
-   ]
-  },
-  "AQUATIC_HELMET": {
-   "base": "NETHERITE_HELMET",
-   "name": {
-    "text": "Aquatic Helmet",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Aquatic Helmet",
-    "color": 5636090
-   },
-   "lore_en": [
-    {
-     "text": "Water Breathing",
-     "color": 11184810
-    },
-    {
-     "text": "Darkvision",
-     "color": 11184810
-    }
-   ],
-   "class": "SlimefunArmorPiece",
-   "enchantments": [
-    {
-     "id": "protection",
-     "lvl": 5
-    },
-    {
-     "id": "aqua_affinity",
-     "lvl": 1
-    },
-    {
-     "id": "respiration",
-     "lvl": 5
-    },
-    {
-     "id": "depth_strider",
-     "lvl": 5
-    }
-   ],
-   "armor_effects": [
-    {
-     "effect": "water_breathing",
-     "duration": 300,
-     "level": 1
-    },
-    {
-     "effect": "night_vision",
-     "duration": 500,
-     "level": 1
-    }
-   ]
-  },
-  "RESISTANT_CHESTPLATE": {
-   "base": "NETHERITE_CHESTPLATE",
-   "name": {
-    "text": "Resistant Chestplate",
-    "color": 5635925
-   },
-   "name_en": {
-    "text": "Resistant Chestplate",
-    "color": 5635925
-   },
-   "lore_en": [
-    {
-     "text": "Resistance I",
-     "color": 11184810
-    },
-    {
-     "text": "Regeneration I",
-     "color": 11184810
-    }
-   ],
-   "class": "SlimefunArmorPiece",
-   "enchantments": [
-    {
-     "id": "protection",
-     "lvl": 5
-    }
-   ],
-   "armor_effects": [
-    {
-     "effect": "resistance",
-     "duration": 300,
-     "level": 1
-    },
-    {
-     "effect": "regeneration",
-     "duration": 300,
-     "level": 1
-    }
-   ]
-  },
-  "FIERY_LEGGINGS": {
-   "base": "NETHERITE_LEGGINGS",
-   "name": {
-    "text": "Fiery Leggings",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Fiery Leggings",
-    "color": 16733525
-   },
-   "lore_en": [
-    {
-     "text": "Fire Aura II",
-     "color": 11184810
-    }
-   ],
-   "class": "SlimefunArmorPiece",
-   "enchantments": [
-    {
-     "id": "protection",
-     "lvl": 5
-    },
-    {
-     "id": "thorns",
-     "lvl": 6
-    }
-   ],
-   "armor_effects": [
-    {
-     "effect": "fire_resistance",
-     "duration": 300,
-     "level": 1
-    }
-   ]
-  },
-  "LIGHT_BOOTS": {
-   "base": "NETHERITE_BOOTS",
-   "name": {
-    "text": "Light Boots",
-    "color": 16777045
-   },
-   "name_en": {
-    "text": "Light Boots",
-    "color": 16777045
-   },
-   "lore_en": [
-    {
-     "text": "Jump I",
-     "color": 11184810
-    },
-    {
-     "text": "Speed I",
-     "color": 11184810
-    },
-    {
-     "text": "Lightweight",
-     "color": 11184810
-    }
-   ],
-   "class": "SlimefunArmorPiece",
-   "enchantments": [
-    {
-     "id": "protection",
-     "lvl": 5
-    },
-    {
-     "id": "feather_falling",
-     "lvl": 5
-    },
-    {
-     "id": "soul_speed",
-     "lvl": 5
-    }
-   ],
-   "armor_effects": [
-    {
-     "effect": "speed",
-     "duration": 300,
-     "level": 2
-    },
-    {
-     "effect": "jump_boost",
-     "duration": 300,
-     "level": 2
-    }
-   ]
-  },
-  "HELMET_FRAME": {
-   "base": "CHAINMAIL_HELMET",
-   "name": {
-    "text": "Aquatic Helmet Frame",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Aquatic Helmet Frame",
-    "color": 16777215
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Crafting Material",
-     "color": 11184810
-    }
-   ]
-  },
-  "RESISTANT_CHESTPLATE_FRAME": {
-   "base": "CHAINMAIL_CHESTPLATE",
-   "name": {
-    "text": "Resistant Chestplate Frame",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Resistant Chestplate Frame",
-    "color": 16777215
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Crafting Material",
-     "color": 11184810
-    }
-   ]
-  },
-  "FIERY_LEGGINGS_FRAME": {
-   "base": "CHAINMAIL_LEGGINGS",
-   "name": {
-    "text": "Fiery Leggings Frame",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Fiery Leggings Frame",
-    "color": 16777215
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Crafting Material",
-     "color": 11184810
-    }
-   ]
-  },
-  "LIGHT_BOOTS_FRAME": {
-   "base": "CHAINMAIL_BOOTS",
-   "name": {
-    "text": "Light Boots Frame",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Light Boots Frame",
-    "color": 16777215
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Crafting Material",
-     "color": 11184810
-    }
-   ]
-  },
-  "CURSED_SHARD": {
-   "base": "NETHERITE_SCRAP",
-   "name": {
-    "text": "Cursed Shard",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Cursed Shard",
-    "color": 16733525
-   },
-   "lore_en": [
-    {
-     "text": "Crafting Material",
-     "color": 11184810
-    },
-    {
-     "text": "Will reset a Quest when thrown into an Altar...",
-     "color": 11184810
-    }
-   ]
-  },
-  "CELESTIAL_SHARD": {
-   "base": "PRISMARINE_SHARD",
-   "name": {
-    "text": "Celestial Shard",
-    "color": 16777045
-   },
-   "name_en": {
-    "text": "Celestial Shard",
-    "color": 16777045
-   },
-   "lore_en": [
-    {
-     "text": "Crafting Material",
-     "color": 11184810
-    },
-    {
-     "text": "Will reset a Quest when thrown into an Altar...",
-     "color": 11184810
-    }
-   ]
-  },
-  "EQUANIMOUS_GEM": {
-   "base": "EMERALD",
-   "name": {
-    "text": "Equanimous Gem",
-    "color": 5635925
-   },
-   "name_en": {
-    "text": "Equanimous Gem",
-    "color": 5635925
-   }
-  },
-  "POLAR_FOX_HIDE": {
-   "base": "SNOWBALL",
-   "name": {
-    "text": "Polar Fox Hide",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Polar Fox Hide",
-    "color": 16777215
-   }
-  },
-  "MAGMA_ESSENCE": {
-   "base": "MAGMA_CREAM",
-   "name": {
-    "text": "Magma Essence",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Magma Essence",
-    "color": 16733525
-   }
-  },
-  "TROPICAL_FISH_SCALE": {
-   "base": "TROPICAL_FISH_SPAWN_EGG",
-   "name": {
-    "text": "Tropical Fish Scale",
-    "color": 5636090
-   },
-   "name_en": {
-    "text": "Tropical Fish Scale",
-    "color": 5636090
-   }
-  },
-  "PARROT_FEATHER": {
-   "base": "FEATHER",
-   "name": {
-    "text": "Parrot Feather",
-    "color": 5635925
-   },
-   "name_en": {
-    "text": "Parrot Feather",
-    "color": 5635925
-   }
-  },
-  "UNBREAKABLE_RUNE": {
-   "base": "FIREWORK_STAR",
-   "name": {
-    "parts": [
-     {
-      "text": "Ancient Rune ",
-      "color": 11184810
-     },
-     {
-      "text": "[",
-      "color": 5592405,
-      "bold": true
-     },
-     {
-      "text": "Unbreakable",
-      "color": 43520,
-      "bold": true
-     },
-     {
-      "text": "]",
-      "color": 5592405,
-      "bold": true
-     }
-    ]
-   },
-   "name_en": {
-    "parts": [
-     {
-      "text": "Ancient Rune ",
-      "color": 11184810
-     },
-     {
-      "text": "[",
-      "color": 5592405,
-      "bold": true
-     },
-     {
-      "text": "Unbreakable",
-      "color": 43520,
-      "bold": true
-     },
-     {
-      "text": "]",
-      "color": 5592405,
-      "bold": true
-     }
-    ]
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Drop this rune onto a dropped item to",
-     "color": 16777045
-    },
-    {
-     "parts": [
-      {
-       "text": "make it ",
-       "color": 16777045
+    "HUMAN_SKULL": {
+      "base": "SKELETON_SKULL",
+      "name": {
+        "text": "Human Skull",
+        "color": 16733525
       },
-      {
-       "text": "unbreakable",
-       "color": 43520
+      "name_en": {
+        "text": "Human Skull",
+        "color": 16733525
       }
-     ]
-    }
-   ]
-  },
-  "PIXIE_QUEEN_SPAWN_EGG": {
-   "base": "CREEPER_SPAWN_EGG",
-   "name": {
-    "text": "Pixie Queen Spawn Egg",
-    "color": 5635925
-   },
-   "name_en": {
-    "text": "Pixie Queen Spawn Egg",
-    "color": 5635925
-   }
-  },
-  "HEADLESS_HORSEMAN_SPAWN_EGG": {
-   "base": "SPIDER_SPAWN_EGG",
-   "name": {
-    "text": "Headless Horseman Spawn Egg",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Headless Horseman Spawn Egg",
-    "color": 16733525
-   }
-  },
-  "PIXIE_QUEEN_HEART": {
-   "base": "FERMENTED_SPIDER_EYE",
-   "name": {
-    "text": "Pixie Queen Heart",
-    "color": 11141120
-   },
-   "name_en": {
-    "text": "Pixie Queen Heart",
-    "color": 11141120
-   }
-  },
-  "PIXIE_DUST": {
-   "base": "SUGAR",
-   "name": {
-    "text": "Pixie Dust",
-    "color": 16777045
-   },
-   "name_en": {
-    "text": "Pixie Dust",
-    "color": 16777045
-   },
-   "lore_en": [
-    {
-     "text": ""
     },
-    {
-     "text": "Strength IV",
-     "color": 11184810
-    }
-   ],
-   "effects": [
-    {
-     "effect": "strength",
-     "duration": 1600,
-     "level": 4
-    }
-   ]
-  },
-  "VILE_PUMPKIN": {
-   "base": "CARVED_PUMPKIN",
-   "name": {
-    "text": "Vile Pumpkin",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Vile Pumpkin",
-    "color": 16733525
-   }
-  },
-  "VILE_SEEDS": {
-   "base": "MELON_SEEDS",
-   "name": {
-    "text": "Vile Seeds",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Vile Seeds",
-    "color": 16733525
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Health Boost V",
-     "color": 11184810
-    }
-   ],
-   "effects": [
-    {
-     "effect": "health_boost",
-     "duration": 2700,
-     "level": 5
-    }
-   ]
-  },
-  "ACRI_ARCUM": {
-   "base": "BOW",
-   "name": {
-    "text": "Acri Arcum",
-    "color": 16777045
-   },
-   "name_en": {
-    "text": "Acri Arcum",
-    "color": 16777045
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Damage III",
-     "color": 11184810
-    },
-    {
-     "text": "Armor Piercing II",
-     "color": 11184810
-    }
-   ],
-   "enchantments": [
-    {
-     "id": "power",
-     "lvl": 7
-    },
-    {
-     "id": "infinity",
-     "lvl": 1
-    }
-   ]
-  },
-  "GHOST_BLOCK_REMOVER": {
-   "base": "CLOCK",
-   "name": {
-    "text": "Ghost Block Remover",
-    "color": 16777045
-   },
-   "name_en": {
-    "text": "Ghost Block Remover",
-    "color": 16777045
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Right click to remove a Ghost Block.",
-     "color": 11184810
-    }
-   ]
-  },
-  "POSITION_SELECTOR": {
-   "base": "STICK",
-   "name": {
-    "text": "Position Selector",
-    "color": 16777045
-   },
-   "name_en": {
-    "text": "Position Selector",
-    "color": 16777045
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Left click a block to select primary position.",
-     "color": 11184810
-    },
-    {
-     "text": "Right click a block to select secondary position.",
-     "color": 11184810
-    },
-    {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405,
-       "obfuscated": true
+    "BLOOD_INFUSED_SKULL": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Blood Infused Skull",
+        "color": 16733525
       },
-      {
-       "text": "\u00e2\u0161\u00a1 ",
-       "color": 16777045
+      "name_en": {
+        "text": "Blood Infused Skull",
+        "color": 16733525
       },
-      {
-       "text": "0 / 200 J",
-       "color": 11184810
+      "texture": "daa4e2294df370b9a50cb924cdda78f740b0fbaf5a687106178505c80a79addc"
+    },
+    "BLOOD": {
+      "base": "REDSTONE",
+      "name": {
+        "text": "Blood",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Blood",
+        "color": 16733525
       }
-     ]
+    },
+    "UNHOLY_WITHER_SKELETON_BONE": {
+      "base": "BONE",
+      "name": {
+        "text": "Unholy Wither Skeleton Bone",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Unholy Wither Skeleton Bone",
+        "color": 16733525
+      }
+    },
+    "PURIFIED_BONE": {
+      "base": "BONE",
+      "name": {
+        "text": "Purified Bone",
+        "color": 5636090
+      },
+      "name_en": {
+        "text": "Purified Bone",
+        "color": 5636090
+      }
+    },
+    "PURE_BONE_DUST": {
+      "base": "BONE_MEAL",
+      "name": {
+        "text": "Pure Bone Dust",
+        "color": 5636090
+      },
+      "name_en": {
+        "text": "Pure Bone Dust",
+        "color": 5636090
+      }
+    },
+    "BUCKET_OF_BLOOD": {
+      "base": "LAVA_BUCKET",
+      "name": {
+        "text": "Bucket of Blood",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Bucket of Blood",
+        "color": 16733525
+      }
+    },
+    "POSEIDONS_FISHING_ROD": {
+      "base": "FISHING_ROD",
+      "name": {
+        "text": "Poseidon's Fishing Rod",
+        "color": 5636090
+      },
+      "name_en": {
+        "text": "Poseidon's Fishing Rod",
+        "color": 5636090
+      },
+      "lore_en": [
+        {
+          "text": "Poseidon's Blessing",
+          "color": 11184810
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "Can catch special items.",
+          "color": 11184810
+        }
+      ],
+      "enchantments": [
+        {
+          "id": "luck_of_the_sea",
+          "lvl": 5
+        },
+        {
+          "id": "lure",
+          "lvl": 3
+        }
+      ]
+    },
+    "POSEIDONS_BLESSING": {
+      "base": "HEART_OF_THE_SEA",
+      "name": {
+        "text": "Poseidon's Blessing",
+        "color": 5636090
+      },
+      "name_en": {
+        "text": "Poseidon's Blessing",
+        "color": 5636090
+      }
+    },
+    "CURSED_SWORD": {
+      "base": "NETHERITE_SWORD",
+      "name": {
+        "text": "Cursed Sword",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Cursed Sword",
+        "color": 16733525
+      },
+      "lore_en": [
+        {
+          "text": "Life Steal I",
+          "color": 11184810
+        },
+        {
+          "text": "Armor Penetration I",
+          "color": 11184810
+        },
+        {
+          "text": ""
+        },
+        {
+          "text": "Confuses enemies. Increases damage.",
+          "color": 11184810
+        },
+        {
+          "text": "Can negatively affect wielder.",
+          "color": 11184810
+        }
+      ]
+    },
+    "CELESTIAL_SWORD": {
+      "base": "NETHERITE_SWORD",
+      "name": {
+        "text": "Celestial Sword",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Celestial Sword",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Divine Smite II",
+          "color": 11184810
+        },
+        {
+          "text": "Armor Penetration V",
+          "color": 11184810
+        }
+      ]
+    },
+    "ELUCIDATOR": {
+      "base": "NETHERITE_SWORD",
+      "name": {
+        "text": "Elucidator",
+        "color": 5636090
+      },
+      "name_en": {
+        "text": "Elucidator",
+        "color": 5636090
+      },
+      "lore_en": [
+        {
+          "text": "Damage III",
+          "color": 11184810
+        },
+        {
+          "text": "Life Steal II",
+          "color": 11184810
+        },
+        {
+          "text": "Armor Penetration II",
+          "color": 11184810
+        },
+        {
+          "text": "Overheal",
+          "color": 11184810
+        }
+      ],
+      "enchantments": [
+        {
+          "id": "sharpness",
+          "lvl": 10
+        },
+        {
+          "id": "looting",
+          "lvl": 5
+        }
+      ]
+    },
+    "MAGIC_LUMP_4": {
+      "base": "GOLD_NUGGET",
+      "name": {
+        "parts": [
+          {
+            "text": "Magical Lump ",
+            "color": 16755200
+          },
+          {
+            "text": "- ",
+            "color": 11184810
+          },
+          {
+            "text": "IV",
+            "color": 16777045
+          }
+        ]
+      },
+      "name_en": {
+        "parts": [
+          {
+            "text": "Magical Lump ",
+            "color": 16755200
+          },
+          {
+            "text": "- ",
+            "color": 11184810
+          },
+          {
+            "text": "IV",
+            "color": 16777045
+          }
+        ]
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Tier: IV",
+          "color": 16733525,
+          "italic": true
+        }
+      ]
+    },
+    "MAGIC_LUMP_5": {
+      "base": "GOLD_NUGGET",
+      "name": {
+        "parts": [
+          {
+            "text": "Magical Lump ",
+            "color": 16755200
+          },
+          {
+            "text": "- ",
+            "color": 11184810
+          },
+          {
+            "text": "V",
+            "color": 16777045
+          }
+        ]
+      },
+      "name_en": {
+        "parts": [
+          {
+            "text": "Magical Lump ",
+            "color": 16755200
+          },
+          {
+            "text": "- ",
+            "color": 11184810
+          },
+          {
+            "text": "V",
+            "color": 16777045
+          }
+        ]
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Tier: V",
+          "color": 16733525,
+          "italic": true
+        }
+      ]
+    },
+    "AQUATIC_HELMET": {
+      "base": "NETHERITE_HELMET",
+      "name": {
+        "text": "Aquatic Helmet",
+        "color": 5636090
+      },
+      "name_en": {
+        "text": "Aquatic Helmet",
+        "color": 5636090
+      },
+      "lore_en": [
+        {
+          "text": "Water Breathing",
+          "color": 11184810
+        },
+        {
+          "text": "Darkvision",
+          "color": 11184810
+        }
+      ],
+      "class": "SlimefunArmorPiece",
+      "enchantments": [
+        {
+          "id": "protection",
+          "lvl": 5
+        },
+        {
+          "id": "aqua_affinity",
+          "lvl": 1
+        },
+        {
+          "id": "respiration",
+          "lvl": 5
+        },
+        {
+          "id": "depth_strider",
+          "lvl": 5
+        }
+      ],
+      "armor_effects": [
+        {
+          "effect": "water_breathing",
+          "duration": 300,
+          "level": 1
+        },
+        {
+          "effect": "night_vision",
+          "duration": 500,
+          "level": 1
+        }
+      ]
+    },
+    "RESISTANT_CHESTPLATE": {
+      "base": "NETHERITE_CHESTPLATE",
+      "name": {
+        "text": "Resistant Chestplate",
+        "color": 5635925
+      },
+      "name_en": {
+        "text": "Resistant Chestplate",
+        "color": 5635925
+      },
+      "lore_en": [
+        {
+          "text": "Resistance I",
+          "color": 11184810
+        },
+        {
+          "text": "Regeneration I",
+          "color": 11184810
+        }
+      ],
+      "class": "SlimefunArmorPiece",
+      "enchantments": [
+        {
+          "id": "protection",
+          "lvl": 5
+        }
+      ],
+      "armor_effects": [
+        {
+          "effect": "resistance",
+          "duration": 300,
+          "level": 1
+        },
+        {
+          "effect": "regeneration",
+          "duration": 300,
+          "level": 1
+        }
+      ]
+    },
+    "FIERY_LEGGINGS": {
+      "base": "NETHERITE_LEGGINGS",
+      "name": {
+        "text": "Fiery Leggings",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Fiery Leggings",
+        "color": 16733525
+      },
+      "lore_en": [
+        {
+          "text": "Fire Aura II",
+          "color": 11184810
+        }
+      ],
+      "class": "SlimefunArmorPiece",
+      "enchantments": [
+        {
+          "id": "protection",
+          "lvl": 5
+        },
+        {
+          "id": "thorns",
+          "lvl": 6
+        }
+      ],
+      "armor_effects": [
+        {
+          "effect": "fire_resistance",
+          "duration": 300,
+          "level": 1
+        }
+      ]
+    },
+    "LIGHT_BOOTS": {
+      "base": "NETHERITE_BOOTS",
+      "name": {
+        "text": "Light Boots",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Light Boots",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Jump I",
+          "color": 11184810
+        },
+        {
+          "text": "Speed I",
+          "color": 11184810
+        },
+        {
+          "text": "Lightweight",
+          "color": 11184810
+        }
+      ],
+      "class": "SlimefunArmorPiece",
+      "enchantments": [
+        {
+          "id": "protection",
+          "lvl": 5
+        },
+        {
+          "id": "feather_falling",
+          "lvl": 5
+        },
+        {
+          "id": "soul_speed",
+          "lvl": 5
+        }
+      ],
+      "armor_effects": [
+        {
+          "effect": "speed",
+          "duration": 300,
+          "level": 2
+        },
+        {
+          "effect": "jump_boost",
+          "duration": 300,
+          "level": 2
+        }
+      ]
+    },
+    "HELMET_FRAME": {
+      "base": "CHAINMAIL_HELMET",
+      "name": {
+        "text": "Aquatic Helmet Frame",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Aquatic Helmet Frame",
+        "color": 16777215
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Crafting Material",
+          "color": 11184810
+        }
+      ]
+    },
+    "RESISTANT_CHESTPLATE_FRAME": {
+      "base": "CHAINMAIL_CHESTPLATE",
+      "name": {
+        "text": "Resistant Chestplate Frame",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Resistant Chestplate Frame",
+        "color": 16777215
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Crafting Material",
+          "color": 11184810
+        }
+      ]
+    },
+    "FIERY_LEGGINGS_FRAME": {
+      "base": "CHAINMAIL_LEGGINGS",
+      "name": {
+        "text": "Fiery Leggings Frame",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Fiery Leggings Frame",
+        "color": 16777215
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Crafting Material",
+          "color": 11184810
+        }
+      ]
+    },
+    "LIGHT_BOOTS_FRAME": {
+      "base": "CHAINMAIL_BOOTS",
+      "name": {
+        "text": "Light Boots Frame",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Light Boots Frame",
+        "color": 16777215
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Crafting Material",
+          "color": 11184810
+        }
+      ]
+    },
+    "CURSED_SHARD": {
+      "base": "NETHERITE_SCRAP",
+      "name": {
+        "text": "Cursed Shard",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Cursed Shard",
+        "color": 16733525
+      },
+      "lore_en": [
+        {
+          "text": "Crafting Material",
+          "color": 11184810
+        },
+        {
+          "text": "Will reset a Quest when thrown into an Altar...",
+          "color": 11184810
+        }
+      ]
+    },
+    "CELESTIAL_SHARD": {
+      "base": "PRISMARINE_SHARD",
+      "name": {
+        "text": "Celestial Shard",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Celestial Shard",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Crafting Material",
+          "color": 11184810
+        },
+        {
+          "text": "Will reset a Quest when thrown into an Altar...",
+          "color": 11184810
+        }
+      ]
+    },
+    "EQUANIMOUS_GEM": {
+      "base": "EMERALD",
+      "name": {
+        "text": "Equanimous Gem",
+        "color": 5635925
+      },
+      "name_en": {
+        "text": "Equanimous Gem",
+        "color": 5635925
+      }
+    },
+    "POLAR_FOX_HIDE": {
+      "base": "SNOWBALL",
+      "name": {
+        "text": "Polar Fox Hide",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Polar Fox Hide",
+        "color": 16777215
+      }
+    },
+    "MAGMA_ESSENCE": {
+      "base": "MAGMA_CREAM",
+      "name": {
+        "text": "Magma Essence",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Magma Essence",
+        "color": 16733525
+      }
+    },
+    "TROPICAL_FISH_SCALE": {
+      "base": "TROPICAL_FISH_SPAWN_EGG",
+      "name": {
+        "text": "Tropical Fish Scale",
+        "color": 5636090
+      },
+      "name_en": {
+        "text": "Tropical Fish Scale",
+        "color": 5636090
+      }
+    },
+    "PARROT_FEATHER": {
+      "base": "FEATHER",
+      "name": {
+        "text": "Parrot Feather",
+        "color": 5635925
+      },
+      "name_en": {
+        "text": "Parrot Feather",
+        "color": 5635925
+      }
+    },
+    "UNBREAKABLE_RUNE": {
+      "base": "FIREWORK_STAR",
+      "name": {
+        "parts": [
+          {
+            "text": "Ancient Rune ",
+            "color": 11184810
+          },
+          {
+            "text": "[",
+            "color": 5592405,
+            "bold": true
+          },
+          {
+            "text": "Unbreakable",
+            "color": 43520,
+            "bold": true
+          },
+          {
+            "text": "]",
+            "color": 5592405,
+            "bold": true
+          }
+        ]
+      },
+      "name_en": {
+        "parts": [
+          {
+            "text": "Ancient Rune ",
+            "color": 11184810
+          },
+          {
+            "text": "[",
+            "color": 5592405,
+            "bold": true
+          },
+          {
+            "text": "Unbreakable",
+            "color": 43520,
+            "bold": true
+          },
+          {
+            "text": "]",
+            "color": 5592405,
+            "bold": true
+          }
+        ]
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Drop this rune onto a dropped item to",
+          "color": 16777045
+        },
+        {
+          "parts": [
+            {
+              "text": "make it ",
+              "color": 16777045
+            },
+            {
+              "text": "unbreakable",
+              "color": 43520
+            }
+          ]
+        }
+      ]
+    },
+    "PIXIE_QUEEN_SPAWN_EGG": {
+      "base": "CREEPER_SPAWN_EGG",
+      "name": {
+        "text": "Pixie Queen Spawn Egg",
+        "color": 5635925
+      },
+      "name_en": {
+        "text": "Pixie Queen Spawn Egg",
+        "color": 5635925
+      }
+    },
+    "HEADLESS_HORSEMAN_SPAWN_EGG": {
+      "base": "SPIDER_SPAWN_EGG",
+      "name": {
+        "text": "Headless Horseman Spawn Egg",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Headless Horseman Spawn Egg",
+        "color": 16733525
+      }
+    },
+    "PIXIE_QUEEN_HEART": {
+      "base": "FERMENTED_SPIDER_EYE",
+      "name": {
+        "text": "Pixie Queen Heart",
+        "color": 11141120
+      },
+      "name_en": {
+        "text": "Pixie Queen Heart",
+        "color": 11141120
+      }
+    },
+    "PIXIE_DUST": {
+      "base": "SUGAR",
+      "name": {
+        "text": "Pixie Dust",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Pixie Dust",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Strength IV",
+          "color": 11184810
+        }
+      ],
+      "effects": [
+        {
+          "effect": "strength",
+          "duration": 1600,
+          "level": 4
+        }
+      ]
+    },
+    "VILE_PUMPKIN": {
+      "base": "CARVED_PUMPKIN",
+      "name": {
+        "text": "Vile Pumpkin",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Vile Pumpkin",
+        "color": 16733525
+      }
+    },
+    "VILE_SEEDS": {
+      "base": "MELON_SEEDS",
+      "name": {
+        "text": "Vile Seeds",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Vile Seeds",
+        "color": 16733525
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Health Boost V",
+          "color": 11184810
+        }
+      ],
+      "effects": [
+        {
+          "effect": "health_boost",
+          "duration": 2700,
+          "level": 5
+        }
+      ]
+    },
+    "ACRI_ARCUM": {
+      "base": "BOW",
+      "name": {
+        "text": "Acri Arcum",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Acri Arcum",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Damage III",
+          "color": 11184810
+        },
+        {
+          "text": "Armor Piercing II",
+          "color": 11184810
+        }
+      ],
+      "enchantments": [
+        {
+          "id": "power",
+          "lvl": 7
+        },
+        {
+          "id": "infinity",
+          "lvl": 1
+        }
+      ]
+    },
+    "GHOST_BLOCK_REMOVER": {
+      "base": "CLOCK",
+      "name": {
+        "text": "Ghost Block Remover",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Ghost Block Remover",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Right click to remove a Ghost Block.",
+          "color": 11184810
+        }
+      ]
+    },
+    "POSITION_SELECTOR": {
+      "base": "STICK",
+      "name": {
+        "text": "Position Selector",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Position Selector",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Left click a block to select primary position.",
+          "color": 11184810
+        },
+        {
+          "text": "Right click a block to select secondary position.",
+          "color": 11184810
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405,
+              "obfuscated": true
+            },
+            {
+              "text": "\u00e2\u0161\u00a1 ",
+              "color": 16777045
+            },
+            {
+              "text": "0 / 200 J",
+              "color": 11184810
+            }
+          ]
+        }
+      ]
+    },
+    "FILL_WAND": {
+      "base": "BLAZE_ROD",
+      "name": {
+        "text": "Fill Wand",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Fill Wand",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Select corner points with Position Selector.",
+          "color": 11184810
+        },
+        {
+          "text": "Shift right click to select material.",
+          "color": 11184810
+        },
+        {
+          "text": "Right click to fill an area.",
+          "color": 11184810
+        },
+        {
+          "text": ""
+        },
+        {
+          "parts": [
+            {
+              "text": "Material: ",
+              "color": 11184810
+            },
+            {
+              "text": "None",
+              "color": 16777045
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405,
+              "obfuscated": true
+            },
+            {
+              "text": "\u00e2\u0161\u00a1 ",
+              "color": 16777045
+            },
+            {
+              "text": "0 / 1000 J",
+              "color": 11184810
+            }
+          ]
+        }
+      ]
+    },
+    "SPONGE_WAND": {
+      "base": "BLAZE_ROD",
+      "name": {
+        "text": "Sponge Wand",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Sponge Wand",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "text": "Select corner points with Position Selector.",
+          "color": 11184810
+        },
+        {
+          "text": "Right click to remove Water and Lava.",
+          "color": 11184810
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405,
+              "obfuscated": true
+            },
+            {
+              "text": "\u00e2\u0161\u00a1 ",
+              "color": 16777045
+            },
+            {
+              "text": "0 / 2000 J",
+              "color": 11184810
+            }
+          ]
+        }
+      ]
+    },
+    "NUCLEAR_SALT": {
+      "base": "LIME_DYE",
+      "name": {
+        "text": "Nuclear Salt",
+        "color": 5635925
+      },
+      "name_en": {
+        "text": "Nuclear Salt",
+        "color": 5635925
+      },
+      "lore_en": [
+        {
+          "text": ""
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u02dc\u00a2",
+              "color": 5635925
+            },
+            {
+              "text": " Radiation level: ",
+              "color": 11184810
+            },
+            {
+              "text": " Very High",
+              "color": 16733525
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "\u00e2\u2021\u00a8 ",
+              "color": 5592405
+            },
+            {
+              "text": "Hazmat Suit required!",
+              "color": 11141120
+            }
+          ]
+        }
+      ]
+    },
+    "COMPRESSED_SPONGE": {
+      "base": "WET_SPONGE",
+      "name": {
+        "text": "Compressed Sponge",
+        "color": 16777215
+      },
+      "name_en": {
+        "text": "Compressed Sponge",
+        "color": 16777215
+      }
     }
-   ]
   },
-  "FILL_WAND": {
-   "base": "BLAZE_ROD",
-   "name": {
-    "text": "Fill Wand",
-    "color": 16777045
-   },
-   "name_en": {
-    "text": "Fill Wand",
-    "color": 16777045
-   },
-   "lore_en": [
-    {
-     "text": ""
-    },
-    {
-     "text": "Select corner points with Position Selector.",
-     "color": 11184810
-    },
-    {
-     "text": "Shift right click to select material.",
-     "color": 11184810
-    },
-    {
-     "text": "Right click to fill an area.",
-     "color": 11184810
-    },
-    {
-     "text": ""
-    },
-    {
-     "parts": [
-      {
-       "text": "Material: ",
-       "color": 11184810
+  "groups": {
+    "foxy_materials": {
+      "key": "foxy_materials",
+      "name": {
+        "text": "Foxy Machines - Materials",
+        "color": 5636090
       },
-      {
-       "text": "None",
-       "color": 16777045
+      "icon": {
+        "item": "GOLD_INGOT"
       }
-     ]
     },
-    {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405,
-       "obfuscated": true
+    "foxy_machines": {
+      "key": "foxy_machines",
+      "name": {
+        "text": "Foxy Machines - Machines",
+        "color": 5635925
       },
-      {
-       "text": "\u00e2\u0161\u00a1 ",
-       "color": 16777045
-      },
-      {
-       "text": "0 / 1000 J",
-       "color": 11184810
+      "icon": {
+        "item": "BEACON"
       }
-     ]
+    },
+    "foxy_tools": {
+      "key": "foxy_tools",
+      "name": {
+        "text": "Foxy Machines - Tools",
+        "color": 16777045
+      },
+      "icon": {
+        "item": "BLAZE_ROD"
+      }
+    },
+    "foxy_weapons_and_armors": {
+      "key": "foxy_weapons_and_armors",
+      "name": {
+        "text": "Foxy Machines - Weapons and Armors",
+        "color": 5635925
+      },
+      "icon": {
+        "item": "NETHERITE_SWORD"
+      }
+    },
+    "foxy_sacrificial_altar": {
+      "key": "foxy_sacrificial_altar",
+      "name": {
+        "text": "Foxy Machines - Sacrificial Altar",
+        "color": 11141120
+      },
+      "icon": {
+        "item": "POLISHED_BLACKSTONE_BRICKS"
+      }
+    },
+    "foxy_bosses": {
+      "key": "foxy_bosses",
+      "name": {
+        "text": "Foxy Machines - Bosses",
+        "color": 16733525
+      },
+      "icon": {
+        "item": "DRAGON_HEAD"
+      }
     }
-   ]
   },
-  "SPONGE_WAND": {
-   "base": "BLAZE_ROD",
-   "name": {
-    "text": "Sponge Wand",
-    "color": 16777045
-   },
-   "name_en": {
-    "text": "Sponge Wand",
-    "color": 16777045
-   },
-   "lore_en": [
+  "recipes": [
     {
-     "text": ""
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_materials",
+      "out": "MAGIC_LUMP_4",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "MAGIC_LUMP_3",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_3",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "MAGIC_LUMP_3",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_3",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
     },
     {
-     "text": "Select corner points with Position Selector.",
-     "color": 11184810
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_materials",
+      "out": "MAGIC_LUMP_5",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "MAGIC_LUMP_4",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_4",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "MAGIC_LUMP_4",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_4",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
     },
     {
-     "text": "Right click to remove Water and Lava.",
-     "color": 11184810
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_materials",
+      "out": "REINFORCED_STRING",
+      "outCount": 1,
+      "grid": [
+        {
+          "item": "STRING",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT",
+          "count": 1
+        },
+        {
+          "item": "STRING",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT",
+          "count": 1
+        },
+        {
+          "item": "STRING",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT",
+          "count": 1
+        },
+        {
+          "item": "STRING",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT",
+          "count": 1
+        },
+        {
+          "item": "STRING",
+          "count": 1
+        }
+      ]
     },
     {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405,
-       "obfuscated": true
-      },
-      {
-       "text": "\u00e2\u0161\u00a1 ",
-       "color": 16777045
-      },
-      {
-       "text": "0 / 2000 J",
-       "color": 11184810
-      }
-     ]
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_machines",
+      "out": "IMPROVEMENT_CORE",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_STRING",
+          "count": 1
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_STRING",
+          "count": 1
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_STRING",
+          "count": 1
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_STRING",
+          "count": 1
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_materials",
+      "out": "STABILIZED_BLISTERING_BLOCK",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "HARDENED_METAL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "HARDENED_METAL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "BLISTERING_INGOT_3",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "HARDENED_METAL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "HARDENED_METAL_INGOT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_materials",
+      "out": "FORCEFIELD_ENGINE",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "AQUATIC_NETHERITE_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRIC_MOTOR",
+          "count": 1
+        },
+        {
+          "sf": "AQUATIC_NETHERITE_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "STABILIZED_BLISTERING_BLOCK",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "AQUATIC_NETHERITE_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRIC_MOTOR",
+          "count": 1
+        },
+        {
+          "sf": "AQUATIC_NETHERITE_INGOT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_materials",
+      "out": "FORCEFIELD_STABILIZER",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "SWEET_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "SWEET_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "STABILIZED_BLISTERING_BLOCK",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "STABILIZED_BLISTERING_BLOCK",
+          "count": 1
+        },
+        {
+          "sf": "STABILIZED_BLISTERING_BLOCK",
+          "count": 1
+        },
+        {
+          "sf": "STABILIZED_BLISTERING_BLOCK",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_materials",
+      "out": "WIRELESS_TRANSMITTER",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "REDSTONE_ALLOY",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "REDSTONE_ALLOY",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRIC_MOTOR",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "BATTERY",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_materials",
+      "out": "NUCLEAR_SALT",
+      "outCount": 1,
+      "grid": [
+        null,
+        {
+          "sf": "BOOSTED_URANIUM",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "BOOSTED_URANIUM",
+          "count": 1
+        },
+        {
+          "sf": "SALT",
+          "count": 1
+        },
+        {
+          "sf": "BOOSTED_URANIUM",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "BOOSTED_URANIUM",
+          "count": 1
+        },
+        null
+      ]
+    },
+    {
+      "type": "COMPRESSOR",
+      "group": "foxy_materials",
+      "out": "COMPRESSED_SPONGE",
+      "outCount": 1,
+      "grid": [
+        {
+          "item": "SPONGE",
+          "count": 24
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "SMELTERY",
+      "group": "foxy_materials",
+      "out": "DEMONIC_INGOT",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "LAVA_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "BLISTERING_INGOT_3",
+          "count": 1
+        },
+        {
+          "item": "GHAST_TEAR",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "NECROTIC_SKULL",
+          "count": 1
+        },
+        {
+          "sf": "STRANGE_NETHER_GOO",
+          "count": 1
+        },
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "SMELTERY",
+      "group": "foxy_materials",
+      "out": "AQUATIC_NETHERITE_INGOT",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        },
+        {
+          "item": "NETHERITE_INGOT",
+          "count": 1
+        },
+        {
+          "item": "PRISMARINE_SHARD",
+          "count": 1
+        },
+        {
+          "item": "PRISMARINE_CRYSTALS",
+          "count": 1
+        },
+        {
+          "item": "NAUTILUS_SHELL",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "SMELTERY",
+      "group": "foxy_materials",
+      "out": "DAMIENIUM",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "GOLD_24K",
+          "count": 1
+        },
+        {
+          "item": "GOLD_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "HARDENED_METAL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "CORINTHIAN_BRONZE_INGOT",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "SMELTERY",
+      "group": "foxy_materials",
+      "out": "SWEET_INGOT",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "COBALT_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "BILLON_INGOT",
+          "count": 1
+        },
+        {
+          "item": "HONEYCOMB_BLOCK",
+          "count": 1
+        },
+        {
+          "item": "SWEET_BERRIES",
+          "count": 1
+        },
+        {
+          "item": "HONEY_BLOCK",
+          "count": 1
+        },
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "SMELTERY",
+      "group": "foxy_materials",
+      "out": "SWEETENED_SWEET_INGOT",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "SWEET_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "COBALT_INGOT",
+          "count": 1
+        },
+        {
+          "item": "SWEET_BERRIES",
+          "count": 1
+        },
+        {
+          "item": "SUGAR",
+          "count": 1
+        },
+        {
+          "item": "HONEY_BLOCK",
+          "count": 1
+        },
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "COMPRESSOR",
+      "group": "foxy_materials",
+      "out": "DEMONIC_PLATE",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "DEMONIC_INGOT",
+          "count": 8
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ARMOR_FORGE",
+      "group": "foxy_materials",
+      "out": "HELMET_FRAME",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "AQUATIC_NETHERITE_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "AQUATIC_NETHERITE_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "AQUATIC_NETHERITE_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "AQUATIC_NETHERITE_INGOT",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "AQUATIC_NETHERITE_INGOT",
+          "count": 1
+        },
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ARMOR_FORGE",
+      "group": "foxy_materials",
+      "out": "RESISTANT_CHESTPLATE_FRAME",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_INGOT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ARMOR_FORGE",
+      "group": "foxy_materials",
+      "out": "FIERY_LEGGINGS_FRAME",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "DEMONIC_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_INGOT",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "DEMONIC_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ARMOR_FORGE",
+      "group": "foxy_materials",
+      "out": "LIGHT_BOOTS_FRAME",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        {
+          "sf": "SWEETENED_SWEET_INGOT",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "SWEETENED_SWEET_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "GOLD_PAN",
+      "group": "foxy_tools",
+      "out": "POSEIDONS_BLESSING",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "sf": "POSEIDONS_FISHING_ROD",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "MOB_DROP",
+      "group": "foxy_sacrificial_altar",
+      "out": "BLOOD",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "item": "NETHERITE_SWORD",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "MOB_DROP",
+      "group": "foxy_sacrificial_altar",
+      "out": "CURSED_RABBIT_PAW",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "item": "RABBIT_SPAWN_EGG",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "MOB_DROP",
+      "group": "foxy_sacrificial_altar",
+      "out": "HUMAN_SKULL",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "item": "PLAYER_HEAD",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "MOB_DROP",
+      "group": "foxy_sacrificial_altar",
+      "out": "TROPICAL_FISH_SCALE",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "item": "TROPICAL_FISH",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "MOB_DROP",
+      "group": "foxy_sacrificial_altar",
+      "out": "POLAR_FOX_HIDE",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "item": "POLAR_BEAR_SPAWN_EGG",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "MOB_DROP",
+      "group": "foxy_sacrificial_altar",
+      "out": "MAGMA_ESSENCE",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "item": "MAGMA_CUBE_SPAWN_EGG",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "MOB_DROP",
+      "group": "foxy_sacrificial_altar",
+      "out": "PARROT_FEATHER",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "item": "PARROT_SPAWN_EGG",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "MOB_DROP",
+      "group": "foxy_sacrificial_altar",
+      "out": "UNHOLY_WITHER_SKELETON_BONE",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "item": "WITHER_SKELETON_SPAWN_EGG",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_sacrificial_altar",
+      "out": "BLOOD_INFUSED_SKULL",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "MAGIC_LUMP_4",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_4",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "HUMAN_SKULL",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_4",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_4",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_sacrificial_altar",
+      "out": "PURIFIED_BONE",
+      "outCount": 1,
+      "grid": [
+        {
+          "item": "BLUE_ORCHID",
+          "count": 1
+        },
+        {
+          "item": "ALLIUM",
+          "count": 1
+        },
+        {
+          "item": "OXEYE_DAISY",
+          "count": 1
+        },
+        {
+          "item": "POPPY",
+          "count": 1
+        },
+        {
+          "sf": "UNHOLY_WITHER_SKELETON_BONE",
+          "count": 1
+        },
+        {
+          "item": "RED_TULIP",
+          "count": 1
+        },
+        {
+          "item": "LILY_OF_THE_VALLEY",
+          "count": 1
+        },
+        {
+          "item": "PINK_TULIP",
+          "count": 1
+        },
+        {
+          "item": "CORNFLOWER",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "COMPRESSOR",
+      "group": "foxy_sacrificial_altar",
+      "out": "PURE_BONE_DUST",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "PURIFIED_BONE",
+          "count": 6
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "MAGIC_WORKBENCH",
+      "group": "foxy_sacrificial_altar",
+      "out": "BUCKET_OF_BLOOD",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD",
+          "count": 1
+        },
+        {
+          "item": "BUCKET",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "GRIND_STONE",
+      "group": "foxy_materials",
+      "out": "PIXIE_DUST",
+      "outCount": 8,
+      "grid": [
+        {
+          "sf": "PIXIE_QUEEN_HEART",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GRIND_STONE",
+      "group": "foxy_materials",
+      "out": "VILE_SEEDS",
+      "outCount": 6,
+      "grid": [
+        {
+          "sf": "VILE_PUMPKIN",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "MOB_DROP",
+      "group": "foxy_bosses",
+      "out": "PIXIE_QUEEN_HEART",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "item": "CREEPER_SPAWN_EGG",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "MOB_DROP",
+      "group": "foxy_bosses",
+      "out": "VILE_PUMPKIN",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "item": "SPIDER_SPAWN_EGG",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_materials",
+      "out": "CURSED_SHARD",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "sf": "CURSED_SWORD",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_materials",
+      "out": "CELESTIAL_SHARD",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "sf": "CELESTIAL_SWORD",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_materials",
+      "out": "EQUANIMOUS_GEM",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "CURSED_SHARD",
+          "count": 1
+        },
+        {
+          "sf": "CELESTIAL_SHARD",
+          "count": 1
+        },
+        {
+          "sf": "CURSED_SHARD",
+          "count": 1
+        },
+        {
+          "sf": "CELESTIAL_SHARD",
+          "count": 1
+        },
+        {
+          "item": "EMERALD",
+          "count": 1
+        },
+        {
+          "sf": "CELESTIAL_SHARD",
+          "count": 1
+        },
+        {
+          "sf": "CURSED_SHARD",
+          "count": 1
+        },
+        {
+          "sf": "CELESTIAL_SHARD",
+          "count": 1
+        },
+        {
+          "sf": "CURSED_SHARD",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_sacrificial_altar",
+      "out": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+      "outCount": 8,
+      "grid": [
+        {
+          "item": "POLISHED_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "item": "POLISHED_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "item": "POLISHED_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "item": "POLISHED_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_PLATE",
+          "count": 1
+        },
+        {
+          "item": "POLISHED_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "item": "POLISHED_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "item": "POLISHED_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "item": "POLISHED_BLACKSTONE_BRICKS",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_sacrificial_altar",
+      "out": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_STAIRS",
+      "outCount": 4,
+      "grid": [
+        {
+          "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        null,
+        null,
+        {
+          "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_sacrificial_altar",
+      "out": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_WALL",
+      "outCount": 4,
+      "grid": [
+        null,
+        null,
+        null,
+        {
+          "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+          "count": 1
+        },
+        {
+          "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_sacrificial_altar",
+      "out": "SACRIFICIAL_ALTAR_SOUL_TORCH",
+      "outCount": 1,
+      "grid": [
+        null,
+        {
+          "sf": "MAGIC_LUMP_4",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "MAGIC_LUMP_4",
+          "count": 1
+        },
+        {
+          "sf": "STRANGE_NETHER_GOO",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_4",
+          "count": 1
+        },
+        null,
+        {
+          "item": "BLAZE_ROD",
+          "count": 1
+        },
+        null
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_sacrificial_altar",
+      "out": "SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE",
+      "outCount": 1,
+      "grid": [
+        {
+          "item": "GHAST_TEAR",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_3",
+          "count": 1
+        },
+        {
+          "item": "GHAST_TEAR",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_3",
+          "count": 1
+        },
+        {
+          "item": "POLISHED_BLACKSTONE_PRESSURE_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_3",
+          "count": 1
+        },
+        {
+          "item": "GHAST_TEAR",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_3",
+          "count": 1
+        },
+        {
+          "item": "GHAST_TEAR",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_tools",
+      "out": "UNBREAKABLE_RUNE",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "ESSENCE_OF_AFTERLIFE",
+          "count": 1
+        },
+        {
+          "sf": "ANCIENT_RUNE_LIGHTNING",
+          "count": 1
+        },
+        {
+          "sf": "ESSENCE_OF_AFTERLIFE",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_tools",
+      "out": "POSEIDONS_FISHING_ROD",
+      "outCount": 1,
+      "grid": [
+        null,
+        null,
+        {
+          "sf": "AQUATIC_NETHERITE_INGOT",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "AQUATIC_NETHERITE_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_STRING",
+          "count": 1
+        },
+        {
+          "sf": "AQUATIC_NETHERITE_INGOT",
+          "count": 1
+        },
+        null,
+        {
+          "item": "HEART_OF_THE_SEA",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_tools",
+      "out": "ELECTRIC_WIND_STAFF",
+      "outCount": 1,
+      "grid": [
+        null,
+        {
+          "sf": "POWER_CRYSTAL",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "ELECTRIC_MOTOR",
+          "count": 1
+        },
+        {
+          "sf": "STAFF_ELEMENTAL_WIND",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRIC_MOTOR",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "MEDIUM_CAPACITOR",
+          "count": 1
+        },
+        null
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_tools",
+      "out": "ELECTRIC_FIRE_STAFF",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "LAVA_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "POWER_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "LAVA_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "HEATING_COIL",
+          "count": 1
+        },
+        {
+          "sf": "STAFF_ELEMENTAL_FIRE",
+          "count": 1
+        },
+        {
+          "sf": "HEATING_COIL",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "MEDIUM_CAPACITOR",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_tools",
+      "out": "ELECTRIC_FIRE_STAFF_II",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "CARBONADO",
+          "count": 1
+        },
+        {
+          "sf": "POWER_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "CARBONADO",
+          "count": 1
+        },
+        {
+          "sf": "HEATING_COIL",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRIC_FIRE_STAFF",
+          "count": 1
+        },
+        {
+          "sf": "HEATING_COIL",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "MEDIUM_CAPACITOR",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "MAGIC_WORKBENCH",
+      "group": "foxy_weapons_and_armors",
+      "out": "HEALING_BOW",
+      "outCount": 1,
+      "grid": [
+        null,
+        {
+          "sf": "SYNTHETIC_DIAMOND",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_STRING",
+          "count": 1
+        },
+        {
+          "sf": "SYNTHETIC_DIAMOND",
+          "count": 1
+        },
+        {
+          "sf": "ESSENCE_OF_AFTERLIFE",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_STRING",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "SYNTHETIC_DIAMOND",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_STRING",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_weapons_and_armors",
+      "out": "ACRI_ARCUM",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "BUCKET_OF_BLOOD",
+          "count": 1
+        },
+        {
+          "item": "BOW",
+          "count": 1
+        },
+        {
+          "sf": "BUCKET_OF_BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_weapons_and_armors",
+      "out": "CURSED_SWORD",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "CURSED_RABBIT_PAW",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "item": "NETHERITE_SWORD",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD_INFUSED_SKULL",
+          "count": 1
+        },
+        {
+          "sf": "BLOOD",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_weapons_and_armors",
+      "out": "CELESTIAL_SWORD",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "sf": "POSEIDONS_BLESSING",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "sf": "PURE_BONE_DUST",
+          "count": 1
+        },
+        {
+          "item": "NETHERITE_SWORD",
+          "count": 1
+        },
+        {
+          "sf": "PURE_BONE_DUST",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "sf": "POSEIDONS_BLESSING",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_weapons_and_armors",
+      "out": "ELUCIDATOR",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "CURSED_SWORD",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "BUCKET_OF_BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "PIXIE_QUEEN_HEART",
+          "count": 1
+        },
+        {
+          "sf": "BUCKET_OF_BLOOD",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "CELESTIAL_SWORD",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_weapons_and_armors",
+      "out": "AQUATIC_HELMET",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "TROPICAL_FISH_SCALE",
+          "count": 1
+        },
+        {
+          "sf": "HELMET_FRAME",
+          "count": 1
+        },
+        {
+          "sf": "TROPICAL_FISH_SCALE",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_weapons_and_armors",
+      "out": "RESISTANT_CHESTPLATE",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "POLAR_FOX_HIDE",
+          "count": 1
+        },
+        {
+          "sf": "RESISTANT_CHESTPLATE_FRAME",
+          "count": 1
+        },
+        {
+          "sf": "POLAR_FOX_HIDE",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_weapons_and_armors",
+      "out": "FIERY_LEGGINGS",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "MAGMA_ESSENCE",
+          "count": 1
+        },
+        {
+          "sf": "FIERY_LEGGINGS_FRAME",
+          "count": 1
+        },
+        {
+          "sf": "MAGMA_ESSENCE",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_weapons_and_armors",
+      "out": "LIGHT_BOOTS",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "PARROT_FEATHER",
+          "count": 1
+        },
+        {
+          "sf": "LIGHT_BOOTS_FRAME",
+          "count": 1
+        },
+        {
+          "sf": "PARROT_FEATHER",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_5",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_machines",
+      "out": "IMPROVEMENT_FORGE",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "CARBONADO",
+          "count": 1
+        },
+        {
+          "sf": "BLISTERING_INGOT_3",
+          "count": 1
+        },
+        {
+          "sf": "CARBONADO",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRIC_MOTOR",
+          "count": 1
+        },
+        {
+          "sf": "AUTO_ENCHANTER",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRIC_MOTOR",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "BLISTERING_INGOT_3",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_PLATE",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_machines",
+      "out": "POTION_MIXER",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "CARBONADO",
+          "count": 1
+        },
+        {
+          "sf": "GOLD_24K",
+          "count": 1
+        },
+        {
+          "sf": "CARBONADO",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRIC_MOTOR",
+          "count": 1
+        },
+        {
+          "item": "BREWING_STAND",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRIC_MOTOR",
+          "count": 1
+        },
+        {
+          "sf": "GOLD_24K",
+          "count": 1
+        },
+        {
+          "sf": "MEDIUM_CAPACITOR",
+          "count": 1
+        },
+        {
+          "sf": "GOLD_24K",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_machines",
+      "out": "ELECTRIC_GOLD_REFINERY",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "HARDENED_METAL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRIC_MOTOR",
+          "count": 1
+        },
+        {
+          "sf": "HARDENED_METAL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "HEATING_COIL",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRIC_SMELTERY",
+          "count": 1
+        },
+        {
+          "sf": "HEATING_COIL",
+          "count": 1
+        },
+        {
+          "sf": "HARDENED_METAL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "MEDIUM_CAPACITOR",
+          "count": 1
+        },
+        {
+          "sf": "HARDENED_METAL_INGOT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_machines",
+      "out": "CHUNK_LOADER",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "REINFORCED_STRING",
+          "count": 1
+        },
+        {
+          "sf": "STABILIZED_BLISTERING_BLOCK",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_STRING",
+          "count": 1
+        },
+        {
+          "sf": "ENRICHED_NETHER_ICE",
+          "count": 1
+        },
+        {
+          "sf": "STABILIZED_BLISTERING_BLOCK",
+          "count": 1
+        },
+        {
+          "sf": "WIRELESS_TRANSMITTER",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_STRING",
+          "count": 1
+        },
+        {
+          "sf": "STABILIZED_BLISTERING_BLOCK",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_STRING",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_machines",
+      "out": "BOOSTED_RAIL",
+      "outCount": 4,
+      "grid": [
+        {
+          "sf": "LEAD_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "COPPER_WIRE",
+          "count": 1
+        },
+        {
+          "sf": "LEAD_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "LEAD_INGOT",
+          "count": 1
+        },
+        {
+          "item": "STICK",
+          "count": 1
+        },
+        {
+          "sf": "LEAD_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "LEAD_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "COPPER_WIRE",
+          "count": 1
+        },
+        {
+          "sf": "LEAD_INGOT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_machines",
+      "out": "BOOSTED_ACTIVATOR_RAIL",
+      "outCount": 4,
+      "grid": [
+        {
+          "sf": "BRASS_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "COPPER_WIRE",
+          "count": 1
+        },
+        {
+          "sf": "BRASS_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "BRASS_INGOT",
+          "count": 1
+        },
+        {
+          "item": "REPEATER",
+          "count": 1
+        },
+        {
+          "sf": "BRASS_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "BRASS_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "COPPER_WIRE",
+          "count": 1
+        },
+        {
+          "sf": "BRASS_INGOT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_machines",
+      "out": "BOOSTED_DETECTOR_RAIL",
+      "outCount": 4,
+      "grid": [
+        {
+          "sf": "BRASS_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "COPPER_WIRE",
+          "count": 1
+        },
+        {
+          "sf": "BRASS_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "BRASS_INGOT",
+          "count": 1
+        },
+        {
+          "item": "HEAVY_WEIGHTED_PRESSURE_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "BRASS_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "BRASS_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "COPPER_WIRE",
+          "count": 1
+        },
+        {
+          "sf": "BRASS_INGOT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_machines",
+      "out": "BOOSTED_POWERED_RAIL",
+      "outCount": 4,
+      "grid": [
+        {
+          "sf": "GOLD_24K",
+          "count": 1
+        },
+        {
+          "sf": "COPPER_WIRE",
+          "count": 1
+        },
+        {
+          "sf": "GOLD_24K",
+          "count": 1
+        },
+        {
+          "sf": "GOLD_24K",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRO_MAGNET",
+          "count": 1
+        },
+        {
+          "sf": "GOLD_24K",
+          "count": 1
+        },
+        {
+          "sf": "GOLD_24K",
+          "count": 1
+        },
+        {
+          "sf": "COPPER_WIRE",
+          "count": 1
+        },
+        {
+          "sf": "GOLD_24K",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_tools",
+      "out": "BERRY_BUSH_TRIMMER",
+      "outCount": 1,
+      "grid": [
+        null,
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        },
+        {
+          "item": "STICK",
+          "count": 1
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        },
+        null
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_tools",
+      "out": "GHOST_BLOCK_REMOVER",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "SWEET_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "BASIC_CIRCUIT_BOARD",
+          "count": 1
+        },
+        {
+          "sf": "SWEET_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_machines",
+      "out": "FORCEFIELD_DOME",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "SWEETENED_SWEET_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "FORCEFIELD_STABILIZER",
+          "count": 1
+        },
+        {
+          "sf": "SWEETENED_SWEET_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "FORCEFIELD_STABILIZER",
+          "count": 1
+        },
+        {
+          "sf": "FORCEFIELD_ENGINE",
+          "count": 1
+        },
+        {
+          "sf": "FORCEFIELD_STABILIZER",
+          "count": 1
+        },
+        {
+          "sf": "SWEETENED_SWEET_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "FORCEFIELD_STABILIZER",
+          "count": 1
+        },
+        {
+          "sf": "SWEETENED_SWEET_INGOT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_tools",
+      "out": "REMOTE_CONTROLLER",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "WIRELESS_TRANSMITTER",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "WIRELESS_TRANSMITTER",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        },
+        {
+          "sf": "WIRELESS_TRANSMITTER",
+          "count": 1
+        },
+        {
+          "sf": "DAMIENIUM",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_tools",
+      "out": "POSITION_SELECTOR",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "SWEET_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "WIRELESS_TRANSMITTER",
+          "count": 1
+        },
+        {
+          "sf": "SWEET_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "CORINTHIAN_BRONZE_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "BIG_CAPACITOR",
+          "count": 1
+        },
+        {
+          "sf": "CORINTHIAN_BRONZE_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "SWEET_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "CORINTHIAN_BRONZE_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "SWEET_INGOT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_tools",
+      "out": "FILL_WAND",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "AQUATIC_NETHERITE_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "WIRELESS_TRANSMITTER",
+          "count": 1
+        },
+        {
+          "sf": "AQUATIC_NETHERITE_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "PROGRAMMABLE_ANDROID_2",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "SWEETENED_SWEET_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "WIRELESS_TRANSMITTER",
+          "count": 1
+        },
+        {
+          "sf": "SWEETENED_SWEET_INGOT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "foxy_tools",
+      "out": "SPONGE_WAND",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "NUCLEAR_SALT",
+          "count": 1
+        },
+        {
+          "sf": "WIRELESS_TRANSMITTER",
+          "count": 1
+        },
+        {
+          "sf": "NUCLEAR_SALT",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "PROGRAMMABLE_ANDROID_2",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "NUCLEAR_SALT",
+          "count": 1
+        },
+        {
+          "sf": "COMPRESSED_SPONGE",
+          "count": 1
+        },
+        {
+          "sf": "NUCLEAR_SALT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_bosses",
+      "out": "PIXIE_QUEEN_SPAWN_EGG",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "PARROT_FEATHER",
+          "count": 1
+        },
+        {
+          "item": "EGG",
+          "count": 1
+        },
+        {
+          "sf": "PARROT_FEATHER",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "foxy_bosses",
+      "out": "HEADLESS_HORSEMAN_SPAWN_EGG",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "CURSED_RABBIT_PAW",
+          "count": 1
+        },
+        {
+          "sf": "PIXIE_QUEEN_HEART",
+          "count": 1
+        },
+        {
+          "sf": "CURSED_RABBIT_PAW",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        },
+        {
+          "sf": "DEMONIC_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "EQUANIMOUS_GEM",
+          "count": 1
+        }
+      ]
     }
-   ]
-  },
-  "NUCLEAR_SALT": {
-   "base": "LIME_DYE",
-   "name": {
-    "text": "Nuclear Salt",
-    "color": 5635925
-   },
-   "name_en": {
-    "text": "Nuclear Salt",
-    "color": 5635925
-   },
-   "lore_en": [
+  ],
+  "researches": [
     {
-     "text": ""
+      "key": "electric_wind_staff",
+      "id": 3600,
+      "name": "On the wind with the power of electricity",
+      "cost": 22,
+      "items": [
+        "ELECTRIC_WIND_STAFF"
+      ]
     },
     {
-     "parts": [
-      {
-       "text": "\u00e2\u02dc\u00a2",
-       "color": 5635925
-      },
-      {
-       "text": " Radiation level: ",
-       "color": 11184810
-      },
-      {
-       "text": " Very High",
-       "color": 16733525
-      }
-     ]
+      "key": "electric_fire_staffs",
+      "id": 3601,
+      "name": "Create inferno",
+      "cost": 34,
+      "items": [
+        "ELECTRIC_FIRE_STAFF",
+        "ELECTRIC_FIRE_STAFF_II"
+      ]
     },
     {
-     "parts": [
-      {
-       "text": "\u00e2\u2021\u00a8 ",
-       "color": 5592405
-      },
-      {
-       "text": "Hazmat Suit required!",
-       "color": 11141120
-      }
-     ]
+      "key": "healing_bow",
+      "id": 3602,
+      "name": "Support",
+      "cost": 30,
+      "items": [
+        "HEALING_BOW"
+      ]
+    },
+    {
+      "key": "reinforced_string",
+      "id": 3603,
+      "name": "Harder, Better, Stronger",
+      "cost": 18,
+      "items": [
+        "REINFORCED_STRING"
+      ]
+    },
+    {
+      "key": "improvement_forge",
+      "id": 3604,
+      "name": "Beyond imaginations",
+      "cost": 48,
+      "items": [
+        "IMPROVEMENT_FORGE",
+        "IMPROVEMENT_CORE"
+      ]
+    },
+    {
+      "key": "potion_mixer",
+      "id": 3605,
+      "name": "Brewing like never before",
+      "cost": 28,
+      "items": [
+        "POTION_MIXER"
+      ]
+    },
+    {
+      "key": "electric_gold_refinery",
+      "id": 3606,
+      "name": "Get rid of the smelteries",
+      "cost": 28,
+      "items": [
+        "ELECTRIC_GOLD_REFINERY"
+      ]
+    },
+    {
+      "key": "chunk_loader",
+      "id": 3607,
+      "name": "Quite a useful utility",
+      "cost": 52,
+      "items": [
+        "CHUNK_LOADER"
+      ]
+    },
+    {
+      "key": "stabilized_blistering_block",
+      "id": 3608,
+      "name": "What a material",
+      "cost": 26,
+      "items": [
+        "STABILIZED_BLISTERING_BLOCK"
+      ]
+    },
+    {
+      "key": "boosted_rails",
+      "id": 3609,
+      "name": "Faster, Better, Stronger",
+      "cost": 16,
+      "items": [
+        "BOOSTED_RAIL",
+        "BOOSTED_ACTIVATOR_RAIL",
+        "BOOSTED_DETECTOR_RAIL",
+        "BOOSTED_POWERED_RAIL"
+      ]
+    },
+    {
+      "key": "berry_bush_trimmer",
+      "id": 3610,
+      "name": "Stay safe!",
+      "cost": 20,
+      "items": [
+        "BERRY_BUSH_TRIMMER"
+      ]
+    },
+    {
+      "key": "forcefield",
+      "id": 3611,
+      "name": "A safe space",
+      "cost": 66,
+      "items": [
+        "FORCEFIELD_DOME",
+        "REMOTE_CONTROLLER",
+        "WIRELESS_TRANSMITTER",
+        "FORCEFIELD_ENGINE",
+        "FORCEFIELD_STABILIZER"
+      ]
+    },
+    {
+      "key": "ingots",
+      "id": 3612,
+      "name": "More ingots",
+      "cost": 24,
+      "items": [
+        "DEMONIC_INGOT",
+        "DEMONIC_PLATE",
+        "AQUATIC_NETHERITE_INGOT",
+        "DAMIENIUM",
+        "SWEET_INGOT",
+        "SWEETENED_SWEET_INGOT"
+      ]
+    },
+    {
+      "key": "sacrificial_altar",
+      "id": 3613,
+      "name": "Sacrifice",
+      "cost": 40,
+      "items": [
+        "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+        "SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_WALL",
+        "SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_STAIRS",
+        "SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE",
+        "SACRIFICIAL_ALTAR_SOUL_TORCH"
+      ]
+    },
+    {
+      "key": "sacrificial_altar_drops",
+      "id": 3614,
+      "name": "Profit",
+      "cost": 28,
+      "items": [
+        "CURSED_RABBIT_PAW",
+        "HUMAN_SKULL",
+        "BLOOD",
+        "UNHOLY_WITHER_SKELETON_BONE",
+        "POLAR_FOX_HIDE",
+        "MAGMA_ESSENCE",
+        "TROPICAL_FISH_SCALE",
+        "PARROT_FEATHER"
+      ]
+    },
+    {
+      "key": "poseidon",
+      "id": 3615,
+      "name": "With the power of Poseidon",
+      "cost": 32,
+      "items": [
+        "POSEIDONS_FISHING_ROD",
+        "POSEIDONS_BLESSING"
+      ]
+    },
+    {
+      "key": "swords",
+      "id": 3616,
+      "name": "Better Swords",
+      "cost": 44,
+      "items": [
+        "CURSED_SWORD",
+        "CELESTIAL_SWORD",
+        "ELUCIDATOR",
+        "ACRI_ARCUM"
+      ]
+    },
+    {
+      "key": "magic",
+      "id": 3617,
+      "name": "More Lumps, More Magic",
+      "cost": 22,
+      "items": [
+        "MAGIC_LUMP_4",
+        "MAGIC_LUMP_5",
+        "PURIFIED_BONE",
+        "PURE_BONE_DUST",
+        "BLOOD_INFUSED_SKULL",
+        "BUCKET_OF_BLOOD",
+        "CURSED_SHARD",
+        "CELESTIAL_SHARD",
+        "EQUANIMOUS_GEM"
+      ]
+    },
+    {
+      "key": "armor",
+      "id": 3618,
+      "name": "Better Armor",
+      "cost": 42,
+      "items": [
+        "AQUATIC_HELMET",
+        "RESISTANT_CHESTPLATE",
+        "FIERY_LEGGINGS",
+        "LIGHT_BOOTS",
+        "HELMET_FRAME",
+        "RESISTANT_CHESTPLATE_FRAME",
+        "FIERY_LEGGINGS_FRAME",
+        "LIGHT_BOOTS_FRAME"
+      ]
+    },
+    {
+      "key": "bosses_and_tools",
+      "id": 3619,
+      "name": "Worthy opponents",
+      "cost": 52,
+      "items": [
+        "PIXIE_QUEEN_SPAWN_EGG",
+        "PIXIE_QUEEN_HEART",
+        "PIXIE_DUST",
+        "HEADLESS_HORSEMAN_SPAWN_EGG",
+        "VILE_PUMPKIN",
+        "VILE_SEEDS",
+        "GHOST_BLOCK_REMOVER",
+        "POSITION_SELECTOR",
+        "FILL_WAND",
+        "SPONGE_WAND",
+        "UNBREAKABLE_RUNE",
+        "NUCLEAR_SALT",
+        "COMPRESSED_SPONGE"
+      ]
     }
-   ]
-  },
-  "COMPRESSED_SPONGE": {
-   "base": "WET_SPONGE",
-   "name": {
-    "text": "Compressed Sponge",
-    "color": 16777215
-   },
-   "name_en": {
-    "text": "Compressed Sponge",
-    "color": 16777215
-   }
+  ],
+  "electric": {
+    "gadgets": {
+      "POSITION_SELECTOR": {
+        "capacity": 200
+      },
+      "FILL_WAND": {
+        "capacity": 1000
+      },
+      "SPONGE_WAND": {
+        "capacity": 2000
+      },
+      "REMOTE_CONTROLLER": {
+        "capacity": 1000
+      },
+      "ELECTRIC_WIND_STAFF": {
+        "capacity": 100,
+        "speed": 4
+      },
+      "ELECTRIC_FIRE_STAFF": {
+        "capacity": 100
+      },
+      "ELECTRIC_FIRE_STAFF_II": {
+        "capacity": 200
+      }
+    },
+    "machineConfig": {
+      "IMPROVEMENT_FORGE": {
+        "capacity": 512,
+        "energy": 128,
+        "speed": 1,
+        "class": "AutoEnchanter"
+      },
+      "POTION_MIXER": {
+        "capacity": 128,
+        "energy": 28,
+        "speed": 1,
+        "class": "AutoBrewer"
+      },
+      "ELECTRIC_GOLD_REFINERY": {
+        "capacity": 512,
+        "energy": 36,
+        "speed": 1,
+        "class": "ElectricGoldRefinery"
+      },
+      "FORCEFIELD_DOME": {
+        "capacity": 24000,
+        "energy": 6000,
+        "speed": 1,
+        "class": "GPSTransmitter"
+      }
+    },
+    "machineRecipes": {
+      "ElectricGoldRefinery": [
+        {
+          "seconds": 3,
+          "in": [
+            {
+              "sf": "GOLD_DUST",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_4K"
+            }
+          ]
+        },
+        {
+          "seconds": 3,
+          "in": [
+            {
+              "sf": "GOLD_DUST",
+              "count": 2
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_6K"
+            }
+          ]
+        },
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "sf": "GOLD_DUST",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_8K"
+            }
+          ]
+        },
+        {
+          "seconds": 4,
+          "in": [
+            {
+              "sf": "GOLD_DUST",
+              "count": 4
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_10K"
+            }
+          ]
+        },
+        {
+          "seconds": 5,
+          "in": [
+            {
+              "sf": "GOLD_DUST",
+              "count": 5
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_12K"
+            }
+          ]
+        },
+        {
+          "seconds": 5,
+          "in": [
+            {
+              "sf": "GOLD_DUST",
+              "count": 6
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_14K"
+            }
+          ]
+        },
+        {
+          "seconds": 6,
+          "in": [
+            {
+              "sf": "GOLD_DUST",
+              "count": 7
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_16K"
+            }
+          ]
+        },
+        {
+          "seconds": 6,
+          "in": [
+            {
+              "sf": "GOLD_DUST",
+              "count": 8
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_18K"
+            }
+          ]
+        },
+        {
+          "seconds": 7,
+          "in": [
+            {
+              "sf": "GOLD_DUST",
+              "count": 9
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_20K"
+            }
+          ]
+        },
+        {
+          "seconds": 7,
+          "in": [
+            {
+              "sf": "GOLD_DUST",
+              "count": 10
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_22K"
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "GOLD_DUST",
+              "count": 11
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_24K"
+            }
+          ]
+        }
+      ]
+    }
   }
- },
- "groups": {
-  "foxy_materials": {
-   "key": "foxy_materials",
-   "name": {
-    "text": "Foxy Machines - Materials",
-    "color": 5636090
-   },
-   "icon": {
-    "item": "GOLD_INGOT"
-   }
-  },
-  "foxy_machines": {
-   "key": "foxy_machines",
-   "name": {
-    "text": "Foxy Machines - Machines",
-    "color": 5635925
-   },
-   "icon": {
-    "item": "BEACON"
-   }
-  },
-  "foxy_tools": {
-   "key": "foxy_tools",
-   "name": {
-    "text": "Foxy Machines - Tools",
-    "color": 16777045
-   },
-   "icon": {
-    "item": "BLAZE_ROD"
-   }
-  },
-  "foxy_weapons_and_armors": {
-   "key": "foxy_weapons_and_armors",
-   "name": {
-    "text": "Foxy Machines - Weapons and Armors",
-    "color": 5635925
-   },
-   "icon": {
-    "item": "NETHERITE_SWORD"
-   }
-  },
-  "foxy_sacrificial_altar": {
-   "key": "foxy_sacrificial_altar",
-   "name": {
-    "text": "Foxy Machines - Sacrificial Altar",
-    "color": 11141120
-   },
-   "icon": {
-    "item": "POLISHED_BLACKSTONE_BRICKS"
-   }
-  },
-  "foxy_bosses": {
-   "key": "foxy_bosses",
-   "name": {
-    "text": "Foxy Machines - Bosses",
-    "color": 16733525
-   },
-   "icon": {
-    "item": "DRAGON_HEAD"
-   }
-  }
- },
- "recipes": [
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_materials",
-   "out": "MAGIC_LUMP_4",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "MAGIC_LUMP_3",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_3",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "MAGIC_LUMP_3",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_3",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_materials",
-   "out": "MAGIC_LUMP_5",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "MAGIC_LUMP_4",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_4",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "MAGIC_LUMP_4",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_4",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_materials",
-   "out": "REINFORCED_STRING",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "STRING",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_ALLOY_INGOT",
-     "count": 1
-    },
-    {
-     "item": "STRING",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_ALLOY_INGOT",
-     "count": 1
-    },
-    {
-     "item": "STRING",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_ALLOY_INGOT",
-     "count": 1
-    },
-    {
-     "item": "STRING",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_ALLOY_INGOT",
-     "count": 1
-    },
-    {
-     "item": "STRING",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_machines",
-   "out": "IMPROVEMENT_CORE",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_STRING",
-     "count": 1
-    },
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_STRING",
-     "count": 1
-    },
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_STRING",
-     "count": 1
-    },
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_STRING",
-     "count": 1
-    },
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_materials",
-   "out": "STABILIZED_BLISTERING_BLOCK",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "HARDENED_METAL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_ALLOY_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "HARDENED_METAL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_ALLOY_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "BLISTERING_INGOT_3",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_ALLOY_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "HARDENED_METAL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_ALLOY_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "HARDENED_METAL_INGOT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_materials",
-   "out": "FORCEFIELD_ENGINE",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AQUATIC_NETHERITE_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRIC_MOTOR",
-     "count": 1
-    },
-    {
-     "sf": "AQUATIC_NETHERITE_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "STABILIZED_BLISTERING_BLOCK",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "AQUATIC_NETHERITE_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRIC_MOTOR",
-     "count": 1
-    },
-    {
-     "sf": "AQUATIC_NETHERITE_INGOT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_materials",
-   "out": "FORCEFIELD_STABILIZER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "SWEET_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "SWEET_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "STABILIZED_BLISTERING_BLOCK",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "STABILIZED_BLISTERING_BLOCK",
-     "count": 1
-    },
-    {
-     "sf": "STABILIZED_BLISTERING_BLOCK",
-     "count": 1
-    },
-    {
-     "sf": "STABILIZED_BLISTERING_BLOCK",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_materials",
-   "out": "WIRELESS_TRANSMITTER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "REDSTONE_ALLOY",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "REDSTONE_ALLOY",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRIC_MOTOR",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "BATTERY",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_materials",
-   "out": "NUCLEAR_SALT",
-   "outCount": 1,
-   "grid": [
-    null,
-    {
-     "sf": "BOOSTED_URANIUM",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "BOOSTED_URANIUM",
-     "count": 1
-    },
-    {
-     "sf": "SALT",
-     "count": 1
-    },
-    {
-     "sf": "BOOSTED_URANIUM",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "BOOSTED_URANIUM",
-     "count": 1
-    },
-    null
-   ]
-  },
-  {
-   "type": "COMPRESSOR",
-   "group": "foxy_materials",
-   "out": "COMPRESSED_SPONGE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "SPONGE",
-     "count": 24
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "SMELTERY",
-   "group": "foxy_materials",
-   "out": "DEMONIC_INGOT",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "LAVA_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "BLISTERING_INGOT_3",
-     "count": 1
-    },
-    {
-     "item": "GHAST_TEAR",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_ALLOY_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "NECROTIC_SKULL",
-     "count": 1
-    },
-    {
-     "sf": "STRANGE_NETHER_GOO",
-     "count": 1
-    },
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "SMELTERY",
-   "group": "foxy_materials",
-   "out": "AQUATIC_NETHERITE_INGOT",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    {
-     "item": "NETHERITE_INGOT",
-     "count": 1
-    },
-    {
-     "item": "PRISMARINE_SHARD",
-     "count": 1
-    },
-    {
-     "item": "PRISMARINE_CRYSTALS",
-     "count": 1
-    },
-    {
-     "item": "NAUTILUS_SHELL",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "SMELTERY",
-   "group": "foxy_materials",
-   "out": "DAMIENIUM",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "GOLD_24K",
-     "count": 1
-    },
-    {
-     "item": "GOLD_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "HARDENED_METAL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "CORINTHIAN_BRONZE_INGOT",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "SMELTERY",
-   "group": "foxy_materials",
-   "out": "SWEET_INGOT",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "COBALT_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "BILLON_INGOT",
-     "count": 1
-    },
-    {
-     "item": "HONEYCOMB_BLOCK",
-     "count": 1
-    },
-    {
-     "item": "SWEET_BERRIES",
-     "count": 1
-    },
-    {
-     "item": "HONEY_BLOCK",
-     "count": 1
-    },
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "SMELTERY",
-   "group": "foxy_materials",
-   "out": "SWEETENED_SWEET_INGOT",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "SWEET_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "COBALT_INGOT",
-     "count": 1
-    },
-    {
-     "item": "SWEET_BERRIES",
-     "count": 1
-    },
-    {
-     "item": "SUGAR",
-     "count": 1
-    },
-    {
-     "item": "HONEY_BLOCK",
-     "count": 1
-    },
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "COMPRESSOR",
-   "group": "foxy_materials",
-   "out": "DEMONIC_PLATE",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "DEMONIC_INGOT",
-     "count": 8
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ARMOR_FORGE",
-   "group": "foxy_materials",
-   "out": "HELMET_FRAME",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AQUATIC_NETHERITE_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "AQUATIC_NETHERITE_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "AQUATIC_NETHERITE_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "AQUATIC_NETHERITE_INGOT",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "AQUATIC_NETHERITE_INGOT",
-     "count": 1
-    },
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ARMOR_FORGE",
-   "group": "foxy_materials",
-   "out": "RESISTANT_CHESTPLATE_FRAME",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_INGOT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ARMOR_FORGE",
-   "group": "foxy_materials",
-   "out": "FIERY_LEGGINGS_FRAME",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "DEMONIC_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_INGOT",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "DEMONIC_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ARMOR_FORGE",
-   "group": "foxy_materials",
-   "out": "LIGHT_BOOTS_FRAME",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    {
-     "sf": "SWEETENED_SWEET_INGOT",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "SWEETENED_SWEET_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "GOLD_PAN",
-   "group": "foxy_tools",
-   "out": "POSEIDONS_BLESSING",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "sf": "POSEIDONS_FISHING_ROD",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "MOB_DROP",
-   "group": "foxy_sacrificial_altar",
-   "out": "BLOOD",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "NETHERITE_SWORD",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "MOB_DROP",
-   "group": "foxy_sacrificial_altar",
-   "out": "CURSED_RABBIT_PAW",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "RABBIT_SPAWN_EGG",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "MOB_DROP",
-   "group": "foxy_sacrificial_altar",
-   "out": "HUMAN_SKULL",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "PLAYER_HEAD",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "MOB_DROP",
-   "group": "foxy_sacrificial_altar",
-   "out": "TROPICAL_FISH_SCALE",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "TROPICAL_FISH",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "MOB_DROP",
-   "group": "foxy_sacrificial_altar",
-   "out": "POLAR_FOX_HIDE",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "POLAR_BEAR_SPAWN_EGG",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "MOB_DROP",
-   "group": "foxy_sacrificial_altar",
-   "out": "MAGMA_ESSENCE",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "MAGMA_CUBE_SPAWN_EGG",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "MOB_DROP",
-   "group": "foxy_sacrificial_altar",
-   "out": "PARROT_FEATHER",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "PARROT_SPAWN_EGG",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "MOB_DROP",
-   "group": "foxy_sacrificial_altar",
-   "out": "UNHOLY_WITHER_SKELETON_BONE",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "WITHER_SKELETON_SPAWN_EGG",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_sacrificial_altar",
-   "out": "BLOOD_INFUSED_SKULL",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "MAGIC_LUMP_4",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_4",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "HUMAN_SKULL",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_4",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_4",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_sacrificial_altar",
-   "out": "PURIFIED_BONE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "BLUE_ORCHID",
-     "count": 1
-    },
-    {
-     "item": "ALLIUM",
-     "count": 1
-    },
-    {
-     "item": "OXEYE_DAISY",
-     "count": 1
-    },
-    {
-     "item": "POPPY",
-     "count": 1
-    },
-    {
-     "sf": "UNHOLY_WITHER_SKELETON_BONE",
-     "count": 1
-    },
-    {
-     "item": "RED_TULIP",
-     "count": 1
-    },
-    {
-     "item": "LILY_OF_THE_VALLEY",
-     "count": 1
-    },
-    {
-     "item": "PINK_TULIP",
-     "count": 1
-    },
-    {
-     "item": "CORNFLOWER",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "COMPRESSOR",
-   "group": "foxy_sacrificial_altar",
-   "out": "PURE_BONE_DUST",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "PURIFIED_BONE",
-     "count": 6
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "MAGIC_WORKBENCH",
-   "group": "foxy_sacrificial_altar",
-   "out": "BUCKET_OF_BLOOD",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD",
-     "count": 1
-    },
-    {
-     "item": "BUCKET",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "GRIND_STONE",
-   "group": "foxy_materials",
-   "out": "PIXIE_DUST",
-   "outCount": 8,
-   "grid": [
-    {
-     "sf": "PIXIE_QUEEN_HEART",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "GRIND_STONE",
-   "group": "foxy_materials",
-   "out": "VILE_SEEDS",
-   "outCount": 6,
-   "grid": [
-    {
-     "sf": "VILE_PUMPKIN",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "MOB_DROP",
-   "group": "foxy_bosses",
-   "out": "PIXIE_QUEEN_HEART",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "CREEPER_SPAWN_EGG",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "MOB_DROP",
-   "group": "foxy_bosses",
-   "out": "VILE_PUMPKIN",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "SPIDER_SPAWN_EGG",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_materials",
-   "out": "CURSED_SHARD",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "sf": "CURSED_SWORD",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_materials",
-   "out": "CELESTIAL_SHARD",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "sf": "CELESTIAL_SWORD",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_materials",
-   "out": "EQUANIMOUS_GEM",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "CURSED_SHARD",
-     "count": 1
-    },
-    {
-     "sf": "CELESTIAL_SHARD",
-     "count": 1
-    },
-    {
-     "sf": "CURSED_SHARD",
-     "count": 1
-    },
-    {
-     "sf": "CELESTIAL_SHARD",
-     "count": 1
-    },
-    {
-     "item": "EMERALD",
-     "count": 1
-    },
-    {
-     "sf": "CELESTIAL_SHARD",
-     "count": 1
-    },
-    {
-     "sf": "CURSED_SHARD",
-     "count": 1
-    },
-    {
-     "sf": "CELESTIAL_SHARD",
-     "count": 1
-    },
-    {
-     "sf": "CURSED_SHARD",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_sacrificial_altar",
-   "out": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
-   "outCount": 8,
-   "grid": [
-    {
-     "item": "POLISHED_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "item": "POLISHED_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "item": "POLISHED_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "item": "POLISHED_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_PLATE",
-     "count": 1
-    },
-    {
-     "item": "POLISHED_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "item": "POLISHED_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "item": "POLISHED_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "item": "POLISHED_BLACKSTONE_BRICKS",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_sacrificial_altar",
-   "out": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_STAIRS",
-   "outCount": 4,
-   "grid": [
-    {
-     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    null,
-    null,
-    {
-     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_sacrificial_altar",
-   "out": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_WALL",
-   "outCount": 4,
-   "grid": [
-    null,
-    null,
-    null,
-    {
-     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
-     "count": 1
-    },
-    {
-     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_sacrificial_altar",
-   "out": "SACRIFICIAL_ALTAR_SOUL_TORCH",
-   "outCount": 1,
-   "grid": [
-    null,
-    {
-     "sf": "MAGIC_LUMP_4",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "MAGIC_LUMP_4",
-     "count": 1
-    },
-    {
-     "sf": "STRANGE_NETHER_GOO",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_4",
-     "count": 1
-    },
-    null,
-    {
-     "item": "BLAZE_ROD",
-     "count": 1
-    },
-    null
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_sacrificial_altar",
-   "out": "SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "GHAST_TEAR",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_3",
-     "count": 1
-    },
-    {
-     "item": "GHAST_TEAR",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_3",
-     "count": 1
-    },
-    {
-     "item": "POLISHED_BLACKSTONE_PRESSURE_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_3",
-     "count": 1
-    },
-    {
-     "item": "GHAST_TEAR",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_3",
-     "count": 1
-    },
-    {
-     "item": "GHAST_TEAR",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_tools",
-   "out": "UNBREAKABLE_RUNE",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "ANCIENT_RUNE_LIGHTNING",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_tools",
-   "out": "POSEIDONS_FISHING_ROD",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    {
-     "sf": "AQUATIC_NETHERITE_INGOT",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "AQUATIC_NETHERITE_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_STRING",
-     "count": 1
-    },
-    {
-     "sf": "AQUATIC_NETHERITE_INGOT",
-     "count": 1
-    },
-    null,
-    {
-     "item": "HEART_OF_THE_SEA",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_tools",
-   "out": "ELECTRIC_WIND_STAFF",
-   "outCount": 1,
-   "grid": [
-    null,
-    {
-     "sf": "POWER_CRYSTAL",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "ELECTRIC_MOTOR",
-     "count": 1
-    },
-    {
-     "sf": "STAFF_ELEMENTAL_WIND",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRIC_MOTOR",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "MEDIUM_CAPACITOR",
-     "count": 1
-    },
-    null
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_tools",
-   "out": "ELECTRIC_FIRE_STAFF",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "LAVA_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "POWER_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "LAVA_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "HEATING_COIL",
-     "count": 1
-    },
-    {
-     "sf": "STAFF_ELEMENTAL_FIRE",
-     "count": 1
-    },
-    {
-     "sf": "HEATING_COIL",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_ALLOY_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "MEDIUM_CAPACITOR",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_ALLOY_INGOT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_tools",
-   "out": "ELECTRIC_FIRE_STAFF_II",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "CARBONADO",
-     "count": 1
-    },
-    {
-     "sf": "POWER_CRYSTAL",
-     "count": 1
-    },
-    {
-     "sf": "CARBONADO",
-     "count": 1
-    },
-    {
-     "sf": "HEATING_COIL",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRIC_FIRE_STAFF",
-     "count": 1
-    },
-    {
-     "sf": "HEATING_COIL",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_ALLOY_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "MEDIUM_CAPACITOR",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_ALLOY_INGOT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "MAGIC_WORKBENCH",
-   "group": "foxy_weapons_and_armors",
-   "out": "HEALING_BOW",
-   "outCount": 1,
-   "grid": [
-    null,
-    {
-     "sf": "SYNTHETIC_DIAMOND",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_STRING",
-     "count": 1
-    },
-    {
-     "sf": "SYNTHETIC_DIAMOND",
-     "count": 1
-    },
-    {
-     "sf": "ESSENCE_OF_AFTERLIFE",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_STRING",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "SYNTHETIC_DIAMOND",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_STRING",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_weapons_and_armors",
-   "out": "ACRI_ARCUM",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "BUCKET_OF_BLOOD",
-     "count": 1
-    },
-    {
-     "item": "BOW",
-     "count": 1
-    },
-    {
-     "sf": "BUCKET_OF_BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_weapons_and_armors",
-   "out": "CURSED_SWORD",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "CURSED_RABBIT_PAW",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "item": "NETHERITE_SWORD",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD_INFUSED_SKULL",
-     "count": 1
-    },
-    {
-     "sf": "BLOOD",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_weapons_and_armors",
-   "out": "CELESTIAL_SWORD",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "sf": "POSEIDONS_BLESSING",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "sf": "PURE_BONE_DUST",
-     "count": 1
-    },
-    {
-     "item": "NETHERITE_SWORD",
-     "count": 1
-    },
-    {
-     "sf": "PURE_BONE_DUST",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "sf": "POSEIDONS_BLESSING",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_weapons_and_armors",
-   "out": "ELUCIDATOR",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "CURSED_SWORD",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "BUCKET_OF_BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "PIXIE_QUEEN_HEART",
-     "count": 1
-    },
-    {
-     "sf": "BUCKET_OF_BLOOD",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "CELESTIAL_SWORD",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_weapons_and_armors",
-   "out": "AQUATIC_HELMET",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "TROPICAL_FISH_SCALE",
-     "count": 1
-    },
-    {
-     "sf": "HELMET_FRAME",
-     "count": 1
-    },
-    {
-     "sf": "TROPICAL_FISH_SCALE",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_weapons_and_armors",
-   "out": "RESISTANT_CHESTPLATE",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "POLAR_FOX_HIDE",
-     "count": 1
-    },
-    {
-     "sf": "RESISTANT_CHESTPLATE_FRAME",
-     "count": 1
-    },
-    {
-     "sf": "POLAR_FOX_HIDE",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_weapons_and_armors",
-   "out": "FIERY_LEGGINGS",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "MAGMA_ESSENCE",
-     "count": 1
-    },
-    {
-     "sf": "FIERY_LEGGINGS_FRAME",
-     "count": 1
-    },
-    {
-     "sf": "MAGMA_ESSENCE",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_weapons_and_armors",
-   "out": "LIGHT_BOOTS",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "PARROT_FEATHER",
-     "count": 1
-    },
-    {
-     "sf": "LIGHT_BOOTS_FRAME",
-     "count": 1
-    },
-    {
-     "sf": "PARROT_FEATHER",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "MAGIC_LUMP_5",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_machines",
-   "out": "IMPROVEMENT_FORGE",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "CARBONADO",
-     "count": 1
-    },
-    {
-     "sf": "BLISTERING_INGOT_3",
-     "count": 1
-    },
-    {
-     "sf": "CARBONADO",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRIC_MOTOR",
-     "count": 1
-    },
-    {
-     "sf": "AUTO_ENCHANTER",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRIC_MOTOR",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "BLISTERING_INGOT_3",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_PLATE",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_machines",
-   "out": "POTION_MIXER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "CARBONADO",
-     "count": 1
-    },
-    {
-     "sf": "GOLD_24K",
-     "count": 1
-    },
-    {
-     "sf": "CARBONADO",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRIC_MOTOR",
-     "count": 1
-    },
-    {
-     "item": "BREWING_STAND",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRIC_MOTOR",
-     "count": 1
-    },
-    {
-     "sf": "GOLD_24K",
-     "count": 1
-    },
-    {
-     "sf": "MEDIUM_CAPACITOR",
-     "count": 1
-    },
-    {
-     "sf": "GOLD_24K",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_machines",
-   "out": "ELECTRIC_GOLD_REFINERY",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "HARDENED_METAL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRIC_MOTOR",
-     "count": 1
-    },
-    {
-     "sf": "HARDENED_METAL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "HEATING_COIL",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRIC_SMELTERY",
-     "count": 1
-    },
-    {
-     "sf": "HEATING_COIL",
-     "count": 1
-    },
-    {
-     "sf": "HARDENED_METAL_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "MEDIUM_CAPACITOR",
-     "count": 1
-    },
-    {
-     "sf": "HARDENED_METAL_INGOT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_machines",
-   "out": "CHUNK_LOADER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "REINFORCED_STRING",
-     "count": 1
-    },
-    {
-     "sf": "STABILIZED_BLISTERING_BLOCK",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_STRING",
-     "count": 1
-    },
-    {
-     "sf": "ENRICHED_NETHER_ICE",
-     "count": 1
-    },
-    {
-     "sf": "STABILIZED_BLISTERING_BLOCK",
-     "count": 1
-    },
-    {
-     "sf": "WIRELESS_TRANSMITTER",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_STRING",
-     "count": 1
-    },
-    {
-     "sf": "STABILIZED_BLISTERING_BLOCK",
-     "count": 1
-    },
-    {
-     "sf": "REINFORCED_STRING",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_machines",
-   "out": "BOOSTED_RAIL",
-   "outCount": 4,
-   "grid": [
-    {
-     "sf": "LEAD_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "COPPER_WIRE",
-     "count": 1
-    },
-    {
-     "sf": "LEAD_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "LEAD_INGOT",
-     "count": 1
-    },
-    {
-     "item": "STICK",
-     "count": 1
-    },
-    {
-     "sf": "LEAD_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "LEAD_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "COPPER_WIRE",
-     "count": 1
-    },
-    {
-     "sf": "LEAD_INGOT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_machines",
-   "out": "BOOSTED_ACTIVATOR_RAIL",
-   "outCount": 4,
-   "grid": [
-    {
-     "sf": "BRASS_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "COPPER_WIRE",
-     "count": 1
-    },
-    {
-     "sf": "BRASS_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "BRASS_INGOT",
-     "count": 1
-    },
-    {
-     "item": "REPEATER",
-     "count": 1
-    },
-    {
-     "sf": "BRASS_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "BRASS_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "COPPER_WIRE",
-     "count": 1
-    },
-    {
-     "sf": "BRASS_INGOT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_machines",
-   "out": "BOOSTED_DETECTOR_RAIL",
-   "outCount": 4,
-   "grid": [
-    {
-     "sf": "BRASS_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "COPPER_WIRE",
-     "count": 1
-    },
-    {
-     "sf": "BRASS_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "BRASS_INGOT",
-     "count": 1
-    },
-    {
-     "item": "HEAVY_WEIGHTED_PRESSURE_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "BRASS_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "BRASS_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "COPPER_WIRE",
-     "count": 1
-    },
-    {
-     "sf": "BRASS_INGOT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_machines",
-   "out": "BOOSTED_POWERED_RAIL",
-   "outCount": 4,
-   "grid": [
-    {
-     "sf": "GOLD_24K",
-     "count": 1
-    },
-    {
-     "sf": "COPPER_WIRE",
-     "count": 1
-    },
-    {
-     "sf": "GOLD_24K",
-     "count": 1
-    },
-    {
-     "sf": "GOLD_24K",
-     "count": 1
-    },
-    {
-     "sf": "ELECTRO_MAGNET",
-     "count": 1
-    },
-    {
-     "sf": "GOLD_24K",
-     "count": 1
-    },
-    {
-     "sf": "GOLD_24K",
-     "count": 1
-    },
-    {
-     "sf": "COPPER_WIRE",
-     "count": 1
-    },
-    {
-     "sf": "GOLD_24K",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_tools",
-   "out": "BERRY_BUSH_TRIMMER",
-   "outCount": 1,
-   "grid": [
-    null,
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    null,
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    {
-     "item": "STICK",
-     "count": 1
-    },
-    {
-     "sf": "DAMASCUS_STEEL_INGOT",
-     "count": 1
-    },
-    null
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_tools",
-   "out": "GHOST_BLOCK_REMOVER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "SWEET_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "BASIC_CIRCUIT_BOARD",
-     "count": 1
-    },
-    {
-     "sf": "SWEET_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_machines",
-   "out": "FORCEFIELD_DOME",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "SWEETENED_SWEET_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "FORCEFIELD_STABILIZER",
-     "count": 1
-    },
-    {
-     "sf": "SWEETENED_SWEET_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "FORCEFIELD_STABILIZER",
-     "count": 1
-    },
-    {
-     "sf": "FORCEFIELD_ENGINE",
-     "count": 1
-    },
-    {
-     "sf": "FORCEFIELD_STABILIZER",
-     "count": 1
-    },
-    {
-     "sf": "SWEETENED_SWEET_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "FORCEFIELD_STABILIZER",
-     "count": 1
-    },
-    {
-     "sf": "SWEETENED_SWEET_INGOT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_tools",
-   "out": "REMOTE_CONTROLLER",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "WIRELESS_TRANSMITTER",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "WIRELESS_TRANSMITTER",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    },
-    {
-     "sf": "WIRELESS_TRANSMITTER",
-     "count": 1
-    },
-    {
-     "sf": "DAMIENIUM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_tools",
-   "out": "POSITION_SELECTOR",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "SWEET_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "WIRELESS_TRANSMITTER",
-     "count": 1
-    },
-    {
-     "sf": "SWEET_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "CORINTHIAN_BRONZE_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "BIG_CAPACITOR",
-     "count": 1
-    },
-    {
-     "sf": "CORINTHIAN_BRONZE_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "SWEET_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "CORINTHIAN_BRONZE_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "SWEET_INGOT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_tools",
-   "out": "FILL_WAND",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "AQUATIC_NETHERITE_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "WIRELESS_TRANSMITTER",
-     "count": 1
-    },
-    {
-     "sf": "AQUATIC_NETHERITE_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "PROGRAMMABLE_ANDROID_2",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "SWEETENED_SWEET_INGOT",
-     "count": 1
-    },
-    {
-     "sf": "WIRELESS_TRANSMITTER",
-     "count": 1
-    },
-    {
-     "sf": "SWEETENED_SWEET_INGOT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "foxy_tools",
-   "out": "SPONGE_WAND",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "NUCLEAR_SALT",
-     "count": 1
-    },
-    {
-     "sf": "WIRELESS_TRANSMITTER",
-     "count": 1
-    },
-    {
-     "sf": "NUCLEAR_SALT",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "PROGRAMMABLE_ANDROID_2",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "NUCLEAR_SALT",
-     "count": 1
-    },
-    {
-     "sf": "COMPRESSED_SPONGE",
-     "count": 1
-    },
-    {
-     "sf": "NUCLEAR_SALT",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_bosses",
-   "out": "PIXIE_QUEEN_SPAWN_EGG",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "PARROT_FEATHER",
-     "count": 1
-    },
-    {
-     "item": "EGG",
-     "count": 1
-    },
-    {
-     "sf": "PARROT_FEATHER",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ANCIENT_ALTAR",
-   "group": "foxy_bosses",
-   "out": "HEADLESS_HORSEMAN_SPAWN_EGG",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "CURSED_RABBIT_PAW",
-     "count": 1
-    },
-    {
-     "sf": "PIXIE_QUEEN_HEART",
-     "count": 1
-    },
-    {
-     "sf": "CURSED_RABBIT_PAW",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    },
-    {
-     "sf": "DEMONIC_PLATE",
-     "count": 1
-    },
-    {
-     "sf": "EQUANIMOUS_GEM",
-     "count": 1
-    }
-   ]
-  }
- ],
- "researches": [
-  {
-   "key": "electric_wind_staff",
-   "id": 3600,
-   "name": "On the wind with the power of electricity",
-   "cost": 22,
-   "items": [
-    "ELECTRIC_WIND_STAFF"
-   ]
-  },
-  {
-   "key": "electric_fire_staffs",
-   "id": 3601,
-   "name": "Create inferno",
-   "cost": 34,
-   "items": [
-    "ELECTRIC_FIRE_STAFF",
-    "ELECTRIC_FIRE_STAFF_II"
-   ]
-  },
-  {
-   "key": "healing_bow",
-   "id": 3602,
-   "name": "Support",
-   "cost": 30,
-   "items": [
-    "HEALING_BOW"
-   ]
-  },
-  {
-   "key": "reinforced_string",
-   "id": 3603,
-   "name": "Harder, Better, Stronger",
-   "cost": 18,
-   "items": [
-    "REINFORCED_STRING"
-   ]
-  },
-  {
-   "key": "improvement_forge",
-   "id": 3604,
-   "name": "Beyond imaginations",
-   "cost": 48,
-   "items": [
-    "IMPROVEMENT_FORGE",
-    "IMPROVEMENT_CORE"
-   ]
-  },
-  {
-   "key": "potion_mixer",
-   "id": 3605,
-   "name": "Brewing like never before",
-   "cost": 28,
-   "items": [
-    "POTION_MIXER"
-   ]
-  },
-  {
-   "key": "electric_gold_refinery",
-   "id": 3606,
-   "name": "Get rid of the smelteries",
-   "cost": 28,
-   "items": [
-    "ELECTRIC_GOLD_REFINERY"
-   ]
-  },
-  {
-   "key": "chunk_loader",
-   "id": 3607,
-   "name": "Quite a useful utility",
-   "cost": 52,
-   "items": [
-    "CHUNK_LOADER"
-   ]
-  },
-  {
-   "key": "stabilized_blistering_block",
-   "id": 3608,
-   "name": "What a material",
-   "cost": 26,
-   "items": [
-    "STABILIZED_BLISTERING_BLOCK"
-   ]
-  },
-  {
-   "key": "boosted_rails",
-   "id": 3609,
-   "name": "Faster, Better, Stronger",
-   "cost": 16,
-   "items": [
-    "BOOSTED_RAIL",
-    "BOOSTED_ACTIVATOR_RAIL",
-    "BOOSTED_DETECTOR_RAIL",
-    "BOOSTED_POWERED_RAIL"
-   ]
-  },
-  {
-   "key": "berry_bush_trimmer",
-   "id": 3610,
-   "name": "Stay safe!",
-   "cost": 20,
-   "items": [
-    "BERRY_BUSH_TRIMMER"
-   ]
-  },
-  {
-   "key": "forcefield",
-   "id": 3611,
-   "name": "A safe space",
-   "cost": 66,
-   "items": [
-    "FORCEFIELD_DOME",
-    "REMOTE_CONTROLLER",
-    "WIRELESS_TRANSMITTER",
-    "FORCEFIELD_ENGINE",
-    "FORCEFIELD_STABILIZER"
-   ]
-  },
-  {
-   "key": "ingots",
-   "id": 3612,
-   "name": "More ingots",
-   "cost": 24,
-   "items": [
-    "DEMONIC_INGOT",
-    "DEMONIC_PLATE",
-    "AQUATIC_NETHERITE_INGOT",
-    "DAMIENIUM",
-    "SWEET_INGOT",
-    "SWEETENED_SWEET_INGOT"
-   ]
-  },
-  {
-   "key": "sacrificial_altar",
-   "id": 3613,
-   "name": "Sacrifice",
-   "cost": 40,
-   "items": [
-    "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
-    "SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_WALL",
-    "SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_STAIRS",
-    "SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE",
-    "SACRIFICIAL_ALTAR_SOUL_TORCH"
-   ]
-  },
-  {
-   "key": "sacrificial_altar_drops",
-   "id": 3614,
-   "name": "Profit",
-   "cost": 28,
-   "items": [
-    "CURSED_RABBIT_PAW",
-    "HUMAN_SKULL",
-    "BLOOD",
-    "UNHOLY_WITHER_SKELETON_BONE",
-    "POLAR_FOX_HIDE",
-    "MAGMA_ESSENCE",
-    "TROPICAL_FISH_SCALE",
-    "PARROT_FEATHER"
-   ]
-  },
-  {
-   "key": "poseidon",
-   "id": 3615,
-   "name": "With the power of Poseidon",
-   "cost": 32,
-   "items": [
-    "POSEIDONS_FISHING_ROD",
-    "POSEIDONS_BLESSING"
-   ]
-  },
-  {
-   "key": "swords",
-   "id": 3616,
-   "name": "Better Swords",
-   "cost": 44,
-   "items": [
-    "CURSED_SWORD",
-    "CELESTIAL_SWORD",
-    "ELUCIDATOR",
-    "ACRI_ARCUM"
-   ]
-  },
-  {
-   "key": "magic",
-   "id": 3617,
-   "name": "More Lumps, More Magic",
-   "cost": 22,
-   "items": [
-    "MAGIC_LUMP_4",
-    "MAGIC_LUMP_5",
-    "PURIFIED_BONE",
-    "PURE_BONE_DUST",
-    "BLOOD_INFUSED_SKULL",
-    "BUCKET_OF_BLOOD",
-    "CURSED_SHARD",
-    "CELESTIAL_SHARD",
-    "EQUANIMOUS_GEM"
-   ]
-  },
-  {
-   "key": "armor",
-   "id": 3618,
-   "name": "Better Armor",
-   "cost": 42,
-   "items": [
-    "AQUATIC_HELMET",
-    "RESISTANT_CHESTPLATE",
-    "FIERY_LEGGINGS",
-    "LIGHT_BOOTS",
-    "HELMET_FRAME",
-    "RESISTANT_CHESTPLATE_FRAME",
-    "FIERY_LEGGINGS_FRAME",
-    "LIGHT_BOOTS_FRAME"
-   ]
-  },
-  {
-   "key": "bosses_and_tools",
-   "id": 3619,
-   "name": "Worthy opponents",
-   "cost": 52,
-   "items": [
-    "PIXIE_QUEEN_SPAWN_EGG",
-    "PIXIE_QUEEN_HEART",
-    "PIXIE_DUST",
-    "HEADLESS_HORSEMAN_SPAWN_EGG",
-    "VILE_PUMPKIN",
-    "VILE_SEEDS",
-    "GHOST_BLOCK_REMOVER",
-    "POSITION_SELECTOR",
-    "FILL_WAND",
-    "SPONGE_WAND",
-    "UNBREAKABLE_RUNE",
-    "NUCLEAR_SALT",
-    "COMPRESSED_SPONGE"
-   ]
-  }
- ],
- "electric": {
-  "gadgets": {
-   "POSITION_SELECTOR": {"capacity": 200},
-   "FILL_WAND": {"capacity": 1000},
-   "SPONGE_WAND": {"capacity": 2000},
-   "REMOTE_CONTROLLER": {"capacity": 1000},
-   "ELECTRIC_WIND_STAFF": {
-    "capacity": 100,
-    "speed": 4
-   },
-   "ELECTRIC_FIRE_STAFF": {
-    "capacity": 100
-   },
-   "ELECTRIC_FIRE_STAFF_II": {
-    "capacity": 200
-   }
-  },
-  "machineConfig": {
-   "IMPROVEMENT_FORGE": {
-    "capacity": 512,
-    "energy": 128,
-    "speed": 1,
-    "class": "AutoEnchanter"
-   },
-   "POTION_MIXER": {
-    "capacity": 128,
-    "energy": 28,
-    "speed": 1,
-    "class": "AutoBrewer"
-   },
-   "ELECTRIC_GOLD_REFINERY": {
-    "capacity": 512,
-    "energy": 36,
-    "speed": 1,
-    "class": "ElectricIngotFactory"
-   },
-   "FORCEFIELD_DOME": {
-    "capacity": 24000,
-    "energy": 6000,
-    "speed": 1,
-    "class": "GPSTransmitter"
-   }
-  }
- }
 }
