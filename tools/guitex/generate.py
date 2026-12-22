@@ -221,11 +221,13 @@ INSTRUMENTS = ["harp","basedrum","snare","hat","bass","flute","bell","guitar",
 SKIP_BASES = {"PLAYER_HEAD", "PLAYER_WALL_HEAD"}
 
 machine_ids = []
-for mid in electric.get("machineConfig", {}):
-    it = items_map.get(mid)
-    if not it: continue
-    if it.get("base") in SKIP_BASES: continue
-    machine_ids.append(mid)
+for section in ("machineConfig", "generators", "capacitors"):
+    for mid in electric.get(section, {}):
+        it = items_map.get(mid)
+        if not it: continue
+        if it.get("base") in SKIP_BASES: continue
+        if mid not in machine_ids:
+            machine_ids.append(mid)
 machine_ids.sort()
 
 BLOCK_SPECS = {}

@@ -18469,7 +18469,7 @@
     ]
   },
   "SOLAR_GENERATOR": {
-    "base": "DAYLIGHT_DETECTOR",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Solar Generator",
       "color": 5636095
@@ -18561,7 +18561,7 @@
     ]
   },
   "SOLAR_GENERATOR_2": {
-    "base": "DAYLIGHT_DETECTOR",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Solar Generator 2",
       "color": 16733525
@@ -18653,7 +18653,7 @@
     ]
   },
   "SOLAR_GENERATOR_3": {
-    "base": "DAYLIGHT_DETECTOR",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Solar Generator 3",
       "color": 11141120
@@ -18745,7 +18745,7 @@
     ]
   },
   "SOLAR_GENERATOR_4": {
-    "base": "DAYLIGHT_DETECTOR",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Solar Generator 4",
       "color": 16777045
@@ -20901,7 +20901,7 @@
     ]
   },
   "BIO_REACTOR": {
-    "base": "LIME_TERRACOTTA",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Bio Reactor",
       "color": 43520
