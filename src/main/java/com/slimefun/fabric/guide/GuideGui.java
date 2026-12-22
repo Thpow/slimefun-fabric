@@ -680,13 +680,20 @@ public final class GuideGui {
         return g.getAsJsonObject("name").get("text").getAsString();
     }
 
-    /** A dark frame with a cool-cyan accent at the center of each edge. */
+    /** Computer-screen chrome shared with machine GUIs (ComputerGui): black bezel
+     *  frame with cyan edge accents, an OS-style title chip top-center, and a
+     *  light screen surface filling every unused interior slot. */
     private static void decorate(SimpleContainer c) {
         for (int i = 0; i < 54; i++) {
             int col = i % 9;
             boolean border = i < 9 || i >= 45 || col == 0 || col == 8;
-            if (border && c.getItem(i).isEmpty()) {
-                boolean accent = i == 4 || i == 49 || i == 13 || i == 40;
+            if (!c.getItem(i).isEmpty()) {
+                continue;
+            }
+            if (i == 4) {
+                c.getItems().set(i, com.slimefun.fabric.ComputerGui.titleChip("SLIMEFUN GUIDE"));
+            } else if (border) {
+                boolean accent = i == 49 || i == 13 || i == 40;
                 net.minecraft.world.item.Item paneItem = accent
                         ? Items.STAINED_GLASS_PANE.cyan()
                         : Items.STAINED_GLASS_PANE.black();
@@ -694,6 +701,8 @@ public final class GuideGui {
                 pane.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
                         Component.literal(" "));
                 c.getItems().set(i, pane);
+            } else {
+                c.getItems().set(i, com.slimefun.fabric.ComputerGui.screen());
             }
         }
     }
