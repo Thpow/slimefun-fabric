@@ -8387,6 +8387,59 @@
             }
           ]
         }
+      ],
+      "ClayFuelGenerator": [
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "CT_CLAY_FUEL",
+              "count": 3
+            },
+            {
+              "item": "COAL_BLOCK",
+              "count": 3
+            },
+            {
+              "sf": "NETHER_ICE",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_MIXED_ROCKET_FUEL"
+            }
+          ]
+        }
+      ],
+      "ClayRocketAssembler": [
+        {
+          "seconds": 600,
+          "in": [
+            {
+              "sf": "CT_ROCKET_GLASS",
+              "count": 2
+            },
+            {
+              "sf": "CT_ROCKET_FUEL_TANK"
+            },
+            {
+              "sf": "CT_ROCKET_STEEL_PLATE",
+              "count": 4
+            },
+            {
+              "sf": "CT_ROCKET_CONTROL_CORE"
+            },
+            {
+              "sf": "CT_ROCKET_ENGINE"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ROCKET_1"
+            }
+          ]
+        }
       ]
     }
   }
