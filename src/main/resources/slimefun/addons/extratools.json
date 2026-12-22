@@ -987,7 +987,7 @@
     "capacity": 256,
     "energy": 9,
     "speed": 1,
-    "class": "GoldTransmuter"
+    "class": "GOLD_TRANSMUTER"
    },
    "ELECTRIC_COMPOSTER": {
     "capacity": 256,
@@ -1011,13 +1011,13 @@
     "capacity": 256,
     "energy": 16,
     "speed": 1,
-    "class": "Vaporizer"
+    "class": "VAPORIZER"
    },
    "CONCRETE_FACTORY": {
     "capacity": 256,
     "energy": 8,
     "speed": 1,
-    "class": "ConcreteFactory"
+    "class": "CONCRETE_FACTORY"
    },
    "PULVERIZER": {
     "capacity": 256,

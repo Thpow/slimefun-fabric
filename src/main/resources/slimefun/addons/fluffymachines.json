@@ -1,4462 +1,4462 @@
 {
-  "id": "fluffymachines",
-  "name": "FluffyMachines",
-  "description": "Warp pads, seven barrels, crank generator, foundry, ender chest nodes and watering can. Helicopter Hat prevents falls and refreshes short Levitation V while sneaking to avoid lingering flight. Alternate Elevator: step on plates to travel, owner right-click to rename; vanilla chest icons and plain chat instead of colored titles. Generic electric approximations for crafters, sprinkler and disenchanter. Remaining: specialty machines, portable chargers, dolly/wrenches, backpack loader/unloader, cargo manipulator and smart factory. Auto-crafter family wired into the autocrafter engine: crafting table (vanilla recipes), enhanced crafting table, magic workbench, armor forge, table saw \u2014 sneak-click selects recipe from hand, crafts once per tick from inventory below.",
-  "fluffymachines_mechanics": {
-    "warp_pad_max_distance": 100,
-    "crank_energy": 16,
-    "crank_capacity": 64,
-    "barrel_overfill_drop": 3240,
-    "foundry_max_storage": 138240,
-    "watering_can_max_uses": 10,
-    "watering_can_success_chance": 0.3,
-    "barrel_capacities": {
-      "MINI_FLUFFY_BARREL": 172800,
-      "SMALL_FLUFFY_BARREL": 17280000,
-      "MEDIUM_FLUFFY_BARREL": 34560000,
-      "BIG_FLUFFY_BARREL": 69120000,
-      "LARGE_FLUFFY_BARREL": 138240000,
-      "MASSIVE_FLUFFY_BARREL": 276480000,
-      "BOTTOMLESS_FLUFFY_BARREL": 1728000000
-    }
-  },
-  "items": {
-    "MINI_FLUFFY_BARREL": {
-      "base": "COMPOSTER",
-      "name": {
-        "text": "Mini Fluffy Barrel",
-        "color": 16777045
-      },
-      "name_en": {
-        "text": "Mini Fluffy Barrel",
-        "color": 16777045
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Stores a large amount of an item",
-          "color": 11184810
-        },
-        {
-          "text": "Has a changeable capacity",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Max Capacity: ",
-              "color": 5636090
-            },
-            {
-              "text": "172800 Items",
-              "color": 16777045
-            }
-          ]
-        }
-      ]
-    },
-    "SMALL_FLUFFY_BARREL": {
-      "base": "BEEHIVE",
-      "name": {
-        "text": "Small Fluffy Barrel",
-        "color": 16777045
-      },
-      "name_en": {
-        "text": "Small Fluffy Barrel",
-        "color": 16777045
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Stores a large amount of an item",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Capacity: ",
-              "color": 5636090
-            },
-            {
-              "text": "17280000 Items",
-              "color": 16777045
-            }
-          ]
-        }
-      ]
-    },
-    "MEDIUM_FLUFFY_BARREL": {
-      "base": "BARREL",
-      "name": {
-        "text": "Medium Fluffy Barrel",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Medium Fluffy Barrel",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Stores a large amount of an item",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Capacity: ",
-              "color": 5636090
-            },
-            {
-              "text": "34560000 Items",
-              "color": 16777045
-            }
-          ]
-        }
-      ]
-    },
-    "BIG_FLUFFY_BARREL": {
-      "base": "SMOKER",
-      "name": {
-        "text": "Big Fluffy Barrel",
-        "color": 5636090
-      },
-      "name_en": {
-        "text": "Big Fluffy Barrel",
-        "color": 5636090
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Stores a large amount of an item",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Capacity: ",
-              "color": 5636090
-            },
-            {
-              "text": "69120000 Items",
-              "color": 16777045
-            }
-          ]
-        }
-      ]
-    },
-    "LARGE_FLUFFY_BARREL": {
-      "base": "LODESTONE",
-      "name": {
-        "text": "Large Fluffy Barrel",
-        "color": 5635925
-      },
-      "name_en": {
-        "text": "Large Fluffy Barrel",
-        "color": 5635925
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Stores a large amount of an item",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Capacity: ",
-              "color": 5636090
-            },
-            {
-              "text": "138240000 Items",
-              "color": 16777045
-            }
-          ]
-        }
-      ]
-    },
-    "MASSIVE_FLUFFY_BARREL": {
-      "base": "CRYING_OBSIDIAN",
-      "name": {
-        "text": "Massive Fluffy Barrel",
-        "color": 11141290
-      },
-      "name_en": {
-        "text": "Massive Fluffy Barrel",
-        "color": 11141290
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Stores a large amount of an item",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Capacity: ",
-              "color": 5636090
-            },
-            {
-              "text": "276480000 Items",
-              "color": 16777045
-            }
-          ]
-        }
-      ]
-    },
-    "BOTTOMLESS_FLUFFY_BARREL": {
-      "base": "RESPAWN_ANCHOR",
-      "name": {
-        "text": "Bottomless Fluffy Barrel",
-        "color": 16733525
-      },
-      "name_en": {
-        "text": "Bottomless Fluffy Barrel",
-        "color": 16733525
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Stores a large amount of an item",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Capacity: ",
-              "color": 5636090
-            },
-            {
-              "text": "1728000000 Items",
-              "color": 16777045
-            }
-          ]
-        }
-      ]
-    },
-    "SMALL_PORTABLE_CHARGER": {
-      "base": "BRICK",
-      "name": {
-        "text": "Small Portable Charger",
-        "color": 16777045
-      },
-      "name_en": {
-        "text": "Small Portable Charger",
-        "color": 16777045
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "A handheld charger that holds a lot of power",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Charge Speed: ",
-              "color": 16777045
-            },
-            {
-              "text": "8 J/s",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "128 J",
-              "color": 11184810
-            }
-          ]
-        }
-      ],
-      "enchantments": [
-        {
-          "id": "binding_curse",
-          "lvl": 1
-        }
-      ]
-    },
-    "MEDIUM_PORTABLE_CHARGER": {
-      "base": "IRON_INGOT",
-      "name": {
-        "text": "Medium Portable Charger",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Medium Portable Charger",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "A handheld charger that holds a lot of power",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Charge Speed: ",
-              "color": 16777045
-            },
-            {
-              "text": "32 J/s",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "512 J",
-              "color": 11184810
-            }
-          ]
-        }
-      ],
-      "enchantments": [
-        {
-          "id": "binding_curse",
-          "lvl": 1
-        }
-      ]
-    },
-    "BIG_PORTABLE_CHARGER": {
-      "base": "GOLD_INGOT",
-      "name": {
-        "text": "Big Portable Charger",
-        "color": 5635925
-      },
-      "name_en": {
-        "text": "Big Portable Charger",
-        "color": 5635925
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "A handheld charger that holds a lot of power",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Charge Speed: ",
-              "color": 16777045
-            },
-            {
-              "text": "64 J/s",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "1024 J",
-              "color": 11184810
-            }
-          ]
-        }
-      ],
-      "enchantments": [
-        {
-          "id": "binding_curse",
-          "lvl": 1
-        }
-      ]
-    },
-    "LARGE_PORTABLE_CHARGER": {
-      "base": "NETHER_BRICK",
-      "name": {
-        "text": "Large Portable Charger",
-        "color": 43520
-      },
-      "name_en": {
-        "text": "Large Portable Charger",
-        "color": 43520
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "A handheld charger that holds a lot of power",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Charge Speed: ",
-              "color": 16777045
-            },
-            {
-              "text": "512 J/s",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "8192 J",
-              "color": 11184810
-            }
-          ]
-        }
-      ],
-      "enchantments": [
-        {
-          "id": "binding_curse",
-          "lvl": 1
-        }
-      ]
-    },
-    "CARBONADO_PORTABLE_CHARGER": {
-      "base": "NETHERITE_INGOT",
-      "name": {
-        "text": "Carbonado Portable Charger",
-        "color": 11141120
-      },
-      "name_en": {
-        "text": "Carbonado Portable Charger",
-        "color": 11141120
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "A handheld charger that holds a lot of power",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Charge Speed: ",
-              "color": 16777045
-            },
-            {
-              "text": "4096 J/s",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "65526 J",
-              "color": 11184810
-            }
-          ]
-        }
-      ],
-      "enchantments": [
-        {
-          "id": "binding_curse",
-          "lvl": 1
-        }
-      ]
-    },
-    "GENERATOR_CORE": {
-      "base": "BLAST_FURNACE",
-      "name": {
-        "text": "Generator Core",
-        "color": 11184810
-      },
-      "name_en": {
-        "text": "Generator Core",
-        "color": 11184810
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Multiblock component of generators",
-          "color": 11184810
-        }
-      ]
-    },
-    "CRANK_GENERATOR": {
-      "base": "BLAST_FURNACE",
-      "name": {
-        "text": "Crank Generator",
-        "color": 11184810
-      },
-      "name_en": {
-        "text": "Crank Generator",
-        "color": 11184810
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Right click ",
-              "color": 16777045
-            },
-            {
-              "text": "the lever to generate power",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "16 J/Crank",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "64 J Capacity",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "This is a Multiblock machine!",
-          "color": 16733525
-        }
-      ]
-    },
-    "FOUNDRY": {
-      "base": "BLAST_FURNACE",
-      "name": {
-        "text": "Foundry",
-        "color": 16733525
-      },
-      "name_en": {
-        "text": "Foundry",
-        "color": 16733525
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Melts and stores dusts and ingots",
-          "color": 16777045
-        },
-        {
-          "text": "Stores 138,240 dust (40 Double Chests)",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "This is a Multiblock machine!",
-          "color": 16733525
-        }
-      ]
-    },
-    "SUPERHEATED_FURNACE": {
-      "base": "BLAST_FURNACE",
-      "name": {
-        "text": "Super Heated Furnace",
-        "color": 16733525
-      },
-      "name_en": {
-        "text": "Super Heated Furnace",
-        "color": 16733525
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Multiblock component of the Foundry",
-          "color": 11184810
-        },
-        {
-          "text": "Must be used in the Foundry",
-          "color": 16733525
-        }
-      ]
-    },
-    "EXP_DISPENSER": {
-      "base": "DISPENSER",
-      "name": {
-        "text": "Exp Dispenser",
-        "color": 5635925
-      },
-      "name_en": {
-        "text": "Exp Dispenser",
-        "color": 5635925
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Right click to receive all exp",
-          "color": 11184810
-        },
-        {
-          "text": "from exp bottles in the dispenser",
-          "color": 11184810
-        },
-        {
-          "text": "and barrel the dispenser is facing",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "This is a Multiblock machine!",
-          "color": 16733525
-        }
-      ]
-    },
-    "AUTO_CRAFTING_TABLE": {
-      "base": "CRAFTING_TABLE",
-      "name": {
-        "text": "Auto Crafting Table",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Auto Crafting Table",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Automatically crafts ",
-              "color": 11184810
-            },
-            {
-              "text": "vanilla ",
-              "color": 16777215
-            },
-            {
-              "text": "recipes",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "384 J Capacity",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "128 J/t",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "AUTO_ANCIENT_ALTAR": {
-      "base": "ENCHANTING_TABLE",
-      "name": {
-        "text": "Auto Ancient Altar",
-        "color": 11141290
-      },
-      "name_en": {
-        "text": "Auto Ancient Altar",
-        "color": 11141290
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Automatically crafts ",
-              "color": 11184810
-            },
-            {
-              "text": "Ancient Altar ",
-              "color": 11141290
-            },
-            {
-              "text": "recipes",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "384 J Capacity",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "128 J/t",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "AUTO_TABLE_SAW": {
-      "base": "STONECUTTER",
-      "name": {
-        "text": "Auto Table Saw",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Auto Table Saw",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Automatically crafts ",
-              "color": 11184810
-            },
-            {
-              "text": "Table Saw ",
-              "color": 16755200
-            },
-            {
-              "text": "recipes",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "384 J Capacity",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "128 J/t",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "AUTO_ENHANCED_CRAFTING_TABLE": {
-      "base": "CRAFTING_TABLE",
-      "name": {
-        "text": "Auto Enhanced Crafting Table",
-        "color": 16777045
-      },
-      "name_en": {
-        "text": "Auto Enhanced Crafting Table",
-        "color": 16777045
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Automatically crafts ",
-              "color": 11184810
-            },
-            {
-              "text": "Enhanced Crafting Table ",
-              "color": 16777045
-            },
-            {
-              "text": "recipes",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "384 J Capacity",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "128 J/t",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "AUTO_MAGIC_WORKBENCH": {
-      "base": "BOOKSHELF",
-      "name": {
-        "text": "Auto Magic Workbench",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Auto Magic Workbench",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Automatically crafts ",
-              "color": 11184810
-            },
-            {
-              "text": "Magic Workbench ",
-              "color": 16755200
-            },
-            {
-              "text": "recipes",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "384 J Capacity",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "128 J/t",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "AUTO_ARMOR_FORGE": {
-      "base": "SMITHING_TABLE",
-      "name": {
-        "text": "Auto Armor Forge",
-        "color": 11184810
-      },
-      "name_en": {
-        "text": "Auto Armor Forge",
-        "color": 11184810
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Automatically crafts Armor Forge recipes",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "384 J Capacity",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "128 J/t",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "WATER_SPRINKLER": {
-      "base": "PLAYER_HEAD",
-      "name": {
-        "text": "Water Sprinkler",
-        "color": 5636090
-      },
-      "name_en": {
-        "text": "Water Sprinkler",
-        "color": 5636090
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Sprinkly sprinkly",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "128 J Capacity",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "16 J/t per crop",
-              "color": 11184810
-            }
-          ]
-        }
-      ],
-      "texture": "d6b13d69d1929dcf8edf99f3901415217c6a567d3a6ead12f75a4de3ed835e85"
-    },
-    "ADVANCED_AUTO_DISENCHANTER": {
-      "base": "ENCHANTING_TABLE",
-      "name": {
-        "text": "Advanced Auto Disenchanter",
-        "color": 16733525
-      },
-      "name_en": {
-        "text": "Advanced Auto Disenchanter",
-        "color": 16733525
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Removes one enchant from an item",
-          "color": 11184810
-        },
-        {
-          "parts": [
-            {
-              "text": "Requires an ",
-              "color": 11184810
-            },
-            {
-              "text": "Ancient Book ",
-              "color": 16755200
-            },
-            {
-              "text": "to operate",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "4096 J Capacity",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "1024 J/t",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "BACKPACK_LOADER": {
-      "base": "ORANGE_STAINED_GLASS",
-      "name": {
-        "text": "Backpack Loader",
-        "color": 16777045
-      },
-      "name_en": {
-        "text": "Backpack Loader",
-        "color": 16777045
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Moves items from inventory to backpack",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "48 J Capacity",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "16 J/t",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "BACKPACK_UNLOADER": {
-      "base": "BROWN_STAINED_GLASS",
-      "name": {
-        "text": "Backpack Unloader",
-        "color": 16777045
-      },
-      "name_en": {
-        "text": "Backpack Unloader",
-        "color": 16777045
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Empties the contents of backpacks",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "48 J Capacity",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "16 J/t",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "ELECTRIC_DUST_FABRICATOR": {
-      "base": "BLAST_FURNACE",
-      "name": {
-        "text": "Electric Dust Fabricator",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Electric Dust Fabricator",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "An all-in-one machine that grinds, pans, and washes",
-          "color": 11184810
-        },
-        {
-          "text": "End-Game Machine",
-          "color": 11141120
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "Speed: 10x",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "768 J Capacity",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "256 J/t",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "ELECTRIC_DUST_RECYCLER": {
-      "base": "IRON_BLOCK",
-      "name": {
-        "text": "Electric Dust Recycler",
-        "color": 16777215
-      },
-      "name_en": {
-        "text": "Electric Dust Recycler",
-        "color": 16777215
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Recycles dust back into sifted ore",
-          "color": 11184810
-        },
-        {
-          "text": "End-Game Machine",
-          "color": 11141120
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "Speed: 1x",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "96 J Capacity",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "32 J/t",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "ADVANCED_CHARGING_BENCH": {
-      "base": "SMITHING_TABLE",
-      "name": {
-        "text": "Advanced Charging Bench",
-        "color": 16733525
-      },
-      "name_en": {
-        "text": "Advanced Charging Bench",
-        "color": 16733525
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Charges items",
-          "color": 11184810
-        },
-        {
-          "parts": [
-            {
-              "text": "Can be upgraded using an ",
-              "color": 11184810
-            },
-            {
-              "text": "ACB Upgrade Card",
-              "color": 16755200
-            }
-          ]
-        }
-      ]
-    },
-    "ACB_UPGRADE_CARD": {
-      "base": "PAPER",
-      "name": {
-        "text": "ACB Upgrade Card",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "ACB Upgrade Card",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Right Click ",
-              "color": 16777045
-            },
-            {
-              "text": "onto an ",
-              "color": 11184810
-            },
-            {
-              "text": "Advanced Charging Bench",
-              "color": 16733525
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Charge Speed ",
-              "color": 16755200
-            },
-            {
-              "text": "+5J",
-              "color": 5635925
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "Capacity ",
-              "color": 16755200
-            },
-            {
-              "text": "+128J",
-              "color": 5635925
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "Energy Consumption ",
-              "color": 16755200
-            },
-            {
-              "text": "+10J",
-              "color": 16733525
-            }
-          ]
-        }
-      ]
-    },
-    "SMART_FACTORY": {
-      "base": "SMOKER",
-      "name": {
-        "text": "Smart Factory",
-        "color": 16733525
-      },
-      "name_en": {
-        "text": "Smart Factory",
-        "color": 16733525
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "An all-in-one machine that crafts",
-          "color": 11184810
-        },
-        {
-          "text": "resources from raw materials",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "End-Game Machine",
-          "color": 11141120
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "Speed: 1x",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "3072 J Capacity",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "1024 J/t",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "WATERING_CAN": {
-      "base": "PLAYER_HEAD",
-      "name": {
-        "text": "Watering Can",
-        "color": 5636090
-      },
-      "name_en": {
-        "text": "Watering Can",
-        "color": 5636090
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Waters Plants",
-          "color": 16777215
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "> ",
-              "color": 11184810
-            },
-            {
-              "text": "Right Click ",
-              "color": 16777045
-            },
-            {
-              "text": "a water to fill your watering can",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "> ",
-              "color": 11184810
-            },
-            {
-              "text": "Right Click ",
-              "color": 16777045
-            },
-            {
-              "text": "a plant to speed up growth.",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "> ",
-              "color": 11184810
-            },
-            {
-              "text": "Right Click ",
-              "color": 16777045
-            },
-            {
-              "text": "a player to slow them down",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Uses Left: ",
-              "color": 5635925
-            },
-            {
-              "text": "0",
-              "color": 16777045
-            }
-          ]
-        }
-      ],
-      "texture": "6484da45301625dee79ae29ff513efa583f1ed838033f20db80963cedf8aeb0e"
-    },
-    "SCYTHE": {
-      "base": "IRON_HOE",
-      "name": {
-        "text": "Scythe",
-        "color": 16777045
-      },
-      "name_en": {
-        "text": "Scythe",
-        "color": 16777045
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Breaks 5 crops at once",
-          "color": 11184810
-        }
-      ]
-    },
-    "UPGRADED_LUMBER_AXE": {
-      "base": "DIAMOND_AXE",
-      "name": {
-        "text": "Upgraded Lumber Axe",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Upgraded Lumber Axe",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Chops down an entire tree at once",
-          "color": 11184810
-        },
-        {
-          "text": "2 block reach and works on diagonal blocks too",
-          "color": 11184810
-        }
-      ]
-    },
-    "UPGRADED_EXPLOSIVE_PICKAXE": {
-      "base": "DIAMOND_PICKAXE",
-      "name": {
-        "text": "Upgraded Explosive Pickaxe",
-        "color": 16777045
-      },
-      "name_en": {
-        "text": "Upgraded Explosive Pickaxe",
-        "color": 16777045
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Breaks all mineable blocks in a 5x5 radius",
-          "color": 11184810
-        }
-      ]
-    },
-    "UPGRADED_EXPLOSIVE_SHOVEL": {
-      "base": "DIAMOND_SHOVEL",
-      "name": {
-        "text": "Upgraded Explosive Shovel",
-        "color": 16777045
-      },
-      "name_en": {
-        "text": "Upgraded Explosive Shovel",
-        "color": 16777045
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Breaks all shovelable blocks in a 5x5 radius",
-          "color": 11184810
-        }
-      ]
-    },
-    "PAXEL": {
-      "base": "DIAMOND_PICKAXE",
-      "name": {
-        "text": "Paxel",
-        "color": 5636090
-      },
-      "name_en": {
-        "text": "Paxel",
-        "color": 5636090
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "A pickaxe, axe, and shovel in one tool!",
-          "color": 11184810
-        }
-      ]
-    },
-    "DOLLY": {
-      "base": "MINECART",
-      "name": {
-        "text": "Dolly",
-        "color": 5636090
-      },
-      "name_en": {
-        "text": "Dolly",
-        "color": 5636090
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Right click a chest to pick it up",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "ID: <ID>",
-          "color": 11184810
-        }
-      ]
-    },
-    "FLUFFY_WRENCH": {
-      "base": "GOLDEN_AXE",
-      "name": {
-        "text": "Fluffy Wrench",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Fluffy Wrench",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Used to quickly remove Slimefun cargo nodes",
-          "color": 11184810
-        },
-        {
-          "text": "and electricity components",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Left",
-              "color": 16777045
-            },
-            {
-              "text": "/",
-              "color": 11184810
-            },
-            {
-              "text": "Right Click ",
-              "color": 16777045
-            },
-            {
-              "text": "a compatible block to break it",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "REINFORCED_FLUFFY_WRENCH": {
-      "base": "DIAMOND_AXE",
-      "name": {
-        "text": "Reinforced Fluffy Wrench",
-        "color": 5636090
-      },
-      "name_en": {
-        "text": "Reinforced Fluffy Wrench",
-        "color": 5636090
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Used to quickly remove Slimefun cargo nodes",
-          "color": 11184810
-        },
-        {
-          "text": "and electricity components",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Left",
-              "color": 16777045
-            },
-            {
-              "text": "/",
-              "color": 11184810
-            },
-            {
-              "text": "Right Click ",
-              "color": 16777045
-            },
-            {
-              "text": "a compatible block to break it",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "CARBONADO_FLUFFY_WRENCH": {
-      "base": "NETHERITE_AXE",
-      "name": {
-        "text": "Carbonado Fluffy Wrench",
-        "color": 11184810
-      },
-      "name_en": {
-        "text": "Carbonado Fluffy Wrench",
-        "color": 11184810
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Used to quickly remove Slimefun cargo nodes",
-          "color": 11184810
-        },
-        {
-          "text": "and electricity components",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Left",
-              "color": 16777045
-            },
-            {
-              "text": "/",
-              "color": 11184810
-            },
-            {
-              "text": "Right Click ",
-              "color": 16777045
-            },
-            {
-              "text": "a compatible block to break it",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "\u21e8 ",
-              "color": 5592405
-            },
-            {
-              "text": "\u26a1 ",
-              "color": 16777045
-            },
-            {
-              "text": "5000 J",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "ENDER_CHEST_EXTRACTION_NODE": {
-      "base": "PLAYER_HEAD",
-      "name": {
-        "text": "Ender Chest Extraction Node",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Ender Chest Extraction Node",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Place this on the side of an ",
-              "color": 11184810
-            },
-            {
-              "text": "Ender Chest ",
-              "color": 11141290
-            },
-            {
-              "text": "to bind",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "This will move items from the facing ",
-              "color": 11184810
-            },
-            {
-              "text": "Ender Chest",
-              "color": 11141290
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "to the ",
-              "color": 11184810
-            },
-            {
-              "text": "Container ",
-              "color": 16755200
-            },
-            {
-              "text": "behind it",
-              "color": 11184810
-            }
-          ]
-        }
-      ],
-      "texture": "e707c7f6c3a056a377d4120028405fdd09acfcd5ae804bfde0f653be866afe39"
-    },
-    "ENDER_CHEST_INSERTION_NODE": {
-      "base": "PLAYER_HEAD",
-      "name": {
-        "text": "Ender Chest Insertion Node",
-        "color": 5636090
-      },
-      "name_en": {
-        "text": "Ender Chest Insertion Node",
-        "color": 5636090
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Place this on the side of an ",
-              "color": 11184810
-            },
-            {
-              "text": "Ender Chest ",
-              "color": 11141290
-            },
-            {
-              "text": "to bind",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "This will move items to the facing ",
-              "color": 11184810
-            },
-            {
-              "text": "Ender Chest",
-              "color": 11141290
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "from the ",
-              "color": 11184810
-            },
-            {
-              "text": "Container ",
-              "color": 16755200
-            },
-            {
-              "text": "behind it",
-              "color": 11184810
-            }
-          ]
-        }
-      ],
-      "texture": "7e5dc50c0186d53381d9430a2eff4c38f816b8791890c7471ffdb65ba202bc5"
-    },
-    "CARGO_MANIPULATOR": {
-      "base": "SEA_PICKLE",
-      "name": {
-        "text": "Cargo Manipulator",
-        "color": 5592575
-      },
-      "name_en": {
-        "text": "Cargo Manipulator",
-        "color": 5592575
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Right Click ",
-              "color": 16777045
-            },
-            {
-              "text": "to copy cargo node settings",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "Left Click ",
-              "color": 16777045
-            },
-            {
-              "text": "to paste cargo node settings",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "Sneak and Right Click ",
-              "color": 16777045
-            },
-            {
-              "text": "to clear a cargo node",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "ANCIENT_BOOK": {
-      "base": "BOOK",
-      "name": {
-        "text": "Ancient Book",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Ancient Book",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Used in the ",
-              "color": 11184810
-            },
-            {
-              "text": "Advanced Auto Disenchanter",
-              "color": 16733525
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "Contains concentrated amounts of power",
-          "color": 16755200
-        }
-      ]
-    },
-    "HELICOPTER_HAT": {
-      "base": "LEATHER_HELMET",
-      "name": {
-        "text": "Helicopter Hat",
-        "color": 170
-      },
-      "name_en": {
-        "text": "Helicopter Hat",
-        "color": 170
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "brrrrrrrrRRRRRRRR",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Sneak ",
-              "color": 16777045
-            },
-            {
-              "text": "to use",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "FIREPROOF_RUNE": {
-      "base": "FIRE_CHARGE",
-      "name": {
-        "text": "Ancient Rune [Fireproof]",
-        "color": 11184810
-      },
-      "name_en": {
-        "text": "Ancient Rune [Fireproof]",
-        "color": 11184810
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Drop this rune onto a dropped item to",
-          "color": 16777045
-        },
-        {
-          "parts": [
-            {
-              "text": "make it ",
-              "color": 16777045
-            },
-            {
-              "text": "fireproof",
-              "color": 16733525
-            }
-          ]
-        },
-        {
-          "text": ""
-        }
-      ]
-    },
-    "WARP_PAD": {
-      "base": "SMOKER",
-      "name": {
-        "text": "Warp Pad",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Warp Pad",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Crouch ",
-              "color": 16777045
-            },
-            {
-              "text": "on this block to teleport to",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": "the linked destination pad",
-          "color": 11184810
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "Use a Warp Pad Configurator to link Warp Pads",
-          "color": 11184810
-        }
-      ]
-    },
-    "WARP_PAD_CONFIGURATOR": {
-      "base": "BLAZE_ROD",
-      "name": {
-        "text": "Warp Pad Configurator",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Warp Pad Configurator",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Sneak and Right Click ",
-              "color": 16777045
-            },
-            {
-              "text": "on a Warp Pad to set the destination",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "parts": [
-            {
-              "text": "Right Click ",
-              "color": 16777045
-            },
-            {
-              "text": "on a Warp Pad to set the origin",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Linked Coordinates: ",
-              "color": 16777045
-            },
-            {
-              "text": "None",
-              "color": 11184810
-            }
-          ]
-        }
-      ]
-    },
-    "ALTERNATE_ELEVATOR_PLATE": {
-      "base": "POLISHED_BLACKSTONE_PRESSURE_PLATE",
-      "name": {
-        "text": "Alternate Elevator Plate",
-        "color": 43690
-      },
-      "name_en": {
-        "text": "Alternate Elevator Plate",
-        "color": 43690
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Place an Elevator Plate on every floor",
-          "color": 16777215
-        },
-        {
-          "text": "and you will be able to teleport between them.",
-          "color": 16777215
-        },
-        {
-          "text": ""
-        },
-        {
-          "parts": [
-            {
-              "text": "Right Click this Block ",
-              "color": 16777045
-            },
-            {
-              "text": "to name it",
-              "color": 11184810
-            }
-          ]
-        },
-        {
-          "text": "Uses a Chest GUI instead of a Book GUI",
-          "color": 11184810
-        }
-      ]
-    }
-  },
-  "groups": {
-    "fl_generators": {
-      "key": "fl_generators",
-      "name": {
-        "text": "Generators",
-        "color": 5635925
-      },
-      "icon": {
-        "item": "BLAST_FURNACE"
-      }
-    },
-    "fl_machines": {
-      "key": "fl_machines",
-      "name": {
-        "text": "Machines",
-        "color": 5592575
-      },
-      "icon": {
-        "item": "SMOKER"
-      }
-    },
-    "fl_tools": {
-      "key": "fl_tools",
-      "name": {
-        "text": "Tools",
-        "color": 5636090
-      },
-      "icon": {
-        "item": "IRON_PICKAXE"
-      }
-    },
-    "fl_multiblocks": {
-      "key": "fl_multiblocks",
-      "name": {
-        "text": "Multiblocks",
-        "color": 16733525
-      },
-      "icon": {
-        "item": "BRICKS"
-      }
-    },
-    "fl_barrels": {
-      "key": "fl_barrels",
-      "name": {
-        "text": "Fluffy Barrels",
-        "color": 16755200
-      },
-      "icon": {
-        "item": "BARREL"
-      }
-    },
-    "fl_portable_chargers": {
-      "key": "fl_portable_chargers",
-      "name": {
-        "text": "Portable Chargers",
-        "color": 16777045
-      },
-      "icon": {
-        "sf": "CARBONADO_PORTABLE_CHARGER"
-      }
-    },
-    "fl_wrenches": {
-      "key": "fl_wrenches",
-      "name": {
-        "text": "Wrenches",
-        "color": 11184810
-      },
-      "icon": {
-        "sf": "CARBONADO_FLUFFY_WRENCH"
-      }
-    },
-    "fl_cargo": {
-      "key": "fl_cargo",
-      "name": {
-        "text": "Cargo",
-        "color": 43690
-      },
-      "icon": {
-        "item": "CHEST"
-      }
-    },
-    "fl_misc": {
-      "key": "fl_misc",
-      "name": {
-        "text": "Misc",
-        "color": 5592405
-      },
-      "icon": {
-        "item": "HOPPER"
-      }
-    }
-  },
-  "recipes": [
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_barrels",
-      "out": "MINI_FLUFFY_BARREL",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "OAK_SLAB"
-        },
-        {
-          "item": "BARREL"
-        },
-        {
-          "item": "OAK_SLAB"
-        },
-        {
-          "item": "OAK_SLAB"
-        },
-        {
-          "item": "BARREL"
-        },
-        {
-          "item": "OAK_SLAB"
-        },
-        {
-          "sf": "STEEL_PLATE"
-        },
-        {
-          "sf": "STEEL_PLATE"
-        },
-        {
-          "sf": "STEEL_PLATE"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_barrels",
-      "out": "SMALL_FLUFFY_BARREL",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "OAK_LOG"
-        },
-        {
-          "item": "BARREL"
-        },
-        {
-          "item": "OAK_LOG"
-        },
-        {
-          "item": "OAK_LOG"
-        },
-        {
-          "item": "BARREL"
-        },
-        {
-          "item": "OAK_LOG"
-        },
-        {
-          "item": "OAK_LOG"
-        },
-        {
-          "sf": "REINFORCED_PLATE"
-        },
-        {
-          "item": "OAK_LOG"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_barrels",
-      "out": "MEDIUM_FLUFFY_BARREL",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "SMOOTH_STONE"
-        },
-        {
-          "sf": "SMALL_FLUFFY_BARREL"
-        },
-        {
-          "item": "SMOOTH_STONE"
-        },
-        {
-          "item": "SMOOTH_STONE"
-        },
-        {
-          "sf": "SMALL_FLUFFY_BARREL"
-        },
-        {
-          "item": "SMOOTH_STONE"
-        },
-        {
-          "item": "SMOOTH_STONE"
-        },
-        {
-          "sf": "REINFORCED_PLATE"
-        },
-        {
-          "item": "SMOOTH_STONE"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_barrels",
-      "out": "BIG_FLUFFY_BARREL",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "BRICKS"
-        },
-        {
-          "sf": "MEDIUM_FLUFFY_BARREL"
-        },
-        {
-          "item": "BRICKS"
-        },
-        {
-          "item": "BRICKS"
-        },
-        {
-          "sf": "MEDIUM_FLUFFY_BARREL"
-        },
-        {
-          "item": "BRICKS"
-        },
-        {
-          "item": "BRICKS"
-        },
-        {
-          "sf": "REINFORCED_PLATE"
-        },
-        {
-          "item": "BRICKS"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_barrels",
-      "out": "LARGE_FLUFFY_BARREL",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "IRON_BLOCK"
-        },
-        {
-          "sf": "BIG_FLUFFY_BARREL"
-        },
-        {
-          "item": "IRON_BLOCK"
-        },
-        {
-          "item": "IRON_BLOCK"
-        },
-        {
-          "sf": "BIG_FLUFFY_BARREL"
-        },
-        {
-          "item": "IRON_BLOCK"
-        },
-        {
-          "item": "IRON_BLOCK"
-        },
-        {
-          "sf": "REINFORCED_PLATE"
-        },
-        {
-          "item": "IRON_BLOCK"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_barrels",
-      "out": "MASSIVE_FLUFFY_BARREL",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "OBSIDIAN"
-        },
-        {
-          "sf": "LARGE_FLUFFY_BARREL"
-        },
-        {
-          "item": "OBSIDIAN"
-        },
-        {
-          "item": "OBSIDIAN"
-        },
-        {
-          "sf": "LARGE_FLUFFY_BARREL"
-        },
-        {
-          "item": "OBSIDIAN"
-        },
-        {
-          "item": "OBSIDIAN"
-        },
-        {
-          "sf": "REINFORCED_PLATE"
-        },
-        {
-          "item": "OBSIDIAN"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_barrels",
-      "out": "BOTTOMLESS_FLUFFY_BARREL",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "REINFORCED_PLATE"
-        },
-        {
-          "sf": "MASSIVE_FLUFFY_BARREL"
-        },
-        {
-          "sf": "REINFORCED_PLATE"
-        },
-        {
-          "sf": "REINFORCED_PLATE"
-        },
-        {
-          "sf": "MASSIVE_FLUFFY_BARREL"
-        },
-        {
-          "sf": "REINFORCED_PLATE"
-        },
-        {
-          "sf": "REINFORCED_PLATE"
-        },
-        {
-          "sf": "BLISTERING_INGOT_3"
-        },
-        {
-          "sf": "REINFORCED_PLATE"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_portable_chargers",
-      "out": "SMALL_PORTABLE_CHARGER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "COPPER_WIRE"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "SMALL_CAPACITOR"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "item": "BRICK"
-        },
-        {
-          "sf": "STEEL_PLATE"
-        },
-        {
-          "item": "BRICK"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_portable_chargers",
-      "out": "MEDIUM_PORTABLE_CHARGER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "COPPER_WIRE"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "MEDIUM_CAPACITOR"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "sf": "STEEL_PLATE"
-        },
-        {
-          "item": "IRON_INGOT"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_portable_chargers",
-      "out": "BIG_PORTABLE_CHARGER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "COPPER_WIRE"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "BIG_CAPACITOR"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "item": "GOLD_INGOT"
-        },
-        {
-          "sf": "STEEL_PLATE"
-        },
-        {
-          "item": "GOLD_INGOT"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_portable_chargers",
-      "out": "LARGE_PORTABLE_CHARGER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "COPPER_WIRE"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "LARGE_CAPACITOR"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "item": "NETHER_BRICK"
-        },
-        {
-          "sf": "STEEL_PLATE"
-        },
-        {
-          "item": "NETHER_BRICK"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_portable_chargers",
-      "out": "CARBONADO_PORTABLE_CHARGER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "COPPER_WIRE"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "sf": "CARBONADO_EDGED_CAPACITOR"
-        },
-        {
-          "sf": "STEEL_INGOT"
-        },
-        {
-          "item": "NETHERITE_INGOT"
-        },
-        {
-          "sf": "STEEL_PLATE"
-        },
-        {
-          "item": "NETHERITE_INGOT"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_generators",
-      "out": "GENERATOR_CORE",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "sf": "ELECTRO_MAGNET"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "item": "IRON_INGOT"
-        }
-      ]
-    },
-    {
-      "type": "MULTIBLOCK",
-      "group": "fl_generators",
-      "out": "CRANK_GENERATOR",
-      "outCount": 1,
-      "grid": [
-        null,
-        null,
-        null,
-        null,
-        {
-          "item": "LEVER"
-        },
-        null,
-        null,
-        {
-          "sf": "GENERATOR_CORE"
-        },
-        null
-      ]
-    },
-    {
-      "type": "MULTIBLOCK",
-      "group": "fl_multiblocks",
-      "out": "FOUNDRY",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "NETHERITE_BLOCK"
-        },
-        {
-          "sf": "SUPERHEATED_FURNACE"
-        },
-        {
-          "item": "NETHERITE_BLOCK"
-        },
-        {
-          "item": "NETHERITE_BLOCK"
-        },
-        {
-          "item": "GLASS"
-        },
-        {
-          "item": "NETHERITE_BLOCK"
-        },
-        {
-          "item": "NETHERITE_BLOCK"
-        },
-        {
-          "item": "CAULDRON"
-        },
-        {
-          "item": "NETHERITE_BLOCK"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_multiblocks",
-      "out": "SUPERHEATED_FURNACE",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "OBSIDIAN"
-        },
-        {
-          "item": "OBSIDIAN"
-        },
-        {
-          "item": "OBSIDIAN"
-        },
-        {
-          "item": "LAVA_BUCKET"
-        },
-        {
-          "item": "BLAST_FURNACE"
-        },
-        {
-          "item": "LAVA_BUCKET"
-        },
-        {
-          "item": "OBSIDIAN"
-        },
-        {
-          "item": "OBSIDIAN"
-        },
-        {
-          "item": "OBSIDIAN"
-        }
-      ]
-    },
-    {
-      "type": "MULTIBLOCK",
-      "group": "fl_multiblocks",
-      "out": "EXP_DISPENSER",
-      "outCount": 1,
-      "grid": [
-        null,
-        null,
-        null,
-        null,
-        {
-          "item": "GRINDSTONE"
-        },
-        null,
-        null,
-        {
-          "item": "DISPENSER"
-        },
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "AUTO_CRAFTING_TABLE",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "CRAFTING_TABLE"
-        },
-        {
-          "sf": "BASIC_CIRCUIT_BOARD"
-        },
-        {
-          "item": "CRAFTING_TABLE"
-        },
-        {
-          "sf": "CARGO_MOTOR"
-        },
-        {
-          "sf": "BLISTERING_INGOT_3"
-        },
-        {
-          "sf": "CARGO_MOTOR"
-        },
-        {
-          "item": "CRAFTING_TABLE"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "item": "CRAFTING_TABLE"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "AUTO_ANCIENT_ALTAR",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "ANCIENT_PEDESTAL"
-        },
-        {
-          "sf": "MEDIUM_CAPACITOR"
-        },
-        {
-          "sf": "ANCIENT_PEDESTAL"
-        },
-        {
-          "sf": "ANCIENT_PEDESTAL"
-        },
-        {
-          "sf": "ANCIENT_ALTAR"
-        },
-        {
-          "sf": "ANCIENT_PEDESTAL"
-        },
-        {
-          "sf": "ANCIENT_PEDESTAL"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "sf": "ANCIENT_PEDESTAL"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "AUTO_TABLE_SAW",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "sf": "MEDIUM_CAPACITOR"
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "item": "SMOOTH_STONE_SLAB"
-        },
-        {
-          "item": "STONECUTTER"
-        },
-        {
-          "item": "SMOOTH_STONE_SLAB"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "item": "IRON_BLOCK"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "AUTO_ENHANCED_CRAFTING_TABLE",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "CRAFTING_TABLE"
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "item": "CRAFTING_TABLE"
-        },
-        {
-          "sf": "CARGO_MOTOR"
-        },
-        {
-          "sf": "BLISTERING_INGOT_3"
-        },
-        {
-          "sf": "CARGO_MOTOR"
-        },
-        {
-          "item": "CRAFTING_TABLE"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "item": "CRAFTING_TABLE"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "AUTO_MAGIC_WORKBENCH",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "BOOKSHELF"
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "item": "BOOKSHELF"
-        },
-        {
-          "item": "BOOKSHELF"
-        },
-        {
-          "item": "CRAFTING_TABLE"
-        },
-        {
-          "item": "DISPENSER"
-        },
-        {
-          "item": "BOOKSHELF"
-        },
-        {
-          "sf": "AUTO_CRAFTING_TABLE"
-        },
-        {
-          "item": "BOOKSHELF"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "AUTO_ARMOR_FORGE",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "ANVIL"
-        },
-        {
-          "item": "ANVIL"
-        },
-        {
-          "item": "ANVIL"
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "item": "DISPENSER"
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "item": "ANVIL"
-        },
-        {
-          "sf": "AUTO_CRAFTING_TABLE"
-        },
-        {
-          "item": "ANVIL"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "WATER_SPRINKLER",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "BUCKET"
-        },
-        {
-          "item": "DISPENSER"
-        },
-        {
-          "item": "BUCKET"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "sf": "SMALL_CAPACITOR"
-        },
-        {
-          "item": "IRON_INGOT"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "ADVANCED_AUTO_DISENCHANTER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "REDSTONE_ALLOY"
-        },
-        {
-          "sf": "AUTO_ANVIL_2"
-        },
-        {
-          "sf": "REDSTONE_ALLOY"
-        },
-        {
-          "sf": "BLISTERING_INGOT_3"
-        },
-        {
-          "sf": "AUTO_DISENCHANTER"
-        },
-        {
-          "sf": "BLISTERING_INGOT_3"
-        },
-        {
-          "sf": "WITHER_PROOF_OBSIDIAN"
-        },
-        {
-          "sf": "WITHER_PROOF_OBSIDIAN"
-        },
-        {
-          "sf": "WITHER_PROOF_OBSIDIAN"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "BACKPACK_LOADER",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "ORANGE_STAINED_GLASS"
-        },
-        {
-          "item": "ORANGE_STAINED_GLASS"
-        },
-        {
-          "item": "ORANGE_STAINED_GLASS"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "HOPPER"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "sf": "BIG_CAPACITOR"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "BACKPACK_UNLOADER",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "BROWN_STAINED_GLASS"
-        },
-        {
-          "item": "BROWN_STAINED_GLASS"
-        },
-        {
-          "item": "BROWN_STAINED_GLASS"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "DISPENSER"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "sf": "BIG_CAPACITOR"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "ELECTRIC_DUST_FABRICATOR",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "ELECTRIC_ORE_GRINDER_2"
-        },
-        {
-          "sf": "ELECTRIC_ORE_GRINDER_2"
-        },
-        {
-          "sf": "ELECTRIC_ORE_GRINDER_2"
-        },
-        {
-          "sf": "ELECTRIC_GOLD_PAN_3"
-        },
-        {
-          "sf": "BLISTERING_INGOT_3"
-        },
-        {
-          "sf": "ELECTRIC_GOLD_PAN_3"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "sf": "ELECTRIC_DUST_WASHER_3"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "ELECTRIC_DUST_RECYCLER",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "LAVA_BUCKET"
-        },
-        {
-          "item": "PISTON"
-        },
-        {
-          "item": "LAVA_BUCKET"
-        },
-        {
-          "item": "LAVA_BUCKET"
-        },
-        {
-          "sf": "ELECTRIFIED_CRUCIBLE_3"
-        },
-        {
-          "item": "LAVA_BUCKET"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "item": "PISTON"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "ADVANCED_CHARGING_BENCH",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "CORINTHIAN_BRONZE_INGOT"
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "sf": "CORINTHIAN_BRONZE_INGOT"
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "sf": "CHARGING_BENCH"
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "sf": "SMALL_CAPACITOR"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "ACB_UPGRADE_CARD",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "CORINTHIAN_BRONZE_INGOT"
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "sf": "CORINTHIAN_BRONZE_INGOT"
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "sf": "GOLD_24K"
-        },
-        {
-          "sf": "SMALL_CAPACITOR"
-        },
-        {
-          "sf": "GOLD_24K"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_machines",
-      "out": "SMART_FACTORY",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "CARGO_MOTOR"
-        },
-        {
-          "sf": "ELECTRIC_SMELTERY_2"
-        },
-        {
-          "sf": "CARGO_MOTOR"
-        },
-        {
-          "sf": "ENHANCED_AUTO_CRAFTER"
-        },
-        {
-          "sf": "CARBON_PRESS_3"
-        },
-        {
-          "sf": "VANILLA_AUTO_CRAFTER"
-        },
-        {
-          "sf": "CRAFTING_MOTOR"
-        },
-        {
-          "sf": "ELECTRIC_INGOT_FACTORY_3"
-        },
-        {
-          "sf": "CRAFTING_MOTOR"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_tools",
-      "out": "WATERING_CAN",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "IRON_INGOT"
-        },
-        null,
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "BUCKET"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        null,
-        {
-          "item": "IRON_INGOT"
-        },
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_tools",
-      "out": "SCYTHE",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        null,
-        {
-          "item": "IRON_HOE"
-        },
-        null,
-        null,
-        {
-          "item": "STICK"
-        },
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_tools",
-      "out": "UPGRADED_LUMBER_AXE",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "item": "DIAMOND"
-        },
-        {
-          "item": "DIAMOND"
-        },
-        null,
-        {
-          "sf": "LUMBER_AXE"
-        },
-        null,
-        null,
-        {
-          "item": "OBSIDIAN"
-        },
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_tools",
-      "out": "UPGRADED_EXPLOSIVE_PICKAXE",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "SYNTHETIC_EMERALD"
-        },
-        {
-          "sf": "SYNTHETIC_EMERALD"
-        },
-        {
-          "sf": "SYNTHETIC_EMERALD"
-        },
-        {
-          "item": "TNT"
-        },
-        {
-          "sf": "EXPLOSIVE_PICKAXE"
-        },
-        {
-          "item": "TNT"
-        },
-        null,
-        {
-          "item": "OBSIDIAN"
-        },
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_tools",
-      "out": "UPGRADED_EXPLOSIVE_SHOVEL",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "SYNTHETIC_EMERALD"
-        },
-        {
-          "sf": "SYNTHETIC_EMERALD"
-        },
-        {
-          "sf": "SYNTHETIC_EMERALD"
-        },
-        {
-          "item": "TNT"
-        },
-        {
-          "sf": "EXPLOSIVE_SHOVEL"
-        },
-        {
-          "item": "TNT"
-        },
-        null,
-        {
-          "item": "OBSIDIAN"
-        },
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_tools",
-      "out": "PAXEL",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "SYNTHETIC_EMERALD"
-        },
-        {
-          "item": "DIAMOND_PICKAXE"
-        },
-        {
-          "sf": "SYNTHETIC_EMERALD"
-        },
-        {
-          "sf": "REINFORCED_ALLOY_INGOT"
-        },
-        {
-          "item": "DIAMOND_AXE"
-        },
-        {
-          "sf": "REINFORCED_ALLOY_INGOT"
-        },
-        {
-          "sf": "SYNTHETIC_DIAMOND"
-        },
-        {
-          "item": "DIAMOND_SHOVEL"
-        },
-        {
-          "sf": "SYNTHETIC_DIAMOND"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_misc",
-      "out": "DOLLY",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "LEATHER"
-        },
-        {
-          "item": "LEATHER"
-        },
-        {
-          "item": "LEATHER"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "MINECART"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "IRON_INGOT"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_wrenches",
-      "out": "FLUFFY_WRENCH",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "COPPER_INGOT"
-        },
-        null,
-        {
-          "sf": "COPPER_INGOT"
-        },
-        {
-          "sf": "COPPER_INGOT"
-        },
-        {
-          "sf": "COPPER_INGOT"
-        },
-        {
-          "sf": "COPPER_INGOT"
-        },
-        null,
-        {
-          "sf": "COPPER_INGOT"
-        },
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_wrenches",
-      "out": "REINFORCED_FLUFFY_WRENCH",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "REINFORCED_ALLOY_INGOT"
-        },
-        null,
-        {
-          "sf": "REINFORCED_ALLOY_INGOT"
-        },
-        {
-          "sf": "REINFORCED_ALLOY_INGOT"
-        },
-        {
-          "sf": "FLUFFY_WRENCH"
-        },
-        {
-          "sf": "REINFORCED_ALLOY_INGOT"
-        },
-        null,
-        {
-          "sf": "SYNTHETIC_DIAMOND"
-        },
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_wrenches",
-      "out": "CARBONADO_FLUFFY_WRENCH",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "CARBONADO"
-        },
-        null,
-        {
-          "sf": "CARBONADO"
-        },
-        {
-          "sf": "CARBONADO"
-        },
-        {
-          "sf": "REINFORCED_FLUFFY_WRENCH"
-        },
-        {
-          "sf": "CARBONADO"
-        },
-        null,
-        {
-          "sf": "CARBONADO_EDGED_CAPACITOR"
-        },
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_cargo",
-      "out": "ENDER_CHEST_EXTRACTION_NODE",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "ENDER_LUMP_2"
-        },
-        {
-          "sf": "BASIC_CIRCUIT_BOARD"
-        },
-        {
-          "sf": "ENDER_LUMP_2"
-        },
-        {
-          "item": "HOPPER"
-        },
-        {
-          "item": "ENDER_PEARL"
-        },
-        {
-          "item": "DISPENSER"
-        },
-        {
-          "sf": "ENDER_LUMP_2"
-        },
-        {
-          "sf": "BASIC_CIRCUIT_BOARD"
-        },
-        {
-          "sf": "ENDER_LUMP_2"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_cargo",
-      "out": "ENDER_CHEST_INSERTION_NODE",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "ENDER_LUMP_2"
-        },
-        {
-          "sf": "BASIC_CIRCUIT_BOARD"
-        },
-        {
-          "sf": "ENDER_LUMP_2"
-        },
-        {
-          "item": "DISPENSER"
-        },
-        {
-          "item": "ENDER_PEARL"
-        },
-        {
-          "item": "HOPPER"
-        },
-        {
-          "sf": "ENDER_LUMP_2"
-        },
-        {
-          "sf": "BASIC_CIRCUIT_BOARD"
-        },
-        {
-          "sf": "ENDER_LUMP_2"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_cargo",
-      "out": "CARGO_MANIPULATOR",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "CARGO_MOTOR"
-        },
-        {
-          "item": "ENDER_EYE"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "item": "ENDER_EYE"
-        },
-        {
-          "item": "COMPASS"
-        },
-        {
-          "item": "ENDER_EYE"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "item": "ENDER_EYE"
-        },
-        {
-          "sf": "CARGO_MOTOR"
-        }
-      ]
-    },
-    {
-      "type": "ANCIENT_ALTAR",
-      "group": "fl_misc",
-      "out": "ANCIENT_BOOK",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "BOOK"
-        },
-        {
-          "sf": "FILLED_FLASK_OF_KNOWLEDGE"
-        },
-        {
-          "item": "BOOK"
-        },
-        {
-          "sf": "FILLED_FLASK_OF_KNOWLEDGE"
-        },
-        {
-          "sf": "ANCIENT_RUNE_ENCHANTMENT"
-        },
-        {
-          "sf": "FILLED_FLASK_OF_KNOWLEDGE"
-        },
-        {
-          "item": "BOOK"
-        },
-        {
-          "sf": "FILLED_FLASK_OF_KNOWLEDGE"
-        },
-        {
-          "item": "BOOK"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_misc",
-      "out": "HELICOPTER_HAT",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "item": "IRON_INGOT"
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "item": "LEATHER_HELMET"
-        },
-        {
-          "sf": "ADVANCED_CIRCUIT_BOARD"
-        },
-        {
-          "sf": "COMPRESSED_CARBON"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "sf": "COMPRESSED_CARBON"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_misc",
-      "out": "FIREPROOF_RUNE",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "SYNTHETIC_EMERALD"
-        },
-        {
-          "item": "NETHERITE_INGOT"
-        },
-        {
-          "sf": "SYNTHETIC_EMERALD"
-        },
-        {
-          "item": "OBSIDIAN"
-        },
-        {
-          "sf": "ANCIENT_RUNE_FIRE"
-        },
-        {
-          "item": "OBSIDIAN"
-        },
-        {
-          "sf": "SYNTHETIC_EMERALD"
-        },
-        {
-          "item": "OBSIDIAN"
-        },
-        {
-          "sf": "SYNTHETIC_EMERALD"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_misc",
-      "out": "WARP_PAD",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "ENDER_EYE"
-        },
-        {
-          "item": "ENDER_EYE"
-        },
-        {
-          "item": "ENDER_EYE"
-        },
-        {
-          "item": "ENDER_EYE"
-        },
-        {
-          "sf": "GPS_TELEPORTER_PYLON"
-        },
-        {
-          "item": "ENDER_EYE"
-        },
-        {
-          "item": "ENDER_EYE"
-        },
-        {
-          "item": "ENDER_EYE"
-        },
-        {
-          "item": "ENDER_EYE"
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_misc",
-      "out": "WARP_PAD_CONFIGURATOR",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "item": "ENDER_EYE"
-        },
-        null,
-        null,
-        {
-          "sf": "MAGNESIUM_INGOT"
-        },
-        null,
-        null,
-        {
-          "sf": "MAGNESIUM_INGOT"
-        },
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "fl_misc",
-      "out": "ALTERNATE_ELEVATOR_PLATE",
-      "outCount": 2,
-      "grid": [
-        {
-          "item": "STONE_PRESSURE_PLATE"
-        },
-        {
-          "item": "STONE_PRESSURE_PLATE"
-        },
-        {
-          "item": "STONE_PRESSURE_PLATE"
-        },
-        {
-          "item": "PISTON"
-        },
-        {
-          "sf": "ELECTRIC_MOTOR"
-        },
-        {
-          "item": "PISTON"
-        },
-        {
-          "sf": "ALUMINUM_BRONZE_INGOT"
-        },
-        {
-          "sf": "ALUMINUM_BRONZE_INGOT"
-        },
-        {
-          "sf": "ALUMINUM_BRONZE_INGOT"
-        }
-      ]
-    }
-  ],
-  "researches": [
-    {
-      "key": "fluffy_generators",
-      "id": 3325,
-      "name": "Generators",
-      "cost": 10,
-      "items": [
-        "GENERATOR_CORE",
-        "CRANK_GENERATOR"
-      ]
-    },
-    {
-      "key": "fluffy_machines",
-      "id": 3326,
-      "name": "Machines",
-      "cost": 15,
-      "items": [
-        "AUTO_CRAFTING_TABLE",
-        "AUTO_ANCIENT_ALTAR",
-        "AUTO_TABLE_SAW",
-        "AUTO_ENHANCED_CRAFTING_TABLE",
-        "AUTO_MAGIC_WORKBENCH",
-        "AUTO_ARMOR_FORGE",
-        "WATER_SPRINKLER",
-        "ADVANCED_AUTO_DISENCHANTER",
-        "BACKPACK_LOADER",
-        "BACKPACK_UNLOADER",
-        "ELECTRIC_DUST_FABRICATOR",
-        "ELECTRIC_DUST_RECYCLER",
-        "ADVANCED_CHARGING_BENCH",
-        "ACB_UPGRADE_CARD",
-        "SMART_FACTORY"
-      ]
-    },
-    {
-      "key": "fluffy_tools",
-      "id": 3327,
-      "name": "Tools",
-      "cost": 20,
-      "items": [
-        "WATERING_CAN",
-        "SCYTHE",
-        "UPGRADED_LUMBER_AXE",
-        "UPGRADED_EXPLOSIVE_PICKAXE",
-        "UPGRADED_EXPLOSIVE_SHOVEL",
-        "PAXEL"
-      ]
-    },
-    {
-      "key": "fluffy_multiblocks",
-      "id": 3328,
-      "name": "Multiblocks",
-      "cost": 25,
-      "items": [
-        "FOUNDRY",
-        "SUPERHEATED_FURNACE",
-        "EXP_DISPENSER"
-      ]
-    },
-    {
-      "key": "fluffy_barrels",
-      "id": 3329,
-      "name": "Fluffy Barrels",
-      "cost": 30,
-      "items": [
-        "MINI_FLUFFY_BARREL",
-        "SMALL_FLUFFY_BARREL",
-        "MEDIUM_FLUFFY_BARREL",
-        "BIG_FLUFFY_BARREL",
-        "LARGE_FLUFFY_BARREL",
-        "MASSIVE_FLUFFY_BARREL",
-        "BOTTOMLESS_FLUFFY_BARREL"
-      ]
-    },
-    {
-      "key": "fluffy_portable_chargers",
-      "id": 3330,
-      "name": "Portable Chargers",
-      "cost": 10,
-      "items": [
-        "SMALL_PORTABLE_CHARGER",
-        "MEDIUM_PORTABLE_CHARGER",
-        "BIG_PORTABLE_CHARGER",
-        "LARGE_PORTABLE_CHARGER",
-        "CARBONADO_PORTABLE_CHARGER"
-      ]
-    },
-    {
-      "key": "fluffy_wrenches",
-      "id": 3331,
-      "name": "Wrenches",
-      "cost": 15,
-      "items": [
-        "FLUFFY_WRENCH",
-        "REINFORCED_FLUFFY_WRENCH",
-        "CARBONADO_FLUFFY_WRENCH"
-      ]
-    },
-    {
-      "key": "fluffy_cargo",
-      "id": 3332,
-      "name": "Cargo",
-      "cost": 20,
-      "items": [
-        "ENDER_CHEST_EXTRACTION_NODE",
-        "ENDER_CHEST_INSERTION_NODE",
-        "CARGO_MANIPULATOR"
-      ]
-    },
-    {
-      "key": "fluffy_misc",
-      "id": 3333,
-      "name": "Misc",
-      "cost": 25,
-      "items": [
-        "DOLLY",
-        "ANCIENT_BOOK",
-        "HELICOPTER_HAT",
-        "FIREPROOF_RUNE",
-        "WARP_PAD",
-        "WARP_PAD_CONFIGURATOR",
-        "ALTERNATE_ELEVATOR_PLATE"
-      ]
-    }
-  ],
-  "electric": {
-    "machineConfig": {
-      "AUTO_CRAFTING_TABLE": {
-        "capacity": 384,
-        "energy": 128,
-        "speed": 1,
-        "class": "VanillaAutoCrafter"
-      },
-      "AUTO_ENHANCED_CRAFTING_TABLE": {
-        "capacity": 384,
-        "energy": 128,
-        "speed": 1,
-        "class": "EnhancedAutoCrafter"
-      },
-      "AUTO_MAGIC_WORKBENCH": {
-        "capacity": 384,
-        "energy": 128,
-        "speed": 1,
-        "class": "EnhancedAutoCrafter"
-      },
-      "AUTO_ARMOR_FORGE": {
-        "capacity": 384,
-        "energy": 128,
-        "speed": 1,
-        "class": "ArmorAutoCrafter"
-      },
-      "AUTO_TABLE_SAW": {
-        "capacity": 384,
-        "energy": 128,
-        "speed": 1,
-        "class": "EnhancedAutoCrafter"
-      },
-      "WATER_SPRINKLER": {
-        "capacity": 128,
-        "energy": 16,
-        "speed": 1,
-        "class": "CropGrowthAccelerator"
-      },
-      "ADVANCED_AUTO_DISENCHANTER": {
-        "capacity": 4096,
-        "energy": 1024,
-        "speed": 1,
-        "class": "AutoDisenchanter"
-      },
-      "ADVANCED_CHARGING_BENCH": {
-        "capacity": 128,
-        "energy": 10,
-        "speed": 1,
-        "class": "ChargingBench"
-      },
-      "ELECTRIC_DUST_FABRICATOR": {
-        "capacity": 768,
-        "energy": 256,
-        "speed": 10,
-        "class": "ElectricDustFabricator"
-      }
-    }
+ "id": "fluffymachines",
+ "name": "FluffyMachines",
+ "description": "Warp pads, seven barrels, crank generator, foundry, ender chest nodes and watering can. Helicopter Hat prevents falls and refreshes short Levitation V while sneaking to avoid lingering flight. Alternate Elevator: step on plates to travel, owner right-click to rename; vanilla chest icons and plain chat instead of colored titles. Generic electric approximations for crafters, sprinkler and disenchanter. Remaining: specialty machines, portable chargers, dolly/wrenches, backpack loader/unloader, cargo manipulator and smart factory. Auto-crafter family wired into the autocrafter engine: crafting table (vanilla recipes), enhanced crafting table, magic workbench, armor forge, table saw \u2014 sneak-click selects recipe from hand, crafts once per tick from inventory below.",
+ "fluffymachines_mechanics": {
+  "warp_pad_max_distance": 100,
+  "crank_energy": 16,
+  "crank_capacity": 64,
+  "barrel_overfill_drop": 3240,
+  "foundry_max_storage": 138240,
+  "watering_can_max_uses": 10,
+  "watering_can_success_chance": 0.3,
+  "barrel_capacities": {
+   "MINI_FLUFFY_BARREL": 172800,
+   "SMALL_FLUFFY_BARREL": 17280000,
+   "MEDIUM_FLUFFY_BARREL": 34560000,
+   "BIG_FLUFFY_BARREL": 69120000,
+   "LARGE_FLUFFY_BARREL": 138240000,
+   "MASSIVE_FLUFFY_BARREL": 276480000,
+   "BOTTOMLESS_FLUFFY_BARREL": 1728000000
   }
+ },
+ "items": {
+  "MINI_FLUFFY_BARREL": {
+   "base": "COMPOSTER",
+   "name": {
+    "text": "Mini Fluffy Barrel",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Mini Fluffy Barrel",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores a large amount of an item",
+     "color": 11184810
+    },
+    {
+     "text": "Has a changeable capacity",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Max Capacity: ",
+       "color": 5636090
+      },
+      {
+       "text": "172800 Items",
+       "color": 16777045
+      }
+     ]
+    }
+   ]
+  },
+  "SMALL_FLUFFY_BARREL": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Small Fluffy Barrel",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Fluffy Barrel",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores a large amount of an item",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Capacity: ",
+       "color": 5636090
+      },
+      {
+       "text": "17280000 Items",
+       "color": 16777045
+      }
+     ]
+    }
+   ]
+  },
+  "MEDIUM_FLUFFY_BARREL": {
+   "base": "BARREL",
+   "name": {
+    "text": "Medium Fluffy Barrel",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Medium Fluffy Barrel",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores a large amount of an item",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Capacity: ",
+       "color": 5636090
+      },
+      {
+       "text": "34560000 Items",
+       "color": 16777045
+      }
+     ]
+    }
+   ]
+  },
+  "BIG_FLUFFY_BARREL": {
+   "base": "SMOKER",
+   "name": {
+    "text": "Big Fluffy Barrel",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Big Fluffy Barrel",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores a large amount of an item",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Capacity: ",
+       "color": 5636090
+      },
+      {
+       "text": "69120000 Items",
+       "color": 16777045
+      }
+     ]
+    }
+   ]
+  },
+  "LARGE_FLUFFY_BARREL": {
+   "base": "LODESTONE",
+   "name": {
+    "text": "Large Fluffy Barrel",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Large Fluffy Barrel",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores a large amount of an item",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Capacity: ",
+       "color": 5636090
+      },
+      {
+       "text": "138240000 Items",
+       "color": 16777045
+      }
+     ]
+    }
+   ]
+  },
+  "MASSIVE_FLUFFY_BARREL": {
+   "base": "CRYING_OBSIDIAN",
+   "name": {
+    "text": "Massive Fluffy Barrel",
+    "color": 11141290
+   },
+   "name_en": {
+    "text": "Massive Fluffy Barrel",
+    "color": 11141290
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores a large amount of an item",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Capacity: ",
+       "color": 5636090
+      },
+      {
+       "text": "276480000 Items",
+       "color": 16777045
+      }
+     ]
+    }
+   ]
+  },
+  "BOTTOMLESS_FLUFFY_BARREL": {
+   "base": "RESPAWN_ANCHOR",
+   "name": {
+    "text": "Bottomless Fluffy Barrel",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Bottomless Fluffy Barrel",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores a large amount of an item",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Capacity: ",
+       "color": 5636090
+      },
+      {
+       "text": "1728000000 Items",
+       "color": 16777045
+      }
+     ]
+    }
+   ]
+  },
+  "SMALL_PORTABLE_CHARGER": {
+   "base": "BRICK",
+   "name": {
+    "text": "Small Portable Charger",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Portable Charger",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A handheld charger that holds a lot of power",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Charge Speed: ",
+       "color": 16777045
+      },
+      {
+       "text": "8 J/s",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "binding_curse",
+     "lvl": 1
+    }
+   ]
+  },
+  "MEDIUM_PORTABLE_CHARGER": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Medium Portable Charger",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Medium Portable Charger",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A handheld charger that holds a lot of power",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Charge Speed: ",
+       "color": 16777045
+      },
+      {
+       "text": "32 J/s",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "binding_curse",
+     "lvl": 1
+    }
+   ]
+  },
+  "BIG_PORTABLE_CHARGER": {
+   "base": "GOLD_INGOT",
+   "name": {
+    "text": "Big Portable Charger",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Big Portable Charger",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A handheld charger that holds a lot of power",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Charge Speed: ",
+       "color": 16777045
+      },
+      {
+       "text": "64 J/s",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "binding_curse",
+     "lvl": 1
+    }
+   ]
+  },
+  "LARGE_PORTABLE_CHARGER": {
+   "base": "NETHER_BRICK",
+   "name": {
+    "text": "Large Portable Charger",
+    "color": 43520
+   },
+   "name_en": {
+    "text": "Large Portable Charger",
+    "color": 43520
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A handheld charger that holds a lot of power",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Charge Speed: ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J/s",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "8192 J",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "binding_curse",
+     "lvl": 1
+    }
+   ]
+  },
+  "CARBONADO_PORTABLE_CHARGER": {
+   "base": "NETHERITE_INGOT",
+   "name": {
+    "text": "Carbonado Portable Charger",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Carbonado Portable Charger",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A handheld charger that holds a lot of power",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Charge Speed: ",
+       "color": 16777045
+      },
+      {
+       "text": "4096 J/s",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "65526 J",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "binding_curse",
+     "lvl": 1
+    }
+   ]
+  },
+  "GENERATOR_CORE": {
+   "base": "BLAST_FURNACE",
+   "name": {
+    "text": "Generator Core",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Generator Core",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Multiblock component of generators",
+     "color": 11184810
+    }
+   ]
+  },
+  "CRANK_GENERATOR": {
+   "base": "BLAST_FURNACE",
+   "name": {
+    "text": "Crank Generator",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Crank Generator",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right click ",
+       "color": 16777045
+      },
+      {
+       "text": "the lever to generate power",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16 J/Crank",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "64 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This is a Multiblock machine!",
+     "color": 16733525
+    }
+   ]
+  },
+  "FOUNDRY": {
+   "base": "BLAST_FURNACE",
+   "name": {
+    "text": "Foundry",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Foundry",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Melts and stores dusts and ingots",
+     "color": 16777045
+    },
+    {
+     "text": "Stores 138,240 dust (40 Double Chests)",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This is a Multiblock machine!",
+     "color": 16733525
+    }
+   ]
+  },
+  "SUPERHEATED_FURNACE": {
+   "base": "BLAST_FURNACE",
+   "name": {
+    "text": "Super Heated Furnace",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Super Heated Furnace",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Multiblock component of the Foundry",
+     "color": 11184810
+    },
+    {
+     "text": "Must be used in the Foundry",
+     "color": 16733525
+    }
+   ]
+  },
+  "EXP_DISPENSER": {
+   "base": "DISPENSER",
+   "name": {
+    "text": "Exp Dispenser",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Exp Dispenser",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Right click to receive all exp",
+     "color": 11184810
+    },
+    {
+     "text": "from exp bottles in the dispenser",
+     "color": 11184810
+    },
+    {
+     "text": "and barrel the dispenser is facing",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "This is a Multiblock machine!",
+     "color": 16733525
+    }
+   ]
+  },
+  "AUTO_CRAFTING_TABLE": {
+   "base": "CRAFTING_TABLE",
+   "name": {
+    "text": "Auto Crafting Table",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Auto Crafting Table",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Automatically crafts ",
+       "color": 11184810
+      },
+      {
+       "text": "vanilla ",
+       "color": 16777215
+      },
+      {
+       "text": "recipes",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "384 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "AUTO_ANCIENT_ALTAR": {
+   "base": "ENCHANTING_TABLE",
+   "name": {
+    "text": "Auto Ancient Altar",
+    "color": 11141290
+   },
+   "name_en": {
+    "text": "Auto Ancient Altar",
+    "color": 11141290
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Automatically crafts ",
+       "color": 11184810
+      },
+      {
+       "text": "Ancient Altar ",
+       "color": 11141290
+      },
+      {
+       "text": "recipes",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "384 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "AUTO_TABLE_SAW": {
+   "base": "STONECUTTER",
+   "name": {
+    "text": "Auto Table Saw",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Auto Table Saw",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Automatically crafts ",
+       "color": 11184810
+      },
+      {
+       "text": "Table Saw ",
+       "color": 16755200
+      },
+      {
+       "text": "recipes",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "384 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "AUTO_ENHANCED_CRAFTING_TABLE": {
+   "base": "CRAFTING_TABLE",
+   "name": {
+    "text": "Auto Enhanced Crafting Table",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Auto Enhanced Crafting Table",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Automatically crafts ",
+       "color": 11184810
+      },
+      {
+       "text": "Enhanced Crafting Table ",
+       "color": 16777045
+      },
+      {
+       "text": "recipes",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "384 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "AUTO_MAGIC_WORKBENCH": {
+   "base": "BOOKSHELF",
+   "name": {
+    "text": "Auto Magic Workbench",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Auto Magic Workbench",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Automatically crafts ",
+       "color": 11184810
+      },
+      {
+       "text": "Magic Workbench ",
+       "color": 16755200
+      },
+      {
+       "text": "recipes",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "384 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "AUTO_ARMOR_FORGE": {
+   "base": "SMITHING_TABLE",
+   "name": {
+    "text": "Auto Armor Forge",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Auto Armor Forge",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Automatically crafts Armor Forge recipes",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "384 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "WATER_SPRINKLER": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Water Sprinkler",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Water Sprinkler",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Sprinkly sprinkly",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16 J/t per crop",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "texture": "d6b13d69d1929dcf8edf99f3901415217c6a567d3a6ead12f75a4de3ed835e85"
+  },
+  "ADVANCED_AUTO_DISENCHANTER": {
+   "base": "ENCHANTING_TABLE",
+   "name": {
+    "text": "Advanced Auto Disenchanter",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Advanced Auto Disenchanter",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Removes one enchant from an item",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Requires an ",
+       "color": 11184810
+      },
+      {
+       "text": "Ancient Book ",
+       "color": 16755200
+      },
+      {
+       "text": "to operate",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "4096 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "BACKPACK_LOADER": {
+   "base": "ORANGE_STAINED_GLASS",
+   "name": {
+    "text": "Backpack Loader",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack Loader",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Moves items from inventory to backpack",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "48 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "BACKPACK_UNLOADER": {
+   "base": "BROWN_STAINED_GLASS",
+   "name": {
+    "text": "Backpack Unloader",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack Unloader",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Empties the contents of backpacks",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "48 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "ELECTRIC_DUST_FABRICATOR": {
+   "base": "BLAST_FURNACE",
+   "name": {
+    "text": "Electric Dust Fabricator",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Electric Dust Fabricator",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "An all-in-one machine that grinds, pans, and washes",
+     "color": 11184810
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "Speed: 10x",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "768 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "ELECTRIC_DUST_RECYCLER": {
+   "base": "IRON_BLOCK",
+   "name": {
+    "text": "Electric Dust Recycler",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Electric Dust Recycler",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Recycles dust back into sifted ore",
+     "color": 11184810
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "Speed: 1x",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "96 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "32 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "ADVANCED_CHARGING_BENCH": {
+   "base": "SMITHING_TABLE",
+   "name": {
+    "text": "Advanced Charging Bench",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Advanced Charging Bench",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Charges items",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Can be upgraded using an ",
+       "color": 11184810
+      },
+      {
+       "text": "ACB Upgrade Card",
+       "color": 16755200
+      }
+     ]
+    }
+   ]
+  },
+  "ACB_UPGRADE_CARD": {
+   "base": "PAPER",
+   "name": {
+    "text": "ACB Upgrade Card",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "ACB Upgrade Card",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click ",
+       "color": 16777045
+      },
+      {
+       "text": "onto an ",
+       "color": 11184810
+      },
+      {
+       "text": "Advanced Charging Bench",
+       "color": 16733525
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Charge Speed ",
+       "color": 16755200
+      },
+      {
+       "text": "+5J",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Capacity ",
+       "color": 16755200
+      },
+      {
+       "text": "+128J",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Energy Consumption ",
+       "color": 16755200
+      },
+      {
+       "text": "+10J",
+       "color": 16733525
+      }
+     ]
+    }
+   ]
+  },
+  "SMART_FACTORY": {
+   "base": "SMOKER",
+   "name": {
+    "text": "Smart Factory",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Smart Factory",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "An all-in-one machine that crafts",
+     "color": 11184810
+    },
+    {
+     "text": "resources from raw materials",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "Speed: 1x",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "3072 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "WATERING_CAN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Watering Can",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Watering Can",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Waters Plants",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "> ",
+       "color": 11184810
+      },
+      {
+       "text": "Right Click ",
+       "color": 16777045
+      },
+      {
+       "text": "a water to fill your watering can",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "> ",
+       "color": 11184810
+      },
+      {
+       "text": "Right Click ",
+       "color": 16777045
+      },
+      {
+       "text": "a plant to speed up growth.",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "> ",
+       "color": 11184810
+      },
+      {
+       "text": "Right Click ",
+       "color": 16777045
+      },
+      {
+       "text": "a player to slow them down",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Uses Left: ",
+       "color": 5635925
+      },
+      {
+       "text": "0",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "texture": "6484da45301625dee79ae29ff513efa583f1ed838033f20db80963cedf8aeb0e"
+  },
+  "SCYTHE": {
+   "base": "IRON_HOE",
+   "name": {
+    "text": "Scythe",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Scythe",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Breaks 5 crops at once",
+     "color": 11184810
+    }
+   ]
+  },
+  "UPGRADED_LUMBER_AXE": {
+   "base": "DIAMOND_AXE",
+   "name": {
+    "text": "Upgraded Lumber Axe",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Upgraded Lumber Axe",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Chops down an entire tree at once",
+     "color": 11184810
+    },
+    {
+     "text": "2 block reach and works on diagonal blocks too",
+     "color": 11184810
+    }
+   ]
+  },
+  "UPGRADED_EXPLOSIVE_PICKAXE": {
+   "base": "DIAMOND_PICKAXE",
+   "name": {
+    "text": "Upgraded Explosive Pickaxe",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Upgraded Explosive Pickaxe",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Breaks all mineable blocks in a 5x5 radius",
+     "color": 11184810
+    }
+   ]
+  },
+  "UPGRADED_EXPLOSIVE_SHOVEL": {
+   "base": "DIAMOND_SHOVEL",
+   "name": {
+    "text": "Upgraded Explosive Shovel",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Upgraded Explosive Shovel",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Breaks all shovelable blocks in a 5x5 radius",
+     "color": 11184810
+    }
+   ]
+  },
+  "PAXEL": {
+   "base": "DIAMOND_PICKAXE",
+   "name": {
+    "text": "Paxel",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Paxel",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A pickaxe, axe, and shovel in one tool!",
+     "color": 11184810
+    }
+   ]
+  },
+  "DOLLY": {
+   "base": "MINECART",
+   "name": {
+    "text": "Dolly",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Dolly",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Right click a chest to pick it up",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "ID: <ID>",
+     "color": 11184810
+    }
+   ]
+  },
+  "FLUFFY_WRENCH": {
+   "base": "GOLDEN_AXE",
+   "name": {
+    "text": "Fluffy Wrench",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Fluffy Wrench",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Used to quickly remove Slimefun cargo nodes",
+     "color": 11184810
+    },
+    {
+     "text": "and electricity components",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Left",
+       "color": 16777045
+      },
+      {
+       "text": "/",
+       "color": 11184810
+      },
+      {
+       "text": "Right Click ",
+       "color": 16777045
+      },
+      {
+       "text": "a compatible block to break it",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "REINFORCED_FLUFFY_WRENCH": {
+   "base": "DIAMOND_AXE",
+   "name": {
+    "text": "Reinforced Fluffy Wrench",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Reinforced Fluffy Wrench",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Used to quickly remove Slimefun cargo nodes",
+     "color": 11184810
+    },
+    {
+     "text": "and electricity components",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Left",
+       "color": 16777045
+      },
+      {
+       "text": "/",
+       "color": 11184810
+      },
+      {
+       "text": "Right Click ",
+       "color": 16777045
+      },
+      {
+       "text": "a compatible block to break it",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "CARBONADO_FLUFFY_WRENCH": {
+   "base": "NETHERITE_AXE",
+   "name": {
+    "text": "Carbonado Fluffy Wrench",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Carbonado Fluffy Wrench",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Used to quickly remove Slimefun cargo nodes",
+     "color": 11184810
+    },
+    {
+     "text": "and electricity components",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Left",
+       "color": 16777045
+      },
+      {
+       "text": "/",
+       "color": 11184810
+      },
+      {
+       "text": "Right Click ",
+       "color": 16777045
+      },
+      {
+       "text": "a compatible block to break it",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "5000 J",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "ENDER_CHEST_EXTRACTION_NODE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Ender Chest Extraction Node",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Ender Chest Extraction Node",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Place this on the side of an ",
+       "color": 11184810
+      },
+      {
+       "text": "Ender Chest ",
+       "color": 11141290
+      },
+      {
+       "text": "to bind",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "This will move items from the facing ",
+       "color": 11184810
+      },
+      {
+       "text": "Ender Chest",
+       "color": 11141290
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "to the ",
+       "color": 11184810
+      },
+      {
+       "text": "Container ",
+       "color": 16755200
+      },
+      {
+       "text": "behind it",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "texture": "e707c7f6c3a056a377d4120028405fdd09acfcd5ae804bfde0f653be866afe39"
+  },
+  "ENDER_CHEST_INSERTION_NODE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Ender Chest Insertion Node",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Ender Chest Insertion Node",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Place this on the side of an ",
+       "color": 11184810
+      },
+      {
+       "text": "Ender Chest ",
+       "color": 11141290
+      },
+      {
+       "text": "to bind",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "This will move items to the facing ",
+       "color": 11184810
+      },
+      {
+       "text": "Ender Chest",
+       "color": 11141290
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "from the ",
+       "color": 11184810
+      },
+      {
+       "text": "Container ",
+       "color": 16755200
+      },
+      {
+       "text": "behind it",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "texture": "7e5dc50c0186d53381d9430a2eff4c38f816b8791890c7471ffdb65ba202bc5"
+  },
+  "CARGO_MANIPULATOR": {
+   "base": "SEA_PICKLE",
+   "name": {
+    "text": "Cargo Manipulator",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Cargo Manipulator",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click ",
+       "color": 16777045
+      },
+      {
+       "text": "to copy cargo node settings",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Left Click ",
+       "color": 16777045
+      },
+      {
+       "text": "to paste cargo node settings",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Sneak and Right Click ",
+       "color": 16777045
+      },
+      {
+       "text": "to clear a cargo node",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "ANCIENT_BOOK": {
+   "base": "BOOK",
+   "name": {
+    "text": "Ancient Book",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Ancient Book",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Used in the ",
+       "color": 11184810
+      },
+      {
+       "text": "Advanced Auto Disenchanter",
+       "color": 16733525
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Contains concentrated amounts of power",
+     "color": 16755200
+    }
+   ]
+  },
+  "HELICOPTER_HAT": {
+   "base": "LEATHER_HELMET",
+   "name": {
+    "text": "Helicopter Hat",
+    "color": 170
+   },
+   "name_en": {
+    "text": "Helicopter Hat",
+    "color": 170
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "brrrrrrrrRRRRRRRR",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Sneak ",
+       "color": 16777045
+      },
+      {
+       "text": "to use",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "FIREPROOF_RUNE": {
+   "base": "FIRE_CHARGE",
+   "name": {
+    "text": "Ancient Rune [Fireproof]",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Ancient Rune [Fireproof]",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Drop this rune onto a dropped item to",
+     "color": 16777045
+    },
+    {
+     "parts": [
+      {
+       "text": "make it ",
+       "color": 16777045
+      },
+      {
+       "text": "fireproof",
+       "color": 16733525
+      }
+     ]
+    },
+    {
+     "text": ""
+    }
+   ]
+  },
+  "WARP_PAD": {
+   "base": "SMOKER",
+   "name": {
+    "text": "Warp Pad",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Warp Pad",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Crouch ",
+       "color": 16777045
+      },
+      {
+       "text": "on this block to teleport to",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": "the linked destination pad",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Use a Warp Pad Configurator to link Warp Pads",
+     "color": 11184810
+    }
+   ]
+  },
+  "WARP_PAD_CONFIGURATOR": {
+   "base": "BLAZE_ROD",
+   "name": {
+    "text": "Warp Pad Configurator",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Warp Pad Configurator",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Sneak and Right Click ",
+       "color": 16777045
+      },
+      {
+       "text": "on a Warp Pad to set the destination",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click ",
+       "color": 16777045
+      },
+      {
+       "text": "on a Warp Pad to set the origin",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Linked Coordinates: ",
+       "color": 16777045
+      },
+      {
+       "text": "None",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "ALTERNATE_ELEVATOR_PLATE": {
+   "base": "POLISHED_BLACKSTONE_PRESSURE_PLATE",
+   "name": {
+    "text": "Alternate Elevator Plate",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Alternate Elevator Plate",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Place an Elevator Plate on every floor",
+     "color": 16777215
+    },
+    {
+     "text": "and you will be able to teleport between them.",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click this Block ",
+       "color": 16777045
+      },
+      {
+       "text": "to name it",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": "Uses a Chest GUI instead of a Book GUI",
+     "color": 11184810
+    }
+   ]
+  }
+ },
+ "groups": {
+  "fl_generators": {
+   "key": "fl_generators",
+   "name": {
+    "text": "Generators",
+    "color": 5635925
+   },
+   "icon": {
+    "item": "BLAST_FURNACE"
+   }
+  },
+  "fl_machines": {
+   "key": "fl_machines",
+   "name": {
+    "text": "Machines",
+    "color": 5592575
+   },
+   "icon": {
+    "item": "SMOKER"
+   }
+  },
+  "fl_tools": {
+   "key": "fl_tools",
+   "name": {
+    "text": "Tools",
+    "color": 5636090
+   },
+   "icon": {
+    "item": "IRON_PICKAXE"
+   }
+  },
+  "fl_multiblocks": {
+   "key": "fl_multiblocks",
+   "name": {
+    "text": "Multiblocks",
+    "color": 16733525
+   },
+   "icon": {
+    "item": "BRICKS"
+   }
+  },
+  "fl_barrels": {
+   "key": "fl_barrels",
+   "name": {
+    "text": "Fluffy Barrels",
+    "color": 16755200
+   },
+   "icon": {
+    "item": "BARREL"
+   }
+  },
+  "fl_portable_chargers": {
+   "key": "fl_portable_chargers",
+   "name": {
+    "text": "Portable Chargers",
+    "color": 16777045
+   },
+   "icon": {
+    "sf": "CARBONADO_PORTABLE_CHARGER"
+   }
+  },
+  "fl_wrenches": {
+   "key": "fl_wrenches",
+   "name": {
+    "text": "Wrenches",
+    "color": 11184810
+   },
+   "icon": {
+    "sf": "CARBONADO_FLUFFY_WRENCH"
+   }
+  },
+  "fl_cargo": {
+   "key": "fl_cargo",
+   "name": {
+    "text": "Cargo",
+    "color": 43690
+   },
+   "icon": {
+    "item": "CHEST"
+   }
+  },
+  "fl_misc": {
+   "key": "fl_misc",
+   "name": {
+    "text": "Misc",
+    "color": 5592405
+   },
+   "icon": {
+    "item": "HOPPER"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_barrels",
+   "out": "MINI_FLUFFY_BARREL",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "OAK_SLAB"
+    },
+    {
+     "item": "BARREL"
+    },
+    {
+     "item": "OAK_SLAB"
+    },
+    {
+     "item": "OAK_SLAB"
+    },
+    {
+     "item": "BARREL"
+    },
+    {
+     "item": "OAK_SLAB"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_barrels",
+   "out": "SMALL_FLUFFY_BARREL",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "OAK_LOG"
+    },
+    {
+     "item": "BARREL"
+    },
+    {
+     "item": "OAK_LOG"
+    },
+    {
+     "item": "OAK_LOG"
+    },
+    {
+     "item": "BARREL"
+    },
+    {
+     "item": "OAK_LOG"
+    },
+    {
+     "item": "OAK_LOG"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "item": "OAK_LOG"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_barrels",
+   "out": "MEDIUM_FLUFFY_BARREL",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SMOOTH_STONE"
+    },
+    {
+     "sf": "SMALL_FLUFFY_BARREL"
+    },
+    {
+     "item": "SMOOTH_STONE"
+    },
+    {
+     "item": "SMOOTH_STONE"
+    },
+    {
+     "sf": "SMALL_FLUFFY_BARREL"
+    },
+    {
+     "item": "SMOOTH_STONE"
+    },
+    {
+     "item": "SMOOTH_STONE"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "item": "SMOOTH_STONE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_barrels",
+   "out": "BIG_FLUFFY_BARREL",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BRICKS"
+    },
+    {
+     "sf": "MEDIUM_FLUFFY_BARREL"
+    },
+    {
+     "item": "BRICKS"
+    },
+    {
+     "item": "BRICKS"
+    },
+    {
+     "sf": "MEDIUM_FLUFFY_BARREL"
+    },
+    {
+     "item": "BRICKS"
+    },
+    {
+     "item": "BRICKS"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "item": "BRICKS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_barrels",
+   "out": "LARGE_FLUFFY_BARREL",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "sf": "BIG_FLUFFY_BARREL"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "sf": "BIG_FLUFFY_BARREL"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "item": "IRON_BLOCK"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_barrels",
+   "out": "MASSIVE_FLUFFY_BARREL",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "sf": "LARGE_FLUFFY_BARREL"
+    },
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "sf": "LARGE_FLUFFY_BARREL"
+    },
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "item": "OBSIDIAN"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_barrels",
+   "out": "BOTTOMLESS_FLUFFY_BARREL",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "MASSIVE_FLUFFY_BARREL"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "MASSIVE_FLUFFY_BARREL"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_portable_chargers",
+   "out": "SMALL_PORTABLE_CHARGER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "COPPER_WIRE"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "SMALL_CAPACITOR"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "item": "BRICK"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "item": "BRICK"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_portable_chargers",
+   "out": "MEDIUM_PORTABLE_CHARGER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "COPPER_WIRE"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "MEDIUM_CAPACITOR"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "item": "IRON_INGOT"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_portable_chargers",
+   "out": "BIG_PORTABLE_CHARGER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "COPPER_WIRE"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "BIG_CAPACITOR"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "item": "GOLD_INGOT"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "item": "GOLD_INGOT"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_portable_chargers",
+   "out": "LARGE_PORTABLE_CHARGER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "COPPER_WIRE"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "item": "NETHER_BRICK"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "item": "NETHER_BRICK"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_portable_chargers",
+   "out": "CARBONADO_PORTABLE_CHARGER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "COPPER_WIRE"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "CARBONADO_EDGED_CAPACITOR"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "item": "NETHERITE_INGOT"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "item": "NETHERITE_INGOT"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_generators",
+   "out": "GENERATOR_CORE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "sf": "ELECTRO_MAGNET"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "item": "IRON_INGOT"
+    }
+   ]
+  },
+  {
+   "type": "MULTIBLOCK",
+   "group": "fl_generators",
+   "out": "CRANK_GENERATOR",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "LEVER"
+    },
+    null,
+    null,
+    {
+     "sf": "GENERATOR_CORE"
+    },
+    null
+   ]
+  },
+  {
+   "type": "MULTIBLOCK",
+   "group": "fl_multiblocks",
+   "out": "FOUNDRY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "NETHERITE_BLOCK"
+    },
+    {
+     "sf": "SUPERHEATED_FURNACE"
+    },
+    {
+     "item": "NETHERITE_BLOCK"
+    },
+    {
+     "item": "NETHERITE_BLOCK"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "item": "NETHERITE_BLOCK"
+    },
+    {
+     "item": "NETHERITE_BLOCK"
+    },
+    {
+     "item": "CAULDRON"
+    },
+    {
+     "item": "NETHERITE_BLOCK"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_multiblocks",
+   "out": "SUPERHEATED_FURNACE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "item": "LAVA_BUCKET"
+    },
+    {
+     "item": "BLAST_FURNACE"
+    },
+    {
+     "item": "LAVA_BUCKET"
+    },
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "item": "OBSIDIAN"
+    }
+   ]
+  },
+  {
+   "type": "MULTIBLOCK",
+   "group": "fl_multiblocks",
+   "out": "EXP_DISPENSER",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "GRINDSTONE"
+    },
+    null,
+    null,
+    {
+     "item": "DISPENSER"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "AUTO_CRAFTING_TABLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CRAFTING_TABLE"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "item": "CRAFTING_TABLE"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "item": "CRAFTING_TABLE"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "item": "CRAFTING_TABLE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "AUTO_ANCIENT_ALTAR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ANCIENT_PEDESTAL"
+    },
+    {
+     "sf": "MEDIUM_CAPACITOR"
+    },
+    {
+     "sf": "ANCIENT_PEDESTAL"
+    },
+    {
+     "sf": "ANCIENT_PEDESTAL"
+    },
+    {
+     "sf": "ANCIENT_ALTAR"
+    },
+    {
+     "sf": "ANCIENT_PEDESTAL"
+    },
+    {
+     "sf": "ANCIENT_PEDESTAL"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "sf": "ANCIENT_PEDESTAL"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "AUTO_TABLE_SAW",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "MEDIUM_CAPACITOR"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "item": "SMOOTH_STONE_SLAB"
+    },
+    {
+     "item": "STONECUTTER"
+    },
+    {
+     "item": "SMOOTH_STONE_SLAB"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "AUTO_ENHANCED_CRAFTING_TABLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CRAFTING_TABLE"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "item": "CRAFTING_TABLE"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "item": "CRAFTING_TABLE"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "item": "CRAFTING_TABLE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "AUTO_MAGIC_WORKBENCH",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BOOKSHELF"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "item": "BOOKSHELF"
+    },
+    {
+     "item": "BOOKSHELF"
+    },
+    {
+     "item": "CRAFTING_TABLE"
+    },
+    {
+     "item": "DISPENSER"
+    },
+    {
+     "item": "BOOKSHELF"
+    },
+    {
+     "sf": "AUTO_CRAFTING_TABLE"
+    },
+    {
+     "item": "BOOKSHELF"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "AUTO_ARMOR_FORGE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ANVIL"
+    },
+    {
+     "item": "ANVIL"
+    },
+    {
+     "item": "ANVIL"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "item": "DISPENSER"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "item": "ANVIL"
+    },
+    {
+     "sf": "AUTO_CRAFTING_TABLE"
+    },
+    {
+     "item": "ANVIL"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "WATER_SPRINKLER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "BUCKET"
+    },
+    {
+     "item": "DISPENSER"
+    },
+    {
+     "item": "BUCKET"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "sf": "SMALL_CAPACITOR"
+    },
+    {
+     "item": "IRON_INGOT"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "ADVANCED_AUTO_DISENCHANTER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REDSTONE_ALLOY"
+    },
+    {
+     "sf": "AUTO_ANVIL_2"
+    },
+    {
+     "sf": "REDSTONE_ALLOY"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "AUTO_DISENCHANTER"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN"
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN"
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "BACKPACK_LOADER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ORANGE_STAINED_GLASS"
+    },
+    {
+     "item": "ORANGE_STAINED_GLASS"
+    },
+    {
+     "item": "ORANGE_STAINED_GLASS"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "HOPPER"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "sf": "BIG_CAPACITOR"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "BACKPACK_UNLOADER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BROWN_STAINED_GLASS"
+    },
+    {
+     "item": "BROWN_STAINED_GLASS"
+    },
+    {
+     "item": "BROWN_STAINED_GLASS"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "DISPENSER"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "sf": "BIG_CAPACITOR"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "ELECTRIC_DUST_FABRICATOR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ELECTRIC_ORE_GRINDER_2"
+    },
+    {
+     "sf": "ELECTRIC_ORE_GRINDER_2"
+    },
+    {
+     "sf": "ELECTRIC_ORE_GRINDER_2"
+    },
+    {
+     "sf": "ELECTRIC_GOLD_PAN_3"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "ELECTRIC_GOLD_PAN_3"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "sf": "ELECTRIC_DUST_WASHER_3"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "ELECTRIC_DUST_RECYCLER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LAVA_BUCKET"
+    },
+    {
+     "item": "PISTON"
+    },
+    {
+     "item": "LAVA_BUCKET"
+    },
+    {
+     "item": "LAVA_BUCKET"
+    },
+    {
+     "sf": "ELECTRIFIED_CRUCIBLE_3"
+    },
+    {
+     "item": "LAVA_BUCKET"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "item": "PISTON"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "ADVANCED_CHARGING_BENCH",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "CHARGING_BENCH"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "sf": "SMALL_CAPACITOR"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "ACB_UPGRADE_CARD",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "GOLD_24K"
+    },
+    {
+     "sf": "SMALL_CAPACITOR"
+    },
+    {
+     "sf": "GOLD_24K"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_machines",
+   "out": "SMART_FACTORY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "ELECTRIC_SMELTERY_2"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "ENHANCED_AUTO_CRAFTER"
+    },
+    {
+     "sf": "CARBON_PRESS_3"
+    },
+    {
+     "sf": "VANILLA_AUTO_CRAFTER"
+    },
+    {
+     "sf": "CRAFTING_MOTOR"
+    },
+    {
+     "sf": "ELECTRIC_INGOT_FACTORY_3"
+    },
+    {
+     "sf": "CRAFTING_MOTOR"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_tools",
+   "out": "WATERING_CAN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_INGOT"
+    },
+    null,
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "BUCKET"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    null,
+    {
+     "item": "IRON_INGOT"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_tools",
+   "out": "SCYTHE",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    null,
+    {
+     "item": "IRON_HOE"
+    },
+    null,
+    null,
+    {
+     "item": "STICK"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_tools",
+   "out": "UPGRADED_LUMBER_AXE",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "item": "DIAMOND"
+    },
+    {
+     "item": "DIAMOND"
+    },
+    null,
+    {
+     "sf": "LUMBER_AXE"
+    },
+    null,
+    null,
+    {
+     "item": "OBSIDIAN"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_tools",
+   "out": "UPGRADED_EXPLOSIVE_PICKAXE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "item": "TNT"
+    },
+    {
+     "sf": "EXPLOSIVE_PICKAXE"
+    },
+    {
+     "item": "TNT"
+    },
+    null,
+    {
+     "item": "OBSIDIAN"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_tools",
+   "out": "UPGRADED_EXPLOSIVE_SHOVEL",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "item": "TNT"
+    },
+    {
+     "sf": "EXPLOSIVE_SHOVEL"
+    },
+    {
+     "item": "TNT"
+    },
+    null,
+    {
+     "item": "OBSIDIAN"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_tools",
+   "out": "PAXEL",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "item": "DIAMOND_PICKAXE"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "item": "DIAMOND_AXE"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "SYNTHETIC_DIAMOND"
+    },
+    {
+     "item": "DIAMOND_SHOVEL"
+    },
+    {
+     "sf": "SYNTHETIC_DIAMOND"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_misc",
+   "out": "DOLLY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LEATHER"
+    },
+    {
+     "item": "LEATHER"
+    },
+    {
+     "item": "LEATHER"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "MINECART"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_INGOT"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_wrenches",
+   "out": "FLUFFY_WRENCH",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "COPPER_INGOT"
+    },
+    null,
+    {
+     "sf": "COPPER_INGOT"
+    },
+    {
+     "sf": "COPPER_INGOT"
+    },
+    {
+     "sf": "COPPER_INGOT"
+    },
+    {
+     "sf": "COPPER_INGOT"
+    },
+    null,
+    {
+     "sf": "COPPER_INGOT"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_wrenches",
+   "out": "REINFORCED_FLUFFY_WRENCH",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    null,
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "FLUFFY_WRENCH"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    null,
+    {
+     "sf": "SYNTHETIC_DIAMOND"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_wrenches",
+   "out": "CARBONADO_FLUFFY_WRENCH",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CARBONADO"
+    },
+    null,
+    {
+     "sf": "CARBONADO"
+    },
+    {
+     "sf": "CARBONADO"
+    },
+    {
+     "sf": "REINFORCED_FLUFFY_WRENCH"
+    },
+    {
+     "sf": "CARBONADO"
+    },
+    null,
+    {
+     "sf": "CARBONADO_EDGED_CAPACITOR"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_cargo",
+   "out": "ENDER_CHEST_EXTRACTION_NODE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ENDER_LUMP_2"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "ENDER_LUMP_2"
+    },
+    {
+     "item": "HOPPER"
+    },
+    {
+     "item": "ENDER_PEARL"
+    },
+    {
+     "item": "DISPENSER"
+    },
+    {
+     "sf": "ENDER_LUMP_2"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "ENDER_LUMP_2"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_cargo",
+   "out": "ENDER_CHEST_INSERTION_NODE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ENDER_LUMP_2"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "ENDER_LUMP_2"
+    },
+    {
+     "item": "DISPENSER"
+    },
+    {
+     "item": "ENDER_PEARL"
+    },
+    {
+     "item": "HOPPER"
+    },
+    {
+     "sf": "ENDER_LUMP_2"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "ENDER_LUMP_2"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_cargo",
+   "out": "CARGO_MANIPULATOR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "item": "ENDER_EYE"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "item": "ENDER_EYE"
+    },
+    {
+     "item": "COMPASS"
+    },
+    {
+     "item": "ENDER_EYE"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "item": "ENDER_EYE"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "fl_misc",
+   "out": "ANCIENT_BOOK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BOOK"
+    },
+    {
+     "sf": "FILLED_FLASK_OF_KNOWLEDGE"
+    },
+    {
+     "item": "BOOK"
+    },
+    {
+     "sf": "FILLED_FLASK_OF_KNOWLEDGE"
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENCHANTMENT"
+    },
+    {
+     "sf": "FILLED_FLASK_OF_KNOWLEDGE"
+    },
+    {
+     "item": "BOOK"
+    },
+    {
+     "sf": "FILLED_FLASK_OF_KNOWLEDGE"
+    },
+    {
+     "item": "BOOK"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_misc",
+   "out": "HELICOPTER_HAT",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "item": "LEATHER_HELMET"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "COMPRESSED_CARBON"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "sf": "COMPRESSED_CARBON"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_misc",
+   "out": "FIREPROOF_RUNE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "item": "NETHERITE_INGOT"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "sf": "ANCIENT_RUNE_FIRE"
+    },
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_misc",
+   "out": "WARP_PAD",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ENDER_EYE"
+    },
+    {
+     "item": "ENDER_EYE"
+    },
+    {
+     "item": "ENDER_EYE"
+    },
+    {
+     "item": "ENDER_EYE"
+    },
+    {
+     "sf": "GPS_TELEPORTER_PYLON"
+    },
+    {
+     "item": "ENDER_EYE"
+    },
+    {
+     "item": "ENDER_EYE"
+    },
+    {
+     "item": "ENDER_EYE"
+    },
+    {
+     "item": "ENDER_EYE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_misc",
+   "out": "WARP_PAD_CONFIGURATOR",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "item": "ENDER_EYE"
+    },
+    null,
+    null,
+    {
+     "sf": "MAGNESIUM_INGOT"
+    },
+    null,
+    null,
+    {
+     "sf": "MAGNESIUM_INGOT"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "fl_misc",
+   "out": "ALTERNATE_ELEVATOR_PLATE",
+   "outCount": 2,
+   "grid": [
+    {
+     "item": "STONE_PRESSURE_PLATE"
+    },
+    {
+     "item": "STONE_PRESSURE_PLATE"
+    },
+    {
+     "item": "STONE_PRESSURE_PLATE"
+    },
+    {
+     "item": "PISTON"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "item": "PISTON"
+    },
+    {
+     "sf": "ALUMINUM_BRONZE_INGOT"
+    },
+    {
+     "sf": "ALUMINUM_BRONZE_INGOT"
+    },
+    {
+     "sf": "ALUMINUM_BRONZE_INGOT"
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "fluffy_generators",
+   "id": 3325,
+   "name": "Generators",
+   "cost": 10,
+   "items": [
+    "GENERATOR_CORE",
+    "CRANK_GENERATOR"
+   ]
+  },
+  {
+   "key": "fluffy_machines",
+   "id": 3326,
+   "name": "Machines",
+   "cost": 15,
+   "items": [
+    "AUTO_CRAFTING_TABLE",
+    "AUTO_ANCIENT_ALTAR",
+    "AUTO_TABLE_SAW",
+    "AUTO_ENHANCED_CRAFTING_TABLE",
+    "AUTO_MAGIC_WORKBENCH",
+    "AUTO_ARMOR_FORGE",
+    "WATER_SPRINKLER",
+    "ADVANCED_AUTO_DISENCHANTER",
+    "BACKPACK_LOADER",
+    "BACKPACK_UNLOADER",
+    "ELECTRIC_DUST_FABRICATOR",
+    "ELECTRIC_DUST_RECYCLER",
+    "ADVANCED_CHARGING_BENCH",
+    "ACB_UPGRADE_CARD",
+    "SMART_FACTORY"
+   ]
+  },
+  {
+   "key": "fluffy_tools",
+   "id": 3327,
+   "name": "Tools",
+   "cost": 20,
+   "items": [
+    "WATERING_CAN",
+    "SCYTHE",
+    "UPGRADED_LUMBER_AXE",
+    "UPGRADED_EXPLOSIVE_PICKAXE",
+    "UPGRADED_EXPLOSIVE_SHOVEL",
+    "PAXEL"
+   ]
+  },
+  {
+   "key": "fluffy_multiblocks",
+   "id": 3328,
+   "name": "Multiblocks",
+   "cost": 25,
+   "items": [
+    "FOUNDRY",
+    "SUPERHEATED_FURNACE",
+    "EXP_DISPENSER"
+   ]
+  },
+  {
+   "key": "fluffy_barrels",
+   "id": 3329,
+   "name": "Fluffy Barrels",
+   "cost": 30,
+   "items": [
+    "MINI_FLUFFY_BARREL",
+    "SMALL_FLUFFY_BARREL",
+    "MEDIUM_FLUFFY_BARREL",
+    "BIG_FLUFFY_BARREL",
+    "LARGE_FLUFFY_BARREL",
+    "MASSIVE_FLUFFY_BARREL",
+    "BOTTOMLESS_FLUFFY_BARREL"
+   ]
+  },
+  {
+   "key": "fluffy_portable_chargers",
+   "id": 3330,
+   "name": "Portable Chargers",
+   "cost": 10,
+   "items": [
+    "SMALL_PORTABLE_CHARGER",
+    "MEDIUM_PORTABLE_CHARGER",
+    "BIG_PORTABLE_CHARGER",
+    "LARGE_PORTABLE_CHARGER",
+    "CARBONADO_PORTABLE_CHARGER"
+   ]
+  },
+  {
+   "key": "fluffy_wrenches",
+   "id": 3331,
+   "name": "Wrenches",
+   "cost": 15,
+   "items": [
+    "FLUFFY_WRENCH",
+    "REINFORCED_FLUFFY_WRENCH",
+    "CARBONADO_FLUFFY_WRENCH"
+   ]
+  },
+  {
+   "key": "fluffy_cargo",
+   "id": 3332,
+   "name": "Cargo",
+   "cost": 20,
+   "items": [
+    "ENDER_CHEST_EXTRACTION_NODE",
+    "ENDER_CHEST_INSERTION_NODE",
+    "CARGO_MANIPULATOR"
+   ]
+  },
+  {
+   "key": "fluffy_misc",
+   "id": 3333,
+   "name": "Misc",
+   "cost": 25,
+   "items": [
+    "DOLLY",
+    "ANCIENT_BOOK",
+    "HELICOPTER_HAT",
+    "FIREPROOF_RUNE",
+    "WARP_PAD",
+    "WARP_PAD_CONFIGURATOR",
+    "ALTERNATE_ELEVATOR_PLATE"
+   ]
+  }
+ ],
+ "electric": {
+  "machineConfig": {
+   "AUTO_CRAFTING_TABLE": {
+    "capacity": 384,
+    "energy": 128,
+    "speed": 1,
+    "class": "VanillaAutoCrafter"
+   },
+   "AUTO_ENHANCED_CRAFTING_TABLE": {
+    "capacity": 384,
+    "energy": 128,
+    "speed": 1,
+    "class": "EnhancedAutoCrafter"
+   },
+   "AUTO_MAGIC_WORKBENCH": {
+    "capacity": 384,
+    "energy": 128,
+    "speed": 1,
+    "class": "EnhancedAutoCrafter"
+   },
+   "AUTO_ARMOR_FORGE": {
+    "capacity": 384,
+    "energy": 128,
+    "speed": 1,
+    "class": "ArmorAutoCrafter"
+   },
+   "AUTO_TABLE_SAW": {
+    "capacity": 384,
+    "energy": 128,
+    "speed": 1,
+    "class": "EnhancedAutoCrafter"
+   },
+   "WATER_SPRINKLER": {
+    "capacity": 128,
+    "energy": 16,
+    "speed": 1,
+    "class": "CropGrowthAccelerator"
+   },
+   "ADVANCED_AUTO_DISENCHANTER": {
+    "capacity": 4096,
+    "energy": 1024,
+    "speed": 1,
+    "class": "AutoDisenchanter"
+   },
+   "ADVANCED_CHARGING_BENCH": {
+    "capacity": 128,
+    "energy": 10,
+    "speed": 1,
+    "class": "ChargingBench"
+   },
+   "ELECTRIC_DUST_FABRICATOR": {
+    "capacity": 768,
+    "energy": 256,
+    "speed": 10,
+    "class": "ElectricDustFabricator"
+   }
+  }
+ }
 }

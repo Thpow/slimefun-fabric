@@ -4788,8 +4788,8 @@
     null
    ],
    "out": {
-    "item": "STICKY_RESIN",
-    "count": 1
+    "count": 1,
+    "sf": "STICKY_RESIN"
    }
   },
   {
@@ -5888,28 +5888,28 @@
     "class": "Recycler"
    },
    "MASS_FABRICATOR_MACHINE": {
-    "capacity": 50000,
+    "capacity": 49998,
     "energy": 16666,
     "speed": 1,
     "class": "MassFabricator"
    },
    "RUBBER_SYNTHESIZER": {
-    "capacity": 3850,
+    "capacity": 3845,
     "energy": 769,
     "speed": 1,
-    "class": "RubberSynthesizer"
+    "class": "LitexRubberSynth"
    },
    "MACERATOR": {
-    "capacity": 3846,
+    "capacity": 3845,
     "energy": 769,
     "speed": 1,
-    "class": "Macerator"
+    "class": "LitexMacerator"
    },
    "CONVER": {
-    "capacity": 3846,
+    "capacity": 3845,
     "energy": 769,
     "speed": 1,
-    "class": "Converter"
+    "class": "LitexConverter"
    },
    "UU_CRAFTER": {
     "capacity": 50000,

@@ -724,10 +724,10 @@ public final class Electric {
                 net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
     }
 
-    /** NuclearReactor needs REACTOR_COLLANT_CELL (upstream id typo);
+    /** NuclearReactor needs REACTOR_COOLANT_CELL (upstream id typo);
      *  NetherStarReactor needs NETHER_ICE_COOLANT_CELL. */
     private static boolean consumeCoolant(CompoundTag state, boolean netherStar) {
-        String want = netherStar ? "NETHER_ICE_COOLANT_CELL" : "REACTOR_COLLANT_CELL";
+        String want = netherStar ? "NETHER_ICE_COOLANT_CELL" : "REACTOR_COOLANT_CELL";
         ListTag inv = state.getListOrEmpty("cool");
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = decodeStack(inv.getCompoundOrEmpty(i));

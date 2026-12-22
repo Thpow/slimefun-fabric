@@ -334,6 +334,38 @@ public final class DataLint {
                 }
             }
         }
+        // machineRecipes ingredients: an "item" that is not a vanilla item resolves
+        // to BARRIER at runtime (the vaporizer-salt bug class) — it was almost
+        // certainly meant as an "sf" reference. Likewise dangling "sf" refs.
+        if (SlimefunData.electric.has("machineRecipes")) {
+            for (Map.Entry<String, JsonElement> cls
+                    : SlimefunData.electric.getAsJsonObject("machineRecipes").entrySet()) {
+                if (!cls.getValue().isJsonArray()) continue;
+                for (JsonElement rEl : cls.getValue().getAsJsonArray()) {
+                    if (!rEl.isJsonObject()) continue;
+                    for (String side : new String[] {"in", "out"}) {
+                        if (!rEl.getAsJsonObject().has(side)
+                                || !rEl.getAsJsonObject().get(side).isJsonArray()) continue;
+                        for (JsonElement ing : rEl.getAsJsonObject().getAsJsonArray(side)) {
+                            if (!ing.isJsonObject()) continue;
+                            JsonObject o = ing.getAsJsonObject();
+                            if (o.has("item") && vanillaItem(o.get("item").getAsString()) == null) {
+                                error(cls.getKey(), "electric", "machineRecipes " + side
+                                        + " item '" + o.get("item").getAsString()
+                                        + "' is not a vanilla item (meant as \"sf\"?)");
+                            }
+                            if (o.has("sf") && SlimefunItems.get(o.get("sf").getAsString()) == null) {
+                                error(cls.getKey(), "electric", "machineRecipes " + side
+                                        + " references unknown sf item '" + o.get("sf").getAsString() + "'");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // machineConfig class names must have a matching machineRecipes key when
+        // class-driven recipes are the machine's only source (AVExpCrystallizer
+        // vs EXPCrystallizer bug class: config class never matches recipe table).
         // Dead-machine detection (bug class): a typed machine recipe whose machine
         // item exists but has no machineConfig entry is INERT — the machine consumes
         // nothing and never runs. Warning-level until burn-down completes; flip to

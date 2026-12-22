@@ -1,30 +1,117 @@
 {
  "id": "hotbarpets",
  "name": "HotbarPets",
-  "description": "Pets live in inventory slots and provide configured food-fed use, production, and protection abilities. Abilities are implemented from the upstream pet classes; some upstream visual sounds and TNT/projectile protection integration remain simplified.",
+ "description": "Pets live in inventory slots and provide configured food-fed use, production, and protection abilities. Abilities are implemented from the upstream pet classes; some upstream visual sounds and TNT/projectile protection integration remain simplified.",
  "hotbarpet_behaviors": {
-  "HOTBAR_PET_DOLPHIN": {"action": "effect", "food": "ink_sac", "effect": "dolphins_grace", "duration": 900, "level": 2},
-  "HOTBAR_PET_SQUID": {"action": "effect", "food": "cod", "effect": "water_breathing", "duration": 1200, "level": 3},
-  "HOTBAR_PET_PIG": {"passive": "meal_bonus", "food": "carrot"},
-  "HOTBAR_PET_ZOMBIE": {"passive": "rotten_flesh", "food": "rotten_flesh"},
-  "HOTBAR_PET_PANDA": {"passive": "phantom_protection", "food": "bamboo"},
-  "HOTBAR_PET_GHAST": {"action": "fireball", "food": "fire_charge", "effect": "fire_resistance", "duration": 500, "level": 2},
-  "HOTBAR_PET_SHULKER": {"action": "levitation_arrow", "food": "chorus_fruit"},
-  "HOTBAR_PET_ENDER_MAN": {"action": "ender_pearl", "food": "end_stone"},
-  "HOTBAR_PET_CREEPER": {"action": "explode", "food": "gunpowder", "damage": "explosion"},
-  "HOTBAR_PET_MAGMA_CUBE": {"food": "quartz", "damage": "lava", "consume_chance": 0.3},
-  "HOTBAR_PET_SLIME": {"food": "glowstone_dust", "damage": "fall"},
-  "HOTBAR_PET_MRCOOKIESLIME": {"action": "effect", "food": "cookie", "effect": "regeneration", "duration": 160, "level": 3, "damage": "fall"},
-  "HOTBAR_PET_WITHER": {"food": "soul_sand", "damage": "wither"},
-  "HOTBAR_PET_WALSHRUS": {"food": "cod", "damage": "drown"},
-  "HOTBAR_PET_BLAZE": {"food": "quartz", "damage": "fire"},
-  "HOTBAR_PET_DRAGON": {"action": "dragon_fireball", "food": "ender_eye", "effect": "resistance", "duration": 500, "level": 1},
-  "HOTBAR_PET_BED": {"action": "sleep", "food": "white_wool"},
-  "HOTBAR_PET_ENDER_CHEST": {"action": "open_ender_chest", "food": "ender_pearl"},
-  "HOTBAR_PET_WORKBENCH": {"action": "open_workbench", "food": "oak_planks"},
-  "HOTBAR_PET_PURPLICIOUS_COW": {"action": "effect", "food": "golden_apple", "effect": "regeneration", "duration": 160, "level": 3},
-  "HOTBAR_PET_PATRIOT": {"action": "patriot", "food": "nether_wart"},
-  "HOTBAR_PET_EYAMAZ": {"food": "soul_sand", "reward": "pumpkin_pie"}
+  "HOTBAR_PET_DOLPHIN": {
+   "action": "effect",
+   "food": "ink_sac",
+   "effect": "dolphins_grace",
+   "duration": 900,
+   "level": 2
+  },
+  "HOTBAR_PET_SQUID": {
+   "action": "effect",
+   "food": "cod",
+   "effect": "water_breathing",
+   "duration": 1200,
+   "level": 3
+  },
+  "HOTBAR_PET_PIG": {
+   "passive": "meal_bonus",
+   "food": "carrot"
+  },
+  "HOTBAR_PET_ZOMBIE": {
+   "passive": "rotten_flesh",
+   "food": "rotten_flesh"
+  },
+  "HOTBAR_PET_PANDA": {
+   "passive": "phantom_protection",
+   "food": "bamboo"
+  },
+  "HOTBAR_PET_GHAST": {
+   "action": "fireball",
+   "food": "fire_charge",
+   "effect": "fire_resistance",
+   "duration": 500,
+   "level": 2
+  },
+  "HOTBAR_PET_SHULKER": {
+   "action": "levitation_arrow",
+   "food": "chorus_fruit"
+  },
+  "HOTBAR_PET_ENDER_MAN": {
+   "action": "ender_pearl",
+   "food": "end_stone"
+  },
+  "HOTBAR_PET_CREEPER": {
+   "action": "explode",
+   "food": "gunpowder",
+   "damage": "explosion"
+  },
+  "HOTBAR_PET_MAGMA_CUBE": {
+   "food": "quartz",
+   "damage": "lava",
+   "consume_chance": 0.3
+  },
+  "HOTBAR_PET_SLIME": {
+   "food": "glowstone_dust",
+   "damage": "fall"
+  },
+  "HOTBAR_PET_MRCOOKIESLIME": {
+   "action": "effect",
+   "food": "cookie",
+   "effect": "regeneration",
+   "duration": 160,
+   "level": 3,
+   "damage": "fall"
+  },
+  "HOTBAR_PET_WITHER": {
+   "food": "soul_sand",
+   "damage": "wither"
+  },
+  "HOTBAR_PET_WALSHRUS": {
+   "food": "cod",
+   "damage": "drown"
+  },
+  "HOTBAR_PET_BLAZE": {
+   "food": "quartz",
+   "damage": "fire"
+  },
+  "HOTBAR_PET_DRAGON": {
+   "action": "dragon_fireball",
+   "food": "ender_eye",
+   "effect": "resistance",
+   "duration": 500,
+   "level": 1
+  },
+  "HOTBAR_PET_BED": {
+   "action": "sleep",
+   "food": "white_wool"
+  },
+  "HOTBAR_PET_ENDER_CHEST": {
+   "action": "open_ender_chest",
+   "food": "ender_pearl"
+  },
+  "HOTBAR_PET_WORKBENCH": {
+   "action": "open_workbench",
+   "food": "oak_planks"
+  },
+  "HOTBAR_PET_PURPLICIOUS_COW": {
+   "action": "effect",
+   "food": "golden_apple",
+   "effect": "regeneration",
+   "duration": 160,
+   "level": 3
+  },
+  "HOTBAR_PET_PATRIOT": {
+   "action": "patriot",
+   "food": "nether_wart"
+  },
+  "HOTBAR_PET_EYAMAZ": {
+   "food": "soul_sand",
+   "reward": "pumpkin_pie"
+  }
  },
  "items": {
   "HOTBAR_PET_COW": {

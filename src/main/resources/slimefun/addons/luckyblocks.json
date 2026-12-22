@@ -1,7 +1,7 @@
 {
  "id": "luckyblocks",
  "name": "LuckyBlocks",
-  "description": "Lucky Blocks roll their configured weighted item, mob, effect, explosion, and XP outcomes when broken. Configurable chunk-population world generation is not implemented.",
+ "description": "Lucky Blocks roll their configured weighted item, mob, effect, explosion, and XP outcomes when broken. Configurable chunk-population world generation is not implemented.",
  "items": {
   "LUCKY_BLOCK": {
    "base": "PLAYER_HEAD",
@@ -38,20 +38,20 @@
    "texture": "b3b710b08b523bba7efba07c629ba0895ad61126d26c86beb3845603a97426c",
    "lucky": [
     {
-     "item": "MAGIC_LUMP_1",
-     "weight": 8
+     "weight": 8,
+     "sf": "MAGIC_LUMP_1"
     },
     {
-     "item": "ALUMINUM_INGOT",
-     "weight": 6
+     "weight": 6,
+     "sf": "ALUMINUM_INGOT"
     },
     {
-     "item": "GOLD_4K",
-     "weight": 4
+     "weight": 4,
+     "sf": "GOLD_4K"
     },
     {
-     "item": "SULFATE",
-     "weight": 6
+     "weight": 6,
+     "sf": "SULFATE"
     },
     {
      "mob": "zombie",
@@ -94,8 +94,8 @@
      "weight": 2
     },
     {
-     "item": "BASIC_CIRCUIT_BOARD",
-     "weight": 4
+     "weight": 4,
+     "sf": "BASIC_CIRCUIT_BOARD"
     }
    ]
   },
@@ -134,20 +134,20 @@
    "texture": "b3b710b08b523bba7efba07c629ba0895ad61126d26c86beb3845603a97426c",
    "lucky": [
     {
-     "item": "MAGIC_LUMP_1",
-     "weight": 8
+     "weight": 8,
+     "sf": "MAGIC_LUMP_1"
     },
     {
-     "item": "ALUMINUM_INGOT",
-     "weight": 6
+     "weight": 6,
+     "sf": "ALUMINUM_INGOT"
     },
     {
-     "item": "GOLD_4K",
-     "weight": 4
+     "weight": 4,
+     "sf": "GOLD_4K"
     },
     {
-     "item": "SULFATE",
-     "weight": 6
+     "weight": 6,
+     "sf": "SULFATE"
     },
     {
      "mob": "cow",
@@ -172,12 +172,12 @@
      "weight": 2
     },
     {
-     "item": "BASIC_CIRCUIT_BOARD",
-     "weight": 4
+     "weight": 4,
+     "sf": "BASIC_CIRCUIT_BOARD"
     },
     {
-     "item": "BLISTERING_INGOT",
-     "weight": 3
+     "weight": 3,
+     "sf": "BLISTERING_INGOT"
     },
     {
      "xp": 300,
@@ -248,8 +248,8 @@
      "weight": 10
     },
     {
-     "item": "MAGIC_LUMP_1",
-     "weight": 10
+     "weight": 10,
+     "sf": "MAGIC_LUMP_1"
     },
     {
      "xp": 20,
@@ -293,20 +293,20 @@
    "texture": "86c7dde512871bd607b77e6635ad39f44f2d5b4729e60273f1b14fba9a86a",
    "lucky": [
     {
-     "item": "MAGIC_LUMP_1",
-     "weight": 8
+     "weight": 8,
+     "sf": "MAGIC_LUMP_1"
     },
     {
-     "item": "ALUMINUM_INGOT",
-     "weight": 6
+     "weight": 6,
+     "sf": "ALUMINUM_INGOT"
     },
     {
-     "item": "GOLD_4K",
-     "weight": 4
+     "weight": 4,
+     "sf": "GOLD_4K"
     },
     {
-     "item": "SULFATE",
-     "weight": 6
+     "weight": 6,
+     "sf": "SULFATE"
     },
     {
      "mob": "zombie",
@@ -349,8 +349,8 @@
      "weight": 2
     },
     {
-     "item": "BASIC_CIRCUIT_BOARD",
-     "weight": 4
+     "weight": 4,
+     "sf": "BASIC_CIRCUIT_BOARD"
     }
    ]
   }

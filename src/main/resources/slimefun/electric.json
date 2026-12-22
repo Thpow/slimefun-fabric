@@ -359,75 +359,6 @@
    "energy": 4096,
    "speed": 1,
    "class": "WitherAssembler"
-  },
-  "BLOCKREDUCER": {
-   "capacity": 192,
-   "energy": 64,
-   "speed": 1,
-   "class": "BlockReducer"
-  },
-  "BLOCKEXPANDER": {
-   "capacity": 192,
-   "energy": 64,
-   "speed": 1,
-   "class": "BlockExpander"
-  },
-  "AV_EXP_CRYSTALLIZER": {
-   "capacity": 64,
-   "energy": 16,
-   "speed": 1,
-   "class": "AVExpCrystallizer"
-  },
-  "AV_PLANT_INFUSION_CHAMBER": {
-   "capacity": 128,
-   "energy": 32,
-   "speed": 1,
-   "class": "AVPlantInfusion"
-  },
-  "MACERATOR": {
-   "capacity": 3845,
-   "energy": 769,
-   "speed": 1,
-   "class": "LitexMacerator"
-  },
-  "CONVER": {
-   "capacity": 3845,
-   "energy": 769,
-   "speed": 1,
-   "class": "LitexConverter"
-  },
-  "RUBBER_SYNTHESIZER": {
-   "capacity": 3845,
-   "energy": 769,
-   "speed": 1,
-   "class": "LitexRubberSynth"
-  },
-  "CLT_GARDEN_CLOCHE": {
-   "capacity": 1000,
-   "energy": 100,
-   "speed": 1,
-   "class": "GardenCloche"
-  },
-  "MASS_FABRICATOR_MACHINE": {
-   "capacity": 49998,
-   "energy": 16666,
-   "speed": 1,
-   "class": "MassFabricator"
-  },
-  "VAPORIZER": {
-   "capacity": 256,
-   "energy": 16,
-   "speed": 1
-  },
-  "CONCRETE_FACTORY": {
-   "capacity": 256,
-   "energy": 8,
-   "speed": 1
-  },
-  "GOLD_TRANSMUTER": {
-   "capacity": 256,
-   "energy": 9,
-   "speed": 1
   }
  },
  "generators": {
@@ -2929,8 +2860,8 @@
       "count": 1
      },
      {
-      "item": "SALT",
-      "count": 4
+      "count": 4,
+      "sf": "SALT"
      }
     ]
    },
@@ -2948,8 +2879,8 @@
       "count": 1
      },
      {
-      "item": "SULFATE",
-      "count": 16
+      "count": 16,
+      "sf": "SULFATE"
      }
     ]
    },
@@ -2963,8 +2894,8 @@
     ],
     "out": [
      {
-      "item": "SULFATE",
-      "count": 1
+      "count": 1,
+      "sf": "SULFATE"
      }
     ]
    }
@@ -3216,8 +3147,8 @@
     "seconds": 7,
     "in": [
      {
-      "item": "GOLD_24K_BLOCK",
-      "count": 1
+      "count": 1,
+      "sf": "GOLD_24K_BLOCK"
      }
     ],
     "out": [
@@ -3237,8 +3168,8 @@
     ],
     "out": [
      {
-      "item": "GOLD_DUST",
-      "count": 1
+      "count": 1,
+      "sf": "GOLD_DUST"
      }
     ]
    },
@@ -3246,8 +3177,8 @@
     "seconds": 2,
     "in": [
      {
-      "item": "GOLD_4K",
-      "count": 1
+      "count": 1,
+      "sf": "GOLD_4K"
      }
     ],
     "out": [
@@ -3261,8 +3192,8 @@
     "seconds": 2,
     "in": [
      {
-      "item": "GOLD_6K",
-      "count": 1
+      "count": 1,
+      "sf": "GOLD_6K"
      }
     ],
     "out": [
@@ -3276,8 +3207,8 @@
     "seconds": 3,
     "in": [
      {
-      "item": "GOLD_8K",
-      "count": 1
+      "count": 1,
+      "sf": "GOLD_8K"
      }
     ],
     "out": [
@@ -3291,8 +3222,8 @@
     "seconds": 3,
     "in": [
      {
-      "item": "GOLD_10K",
-      "count": 1
+      "count": 1,
+      "sf": "GOLD_10K"
      }
     ],
     "out": [
@@ -3306,8 +3237,8 @@
     "seconds": 4,
     "in": [
      {
-      "item": "GOLD_12K",
-      "count": 1
+      "count": 1,
+      "sf": "GOLD_12K"
      }
     ],
     "out": [
@@ -3321,8 +3252,8 @@
     "seconds": 4,
     "in": [
      {
-      "item": "GOLD_14K",
-      "count": 1
+      "count": 1,
+      "sf": "GOLD_14K"
      }
     ],
     "out": [
@@ -3336,8 +3267,8 @@
     "seconds": 5,
     "in": [
      {
-      "item": "GOLD_16K",
-      "count": 1
+      "count": 1,
+      "sf": "GOLD_16K"
      }
     ],
     "out": [
@@ -3351,8 +3282,8 @@
     "seconds": 5,
     "in": [
      {
-      "item": "GOLD_18K",
-      "count": 1
+      "count": 1,
+      "sf": "GOLD_18K"
      }
     ],
     "out": [
@@ -3366,8 +3297,8 @@
     "seconds": 6,
     "in": [
      {
-      "item": "GOLD_20K",
-      "count": 1
+      "count": 1,
+      "sf": "GOLD_20K"
      }
     ],
     "out": [
@@ -3381,8 +3312,8 @@
     "seconds": 6,
     "in": [
      {
-      "item": "GOLD_22K",
-      "count": 1
+      "count": 1,
+      "sf": "GOLD_22K"
      }
     ],
     "out": [
@@ -3396,8 +3327,8 @@
     "seconds": 7,
     "in": [
      {
-      "item": "GOLD_24K",
-      "count": 1
+      "count": 1,
+      "sf": "GOLD_24K"
      }
     ],
     "out": [
