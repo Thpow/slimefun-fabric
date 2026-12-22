@@ -41,6 +41,11 @@ def llm(prompt, retries=4):
             time.sleep(15 * (attempt + 1))
     return None
 
+def bad_new_resource(path):
+    if path.startswith("src/main/resources/") and not os.path.exists(path):
+        return True
+    return False
+
 def sane_java(path, content):
     if not path.endswith(".java"):
         return True
@@ -74,6 +79,10 @@ def appliedits(text):
             if old_size > 4000 and len(content) < old_size * 0.6:
                 log("REJECTED shrink %d->%d: %s" % (old_size, len(content), path))
                 continue
+        fp_check2 = os.path.join(repo, path.replace("/", os.sep))
+        if path.startswith("src/main/resources/") and not os.path.exists(fp_check2):
+            log("REJECTED new resource (hallucinated path): %s" % path)
+            continue
         fp = os.path.join(repo, path.replace("/", os.sep))
         os.makedirs(os.path.dirname(fp), exist_ok=True)
         open(fp, "w", encoding="utf-8", newline="\n").write(content)
