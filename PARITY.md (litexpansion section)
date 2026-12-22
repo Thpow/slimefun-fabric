@@ -1,0 +1,23 @@
+**LiteXpansion**  
+Upstream: `C:/Users/thoma/omniworkers/upstream/litexpansion`  
+
+**Solar panels** — upstream uses world time 0-12300 for day, skylight 15 as the day/night threshold, and a dimension override: nether=always-day, end=always-night. The runtime currently reads `day`/`night` production values from `electric.json` generators data and applies them based on `worldTime % 24000 < dayThreshold`. **Upstream uses world time 0-12300 as day** (skylight 15 threshold). The litexpansion.json currently has `day`/`night` fields per tier but the runtime's day/night logic needs to match upstream's world time check.  
+
+**Generators** — upstream LiteXpansion defines: `MAGMA_GENERATOR`, `CARBONADO_GENERATOR`, plus solar tiers (Advanced/Hybrid/Ultimate). The `isSupportedGeneratorKind` in Electric.java must include these new kinds. Fuel-based generators upstream has — verify CLASS_FUELS entries.  
+
+**Required work:**  
+1. Verify electric.generators entries in litexpansion.json match upstream exactly (ADVANCED/HYBRID/ULTIMATE solar day+night rates, plus other generator types upstream defines: MAGMA_GENERATOR, CARBONADO_GENERATOR or whatever upstream actually has — verify by reading upstream source).  
+2. Implement any generator KIND not yet handled by the runtime in src/main/java/com/slimefun/fabric/electric/Electric.java: solar (verify day window logic matches upstream LiteXpansion: upstream uses world time 0-12300 day, skylight 15, dimension logic), fuel-burning generators if upstream has them (upstream LiteXpansion DOES have fuel-based generators — check).  
+3. If solar panels already generate correctly through the generic runtime, write the missing piece instead: nether=always-day/end=always-night dimension nuance IF upstream does that (verify in upstream code first!).  
+4. Add behavioral GameTest methods in src/gametest/java/com/slimefun/fabric/SlimefunGameTest.java — but DO NOT modify existing tests. New @GameTest methods must have unique names prefixed litexGen.  
+===END FILE===Now I have a clear picture. Let me analyze what needs to be done:
+
+1. **litexpansion.json generators**: Currently has `solar`, `advanced_solar`, `hybrid_solar`, `ultimate_solar` - all with `kind: "solar"` and `dims: "overworld"`. Need to verify upstream has MAGMA_GENERATOR, CARBONADO_GENERATOR, and other fuel-based generators.
+
+2. **Electric.java `isSupportedGeneratorKind`**: Currently handles: "solar", "hydro", "geothermal", "lunar", "infinity", "InfinityReactor", "BioGenerator", "CoalGenerator", "CombustionGenerator", "LavaGenerator", "MagnesiumGenerator", "NetherStarReactor", "NuclearReactor". Need to add "MAGMA_GENERATOR", "CARBONADO_GENERATOR" and any other upstream kinds.
+
+3. **Solar day/night logic**: Upstream uses world time 0-12300 for day (skylight 15 threshold), with nether=always-day/end=always-night dimension override. The runtime currently uses `worldTime % 24000 < dayThreshold` but needs to match upstream's logic.
+
+4. **GameTest**: Need to add `litexGen` prefixed methods.
+
+Let me first check the upstream source to understand exactly what generator kinds exist and their properties.Now let me read the upstream source to understand the exact generator kinds and solar logic.Let me read the upstream LiteXpansion source to understand the exact generator kinds and solar logic.
