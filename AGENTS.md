@@ -1,6 +1,6 @@
 # slimefun-fabric — agent guide
 
-Server-side Fabric port of Slimefun4 + 37 addon packs for **Minecraft 26.3**, package
+Server-side Fabric port of Slimefun4 addons for **Minecraft 26.3**, package
 `com.slimefun.fabric`. Plain Gradle (not the parent's Kotlin DSL). Everything runs on
 the server; clients are **vanilla** (resource pack supplied separately).
 
@@ -10,7 +10,7 @@ the server; clients are **vanilla** (resource pack supplied separately).
   Must be green before any push. This is the only verification gate.
 - `./gradlew runServer` — dev server on :25565, RCON :25575 (see `run/server.properties`).
 - `./gradlew compileJava` / `compileGametestJava` — compile only.
-- Windows note: shell is Git Bash; `./gradlew` works, `javap` is NOT on PATH.
+- Windows note: shell is Git Bash; `./gradlew` does work, `javap` is NOT on PATH.
 
 ## Hard rules (violations cause the bugs users report)
 
@@ -36,7 +36,7 @@ the server; clients are **vanilla** (resource pack supplied separately).
 ## Architecture map
 
 - `SlimefunData` — loads `src/main/resources/slimefun/*.json` + `addons/*.json`
-  (37 packs, ~8.4k items, ~11.2k recipes). All content is data-driven.
+  (37 packs, ~8.4k items, ~11.2k items, ~11.2k recipes). All content is data-driven.
 - `SlimefunItems` — item registry, `stack(id)` / `idOf(stack)`, custom-model-data map.
 - `SlimefunBlocks` / `SlimefunStorage` — placed-block tracking + persistent per-block
   `machineState` (NBT-backed; use it for all block state).
@@ -62,15 +62,4 @@ the server; clients are **vanilla** (resource pack supplied separately).
   `Snowball` → `net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball`;
   `AbstractArrow` → `net.minecraft.world.entity.projectile.arrow.AbstractArrow` (check).
 - Entity NBT: `saveWithoutId`/`load` take `ValueOutput`/`ValueInput` — use
-  `TagValueOutput.createWithContext(ProblemReporter, HolderLookup.Provider)` /
-  `TagValueInput.create(...)`.
-- `MobEffectInstance` takes `Holder<MobEffect>` (`BuiltInRegistries.Additions.ENCHANTMENT` does not exist).
-- Enchantments: `registryAccess.lookupOrThrow(Registries.ENCHANTMENT)` +
-  `ResourceKey.create`; `BuiltInRegistries.ENCHANTMENT` does not exist.
-- Particles to one player: construct `ClientboundLevelParticlesPacket` directly.
-  `ParticleTypes.FLASH` needs `ColorParticleOption.create(ParticleTypes.FLASH, rgb)`.
-- GameTest: `helper.makeMockPlayer(...)` returns a non-ServerPlayer mock; use
-  `helper.makeMockServerPlayer(GameType.SURVIVAL)` and cast to `ServerPlayer` for
-  `gameMode.destroyBlock`.
-- JDK 25 + MC 26.3: G1 GC can crash with EXCEPTION_ACCESS_VIOLATION — server run
-  config sets `-XX:+UseParallelGC` (in `build.gradle`).
+  `TagValueOutput.createWithContext(
