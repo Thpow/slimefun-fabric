@@ -450,8 +450,16 @@ public final class GalactifunSpace {
         // upstream TitanKing: projectile damage is cancelled entirely
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             var name = entity.getCustomName();
-            if (name != null && "Titan King".equals(name.getString())
+            if (name == null) {
+                return true;
+            }
+            if ("Titan King".equals(name.getString())
                     && source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile) {
+                return false;
+            }
+            // upstream Firestorm: immune to lightning damage
+            if ("Firestorm".equals(name.getString())
+                    && source.is(net.minecraft.world.damagesource.DamageTypes.LIGHTNING_BOLT)) {
                 return false;
             }
             return true;
