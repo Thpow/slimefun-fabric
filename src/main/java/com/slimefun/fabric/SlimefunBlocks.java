@@ -198,6 +198,12 @@ public final class SlimefunBlocks {
                     get(level).putBlock(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(), p.sfId());
                     get(level).putBlockOwner(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
                             p.owner().toString());
+                    if ("CT_PLANET_BASE_SIGNER".equals(p.sfId())) {
+                        var placer = server.getPlayerList().getPlayer(p.owner());
+                        if (placer != null) {
+                            com.slimefun.fabric.addons.ClayTechRockets.onSignerPlaced(placer, level, pos);
+                        }
+                    }
                     if ("ELEVATOR_PLATE".equals(p.sfId()) && p.displayName() != null) {
                         // SF4 names elevator floors from the placed item's custom name
                         get(level).machineState(dimKey(level) + ";" + pos.getX() + ";"

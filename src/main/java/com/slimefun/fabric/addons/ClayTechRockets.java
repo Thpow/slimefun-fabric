@@ -51,6 +51,19 @@ public final class ClayTechRockets implements ModInitializer {
                 "slimefun", "rocket_launcher_click");
         UseBlockCallback.EVENT.addPhaseOrdering(early, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
         UseBlockCallback.EVENT.register(early, ClayTechRockets::onUseBlock);
+        // upstream PlanetBaseListener: breaking a planet-base-signer clears the base
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> {
+            if (!"CT_PLANET_BASE_SIGNER".equals(SlimefunBlocks.idAt(world, pos))) {
+                return true;
+            }
+            var tag = baseTag(world.getServer());
+            String key = player.getUUID() + ":" + world.dimension().identifier().toString();
+            if (tag.contains(key)) {
+                tag.remove(key);
+                player.sendSystemMessage(Component.literal("Planet base destroyed."));
+            }
+            return true;
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % 20 == 0) {
                 tickCountdowns(server);
@@ -152,11 +165,22 @@ public final class ClayTechRockets implements ModInitializer {
                 player.drop(launcherItem, false, net.minecraft.util.Prediction.SERVER_ONLY);
             }
         }
-        // upstream: random safe location at the highest block within 10000 blocks
-        int x = target.getRandom().nextInt(20000) - 10000;
-        int z = target.getRandom().nextInt(20000) - 10000;
-        BlockPos surface = target.getHeightmapPos(
-                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 128, z));
+        // upstream: player planet base if set, else random safe location within 10000 blocks
+        BlockPos surface = null;
+        var bases = baseTag(server);
+        String baseKey = player.getUUID() + ":" + launch.targetDim();
+        if (bases.contains(baseKey)) {
+            int[] bp = bases.getIntArray(baseKey).orElse(new int[0]);
+            if (bp.length == 3) {
+                surface = new BlockPos(bp[0], bp[1], bp[2]);
+            }
+        }
+        if (surface == null) {
+            int x = target.getRandom().nextInt(20000) - 10000;
+            int z = target.getRandom().nextInt(20000) - 10000;
+            surface = target.getHeightmapPos(
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 128, z));
+        }
         player.teleportTo(target, surface.getX() + 0.5, surface.getY() + 1, surface.getZ() + 0.5,
                 java.util.Set.of(), player.getYRot(), player.getXRot(), true);
         // deduct fuel, rewriting the visible lore line
@@ -165,6 +189,24 @@ public final class ClayTechRockets implements ModInitializer {
             rewriteFuel(rocket, Math.max(0, fuel[0] - launch.cost()), fuel[1]);
         }
         player.sendSystemMessage(Component.literal("Rocket arrived."));
+    }
+
+
+    private static net.minecraft.nbt.CompoundTag baseTag(net.minecraft.server.MinecraftServer server) {
+        return com.slimefun.fabric.SlimefunStorage.get(server).machineState("claytech-planet-bases");
+    }
+
+    /** Upstream PlanetBaseListener block-place: records the signer's position as the
+     * player's base (one per player per planet). Called from the SlimefunBlocks place hook. */
+    public static void onSignerPlaced(net.minecraft.server.level.ServerPlayer player, Level level, BlockPos pos) {
+        var tag = baseTag(player.level().getServer());
+        String key = player.getUUID() + ":" + level.dimension().identifier().toString();
+        if (tag.contains(key)) {
+            player.sendSystemMessage(Component.literal("You already have a base on this planet."));
+            return;
+        }
+        tag.putIntArray(key, new int[]{pos.getX(), pos.getY() + 1, pos.getZ()});
+        player.sendSystemMessage(Component.literal("Planet base established."));
     }
 
     private static BlockPos findLauncherNearby(ServerPlayer player) {
