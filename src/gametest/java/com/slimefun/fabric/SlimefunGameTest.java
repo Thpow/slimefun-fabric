@@ -2866,4 +2866,237 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    /** Android fuel uses upstream slimefun-tick durations; refuelling consumes a whole action tick. */
+    @GameTest(maxTicks = 40)
+    public void coreauditAndroidFuelTimingAndPause(GameTestHelper helper) {
+        String key = coreauditAndroid(helper, new BlockPos(1, 1, 1),
+                "PROGRAMMABLE_ANDROID", "START-TURN_RIGHT-REPEAT", 0);
+        SlimefunStorage storage = SlimefunStorage.get(helper.getLevel().getServer());
+        var state = storage.machineState(key);
+        state.putString("rotation", "NORTH");
+        var input = new net.minecraft.nbt.ListTag();
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COAL)));
+        state.put("in", input);
+
+        com.slimefun.fabric.androids.Androids.tick(storage, helper.getLevel().getServer(), key,
+                "PROGRAMMABLE_ANDROID");
+        helper.assertTrue(state.getIntOr("fuel", 0) == 16,
+                "upstream coal lasts 8 seconds = 16 slimefun ticks");
+        helper.assertTrue("NORTH".equals(state.getStringOr("rotation", "")),
+                "the refuelling tick must not also execute an instruction");
+
+        com.slimefun.fabric.androids.Androids.tick(storage, helper.getLevel().getServer(), key,
+                "PROGRAMMABLE_ANDROID");
+        helper.assertTrue(state.getIntOr("fuel", 0) == 15,
+                "one fuel point is consumed by the first executable instruction");
+        helper.assertTrue("EAST".equals(state.getStringOr("rotation", "")),
+                "TURN_RIGHT executes on the tick after refuelling");
+
+        state.putInt("fuel", 0);
+        state.putBoolean("paused", true);
+        input = new net.minecraft.nbt.ListTag();
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COAL)));
+        state.put("in", input);
+        com.slimefun.fabric.androids.Androids.tick(storage, helper.getLevel().getServer(), key,
+                "PROGRAMMABLE_ANDROID");
+        helper.assertTrue(state.getIntOr("fuel", 0) == 0,
+                "upstream does not consume fuel while paused");
+        helper.assertTrue(com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty("in").getCompoundOrEmpty(0)).getCount() == 1,
+                "the paused android's coal must remain in its input slot");
+        helper.succeed();
+    }
+
+    /** Invalid and unsupported instructions cost fuel but leave the script index unchanged. */
+    @GameTest(maxTicks = 30)
+    public void coreauditAndroidInvalidInstructionDoesNotAdvance(GameTestHelper helper) {
+        String key = coreauditAndroid(helper, new BlockPos(1, 1, 1),
+                "PROGRAMMABLE_ANDROID", "START-NO_SUCH_INSTRUCTION-REPEAT", 5);
+        SlimefunStorage storage = SlimefunStorage.get(helper.getLevel().getServer());
+        var state = storage.machineState(key);
+        com.slimefun.fabric.androids.Androids.tick(storage, helper.getLevel().getServer(), key,
+                "PROGRAMMABLE_ANDROID");
+        helper.assertTrue(state.getIntOr("fuel", 0) == 4,
+                "invalid instructions still consume one upstream fuel point");
+        helper.assertTrue(state.getIntOr("index", 99) == 0,
+                "invalid instructions do not advance the script index");
+
+        state.putString("script", "START-DIG_FORWARD-REPEAT");
+        state.putInt("fuel", 5);
+        com.slimefun.fabric.androids.Androids.tick(storage, helper.getLevel().getServer(), key,
+                "PROGRAMMABLE_ANDROID");
+        helper.assertTrue(state.getIntOr("fuel", 0) == 4,
+                "unsupported instructions still consume one fuel point");
+        helper.assertTrue(state.getIntOr("index", 99) == 0,
+                "a non-miner must not advance through DIG_FORWARD");
+        helper.succeed();
+    }
+
+    /** MOVE_AND_DIG_FORWARD is also movement through empty space, exactly as upstream. */
+    @GameTest(maxTicks = 30)
+    public void coreauditAndroidMoveAndDigMovesThroughAir(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(1, 1, 1);
+        String key = coreauditAndroid(helper, rel, "PROGRAMMABLE_ANDROID_MINER",
+                "START-MOVE_AND_DIG_FORWARD-REPEAT", 5);
+        SlimefunStorage storage = SlimefunStorage.get(helper.getLevel().getServer());
+        BlockPos from = helper.absolutePos(rel);
+        BlockPos to = from.east();
+        com.slimefun.fabric.androids.Androids.tick(storage, helper.getLevel().getServer(), key,
+                "PROGRAMMABLE_ANDROID_MINER");
+        helper.assertTrue(helper.getLevel().getBlockState(from).isAir(),
+                "the android head should leave its old position");
+        helper.assertTrue(helper.getLevel().getBlockState(to).is(Blocks.PLAYER_HEAD),
+                "MOVE_AND_DIG should move into empty space even though there is no drop");
+        String dim = helper.getLevel().dimension().identifier().toString();
+        helper.assertTrue("PROGRAMMABLE_ANDROID_MINER".equals(
+                storage.blockId(dim, to.getX(), to.getY(), to.getZ())),
+                "block metadata must move with the android");
+        helper.succeed();
+    }
+
+    /** Woodcutters break one vein log per action and repeat CHOP_TREE until no log remains. */
+    @GameTest(maxTicks = 30)
+    public void coreauditAndroidWoodcutterOneLogPerAction(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(1, 1, 1);
+        String key = coreauditAndroid(helper, rel, "PROGRAMMABLE_ANDROID_WOODCUTTER",
+                "START-CHOP_TREE-REPEAT", 10);
+        SlimefunStorage storage = SlimefunStorage.get(helper.getLevel().getServer());
+        var state = storage.machineState(key);
+        BlockPos bottom = helper.absolutePos(rel).east();
+        BlockPos top = bottom.above();
+        helper.getLevel().setBlockAndUpdate(bottom, Blocks.OAK_LOG.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(top, Blocks.OAK_LOG.defaultBlockState());
+
+        com.slimefun.fabric.androids.Androids.tick(storage, helper.getLevel().getServer(), key,
+                "PROGRAMMABLE_ANDROID_WOODCUTTER");
+        int logsAfterOne = (helper.getLevel().getBlockState(bottom).is(Blocks.OAK_LOG) ? 1 : 0)
+                + (helper.getLevel().getBlockState(top).is(Blocks.OAK_LOG) ? 1 : 0);
+        helper.assertTrue(logsAfterOne == 1,
+                "upstream removes exactly one log per CHOP_TREE action");
+        helper.assertTrue(state.getIntOr("index", 99) == 0,
+                "the woodcutter must repeat CHOP_TREE while logs remain");
+
+        com.slimefun.fabric.androids.Androids.tick(storage, helper.getLevel().getServer(), key,
+                "PROGRAMMABLE_ANDROID_WOODCUTTER");
+        int logsAfterTwo = (helper.getLevel().getBlockState(bottom).is(Blocks.OAK_LOG) ? 1 : 0)
+                + (helper.getLevel().getBlockState(top).is(Blocks.OAK_LOG) ? 1 : 0);
+        helper.assertTrue(logsAfterTwo == 0, "the second action removes the remaining log; bottom="
+                + helper.getLevel().getBlockState(bottom) + " top=" + helper.getLevel().getBlockState(top)
+                + " fuel=" + state.getIntOr("fuel", -1) + " index=" + state.getIntOr("index", -1)
+                + " rotation=" + state.getStringOr("rotation", "?")
+                + " out=" + state.getListOrEmpty("out"));
+        helper.assertTrue(state.getIntOr("index", 99) == 0,
+                "the action that removed the final log still does not advance");
+
+        com.slimefun.fabric.androids.Androids.tick(storage, helper.getLevel().getServer(), key,
+                "PROGRAMMABLE_ANDROID_WOODCUTTER");
+        helper.assertTrue(state.getIntOr("index", 99) == 1,
+                "CHOP_TREE advances only once the faced block is no longer a log");
+        helper.succeed();
+    }
+
+    /** Farmers use upstream's fixed produce table rather than vanilla crop loot. */
+    @GameTest(maxTicks = 30)
+    public void coreauditAndroidFarmerFixedCropDrops(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(1, 1, 1);
+        String key = coreauditAndroid(helper, rel, "PROGRAMMABLE_ANDROID_FARMER",
+                "START-FARM_FORWARD-REPEAT", 5);
+        SlimefunStorage storage = SlimefunStorage.get(helper.getLevel().getServer());
+        BlockPos crop = helper.absolutePos(rel).east();
+        helper.getLevel().setBlockAndUpdate(crop, Blocks.WHEAT.defaultBlockState().setValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7, 7));
+
+        com.slimefun.fabric.androids.Androids.tick(storage, helper.getLevel().getServer(), key,
+                "PROGRAMMABLE_ANDROID_FARMER");
+        helper.assertTrue(helper.getLevel().getBlockState(crop).getValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7) == 0,
+                "a successful harvest resets the crop to age zero");
+        var state = storage.machineState(key);
+        int wheat = 0;
+        int seeds = 0;
+        for (var tag : state.getListOrEmpty("out")) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(
+                    (net.minecraft.nbt.CompoundTag) tag);
+            if (stack.is(Items.WHEAT)) wheat += stack.getCount();
+            if (stack.is(Items.WHEAT_SEEDS)) seeds += stack.getCount();
+        }
+        helper.assertTrue(wheat >= 1 && wheat <= 2,
+                "upstream wheat produce is exactly 1-2 wheat");
+        helper.assertTrue(seeds == 0,
+                "upstream farmer drops produce only, never vanilla loot-table seeds");
+        helper.succeed();
+    }
+
+    /** Tier-one butchers deal 4 damage per action instead of insta-killing animals. */
+    @GameTest(maxTicks = 30)
+    public void coreauditAndroidButcherTieredDamage(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(1, 1, 1);
+        String key = coreauditAndroid(helper, rel, "PROGRAMMABLE_ANDROID_BUTCHER",
+                "START-ATTACK_ANIMALS-REPEAT", 5);
+        SlimefunStorage storage = SlimefunStorage.get(helper.getLevel().getServer());
+        BlockPos cowPos = helper.absolutePos(rel).east(2);
+        var cow = net.minecraft.world.entity.EntityTypes.COW.spawn(helper.getLevel(), cowPos,
+                net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        helper.assertTrue(cow != null, "cow should spawn for butcher test");
+
+        com.slimefun.fabric.androids.Androids.tick(storage, helper.getLevel().getServer(), key,
+                "PROGRAMMABLE_ANDROID_BUTCHER");
+        helper.assertTrue(cow.isAlive(), "a tier-one butcher deals 4 damage and must not insta-kill a cow");
+        helper.assertTrue(cow.getHealth() < cow.getMaxHealth(),
+                "the cow should have taken the tier-one butcher damage");
+        helper.succeed();
+    }
+
+
+    /** Fishermen use upstream's fixed weighted table rather than vanilla fishing loot. */
+    @GameTest(maxTicks = 40)
+    public void coreauditAndroidFishermanCustomLootTable(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(1, 2, 1);
+        String key = coreauditAndroid(helper, rel, "PROGRAMMABLE_ANDROID_3_FISHERMAN",
+                "START-CATCH_FISH-REPEAT", 200);
+        SlimefunStorage storage = SlimefunStorage.get(helper.getLevel().getServer());
+        BlockPos android = helper.absolutePos(rel);
+        helper.getLevel().setBlockAndUpdate(android.below(), Blocks.WATER.defaultBlockState());
+        var state = storage.machineState(key);
+
+        for (int i = 0; i < 150; i++) {
+            com.slimefun.fabric.androids.Androids.tick(storage, helper.getLevel().getServer(), key,
+                    "PROGRAMMABLE_ANDROID_3_FISHERMAN");
+        }
+        var allowed = java.util.Set.of(Items.COD, Items.SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH,
+                Items.BONE, Items.STRING, Items.INK_SAC, Items.KELP, Items.STICK, Items.ROTTEN_FLESH,
+                Items.LEATHER, Items.BAMBOO, Items.SADDLE, Items.NAME_TAG, Items.NAUTILUS_SHELL);
+        int catches = 0;
+        for (var tag : state.getListOrEmpty("out")) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(
+                    (net.minecraft.nbt.CompoundTag) tag);
+            if (!stack.isEmpty()) {
+                catches += stack.getCount();
+                helper.assertTrue(allowed.contains(stack.getItem()),
+                        "custom fisherman table must not contain vanilla-only treasure/junk: " + stack);
+            }
+        }
+        helper.assertTrue(catches > 0, "a tier-three fisherman over water should catch within 150 actions");
+        helper.succeed();
+    }
+
+    private static String coreauditAndroid(GameTestHelper helper, BlockPos rel, String sfId,
+            String script, int fuel) {
+        SlimefunStorage storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos android = helper.absolutePos(rel);
+        helper.getLevel().setBlockAndUpdate(android, Blocks.PLAYER_HEAD.defaultBlockState().setValue(
+                net.minecraft.world.level.block.SkullBlock.ROTATION, 12));
+        storage.putBlock(dim, android.getX(), android.getY(), android.getZ(), sfId);
+        String key = dim + ";" + android.getX() + ";" + android.getY() + ";" + android.getZ();
+        var state = storage.machineState(key);
+        state.putString("script", script);
+        state.putString("rotation", "EAST");
+        state.putInt("fuel", fuel);
+        state.putInt("index", 0);
+        state.putBoolean("paused", false);
+        return key;
+    }
+
 }

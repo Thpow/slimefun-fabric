@@ -13,9 +13,9 @@ public enum Instructions {
     START(Type.NONE, Items.NETHER_STAR),
     REPEAT(Type.NONE, Items.REPEATING_COMMAND_BLOCK),
     WAIT(Type.NONE, Items.CLOCK),
-    GO_FORWARD(Type.NONE, Items.ARROW),
-    GO_UP(Type.NONE, Items.ARROW),
-    GO_DOWN(Type.NONE, Items.ARROW),
+    GO_FORWARD(Type.NON_FIGHTER, Items.ARROW),
+    GO_UP(Type.NON_FIGHTER, Items.ARROW),
+    GO_DOWN(Type.NON_FIGHTER, Items.ARROW),
     TURN_LEFT(Type.NONE, Items.GLAZED_TERRACOTTA.magenta()),
     TURN_RIGHT(Type.NONE, Items.GLAZED_TERRACOTTA.lime()),
     DIG_UP(Type.MINER, Items.NETHERITE_PICKAXE),
@@ -34,8 +34,8 @@ public enum Instructions {
     FARM_DOWN(Type.FARMER, Items.IRON_HOE),
     FARM_EXOTIC_FORWARD(Type.ADVANCED_FARMER, Items.NETHERITE_HOE),
     FARM_EXOTIC_DOWN(Type.ADVANCED_FARMER, Items.GOLDEN_HOE),
-    INTERFACE_ITEMS(Type.NON_FIGHTER, Items.HOPPER),
-    INTERFACE_FUEL(Type.NON_FIGHTER, Items.COAL);
+    INTERFACE_ITEMS(Type.NONE, Items.HOPPER),
+    INTERFACE_FUEL(Type.NONE, Items.COAL);
 
     public static final int MAX_SCRIPT_LENGTH = 54;
     public static final String DEFAULT_SCRIPT = "START-TURN_LEFT-REPEAT";
