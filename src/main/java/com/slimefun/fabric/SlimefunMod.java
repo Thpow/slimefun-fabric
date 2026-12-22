@@ -199,31 +199,7 @@ public final class SlimefunMod implements ModInitializer {
                         // random ticks (crop/fire/ice) are the dominant per-chunk cost and
                         // no test depends on them (growth tests invoke logic directly)
                         rules.set(net.minecraft.world.level.gamerules.GameRules.RANDOM_TICK_SPEED, 0, server);
-                        // Defense-in-depth: even with spawning off, leaked test entities
-                        // (summon-spell mobs, capture targets, collector bees) accumulate
-                        // across 50 parallel structures and the mobcap scan cost explodes.
-                        // Cull non-player entities beyond a budget every 100 ticks — test
-                        // lifecycles are short-lived so a 5s horizon is invisible to them.
-                        ServerTickEvents.END_SERVER_TICK.register(s -> {
-                            if (s.getTickCount() % 20 != 0) return;
-                            for (var level : s.getAllLevels()) {
-                                int count = 0;
-                                int players = 0;
-                                java.util.List<net.minecraft.world.entity.Entity> excess = new java.util.ArrayList<>();
-                                for (var entity : level.getAllEntities()) {
-                                    if (entity instanceof net.minecraft.world.entity.player.Player) {
-                                        if (++players > 12 && "test-mock-player".equals(
-                                                entity.getName().getString())) excess.add(entity);
-                                        continue;
-                                    }
-                                    // age-gated: only cull entities older than 60s — active tests
-                                    // complete in seconds, so their mobs/drops are never touched;
-                                    // leaked entities (spell summons, capture targets) are old.
-                                    if (++count > 150 && entity.tickCount > 1200) excess.add(entity);
-                                }
-                                excess.forEach(net.minecraft.world.entity.Entity::discard);
-                            }
-                        });
+
                     }
                 });
         LOGGER.info(
