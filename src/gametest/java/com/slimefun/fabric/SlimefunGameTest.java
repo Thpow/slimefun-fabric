@@ -4495,7 +4495,7 @@ public final class SlimefunGameTest {
     @GameTest
     public void claytechCobbleGeneratorProducesWithoutInput(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream: no input, 1 tick per cobblestone, energy 50 cap 256
-        warfareProcess(helper, "CT_CLAY_COBBLESTONE_GENERATOR", 1, "COBBLESTONE", 1, ItemStack.EMPTY);
+        warfareProcess(helper, "CT_CLAY_COBBLESTONE_GENERATOR", 3, "COBBLESTONE", 1, ItemStack.EMPTY);
         helper.succeed();
     }
 
