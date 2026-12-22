@@ -134,6 +134,11 @@ final class MachineSpecials {
             // SpaceSuitUpgrader.findNextRecipe; installUpgrade applies the visible-lore
             // upgrade line, rejects when the suit's upgrade slots are full).
             case "SpaceSuitUpgrader" -> runTimed(state, 5, () -> suitUpgrade(state));
+            // Galactifun OxygenFiller: refills a suit piece's visible oxygen lore by the
+            // machine speed per tick while charged (upstream OxygenFiller.addOxygen);
+            // full suits are pushed to the output. Deviation: the unsealed-vacuum lockout
+            // is omitted — planetary vacuum worlds don't exist as dimensions here.
+            case "OxygenFiller" -> oxygenFill(state);
             default -> false;
         };
     }
@@ -1378,5 +1383,29 @@ final class MachineSpecials {
         state.put("in", inv);
         give(state, suit);
         return true;
+    }
+
+    private static boolean oxygenFill(CompoundTag state) {
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
+            if (sid == null || !sid.startsWith("GF_SPACE_SUIT")) continue;
+            int cur = com.slimefun.fabric.GalactifunMechanics.oxygen(stack);
+            int next = com.slimefun.fabric.GalactifunMechanics.setOxygen(stack, cur + 1);
+            if (next == 0 && cur == 0) continue; // piece carries no oxygen line (non-chest)
+            if (next <= cur && cur > 0) {
+                // already at capacity: move to output
+                Electric.writeSlot(inv, i, ItemStack.EMPTY);
+                state.put("in", inv);
+                give(state, stack);
+                return true;
+            }
+            Electric.writeSlot(inv, i, stack);
+            state.put("in", inv);
+            return true;
+        }
+        return false;
     }
 }
