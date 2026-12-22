@@ -1,7 +1,7 @@
 {
  "id": "geneticchickengineering",
  "name": "GeneticChickengineering",
- "description": "Capture vanilla chickens with the Chicken Net, sequence Pocket Chicken DNA, breed adult parents in the Private Coop, and passively produce the imported resource recipe output in the Excitation Chamber. Right-click a machine with a Pocket Chicken to load it; sneak-right-click empty-handed to retrieve stored chickens. Genetics, machine timing, and product mapping follow verified upstream defaults. Full machine GUIs, preservation of original chicken health/name/other metadata, configurable pain/failure/growth chambers, and optional Restoration/Growth Chambers are not implemented.",
+ "description": "Capture vanilla chickens with the Chicken Net, then use the vanilla-compatible machine inventories: the Genetic Sequencer learns Pocket Chicken DNA, the Private Coop breeds two adult parents, the three Excitation Chambers produce the upstream resource for each DNA typing at DNA/tier-dependent rates, and the Restoration Chamber feeds seeds to heal chickens. Captured chickens preserve their complete vanilla entity snapshot; health, custom name, fire/baby state, learned DNA and resource type are visible in item lore, and learned released chickens display their resource in their custom name. Genetics, breeding allele inheritance, machine timing, speed tiers, energy use, and products follow verified upstream defaults. Fixed upstream-default configuration is used (pain and resource failure disabled); the optional Growth Chamber, non-default config, protection hooks, and mob-stacking integrations are not implemented. The Restoration Chamber is available because it is present in the imported catalog, although upstream registers it only when pain is enabled.",
  "items": {
   "GCE_POCKET_CHICKEN": {
    "base": "PLAYER_HEAD",
@@ -7153,7 +7153,7 @@
      "count": 1
     },
     {
-     "item": "clay_ball",
+     "item": "clay",
      "count": 1
     },
     null,

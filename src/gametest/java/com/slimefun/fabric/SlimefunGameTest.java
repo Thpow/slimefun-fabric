@@ -2831,4 +2831,277 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    // ---------------- GeneticChickengineering ----------------
+
+    /** Registers a GCE machine in block storage with a regulator+capacitor
+     *  energy network and returns its storage key. */
+    private static String gceMachine(GameTestHelper helper, BlockPos rel,
+            net.minecraft.world.level.block.Block base, String id, int charge) {
+        var level = helper.getLevel();
+        String dim = level.dimension().identifier().toString();
+        BlockPos abs = helper.absolutePos(rel);
+        level.setBlockAndUpdate(abs, base.defaultBlockState());
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        storage.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+        BlockPos reg = abs.north();
+        BlockPos cap = abs.east();
+        storage.putBlock(dim, reg.getX(), reg.getY(), reg.getZ(), "ENERGY_REGULATOR");
+        storage.putBlock(dim, cap.getX(), cap.getY(), cap.getZ(), "MEDIUM_CAPACITOR");
+        storage.setCharge(com.slimefun.fabric.electric.Electric.posKey(dim, cap), charge);
+        return com.slimefun.fabric.electric.Electric.posKey(dim, abs);
+    }
+
+    private static void gceInput(SlimefunStorage storage, String key,
+            ItemStack first, ItemStack second) {
+        net.minecraft.nbt.CompoundTag state = storage.machineState(key);
+        net.minecraft.nbt.ListTag in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(first));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(second));
+        state.put("in", in);
+        storage.touchMachines();
+    }
+
+    private static ItemStack gceInputAt(SlimefunStorage storage, String key, int slot) {
+        net.minecraft.nbt.ListTag in = storage.machineState(key).getListOrEmpty("in");
+        return slot < in.size()
+                ? com.slimefun.fabric.electric.Electric.decodeStack(in.getCompoundOrEmpty(slot))
+                : ItemStack.EMPTY;
+    }
+
+    private static ItemStack gceOutput(SlimefunStorage storage, String key) {
+        net.minecraft.nbt.ListTag out = storage.machineState(key).getListOrEmpty("out");
+        for (int i = 0; i < out.size(); i++) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(i));
+            if (!stack.isEmpty()) {
+                return stack;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private static boolean gceLoreHas(ItemStack stack, String text) {
+        return stack.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                .anyMatch(line -> line.getString().contains(text));
+    }
+
+    /** Captures the given chicken through the real Chicken Net interaction and
+     *  returns the dropped Pocket Chicken item. */
+    private static ItemStack gceCapture(GameTestHelper helper,
+            net.minecraft.server.level.ServerPlayer player,
+            net.minecraft.world.entity.animal.chicken.Chicken chicken) {
+        var level = helper.getLevel();
+        BlockPos pos = chicken.blockPosition();
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("GCE_CHICKEN_NET"));
+        var result = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                        chicken, new net.minecraft.world.phys.EntityHitResult(chicken));
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
+                "chicken net capture should succeed, got " + result);
+        for (net.minecraft.world.entity.item.ItemEntity drop :
+                level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(pos).inflate(4))) {
+            if ("GCE_POCKET_CHICKEN".equals(SlimefunItems.idOf(drop.getItem()))) {
+                ItemStack stack = drop.getItem().copy();
+                drop.discard();
+                return stack;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** Upstream capture/release round-trip: the net drops a Pocket Chicken
+     *  without being consumed, health and custom name are visible in lore, and
+     *  releasing rebuilds the same vanilla chicken. */
+    @GameTest(maxTicks = 60)
+    public void gceCaptureReleasePreservesMetadataVisibly(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var chicken = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.CHICKEN, 1, 1, 1);
+        chicken.setCustomName(net.minecraft.network.chat.Component.literal("Testy"));
+        chicken.setCustomNameVisible(true);
+        chicken.setHealth(2.5f);
+
+        ItemStack netItem = SlimefunItems.stack("GCE_CHICKEN_NET");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, netItem);
+        ItemStack pocket = gceCapture(helper, player, chicken);
+        helper.assertTrue(!pocket.isEmpty(), "capture should drop a Pocket Chicken");
+        helper.assertFalse(chicken.isAlive(), "the captured chicken entity should be removed");
+        helper.assertTrue(player.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND)
+                .getCount() == netItem.getCount(), "the chicken net itself is never consumed");
+        helper.assertTrue(gceLoreHas(pocket, "Health: 2.5"),
+                "captured health must be visible in lore");
+        helper.assertTrue(gceLoreHas(pocket, "Name: Testy"),
+                "captured custom name must be visible in lore");
+        helper.assertFalse(gceLoreHas(pocket, "DNA: "),
+                "unsequenced chickens must not show DNA");
+
+        helper.setBlock(2, 1, 1, Blocks.STONE);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pocket.copy());
+        BlockPos stone = helper.absolutePos(new BlockPos(2, 1, 1));
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                new net.minecraft.world.phys.Vec3(stone.getX() + 0.5, stone.getY() + 1.0, stone.getZ() + 0.5),
+                net.minecraft.core.Direction.UP, stone, false);
+        var release = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(release == net.minecraft.world.InteractionResult.SUCCESS,
+                "pocket chicken release should succeed, got " + release);
+
+        net.minecraft.world.entity.animal.chicken.Chicken freed = null;
+        for (var found : level.getEntitiesOfClass(net.minecraft.world.entity.animal.chicken.Chicken.class,
+                new net.minecraft.world.phys.AABB(stone.above()).inflate(2))) {
+            freed = found;
+        }
+        helper.assertTrue(freed != null, "release should spawn a vanilla chicken");
+        helper.assertTrue(Math.abs(freed.getHealth() - 2.5f) < 0.01f,
+                "released chicken should keep captured health, got " + freed.getHealth());
+        helper.assertTrue(freed.getCustomName() != null
+                && freed.getCustomName().getString().contains("Testy"),
+                "released chicken should keep its custom name");
+        helper.succeed();
+    }
+
+    /** Upstream GeneticSequencer: one unlearned Pocket Chicken is consumed and
+     *  a learned copy showing its DNA typing in lore is produced. */
+    @GameTest(maxTicks = 60)
+    public void gceSequencerLearnsDna(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        String key = gceMachine(helper, new BlockPos(1, 1, 1), Blocks.SMOKER,
+                "GCE_GENETIC_SEQUENCER", 500);
+        gceInput(storage, key,
+                com.slimefun.fabric.addons.GeneticChickengineering.testChickenForTyping(19, false, false),
+                ItemStack.EMPTY);
+
+        for (int i = 0; i < 66; i++) {
+            com.slimefun.fabric.addons.GeneticChickengineering.tickMachines(server);
+        }
+        ItemStack output = gceOutput(storage, key);
+        helper.assertTrue("GCE_POCKET_CHICKEN".equals(SlimefunItems.idOf(output)),
+                "sequencer should output a Pocket Chicken, got " + output);
+        helper.assertTrue(gceLoreHas(output, "DNA: "),
+                "sequenced chicken must show its DNA in lore");
+        helper.assertTrue(gceLoreHas(output, "Type: Iron Chicken"),
+                "typing 19 must be shown as Iron Chicken");
+        helper.assertTrue(gceInputAt(storage, key, 0).isEmpty(),
+                "the unlearned input chicken should be consumed");
+        helper.succeed();
+    }
+
+    /** Upstream PrivateCoop: both parents stay in the machine and a baby is
+     *  bred by Punnett allele inheritance — homozygous dominant x homozygous
+     *  recessive parents always produce heterozygous offspring. */
+    @GameTest(maxTicks = 60)
+    public void gcePrivateCoopBreedsBabyByAlleleInheritance(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        String key = gceMachine(helper, new BlockPos(1, 1, 1), Blocks.BEEHIVE,
+                "GCE_PRIVATE_COOP", 300);
+        gceInput(storage, key,
+                com.slimefun.fabric.addons.GeneticChickengineering.testChickenForTyping(63, false, false),
+                com.slimefun.fabric.addons.GeneticChickengineering.testChickenForTyping(0, false, false));
+
+        for (int i = 0; i < 130; i++) {
+            com.slimefun.fabric.addons.GeneticChickengineering.tickMachines(server);
+        }
+        ItemStack baby = gceOutput(storage, key);
+        helper.assertTrue("GCE_POCKET_CHICKEN".equals(SlimefunItems.idOf(baby)),
+                "the coop should produce a Pocket Chicken baby");
+        helper.assertTrue(gceLoreHas(baby, "Baby: "),
+                "the bred child must be visibly marked as a baby");
+        var data = baby.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        String state = data == null ? "" : data.copyTag().getStringOr("gce_dna_state", "");
+        helper.assertTrue("1111110".equals(state),
+                "dominant x recessive parents must breed a heterozygous child, got " + state);
+        helper.assertTrue(!gceInputAt(storage, key, 0).isEmpty()
+                && !gceInputAt(storage, key, 1).isEmpty(),
+                "upstream parents are never consumed by breeding");
+        helper.succeed();
+    }
+
+    /** Upstream ExcitationChamber: the adult chicken stays inserted and its
+     *  typing's resource is produced after (base + tier - 2*strength)/speed
+     *  seconds; typing 53 is the upstream CLAY block product. */
+    @GameTest(maxTicks = 60)
+    public void gceExcitationChamberProducesTypingResource(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        String key = gceMachine(helper, new BlockPos(1, 1, 1), Blocks.BLAST_FURNACE,
+                "GCE_EXCITATION_CHAMBER_2", 500);
+        gceInput(storage, key,
+                com.slimefun.fabric.addons.GeneticChickengineering.testChickenForTyping(53, true, false),
+                ItemStack.EMPTY);
+
+        com.slimefun.fabric.addons.GeneticChickengineering.tickMachines(server);
+        int max = storage.machineState(key).getIntOr("progress_max", -1);
+        helper.assertTrue(max == 8,
+                "typing 53 in a speed-2 chamber should take (14+2-8)/2 = 4s = 8 ticks, got " + max);
+        for (int i = 0; i < 12; i++) {
+            com.slimefun.fabric.addons.GeneticChickengineering.tickMachines(server);
+        }
+        ItemStack output = gceOutput(storage, key);
+        helper.assertTrue(output.is(net.minecraft.world.item.Items.CLAY),
+                "typing 53 should produce the upstream clay block, got " + output);
+        helper.assertTrue(!gceInputAt(storage, key, 0).isEmpty(),
+                "the excitation chamber never consumes its chicken");
+        helper.succeed();
+    }
+
+    /** Upstream RestorationChamber: exactly the seeds needed are consumed,
+     *  each healing 0.25 health at the 2-second heal rate. */
+    @GameTest(maxTicks = 60)
+    public void gceRestorationChamberHealsWithExactSeeds(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var chicken = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.CHICKEN, 3, 1, 3);
+        chicken.setHealth(2.5f);
+        ItemStack hurt = gceCapture(helper, player, chicken);
+        helper.assertTrue(!hurt.isEmpty(), "test setup should capture the hurt chicken");
+
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        String key = gceMachine(helper, new BlockPos(1, 1, 1), net.minecraft.world.level.block.Blocks.DYED_SHULKER_BOX.pick(net.minecraft.world.item.DyeColor.PINK),
+                "GCE_RESTORATION_CHAMBER", 100);
+        gceInput(storage, key, hurt, new ItemStack(Items.WHEAT_SEEDS, 3));
+
+        for (int i = 0; i < 16; i++) {
+            com.slimefun.fabric.addons.GeneticChickengineering.tickMachines(server);
+        }
+        ItemStack output = gceOutput(storage, key);
+        helper.assertTrue("GCE_POCKET_CHICKEN".equals(SlimefunItems.idOf(output)),
+                "restoration should output the healed chicken");
+        helper.assertTrue(gceLoreHas(output, "Health: 3.25"),
+                "three seeds should heal 2.5 -> 3.25 visibly");
+        helper.assertTrue(gceInputAt(storage, key, 0).isEmpty(),
+                "the damaged input chicken should be consumed");
+        helper.assertTrue(gceInputAt(storage, key, 1).isEmpty(),
+                "exactly the three available seeds should be consumed");
+        helper.succeed();
+    }
+
+    /** The data-driven product table extracted from the pack recipes matches
+     *  the upstream 64-entry ChickenTypes table. */
+    @GameTest(maxTicks = 20)
+    public void gceProductTableMatchesUpstream(GameTestHelper helper) {
+        helper.assertTrue(com.slimefun.fabric.addons.GeneticChickengineering.productTableSize() == 64,
+                "all 64 upstream typings should resolve to products, got "
+                        + com.slimefun.fabric.addons.GeneticChickengineering.productTableSize());
+        helper.assertTrue(com.slimefun.fabric.addons.GeneticChickengineering.productForTyping(53)
+                .is(net.minecraft.world.item.Items.CLAY),
+                "typing 53 product must be the upstream clay block");
+        helper.assertTrue(com.slimefun.fabric.addons.GeneticChickengineering.productForTyping(63)
+                .is(net.minecraft.world.item.Items.FEATHER),
+                "typing 63 product must be a feather");
+        for (int typing : new int[] {0, 1, 19, 33, 62}) {
+            helper.assertFalse(com.slimefun.fabric.addons.GeneticChickengineering
+                    .productForTyping(typing).isEmpty(),
+                    "typing " + typing + " should have a non-empty product");
+        }
+        helper.succeed();
+    }
 }
