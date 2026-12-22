@@ -10,8 +10,8 @@ os.makedirs(OUT + "/assets/slimefun/textures/gui", exist_ok=True)
 os.makedirs(OUT + "/assets/slimefun/font", exist_ok=True)
 
 BEZEL = (8, 9, 13, 255)
-SLOT_DARK = (14, 15, 21, 255)
-SLOT_HI = (72, 80, 98, 255)
+SLOT_DARK = (26, 29, 40, 255)
+SLOT_HI = (96, 106, 128, 255)
 
 # machine family -> (name, accent, background, panel, titlebar)
 THEMES = {
@@ -80,8 +80,10 @@ def window(kind, accent, bg, panel, titlebar):
     d.rectangle([2, 2, w - 3, 14], fill=titlebar + (255,))
     d.line([3, 14, w - 4, 14], fill=accent + (255,))
     motif(d, kind, accent + (255,), w)
-    # machine screen area (chest zone) — subtle panel tint
+    # machine screen area (chest zone) — subtle panel tint + scanlines
     d.rectangle([4, 16, w - 5, 125], fill=panel + (255,))
+    for sy in range(20, 125, 4):
+        d.line([5, sy, w - 6, sy], fill=(0, 0, 0, 26))
     # player-inventory zone: raised lighter panel so the hardcoded dark
     # 'Inventory' label stays readable — like a keyboard deck under the monitor
     d.rectangle([3, 129, w - 4, h - 4], fill=(42, 46, 58, 255))
@@ -102,7 +104,7 @@ def window(kind, accent, bg, panel, titlebar):
             d.point((x + 1, y + 1), fill=tint + (255,))
         # module backing plates: raised frames grouping input / output / progress
         def plate(x, y, w2, h2):
-            d.rectangle([x, y, x + w2, y + h2], fill=(14, 16, 22, 255))
+            d.rectangle([x, y, x + w2, y + h2], fill=(20, 24, 33, 255))
             d.line([x, y, x + w2, y], fill=accent + (200,))
             d.line([x, y, x, y + h2], fill=(70, 78, 96, 255))
             d.line([x, y + h2, x + w2, y + h2], fill=(6, 7, 10, 255))
@@ -127,11 +129,12 @@ def window(kind, accent, bg, panel, titlebar):
         # progress arrow cavity at slot 22 (col 4 row 2): carved right-pointing
         # arrow recessed into the panel — the live progress item renders inside
         ax, ay = 7 + 4 * 18, 17 + 2 * 18
-        d.rectangle([ax - 2, ay - 2, ax + 19, ay + 19], fill=(8, 9, 12, 255))
-        for i in range(12):
-            d.line([ax + 2 + i, ay + 8 - i // 2, ax + 2 + i, ay + 8 + i // 2],
-                   fill=(30, 34, 44, 255))
-        d.line([ax + 2, ay + 8, ax + 13, ay + 8], fill=accent + (255,))
+        d.rectangle([ax - 2, ay - 2, ax + 19, ay + 19], fill=(12, 14, 19, 255))
+        # bold chevron arrow etched in accent, pointing at the output bank
+        for i in range(7):
+            d.line([ax + 3, ay + 5 + i, ax + 9, ay + 8 + i], fill=accent + (220,))
+            d.line([ax + 3, ay + 12 - i, ax + 9, ay + 9 - i], fill=accent + (220,))
+        d.rectangle([ax - 2, ay - 2, ax + 19, ay - 2], fill=(70, 78, 96, 255))
         # connective conduits: input -> arrow -> output etched traces
         d.line([63, 61, 74, 61], fill=accent + (120,))
         d.line([97, 61, 108, 61], fill=accent + (120,))
