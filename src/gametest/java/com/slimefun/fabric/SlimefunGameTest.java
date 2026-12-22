@@ -6470,6 +6470,35 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void litexMassFabricatorProducesUuMatter(GameTestHelper helper) throws ReflectiveOperationException {
+        // upstream MassFabricator: 200 scrap consumed one per progress tick -> 1 UU_MATTER
+        var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickMachine",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class,
+                String.class, com.slimefun.fabric.electric.Electric.MachineCfg.class);
+        tick.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String id = "MASS_FABRICATOR_MACHINE";
+        storage.clearMachineState(id);
+        var state = storage.machineState(id);
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        for (int round = 0; round < 4; round++) {
+            var in = new net.minecraft.nbt.ListTag();
+            in.add(com.slimefun.fabric.electric.Electric.encodeStack(
+                    SlimefunItems.stack("SCRAP").copyWithCount(64)));
+            state.put("in", in);
+            for (int i = 0; i < 64; i++) {
+                tick.invoke(null, storage, helper.getLevel(), id, id, cfg);
+            }
+        }
+        var out = state.getListOrEmpty("out");
+        helper.assertTrue(!out.isEmpty(), "mass fabricator produced nothing, progress=" + state.getIntOr("progress", -1));
+        var output = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
+        helper.assertTrue("UU_MATTER".equals(SlimefunItems.idOf(output)),
+                "wrong output: " + SlimefunItems.idOf(output));
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void warfareIonSeparatorProducesRareEarth(GameTestHelper helper) throws ReflectiveOperationException {
         var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickMachine",
                 SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class,

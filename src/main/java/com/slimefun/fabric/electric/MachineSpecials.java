@@ -126,8 +126,8 @@ final class MachineSpecials {
             // LiteXpansion Recycler: consumes any one input item at start, 5s (10 progress
             // units at 2 machine ticks/s), produces 1 SCRAP (upstream Recycler.tick).
             case "Recycler" -> recycler(state);
-            // LiteXpansion MassFabricator: consumes 1 SCRAP per progress tick (10 total),
-            // produces 1 UU_MATTER (upstream MassFabricator.tick).
+            // LiteXpansion MassFabricator: consumes 1 SCRAP per progress tick (200 total,
+            // upstream MassFabricator.PROGRESS_AMOUNT), produces 1 UU_MATTER.
             case "MassFabricator" -> massFabricate(state);
             // Galactifun SpaceSuitUpgrader: suit piece + upgrade item in the inputs ->
             // 5s craft consuming one upgrade, outputting the upgraded suit (upstream
@@ -1331,7 +1331,7 @@ final class MachineSpecials {
     private static boolean recycler(CompoundTag state) {
         int progress = state.getIntOr("progress", 0);
         if (progress < 0) return false;
-        if (progress >= 10) {
+        if (progress >= 200) {
             give(state, com.slimefun.fabric.SlimefunItems.stack("SCRAP"));
             state.putInt("progress", -1);
             return true;
@@ -1357,7 +1357,7 @@ final class MachineSpecials {
 
     private static boolean massFabricate(CompoundTag state) {
         int progress = state.getIntOr("progress", 0);
-        if (progress >= 10) {
+        if (progress >= 200) {
             give(state, com.slimefun.fabric.SlimefunItems.stack("UU_MATTER"));
             state.putInt("progress", 0);
             return true;
