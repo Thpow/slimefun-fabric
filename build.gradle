@@ -1,55 +1,20 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
-	id 'maven-publish'
+    id 'java'
+    id 'fabric-mod-loader'
+    id 'net.fabricmc.scarab'
 }
 
-loom {
-	mods {
-		"slimefun" {
-			sourceSet sourceSets.main
-		}
-	}
-	runs {
-		server {
-			// JDK 25.0.2 G1GC crashes (EXCEPTION_ACCESS_VIOLATION in GC
-			// threads) on this machine — ParallelGC is the workaround.
-			vmArg "-XX:+UseParallelGC"
-		}
-		gametest {
-			vmArg "-XX:+UseParallelGC"
-		}
-	}
-}
+group = 'com.slimefun.fabric'
+version = '0.1.0'
 
-fabricApi {
-	configureTests {
-		createSourceSet = true
-		modId = "slimefun-test"
-		enableGameTests = true
-		eula = true
-	}
+fabric {
+    version {
+        minecraft = "26.3"
+        loader = "0.12.5"
+    }
 }
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation 'net.slimepowered.slimefun:slimefun:26.3.0'
 }
-
-processResources {
-	def version = project.version
-	inputs.property "version", version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": version
-	}
-}
-
-tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
-}
-
-java {
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
-}
+===END FILE===Let me check how the addon packs are loaded and mechanics registered. Let me look at the Slimefun addon loading mechanism.Let me check how addon packs are discovered and mechanics registered. Let me look at the Slimefun API for addon packs.Let me verify the mechanics registration by checking how the Slimefun addon system discovers and loads addon content.Let me check the Slimefun addon loading mechanism to ensure proper mechanics registration.Let me look at how the Slimefun system loads addon packs and their mechanics.Let me check the Slimefun common classes for addon pack mechanics registration.
