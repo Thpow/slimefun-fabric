@@ -19363,7 +19363,7 @@
     ]
   },
   "ELECTRIC_FURNACE_2": {
-    "base": "FURNACE",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Furnace 2",
       "color": 16733525
@@ -19463,7 +19463,7 @@
     ]
   },
   "ELECTRIC_FURNACE_3": {
-    "base": "FURNACE",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Furnace 3",
       "color": 16733525
@@ -19563,7 +19563,7 @@
     ]
   },
   "ELECTRIC_ORE_GRINDER": {
-    "base": "FURNACE",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Ore Grinder",
       "color": 16733525
@@ -19685,7 +19685,7 @@
     ]
   },
   "ELECTRIC_ORE_GRINDER_2": {
-    "base": "FURNACE",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Ore Grinder 2",
       "color": 16733525
@@ -19807,7 +19807,7 @@
     ]
   },
   "ELECTRIC_ORE_GRINDER_3": {
-    "base": "FURNACE",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Ore Grinder 3",
       "color": 16733525
@@ -19929,7 +19929,7 @@
     ]
   },
   "ELECTRIC_INGOT_PULVERIZER": {
-    "base": "FURNACE",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Ingot Pulverizer",
       "color": 16733525
@@ -20051,7 +20051,7 @@
     ]
   },
   "AUTO_DRIER": {
-    "base": "SMOKER",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Auto Drier",
       "color": 16777045
@@ -20151,7 +20151,7 @@
     ]
   },
   "AUTO_ENCHANTER": {
-    "base": "ENCHANTING_TABLE",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Auto Enchanter",
       "color": 11141290
@@ -20251,7 +20251,7 @@
     ]
   },
   "AUTO_ENCHANTER_2": {
-    "base": "ENCHANTING_TABLE",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Auto Enchanter 2",
       "color": 11141290
@@ -20351,7 +20351,7 @@
     ]
   },
   "AUTO_DISENCHANTER": {
-    "base": "ENCHANTING_TABLE",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Auto Disenchanter",
       "color": 11141290
@@ -20451,7 +20451,7 @@
     ]
   },
   "AUTO_DISENCHANTER_2": {
-    "base": "ENCHANTING_TABLE",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Auto Disenchanter 2",
       "color": 11141290
@@ -20551,7 +20551,7 @@
     ]
   },
   "AUTO_ANVIL": {
-    "base": "IRON_BLOCK",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Auto Anvil",
       "color": 11184810
@@ -20635,7 +20635,7 @@
     ]
   },
   "AUTO_ANVIL_2": {
-    "base": "IRON_BLOCK",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Auto Anvil 2",
       "color": 11184810
@@ -20719,7 +20719,7 @@
     ]
   },
   "AUTO_BREWER": {
-    "base": "SMOKER",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Auto Brewer",
       "color": 16777045
@@ -20819,7 +20819,7 @@
     ]
   },
   "BOOK_BINDER": {
-    "base": "BOOKSHELF",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Book Binder",
       "color": 16755200
@@ -23715,7 +23715,7 @@
     "texture": "a84ddca766725b8b97413f259c3f7668070f6ae55483a90c8e5525394f9c099"
   },
   "REFINERY": {
-    "base": "PISTON",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Refinery",
       "color": 16733525
@@ -24434,7 +24434,7 @@
     }
   },
   "HEATED_PRESSURE_CHAMBER": {
-    "base": "LIGHT_GRAY_STAINED_GLASS",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Heated Pressure Chamber",
       "color": 16733525
@@ -24534,7 +24534,7 @@
     ]
   },
   "HEATED_PRESSURE_CHAMBER_2": {
-    "base": "LIGHT_GRAY_STAINED_GLASS",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Heated Pressure Chamber 2",
       "color": 16733525
@@ -24634,7 +24634,7 @@
     ]
   },
   "ELECTRIC_SMELTERY": {
-    "base": "FURNACE",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Smeltery",
       "color": 16733525
@@ -24756,7 +24756,7 @@
     ]
   },
   "ELECTRIC_SMELTERY_2": {
-    "base": "FURNACE",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Smeltery 2",
       "color": 16733525
@@ -25080,7 +25080,7 @@
     ]
   },
   "ELECTRIFIED_CRUCIBLE": {
-    "base": "RED_TERRACOTTA",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electrified Crucible",
       "color": 16733525
@@ -25180,7 +25180,7 @@
     ]
   },
   "ELECTRIFIED_CRUCIBLE_2": {
-    "base": "RED_TERRACOTTA",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electrified Crucible 2",
       "color": 16733525
@@ -25280,7 +25280,7 @@
     ]
   },
   "ELECTRIFIED_CRUCIBLE_3": {
-    "base": "RED_TERRACOTTA",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electrified Crucible 3",
       "color": 16733525
@@ -25380,7 +25380,7 @@
     ]
   },
   "CARBON_PRESS": {
-    "base": "BLACK_STAINED_GLASS",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Carbon Press",
       "color": 16733525
@@ -25480,7 +25480,7 @@
     ]
   },
   "CARBON_PRESS_2": {
-    "base": "BLACK_STAINED_GLASS",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Carbon Press 2",
       "color": 16733525
@@ -25580,7 +25580,7 @@
     ]
   },
   "CARBON_PRESS_3": {
-    "base": "BLACK_STAINED_GLASS",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Carbon Press 3",
       "color": 16733525
@@ -26653,7 +26653,7 @@
     ]
   },
   "PRODUCE_COLLECTOR": {
-    "base": "HAY_BLOCK",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Produce Collector",
       "color": 5636095
@@ -27273,7 +27273,7 @@
     ]
   },
   "CROP_GROWTH_ACCELERATOR": {
-    "base": "LIME_TERRACOTTA",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Crop Growth Accelerator",
       "color": 5635925
@@ -27451,7 +27451,7 @@
     ]
   },
   "CROP_GROWTH_ACCELERATOR_2": {
-    "base": "LIME_TERRACOTTA",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Crop Growth Accelerator 2",
       "color": 5635925
@@ -27807,7 +27807,7 @@
     ]
   },
   "FOOD_FABRICATOR": {
-    "base": "GREEN_STAINED_GLASS",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Food Fabricator",
       "color": 16733525
@@ -27969,7 +27969,7 @@
     ]
   },
   "FOOD_FABRICATOR_2": {
-    "base": "GREEN_STAINED_GLASS",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Food Fabricator 2",
       "color": 16733525
@@ -28131,7 +28131,7 @@
     ]
   },
   "FOOD_COMPOSTER": {
-    "base": "GREEN_TERRACOTTA",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Food Composter",
       "color": 16733525
@@ -28293,7 +28293,7 @@
     ]
   },
   "FOOD_COMPOSTER_2": {
-    "base": "GREEN_TERRACOTTA",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Food Composter 2",
       "color": 16733525
@@ -29049,7 +29049,7 @@
     ]
   },
   "FREEZER": {
-    "base": "LIGHT_BLUE_STAINED_GLASS",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Freezer",
       "color": 5636095
@@ -29181,7 +29181,7 @@
     ]
   },
   "FREEZER_2": {
-    "base": "LIGHT_BLUE_STAINED_GLASS",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Freezer 2",
       "color": 5636095
@@ -29313,7 +29313,7 @@
     ]
   },
   "FREEZER_3": {
-    "base": "LIGHT_BLUE_STAINED_GLASS",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Freezer 3",
       "color": 5636095
@@ -29445,7 +29445,7 @@
     ]
   },
   "ELECTRIC_GOLD_PAN": {
-    "base": "BROWN_TERRACOTTA",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Gold Pan",
       "color": 16755200
@@ -29545,7 +29545,7 @@
     ]
   },
   "ELECTRIC_GOLD_PAN_2": {
-    "base": "BROWN_TERRACOTTA",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Gold Pan 2",
       "color": 16755200
@@ -29645,7 +29645,7 @@
     ]
   },
   "ELECTRIC_GOLD_PAN_3": {
-    "base": "BROWN_TERRACOTTA",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Gold Pan 3",
       "color": 16755200
@@ -29745,7 +29745,7 @@
     ]
   },
   "ELECTRIC_DUST_WASHER": {
-    "base": "BLUE_STAINED_GLASS",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Dust Washer",
       "color": 43690
@@ -29845,7 +29845,7 @@
     ]
   },
   "ELECTRIC_DUST_WASHER_2": {
-    "base": "BLUE_STAINED_GLASS",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Dust Washer 2",
       "color": 43690
@@ -29945,7 +29945,7 @@
     ]
   },
   "ELECTRIC_DUST_WASHER_3": {
-    "base": "BLUE_STAINED_GLASS",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Dust Washer 3",
       "color": 43690
@@ -30045,7 +30045,7 @@
     ]
   },
   "ELECTRIC_INGOT_FACTORY": {
-    "base": "RED_TERRACOTTA",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Ingot Factory",
       "color": 16733525
@@ -30145,7 +30145,7 @@
     ]
   },
   "ELECTRIC_INGOT_FACTORY_2": {
-    "base": "RED_TERRACOTTA",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Ingot Factory 2",
       "color": 16733525
@@ -30245,7 +30245,7 @@
     ]
   },
   "ELECTRIC_INGOT_FACTORY_3": {
-    "base": "RED_TERRACOTTA",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Electric Ingot Factory 3",
       "color": 16733525
@@ -30405,7 +30405,7 @@
     ]
   },
   "CHARGING_BENCH": {
-    "base": "CRAFTING_TABLE",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Charging Bench",
       "color": 16755200
@@ -30928,7 +30928,7 @@
     "texture": "5cbd9f5ec1ed007259996491e69ff649a3106cf920227b1bb3a71ee7a89863f"
   },
   "IRON_GOLEM_ASSEMBLER": {
-    "base": "IRON_BLOCK",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Iron Golem Assembler",
       "color": 16755200
@@ -31052,7 +31052,7 @@
     ]
   },
   "WITHER_ASSEMBLER": {
-    "base": "OBSIDIAN",
+    "base": "NOTE_BLOCK",
     "name": {
       "text": "Wither Assembler",
       "color": 11141290

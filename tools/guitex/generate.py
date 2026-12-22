@@ -193,22 +193,73 @@ def casing_top(accent):
     d.point((13, 13), fill=accent + (255,))
     return img
 
-BLOCK_SPECS = {
-    # sf machine id -> (accent rgb, kind, noteblock instrument, note)
-    "electric_furnace": ((255, 138, 30), "furnace", "hat", 7),
+# ---- mass carrier generation: every plain-base electric machine gets a
+# noteblock carrier state + per-family casing texture with tier pips ----
+import json as _json
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+electric = _json.load(open(REPO + "/src/main/resources/slimefun/electric.json"))
+items = _json.load(open(REPO + "/src/main/resources/slimefun/items.json"))
+items_map = items.get("items", items)
+
+FAMILY_ACCENTS = {
+    "furnace": (255, 138, 30), "industrial": (120, 200, 160), "crafter": (90, 150, 255),
+    "energy": (255, 200, 40), "magic": (190, 110, 255), "machine": (0, 200, 220),
 }
+
+def family_for(mid):
+    id = mid.upper()
+    if any(k in id for k in ["FURNACE","SMELT","OVEN","FORGE","KILN","HEATER","FREEZER","FOUNDRY","CRUCIBLE"]): return "furnace"
+    if any(k in id for k in ["GRIND","CRUSH","MILL","PULVER","CRUSHER","PRESS","COMPACT","EXTRACT","QUARRY","MINER","DRILL","SAW","WASHER","PAN"]): return "industrial"
+    if any(k in id for k in ["CRAFT","ASSEMBL","CONSTRUCT","FABRICAT","WORKBENCH","BUILDER"]): return "crafter"
+    if any(k in id for k in ["GENERATOR","SOLAR","REACTOR","CAPACITOR","BATTERY","TURBINE","POWER","ENERGY"]): return "energy"
+    if any(k in id for k in ["ENCHANT","MAGIC","ALTAR","RITUAL","SPELL","ARCANE","INFUSER","WAND","STAVE"]): return "magic"
+    return "machine"
+
+INSTRUMENTS = ["harp","basedrum","snare","hat","bass","flute","bell","guitar",
+               "chime","xylophone","iron_xylophone","cow_bell","didgeridoo","bit",
+               "banjo","pling"]
+SKIP_BASES = {"PLAYER_HEAD", "PLAYER_WALL_HEAD"}
+
+machine_ids = []
+for mid in electric.get("machineConfig", {}):
+    it = items_map.get(mid)
+    if not it: continue
+    if it.get("base") in SKIP_BASES: continue
+    machine_ids.append(mid)
+machine_ids.sort()
+
+BLOCK_SPECS = {}
+carrier_map = {}
+for idx, mid in enumerate(machine_ids):
+    inst = INSTRUMENTS[idx % len(INSTRUMENTS)]
+    note = 1 + (idx // len(INSTRUMENTS))  # note 1..24, skip 0 (default vanilla look state)
+    fam = family_for(mid)
+    tier = 1
+    if mid.endswith("_3"): tier = 3
+    elif mid.endswith("_2"): tier = 2
+    BLOCK_SPECS[mid.lower()] = (FAMILY_ACCENTS[fam], fam, inst, note)
+    carrier_map[mid] = [inst, note]
+
+def casing_front2(accent, kind, tier):
+    img = casing_side(accent)
+    d = ImageDraw.Draw(img)
+    d.rectangle([4, 3, 11, 8], fill=(10, 11, 15, 255))
+    d.rectangle([4, 3, 11, 3], fill=accent + (255,))
+    if kind == "furnace":
+        d.rectangle([6, 5, 9, 7], fill=(120, 50, 12, 255))
+        d.point((7, 6), fill=(255, 160, 40, 255))
+    # tier pips bottom-left inside face
+    for t in range(min(tier, 3)):
+        d.point((2 + t * 2, 11), fill=accent + (255,))
+    return img
+
 for sfid, (accent, kind, inst, note) in BLOCK_SPECS.items():
+    tier = 1
+    if sfid.endswith("_3"): tier = 3
+    elif sfid.endswith("_2"): tier = 2
     casing_side(accent).save(OUT + "/assets/slimefun/textures/block/%s_side.png" % sfid)
-    casing_front(accent, kind).save(OUT + "/assets/slimefun/textures/block/%s_front.png" % sfid)
+    casing_front2(accent, kind, tier).save(OUT + "/assets/slimefun/textures/block/%s_front.png" % sfid)
     casing_top(accent).save(OUT + "/assets/slimefun/textures/block/%s_top.png" % sfid)
-    model = {
-        "parent": "minecraft:block/cube_column",
-        "textures": {
-            "side": "slimefun:block/%s_side" % sfid,
-            "end": "slimefun:block/%s_top" % sfid,
-        },
-    }
-    # horizontal-facing machines need cube_column_horizontal style: use full custom
     model = {
         "parent": "minecraft:block/cube",
         "textures": {
@@ -223,6 +274,11 @@ for sfid, (accent, kind, inst, note) in BLOCK_SPECS.items():
     }
     with open(OUT + "/assets/slimefun/models/block/%s.json" % sfid, "w") as f:
         json.dump(model, f)
+
+# carrier map artifact for the java side + items.json flip list
+with open(REPO + "/tools/guitex/out/carrier_map.json", "w") as f:
+    json.dump(carrier_map, f, indent=1)
+print("carriers:", len(carrier_map), "machines")
 
 # note_block blockstate override: vanilla catch-all + specific carrier states
 nb = {"variants": {"": {"model": "minecraft:block/note_block"}}}

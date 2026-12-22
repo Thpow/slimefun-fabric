@@ -70,14 +70,20 @@ public final class ShowcaseBuilder {
             }
         }
         set(x, y, z, base);
-        if (sfId.equals("ELECTRIC_FURNACE")) {
+        var carrier = Carriers.MAP.get(sfId);
+        if (carrier != null) {
             var st = level.getBlockState(new net.minecraft.core.BlockPos(x, y, z));
             if (st.is(Blocks.NOTE_BLOCK)) {
-                level.setBlock(new net.minecraft.core.BlockPos(x, y, z), st
-                        .setValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT,
-                                net.minecraft.world.level.block.state.properties.NoteBlockInstrument.HAT)
-                        .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE, 7)
-                        .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
+                try {
+                    level.setBlock(new net.minecraft.core.BlockPos(x, y, z), st
+                            .setValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT,
+                                    net.minecraft.world.level.block.state.properties.NoteBlockInstrument.valueOf(
+                                            carrier.instrument().toUpperCase()))
+                            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE,
+                                    carrier.note())
+                            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
+                } catch (IllegalArgumentException ignored) {
+                }
             }
         }
         storage.putBlock(dim, x, y, z, sfId);

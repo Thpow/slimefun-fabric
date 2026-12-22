@@ -195,14 +195,20 @@ public final class SlimefunBlocks {
                                     BlockStateProperties.ROTATION_16, rot), 3);
                         }
                     }
-                    // polymer-style visual carrier: some machines render through
-                    // unused note_block states retextured in the resource pack
-                    if (p.sfId().equals("ELECTRIC_FURNACE") && placed.is(Blocks.NOTE_BLOCK)) {
-                        level.setBlock(pos, placed
-                                .setValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT,
-                                        net.minecraft.world.level.block.state.properties.NoteBlockInstrument.HAT)
-                                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE, 7)
-                                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
+                    // polymer-style visual carrier: machines render through unused
+                    // note_block states retextured in the resource pack
+                    var carrier = Carriers.MAP.get(p.sfId());
+                    if (carrier != null && placed.is(Blocks.NOTE_BLOCK)) {
+                        try {
+                            level.setBlock(pos, placed
+                                    .setValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT,
+                                            net.minecraft.world.level.block.state.properties.NoteBlockInstrument.valueOf(
+                                                    carrier.instrument().toUpperCase()))
+                                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE,
+                                            carrier.note())
+                                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
+                        } catch (IllegalArgumentException ignored) {
+                        }
                     }
                     get(level).putBlock(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(), p.sfId());
                     get(level).putBlockOwner(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
