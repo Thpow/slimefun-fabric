@@ -3,11 +3,13 @@ package com.slimefun.fabric;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -30,10 +32,13 @@ import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
  * persistent hexadecimal addresses and chat-entered destinations.
  *
  * <p>Fabric deviation: Paper's {@code PlayerTeleportEndGatewayEvent} does not
- * exist, so destination portals are pointed directly at the destination gate's
- * front block instead of cancelling and rerouting the teleport event. Locked
- * state is stored persistently per component, as upstream does with
- * BlockStorage.</p>
+ * exist. Vanilla first performs the gateway's same-dimension self-teleport;
+ * the server-tick hook inspects the public {@code PortalProcessor} entry position
+ * and immediately reroutes or restores the player before the next tick. Locked
+ * state is stored persistently per component, as upstream does with BlockStorage.
+ * The controller is locked as well as the ring/portal cells: upstream's own
+ * controller break handler checks that key, although upstream only writes it to
+ * the other components.</p>
  */
 public final class GalactifunStargate {
     private static final int[] BACKGROUND = {1, 2, 6, 7, 8};
@@ -50,10 +55,15 @@ public final class GalactifunStargate {
 
     private GalactifunStargate() {}
 
-    /** Integrator hook: registers right-click use and active-gate break protection. */
+    /** Integrator hook: registers right-click use, portal rerouting and active-gate break protection. */
     public static void register() {
         UseBlockCallback.EVENT.register(GalactifunStargate::use);
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> !locked(level, pos));
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                reroutePortal(player);
+            }
+        });
     }
 
     private static InteractionResult use(net.minecraft.world.entity.player.Player player, Level level,
@@ -104,7 +114,8 @@ public final class GalactifunStargate {
             BlockPos portal = at(controller, offset);
             level.setBlockAndUpdate(portal, Blocks.END_GATEWAY.defaultBlockState());
             if (level.getBlockEntity(portal) instanceof TheEndGatewayBlockEntity gateway) {
-                gateway.setExitPosition(controller, true);
+                // Bukkit EndGateway#setExitLocation does not make the target exact.
+                gateway.setExitPosition(controller, false);
                 gateway.setChanged();
             }
         }
@@ -114,7 +125,6 @@ public final class GalactifunStargate {
         if (!destination.isEmpty()) {
             setDestination(level, controller, destination, null);
         }
-        refreshGatewayTargets(level.getServer());
     }
 
     public static void deactivate(ServerLevel level, BlockPos controller) {
@@ -125,7 +135,6 @@ public final class GalactifunStargate {
             }
         }
         lock(level, controller, false);
-        refreshGatewayTargets(level.getServer());
     }
 
     /**
@@ -153,7 +162,6 @@ public final class GalactifunStargate {
         state.putString("dest_dim", destination.level().dimension().identifier().toString());
         state.putIntArray("dest_pos", new int[]{destination.pos().getX(), destination.pos().getY(), destination.pos().getZ()});
         SlimefunStorage.get(level.getServer()).touchMachines();
-        updateGatewayTarget(level, controller, destination);
         send(feedback, "Set Stargate destination to " + destination.pos().getX() + " "
                 + destination.pos().getY() + " " + destination.pos().getZ() + " in "
                 + destination.level().dimension().identifier());
@@ -164,182 +172,4 @@ public final class GalactifunStargate {
     public static String address(ServerLevel level, BlockPos controller) {
         CompoundTag state = state(level, controller);
         String address = state.getStringOr("gfsgAddress", "");
-        if (address.isEmpty()) {
-            address = Integer.toHexString((level.dimension().identifier() + "-" + controller.getX() + "-"
-                    + controller.getY() + "-" + controller.getZ()).hashCode());
-            state.putString("gfsgAddress", address);
-            SlimefunStorage.get(level.getServer()).touchMachines();
-        }
-        return address;
-    }
-
-    /** Upstream break protection: a component marked locked cannot be broken while its gate is active. */
-    public static boolean locked(Level level, BlockPos pos) {
-        return state(level, pos).getBooleanOr("locked", false);
-    }
-
-    /** The block players step into at the destination (upstream: controller east face). */
-    public static BlockPos destinationExit(BlockPos destinationController) {
-        return destinationController.east();
-    }
-
-    private static void openMenu(ServerPlayer player, ServerLevel level, BlockPos controller) {
-        String address = address(level, controller);
-        String destination = state(level, controller).getStringOr("destination", "");
-        net.minecraft.world.SimpleContainer items = new net.minecraft.world.SimpleContainer(9);
-        for (int slot : BACKGROUND) {
-            items.setItem(slot, named(new ItemStack(Items.STAINED_GLASS_PANE.black()), " "));
-        }
-        items.setItem(ADDRESS_SLOT, named(new ItemStack(Items.BOOK), "Address: " + address,
-                "Click to send the address to chat"));
-        items.setItem(DESTINATION_SLOT, named(new ItemStack(Items.RAIL), "Click to Set Destination",
-                "Current Destination: " + destination));
-        items.setItem(DEACTIVATE_SLOT, named(new ItemStack(Items.BARRIER), "Click to Deactivate the Stargate"));
-
-        player.openMenu(new SimpleMenuProvider((containerId, inventory, p) -> new ChestMenu(
-                net.minecraft.world.inventory.MenuType.GENERIC_9x1, containerId, inventory, items, 1) {
-            @Override
-            public void clicked(int slotId, int button, ContainerInput type, net.minecraft.world.entity.player.Player clicker) {
-                if (slotId >= 0 && slotId < 9 && clicker instanceof ServerPlayer sp) {
-                    if (slotId == ADDRESS_SLOT) {
-                        sp.sendSystemMessage(Component.literal("Address (copy from chat): " + address));
-                    } else if (slotId == DESTINATION_SLOT) {
-                        sp.sendSystemMessage(Component.literal("Type in the destination address"));
-                        ChatInput.await(sp, text -> setDestination(level, controller, text, sp));
-                    } else if (slotId == DEACTIVATE_SLOT) {
-                        deactivate(level, controller);
-                    }
-                    sp.closeContainer();
-                    return;
-                }
-                super.clicked(slotId, button, type, clicker);
-            }
-        }, Component.literal("Stargate Controller")));
-    }
-
-    private static ItemStack named(ItemStack stack, String name, String... lore) {
-        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal(name));
-        if (lore.length > 0) {
-            List<Component> lines = new ArrayList<>();
-            for (String line : lore) {
-                lines.add(Component.literal(line));
-            }
-            stack.set(net.minecraft.core.component.DataComponents.LORE,
-                    new net.minecraft.world.item.component.ItemLore(lines));
-        }
-        return stack;
-    }
-
-    private static void lock(ServerLevel level, BlockPos controller, boolean locked) {
-        // Upstream intends the controller and all ring/portal components to be protected.
-        state(level, controller).putBoolean("locked", locked);
-        for (int[] offset : RING) {
-            state(level, at(controller, offset)).putBoolean("locked", locked);
-        }
-        for (int[] offset : PORTAL) {
-            state(level, at(controller, offset)).putBoolean("locked", locked);
-        }
-        SlimefunStorage.get(level.getServer()).touchMachines();
-    }
-
-    private static void refreshGatewayTargets(net.minecraft.server.MinecraftServer server) {
-        for (Gate source : allGates(server)) {
-            CompoundTag state = state(source.level(), source.pos());
-            String destinationAddress = state.getStringOr("destination", "");
-            if (destinationAddress.isEmpty() || !active(source.level(), source.pos())) {
-                continue;
-            }
-            Gate destination = findGate(server, destinationAddress);
-            if (destination != null) {
-                updateGatewayTarget(source.level(), source.pos(), destination);
-            }
-        }
-    }
-
-    private static void updateGatewayTarget(ServerLevel sourceLevel, BlockPos source, Gate destination) {
-        BlockPos target = destinationExit(destination.pos());
-        if (!active(destination.level(), destination.pos()) || !destination.level().getBlockState(target).isAir()) {
-            // Paper upstream cancels the teleport in these cases. Without that event,
-            // retain a harmless self-target rather than dropping the player into a block.
-            target = destination.pos();
-        }
-        for (int[] offset : PORTAL) {
-            BlockPos portal = at(source, offset);
-            if (sourceLevel.getBlockEntity(portal) instanceof TheEndGatewayBlockEntity gateway) {
-                gateway.setExitPosition(target, true);
-                gateway.setChanged();
-            }
-        }
-    }
-
-    private static Gate findGate(net.minecraft.server.MinecraftServer server, String address) {
-        for (Gate gate : allGates(server)) {
-            if (address.equals(address(gate.level(), gate.pos()))) {
-                return gate;
-            }
-        }
-        return null;
-    }
-
-    private static List<Gate> allGates(net.minecraft.server.MinecraftServer server) {
-        List<Gate> gates = new ArrayList<>();
-        for (Map.Entry<String, String> entry : SlimefunStorage.get(server).blockMap().entrySet()) {
-            if (!"GF_STARGATE_CONTROLLER".equals(entry.getValue())) {
-                continue;
-            }
-            Gate gate = parseGate(server, entry.getKey());
-            if (gate != null) {
-                gates.add(gate);
-            }
-        }
-        return gates;
-    }
-
-    private static Gate parseGate(net.minecraft.server.MinecraftServer server, String key) {
-        String[] parts = key.split(";");
-        if (parts.length != 4) {
-            return null;
-        }
-        try {
-            ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, Identifier.parse(parts[0]));
-            ServerLevel level = server.getLevel(dimension);
-            if (level == null) {
-                return null;
-            }
-            return new Gate(level, new BlockPos(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3])));
-        } catch (RuntimeException ex) {
-            return null;
-        }
-    }
-
-    private static void send(ServerPlayer player, String message) {
-        if (player != null) {
-            player.sendSystemMessage(Component.literal(message));
-        }
-    }
-
-    private static CompoundTag state(Level level, BlockPos pos) {
-        return GalactifunSpace.rocketState(level, pos);
-    }
-
-    private static BlockPos at(BlockPos controller, int[] offset) {
-        return controller.offset(0, offset[0], offset[1]);
-    }
-
-    private static int[][] portalPositions() {
-        int[][] positions = new int[23][2];
-        int n = 0;
-        for (int z = -1; z <= 1; z++) {
-            positions[n++] = new int[]{1, z};
-        }
-        for (int y = 2; y <= 4; y++) {
-            for (int z = -2; z <= 2; z++) {
-                positions[n++] = new int[]{y, z};
-            }
-        }
-        for (int z = -1; z <= 1; z++) {
-            positions[n++] = new int[]{5, z};
-        }
-        return positions;
-    }
-}
+        if (address
