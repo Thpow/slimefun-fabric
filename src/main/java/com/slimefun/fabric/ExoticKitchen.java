@@ -27,14 +27,12 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * ExoticGarden's Kitchen multiblock, ported from upstream items/Kitchen.java.
- *
- * <p>Structure center column (clicked block first): iron trapdoor with brick
+ * Structure center column (clicked block first): iron trapdoor with brick
  * stairs above and a dispenser below; one side has a stone pressure plate over
- * a furnace and the opposite side a bookshelf over a crafting table, both with
- * their upstream top blocks. Matching is positional and exact like upstream's
- * 9-slot dispenser inventory comparison. Cooking has no progress timer: the
- * output is put straight into the furnace result slot, milk buckets turn into
- * empty buckets, and the upstream metal/lava sound sequence is scheduled.
+ * a furnace and the opposite side a bookshelf over a crafting table. Matching
+ * is positional like upstream's 9-slot dispenser comparison. Cooking has no
+ * progress timer: output goes straight to the furnace result slot, milk buckets
+ * become empty buckets, and the upstream metal/lava sound sequence is scheduled.
  */
 public final class ExoticKitchen implements ModInitializer {
 
@@ -98,10 +96,7 @@ public final class ExoticKitchen implements ModInitializer {
         return kitchen;
     }
 
-    /**
-     * Upstream Kitchen.onInteract. The clicked block is the iron trapdoor;
-     * the dispenser is always directly below it.
-     */
+    /** Upstream Kitchen.onInteract: clicked trapdoor, dispenser directly below. */
     public static InteractionResult interact(Player player, Level level, BlockPos clicked) {
         if (!Researches.isUnlocked(player, "KITCHEN")) {
             player.sendSystemMessage(Component.literal(
@@ -188,4 +183,72 @@ public final class ExoticKitchen implements ModInitializer {
         for (SlimefunRecipes.GridRecipe recipe : SlimefunRecipes.gridRecipes("KITCHEN")) {
             Ingredient[] grid = recipe.grid();
             for (int i = 0; i < 9; i++) {
-               
+                ItemStack slot = dispenser.getItem(i);
+                if (grid[i] == null) {
+                    if (!slot.isEmpty()) {
+                        continue outer;
+                    }
+                } else if (!matchesInput(slot, grid[i])) {
+                    continue outer;
+                }
+            }
+            return recipe;
+        }
+        return null;
+    }
+
+    private static boolean matchesInput(ItemStack slot, Ingredient input) {
+        if (!input.matches(slot)) {
+            return false;
+        }
+        // Vanilla recipe inputs upstream are plain ItemStacks: added item
+        // meta/components makes isItemSimilar reject them. Slimefun inputs are
+        // compared by their slimefun id instead.
+        return input.sfId() != null || slot.getComponents().isEmpty();
+    }
+
+    private static boolean sameOutput(ItemStack result, ItemStack output) {
+        String sf = SlimefunItems.idOf(output);
+        if (sf != null) {
+            return sf.equals(SlimefunItems.idOf(result));
+        }
+        return ItemStack.isSameItemSameComponents(result, output);
+    }
+
+    private static void scheduleSound(Level level, BlockPos pos, int delay,
+            SoundEvent sound, float volume) {
+        SOUND_TASKS.add(new SoundTask(level, pos.immutable(), delay, sound, volume));
+    }
+
+    private static void tickSounds() {
+        for (var it = SOUND_TASKS.iterator(); it.hasNext();) {
+            SoundTask task = it.next();
+            int left = task.ticksLeft() - 1;
+            if (left <= 0) {
+                task.level().playSound(null, task.pos(), task.sound(),
+                        SoundSource.BLOCKS, task.volume(), 1.0f);
+                it.remove();
+            } else {
+                it.set(new SoundTask(task.level(), task.pos(), left,
+                        task.sound(), task.volume()));
+            }
+        }
+    }
+
+    /** Validates the addon-owned Kitchen data; called by this slice's GameTest. */
+    public static List<String> validateData() {
+        List<String> errors = new ArrayList<>();
+        Machines.MachineDef machine = machine();
+        for (int i = 0; i < 9; i++) {
+            if (!FALLBACK_GRID[i].equals(machine.grid()[i])) {
+                errors.add("Kitchen grid slot " + i + " expected " + FALLBACK_GRID[i]
+                        + " got " + machine.grid()[i]);
+            }
+        }
+        if (SlimefunRecipes.gridRecipes("KITCHEN").size() != 105) {
+            errors.add("expected 105 KITCHEN recipes, got "
+                    + SlimefunRecipes.gridRecipes("KITCHEN").size());
+        }
+        return errors;
+    }
+}
