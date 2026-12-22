@@ -3709,7 +3709,11 @@ public final class SlimefunGameTest {
         var cfg = new com.slimefun.fabric.electric.Electric.MachineCfg(1000, 100, 1, "GardenCloche");
         boolean produced = false;
         for (int i = 0; i < 200 && !produced; i++) {
-            tick.invoke(null, storage, helper.getLevel(), key, "CLT_GARDEN_CLOCHE", cfg, state);
+            try {
+                tick.invoke(null, storage, helper.getLevel(), key, "CLT_GARDEN_CLOCHE", cfg, state);
+            } catch (java.lang.reflect.InvocationTargetException ite) {
+                throw new RuntimeException("cloche tick threw: " + ite.getCause(), ite.getCause());
+            }
             var out = state.getListOrEmpty("out");
             for (int j = 0; j < out.size(); j++) {
                 var stack = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(j));
