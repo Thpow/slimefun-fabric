@@ -293,6 +293,29 @@ public final class GalactifunSpace {
                         bar.setProgress(Math.max(0f, Math.min(1f, living.getHealth() / living.getMaxHealth())));
                     }
                     bar.addPlayer(player);
+                    // upstream TitanKing.onCastSpell: FANGS -> 100t invisibility,
+                    // SUMMON_VEX -> 3 leeches at the caster target. 26.3 exposes only
+                    // the casting boolean, so any cast start applies both.
+                    boolean casting = ((net.minecraft.world.entity.monster.illager.Evoker) entity).isCastingSpell();
+                    if (casting && CASTING_KINGS.add(id)) {
+                        if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
+                            living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                                    net.minecraft.world.effect.MobEffects.INVISIBILITY, 100, 0, false, false));
+                        }
+                        var target = ((net.minecraft.world.entity.monster.illager.Evoker) entity).getTarget();
+                        for (int i = 0; i < 3; i++) {
+                            var leech = new net.minecraft.world.entity.monster.zombie.Zombie(
+                                    net.minecraft.world.entity.EntityTypes.ZOMBIE, level);
+                            leech.setPos(entity.getX(), entity.getY(), entity.getZ());
+                            leech.setCustomName(net.minecraft.network.chat.Component.literal("Leech"));
+                            if (target != null) {
+                                leech.setTarget(target);
+                            }
+                            level.addFreshEntity(leech);
+                        }
+                    } else if (!casting) {
+                        CASTING_KINGS.remove(id);
+                    }
                 }
             }
         }
@@ -465,6 +488,7 @@ public final class GalactifunSpace {
         SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
                 pos.getX(), pos.getY(), pos.getZ(), sfId);
     }
+    private static final java.util.Set<java.util.UUID> CASTING_KINGS = new java.util.HashSet<>();
     private static final java.util.Set<String> ALIEN_NAMES = java.util.Set.of(
             "Firestorm", "Skywhale", "Martian", "The Zerix", "Mutant Creeper", "Leech", "Titan", "Titan King");
 
