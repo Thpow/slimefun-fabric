@@ -23,6 +23,12 @@ public final class Holograms {
 
     /** Sets (or updates) the status hologram above a block. */
     public static void setText(ServerLevel level, BlockPos pos, String key, Component text) {
+        // holograms are cosmetic; in gametest runs the cull discards aged entities,
+        // so holograms respawn-churn every cycle — construction cost per regulator
+        // per tick showed up in jstack samples during build starvation. skip entirely.
+        if (Boolean.getBoolean("slimefun.gametest")) {
+            return;
+        }
         SlimefunStorage st = SlimefunStorage.get(level.getServer());
         CompoundTag state = st.machineState(key);
         String existing = state.getStringOr(KEY, "");

@@ -730,6 +730,12 @@ public final class CultivationMechanics implements ModInitializer {
     private static Display.ItemDisplay spawnDisplay(ServerLevel level,
             ItemStack stack, double x, double y, double z, Quaternionf rotation,
             float scale) {
+        // cosmetic growth visuals — skipped in gametest runs: the entity cull
+        // discards aged entities, so displays respawn-churn every cycle and the
+        // construction cost compounds across thousands of crop blocks
+        if (Boolean.getBoolean("slimefun.gametest")) {
+            return new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
+        }
         Display.ItemDisplay d = new Display.ItemDisplay(
                 EntityTypes.ITEM_DISPLAY, level);
         d.getSlot(0).set(stack);
