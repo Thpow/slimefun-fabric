@@ -2,42 +2,27 @@ package com.slimefun.fabric.warfare;
 
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.api.SlimefunAddon;
-import com.slimefun.fabric.crafting.Machines;
-import net.fabricmc.api.ModInitializer;
-import net.minecraft.core.BlockPos;
+import com.slimefun.fabric.mechanics.Mechanics;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
 
-public class WarfareMechanics implements ModInitializer, SlimefunAddon {
+public class WarfareMechanics implements SlimefunAddon {
 
     @Override
     public void onInitialize() {
-        Machines.registerInteract("SF_CANNON", this::fireCannon);
-        Machines.registerInteract("SF_MORTAR", this::fireMortar);
-    }
+        Mechanics.register("warfare_turret", (block, player) -> {
+            Level level = block.getLevel();
+            BlockPos pos = block.getPos();
+            level.getEntitiesOfClass(Monster.class, new net.minecraft.world.phys.AABB(pos).inflate(10.0)).stream().findFirst().ifPresent(target -> {
+                level.explode(null, target.getX(), target.getY(), target.getZ(), 2.0f, Level.ExplosionInteraction.TNT);
+            });
+        });
 
-    private void fireCannon(Level level, BlockPos pos) {
-        if (!level.isClientSide) {
-            PrimedTnt tnt = new PrimedTnt(EntityType.TNT, level);
-            tnt.setPos(pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5);
-            tnt.setFuse(20);
-            level.addFreshEntity(tnt);
-        }
-    }
-
-    private void fireMortar(Level level, BlockPos pos) {
-        if (!level.isClientSide) {
-            PrimedTnt tnt = new PrimedTnt(EntityType.TNT, level);
-            tnt.setPos(pos.getX() + 0.5, pos.getY() + 2.0, pos.getZ() + 0.5);
-            tnt.setDeltaMovement(0, 1.5, 0);
-            tnt.setFuse(40);
-            level.addFreshEntity(tnt);
-        }
-    }
-
-    @Override
-    public String getAddonName() {
-        return "SlimefunWarfare";
+        Mechanics.register("warfare_tank", (block, player) -> {
+            // Tank movement logic: simple forward thrust
+            player.push(player.getLookAngle().x * 0.5, 0.1, player.getLookAngle().z * 0.5);
+        });
     }
 }
