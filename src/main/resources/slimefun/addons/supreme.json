@@ -8163,6 +8163,1950 @@
    },
    "group": "supreme_main",
    "radioactive": 3
+  },
+  "SUPREME_BERSERK_BEE_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "d8916ea1ffb39f13dbbf4e62449dd2cbd5d2812f414e97608af0609e139d6115",
+   "name": {
+    "text": "Berserk Mutant Bee I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Bee I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_BEE_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "d8916ea1ffb39f13dbbf4e62449dd2cbd5d2812f414e97608af0609e139d6115",
+   "name": {
+    "text": "Berserk Mutant Bee II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Bee II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_BEE_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "d8916ea1ffb39f13dbbf4e62449dd2cbd5d2812f414e97608af0609e139d6115",
+   "name": {
+    "text": "Berserk Mutant Bee III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Bee III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_BEE_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "d8916ea1ffb39f13dbbf4e62449dd2cbd5d2812f414e97608af0609e139d6115",
+   "name": {
+    "text": "Berserk Mutant Bee IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Bee IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_BEE_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "d8916ea1ffb39f13dbbf4e62449dd2cbd5d2812f414e97608af0609e139d6115",
+   "name": {
+    "text": "Berserk Mutant Bee V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Bee V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_BEE_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "d8916ea1ffb39f13dbbf4e62449dd2cbd5d2812f414e97608af0609e139d6115",
+   "name": {
+    "text": "Berserk Mutant Bee VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Bee VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_BEE_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "d8916ea1ffb39f13dbbf4e62449dd2cbd5d2812f414e97608af0609e139d6115",
+   "name": {
+    "text": "Berserk Mutant Bee VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Bee VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_BEE_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "d8916ea1ffb39f13dbbf4e62449dd2cbd5d2812f414e97608af0609e139d6115",
+   "name": {
+    "text": "Berserk Mutant Bee VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Bee VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_BEE_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "d8916ea1ffb39f13dbbf4e62449dd2cbd5d2812f414e97608af0609e139d6115",
+   "name": {
+    "text": "Berserk Mutant Bee IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Bee IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_BEE_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "725926d73f6f9480efad9e930e8a4a2566c115287a5b40ec0f50d58afab1a72a",
+   "name": {
+    "text": "Robotic Bee Accelerator I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Bee Accelerator I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_BEE_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "725926d73f6f9480efad9e930e8a4a2566c115287a5b40ec0f50d58afab1a72a",
+   "name": {
+    "text": "Robotic Bee Accelerator II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Bee Accelerator II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_BEE_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "725926d73f6f9480efad9e930e8a4a2566c115287a5b40ec0f50d58afab1a72a",
+   "name": {
+    "text": "Robotic Bee Accelerator III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Bee Accelerator III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_BEE_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "725926d73f6f9480efad9e930e8a4a2566c115287a5b40ec0f50d58afab1a72a",
+   "name": {
+    "text": "Robotic Bee Accelerator IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Bee Accelerator IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_BEE_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "725926d73f6f9480efad9e930e8a4a2566c115287a5b40ec0f50d58afab1a72a",
+   "name": {
+    "text": "Robotic Bee Accelerator V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Bee Accelerator V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_BEE_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "725926d73f6f9480efad9e930e8a4a2566c115287a5b40ec0f50d58afab1a72a",
+   "name": {
+    "text": "Robotic Bee Accelerator VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Bee Accelerator VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_BEE_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "725926d73f6f9480efad9e930e8a4a2566c115287a5b40ec0f50d58afab1a72a",
+   "name": {
+    "text": "Robotic Bee Accelerator VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Bee Accelerator VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_BEE_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "725926d73f6f9480efad9e930e8a4a2566c115287a5b40ec0f50d58afab1a72a",
+   "name": {
+    "text": "Robotic Bee Accelerator VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Bee Accelerator VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_BEE_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "725926d73f6f9480efad9e930e8a4a2566c115287a5b40ec0f50d58afab1a72a",
+   "name": {
+    "text": "Robotic Bee Accelerator IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Bee Accelerator IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_BEE_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "1445c3def689427fd8df8cad824c0a6b553d4f847eb03705196a69c7eed946af",
+   "name": {
+    "text": "Intelligent Mutant Bee I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Bee I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_BEE_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "1445c3def689427fd8df8cad824c0a6b553d4f847eb03705196a69c7eed946af",
+   "name": {
+    "text": "Intelligent Mutant Bee II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Bee II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_BEE_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "1445c3def689427fd8df8cad824c0a6b553d4f847eb03705196a69c7eed946af",
+   "name": {
+    "text": "Intelligent Mutant Bee III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Bee III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_BEE_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "1445c3def689427fd8df8cad824c0a6b553d4f847eb03705196a69c7eed946af",
+   "name": {
+    "text": "Intelligent Mutant Bee IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Bee IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_BEE_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "1445c3def689427fd8df8cad824c0a6b553d4f847eb03705196a69c7eed946af",
+   "name": {
+    "text": "Intelligent Mutant Bee V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Bee V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_BEE_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "1445c3def689427fd8df8cad824c0a6b553d4f847eb03705196a69c7eed946af",
+   "name": {
+    "text": "Intelligent Mutant Bee VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Bee VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_BEE_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "1445c3def689427fd8df8cad824c0a6b553d4f847eb03705196a69c7eed946af",
+   "name": {
+    "text": "Intelligent Mutant Bee VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Bee VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_BEE_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "1445c3def689427fd8df8cad824c0a6b553d4f847eb03705196a69c7eed946af",
+   "name": {
+    "text": "Intelligent Mutant Bee VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Bee VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_BEE_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "1445c3def689427fd8df8cad824c0a6b553d4f847eb03705196a69c7eed946af",
+   "name": {
+    "text": "Intelligent Mutant Bee IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Bee IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_BEE_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "fb7a761d715d2c3c73a7d01411e61f4237e4f7633cc9f4db2cf05f66d2030a17",
+   "name": {
+    "text": "Efficient Robotic Bee I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Bee I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_BEE_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "fb7a761d715d2c3c73a7d01411e61f4237e4f7633cc9f4db2cf05f66d2030a17",
+   "name": {
+    "text": "Efficient Robotic Bee II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Bee II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_BEE_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "fb7a761d715d2c3c73a7d01411e61f4237e4f7633cc9f4db2cf05f66d2030a17",
+   "name": {
+    "text": "Efficient Robotic Bee III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Bee III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_BEE_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "fb7a761d715d2c3c73a7d01411e61f4237e4f7633cc9f4db2cf05f66d2030a17",
+   "name": {
+    "text": "Efficient Robotic Bee IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Bee IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_BEE_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "fb7a761d715d2c3c73a7d01411e61f4237e4f7633cc9f4db2cf05f66d2030a17",
+   "name": {
+    "text": "Efficient Robotic Bee V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Bee V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_BEE_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "fb7a761d715d2c3c73a7d01411e61f4237e4f7633cc9f4db2cf05f66d2030a17",
+   "name": {
+    "text": "Efficient Robotic Bee VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Bee VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_BEE_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "fb7a761d715d2c3c73a7d01411e61f4237e4f7633cc9f4db2cf05f66d2030a17",
+   "name": {
+    "text": "Efficient Robotic Bee VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Bee VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_BEE_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "fb7a761d715d2c3c73a7d01411e61f4237e4f7633cc9f4db2cf05f66d2030a17",
+   "name": {
+    "text": "Efficient Robotic Bee VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Bee VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_BEE_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "fb7a761d715d2c3c73a7d01411e61f4237e4f7633cc9f4db2cf05f66d2030a17",
+   "name": {
+    "text": "Efficient Robotic Bee IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Bee IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_BEE_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "929fa8cd84ac125021d6201a148a9e862c0b772c48477b06c19145c4a673aa24",
+   "name": {
+    "text": "Lucky Mutant Bee I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Bee I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_BEE_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "929fa8cd84ac125021d6201a148a9e862c0b772c48477b06c19145c4a673aa24",
+   "name": {
+    "text": "Lucky Mutant Bee II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Bee II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_BEE_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "929fa8cd84ac125021d6201a148a9e862c0b772c48477b06c19145c4a673aa24",
+   "name": {
+    "text": "Lucky Mutant Bee III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Bee III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_BEE_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "929fa8cd84ac125021d6201a148a9e862c0b772c48477b06c19145c4a673aa24",
+   "name": {
+    "text": "Lucky Mutant Bee IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Bee IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_BEE_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "929fa8cd84ac125021d6201a148a9e862c0b772c48477b06c19145c4a673aa24",
+   "name": {
+    "text": "Lucky Mutant Bee V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Bee V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_BEE_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "929fa8cd84ac125021d6201a148a9e862c0b772c48477b06c19145c4a673aa24",
+   "name": {
+    "text": "Lucky Mutant Bee VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Bee VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_BEE_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "929fa8cd84ac125021d6201a148a9e862c0b772c48477b06c19145c4a673aa24",
+   "name": {
+    "text": "Lucky Mutant Bee VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Bee VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_BEE_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "929fa8cd84ac125021d6201a148a9e862c0b772c48477b06c19145c4a673aa24",
+   "name": {
+    "text": "Lucky Mutant Bee VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Bee VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_BEE_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "929fa8cd84ac125021d6201a148a9e862c0b772c48477b06c19145c4a673aa24",
+   "name": {
+    "text": "Lucky Mutant Bee IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Bee IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_BEE_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "2ea2ba84c8c91dcb28af56a36dd49a1e51c3557e853f5d3777877758737b5557",
+   "name": {
+    "text": "Cloner Robotic Bee I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Bee I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_BEE_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "2ea2ba84c8c91dcb28af56a36dd49a1e51c3557e853f5d3777877758737b5557",
+   "name": {
+    "text": "Cloner Robotic Bee II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Bee II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_BEE_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "2ea2ba84c8c91dcb28af56a36dd49a1e51c3557e853f5d3777877758737b5557",
+   "name": {
+    "text": "Cloner Robotic Bee III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Bee III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_BEE_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "2ea2ba84c8c91dcb28af56a36dd49a1e51c3557e853f5d3777877758737b5557",
+   "name": {
+    "text": "Cloner Robotic Bee IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Bee IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_BEE_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "2ea2ba84c8c91dcb28af56a36dd49a1e51c3557e853f5d3777877758737b5557",
+   "name": {
+    "text": "Cloner Robotic Bee V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Bee V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_BEE_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "2ea2ba84c8c91dcb28af56a36dd49a1e51c3557e853f5d3777877758737b5557",
+   "name": {
+    "text": "Cloner Robotic Bee VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Bee VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_BEE_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "2ea2ba84c8c91dcb28af56a36dd49a1e51c3557e853f5d3777877758737b5557",
+   "name": {
+    "text": "Cloner Robotic Bee VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Bee VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_BEE_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "2ea2ba84c8c91dcb28af56a36dd49a1e51c3557e853f5d3777877758737b5557",
+   "name": {
+    "text": "Cloner Robotic Bee VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Bee VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_BEE_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "2ea2ba84c8c91dcb28af56a36dd49a1e51c3557e853f5d3777877758737b5557",
+   "name": {
+    "text": "Cloner Robotic Bee IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Bee IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_GOLEM_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "ca14326aeac97f96189bb9969e7b955ec650d37b7c9790356ff09f32010f1ae0",
+   "name": {
+    "text": "Berserk Mutant Golem I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Golem I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_GOLEM_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "ca14326aeac97f96189bb9969e7b955ec650d37b7c9790356ff09f32010f1ae0",
+   "name": {
+    "text": "Berserk Mutant Golem II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Golem II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_GOLEM_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "ca14326aeac97f96189bb9969e7b955ec650d37b7c9790356ff09f32010f1ae0",
+   "name": {
+    "text": "Berserk Mutant Golem III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Golem III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_GOLEM_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "ca14326aeac97f96189bb9969e7b955ec650d37b7c9790356ff09f32010f1ae0",
+   "name": {
+    "text": "Berserk Mutant Golem IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Golem IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_GOLEM_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "ca14326aeac97f96189bb9969e7b955ec650d37b7c9790356ff09f32010f1ae0",
+   "name": {
+    "text": "Berserk Mutant Golem V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Golem V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_GOLEM_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "ca14326aeac97f96189bb9969e7b955ec650d37b7c9790356ff09f32010f1ae0",
+   "name": {
+    "text": "Berserk Mutant Golem VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Golem VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_GOLEM_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "ca14326aeac97f96189bb9969e7b955ec650d37b7c9790356ff09f32010f1ae0",
+   "name": {
+    "text": "Berserk Mutant Golem VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Golem VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_GOLEM_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "ca14326aeac97f96189bb9969e7b955ec650d37b7c9790356ff09f32010f1ae0",
+   "name": {
+    "text": "Berserk Mutant Golem VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Golem VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_GOLEM_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "ca14326aeac97f96189bb9969e7b955ec650d37b7c9790356ff09f32010f1ae0",
+   "name": {
+    "text": "Berserk Mutant Golem IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Golem IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_GOLEM_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "1bfb3534baf81dc3f82feffbcd1c9ae33fac7dcc8291d2ee43d819d5a9b61",
+   "name": {
+    "text": "Robotic Accelerator Golem I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Accelerator Golem I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_GOLEM_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "1bfb3534baf81dc3f82feffbcd1c9ae33fac7dcc8291d2ee43d819d5a9b61",
+   "name": {
+    "text": "Robotic Accelerator Golem II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Accelerator Golem II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_GOLEM_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "1bfb3534baf81dc3f82feffbcd1c9ae33fac7dcc8291d2ee43d819d5a9b61",
+   "name": {
+    "text": "Robotic Accelerator Golem III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Accelerator Golem III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_GOLEM_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "1bfb3534baf81dc3f82feffbcd1c9ae33fac7dcc8291d2ee43d819d5a9b61",
+   "name": {
+    "text": "Robotic Accelerator Golem IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Accelerator Golem IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_GOLEM_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "1bfb3534baf81dc3f82feffbcd1c9ae33fac7dcc8291d2ee43d819d5a9b61",
+   "name": {
+    "text": "Robotic Accelerator Golem V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Accelerator Golem V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_GOLEM_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "1bfb3534baf81dc3f82feffbcd1c9ae33fac7dcc8291d2ee43d819d5a9b61",
+   "name": {
+    "text": "Robotic Accelerator Golem VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Accelerator Golem VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_GOLEM_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "1bfb3534baf81dc3f82feffbcd1c9ae33fac7dcc8291d2ee43d819d5a9b61",
+   "name": {
+    "text": "Robotic Accelerator Golem VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Accelerator Golem VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_GOLEM_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "1bfb3534baf81dc3f82feffbcd1c9ae33fac7dcc8291d2ee43d819d5a9b61",
+   "name": {
+    "text": "Robotic Accelerator Golem VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Accelerator Golem VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_GOLEM_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "1bfb3534baf81dc3f82feffbcd1c9ae33fac7dcc8291d2ee43d819d5a9b61",
+   "name": {
+    "text": "Robotic Accelerator Golem IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Accelerator Golem IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_GOLEM_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "562f0e9a738265c75bdd92b9e2e02377fec9f3b027086a0dec273bbdf6798be",
+   "name": {
+    "text": "Intelligent Mutant Golem I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Golem I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_GOLEM_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "562f0e9a738265c75bdd92b9e2e02377fec9f3b027086a0dec273bbdf6798be",
+   "name": {
+    "text": "Intelligent Mutant Golem II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Golem II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_GOLEM_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "562f0e9a738265c75bdd92b9e2e02377fec9f3b027086a0dec273bbdf6798be",
+   "name": {
+    "text": "Intelligent Mutant Golem III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Golem III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_GOLEM_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "562f0e9a738265c75bdd92b9e2e02377fec9f3b027086a0dec273bbdf6798be",
+   "name": {
+    "text": "Intelligent Mutant Golem IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Golem IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_GOLEM_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "562f0e9a738265c75bdd92b9e2e02377fec9f3b027086a0dec273bbdf6798be",
+   "name": {
+    "text": "Intelligent Mutant Golem V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Golem V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_GOLEM_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "562f0e9a738265c75bdd92b9e2e02377fec9f3b027086a0dec273bbdf6798be",
+   "name": {
+    "text": "Intelligent Mutant Golem VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Golem VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_GOLEM_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "562f0e9a738265c75bdd92b9e2e02377fec9f3b027086a0dec273bbdf6798be",
+   "name": {
+    "text": "Intelligent Mutant Golem VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Golem VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_GOLEM_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "562f0e9a738265c75bdd92b9e2e02377fec9f3b027086a0dec273bbdf6798be",
+   "name": {
+    "text": "Intelligent Mutant Golem VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Golem VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_GOLEM_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "562f0e9a738265c75bdd92b9e2e02377fec9f3b027086a0dec273bbdf6798be",
+   "name": {
+    "text": "Intelligent Mutant Golem IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Golem IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_GOLEM_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "6d351a4ef45749565514d22f48e9695005a582b9ddbbbc444647ff0b056f4ffa",
+   "name": {
+    "text": "Efficient Robotic Golem I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Golem I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_GOLEM_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "6d351a4ef45749565514d22f48e9695005a582b9ddbbbc444647ff0b056f4ffa",
+   "name": {
+    "text": "Efficient Robotic Golem II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Golem II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_GOLEM_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "6d351a4ef45749565514d22f48e9695005a582b9ddbbbc444647ff0b056f4ffa",
+   "name": {
+    "text": "Efficient Robotic Golem III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Golem III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_GOLEM_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "6d351a4ef45749565514d22f48e9695005a582b9ddbbbc444647ff0b056f4ffa",
+   "name": {
+    "text": "Efficient Robotic Golem IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Golem IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_GOLEM_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "6d351a4ef45749565514d22f48e9695005a582b9ddbbbc444647ff0b056f4ffa",
+   "name": {
+    "text": "Efficient Robotic Golem V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Golem V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_GOLEM_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "6d351a4ef45749565514d22f48e9695005a582b9ddbbbc444647ff0b056f4ffa",
+   "name": {
+    "text": "Efficient Robotic Golem VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Golem VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_GOLEM_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "6d351a4ef45749565514d22f48e9695005a582b9ddbbbc444647ff0b056f4ffa",
+   "name": {
+    "text": "Efficient Robotic Golem VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Golem VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_GOLEM_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "6d351a4ef45749565514d22f48e9695005a582b9ddbbbc444647ff0b056f4ffa",
+   "name": {
+    "text": "Efficient Robotic Golem VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Golem VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_GOLEM_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "6d351a4ef45749565514d22f48e9695005a582b9ddbbbc444647ff0b056f4ffa",
+   "name": {
+    "text": "Efficient Robotic Golem IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Golem IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LOCK_GOLEM_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "ef6e7a9c941e71bbfeb9ccdf91119ed7868bef05e661b1e14d3e34a9b17088d9",
+   "name": {
+    "text": "Lucky Mutant Golem I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Golem I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LOCK_GOLEM_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "ef6e7a9c941e71bbfeb9ccdf91119ed7868bef05e661b1e14d3e34a9b17088d9",
+   "name": {
+    "text": "Lucky Mutant Golem II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Golem II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LOCK_GOLEM_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "ef6e7a9c941e71bbfeb9ccdf91119ed7868bef05e661b1e14d3e34a9b17088d9",
+   "name": {
+    "text": "Lucky Mutant Golem III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Golem III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LOCK_GOLEM_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "ef6e7a9c941e71bbfeb9ccdf91119ed7868bef05e661b1e14d3e34a9b17088d9",
+   "name": {
+    "text": "Lucky Mutant Golem IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Golem IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LOCK_GOLEM_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "ef6e7a9c941e71bbfeb9ccdf91119ed7868bef05e661b1e14d3e34a9b17088d9",
+   "name": {
+    "text": "Lucky Mutant Golem V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Golem V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LOCK_GOLEM_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "ef6e7a9c941e71bbfeb9ccdf91119ed7868bef05e661b1e14d3e34a9b17088d9",
+   "name": {
+    "text": "Lucky Mutant Golem VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Golem VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LOCK_GOLEM_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "ef6e7a9c941e71bbfeb9ccdf91119ed7868bef05e661b1e14d3e34a9b17088d9",
+   "name": {
+    "text": "Lucky Mutant Golem VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Golem VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LOCK_GOLEM_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "ef6e7a9c941e71bbfeb9ccdf91119ed7868bef05e661b1e14d3e34a9b17088d9",
+   "name": {
+    "text": "Lucky Mutant Golem VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Golem VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LOCK_GOLEM_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "ef6e7a9c941e71bbfeb9ccdf91119ed7868bef05e661b1e14d3e34a9b17088d9",
+   "name": {
+    "text": "Lucky Mutant Golem IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Golem IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_GOLEM_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "ec4a74ac2d0ceff89157ad16121b6bcb2b5e5e694b460a27d3b9944f368c17ce",
+   "name": {
+    "text": "Cloner Robotic Golem I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Golem I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_GOLEM_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "ec4a74ac2d0ceff89157ad16121b6bcb2b5e5e694b460a27d3b9944f368c17ce",
+   "name": {
+    "text": "Cloner Robotic Golem II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Golem II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_GOLEM_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "ec4a74ac2d0ceff89157ad16121b6bcb2b5e5e694b460a27d3b9944f368c17ce",
+   "name": {
+    "text": "Cloner Robotic Golem III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Golem III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_GOLEM_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "ec4a74ac2d0ceff89157ad16121b6bcb2b5e5e694b460a27d3b9944f368c17ce",
+   "name": {
+    "text": "Cloner Robotic Golem IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Golem IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_GOLEM_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "ec4a74ac2d0ceff89157ad16121b6bcb2b5e5e694b460a27d3b9944f368c17ce",
+   "name": {
+    "text": "Cloner Robotic Golem V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Golem V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_GOLEM_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "ec4a74ac2d0ceff89157ad16121b6bcb2b5e5e694b460a27d3b9944f368c17ce",
+   "name": {
+    "text": "Cloner Robotic Golem VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Golem VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_GOLEM_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "ec4a74ac2d0ceff89157ad16121b6bcb2b5e5e694b460a27d3b9944f368c17ce",
+   "name": {
+    "text": "Cloner Robotic Golem VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Golem VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_GOLEM_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "ec4a74ac2d0ceff89157ad16121b6bcb2b5e5e694b460a27d3b9944f368c17ce",
+   "name": {
+    "text": "Cloner Robotic Golem VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Golem VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_GOLEM_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "ec4a74ac2d0ceff89157ad16121b6bcb2b5e5e694b460a27d3b9944f368c17ce",
+   "name": {
+    "text": "Cloner Robotic Golem IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Golem IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_ZOMBIE_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "5c23fd70d0eaff52461f0708c616aa671b495865972297b56689088318f4258e",
+   "name": {
+    "text": "Berserk Mutant Zombie I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Zombie I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_ZOMBIE_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "5c23fd70d0eaff52461f0708c616aa671b495865972297b56689088318f4258e",
+   "name": {
+    "text": "Berserk Mutant Zombie II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Zombie II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_ZOMBIE_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "5c23fd70d0eaff52461f0708c616aa671b495865972297b56689088318f4258e",
+   "name": {
+    "text": "Berserk Mutant Zombie III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Zombie III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_ZOMBIE_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "5c23fd70d0eaff52461f0708c616aa671b495865972297b56689088318f4258e",
+   "name": {
+    "text": "Berserk Mutant Zombie IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Zombie IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_ZOMBIE_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "5c23fd70d0eaff52461f0708c616aa671b495865972297b56689088318f4258e",
+   "name": {
+    "text": "Berserk Mutant Zombie V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Zombie V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_ZOMBIE_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "5c23fd70d0eaff52461f0708c616aa671b495865972297b56689088318f4258e",
+   "name": {
+    "text": "Berserk Mutant Zombie VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Zombie VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_ZOMBIE_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "5c23fd70d0eaff52461f0708c616aa671b495865972297b56689088318f4258e",
+   "name": {
+    "text": "Berserk Mutant Zombie VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Zombie VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_ZOMBIE_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "5c23fd70d0eaff52461f0708c616aa671b495865972297b56689088318f4258e",
+   "name": {
+    "text": "Berserk Mutant Zombie VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Zombie VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_BERSERK_ZOMBIE_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "5c23fd70d0eaff52461f0708c616aa671b495865972297b56689088318f4258e",
+   "name": {
+    "text": "Berserk Mutant Zombie IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Berserk Mutant Zombie IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_ZOMBIE_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "a2f620381658c9d7f9a1d861198277b9e86ba9e0293a5d2d722d8ec926642d99",
+   "name": {
+    "text": "Robotic Zombie Accelerator I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Zombie Accelerator I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_ZOMBIE_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "a2f620381658c9d7f9a1d861198277b9e86ba9e0293a5d2d722d8ec926642d99",
+   "name": {
+    "text": "Robotic Zombie Accelerator II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Zombie Accelerator II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_ZOMBIE_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "a2f620381658c9d7f9a1d861198277b9e86ba9e0293a5d2d722d8ec926642d99",
+   "name": {
+    "text": "Robotic Zombie Accelerator III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Zombie Accelerator III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_ZOMBIE_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "a2f620381658c9d7f9a1d861198277b9e86ba9e0293a5d2d722d8ec926642d99",
+   "name": {
+    "text": "Robotic Zombie Accelerator IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Zombie Accelerator IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_ZOMBIE_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "a2f620381658c9d7f9a1d861198277b9e86ba9e0293a5d2d722d8ec926642d99",
+   "name": {
+    "text": "Robotic Zombie Accelerator V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Zombie Accelerator V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_ZOMBIE_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "a2f620381658c9d7f9a1d861198277b9e86ba9e0293a5d2d722d8ec926642d99",
+   "name": {
+    "text": "Robotic Zombie Accelerator VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Zombie Accelerator VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_ZOMBIE_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "a2f620381658c9d7f9a1d861198277b9e86ba9e0293a5d2d722d8ec926642d99",
+   "name": {
+    "text": "Robotic Zombie Accelerator VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Zombie Accelerator VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_ZOMBIE_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "a2f620381658c9d7f9a1d861198277b9e86ba9e0293a5d2d722d8ec926642d99",
+   "name": {
+    "text": "Robotic Zombie Accelerator VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Zombie Accelerator VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_ACCELERATION_ZOMBIE_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "a2f620381658c9d7f9a1d861198277b9e86ba9e0293a5d2d722d8ec926642d99",
+   "name": {
+    "text": "Robotic Zombie Accelerator IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Robotic Zombie Accelerator IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_ZOMBIE_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "deffe193e441b71d59b8f3db2256355a1203dc478b1d587c4fb3e110b116a653",
+   "name": {
+    "text": "Intelligent Mutant Zombie I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Zombie I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_ZOMBIE_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "deffe193e441b71d59b8f3db2256355a1203dc478b1d587c4fb3e110b116a653",
+   "name": {
+    "text": "Intelligent Mutant Zombie II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Zombie II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_ZOMBIE_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "deffe193e441b71d59b8f3db2256355a1203dc478b1d587c4fb3e110b116a653",
+   "name": {
+    "text": "Intelligent Mutant Zombie III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Zombie III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_ZOMBIE_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "deffe193e441b71d59b8f3db2256355a1203dc478b1d587c4fb3e110b116a653",
+   "name": {
+    "text": "Intelligent Mutant Zombie IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Zombie IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_ZOMBIE_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "deffe193e441b71d59b8f3db2256355a1203dc478b1d587c4fb3e110b116a653",
+   "name": {
+    "text": "Intelligent Mutant Zombie V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Zombie V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_ZOMBIE_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "deffe193e441b71d59b8f3db2256355a1203dc478b1d587c4fb3e110b116a653",
+   "name": {
+    "text": "Intelligent Mutant Zombie VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Zombie VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_ZOMBIE_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "deffe193e441b71d59b8f3db2256355a1203dc478b1d587c4fb3e110b116a653",
+   "name": {
+    "text": "Intelligent Mutant Zombie VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Zombie VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_ZOMBIE_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "deffe193e441b71d59b8f3db2256355a1203dc478b1d587c4fb3e110b116a653",
+   "name": {
+    "text": "Intelligent Mutant Zombie VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Zombie VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_INTELLIGENCE_ZOMBIE_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "deffe193e441b71d59b8f3db2256355a1203dc478b1d587c4fb3e110b116a653",
+   "name": {
+    "text": "Intelligent Mutant Zombie IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Intelligent Mutant Zombie IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_ZOMBIE_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "c14b277ddbc58c4880d9a57b11eeacab9da856e9e28bf61593ede7ce539184d",
+   "name": {
+    "text": "Efficient Robotic Zombie I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Zombie I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_ZOMBIE_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "c14b277ddbc58c4880d9a57b11eeacab9da856e9e28bf61593ede7ce539184d",
+   "name": {
+    "text": "Efficient Robotic Zombie II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Zombie II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_ZOMBIE_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "c14b277ddbc58c4880d9a57b11eeacab9da856e9e28bf61593ede7ce539184d",
+   "name": {
+    "text": "Efficient Robotic Zombie III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Zombie III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_ZOMBIE_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "c14b277ddbc58c4880d9a57b11eeacab9da856e9e28bf61593ede7ce539184d",
+   "name": {
+    "text": "Efficient Robotic Zombie IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Zombie IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_ZOMBIE_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "c14b277ddbc58c4880d9a57b11eeacab9da856e9e28bf61593ede7ce539184d",
+   "name": {
+    "text": "Efficient Robotic Zombie V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Zombie V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_ZOMBIE_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "c14b277ddbc58c4880d9a57b11eeacab9da856e9e28bf61593ede7ce539184d",
+   "name": {
+    "text": "Efficient Robotic Zombie VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Zombie VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_ZOMBIE_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "c14b277ddbc58c4880d9a57b11eeacab9da856e9e28bf61593ede7ce539184d",
+   "name": {
+    "text": "Efficient Robotic Zombie VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Zombie VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_ZOMBIE_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "c14b277ddbc58c4880d9a57b11eeacab9da856e9e28bf61593ede7ce539184d",
+   "name": {
+    "text": "Efficient Robotic Zombie VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Zombie VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_EFFICIENCY_ZOMBIE_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "c14b277ddbc58c4880d9a57b11eeacab9da856e9e28bf61593ede7ce539184d",
+   "name": {
+    "text": "Efficient Robotic Zombie IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Efficient Robotic Zombie IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_ZOMBIE_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "f644c8f36e21d5ea95624928e3f35a2b4949ce75b2fa68ccd2bc84d9ada0cb7",
+   "name": {
+    "text": "Lucky Mutant Zombie I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Zombie I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_ZOMBIE_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "f644c8f36e21d5ea95624928e3f35a2b4949ce75b2fa68ccd2bc84d9ada0cb7",
+   "name": {
+    "text": "Lucky Mutant Zombie II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Zombie II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_ZOMBIE_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "f644c8f36e21d5ea95624928e3f35a2b4949ce75b2fa68ccd2bc84d9ada0cb7",
+   "name": {
+    "text": "Lucky Mutant Zombie III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Zombie III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_ZOMBIE_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "f644c8f36e21d5ea95624928e3f35a2b4949ce75b2fa68ccd2bc84d9ada0cb7",
+   "name": {
+    "text": "Lucky Mutant Zombie IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Zombie IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_ZOMBIE_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "f644c8f36e21d5ea95624928e3f35a2b4949ce75b2fa68ccd2bc84d9ada0cb7",
+   "name": {
+    "text": "Lucky Mutant Zombie V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Zombie V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_ZOMBIE_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "f644c8f36e21d5ea95624928e3f35a2b4949ce75b2fa68ccd2bc84d9ada0cb7",
+   "name": {
+    "text": "Lucky Mutant Zombie VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Zombie VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_ZOMBIE_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "f644c8f36e21d5ea95624928e3f35a2b4949ce75b2fa68ccd2bc84d9ada0cb7",
+   "name": {
+    "text": "Lucky Mutant Zombie VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Zombie VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_ZOMBIE_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "f644c8f36e21d5ea95624928e3f35a2b4949ce75b2fa68ccd2bc84d9ada0cb7",
+   "name": {
+    "text": "Lucky Mutant Zombie VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Zombie VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_LUCK_ZOMBIE_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "f644c8f36e21d5ea95624928e3f35a2b4949ce75b2fa68ccd2bc84d9ada0cb7",
+   "name": {
+    "text": "Lucky Mutant Zombie IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lucky Mutant Zombie IX",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_ZOMBIE_I": {
+   "base": "PLAYER_HEAD",
+   "texture": "6f35ac5534b1bf1ab96be198e6aceac1a36112d86863d0a637f865839d2bb4a6",
+   "name": {
+    "text": "Cloner Robotic Zombie I",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Zombie I",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_ZOMBIE_II": {
+   "base": "PLAYER_HEAD",
+   "texture": "6f35ac5534b1bf1ab96be198e6aceac1a36112d86863d0a637f865839d2bb4a6",
+   "name": {
+    "text": "Cloner Robotic Zombie II",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Zombie II",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_ZOMBIE_III": {
+   "base": "PLAYER_HEAD",
+   "texture": "6f35ac5534b1bf1ab96be198e6aceac1a36112d86863d0a637f865839d2bb4a6",
+   "name": {
+    "text": "Cloner Robotic Zombie III",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Zombie III",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_ZOMBIE_IV": {
+   "base": "PLAYER_HEAD",
+   "texture": "6f35ac5534b1bf1ab96be198e6aceac1a36112d86863d0a637f865839d2bb4a6",
+   "name": {
+    "text": "Cloner Robotic Zombie IV",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Zombie IV",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_ZOMBIE_V": {
+   "base": "PLAYER_HEAD",
+   "texture": "6f35ac5534b1bf1ab96be198e6aceac1a36112d86863d0a637f865839d2bb4a6",
+   "name": {
+    "text": "Cloner Robotic Zombie V",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Zombie V",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_ZOMBIE_VI": {
+   "base": "PLAYER_HEAD",
+   "texture": "6f35ac5534b1bf1ab96be198e6aceac1a36112d86863d0a637f865839d2bb4a6",
+   "name": {
+    "text": "Cloner Robotic Zombie VI",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Zombie VI",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_ZOMBIE_VII": {
+   "base": "PLAYER_HEAD",
+   "texture": "6f35ac5534b1bf1ab96be198e6aceac1a36112d86863d0a637f865839d2bb4a6",
+   "name": {
+    "text": "Cloner Robotic Zombie VII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Zombie VII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_ZOMBIE_VIII": {
+   "base": "PLAYER_HEAD",
+   "texture": "6f35ac5534b1bf1ab96be198e6aceac1a36112d86863d0a637f865839d2bb4a6",
+   "name": {
+    "text": "Cloner Robotic Zombie VIII",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Zombie VIII",
+    "color": 5635925
+   }
+  },
+  "SUPREME_CLONING_ZOMBIE_IX": {
+   "base": "PLAYER_HEAD",
+   "texture": "6f35ac5534b1bf1ab96be198e6aceac1a36112d86863d0a637f865839d2bb4a6",
+   "name": {
+    "text": "Cloner Robotic Zombie IX",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cloner Robotic Zombie IX",
+    "color": 5635925
+   }
   }
  },
  "groups": {
@@ -19370,6 +21314,312 @@
     null,
     null
    ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "supreme_techmob",
+   "out": "SUPREME_ACCELERATION_BEE_I",
+   "grid": [
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANCIENT_RUNE_FIRE"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    },
+    {
+     "item": "HONEYCOMB"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "supreme_techmob",
+   "out": "SUPREME_ACCELERATION_GOLEM_I",
+   "grid": [
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANCIENT_RUNE_FIRE"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    },
+    {
+     "item": "POPPY"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "supreme_techmob",
+   "out": "SUPREME_ACCELERATION_ZOMBIE_I",
+   "grid": [
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANCIENT_RUNE_FIRE"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    },
+    {
+     "item": "ROTTEN_FLESH"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "supreme_techmob",
+   "out": "SUPREME_CLONING_BEE_I",
+   "grid": [
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANCIENT_RUNE_RAINBOW"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    },
+    {
+     "item": "HONEYCOMB"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "supreme_techmob",
+   "out": "SUPREME_CLONING_GOLEM_I",
+   "grid": [
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANCIENT_RUNE_RAINBOW"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    },
+    {
+     "item": "POPPY"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "supreme_techmob",
+   "out": "SUPREME_CLONING_ZOMBIE_I",
+   "grid": [
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANCIENT_RUNE_RAINBOW"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    },
+    {
+     "item": "ROTTEN_FLESH"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "supreme_techmob",
+   "out": "SUPREME_EFFICIENCY_BEE_I",
+   "grid": [
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANCIENT_RUNE_LIGHTNING"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    },
+    {
+     "item": "HONEYCOMB"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "supreme_techmob",
+   "out": "SUPREME_EFFICIENCY_GOLEM_I",
+   "grid": [
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANCIENT_RUNE_LIGHTNING"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    },
+    {
+     "item": "POPPY"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "supreme_techmob",
+   "out": "SUPREME_EFFICIENCY_ZOMBIE_I",
+   "grid": [
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANCIENT_RUNE_LIGHTNING"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    },
+    {
+     "item": "ROTTEN_FLESH"
+    },
+    {
+     "sf": "SUPREME_SYNTHETIC_RUBY"
+    }
+   ]
   }
  ],
  "researches": [
@@ -20059,19 +22309,19 @@
     "capacity": 1000,
     "energy": 200,
     "speed": 1,
-    "class": "ProduceCollector"
+    "class": "MobTechCollector"
    },
    "SUPREME_MOB_TECH_COLLECTOR_MACHINE_II": {
     "capacity": 1000,
     "energy": 200,
     "speed": 1,
-    "class": "ProduceCollector"
+    "class": "MobTechCollector"
    },
    "SUPREME_MOB_TECH_COLLECTOR_MACHINE_III": {
     "capacity": 1000,
     "energy": 200,
     "speed": 1,
-    "class": "ProduceCollector"
+    "class": "MobTechCollector"
    },
    "SUPREME_TECH_MUTATION_I": {
     "capacity": 500,
@@ -20095,19 +22345,19 @@
     "capacity": 500,
     "energy": 500,
     "speed": 1,
-    "class": "AutoEnchanter"
+    "class": "TechRobotic"
    },
    "SUPREME_TECH_ROBOTIC_II": {
     "capacity": 500,
     "energy": 500,
     "speed": 1,
-    "class": "AutoEnchanter"
+    "class": "TechRobotic"
    },
    "SUPREME_TECH_ROBOTIC_III": {
     "capacity": 500,
     "energy": 500,
     "speed": 1,
-    "class": "AutoEnchanter"
+    "class": "TechRobotic"
    },
    "SUPREME_TECH_GENERATOR": {
     "capacity": 40000,
@@ -25095,6 +27345,1464 @@
        "count": 1
       }
      ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_SIMPLE_BEE"
+      },
+      {
+       "sf": "SUPREME_GENE_BERSERK"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_I",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_I"
+      },
+      {
+       "sf": "SUPREME_BERSERK_BEE_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_II"
+      },
+      {
+       "sf": "SUPREME_BERSERK_BEE_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_III"
+      },
+      {
+       "sf": "SUPREME_BERSERK_BEE_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_IV"
+      },
+      {
+       "sf": "SUPREME_BERSERK_BEE_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_V"
+      },
+      {
+       "sf": "SUPREME_BERSERK_BEE_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_VI"
+      },
+      {
+       "sf": "SUPREME_BERSERK_BEE_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_VII"
+      },
+      {
+       "sf": "SUPREME_BERSERK_BEE_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_VIII"
+      },
+      {
+       "sf": "SUPREME_BERSERK_BEE_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_BEE_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_SIMPLE_BEE"
+      },
+      {
+       "sf": "SUPREME_GENE_INTELLIGENCE"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_I",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_I"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_II"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_III"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_IV"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_V"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_VI"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_VII"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_VIII"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_BEE_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_SIMPLE_BEE"
+      },
+      {
+       "sf": "SUPREME_GENE_LUCK"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_BEE_I",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_BEE_I"
+      },
+      {
+       "sf": "SUPREME_LUCK_BEE_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_BEE_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_BEE_II"
+      },
+      {
+       "sf": "SUPREME_LUCK_BEE_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_BEE_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_BEE_III"
+      },
+      {
+       "sf": "SUPREME_LUCK_BEE_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_BEE_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_BEE_IV"
+      },
+      {
+       "sf": "SUPREME_LUCK_BEE_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_BEE_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_BEE_V"
+      },
+      {
+       "sf": "SUPREME_LUCK_BEE_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_BEE_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_BEE_VI"
+      },
+      {
+       "sf": "SUPREME_LUCK_BEE_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_BEE_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_BEE_VII"
+      },
+      {
+       "sf": "SUPREME_LUCK_BEE_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_BEE_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_BEE_VIII"
+      },
+      {
+       "sf": "SUPREME_LUCK_BEE_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_BEE_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_SIMPLE_GOLEM"
+      },
+      {
+       "sf": "SUPREME_GENE_BERSERK"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_I",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_I"
+      },
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_II"
+      },
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_III"
+      },
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_IV"
+      },
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_V"
+      },
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_VI"
+      },
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_VII"
+      },
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_VIII"
+      },
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_GOLEM_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_SIMPLE_GOLEM"
+      },
+      {
+       "sf": "SUPREME_GENE_INTELLIGENCE"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_I",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_I"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_II"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_III"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_IV"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_V"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_VI"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_VII"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_VIII"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_GOLEM_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_SIMPLE_GOLEM"
+      },
+      {
+       "sf": "SUPREME_GENE_LUCK"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_I",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_I"
+      },
+      {
+       "sf": "SUPREME_LOCK_GOLEM_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_II"
+      },
+      {
+       "sf": "SUPREME_LOCK_GOLEM_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_III"
+      },
+      {
+       "sf": "SUPREME_LOCK_GOLEM_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_IV"
+      },
+      {
+       "sf": "SUPREME_LOCK_GOLEM_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_V"
+      },
+      {
+       "sf": "SUPREME_LOCK_GOLEM_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_VI"
+      },
+      {
+       "sf": "SUPREME_LOCK_GOLEM_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_VII"
+      },
+      {
+       "sf": "SUPREME_LOCK_GOLEM_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_VIII"
+      },
+      {
+       "sf": "SUPREME_LOCK_GOLEM_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LOCK_GOLEM_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_SIMPLE_ZOMBIE"
+      },
+      {
+       "sf": "SUPREME_GENE_BERSERK"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_I",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_I"
+      },
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_II"
+      },
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_III"
+      },
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_IV"
+      },
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_V"
+      },
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_VI"
+      },
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_VII"
+      },
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 25,
+     "in": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_VIII"
+      },
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_BERSERK_ZOMBIE_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_SIMPLE_ZOMBIE"
+      },
+      {
+       "sf": "SUPREME_GENE_INTELLIGENCE"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_I",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_I"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_II"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_III"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_IV"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_V"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_VI"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_VII"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_VIII"
+      },
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_INTELLIGENCE_ZOMBIE_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_SIMPLE_ZOMBIE"
+      },
+      {
+       "sf": "SUPREME_GENE_LUCK"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_I",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_I"
+      },
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_II"
+      },
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_III"
+      },
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_IV"
+      },
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_V"
+      },
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_VI"
+      },
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_VII"
+      },
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "chance": 20,
+     "in": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_VIII"
+      },
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_LUCK_ZOMBIE_IX",
+       "count": 1
+      }
+     ]
     }
    ],
    "TechGenerator": [
@@ -26674,6 +30382,1016 @@
       {
        "sf": "REINFORCED_PLATE",
        "count": 4
+      }
+     ]
+    }
+   ],
+   "TechRobotic": [
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_BEE_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_BEE_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_BEE_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_BEE_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_BEE_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_BEE_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_BEE_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_BEE_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_BEE_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_BEE_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_BEE_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_BEE_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_BEE_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_BEE_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_BEE_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_BEE_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_BEE_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_BEE_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_GOLEM_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_GOLEM_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_GOLEM_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_ACCELERATION_ZOMBIE_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_EFFICIENCY_ZOMBIE_IX",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_I"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_II",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_II"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_III",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_III"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_IV",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_IV"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_V",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_V"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_VI",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_VI"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_VII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_VII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_VIII",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_VIII"
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_CLONING_ZOMBIE_IX",
+       "count": 1
       }
      ]
     }

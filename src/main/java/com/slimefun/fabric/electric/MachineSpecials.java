@@ -111,6 +111,11 @@ final class MachineSpecials {
             // (1 same-spin / 16 off-spin per point, 1000 points -> tier-2 zot).
             case "ZotOverloader" -> level.dimension() == net.minecraft.world.level.Level.END
                     && zotOverload(state);
+            // Supreme MobTech Collector: 15s craft consuming one EMPTY_MOBTECH; requires
+            // a living mob (bee/golem/zombie) within tier range 3/6/9 blocks and REMOVES
+            // the mob at completion, producing the matching tier-0 SIMPLE card
+            // (upstream MobTechCollector.isAnimalNearby -> n.remove()).
+            case "MobTechCollector" -> mobTechCollect(level, pos, id, state);
             default -> false;
         };
     }
@@ -1159,5 +1164,68 @@ final class MachineSpecials {
                         ? bi.getBlock().defaultBlockState()
                         : Blocks.IRON_BLOCK.defaultBlockState()));
         return true;
+    }
+
+    private static boolean mobTechCollect(ServerLevel level, String posKey, String id, CompoundTag state) {
+        int range = id.endsWith("_III") ? 9 : id.endsWith("_II") ? 6 : 3;
+        String[] p = posKey.split(";");
+        if (p.length != 4) return false;
+        BlockPos pos = new BlockPos(Integer.parseInt(p[p.length - 3]), Integer.parseInt(p[p.length - 2]),
+                Integer.parseInt(p[p.length - 1]));
+        int progress = state.getIntOr("progress", 0);
+        String producing = state.getStringOr("mt_producing", "");
+        if (progress > 0) {
+            if (progress + 1 >= 30) { // 15s at 2 machine ticks/s
+                var mob = findCollectorMob(level, pos, range, producing);
+                if (mob != null) {
+                    mob.discard();
+                    give(state, com.slimefun.fabric.SlimefunItems.stack(producing));
+                }
+                state.putInt("progress", 0);
+                state.putString("mt_producing", "");
+            } else {
+                state.putInt("progress", progress + 1);
+            }
+            return true;
+        }
+        // start: scan for a mob in range first (upstream order: mob match drives the
+        // recipe), then consume one EMPTY_MOBTECH from the input inventory
+        for (String card : new String[]{"SUPREME_SIMPLE_BEE", "SUPREME_SIMPLE_GOLEM", "SUPREME_SIMPLE_ZOMBIE"}) {
+            if (findCollectorMob(level, pos, range, card) != null && takeOneOf(state, "SUPREME_EMPTY_MOBTECH")) {
+                state.putString("mt_producing", card);
+                state.putInt("progress", 1);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static net.minecraft.world.entity.LivingEntity findCollectorMob(ServerLevel level, BlockPos pos,
+            int range, String card) {
+        var box = new net.minecraft.world.phys.AABB(pos).inflate(range);
+        if ("SUPREME_SIMPLE_BEE".equals(card)) {
+            var list = level.getEntitiesOfClass(net.minecraft.world.entity.animal.bee.Bee.class, box);
+            return list.isEmpty() ? null : list.get(0);
+        }
+        if ("SUPREME_SIMPLE_GOLEM".equals(card)) {
+            var list = level.getEntitiesOfClass(net.minecraft.world.entity.animal.golem.IronGolem.class, box);
+            return list.isEmpty() ? null : list.get(0);
+        }
+        var list = level.getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, box);
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    private static boolean takeOneOf(CompoundTag state, String sfId) {
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (!stack.isEmpty() && sfId.equals(com.slimefun.fabric.SlimefunItems.idOf(stack))) {
+                stack.shrink(1);
+                Electric.writeSlot(inv, i, stack);
+                state.put("in", inv);
+                return true;
+            }
+        }
+        return false;
     }
 }

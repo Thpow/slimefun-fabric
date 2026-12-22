@@ -65,7 +65,20 @@ public final class Electric {
 
     public record GenCfg(int production, int capacity, String kind, int day, int night, boolean litexDims) {}
 
-    public record MRecipe(int seconds, List<Ingredient> in, List<Ingredient> out) {}
+    /** Upstream TechMutation upgradeLuck: tier I x1, II x2, III x4 (from machine lore). */
+    private static int luckOf(String id) {
+        if (id.endsWith("_III")) return 4;
+        if (id.endsWith("_II")) return 2;
+        return 1;
+    }
+
+    public record MRecipe(int seconds, List<Ingredient> in, List<Ingredient> out, int chance) {
+        // chance: percent probability the output is produced at completion (upstream
+        // supreme TechMutation-style recipes); failure consumes inputs with no output
+        public MRecipe(int seconds, List<Ingredient> in, List<Ingredient> out) {
+            this(seconds, in, out, 100);
+        }
+    }
 
     public record Fuel(Ingredient item, TagKey<net.minecraft.world.item.Item> tag, Ingredient byproduct,
             int seconds) {}
@@ -114,7 +127,7 @@ public final class Electric {
                 // generators etc.) run continuously with no input — matchesMultiset
                 // of an empty want-list trivially matches.
                 if (!outs.isEmpty() && (!ins.isEmpty() || r.has("passive"))) {
-                    list.add(new MRecipe(r.get("seconds").getAsInt(), ins, outs));
+                    list.add(new MRecipe(r.get("seconds").getAsInt(), ins, outs, r.has("chance") ? r.get("chance").getAsInt() : 100));
                 }
             }
             CLASS_RECIPES.put(en.getKey(), list);
@@ -752,6 +765,16 @@ public final class Electric {
             state.putInt("progress_max", recipe.seconds() * 2); // 1 machine tick = 0.5s
             int progress = state.getIntOr("progress", 0) + cfg.speed();
             if (progress >= recipe.seconds() * 2) {
+                // upstream supreme TechMutation chance recipes: failure consumes inputs,
+                // produces nothing (upgradeLuck tier multiplier handled via cfg.speed-independent luck)
+                if (recipe.chance() < 100) {
+                    int effChance = recipe.chance() * luckOf(id);
+                    if (level.getRandom().nextInt(100) >= Math.min(100, effChance)) {
+                        state.putInt("progress", 0);
+                        state.putInt("active", -1);
+                        return true;
+                    }
+                }
                 // upstream supreme weighted outputs: exactly one output is chosen
                 // weighted-random per craft when weights are present
                 boolean weighted = recipe.out().stream().anyMatch(o -> o.weight() > 0);
@@ -963,7 +986,7 @@ public final class Electric {
                 .orElse(new CompoundTag());
     }
 
-    private static void writeSlot(ListTag list, int i, ItemStack stack) {
+    static void writeSlot(ListTag list, int i, ItemStack stack) {
         while (list.size() <= i) {
             list.add(new CompoundTag());
         }

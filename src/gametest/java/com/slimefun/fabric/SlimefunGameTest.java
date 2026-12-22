@@ -6377,4 +6377,39 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest(maxTicks = 40)
+    public void supremeMobTechCollectorHarvestsMob(GameTestHelper helper) throws ReflectiveOperationException {
+        // upstream MobTechCollector: EMPTY_MOBTECH + nearby bee -> tier-0 SIMPLE_BEE card,
+        // mob removed at completion (15s = 30 machine ticks)
+        var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickMachine",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class,
+                String.class, com.slimefun.fabric.electric.Electric.MachineCfg.class);
+        tick.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String id = "MOB_TECH_COLLECTOR_MACHINE";
+        // machine pos key carries the scan center coordinates in its tail
+        BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
+        String posKey = "dim;" + origin.getX() + ";" + origin.getY() + ";" + origin.getZ();
+        storage.clearMachineState(posKey);
+        var state = storage.machineState(posKey);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("SUPREME_EMPTY_MOBTECH")));
+        state.put("in", in);
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        var bee = helper.spawn(net.minecraft.world.entity.EntityTypes.BEE, new BlockPos(2, 2, 3));
+        for (int i = 0; i < 31; i++) {
+            Boolean r = (boolean) tick.invoke(null, storage, helper.getLevel(), posKey, id, cfg);
+            if (i < 30) helper.assertTrue(r, "collector stalled at i=" + i);
+        }
+        var out = state.getListOrEmpty("out");
+        helper.assertTrue(!out.isEmpty(), "collector produced nothing; progress="
+                + state.getIntOr("progress", -1) + " producing=" + state.getStringOr("mt_producing", ""));
+        var output = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
+        helper.assertTrue("SUPREME_SIMPLE_BEE".equals(SlimefunItems.idOf(output)),
+                "wrong card: " + SlimefunItems.idOf(output));
+        helper.assertTrue(bee.isRemoved() || !bee.isAlive(), "collector should consume the bee at completion");
+        helper.succeed();
+    }
+
 }
