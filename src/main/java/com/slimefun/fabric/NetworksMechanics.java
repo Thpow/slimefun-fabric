@@ -328,23 +328,30 @@ public final class NetworksMechanics implements ModInitializer {
         processNodes(server);
     }
 
+    private static final java.util.List<String> TICKED_NODE_IDS = java.util.List.of(
+            "NTW_CONTROLLER", "NTW_IMPORT", "NTW_EXPORT", "NTW_VACUUM",
+            "NTW_TRASH", "NTW_GRID", "NTW_CRAFTING_GRID", TX, RX, "NTW_POWER_DISPLAY",
+            "NTW_AUTO_CRAFTER", "NTW_AUTO_CRAFTER_WITHHOLDING", "NTW_GRABBER", "NTW_PUSHER",
+            "NTW_VANILLA_GRABBER", "NTW_VANILLA_PUSHER", "NTW_CAPACITOR_1", "NTW_CAPACITOR_2",
+            "NTW_CONTROL_X", "NTW_CONTROL_V",
+            "NTW_CAPACITOR_3", "NTW_CAPACITOR_4");
+
     static void processNodes(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
-        for (Map.Entry<String, String> e : blocks.entrySet()) {
-            String id = e.getValue();
-            switch (id) {
-                case "NTW_CONTROLLER", "NTW_IMPORT", "NTW_EXPORT", "NTW_VACUUM",
-                        "NTW_TRASH", "NTW_GRID", "NTW_CRAFTING_GRID", TX, RX, "NTW_POWER_DISPLAY",
-                        "NTW_AUTO_CRAFTER", "NTW_AUTO_CRAFTER_WITHHOLDING", "NTW_GRABBER", "NTW_PUSHER",
-                        "NTW_VANILLA_GRABBER", "NTW_VANILLA_PUSHER", "NTW_CAPACITOR_1", "NTW_CAPACITOR_2",
-                        "NTW_CONTROL_X", "NTW_CONTROL_V",
-                        "NTW_CAPACITOR_3", "NTW_CAPACITOR_4" -> {
-                }
-                default -> {
-                    continue;
-                }
+        // indexed per-id scan: iterating the full tracked-block map every slimefun
+        // tick was O(all placed blocks) and dominated the server thread once tests
+        // accumulated thousands of blocks (jstack-verified)
+        java.util.Set<String> keys = new java.util.HashSet<>();
+        for (String nodeId : TICKED_NODE_IDS) {
+            keys.addAll(storage.keysWithId(nodeId));
+        }
+        for (String key : keys) {
+            String id = blocks.get(key);
+            if (id == null) {
+                continue;
             }
+            var e = java.util.Map.entry(key, id);
             if (SlimefunItems.disabledFor(server, id)
                     || SlimefunCommands.tickSkipped(e.getKey())) {
                 continue;
