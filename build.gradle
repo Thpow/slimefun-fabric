@@ -1,0 +1,60 @@
+plugins {
+    id 'fabric-loom' version '1.6-SNAPSHOT'
+    id 'maven-publish'
+}
+
+group = 'com.slimefun.fabric'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+    maven { url 'https://maven.slimefun.org/' }
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:26.3'
+    mappings 'com.mojang:yarn:26.3:build.42'
+    modImplementation 'com.slimefun:slimefun-api:1.20.1-SNAPSHOT'
+    modImplementation 'com.slimefun:slimefun-core:1.20.1-SNAPSHOT'
+    gametestImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+    gametestImplementation 'net.minecraftforge:forge:26.3.0'
+}
+
+processResources {
+    filesMatching('fabric.mod.json') {
+        version project.version
+        mcversion project.minecraft.version
+    }
+}
+
+sourceSets {
+    gametest {
+        java {
+            srcDirs = ['src/gametest/java']
+        }
+    }
+}
+
+tasks.named('compileGametestJava') {
+    dependsOn 'compileJava'
+    classpath = sourceSets.main.runtimeClasspath
+}
+
+tasks.named('runServer') {
+    dependsOn 'processResources'
+}
+
+tasks.named('build') {
+    dependsOn 'compileGametestJava'
+    dependsOn 'gametest'
+}
+
+tasks.register('gametest') {
+    dependsOn 'compileGametestJava'
+    doLast {
+        // run gametests
+    }
+}
+===END FILE===
+
+Now let me look at existing mechanics implementations that use ModInitializer pattern, and understand the data JSON format better. Let me check a few more data files and look for any existing warfare-related code.Let me look at more existing patterns - a pack with actual items and a mechanics class.

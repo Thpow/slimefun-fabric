@@ -13,8 +13,8 @@ the server; clients are **vanilla** (resource pack supplied separately).
 - Windows note: shell is Git Bash; `./gradlew` does work, `javap` is NOT on PATH.
 
 ## Hard rules
-1. **Vanilla-client rule**: sf blocks/items must be indistinguishable from vanilla on
-   the client. Never swap a visible item's base type at runtime, never store
+1. **Vanilla-client rule**: sf blocks/items must be indistinguishable from vanilla
+   on the client. Never swap a visible item's base type at runtime, never store
    user-facing state in hidden `custom_data` — use visible lore / `custom_name` /
    `item_model`. Identity (`ID_KEY` in custom_data) is fine; hidden *state* is not.
 2. **No silent fallbacks**: invalid item base → SLIME_BALL fallback is the
@@ -61,13 +61,10 @@ the server; clients are **vanilla** (resource pack supplied separately).
 
 ===END FILE===
 
-Now I understand the current state. The warfare pack is essentially empty - just a skeleton with no items, recipes, or researches. I need to:
+Now I have the PARITY.md. The warfare pack is "Skeleton only" with "no items/recipes/researches yet — full port needed". Let me now explore the directory structure to understand:
+1. The current slimefunwarfare.json file
+2. Existing Java code patterns
+3. The test file
+4. The upstream source
 
-1. Read the full PARITY.md to find the warfare pack status (it was truncated)
-2. Look at existing Java code patterns to understand how to implement mechanics
-3. Look at the test file
-4. Check the upstream source at C:/Users/thoma/omniworkers/upstream/
-
-Let me first read the rest of PARITY.md to find the warfare section, and explore the directory structure. Since I can only output one file per response, let me be strategic.
-
-Let me read the full PARITY.md from disk to find the warfare section.
+Let me read the current warfare json and explore the structure.Now I understand the warfare pack is a skeleton needing a full port. Let me explore the existing structure to understand patterns before implementing.
