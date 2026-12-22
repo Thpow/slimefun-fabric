@@ -154,6 +154,7 @@ public final class SlimefunMod implements ModInitializer {
         new GalactifunMechanics().onInitialize();
         GalactifunSpace.register();
         new com.slimefun.fabric.addons.ClayTechMechanics().onInitialize();
+        new com.slimefun.fabric.addons.ClayTechRockets().onInitialize();
         new PotionExpansionMechanics().onInitialize();
         new CrystamaeHistoriaMechanics().onInitialize();
         new SoundMufflerMechanics().onInitialize();

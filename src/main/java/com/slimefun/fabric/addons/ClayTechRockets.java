@@ -1,0 +1,205 @@
+package com.slimefun.fabric.addons;
+
+import com.slimefun.fabric.SlimefunBlocks;
+import com.slimefun.fabric.SlimefunItems;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.regex.Pattern;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * ClayTech rocket travel. Upstream RocketLauncherListener: right-click the launcher
+ * GUI with a fueled rocket, 10-second countdown, then teleport to the target planet
+ * (player base if set, else a random safe location), consuming fuel = 25 + planet
+ * distance and the launcher itself (it is re-given as an item).
+ * Deviations: no chest-menu planet picker — overworld launches go to the moon,
+ * launches anywhere else return to the overworld; the moon is slimefun:the_moon
+ * shared with galactifun; planet bases are not ported.
+ */
+public final class ClayTechRockets implements ModInitializer {
+
+    private static final Pattern FUEL_LORE = Pattern.compile("^Current Fuel Level: (\\d+)/(\\d+)$");
+    private static final String ROCKET_LAUNCHER = "CT_ROCKET_LAUNCHER";
+
+    private record PendingLaunch(UUID player, long launchTick, String targetDim, int cost) {}
+
+    private static final Map<UUID, PendingLaunch> PENDING = new HashMap<>();
+    private static final Map<UUID, Integer> COUNTDOWN = new HashMap<>();
+
+    @Override
+    public void onInitialize() {
+        UseBlockCallback.EVENT.register(ClayTechRockets::onUseBlock);
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % 20 == 0) {
+                tickCountdowns(server);
+            }
+        });
+    }
+
+    private static InteractionResult onUseBlock(
+            net.minecraft.world.entity.player.Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer serverPlayer)) {
+            return InteractionResult.PASS;
+        }
+        String id = SlimefunBlocks.idAt(level, hit.getBlockPos());
+        if (!ROCKET_LAUNCHER.equals(id)) {
+            return InteractionResult.PASS;
+        }
+        ItemStack held = serverPlayer.getItemInHand(hand);
+        String heldId = SlimefunItems.idOf(held);
+        if (heldId == null || !heldId.matches("CT_ROCKET_\\d+")) {
+            serverPlayer.sendSystemMessage(Component.literal("Hold a fueled rocket to launch."));
+            return InteractionResult.SUCCESS;
+        }
+        int[] fuel = fuelOf(held);
+        if (fuel == null) {
+            serverPlayer.sendSystemMessage(Component.literal("This rocket has no fuel gauge."));
+            return InteractionResult.SUCCESS;
+        }
+        ServerLevel serverLevel = (ServerLevel) level;
+        boolean inOverworld = serverLevel.dimension() == Level.OVERWORLD;
+        String targetDim = inOverworld ? "slimefun:the_moon" : "minecraft:overworld";
+        // upstream fuel cost: 25 + distance; earth distance 0, moon distance 100 -> 125
+        int cost = 125;
+        if (fuel[0] < cost) {
+            serverPlayer.sendSystemMessage(Component.literal(
+                    "Not enough fuel: need " + cost + ", have " + fuel[0] + "."));
+            return InteractionResult.SUCCESS;
+        }
+        if (PENDING.containsKey(serverPlayer.getUUID())) {
+            return InteractionResult.SUCCESS;
+        }
+        PENDING.put(serverPlayer.getUUID(), new PendingLaunch(
+                serverPlayer.getUUID(), serverLevel.getServer().getTickCount() + 200, targetDim, cost));
+        COUNTDOWN.put(serverPlayer.getUUID(), 10);
+        serverPlayer.sendSystemMessage(Component.literal("Rocket launch in 10 seconds..."));
+        return InteractionResult.SUCCESS;
+    }
+
+    private static void tickCountdowns(net.minecraft.server.MinecraftServer server) {
+        for (PendingLaunch launch : new ArrayList<>(PENDING.values())) {
+            ServerPlayer player = server.getPlayerList().getPlayer(launch.player());
+            if (player == null) {
+                PENDING.remove(launch.player());
+                COUNTDOWN.remove(launch.player());
+                continue;
+            }
+            ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
+            String heldId = SlimefunItems.idOf(held);
+            if (heldId == null || !heldId.matches("CT_ROCKET_\\d+")) {
+                player.sendSystemMessage(Component.literal("Launch aborted: rocket no longer in hand."));
+                PENDING.remove(launch.player());
+                COUNTDOWN.remove(launch.player());
+                continue;
+            }
+            long remaining = (launch.launchTick() - server.getTickCount()) / 20;
+            Integer last = COUNTDOWN.get(launch.player());
+            if (remaining > 0) {
+                if (last == null || last != (int) remaining) {
+                    COUNTDOWN.put(launch.player(), (int) remaining);
+                    player.sendSystemMessage(Component.literal("Launch in " + remaining + "..."));
+                }
+                continue;
+            }
+            PENDING.remove(launch.player());
+            COUNTDOWN.remove(launch.player());
+            launch(player, held, launch);
+        }
+    }
+
+    private static void launch(ServerPlayer player, ItemStack rocket, PendingLaunch launch) {
+        var server = player.level().getServer();
+        ServerLevel target = null;
+        for (ServerLevel level : server.getAllLevels()) {
+            if (level.dimension().identifier().toString().equals(launch.targetDim())) {
+                target = level;
+                break;
+            }
+        }
+        if (target == null) {
+            player.sendSystemMessage(Component.literal("Target planet dimension is not loaded."));
+            return;
+        }
+        // consume the launcher block under the player-crosshair: upstream destroys it
+        // and re-gives it as an item
+        BlockPos launcherPos = findLauncherNearby(player);
+        if (launcherPos != null) {
+            player.level().setBlock(launcherPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            var launcherItem = SlimefunItems.stack(ROCKET_LAUNCHER);
+            if (!launcherItem.isEmpty() && !player.getInventory().add(launcherItem)) {
+                player.drop(launcherItem, false, net.minecraft.util.Prediction.SERVER_ONLY);
+            }
+        }
+        // upstream: random safe location at the highest block within 10000 blocks
+        int x = target.getRandom().nextInt(20000) - 10000;
+        int z = target.getRandom().nextInt(20000) - 10000;
+        BlockPos surface = target.getHeightmapPos(
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 128, z));
+        player.teleportTo(target, surface.getX() + 0.5, surface.getY() + 1, surface.getZ() + 0.5,
+                java.util.Set.of(), player.getYRot(), player.getXRot(), true);
+        // deduct fuel, rewriting the visible lore line
+        int[] fuel = fuelOf(rocket);
+        if (fuel != null) {
+            rewriteFuel(rocket, Math.max(0, fuel[0] - launch.cost()), fuel[1]);
+        }
+        player.sendSystemMessage(Component.literal("Rocket arrived."));
+    }
+
+    private static BlockPos findLauncherNearby(ServerPlayer player) {
+        BlockPos center = player.blockPosition();
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dy = -3; dy <= 3; dy++) {
+                for (int dz = -3; dz <= 3; dz++) {
+                    BlockPos pos = center.offset(dx, dy, dz);
+                    if (ROCKET_LAUNCHER.equals(SlimefunBlocks.idAt(player.level(), pos))) {
+                        return pos;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static int[] fuelOf(ItemStack rocket) {
+        var lore = rocket.get(DataComponents.LORE);
+        if (lore == null) {
+            return null;
+        }
+        for (var line : lore.lines()) {
+            var m = FUEL_LORE.matcher(line.getString());
+            if (m.matches()) {
+                return new int[]{Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2))};
+            }
+        }
+        return null;
+    }
+
+    private static void rewriteFuel(ItemStack rocket, int now, int max) {
+        var lore = rocket.get(DataComponents.LORE);
+        List<Component> lines = new ArrayList<>();
+        for (var line : lore.lines()) {
+            if (FUEL_LORE.matcher(line.getString()).matches()) {
+                lines.add(Component.literal("Current Fuel Level: " + now + "/" + max));
+            } else {
+                lines.add(line);
+            }
+        }
+        rocket.set(DataComponents.LORE, new ItemLore(lines));
+    }
+}
