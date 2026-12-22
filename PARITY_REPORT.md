@@ -28,12 +28,16 @@
 
 ## Honest remaining (nothing load-bearing)
 - litex UU-crafter shaped-pattern GUI — recipes all craftable; auto-crafter covers automation (accepted deviation)
-- crystamae 45-slot configurator chest menu — interact-driven covers all 4 stave slots (cosmetic)
+- crystamae 45-slot configurator chest menu — interact-driven covers all 4 stave slots (cosmetic; the post-parity GUI revamp replaces all machine menus anyway, so recreating the upstream chest menu now would be discarded work)
 - cultivation display-entity growth visuals (cosmetic)
-- galactifun observatory single-block deviation + alien behavior polish
 - slimechem element-specific depth verification
 - dynatech automation upgrade polish
-- mobcapturer ignore-list config
 - infinity mob simulation edge details
 
-**Not claiming full parity** per the mandate — the above list is what stands between here and the claim.
+**Resolved since the first draft of this report**: galactifun observatory now upstream-exact (multiblock structure required: piston columns capped with iron blocks; selector filters ≤0.25 light-years using KM_PER_LY normalization and skips ADVANCED-knowledge worlds); mobcapturer ignored-mobs list implemented (pack-level ignored_mobs json, case-insensitive protection matching upstream config semantics); villagerutil locked-trade confirmation flow implemented upstream-exact (clickable /resetvillager chat command, pending-reset resolution, lodestone+enchant sounds); networks remotes/probe/crayon/quantum-workbench + foxy remote controller + extratools vaporizer/concrete-factory/gold-transmuter all upstream-exact with behavioral tests.
+
+**Build infrastructure findings** (velocity-critical, affects all future verification):
+- `-Dslimefun.gametest=true` never reached the test JVM (loom's named `gametest` run ≠ fabric's `gameTest` run config — the vmArgs were dead config since their introduction). Lucky-block worldgen ran in test chunks and player-save suppression mixins were inactive in every build to date.
+- fabric's harness deleted the entire test world every build (`deleteGameTestRunDir`), forcing regeneration of ~20k chunks scattered at coordinates in the millions per run — the dominant build cost. Now disabled; slimefun block data is wiped once at startup instead, so orphaned machines never tick.
+
+**Not claiming full parity** per the mandate — the above list is what stands between here and the claim. All remaining items are cosmetic or verification-depth; nothing load-bearing.
