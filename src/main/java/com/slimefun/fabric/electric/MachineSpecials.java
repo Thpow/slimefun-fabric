@@ -1507,7 +1507,7 @@ public final class MachineSpecials {
             var recipe = level.getServer().getRecipeManager()
                     .getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, input, level);
             if (recipe.isEmpty()) continue;
-            ItemStack result = recipe.get().value().assemble(input, level.registryAccess());
+            ItemStack result = recipe.get().value().assemble(input);
             if (result.isEmpty()) continue;
             stack.shrink(1);
             Electric.writeSlot(inv, i, stack);
