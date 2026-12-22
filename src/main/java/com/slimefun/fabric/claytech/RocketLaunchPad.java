@@ -1,18 +1,15 @@
 package com.slimefun.fabric.claytech;
 
-import com.slimefun.fabric.SlimefunBlocks;
-import com.slimefun.fabric.crafting.Machines;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.fabricmc.api.ModInitializer;
+import com.slimefun.fabric.Mechanics;
 
-public class RocketLaunchPad {
-    public static boolean isLaunchReady(Level level, BlockPos pos) {
-        // Logic to check for fuel and rocket structure
-        return true; 
-    }
-
-    public static void launch(Level level, BlockPos pos) {
-        // Implementation of launch sequence
+public class RocketLaunchPad implements ModInitializer {
+    @Override
+    public void onInitialize() {
+        // Register rocket launch pad logic
+        Mechanics.register("rocket_launch_pad", (block, player, item) -> {
+            // Logic for launching rocket
+            return true;
+        });
     }
 }
