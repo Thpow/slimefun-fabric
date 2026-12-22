@@ -101,6 +101,10 @@ final class MachineSpecials {
             // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
             case "ClayCobblestoneGenerator" -> runTimed(state, 1,
                     () -> give(state, new ItemStack(Items.COBBLESTONE)));
+            // DynaTech BarbedWire: whitelisted hostile entities within 9 blocks get velocity
+            // normalize(blockPos - entityPos) * 10 every machine tick (upstream BarbedWire.tick —
+            // including the toward-the-wire direction upstream actually uses).
+            case "BarbedWire" -> barbedWire(level, pos);
             // DynaTech WeatherController: sunflower/lilac/creeper-head in the input (not consumed)
             // sets clear/rain/thunder for 1200 ticks when not already in that state
             // (upstream WeatherController.tick). 26.3 weather API is per-level WeatherData.
@@ -1463,6 +1467,33 @@ final class MachineSpecials {
 
     private static void addSingularity(String input, String output, int amount) {
         SINGULARITY_INPUTS.put(input, new Object[]{output, amount});
+    }
+
+    private static final java.util.Set<String> BARBED_WIRE_WHITELIST = java.util.Set.of(
+            "arrow", "blaze", "cave_spider", "creeper", "dragon_fireball", "drowned", "elder_guardian",
+            "ender_dragon", "enderman", "endermite", "evoker", "fireball", "ghast", "giant", "guardian",
+            "hoglin", "husk", "illusioner", "magma_cube", "phantom", "piglin", "piglin_brute", "pillager",
+            "ravager", "shulker", "shulker_bullet", "silverfish", "skeleton", "slime", "small_fireball",
+            "spider", "stray", "vex", "vindicator", "warden", "witch", "wither", "wither_skeleton");
+
+    private static boolean barbedWire(ServerLevel level, String pos) {
+        BlockPos p = Electric.blockPos(pos);
+        boolean any = false;
+        for (var entity : level.getEntities((net.minecraft.world.entity.Entity) null,
+                new net.minecraft.world.phys.AABB(p).inflate(9))) {
+            String typeId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                    .getKey(entity.getType()).getPath();
+            if (!BARBED_WIRE_WHITELIST.contains(typeId)) continue;
+            double dx = p.getX() + 0.5 - entity.getX();
+            double dy = p.getY() + 0.5 - entity.getY();
+            double dz = p.getZ() + 0.5 - entity.getZ();
+            double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (len < 1.0e-4) continue;
+            double force = 10;
+            entity.setDeltaMovement(dx / len * force, dy / len * force, dz / len * force);
+            any = true;
+        }
+        return any;
     }
 
     private static boolean weatherControl(ServerLevel level, CompoundTag state) {
