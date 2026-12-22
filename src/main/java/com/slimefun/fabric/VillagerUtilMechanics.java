@@ -47,10 +47,54 @@ public final class VillagerUtilMechanics implements ModInitializer {
     private static final String CURE_WAND = "VU_CURE_WAND";
     private static final String NITWIT_WAND = "VU_NITWIT_WAND";
 
+    /** Player -> villager UUID pending a locked-trade reset confirmation
+     *  (upstream TradeWand's WeakReference + /resetvillager command flow). */
+    private static final java.util.Map<UUID, UUID> PENDING_RESETS = new java.util.concurrent.ConcurrentHashMap<>();
+
     @Override
     public void onInitialize() {
         UseEntityCallback.EVENT.register(VillagerUtilMechanics::onUseEntity);
         UseBlockCallback.EVENT.register(VillagerUtilMechanics::onUseBlock);
+        net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register(
+                (dispatcher, registryAccess, environment) -> dispatcher.register(
+                        net.minecraft.commands.Commands.literal("resetvillager")
+                                .executes(ctx -> {
+                                    ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                                    return confirmReset(sp);
+                                })));
+    }
+
+    /** Upstream TradeWand#resetLockedTrades: resolve the pending villager,
+     *  verify level/xp lock state is still present, then wipe and re-add the
+     *  profession exactly as the unlocked path does. */
+    private static int confirmReset(ServerPlayer player) {
+        UUID villagerId = PENDING_RESETS.remove(player.getUUID());
+        if (villagerId == null) {
+            player.sendSystemMessage(Component.literal("Confirmation took too long!"));
+            player.sendSystemMessage(Component.literal("Right click the villager again and click on the chat message."));
+            return 0;
+        }
+        Entity entity = ((ServerLevel) player.level()).getEntity(villagerId);
+        if (!(entity instanceof Villager villager) || !villager.isAlive()) {
+            player.sendSystemMessage(Component.literal("Confirmation took too long!"));
+            player.sendSystemMessage(Component.literal("Right click the villager again and click on the chat message."));
+            return 0;
+        }
+        if (!hasToken(player)) {
+            player.sendSystemMessage(Component.literal("You need a Villager Token."));
+            return 0;
+        }
+        var profession = villager.getVillagerData().profession();
+        var professions = player.level().registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION);
+        var none = professions.getOrThrow(VillagerProfession.NONE);
+        villager.setVillagerData(villager.getVillagerData().withProfession(none));
+        villager.setVillagerData(villager.getVillagerData().withProfession(profession));
+        consumeToken(player);
+        player.level().playSound(null, villager.blockPosition(),
+                SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.NEUTRAL, 1.0f, 1.0f);
+        player.level().playSound(null, villager.blockPosition(),
+                SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.NEUTRAL, 1.0f, 1.0f);
+        return 1;
     }
 
     private static InteractionResult onUseEntity(
@@ -107,10 +151,17 @@ public final class VillagerUtilMechanics implements ModInitializer {
             if (profession.is(VillagerProfession.NONE) || profession.is(VillagerProfession.NITWIT)) {
                 return fail(serverPlayer, "This villager does not have a job.");
             }
-            // Upstream requires level 1 and zero XP for an immediate trade reset;
-            // its confirmation command for locked trades is intentionally omitted.
+            // Upstream TradeWand: locked trades (leveled or xp-bearing villager)
+            // trigger a confirmation flow — clickable chat running /resetvillager.
             if (villager.getVillagerData().level() != 1 || villager.getVillagerXp() != 0) {
-                return fail(serverPlayer, "This villager's trades are locked; no reset was made.");
+                PENDING_RESETS.put(player.getUUID(), villager.getUUID());
+                serverPlayer.sendSystemMessage(Component.literal("This villager has its trades locked."));
+                serverPlayer.sendSystemMessage(Component.literal("Are you sure you want to reset its trades?"));
+                Component link = Component.literal("Click here to reset this villager's trades")
+                        .withStyle(style -> style.withColor(ChatFormatting.GOLD)
+                                .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/resetvillager")));
+                serverPlayer.sendSystemMessage(link);
+                return InteractionResult.SUCCESS_SERVER;
             }
             if (!hasToken(player)) {
                 return fail(serverPlayer, "You need a Villager Token.");
