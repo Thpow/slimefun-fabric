@@ -195,6 +195,10 @@ public final class SlimefunMod implements ModInitializer {
                         var rules = server.getGameRules();
                         rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS, false, server);
                         rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MONSTERS, false, server);
+                        // accumulated test-structure chunks tick forever across batches;
+                        // random ticks (crop/fire/ice) are the dominant per-chunk cost and
+                        // no test depends on them (growth tests invoke logic directly)
+                        rules.set(net.minecraft.world.level.gamerules.GameRules.RANDOM_TICK_SPEED, 0, server);
                         // Defense-in-depth: even with spawning off, leaked test entities
                         // (summon-spell mobs, capture targets, collector bees) accumulate
                         // across 50 parallel structures and the mobcap scan cost explodes.
