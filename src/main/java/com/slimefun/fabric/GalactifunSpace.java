@@ -200,6 +200,10 @@ public final class GalactifunSpace {
                     }
                     // upstream Martian spawn: full iron armor + iron sword, and a
                     // 1/64 chance of the red-named "The Zerix" variant
+                    if ("MOON_COW".equals(alien.id())) {
+                        // upstream MoonCow: drops moon cheese every 5 minutes
+                        CHEESE_DUE.put(mob.getUUID(), System.currentTimeMillis() + 5 * 60 * 1000L);
+                    }
                     if ("MARTIAN".equals(alien.id())) {
                         if (level.getRandom().nextDouble() <= 0.015625) {
                             mob.setCustomName(net.minecraft.network.chat.Component.literal("The Zerix")
@@ -248,6 +252,36 @@ public final class GalactifunSpace {
                             zv.getX(), zv.getY() + 0.5, zv.getZ(), trade.result().copy()));
                     break;
                 }
+            }
+        }
+    }
+
+    private static final java.util.Map<java.util.UUID, Long> CHEESE_DUE = new java.util.HashMap<>();
+
+    private static void tickMoonCheese(net.minecraft.server.MinecraftServer server) {
+        if (CHEESE_DUE.isEmpty() || server.getTickCount() % 100 != 0) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        for (var entry : new java.util.ArrayList<>(CHEESE_DUE.entrySet())) {
+            if (entry.getValue() > now) {
+                continue;
+            }
+            boolean found = false;
+            for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+                if (level.getEntity(entry.getKey()) instanceof net.minecraft.world.entity.LivingEntity cow) {
+                    found = true;
+                    var cheese = SlimefunItems.stack("GF_MOON_CHEESE");
+                    if (!cheese.isEmpty()) {
+                        level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level,
+                                cow.getX(), cow.getY() + 0.5, cow.getZ(), cheese));
+                    }
+                    CHEESE_DUE.put(entry.getKey(), now + 5 * 60 * 1000L);
+                    break;
+                }
+            }
+            if (!found) {
+                CHEESE_DUE.remove(entry.getKey());
             }
         }
     }
@@ -532,6 +566,7 @@ public final class GalactifunSpace {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             tickLaunches(server);
             tickTrades(server);
+            tickMoonCheese(server);
             GalactifunKnowledge.tick();
             for (ServerLevel level : server.getAllLevels()) {
                 tickPads(level);
