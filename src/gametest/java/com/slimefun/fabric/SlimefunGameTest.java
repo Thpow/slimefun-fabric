@@ -6267,4 +6267,14 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void supremeCoreFabricatorCompactsMaterials(GameTestHelper helper) throws ReflectiveOperationException {
+        // upstream: ElectricCoreFabricator compacts 3x3 slots of max-stack materials
+        // (192x cobblestone for core stone) into one core item in 15s base
+        warfareProcess(helper, "SUPREME_ELECTRIC_CORE_I", 30, "SUPREME_CORE_STONE", 1,
+                new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COBBLESTONE, 64),
+                new ItemStack(Items.COBBLESTONE, 64));
+        helper.succeed();
+    }
+
 }
