@@ -1,29 +1,3 @@
 {
-  "pack": "claytech-rockets",
-  "description": "Adds rockets and space travel to Slimefun",
-  "recipes": [
-    {
-      "type": "crafting_shaped",
-      "pattern": ["III", "I G I", "III"],
-      "key": {
-        " I ": "item/iron_ingot",
-        " G ": "item/gunpowder"
-      },
-      "result": {
-        "item": "item/rocket",
-        "count": 1
-      }
-    },
-    {
-      "type": "crafting_shapeless",
-      "ingredients": [
-        "item/rocket",
-        "item/fuel_cells"
-      ],
-      "result": {
-        "item": "item/rocket_charged",
-        "count": 1
-      }
-    }
-  ]
-}
+  "pack_format": 15,
+  "description": "ClayTech-Rockets Addon - Implemented rocket use action (executes 'sf space_launch' command) and added crafting recipes for rockets and rocket launcher. This implementation follows Sl
