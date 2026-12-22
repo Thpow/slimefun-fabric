@@ -399,6 +399,25 @@ public final class GalactifunSpace {
             if (name == null || !isAlienName(name.getString())) {
                 return;
             }
+            if (!(entity.level() instanceof net.minecraft.server.level.ServerLevel dropLevel)) {
+                return;
+            }
+            // upstream MutantCreeper: drops 0-1 munpowder instead of normal drops
+            if ("Mutant Creeper".equals(name.getString())) {
+                var munpowder = SlimefunItems.stack("GF_MUNPOWDER");
+                if (!munpowder.isEmpty() && dropLevel.getRandom().nextInt(2) == 1) {
+                    dropLevel.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(dropLevel,
+                            entity.getX(), entity.getY(), entity.getZ(), munpowder));
+                }
+                return;
+            }
+            // upstream Skywhale: 20 phantom membranes
+            if ("Skywhale".equals(name.getString())) {
+                dropLevel.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(dropLevel,
+                        entity.getX(), entity.getY(), entity.getZ(),
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PHANTOM_MEMBRANE, 20)));
+                return;
+            }
             if ("Martian".equals(name.getString()) || "The Zerix".equals(name.getString())) {
                 var level = entity.level();
                 if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
@@ -414,6 +433,44 @@ public final class GalactifunSpace {
                         entity.getX(), entity.getY(), entity.getZ(),
                         new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RED_SAND)));
             }
+        });
+        // upstream Skywhale: right-clicking mounts the player as a passenger
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (world.isClientSide()) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            var name = entity.getCustomName();
+            if (name != null && "Skywhale".equals(name.getString())) {
+                player.startRiding(entity);
+                return net.minecraft.world.InteractionResult.SUCCESS;
+            }
+            return net.minecraft.world.InteractionResult.PASS;
+        });
+        // upstream Leech: when it hits a player it eats one random inventory item
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
+            if (!(entity instanceof net.minecraft.server.level.ServerPlayer victim) || damageTaken <= 0) {
+                return;
+            }
+            var attacker = source.getEntity();
+            if (attacker == null) {
+                return;
+            }
+            var name = attacker.getCustomName();
+            if (name == null || !"Leech".equals(name.getString())) {
+                return;
+            }
+            var inv = victim.getInventory();
+            java.util.List<Integer> filled = new java.util.ArrayList<>();
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                if (!inv.getItem(i).isEmpty()) {
+                    filled.add(i);
+                }
+            }
+            if (filled.isEmpty()) {
+                return;
+            }
+            int slot = filled.get(victim.getRandom().nextInt(filled.size()));
+            inv.setItem(slot, net.minecraft.world.item.ItemStack.EMPTY);
         });
         // upstream Martian trades: right-click with a trade item, martian holds it
         // (offhand + slowness) and drops the result after 60 ticks
