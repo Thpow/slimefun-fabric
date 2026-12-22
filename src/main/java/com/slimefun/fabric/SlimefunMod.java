@@ -201,13 +201,18 @@ public final class SlimefunMod implements ModInitializer {
                         // Cull non-player entities beyond a budget every 100 ticks — test
                         // lifecycles are short-lived so a 5s horizon is invisible to them.
                         ServerTickEvents.END_SERVER_TICK.register(s -> {
-                            if (s.getTickCount() % 100 != 0) return;
+                            if (s.getTickCount() % 20 != 0) return;
                             for (var level : s.getAllLevels()) {
                                 int count = 0;
+                                int players = 0;
                                 java.util.List<net.minecraft.world.entity.Entity> excess = new java.util.ArrayList<>();
                                 for (var entity : level.getAllEntities()) {
-                                    if (entity instanceof net.minecraft.world.entity.player.Player) continue;
-                                    if (++count > 200) excess.add(entity);
+                                    if (entity instanceof net.minecraft.world.entity.player.Player) {
+                                        if (++players > 12 && "test-mock-player".equals(
+                                                entity.getName().getString())) excess.add(entity);
+                                        continue;
+                                    }
+                                    if (++count > 150) excess.add(entity);
                                 }
                                 excess.forEach(net.minecraft.world.entity.Entity::discard);
                             }
