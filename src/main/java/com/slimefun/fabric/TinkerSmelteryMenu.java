@@ -221,6 +221,24 @@ public final class TinkerSmelteryMenu extends AbstractContainerMenu {
             return storage.machineState(key);
         }
 
+        // broadcastChanges queries every slot every tick per open menu; rebuilding the
+        // info stacks each time was the dominant menu CPU cost (jstack-verified).
+        private int infoFingerprint = Integer.MIN_VALUE;
+        private ItemStack cachedLava = ItemStack.EMPTY;
+        private ItemStack cachedMetal = ItemStack.EMPTY;
+        private ItemStack cachedPurge = ItemStack.EMPTY;
+
+        private int fingerprint() {
+            CompoundTag state = state();
+            int lava = TinkerSmeltery.lava(state);
+            Map<String, Integer> metals = TinkerSmeltery.metals(state);
+            int h = lava * 31 + TinkerSmeltery.metalTotal(metals);
+            for (var e : metals.entrySet()) {
+                h = h * 31 + e.getKey().hashCode() + e.getValue();
+            }
+            return h;
+        }
+
         private static ItemStack named(net.minecraft.world.item.Item item, String name) {
             ItemStack stack = new ItemStack(item);
             stack.set(DataComponents.CUSTOM_NAME,
@@ -255,12 +273,23 @@ public final class TinkerSmelteryMenu extends AbstractContainerMenu {
             if (slotKey != null) {
                 return Electric.decodeStack(state().getCompoundOrEmpty(slotKey));
             }
+            if (slot == LAVA_INFO || slot == METAL_INFO || slot == PURGE_BUTTON) {
+                int fp = fingerprint();
+                if (fp != infoFingerprint) {
+                    infoFingerprint = fp;
+                    cachedLava = lavaInfo();
+                    cachedMetal = metalInfo();
+                    cachedPurge = named(Items.LAVA_BUCKET, "Purge Tank",
+                            List.of(text("Left click: remove the first metal", 0xaaaaaa),
+                                    text("Right click: clear all metals", 0xaaaaaa)));
+                }
+                return switch (slot) {
+                    case LAVA_INFO -> cachedLava;
+                    case METAL_INFO -> cachedMetal;
+                    default -> cachedPurge;
+                };
+            }
             return switch (slot) {
-                case LAVA_INFO -> lavaInfo();
-                case METAL_INFO -> metalInfo();
-                case PURGE_BUTTON -> named(Items.LAVA_BUCKET, "Purge Tank",
-                        List.of(text("Left click: remove the first metal", 0xaaaaaa),
-                                text("Right click: clear all metals", 0xaaaaaa)));
                 case ALLOY_BUTTON -> named(Items.BLAST_FURNACE, "Mix Alloys");
                 case POUR_BUTTON -> named(Items.BUCKET, "Pour Metal");
                 default -> border.copy();
