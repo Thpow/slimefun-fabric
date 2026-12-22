@@ -17,8 +17,8 @@ def readfiles(paths):
         fp = os.path.join(repo, p)
         if os.path.exists(fp):
             c = open(fp, encoding="utf-8", errors="replace").read()
-            if len(c) > 12000:
-                c = c[:12000] + "\n// ...TRUNCATED..."
+            if len(c) > 5000:
+                c = c[:5000] + "\n// ...TRUNCATED..."
             out.append("===CURRENT FILE: %s===\n" % p + c)
     return "\n\n".join(out)
 
@@ -86,11 +86,13 @@ def main():
     log("start")
     for it in range(maxiters):
         ctxfiles = re.findall(r"^CTX:\s*(\S+)", task, re.M)
-        ctx = readfiles(ctxfiles[:6])
+        ctx = readfiles(ctxfiles[:3])
         proto = ("CRITICAL OUTPUT RULES: begin your response directly with ===FILE: relative/path=== "
                  "then the full file content then ===END FILE===. No preamble, no analysis, no tool XML, "
                  "no markdown fences. ONE file per response. When the whole task is fully implemented, append ===DONE===.\n\n")
         prompt = proto + "TASK:\n" + task + "\n\nCONTEXT FILES:\n" + ctx
+        if len(prompt) > 26000:
+            prompt = prompt[:26000] + "\n// CONTEXT TRUNCATED"
         resp = llm(prompt)
         if resp is None:
             log("iter %d: llm failed, backing off" % it)
