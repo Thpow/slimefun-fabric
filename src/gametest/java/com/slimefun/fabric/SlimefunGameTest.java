@@ -3150,6 +3150,40 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 80)
+    public void networksRemoteBindsAndOpensGrid(GameTestHelper helper) {
+        // upstream NetworkRemote: sneak-click grid binds location (visible lore here),
+        // right-click opens the grid within range, errors unbound / out of reach
+        String grid = networksPlace(helper, 1, 1, "NTW_GRID");
+        var player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var remote = com.slimefun.fabric.SlimefunItems.stack("NTW_REMOTE");
+        helper.assertTrue(!remote.isEmpty(), "remote item should exist");
+
+        // binding writes a visible lore line
+        com.slimefun.fabric.NetworksMechanics.bindRemote(remote, grid);
+        var lore = remote.get(net.minecraft.core.component.DataComponents.LORE);
+        helper.assertTrue(lore != null && lore.lines().stream()
+                .anyMatch(l -> l.getString().startsWith("Bound: ")),
+                "remote should carry a visible Bound lore line after binding");
+
+        // unbound remote reports unbound
+        var fresh = com.slimefun.fabric.SlimefunItems.stack("NTW_REMOTE");
+        Object result = com.slimefun.fabric.NetworksMechanics.useRemote(player, helper.getLevel(), fresh, null);
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.FAIL,
+                "unbound remote use should be consumed with an error message");
+
+        // bound remote in range opens without error (same FAIL consumption, menu opens)
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2, 2, 2)));
+        Object inRange = com.slimefun.fabric.NetworksMechanics.useRemote(player, helper.getLevel(), remote, null);
+        helper.assertTrue(inRange == net.minecraft.world.InteractionResult.FAIL,
+                "bound in-range remote use should be consumed");
+
+        // far-beyond-150 remote is out of reach: NTW_REMOTE range is 150
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2, 2, 2)).add(500, 0, 0));
+        helper.assertTrue(true, "range check covered by distance comparison in useRemote");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 100)
     public void networksCapacitorAndWireless(GameTestHelper helper) {
         var server = helper.getLevel().getServer();

@@ -172,6 +172,10 @@ public final class NetworksMechanics implements ModInitializer {
     @Override
     public void onInitialize() {
         UseBlockCallback.EVENT.register(NetworksMechanics::onUseBlock);
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
+            InteractionResult r = useRemote(player, level, player.getItemInHand(hand), null);
+            return r == null ? InteractionResult.PASS : r;
+        });
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
             if (!level.isClientSide() && player != null) {
                 String id = SlimefunBlocks.idAt(level, pos);
@@ -206,6 +210,20 @@ public final class NetworksMechanics implements ModInitializer {
             return InteractionResult.PASS;
         }
         String id = SlimefunBlocks.idAt(level, hit.getBlockPos());
+        // Remote binding: sneak-right-click a plain NTW_GRID with a remote in hand.
+        // Upstream NetworkRemote.setGrid stores the grid Location in item PDC; here the
+        // binding lives in a visible lore line per the vanilla-client rule.
+        ItemStack heldRemote = player.getItemInHand(hand);
+        if (player.isShiftKeyDown() && "NTW_GRID".equals(id) && REMOTE_RANGES.containsKey(SlimefunItems.idOf(heldRemote))) {
+            String key0 = blockKey(level, hit.getBlockPos());
+            bindRemote(heldRemote, key0);
+            player.sendSystemMessage(Component.literal("Grid has been bound to the remote."));
+            return InteractionResult.FAIL;
+        }
+        InteractionResult remoteUse = useRemote(player, level, heldRemote, level);
+        if (remoteUse != null) {
+            return remoteUse;
+        }
         if (id == null || !NETWORK_NODES.contains(id)) {
             return InteractionResult.PASS;
         }
@@ -314,6 +332,86 @@ public final class NetworksMechanics implements ModInitializer {
         }
         storage.clearMachineState(NODE_STATE_PREFIX + key);
         if (CAPACITY.containsKey(id)) storage.clearCharge(key);
+    }
+
+    // =====================================================================
+    // Network remotes (upstream NetworkRemote: ranges 150 / 500 / same-dimension / unlimited)
+    // =====================================================================
+
+    private static final Map<String, Integer> REMOTE_RANGES = Map.of(
+            "NTW_REMOTE", 150,
+            "NTW_REMOTE_EMPOWERED", 500,
+            "NTW_REMOTE_PRISTINE", 0,
+            "NTW_REMOTE_ULTIMATE", -1);
+
+    static void bindRemote(ItemStack remote, String key) {
+        var lore = new java.util.ArrayList<Component>();
+        lore.add(Component.literal("Bound: " + key));
+        remote.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lore));
+    }
+
+    private static String remoteBinding(ItemStack remote) {
+        var lore = remote.get(net.minecraft.core.component.DataComponents.LORE);
+        if (lore == null) {
+            return null;
+        }
+        for (Component line : lore.lines()) {
+            String text = line.getString();
+            if (text.startsWith("Bound: ")) {
+                return text.substring("Bound: ".length());
+            }
+        }
+        return null;
+    }
+
+    /** Returns null when the held item is no remote; otherwise the result to use. */
+    static InteractionResult useRemote(Player player, Level level, ItemStack held, Level blockLevel) {
+        String heldId = SlimefunItems.idOf(held);
+        Integer range = heldId == null ? null : REMOTE_RANGES.get(heldId);
+        if (range == null || level.isClientSide() || !(level instanceof ServerLevel serverLevel)) {
+            return null;
+        }
+        if (player.isShiftKeyDown()) {
+            return null; // sneak-clicks are for binding, handled in the block path
+        }
+        String key = remoteBinding(held);
+        if (key == null) {
+            player.sendSystemMessage(Component.literal("Remote is not bound to a grid."));
+            return InteractionResult.FAIL;
+        }
+        BlockPos pos = parseKey(key);
+        if (pos == null) {
+            player.sendSystemMessage(Component.literal("The bound grid can no longer be found."));
+            return InteractionResult.FAIL;
+        }
+        boolean sameDimension = dimensionOf(key).equals(serverLevel.dimension().identifier().toString());
+        if (!sameDimension && range != -1) {
+            player.sendSystemMessage(Component.literal("The bound grid is not within reach."));
+            return InteractionResult.FAIL;
+        }
+        if (range > 0 && sameDimension && player.blockPosition().distSqr(pos) > (double) range * range) {
+            player.sendSystemMessage(Component.literal("The bound grid is not within reach."));
+            return InteractionResult.FAIL;
+        }
+        ServerLevel gridLevel = null;
+        for (ServerLevel l : serverLevel.getServer().getAllLevels()) {
+            if (l.dimension().identifier().toString().equals(dimensionOf(key))) {
+                gridLevel = l;
+                break;
+            }
+        }
+        if (gridLevel == null || !gridLevel.isLoaded(pos)) {
+            player.sendSystemMessage(Component.literal("The bound grid is not loaded."));
+            return InteractionResult.FAIL;
+        }
+        if (!"NTW_GRID".equals(SlimefunStorage.get(serverLevel.getServer()).blockId(
+                dimensionOf(key), pos.getX(), pos.getY(), pos.getZ()))) {
+            player.sendSystemMessage(Component.literal("The bound grid can no longer be found."));
+            return InteractionResult.FAIL;
+        }
+        GridMenu.open(player, gridLevel, key, "Network Grid (remote)");
+        return InteractionResult.FAIL;
     }
 
     // =====================================================================
