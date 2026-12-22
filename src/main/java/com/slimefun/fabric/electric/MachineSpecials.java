@@ -143,6 +143,7 @@ final class MachineSpecials {
             // weighted-random rare-earth ingot (holmium/erbium/ytterbium; bastnaesite
             // only when the Nuclear addon is present — not ported here).
             case "IonExchangeSeparator" -> runTimed(state, 10, () -> ionSeparate(state));
+            case "SingularityConstructor" -> singularityConstruct(state, id);
             default -> false;
         };
     }
@@ -1419,5 +1420,67 @@ final class MachineSpecials {
         String pick = results[new java.util.Random().nextInt(results.length)];
         give(state, com.slimefun.fabric.SlimefunItems.stack(pick));
         return true;
+    }
+
+    // InfinityExpansion SingularityConstructor / InfinityConstructor (upstream-verified):
+    // whitelisted input materials accumulate into a progress counter at machine speed
+    // (1 item/tick for the constructor, 64/tick for the infinity constructor); at the
+    // upstream total one singularity is produced. Partial progress persists in machine
+    // state (upstream refunds it on break — not yet ported, documented deviation).
+    private static final java.util.Map<String, Object[]> SINGULARITY_INPUTS = new java.util.HashMap<>();
+    static {
+        addSingularity("COPPER_INGOT", "COPPER_SINGULARITY", 3000);
+        addSingularity("ZINC_INGOT", "ZINC_SINGULARITY", 3000);
+        addSingularity("TIN_INGOT", "TIN_SINGULARITY", 3000);
+        addSingularity("ALUMINUM_INGOT", "ALUMINUM_SINGULARITY", 3000);
+        addSingularity("SILVER_INGOT", "SILVER_SINGULARITY", 3000);
+        addSingularity("MAGNESIUM_INGOT", "MAGNESIUM_SINGULARITY", 3000);
+        addSingularity("LEAD_INGOT", "LEAD_SINGULARITY", 3000);
+        addSingularity("v:GOLD_INGOT", "GOLD_SINGULARITY", 2000);
+        addSingularity("v:IRON_INGOT", "IRON_SINGULARITY", 2000);
+        addSingularity("v:DIAMOND", "DIAMOND_SINGULARITY", 500);
+        addSingularity("v:EMERALD", "EMERALD_SINGULARITY", 500);
+        addSingularity("v:NETHERITE_INGOT", "NETHERITE_SINGULARITY", 200);
+        addSingularity("v:COAL", "COAL_SINGULARITY", 1500);
+        addSingularity("v:REDSTONE", "REDSTONE_SINGULARITY", 1500);
+        addSingularity("v:LAPIS_LAZULI", "LAPIS_SINGULARITY", 1500);
+        addSingularity("v:QUARTZ", "QUARTZ_SINGULARITY", 1500);
+        addSingularity("INFINITE_INGOT", "INFINITY_SINGULARITY", 100);
+    }
+
+    private static void addSingularity(String input, String output, int amount) {
+        SINGULARITY_INPUTS.put(input, new Object[]{output, amount});
+    }
+
+    private static boolean singularityConstruct(CompoundTag state, String id) {
+        int speed = "INFINITY_CONSTRUCTOR".equals(id) ? 64 : 1;
+        String active = state.getStringOr("sc_input", "");
+        int progress = state.getIntOr("sc_progress", 0);
+        ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
+            String key = sid != null ? sid : "v:" + stack.getItem().toString().replace("minecraft:", "").toUpperCase();
+            Object[] recipe = SINGULARITY_INPUTS.get(key);
+            if (recipe == null) continue;
+            if (!active.isEmpty() && !active.equals(key)) continue; // one input type at a time
+            int total = (int) recipe[1];
+            int take = Math.min(speed, Math.min(stack.getCount(), total - progress));
+            if (take <= 0) continue;
+            stack.shrink(take);
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, i, stack);
+            state.put("in", inv);
+            progress += take;
+            state.putString("sc_input", key);
+            state.putInt("sc_progress", progress);
+            if (progress >= total) {
+                give(state, com.slimefun.fabric.SlimefunItems.stack((String) recipe[0]));
+                state.putInt("sc_progress", 0);
+                state.remove("sc_input");
+            }
+            return true;
+        }
+        return false;
     }
 }
