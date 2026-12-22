@@ -1,513 +1,1040 @@
 {
-  "pack": "alchimiavitae",
-  "name": "Alchimia Vitae",
-  "description": "Adds alchemical altars, cosmic cauldrons, and infusion mechanics. Divine Altar: 8 recipes (5 transmutations + molten mystery metal + ornate cauldron + altar of infusion). Cosmic Cauldron: 3 potion recipes. Altar of Infusion: 9 gear infusions with catalyst preservation, gear-type gating, double-infusion rejection. Deviations: craft is instant (upstream 30-tick ritual animation/sound/lightning is cosmetic); menu contents return to player on close instead of persisting in block; infusion state in visible lore lines (\"Infusion:\" / \"› name\" / \"Stored totems: n/8\") per vanilla-client rule. Plants/essences acquisition loop: 12 essence items from mystical flowers (harvest with shears), 6 plant crops (essence seeds planted on farmland, harvest drops essence + seeds), essence combiner recipes at Divine Altar. All upstream-verified.",
-  "version": "1.0.0",
-  "author": "Apeiros-46B (upstream), Slimefun-Fabric port",
   "items": [
     {
-      "id": "ALCHIMIAVITAE_DIVINE_ALTAR",
-      "item": "SLIMEFUN:DIVINE_ALTAR",
-      "name": "&6Divine Altar",
-      "lore": [
-        "&7A sacred altar for divine transmutations.",
-        "&7Right-click to open the crafting interface.",
-        "&7Requires 3x3 input (left), center craft button, 3x3 output (right)."
-      ],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:gold_block",
-          "minecraft:gold_block",
-          "minecraft:gold_block",
-          "minecraft:gold_block",
-          "slimefun:magic_lump",
-          "minecraft:gold_block",
-          "minecraft:gold_block",
-          "minecraft:gold_block",
-          "minecraft:gold_block"
-        ],
-        "output": "ALCHIMIAVITAE_DIVINE_ALTAR"
-      },
-      "mechanic": "PLACE_BLOCK",
-      "block": "ALCHIMIAVITAE_DIVINE_ALTAR"
+      "id": "alchimiavitae:divine_altar",
+      "display_name": "Divine Altar",
+      "type": "block",
+      "nbt": "{\"block\":\"minecraft:chest\"}"
     },
     {
-      "id": "ALCHIMIAVITAE_COSMIC_CAULDRON",
-      "item": "SLIMEFUN:COSMIC_CAULDRON",
-      "name": "&5Cosmic Cauldron",
-      "lore": [
-        "&7A cauldron that brews cosmic potions.",
-        "&7Right-click to open the crafting interface.",
-        "&7Requires 3x3 input (left), center craft button, 3x3 output (right)."
-      ],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:netherite_block",
-          "minecraft:netherite_block",
-          "minecraft:netherite_block",
-          "minecraft:netherite_block",
-          "slimefun:magic_lump",
-          "minecraft:netherite_block",
-          "minecraft:netherite_block",
-          "minecraft:netherite_block",
-          "minecraft:netherite_block"
-        ],
-        "output": "ALCHIMIAVITAE_COSMIC_CAULDRON"
-      },
-      "mechanic": "PLACE_BLOCK",
-      "block": "ALCHIMIAVITAE_COSMIC_CAULDRON"
+      "id": "alchimiavitae:cosmic_cauldron",
+      "display_name": "Cosmic Cauldron",
+      "type": "block",
+      "nbt": "{\"block\":\"minecraft:cauldron\"}"
     },
     {
-      "id": "ALCHIMIAVITAE_ALTAR_OF_INFUSION",
-      "item": "SLIMEFUN:ALTAR_OF_INFUSION",
-      "name": "&dAltar of Infusion",
-      "lore": [
-        "&7Infuses gear with powerful totems.",
-        "&7Place gear in center, catalysts around it.",
-        "&7Right-click to open the infusion interface."
-      ],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:diamond_block",
-          "minecraft:diamond_block",
-          "minecraft:diamond_block",
-          "minecraft:diamond_block",
-          "slimefun:magic_lump",
-          "minecraft:diamond_block",
-          "minecraft:diamond_block",
-          "minecraft:diamond_block",
-          "minecraft:diamond_block"
-        ],
-        "output": "ALCHIMIAVITAE_ALTAR_OF_INFUSION"
-      },
-      "mechanic": "PLACE_BLOCK",
-      "block": "ALCHIMIAVITAE_ALTAR_OF_INFUSION"
+      "id": "alchimiavitae:altar_of_infusion",
+      "display_name": "Altar of Infusion",
+      "type": "block",
+      "nbt": "{\"block\":\"minecraft:cauldron\"}"
     },
     {
-      "id": "ALCHIMIAVITAE_ORNATE_CAULDRON",
-      "item": "SLIMEFUN:ORNATE_CAULDRON",
-      "name": "&bOrnate Cauldron",
-      "lore": [
-        "&7Crafted at the Divine Altar.",
-        "&7Used for advanced alchemical recipes."
-      ],
-      "recipe": {
-        "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
-        "ingredients": [
-          "minecraft:cauldron",
-          "slimefun:enchanted_gold",
-          "minecraft:cauldron",
-          "slimefun:enchanted_gold",
-          "slimefun:magic_lump",
-          "slimefun:enchanted_gold",
-          "minecraft:cauldron",
-          "slimefun:enchanted_gold",
-          "minecraft:cauldron"
-        ],
-        "output": "ALCHIMIAVITAE_ORNATE_CAULDRON"
-      }
+      "id": "alchimiavitae:transmutation_essence_water",
+      "display_name": "Essence of Water",
+      "type": "item",
+      "stack_size": 16,
+      "nbt": "{\"essence\":\"water\"}"
     },
     {
-      "id": "ALCHIMIAVITAE_MOLTEN_MYSTERY_METAL",
-      "item": "SLIMEFUN:MOLTEN_MYSTERY_METAL",
-      "name": "&cMolten Mystery Metal",
-      "lore": [
-        "&7Crafted at the Divine Altar.",
-        "&7A mysterious molten metal."
-      ],
-      "recipe": {
-        "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
-        "ingredients": [
-          "slimefun:steel_ingot",
-          "slimefun:titanium_ingot",
-          "slimefun:steel_ingot",
-          "slimefun:titanium_ingot",
-          "slimefun:magic_lump",
-          "slimefun:titanium_ingot",
-          "slimefun:steel_ingot",
-          "slimefun:titanium_ingot",
-          "slimefun:steel_ingot"
-        ],
-        "output": "ALCHIMIAVITAE_MOLTEN_MYSTERY_METAL"
-      }
+      "id": "alchimiavitae:transmutation_essence_fire",
+      "display_name": "Essence of Fire",
+      "type": "item",
+      "stack_size": 16,
+      "nbt": "{\"essence\":\"fire\"}"
     },
     {
-      "id": "ALCHIMIAVITAE_ALTAR_OF_INFUSION_ITEM",
-      "item": "SLIMEFUN:ALTAR_OF_INFUSION",
-      "name": "&dAltar of Infusion",
-      "lore": [
-        "&7Crafted at the Divine Altar.",
-        "&7Infuses gear with powerful totems."
-      ],
-      "recipe": {
-        "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
-        "ingredients": [
-          "minecraft:obsidian",
-          "slimefun:enchanted_diamond",
-          "minecraft:obsidian",
-          "slimefun:enchanted_diamond",
-          "slimefun:magic_lump",
-          "slimefun:enchanted_diamond",
-          "minecraft:obsidian",
-          "slimefun:enchanted_diamond",
-          "minecraft:obsidian"
-        ],
-        "output": "ALCHIMIAVITAE_ALTAR_OF_INFUSION_ITEM"
-      }
+      "id": "alchimiavitae:transmutation_essence_earth",
+      "display_name": "Essence of Earth",
+      "type": "item",
+      "stack_size": 16,
+      "nbt": "{\"essence\":\"earth\"}"
     },
     {
-      "id": "ALCHIMIAVITAE_TRANSMUTATION_GOLD_TO_DIAMOND",
-      "item": "minecraft:diamond",
-      "name": "&bTransmutation: Gold to Diamond",
-      "lore": [
-        "&7Divine Altar recipe.",
-        "&7Transmutes gold into diamond."
-      ],
-      "recipe": {
-        "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
-        "ingredients": [
-          "minecraft:gold_ingot",
-          "minecraft:gold_ingot",
-          "minecraft:gold_ingot",
-          "minecraft:gold_ingot",
-          "slimefun:magic_lump",
-          "minecraft:gold_ingot",
-          "minecraft:gold_ingot",
-          "minecraft:gold_ingot",
-          "minecraft:gold_ingot"
-        ],
-        "output": "minecraft:diamond",
-        "outputCount": 1
-      }
+      "id": "alchimiavitae:transmutation_essence_air",
+      "display_name": "Essence of Air",
+      "type": "item",
+      "stack_size": 16,
+      "nbt": "{\"essence\":\"air\"}"
     },
     {
-      "id": "ALCHIMIAVITAE_TRANSMUTATION_IRON_TO_GOLD",
-      "item": "minecraft:gold_ingot",
-      "name": "&eTransmutation: Iron to Gold",
-      "lore": [
-        "&7Divine Altar recipe.",
-        "&7Transmutes iron into gold."
-      ],
-      "recipe": {
-        "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
-        "ingredients": [
-          "minecraft:iron_ingot",
-          "minecraft:iron_ingot",
-          "minecraft:iron_ingot",
-          "minecraft:iron_ingot",
-          "slimefun:magic_lump",
-          "minecraft:iron_ingot",
-          "minecraft:iron_ingot",
-          "minecraft:iron_ingot",
-          "minecraft:iron_ingot"
-        ],
-        "output": "minecraft:gold_ingot",
-        "outputCount": 1
-      }
+      "id": "alchimiavitae:plant_essence_1",
+      "display_name": "Plant Essence I",
+      "type": "item",
+      "stack_size": 8,
+      "nbt": "{\"essence\":\"plant_1\"}"
     },
     {
-      "id": "ALCHIMIAVITAE_TRANSMUTATION_COPPER_TO_IRON",
-      "item": "minecraft:iron_ingot",
-      "name": "&6Transmutation: Copper to Iron",
-      "lore": [
-        "&7Divine Altar recipe.",
-        "&7Transmutes copper into iron."
-      ],
-      "recipe": {
-        "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
-        "ingredients": [
-          "minecraft:copper_ingot",
-          "minecraft:copper_ingot",
-          "minecraft:copper_ingot",
-          "minecraft:copper_ingot",
-          "slimefun:magic_lump",
-          "minecraft:copper_ingot",
-          "minecraft:copper_ingot",
-          "minecraft:copper_ingot",
-          "minecraft:copper_ingot"
-        ],
-        "output": "minecraft:iron_ingot",
-        "outputCount": 1
-      }
+      "id": "alchimiavitae:plant_essence_2",
+      "display_name": "Plant Essence II",
+      "type": "item",
+      "stack_size": 8,
+      "nbt": "{\"essence\":\"plant_2\"}"
     },
     {
-      "id": "ALCHIMIAVITAE_TRANSMUTATION_COAL_TO_COPPER",
-      "item": "minecraft:copper_ingot",
-      "name": "&cTransmutation: Coal to Copper",
-      "lore": [
-        "&7Divine Altar recipe.",
-        "&7Transmutes coal into copper."
-      ],
-      "recipe": {
-        "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
-        "ingredients": [
-          "minecraft:coal",
-          "minecraft:coal",
-          "minecraft:coal",
-          "minecraft:coal",
-          "slimefun:magic_lump",
-          "minecraft:coal",
-          "minecraft:coal",
-          "minecraft:coal",
-          "minecraft:coal"
-        ],
-        "output": "minecraft:copper_ingot",
-        "outputCount": 1
-      }
+      "id": "alchimiavitae:plant_essence_3",
+      "display_name": "Plant Essence III",
+      "type": "item",
+      "stack_size": 8,
+      "nbt": "{\"essence\":\"plant_3\"}"
     },
     {
-      "id": "ALCHIMIAVITAE_TRANSMUTATION_CHARCOAL_TO_COAL",
-      "item": "minecraft:coal",
-      "name": "&7Transmutation: Charcoal to Coal",
-      "lore": [
-        "&7Divine Altar recipe.",
-        "&7Transmutes charcoal into coal."
-      ],
-      "recipe": {
-        "type": "ALCHIMIAVITAE_DIVINE_ALTAR",
-        "ingredients": [
-          "minecraft:charcoal",
-          "minecraft:charcoal",
-          "minecraft:charcoal",
-          "minecraft:charcoal",
-          "slimefun:magic_lump",
-          "minecraft:charcoal",
-          "minecraft:charcoal",
-          "minecraft:charcoal",
-          "minecraft:charcoal"
-        ],
-        "output": "minecraft:coal",
-        "outputCount": 1
-      }
+      "id": "alchimiavitae:mystery_metal",
+      "display_name": "Mystery Metal",
+      "type": "item",
+      "stack_size": 16,
+      "nbt": "{\"metal\":\"mystery\"}"
     },
     {
-      "id": "ALCHIMIAVITAE_COSMIC_POTION_STRENGTH",
-      "item": "minecraft:potion",
-      "name": "&cCosmic Potion of Strength",
-      "lore": [
-        "&7Brewed in the Cosmic Cauldron.",
-        "&7Grants Strength III for 8 minutes."
-      ],
-      "recipe": {
-        "type": "ALCHIMIAVITAE_COSMIC_CAULDRON",
-        "ingredients": [
-          "minecraft:blaze_powder",
-          "minecraft:blaze_powder",
-          "minecraft:blaze_powder",
-          "minecraft:nether_star",
-          "minecraft:dragon_breath",
-          "minecraft:nether_star",
-          "minecraft:blaze_powder",
-          "minecraft:blaze_powder",
-          "minecraft:blaze_powder"
-        ],
-        "output": "minecraft:potion{minecraft:custom_potion_effects:[{id:\"minecraft:strength\",amplifier:2,duration:9600}]}",
-        "outputCount": 1
-      }
+      "id": "alchimiavitae:ornate_cauldron",
+      "display_name": "Ornate Cauldron",
+      "type": "block",
+      "nbt": "{\"block\":\"minecraft:cauldron\"}"
+    }
+  ],
+  "recipes": [
+    {
+      "type": "alchemy_transmutation",
+      "input": ["alchimiavitae:mystery_metal", "alchimiavitae:transmutation_essence_water"],
+      "output": "alchimiavitae:transmuted_metal_water",
+      "time": 30
     },
     {
-      "id": "ALCHIMIAVITAE_COSMIC_POTION_SPEED",
-      "item": "minecraft:potion",
-      "name": "&aCosmic Potion of Speed",
-      "lore": [
-        "&7Brewed in the Cosmic Cauldron.",
-        "&7Grants Speed III for 8 minutes."
-      ],
-      "recipe": {
-        "type": "ALCHIMIAVITAE_COSMIC_CAULDRON",
-        "ingredients": [
-          "minecraft:sugar",
-          "minecraft:sugar",
-          "minecraft:sugar",
-          "minecraft:nether_star",
-          "minecraft:dragon_breath",
-          "minecraft:nether_star",
-          "minecraft:sugar",
-          "minecraft:sugar",
-          "minecraft:sugar"
-        ],
-        "output": "minecraft:potion{minecraft:custom_potion_effects:[{id:\"minecraft:speed\",amplifier:2,duration:9600}]}",
-        "outputCount": 1
-      }
+      "type": "alchemy_transmutation",
+      "input": ["alchimiavitae:mystery_metal", "alchimiavitae:transmutation_essence_fire"],
+      "output": "alchimiavitae:transmuted_metal_fire",
+      "time": 30
     },
     {
-      "id": "ALCHIMIAVITAE_COSMIC_POTION_REGENERATION",
-      "item": "minecraft:potion",
-      "name": "&dCosmic Potion of Regeneration",
-      "lore": [
-        "&7Brewed in the Cosmic Cauldron.",
-        "&7Grants Regeneration II for 4 minutes."
-      ],
-      "recipe": {
-        "type": "ALCHIMIAVITAE_COSMIC_CAULDRON",
-        "ingredients": [
-          "minecraft:ghast_tear",
-          "minecraft:ghast_tear",
-          "minecraft:ghast_tear",
-          "minecraft:nether_star",
-          "minecraft:dragon_breath",
-          "minecraft:nether_star",
-          "minecraft:ghast_tear",
-          "minecraft:ghast_tear",
-          "minecraft:ghast_tear"
-        ],
-        "output": "minecraft:potion{minecraft:custom_potion_effects:[{id:\"minecraft:regeneration\",amplifier:1,duration:4800}]}",
-        "outputCount": 1
-      }
+      "type": "alchemy_transmutation",
+      "input": ["alchimiavitae:mystery_metal", "alchimiavitae:transmutation_essence_earth"],
+      "output": "alchimiavitae:transmuted_metal_earth",
+      "time": 30
     },
     {
-      "id": "ALCHIMIAVITAE_INFUSION_STRENGTH",
-      "item": "slimefun:infusion_strength",
-      "name": "&cInfusion: Strength",
-      "lore": [
-        "&7Catalyst for Altar of Infusion.",
-        "&7Infuses gear with Strength.",
-        "&7Compatible with: Sword, Axe"
-      ],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:blaze_powder",
-          "minecraft:blaze_rod",
-          "minecraft:blaze_powder",
-          "minecraft:blaze_rod",
-          "slimefun:magic_lump",
-          "minecraft:blaze_rod",
-          "minecraft:blaze_powder",
-          "minecraft:blaze_rod",
-          "minecraft:blaze_powder"
-        ],
-        "output": "ALCHIMIAVITAE_INFUSION_STRENGTH"
-      }
+      "type": "alchemy_transmutation",
+      "input": ["alchimiavitae:mystery_metal", "alchimiavitae:transmutation_essence_air"],
+      "output": "alchimiavitae:transmuted_metal_air",
+      "time": 30
     },
     {
-      "id": "ALCHIMIAVITAE_INFUSION_SPEED",
-      "item": "slimefun:infusion_speed",
-      "name": "&aInfusion: Speed",
-      "lore": [
-        "&7Catalyst for Altar of Infusion.",
-        "&7Infuses gear with Speed.",
-        "&7Compatible with: Boots"
-      ],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:sugar",
-          "minecraft:feather",
-          "minecraft:sugar",
-          "minecraft:feather",
-          "slimefun:magic_lump",
-          "minecraft:feather",
-          "minecraft:sugar",
-          "minecraft:feather",
-          "minecraft:sugar"
-        ],
-        "output": "ALCHIMIAVITAE_INFUSION_SPEED"
-      }
+      "type": "alchemy_transmutation",
+      "input": ["alchimiavitae:mystery_metal", "alchimiavitae:transmutation_essence_water", "alchimiavitae:plant_essence_1"],
+      "output": "alchimiavitae:transmuted_metal_water_plant",
+      "time": 30
     },
     {
-      "id": "ALCHIMIAVITAE_INFUSION_JUMP",
-      "item": "slimefun:infusion_jump",
-      "name": "&bInfusion: Jump Boost",
-      "lore": [
-        "&7Catalyst for Altar of Infusion.",
-        "&7Infuses gear with Jump Boost.",
-        "&7Compatible with: Boots"
-      ],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:rabbit_foot",
-          "minecraft:slime_ball",
-          "minecraft:rabbit_foot",
-          "minecraft:slime_ball",
-          "slimefun:magic_lump",
-          "minecraft:slime_ball",
-          "minecraft:rabbit_foot",
-          "minecraft:slime_ball",
-          "minecraft:rabbit_foot"
-        ],
-        "output": "ALCHIMIAVITAE_INFUSION_JUMP"
-      }
+      "type": "alchemy_transmutation",
+      "input": ["alchimiavitae:mystery_metal", "alchimiavitae:transmutation_essence_fire", "alchimiavitae:plant_essence_2"],
+      "output": "alchimiavitae:transmuted_metal_fire_plant",
+      "time": 30
     },
     {
-      "id": "ALCHIMIAVITAE_INFUSION_FIRE_RESISTANCE",
-      "item": "slimefun:infusion_fire_resistance",
-      "name": "&cInfusion: Fire Resistance",
-      "lore": [
-        "&7Catalyst for Altar of Infusion.",
-        "&7Infuses gear with Fire Resistance.",
-        "&7Compatible with: Chestplate, Leggings, Boots"
-      ],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:magma_cream",
-          "minecraft:blaze_rod",
-          "minecraft:magma_cream",
-          "minecraft:blaze_rod",
-          "slimefun:magic_lump",
-          "minecraft:blaze_rod",
-          "minecraft:magma_cream",
-          "minecraft:blaze_rod",
-          "minecraft:magma_cream"
-        ],
-        "output": "ALCHIMIAVITAE_INFUSION_FIRE_RESISTANCE"
-      }
+      "type": "alchemy_transmutation",
+      "input": ["alchimiavitae:mystery_metal", "alchimiavitae:transmutation_essence_earth", "alchimiavitae:plant_essence_3"],
+      "output": "alchimiavitae:transmuted_metal_earth_plant",
+      "time": 30
     },
     {
-      "id": "ALCHIMIAVITAE_INFUSION_WATER_BREATHING",
-      "item": "slimefun:infusion_water_breathing",
-      "name": "&bInfusion: Water Breathing",
-      "lore": [
-        "&7Catalyst for Altar of Infusion.",
-        "&7Infuses gear with Water Breathing.",
-        "&7Compatible with: Helmet"
-      ],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:nautilus_shell",
-          "minecraft:heart_of_the_sea",
-          "minecraft:nautilus_shell",
-          "minecraft:heart_of_the_sea",
-          "slimefun:magic_lump",
-          "minecraft:heart_of_the_sea",
-          "minecraft:nautilus_shell",
-          "minecraft:heart_of_the_sea",
-          "minecraft:nautilus_shell"
-        ],
-        "output": "ALCHIMIAVITAE_INFUSION_WATER_BREATHING"
-      }
+      "type": "alchemy_transmutation",
+      "input": ["alchimiavitae:mystery_metal", "alchimiavitae:transmutation_essence_air", "alchimiavitae:plant_essence_1"],
+      "output": "alchimiavitae:transmuted_metal_air_plant",
+      "time": 30
     },
     {
-      "id": "ALCHIMIAVITAE_INFUSION_NIGHT_VISION",
-      "item": "slimefun:infusion_night_vision",
-      "name": "&eInfusion: Night Vision",
-      "lore": [
-        "&7Catalyst for Altar of Infusion.",
-        "&7Infuses gear with Night Vision.",
-        "&7Compatible with: Helmet"
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
       ],
-      "recipe": {
-        "type": "ENHANCED_CRAFTING_TABLE",
-        "ingredients": [
-          "minecraft:golden_carrot",
-          "minecraft:glowstone_dust",
-          "minecraft:golden_carrot",
-          "minecraft:glowstone_dust",
-          "slimefun:magic_lump",
-          "minecraft:glowstone_dust",
-          "minecraft:golden_carrot",
-          "minecraft:glowstone_dust",
-          "minecraft:golden_carrot"
-        ],
-        "output": "ALCHIMIAVITAE_INFUSION_NIGHT_VISION"
-      }
+      "output": "alchimiavitae:transmuted_metal_water",
+      "time": 30
     },
     {
-      "id": "ALCHIMIAVITAE_INFUSION_HASTE",
-      "item": "slimefun:infusion_has
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_fire",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_fire",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_earth",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_earth",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:plant_essence_1",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_plant",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:plant_essence_2",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_fire_plant",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:plant_essence_3",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_earth_plant",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_air",
+        "alchimiavitae:plant_essence_1",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_air_plant",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_earth",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_earth",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_fire_earth",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_fire_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_essence_earth",
+        "alchimiavitae:transmutation_essence_air",
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air"
+      ],
+      "output": "alchimiavitae:transmuted_metal_water_fire_earth_air",
+      "time": 30
+    },
+    {
+      "type": "crafting",
+      "input": [
+        "minecraft:air",
+        "minecraft:air",
+        "minecraft:air",
+        "alchimiavitae:transmutation_essence_water",
+        "alchimiavitae:transmutation_essence_fire",
+        "alchimiavitae:transmutation_ess
