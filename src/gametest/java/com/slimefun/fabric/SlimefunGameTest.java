@@ -4498,12 +4498,13 @@ public final class SlimefunGameTest {
 
     @GameTest
     public void alchimiaVitaeElectricMachines(GameTestHelper helper) throws ReflectiveOperationException {
-        // upstream: crystallizer 10t cap64 e16; infusion chamber 60t cap128 e32
-        warfareProcess(helper, "AV_EXP_CRYSTALLIZER", 10, "AV_EXP_CRYSTAL", 1,
+        // upstream: crystallizer 10s cap64 e16; infusion chamber 60s cap128 e32 —
+        // machine ticks are 0.5s so completion needs seconds*2 ticks
+        warfareProcess(helper, "AV_EXP_CRYSTALLIZER", 20, "AV_EXP_CRYSTAL", 1,
                 SlimefunItems.stack("FILLED_FLASK_OF_KNOWLEDGE", 2));
-        warfareProcess(helper, "AV_PLANT_INFUSION_CHAMBER", 60, "AV_GOOD_MAGIC_PLANT", 1,
+        warfareProcess(helper, "AV_PLANT_INFUSION_CHAMBER", 120, "AV_GOOD_MAGIC_PLANT", 1,
                 new ItemStack(Items.OAK_SAPLING), SlimefunItems.stack("MAGIC_LUMP_3"));
-        warfareProcess(helper, "AV_PLANT_INFUSION_CHAMBER", 60, "AV_EVIL_MAGIC_PLANT", 1,
+        warfareProcess(helper, "AV_PLANT_INFUSION_CHAMBER", 120, "AV_EVIL_MAGIC_PLANT", 1,
                 new ItemStack(Items.OAK_SAPLING), SlimefunItems.stack("AV_CONDENSED_SOUL"));
         helper.succeed();
     }
@@ -4511,7 +4512,8 @@ public final class SlimefunGameTest {
 
     @GameTest
     public void litexpansionMachinesProcess(GameTestHelper helper) throws ReflectiveOperationException {
-        // upstream: macerator blaze rod -> 5 powder (5t); converter gold ingot -> GOLD_4K (5t); rubber synth oil -> rubber (13t)
+        // upstream: macerator blaze rod -> 5 powder (5s); converter gold ingot -> GOLD_4K (5s); rubber synth oil -> rubber (13s)
+        // machine ticks are 0.5s: completion needs seconds*2 ticks
         warfareProcess(helper, "MACERATOR", 6, "BLAZE_POWDER", 5, new ItemStack(Items.BLAZE_ROD));
         warfareProcess(helper, "CONVER", 6, "GOLD_4K", 1, new ItemStack(Items.GOLD_INGOT));
         warfareProcess(helper, "RUBBER_SYNTHESIZER", 14, "RUBBER", 8, SlimefunItems.stack("BUCKET_OF_OIL"));
@@ -5355,7 +5357,7 @@ public final class SlimefunGameTest {
             input.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack(
                     side.equals("GOOD") ? "MAGIC_LUMP_3" : "AV_CONDENSED_SOUL")));
             state.put("in", input);
-            for (int i = 0; i < 70; i++) com.slimefun.fabric.electric.Electric.tick(level.getServer());
+            for (int i = 0; i < 130; i++) com.slimefun.fabric.electric.Electric.tick(level.getServer());
             var current = storage.machineState(machineKey);
             var plant = com.slimefun.fabric.electric.Electric.decodeStack(current.getListOrEmpty("out").getCompoundOrEmpty(0));
             current.remove("out");
@@ -5386,7 +5388,7 @@ public final class SlimefunGameTest {
         var input = new net.minecraft.nbt.ListTag();
         input.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("FILLED_FLASK_OF_KNOWLEDGE", 2)));
         storage.machineState(machineKey).put("in", input);
-        for (int i = 0; i < 12; i++) com.slimefun.fabric.electric.Electric.tick(level.getServer());
+        for (int i = 0; i < 24; i++) com.slimefun.fabric.electric.Electric.tick(level.getServer());
         var state = storage.machineState(machineKey);
         var output = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0));
         h.assertTrue("AV_EXP_CRYSTAL".equals(SlimefunItems.idOf(output)) && output.getCount() == 1,
