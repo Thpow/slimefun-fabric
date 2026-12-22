@@ -7879,7 +7879,8 @@
         }
       ],
       "out": "BASIC_STORAGE",
-      "outCount": 1
+      "outCount": 1,
+      "group": "ie_storage"
     },
     {
       "type": "STORAGE_FORGE",
@@ -7913,7 +7914,8 @@
         }
       ],
       "out": "ADVANCED_STORAGE",
-      "outCount": 1
+      "outCount": 1,
+      "group": "ie_storage"
     },
     {
       "type": "STORAGE_FORGE",
@@ -7947,7 +7949,8 @@
         }
       ],
       "out": "REINFORCED_STORAGE",
-      "outCount": 1
+      "outCount": 1,
+      "group": "ie_storage"
     },
     {
       "type": "STORAGE_FORGE",
@@ -7981,7 +7984,8 @@
         }
       ],
       "out": "VOID_STORAGE",
-      "outCount": 1
+      "outCount": 1,
+      "group": "ie_storage"
     },
     {
       "type": "STORAGE_FORGE",
@@ -8015,7 +8019,8 @@
         }
       ],
       "out": "INFINITY_STORAGE",
-      "outCount": 1
+      "outCount": 1,
+      "group": "ie_storage"
     }
   ],
   "researches": [

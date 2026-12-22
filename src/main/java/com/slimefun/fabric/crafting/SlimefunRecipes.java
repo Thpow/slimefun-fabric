@@ -47,6 +47,11 @@ public final class SlimefunRecipes {
         for (JsonElement el : SlimefunData.recipes) {
             JsonObject r = el.getAsJsonObject();
             String type = r.get("type").getAsString();
+            if (!r.has("group") || !r.has("grid")) {
+                // structural lint: a missing group/grid used to NPE the entrypoint
+                com.slimefun.fabric.DataLint.error("RECIPE_STRUCTURE", type, "typed grid recipe missing group/grid");
+                continue;
+            }
             String group = r.get("group").getAsString();
             Ingredient[] grid = new Ingredient[9];
             com.google.gson.JsonArray g = r.getAsJsonArray("grid");

@@ -457,7 +457,7 @@ public final class DataLint {
                 Identifier.withDefaultNamespace(id.toLowerCase()));
     }
 
-    private static void error(String id, String pack, String detail) {
+    public static void error(String id, String pack, String detail) {
         String msg = "[" + (pack != null ? pack : "core") + "] " + id + ": " + detail;
         ERRORS.add(msg);
         SlimefunMod.LOGGER.warn("DataLint {}", msg);
