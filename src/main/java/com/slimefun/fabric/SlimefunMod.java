@@ -193,8 +193,8 @@ public final class SlimefunMod implements ModInitializer {
                         // accumulation across parallel test structures and starve the tick
                         // loop (LocalMobCapCalculator hot loop) — tests spawn entities explicitly
                         var rules = server.getGameRules();
-                        rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS, false, server);
-                        rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MONSTERS, false, server);
+                        // NOTE: disabling mob spawning breaks summon-spell tests
+                        // (SPAWN_FIENDS/HEALING_MIST regressions) — keep natural spawns on
                         // accumulated test-structure chunks tick forever across batches;
                         // random ticks (crop/fire/ice) are the dominant per-chunk cost and
                         // no test depends on them (growth tests invoke logic directly)
@@ -214,11 +214,17 @@ public final class SlimefunMod implements ModInitializer {
                             sorted.sort(java.util.Comparator.comparingInt((net.minecraft.server.level.ServerPlayer pl) -> pl.tickCount).reversed());
                             int toRemove = players.size() - 20;
                             for (net.minecraft.server.level.ServerPlayer pl : sorted) {
-                                if (toRemove-- <= 0) {
+                                if (toRemove <= 0) {
                                     break;
                                 }
                                 pl.closeContainer();
-                                pl.discard();
+                                // only discard empty-handed idle players: spell/machine
+                                // tests hold items, and discarding their caster mid-test
+                                // aborts multi-tick effects (tempest/fiends/mist failures)
+                                if (pl.getInventory().isEmpty() && pl.getActiveEffects().isEmpty()) {
+                                    pl.discard();
+                                    toRemove--;
+                                }
                             }
                         });
 
