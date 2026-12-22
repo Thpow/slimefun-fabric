@@ -264,16 +264,18 @@ public final class SlimefunMod implements ModInitializer {
                         // mock players leak out of finished tests and each one costs
                         // menu broadcasts + band/pet/ticker scans per tick — jstack
                         // samples show the aggregate saturating the server thread.
-                        // a test spawns its players fresh and no test outlives maxTicks
-                        // 340, so any player older than 500 ticks is a guaranteed leak
-                        // regardless of what it holds — discard unconditionally.
+                        // a test spawns its players fresh; the longest test is maxTicks
+                        // 1200 (extraheads statistical kills), so any player older than
+                        // 1300 ticks is a guaranteed leak — discard unconditionally.
+                        // (the earlier 500-tick threshold culled the extraheads test's
+                        // player mid-run, hanging its batch forever — the build starvation)
                         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(srv -> {
                             if (srv.getTickCount() % 20 != 0) {
                                 return;
                             }
                             for (net.minecraft.server.level.ServerPlayer pl
                                     : new java.util.ArrayList<>(srv.getPlayerList().getPlayers())) {
-                                if (pl.tickCount > 500) {
+                                if (pl.tickCount > 1300) {
                                     // no closeContainer: the player is discarded anyway and
                                     // transferState on big machine menus was showing up in
                                     // jstack samples as a measurable cost
