@@ -2898,8 +2898,19 @@ public final class SlimefunGameTest {
     public void exoticGrassDropUsesSingleUniformPool(GameTestHelper helper) {
         helper.assertTrue(ExoticTrees.validateData().isEmpty(),
                 "tree/grass data errors: " + ExoticTrees.validateData());
-        helper.assertTrue(ExoticTrees.grassDropPoolSize() > 34,
-                "the combined pool should include vanilla seeds/saplings plus 34 sf drops");
+        java.util.Set<net.minecraft.world.item.Item> vanillaSaplings = new java.util.HashSet<>();
+        for (net.minecraft.world.level.block.Block block :
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            if (block.defaultBlockState().is(net.minecraft.tags.BlockTags.SAPLINGS)
+                    && block.asItem() != Items.AIR) {
+                vanillaSaplings.add(block.asItem());
+            }
+        }
+        int expectedPoolSize = 3 + vanillaSaplings.size() + 34;
+        helper.assertTrue(ExoticTrees.grassDropPoolSize() == expectedPoolSize,
+                "combined pool should be 3 vanilla seeds + " + vanillaSaplings.size()
+                        + " vanilla saplings + 34 sf drops; got "
+                        + ExoticTrees.grassDropPoolSize());
 
         long successfulSeed = -1;
         ItemStack expected = ItemStack.EMPTY;

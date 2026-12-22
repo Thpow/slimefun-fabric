@@ -56,6 +56,7 @@ public final class ExoticTrees implements ModInitializer {
     private static final List<Ingredient> SLIMEFUN_GRASS_DROPS = new ArrayList<>();
     private static final List<Item> VANILLA_GRASS_DROPS = new ArrayList<>();
     private static boolean initialized;
+    private static boolean saplingsLoaded;
 
     @Override
     public void onInitialize() {
@@ -74,67 +75,84 @@ public final class ExoticTrees implements ModInitializer {
             }
         });
         UseBlockCallback.EVENT.register(ExoticTrees::onUseBlock);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED
+                .register(server -> init());
     }
 
     /** Loads the additive data annotations from exoticgarden.json. */
     public static synchronized void init() {
-        if (initialized || SlimefunData.items == null) {
+        if (!initialized && SlimefunData.items != null) {
+            TREES.clear();
+            FRUITS.clear();
+            SLIMEFUN_GRASS_DROPS.clear();
+            VANILLA_GRASS_DROPS.clear();
+
+            for (Map.Entry<String, JsonElement> e : SlimefunData.items.entrySet()) {
+                JsonObject def = e.getValue().getAsJsonObject();
+                if (!def.has("exotic_tree")) {
+                    continue;
+                }
+                JsonObject t = def.getAsJsonObject("exotic_tree");
+                JsonObject s = t.getAsJsonObject("schematic");
+                byte[] blocks = Base64.getDecoder().decode(s.get("blocks").getAsString());
+                byte[] data = Base64.getDecoder().decode(s.get("data").getAsString());
+                List<String> soil = new ArrayList<>();
+                for (JsonElement block : t.getAsJsonArray("soil")) {
+                    soil.add(block.getAsString());
+                }
+                Schematic schematic = new Schematic(
+                        s.get("width").getAsInt(), s.get("length").getAsInt(),
+                        s.get("height").getAsInt(), blocks, data);
+                Tree tree = new Tree(e.getKey(), t.get("fruit").getAsString(),
+                        t.get("texture").getAsString(), soil, schematic);
+                TREES.put(e.getKey(), tree);
+                FRUITS.add(tree.fruit());
+            }
+
+            for (JsonElement el : SlimefunData.recipes) {
+                JsonObject recipe = el.getAsJsonObject();
+                if (!"BREAKING_GRASS".equals(recipe.get("type").getAsString())) {
+                    continue;
+                }
+                Ingredient out = recipe.get("out").isJsonPrimitive()
+                        ? Ingredient.sf(recipe.get("out").getAsString(),
+                                recipe.has("outCount") ? recipe.get("outCount").getAsInt() : 1)
+                        : Ingredient.parse(recipe.getAsJsonObject("out"));
+                if (out != null) {
+                    SLIMEFUN_GRASS_DROPS.add(out);
+                }
+            }
+
+            // Upstream: wheat/pumpkin/melon seeds plus every dynamic Tag.SAPLINGS
+            // material, then the addon's grass seeds/crop bushes/tree saplings.
+            VANILLA_GRASS_DROPS.add(Items.WHEAT_SEEDS);
+            VANILLA_GRASS_DROPS.add(Items.PUMPKIN_SEEDS);
+            VANILLA_GRASS_DROPS.add(Items.MELON_SEEDS);
+            initialized = true;
+        }
+        loadSaplingsWhenBound();
+    }
+
+    /**
+     * Tags are not bound during mod initialization. Retry lazily instead of
+     * crashing startup; by the first gameplay/test use the tag manager is ready.
+     */
+    private static void loadSaplingsWhenBound() {
+        if (saplingsLoaded) {
             return;
         }
-        TREES.clear();
-        FRUITS.clear();
-        SLIMEFUN_GRASS_DROPS.clear();
-        VANILLA_GRASS_DROPS.clear();
-
-        for (Map.Entry<String, JsonElement> e : SlimefunData.items.entrySet()) {
-            JsonObject def = e.getValue().getAsJsonObject();
-            if (!def.has("exotic_tree")) {
-                continue;
+        try {
+            for (Block block : BuiltInRegistries.BLOCK) {
+                if (block.defaultBlockState().is(BlockTags.SAPLINGS)
+                        && block.asItem() != Items.AIR
+                        && !VANILLA_GRASS_DROPS.contains(block.asItem())) {
+                    VANILLA_GRASS_DROPS.add(block.asItem());
+                }
             }
-            JsonObject t = def.getAsJsonObject("exotic_tree");
-            JsonObject s = t.getAsJsonObject("schematic");
-            byte[] blocks = Base64.getDecoder().decode(s.get("blocks").getAsString());
-            byte[] data = Base64.getDecoder().decode(s.get("data").getAsString());
-            List<String> soil = new ArrayList<>();
-            for (JsonElement block : t.getAsJsonArray("soil")) {
-                soil.add(block.getAsString());
-            }
-            Schematic schematic = new Schematic(
-                    s.get("width").getAsInt(), s.get("length").getAsInt(),
-                    s.get("height").getAsInt(), blocks, data);
-            Tree tree = new Tree(e.getKey(), t.get("fruit").getAsString(),
-                    t.get("texture").getAsString(), soil, schematic);
-            TREES.put(e.getKey(), tree);
-            FRUITS.add(tree.fruit());
+            saplingsLoaded = true;
+        } catch (IllegalStateException ignored) {
+            // Tags are not bound yet; the next init() call retries.
         }
-
-        for (JsonElement el : SlimefunData.recipes) {
-            JsonObject recipe = el.getAsJsonObject();
-            if (!"BREAKING_GRASS".equals(recipe.get("type").getAsString())) {
-                continue;
-            }
-            Ingredient out = recipe.get("out").isJsonPrimitive()
-                    ? Ingredient.sf(recipe.get("out").getAsString(),
-                            recipe.has("outCount") ? recipe.get("outCount").getAsInt() : 1)
-                    : Ingredient.parse(recipe.getAsJsonObject("out"));
-            if (out != null) {
-                SLIMEFUN_GRASS_DROPS.add(out);
-            }
-        }
-
-        // Upstream: wheat/pumpkin/melon seeds plus every dynamic Tag.SAPLINGS
-        // material, then the addon's grass seeds/crop bushes/tree saplings.
-        VANILLA_GRASS_DROPS.add(Items.WHEAT_SEEDS);
-        VANILLA_GRASS_DROPS.add(Items.PUMPKIN_SEEDS);
-        VANILLA_GRASS_DROPS.add(Items.MELON_SEEDS);
-        for (Block block : BuiltInRegistries.BLOCK) {
-            if (block.defaultBlockState().is(BlockTags.SAPLINGS)
-                    && block.asItem() != Items.AIR
-                    && !VANILLA_GRASS_DROPS.contains(block.asItem())) {
-                VANILLA_GRASS_DROPS.add(block.asItem());
-            }
-        }
-        initialized = true;
     }
 
     // ---------------- grass/crop drops ----------------
