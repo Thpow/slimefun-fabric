@@ -1,0 +1,502 @@
+{
+ "Compressor": [
+  {
+   "in": {
+    "sf": "STONE_CHUNK",
+    "count": 4
+   },
+   "out": {
+    "item": "COBBLESTONE",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "item": "FLINT",
+    "count": 8
+   },
+   "out": {
+    "item": "COBBLESTONE",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "item": "COAL_BLOCK",
+    "count": 8
+   },
+   "out": {
+    "sf": "CARBON",
+    "count": 9
+   }
+  },
+  {
+   "in": {
+    "item": "CHARCOAL",
+    "count": 4
+   },
+   "out": {
+    "item": "COAL",
+    "count": 1
+   }
+  }
+ ],
+ "GrindStone": [
+  {
+   "in": {
+    "item": "BLAZE_ROD",
+    "count": 1
+   },
+   "out": {
+    "item": "BLAZE_POWDER",
+    "count": 4
+   }
+  },
+  {
+   "in": {
+    "item": "BONE",
+    "count": 1
+   },
+   "out": {
+    "item": "BONE_MEAL",
+    "count": 4
+   }
+  },
+  {
+   "in": {
+    "item": "BONE_BLOCK",
+    "count": 1
+   },
+   "out": {
+    "item": "BONE_MEAL",
+    "count": 9
+   }
+  },
+  {
+   "in": {
+    "item": "COBBLESTONE",
+    "count": 1
+   },
+   "out": {
+    "item": "GRAVEL",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "item": "ANDESITE",
+    "count": 1
+   },
+   "out": {
+    "item": "GRAVEL",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "item": "BLACKSTONE",
+    "count": 1
+   },
+   "out": {
+    "item": "GRAVEL",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "item": "DIORITE",
+    "count": 1
+   },
+   "out": {
+    "item": "GRAVEL",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "item": "GRANITE",
+    "count": 1
+   },
+   "out": {
+    "item": "GRAVEL",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "item": "DIRT",
+    "count": 1
+   },
+   "out": {
+    "sf": "STONE_CHUNK",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "item": "SANDSTONE",
+    "count": 1
+   },
+   "out": {
+    "item": "SAND",
+    "count": 4
+   }
+  },
+  {
+   "in": {
+    "item": "RED_SANDSTONE",
+    "count": 1
+   },
+   "out": {
+    "item": "RED_SAND",
+    "count": 4
+   }
+  },
+  {
+   "in": {
+    "item": "PRISMARINE_BRICKS",
+    "count": 1
+   },
+   "out": {
+    "item": "PRISMARINE",
+    "count": 2
+   }
+  },
+  {
+   "in": {
+    "item": "PRISMARINE",
+    "count": 1
+   },
+   "out": {
+    "item": "PRISMARINE_SHARD",
+    "count": 4
+   }
+  },
+  {
+   "in": {
+    "item": "NETHER_WART_BLOCK",
+    "count": 1
+   },
+   "out": {
+    "item": "NETHER_WART",
+    "count": 9
+   }
+  },
+  {
+   "in": {
+    "item": "QUARTZ_BLOCK",
+    "count": 1
+   },
+   "out": {
+    "item": "QUARTZ",
+    "count": 4
+   }
+  },
+  {
+   "in": {
+    "item": "BASALT",
+    "count": 2
+   },
+   "out": {
+    "item": "BLACKSTONE",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "item": "AMETHYST_BLOCK",
+    "count": 1
+   },
+   "out": {
+    "item": "AMETHYST_SHARD",
+    "count": 4
+   }
+  },
+  {
+   "in": {
+    "item": "COBBLED_DEEPSLATE",
+    "count": 1
+   },
+   "out": {
+    "item": "GRAVEL",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "sf": "MAGIC_LUMP_2",
+    "count": 1
+   },
+   "out": {
+    "sf": "MAGIC_LUMP_1",
+    "count": 4
+   }
+  },
+  {
+   "in": {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   "out": {
+    "sf": "MAGIC_LUMP_2",
+    "count": 4
+   }
+  },
+  {
+   "in": {
+    "sf": "ENDER_LUMP_2",
+    "count": 1
+   },
+   "out": {
+    "sf": "ENDER_LUMP_1",
+    "count": 4
+   }
+  },
+  {
+   "in": {
+    "sf": "ENDER_LUMP_3",
+    "count": 1
+   },
+   "out": {
+    "sf": "ENDER_LUMP_2",
+    "count": 4
+   }
+  },
+  {
+   "in": {
+    "item": "DIAMOND",
+    "count": 1
+   },
+   "out": {
+    "sf": "CARBON",
+    "count": 4
+   }
+  }
+ ],
+ "OreCrusher": [
+  {
+   "in": {
+    "item": "BLACKSTONE",
+    "count": 8
+   },
+   "out": {
+    "item": "RED_SAND",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "item": "COBBLESTONE",
+    "count": 8
+   },
+   "out": {
+    "item": "SAND",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "sf": "GOLD_4K",
+    "count": 1
+   },
+   "out": {
+    "sf": "GOLD_DUST",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "sf": "GOLD_6K",
+    "count": 1
+   },
+   "out": {
+    "sf": "GOLD_DUST",
+    "count": 2
+   }
+  },
+  {
+   "in": {
+    "sf": "GOLD_8K",
+    "count": 1
+   },
+   "out": {
+    "sf": "GOLD_DUST",
+    "count": 2
+   }
+  },
+  {
+   "in": {
+    "sf": "GOLD_10K",
+    "count": 1
+   },
+   "out": {
+    "sf": "GOLD_DUST",
+    "count": 3
+   }
+  },
+  {
+   "in": {
+    "sf": "GOLD_12K",
+    "count": 1
+   },
+   "out": {
+    "sf": "GOLD_DUST",
+    "count": 3
+   }
+  },
+  {
+   "in": {
+    "sf": "GOLD_14K",
+    "count": 1
+   },
+   "out": {
+    "sf": "GOLD_DUST",
+    "count": 4
+   }
+  },
+  {
+   "in": {
+    "sf": "GOLD_16K",
+    "count": 1
+   },
+   "out": {
+    "sf": "GOLD_DUST",
+    "count": 4
+   }
+  },
+  {
+   "in": {
+    "sf": "GOLD_18K",
+    "count": 1
+   },
+   "out": {
+    "sf": "GOLD_DUST",
+    "count": 5
+   }
+  },
+  {
+   "in": {
+    "sf": "GOLD_20K",
+    "count": 1
+   },
+   "out": {
+    "sf": "GOLD_DUST",
+    "count": 5
+   }
+  },
+  {
+   "in": {
+    "sf": "GOLD_22K",
+    "count": 1
+   },
+   "out": {
+    "sf": "GOLD_DUST",
+    "count": 6
+   }
+  },
+  {
+   "in": {
+    "sf": "GOLD_24K",
+    "count": 1
+   },
+   "out": {
+    "sf": "GOLD_DUST",
+    "count": 6
+   }
+  },
+  {
+   "in": {
+    "item": "GRAVEL",
+    "count": 1
+   },
+   "out": {
+    "item": "SAND",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "item": "MAGMA_BLOCK",
+    "count": 1
+   },
+   "out": {
+    "sf": "SULFATE",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "sf": "CARBON",
+    "count": 1
+   },
+   "out": {
+    "item": "COAL",
+    "count": 8
+   }
+  },
+  {
+   "in": {
+    "sf": "COMPRESSED_CARBON",
+    "count": 1
+   },
+   "out": {
+    "sf": "CARBON",
+    "count": 4
+   }
+  },
+  {
+   "in": {
+    "item": "COBBLED_DEEPSLATE",
+    "count": 8
+   },
+   "out": {
+    "item": "SAND",
+    "count": 1
+   }
+  }
+ ],
+ "OreWasher": [
+  {
+   "in": {
+    "sf": "SIFTED_ORE",
+    "count": 1
+   },
+   "out": {
+    "sf": "IRON_DUST",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "sf": "SIFTED_ORE",
+    "count": 1
+   },
+   "out": {
+    "sf": "GOLD_DUST",
+    "count": 1
+   }
+  },
+  {
+   "in": {
+    "item": "SAND",
+    "count": 1
+   },
+   "out": {
+    "sf": "SALT",
+    "count": 1
+   }
+  }
+ ],
+ "Smeltery": [
+  {
+   "in": {
+    "sf": "IRON_DUST",
+    "count": 1
+   },
+   "out": {
+    "item": "IRON_INGOT",
+    "count": 1
+   }
+  }
+ ]
+}

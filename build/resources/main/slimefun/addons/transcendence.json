@@ -1,0 +1,2200 @@
+{
+ "id": "transcendence",
+ "name": "TranscEndence",
+ "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). The oscillator/annihilator/cycler/stabilizer/overloader machines and daxi effects are not implemented.",
+ "items": {
+  "TE_INFO": {
+   "base": "WRITTEN_BOOK",
+   "name": {
+    "text": "TranscEndence Info",
+    "color": 11141290
+   },
+   "name_en": {
+    "text": "TranscEndence Info",
+    "color": 11141290
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "TranscEndence",
+     "color": 16777045
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "/te guide ",
+       "color": 16777045
+      },
+      {
+       "text": "to get a quick guide",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "/te walkthrough ",
+       "color": 16777045
+      },
+      {
+       "text": "to get the in depth",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": "guide/walkthrough link",
+     "color": 11184810
+    }
+   ]
+  },
+  "QUIRP_UP": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Quirp Up",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Quirp Up",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Fundamental particle of the Universe",
+     "color": 5592575
+    }
+   ],
+   "texture": "3c4d7a3bc3de833d3032e85a0bf6f2bef7687862b3c6bc40ce731064f615dd9d",
+   "class": "UnplaceableBlock"
+  },
+  "QUIRP_DOWN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Quirp Down",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Quirp Down",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Fundamental particle of the Universe",
+     "color": 5592575
+    }
+   ],
+   "texture": "29a030ca2b2c6fe67fe8097d3cd206969fc5c0017c60b6b40990c772a6f0ac0a",
+   "class": "UnplaceableBlock"
+  },
+  "QUIRP_LEFT": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Quirp Left",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Quirp Left",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Fundamental particle of the Universe",
+     "color": 5592575
+    }
+   ],
+   "texture": "a7695f96dda626faaa010f4a5f28a53cd66f77de0cc280e7c5825ad65eedc72e",
+   "class": "UnplaceableBlock"
+  },
+  "QUIRP_RIGHT": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Quirp Right",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Quirp Right",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Fundamental particle of the Universe",
+     "color": 5592575
+    }
+   ],
+   "texture": "af869048f06d318e5058bca0a876a5986079f45a764d12ab34a4931db6b80adc",
+   "class": "UnplaceableBlock"
+  },
+  "QUIRPCONDENSATE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Quirp Condensate",
+    "color": 11141290
+   },
+   "name_en": {
+    "text": "Quirp Condensate",
+    "color": 11141290
+   },
+   "lore_en": [
+    {
+     "text": "An energy singularity",
+     "color": 5592575
+    }
+   ],
+   "texture": "71e1f6162db42245639609f728a4e134ed7bd7de3c15a7792d219a6e2a9db",
+   "class": "UnplaceableBlock"
+  },
+  "UNSTABLEINGOT": {
+   "base": "NETHER_BRICK",
+   "name": {
+    "text": "Unstable Ingot",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Unstable Ingot",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": "Kills you if held for",
+     "color": 5592575
+    },
+    {
+     "text": "more than a few instants",
+     "color": 5592575
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "UNSTABLE - Use cargo if possible",
+     "color": 16733525
+    }
+   ]
+  },
+  "UNSTABLEINGOT2": {
+   "base": "NETHER_BRICK",
+   "name": {
+    "text": "Unstable Ingot 75%",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Unstable Ingot 75%",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": "Kills you if held for",
+     "color": 5592575
+    },
+    {
+     "text": "more than a few instants",
+     "color": 5592575
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "UNSTABLE - Use cargo if possible",
+     "color": 16733525
+    }
+   ]
+  },
+  "UNSTABLEINGOT3": {
+   "base": "NETHER_BRICK",
+   "name": {
+    "text": "Unstable Ingot 50%",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Unstable Ingot 50%",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": "Kills you if held for",
+     "color": 5592575
+    },
+    {
+     "text": "more than a few instants",
+     "color": 5592575
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "UNSTABLE - Use cargo if possible",
+     "color": 16733525
+    }
+   ]
+  },
+  "UNSTABLEINGOT4": {
+   "base": "NETHER_BRICK",
+   "name": {
+    "text": "Unstable Ingot 25%",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Unstable Ingot 25%",
+    "color": 11141120
+   },
+   "lore_en": [
+    {
+     "text": "Kills you if held for",
+     "color": 5592575
+    },
+    {
+     "text": "more than a few instants",
+     "color": 5592575
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "UNSTABLE - Use cargo if possible",
+     "color": 16733525
+    }
+   ]
+  },
+  "STABLEINGOT": {
+   "base": "BRICK",
+   "name": {
+    "text": "Stable Ingot",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Stable Ingot",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": "Priceless material",
+     "color": 5592575
+    }
+   ]
+  },
+  "STABLEBLOCK": {
+   "base": "BRICKS",
+   "name": {
+    "text": "Stable Block",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Stable Block",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": "Priceless material",
+     "color": 5592575
+    }
+   ]
+  },
+  "ZOT_UP": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Zot Up",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Zot Up",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Concentrated matter",
+     "color": 5592575
+    },
+    {
+     "parts": [
+      {
+       "text": "Charge: ",
+       "color": 11184810
+      },
+      {
+       "text": "0/1000",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "texture": "5fde3bfce2d8cb724de8556e5ec21b7f15f584684ab785214add164be7624b",
+   "class": "UnplaceableBlock"
+  },
+  "ZOT_UP_2": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Zot Up",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Zot Up",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": "Concentrated matter",
+     "color": 5592575
+    },
+    {
+     "parts": [
+      {
+       "text": "Charge: ",
+       "color": 11184810
+      },
+      {
+       "text": "1000/1000",
+       "color": 16733525
+      }
+     ]
+    }
+   ],
+   "texture": "5fde3bfce2d8cb724de8556e5ec21b7f15f584684ab785214add164be7624b",
+   "class": "UnplaceableBlock"
+  },
+  "ZOT_DOWN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Zot Down",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Zot Down",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Concentrated matter",
+     "color": 5592575
+    },
+    {
+     "parts": [
+      {
+       "text": "Charge: ",
+       "color": 11184810
+      },
+      {
+       "text": "0/1000",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "texture": "c641682f43606c5c9ad26bc7ea8a30ee47547c9dfd3c6cda49e1c1a2816cf0ba",
+   "class": "UnplaceableBlock"
+  },
+  "ZOT_DOWN_2": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Zot Down",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Zot Down",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": "Concentrated matter",
+     "color": 5592575
+    },
+    {
+     "parts": [
+      {
+       "text": "Charge: ",
+       "color": 11184810
+      },
+      {
+       "text": "1000/1000",
+       "color": 16733525
+      }
+     ]
+    }
+   ],
+   "texture": "c641682f43606c5c9ad26bc7ea8a30ee47547c9dfd3c6cda49e1c1a2816cf0ba",
+   "class": "UnplaceableBlock"
+  },
+  "ZOT_LEFT": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Zot Left",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Zot Left",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Concentrated matter",
+     "color": 5592575
+    },
+    {
+     "parts": [
+      {
+       "text": "Charge: ",
+       "color": 11184810
+      },
+      {
+       "text": "0/1000",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "texture": "d27ca46f6a9bb89a24fcaf4cc0acf5e8285a66db7521378ed2909ae449697f",
+   "class": "UnplaceableBlock"
+  },
+  "ZOT_LEFT_2": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Zot Left",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Zot Left",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": "Concentrated matter",
+     "color": 5592575
+    },
+    {
+     "parts": [
+      {
+       "text": "Charge: ",
+       "color": 11184810
+      },
+      {
+       "text": "1000/1000",
+       "color": 16733525
+      }
+     ]
+    }
+   ],
+   "texture": "d27ca46f6a9bb89a24fcaf4cc0acf5e8285a66db7521378ed2909ae449697f",
+   "class": "UnplaceableBlock"
+  },
+  "ZOT_RIGHT": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Zot Right",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Zot Right",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Concentrated matter",
+     "color": 5592575
+    },
+    {
+     "parts": [
+      {
+       "text": "Charge: ",
+       "color": 11184810
+      },
+      {
+       "text": "0/1000",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "texture": "7dd3ede0ad53768abdce493fbf3c2359dc87ec55d2fceeb17754ed590e41a",
+   "class": "UnplaceableBlock"
+  },
+  "ZOT_RIGHT_2": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Zot Right",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Zot Right",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": "Concentrated matter",
+     "color": 5592575
+    },
+    {
+     "parts": [
+      {
+       "text": "Charge: ",
+       "color": 11184810
+      },
+      {
+       "text": "1000/1000",
+       "color": 16733525
+      }
+     ]
+    }
+   ],
+   "texture": "7dd3ede0ad53768abdce493fbf3c2359dc87ec55d2fceeb17754ed590e41a",
+   "class": "UnplaceableBlock"
+  },
+  "DAXI_STRENGTH": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Daxi (S)",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Daxi (S)",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Right click to unleash its power",
+     "color": 5592575
+    },
+    {
+     "text": "F5 mode recommended!",
+     "color": 5592575
+    }
+   ],
+   "texture": "cffc977cc7e10e564a09638a53bbc4c54c9c8dac7450ba3dfa3c9099d94f5",
+   "daxi_effect": {
+    "effect": "strength",
+    "level": 3
+   },
+   "class": "UnplaceableBlock"
+  },
+  "DAXI_ABSORPTION": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Daxi (A)",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Daxi (A)",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Right click to unleash its power",
+     "color": 5592575
+    },
+    {
+     "text": "F5 mode recommended!",
+     "color": 5592575
+    }
+   ],
+   "texture": "cffc977cc7e10e564a09638a53bbc4c54c9c8dac7450ba3dfa3c9099d94f5",
+   "daxi_effect": {
+    "effect": "absorption",
+    "level": 5
+   },
+   "class": "UnplaceableBlock"
+  },
+  "DAXI_FORTITUDE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Daxi (F)",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Daxi (F)",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Right click to unleash its power",
+     "color": 5592575
+    },
+    {
+     "text": "F5 mode recommended!",
+     "color": 5592575
+    }
+   ],
+   "texture": "cffc977cc7e10e564a09638a53bbc4c54c9c8dac7450ba3dfa3c9099d94f5",
+   "daxi_effect": {
+    "effect": "resistance",
+    "level": 4
+   },
+   "class": "UnplaceableBlock"
+  },
+  "DAXI_SATURATION": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Daxi (H)",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Daxi (H)",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Right click to unleash its power",
+     "color": 5592575
+    },
+    {
+     "text": "F5 mode recommended!",
+     "color": 5592575
+    }
+   ],
+   "texture": "cffc977cc7e10e564a09638a53bbc4c54c9c8dac7450ba3dfa3c9099d94f5",
+   "daxi_effect": {
+    "effect": "saturation",
+    "level": 1
+   },
+   "class": "UnplaceableBlock"
+  },
+  "DAXI_REGENERATION": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Daxi (R)",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Daxi (R)",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "Right click to unleash its power",
+     "color": 5592575
+    },
+    {
+     "text": "F5 mode recommended!",
+     "color": 5592575
+    }
+   ],
+   "texture": "cffc977cc7e10e564a09638a53bbc4c54c9c8dac7450ba3dfa3c9099d94f5",
+   "daxi_effect": {
+    "effect": "regeneration",
+    "level": 2
+   },
+   "class": "UnplaceableBlock"
+  },
+  "VERTICAL_POLARIZER": {
+   "base": "END_ROD",
+   "name": {
+    "text": "Vertical Polarizer",
+    "color": 11141290
+   },
+   "name_en": {
+    "text": "Vertical Polarizer",
+    "color": 11141290
+   },
+   "lore_en": [
+    {
+     "text": "Focuses Oscillator on vertical spins",
+     "color": 5592575
+    },
+    {
+     "text": "Increased chance for vertical spin quirps",
+     "color": 16733525
+    }
+   ]
+  },
+  "HORIZONTAL_POLARIZER": {
+   "base": "END_ROD",
+   "name": {
+    "text": "Horizontal Polarizer",
+    "color": 11141290
+   },
+   "name_en": {
+    "text": "Horizontal Polarizer",
+    "color": 11141290
+   },
+   "lore_en": [
+    {
+     "text": "Focuses Oscillator on horizontal spins",
+     "color": 5592575
+    },
+    {
+     "text": "Increased chance for horizontal spin quirps",
+     "color": 16733525
+    }
+   ]
+  },
+  "NANOBOT_CRAFTER": {
+   "base": "CHISELED_STONE_BRICKS",
+   "name": {
+    "text": "Nanobot Crafter",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Nanobot Crafter",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": "Allows particle manipulation",
+     "color": 11184810
+    }
+   ]
+  },
+  "QUIRP_OSCILLATOR": {
+   "base": "PURPUR_PILLAR",
+   "name": {
+    "text": "Quirp Oscillator",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Quirp Oscillator",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": "Harnesses Quirps from the void",
+     "color": 11184810
+    },
+    {
+     "text": "Works only in the end!",
+     "color": 16733525
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Advanced Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "QUIRP_ANNIHILATOR": {
+   "base": "YELLOW_CONCRETE",
+   "name": {
+    "text": "Quirp Annihilator",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Quirp Annihilator",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": "Condesates opposite Quirps",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Advanced Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "QUIRP_CYCLER": {
+   "base": "BLUE_CONCRETE",
+   "name": {
+    "text": "Quirp Cycler",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Quirp Cycler",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": "Rotates Quirps",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Advanced Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "STABILIZER": {
+   "base": "BLACK_CONCRETE",
+   "name": {
+    "text": "Stabilizer",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Stabilizer",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": "A controlled environment",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Advanced Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "QUIRP_SCATTERER": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Quirp Scatterer",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Quirp Scatterer",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": "Einstein anyone?",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Generator",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "65536 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1356 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "texture": "9343ce58da54c79924a2c9331cfc417fe8ccbbea9be45a7ac85860a6c730"
+  },
+  "ZOT_OVERLOADER": {
+   "base": "WHITE_CONCRETE",
+   "name": {
+    "text": "Zot Overloader",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Zot Overloader",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": "Even higher power concentrations",
+     "color": 11184810
+    },
+    {
+     "text": "Works only in the end!",
+     "color": 16733525
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Capacity",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "groups": {
+  "te_transcendence": {
+   "key": "te_transcendence",
+   "name": {
+    "text": "TranscEndence",
+    "color": 11141290
+   },
+   "icon": {
+    "item": "PURPUR_BLOCK"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "GUIDE",
+   "group": "te_transcendence",
+   "out": "TE_INFO",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "QUIRP_OSCILLATOR",
+   "group": "te_transcendence",
+   "out": "QUIRP_UP",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_OSCILLATOR"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "QUIRP_OSCILLATOR",
+   "group": "te_transcendence",
+   "out": "QUIRP_DOWN",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_OSCILLATOR"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "QUIRP_OSCILLATOR",
+   "group": "te_transcendence",
+   "out": "QUIRP_LEFT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_OSCILLATOR"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "QUIRP_OSCILLATOR",
+   "group": "te_transcendence",
+   "out": "QUIRP_RIGHT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_OSCILLATOR"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "QUIRP_ANNIHILATOR",
+   "group": "te_transcendence",
+   "out": "QUIRPCONDENSATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "QUIRP_ANNIHILATOR",
+   "group": "te_transcendence",
+   "out": "QUIRPCONDENSATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "UNSTABLEINGOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "item": "DIAMOND_BLOCK"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    }
+   ]
+  },
+  {
+   "type": "STABILIZER",
+   "group": "te_transcendence",
+   "out": "UNSTABLEINGOT2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "UNSTABLEINGOT"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "STABILIZER",
+   "group": "te_transcendence",
+   "out": "UNSTABLEINGOT3",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "UNSTABLEINGOT2"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "STABILIZER",
+   "group": "te_transcendence",
+   "out": "UNSTABLEINGOT4",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "UNSTABLEINGOT3"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "STABILIZER",
+   "group": "te_transcendence",
+   "out": "STABLEINGOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "UNSTABLEINGOT4"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "STABLEBLOCK",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STABLEINGOT"
+    },
+    {
+     "sf": "STABLEINGOT"
+    },
+    {
+     "sf": "STABLEINGOT"
+    },
+    {
+     "sf": "STABLEINGOT"
+    },
+    {
+     "sf": "STABLEINGOT"
+    },
+    {
+     "sf": "STABLEINGOT"
+    },
+    {
+     "sf": "STABLEINGOT"
+    },
+    {
+     "sf": "STABLEINGOT"
+    },
+    {
+     "sf": "STABLEINGOT"
+    }
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "ZOT_UP",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "QUIRP_UP"
+    }
+   ]
+  },
+  {
+   "type": "ZOT_OVERLOADER",
+   "group": "te_transcendence",
+   "out": "ZOT_UP_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ZOT_UP"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "ZOT_DOWN",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    }
+   ]
+  },
+  {
+   "type": "ZOT_OVERLOADER",
+   "group": "te_transcendence",
+   "out": "ZOT_DOWN_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ZOT_DOWN"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "ZOT_LEFT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    }
+   ]
+  },
+  {
+   "type": "ZOT_OVERLOADER",
+   "group": "te_transcendence",
+   "out": "ZOT_LEFT_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ZOT_LEFT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "ZOT_RIGHT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    }
+   ]
+  },
+  {
+   "type": "ZOT_OVERLOADER",
+   "group": "te_transcendence",
+   "out": "ZOT_RIGHT_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ZOT_RIGHT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "DAXI_STRENGTH",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_UP_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_UP_2"
+    },
+    {
+     "sf": "STABLEINGOT"
+    },
+    {
+     "sf": "ZOT_UP_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_UP_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    }
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "DAXI_ABSORPTION",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_DOWN_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_DOWN_2"
+    },
+    {
+     "sf": "STABLEINGOT"
+    },
+    {
+     "sf": "ZOT_DOWN_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_DOWN_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    }
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "DAXI_FORTITUDE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_LEFT_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_LEFT_2"
+    },
+    {
+     "sf": "STABLEINGOT"
+    },
+    {
+     "sf": "ZOT_LEFT_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_LEFT_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    }
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "DAXI_SATURATION",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_RIGHT_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_RIGHT_2"
+    },
+    {
+     "sf": "STABLEINGOT"
+    },
+    {
+     "sf": "ZOT_RIGHT_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_RIGHT_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    }
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "DAXI_REGENERATION",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_UP_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_LEFT_2"
+    },
+    {
+     "sf": "STABLEINGOT"
+    },
+    {
+     "sf": "ZOT_RIGHT_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "ZOT_DOWN_2"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    }
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "VERTICAL_POLARIZER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "item": "END_ROD"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    }
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "HORIZONTAL_POLARIZER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "item": "END_ROD"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    }
+   ]
+  },
+  {
+   "type": "MULTIBLOCK",
+   "group": "te_transcendence",
+   "out": "NANOBOT_CRAFTER",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "item": "END_ROD"
+    },
+    null,
+    null,
+    {
+     "item": "CHISELED_STONE_BRICKS"
+    },
+    {
+     "item": "CRAFTING_TABLE"
+    },
+    {
+     "item": "DISPENSER"
+    }
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "QUIRP_OSCILLATOR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "sf": "NETHERSTAR_REACTOR"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    }
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "QUIRP_ANNIHILATOR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "HEATED_PRESSURE_CHAMBER_2"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    }
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "QUIRP_CYCLER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "QUIRP_OSCILLATOR"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    }
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "STABILIZER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "UNSTABLEINGOT"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    }
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "QUIRP_SCATTERER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    }
+   ]
+  },
+  {
+   "type": "NANOBOT_CRAFTER",
+   "group": "te_transcendence",
+   "out": "ZOT_OVERLOADER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "QUIRP_UP"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    {
+     "sf": "STABLEBLOCK"
+    },
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "te_unstable",
+   "id": 3375,
+   "name": "Unstable",
+   "cost": 23,
+   "items": [
+    "UNSTABLEINGOT",
+    "UNSTABLEINGOT2",
+    "UNSTABLEINGOT3",
+    "UNSTABLEINGOT4"
+   ]
+  },
+  {
+   "key": "te_stable",
+   "id": 3376,
+   "name": "Stable",
+   "cost": 30,
+   "items": [
+    "STABLEINGOT",
+    "STABLEBLOCK"
+   ]
+  },
+  {
+   "key": "te_quirp_scatterer",
+   "id": 3377,
+   "name": "Quirps Scatterer",
+   "cost": 20,
+   "items": [
+    "QUIRP_SCATTERER"
+   ]
+  },
+  {
+   "key": "te_nanobot_crafter",
+   "id": 3378,
+   "name": "Nanobot Crafter",
+   "cost": 15,
+   "items": [
+    "NANOBOT_CRAFTER"
+   ]
+  },
+  {
+   "key": "te_quirp_oscillator",
+   "id": 3379,
+   "name": "Quirps Oscillator",
+   "cost": 37,
+   "items": [
+    "QUIRP_OSCILLATOR",
+    "QUIRP_UP",
+    "QUIRP_DOWN",
+    "QUIRP_LEFT",
+    "QUIRP_RIGHT",
+    "QUIRPCONDENSATE"
+   ]
+  },
+  {
+   "key": "te_zots",
+   "id": 3380,
+   "name": "Zots",
+   "cost": 30,
+   "items": [
+    "ZOT_UP",
+    "ZOT_DOWN",
+    "ZOT_LEFT",
+    "ZOT_RIGHT",
+    "ZOT_UP_2",
+    "ZOT_DOWN_2",
+    "ZOT_LEFT_2",
+    "ZOT_RIGHT_2"
+   ]
+  },
+  {
+   "key": "te_daxis",
+   "id": 3381,
+   "name": "Daxis",
+   "cost": 30,
+   "items": [
+    "DAXI_STRENGTH",
+    "DAXI_ABSORPTION",
+    "DAXI_FORTITUDE",
+    "DAXI_SATURATION",
+    "DAXI_REGENERATION"
+   ]
+  },
+  {
+   "key": "te_polarizers",
+   "id": 3382,
+   "name": "Polarizers",
+   "cost": 23,
+   "items": [
+    "VERTICAL_POLARIZER",
+    "HORIZONTAL_POLARIZER"
+   ]
+  },
+  {
+   "key": "te_quirp_annihilator",
+   "id": 3383,
+   "name": "Quirps Annihilator",
+   "cost": 40,
+   "items": [
+    "QUIRP_ANNIHILATOR",
+    "QUIRP_CYCLER",
+    "STABILIZER"
+   ]
+  },
+  {
+   "key": "te_zot_overloader",
+   "id": 3384,
+   "name": "Zot Overloader",
+   "cost": 35,
+   "items": [
+    "ZOT_OVERLOADER"
+   ]
+  }
+ ]
+}

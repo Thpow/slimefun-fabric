@@ -1,0 +1,1841 @@
+{
+ "melting": {
+  "sf:NUGGET_CAST_STAINLESSSTEEL": {
+   "metal": "STAINLESS_STEEL",
+   "amount": 1
+  },
+  "sf:DYNATECH_STAINLESS_STEEL_INGOT": {
+   "metal": "STAINLESS_STEEL",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_STAINLESSSTEEL": {
+   "metal": "STAINLESS_STEEL",
+   "amount": 81
+  },
+  "sf:DYNATECH_VEX_GEM": {
+   "metal": "VEX_GEM",
+   "amount": 9
+  },
+  "sf:DYNATECH_STAR_DUST": {
+   "metal": "STAR_DUST",
+   "amount": 9
+  },
+  "sf:DYNATECH_GHOSTLY_ESSENCE": {
+   "metal": "GHOSTLY_ESSENCE",
+   "amount": 9
+  },
+  "sf:DYNATECH_TESSERACTING_OBJECT": {
+   "metal": "TESSERACTING_MATERIAL",
+   "amount": 81
+  },
+  "sf:RUBBER": {
+   "metal": "RUBBER",
+   "amount": 9
+  },
+  "sf:NUGGET_CAST_REFINED_IRON": {
+   "metal": "REFINED_IRON",
+   "amount": 1
+  },
+  "sf:REFINED_IRON": {
+   "metal": "REFINED_IRON",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_REFINED_IRON": {
+   "metal": "REFINED_IRON",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_MIXED_METAL": {
+   "metal": "MIXED_METAL",
+   "amount": 1
+  },
+  "sf:MIXED_METAL_INGOT": {
+   "metal": "MIXED_METAL",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_MIXED_METAL": {
+   "metal": "MIXED_METAL",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_ADVANCED_ALLOY": {
+   "metal": "ADVANCED_ALLOY",
+   "amount": 1
+  },
+  "sf:ADVANCED_ALLOY": {
+   "metal": "ADVANCED_ALLOY",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_ADVANCED_ALLOY": {
+   "metal": "ADVANCED_ALLOY",
+   "amount": 81
+  },
+  "sf:THORIUM": {
+   "metal": "THORIUM",
+   "amount": 9
+  },
+  "sf:NUGGET_CAST_MAG_THOR": {
+   "metal": "MAG_THOR",
+   "amount": 1
+  },
+  "sf:MAG_THOR": {
+   "metal": "MAG_THOR",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_MAG_THOR": {
+   "metal": "MAG_THOR",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_SCRAP": {
+   "metal": "SCRAP",
+   "amount": 1
+  },
+  "sf:SCRAP": {
+   "metal": "SCRAP",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_SCRAP": {
+   "metal": "SCRAP",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_IRIDIUM": {
+   "metal": "IRIDIUM",
+   "amount": 1
+  },
+  "sf:IRIDIUM": {
+   "metal": "IRIDIUM",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_IRIDIUM": {
+   "metal": "IRIDIUM",
+   "amount": 81
+  },
+  "mc:IRON_NUGGET": {
+   "metal": "IRON",
+   "amount": 1
+  },
+  "mc:IRON_INGOT": {
+   "metal": "IRON",
+   "amount": 9
+  },
+  "mc:IRON_BLOCK": {
+   "metal": "IRON",
+   "amount": 81
+  },
+  "mc:IRON_ORE": {
+   "metal": "IRON",
+   "amount": 18
+  },
+  "sf:IRON_DUST": {
+   "metal": "IRON",
+   "amount": 9
+  },
+  "mc:IRON_BOOTS": {
+   "metal": "IRON",
+   "amount": 36
+  },
+  "mc:IRON_LEGGINGS": {
+   "metal": "IRON",
+   "amount": 63
+  },
+  "mc:IRON_CHESTPLATE": {
+   "metal": "IRON",
+   "amount": 72
+  },
+  "mc:IRON_HELMET": {
+   "metal": "IRON",
+   "amount": 45
+  },
+  "mc:GOLD_NUGGET": {
+   "metal": "GOLD",
+   "amount": 1
+  },
+  "mc:GOLD_INGOT": {
+   "metal": "GOLD",
+   "amount": 9
+  },
+  "mc:GOLD_BLOCK": {
+   "metal": "GOLD",
+   "amount": 81
+  },
+  "mc:GOLD_ORE": {
+   "metal": "GOLD",
+   "amount": 18
+  },
+  "sf:GOLD_DUST": {
+   "metal": "GOLD",
+   "amount": 9
+  },
+  "mc:GOLDEN_BOOTS": {
+   "metal": "GOLD",
+   "amount": 36
+  },
+  "mc:GOLDEN_LEGGINGS": {
+   "metal": "GOLD",
+   "amount": 63
+  },
+  "mc:GOLDEN_CHESTPLATE": {
+   "metal": "GOLD",
+   "amount": 72
+  },
+  "mc:GOLDEN_HELMET": {
+   "metal": "GOLD",
+   "amount": 45
+  },
+  "sf:NUGGET_CAST_COPPER": {
+   "metal": "COPPER",
+   "amount": 1
+  },
+  "sf:COPPER_INGOT": {
+   "metal": "COPPER",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_COPPER": {
+   "metal": "COPPER",
+   "amount": 81
+  },
+  "sf:COPPER_DUST": {
+   "metal": "COPPER",
+   "amount": 9
+  },
+  "sf:NUGGET_CAST_LEAD": {
+   "metal": "LEAD",
+   "amount": 1
+  },
+  "sf:LEAD_INGOT": {
+   "metal": "LEAD",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_LEAD": {
+   "metal": "LEAD",
+   "amount": 81
+  },
+  "sf:LEAD_DUST": {
+   "metal": "LEAD",
+   "amount": 9
+  },
+  "sf:NUGGET_CAST_SILVER": {
+   "metal": "SILVER",
+   "amount": 1
+  },
+  "sf:SILVER_INGOT": {
+   "metal": "SILVER",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_SILVER": {
+   "metal": "SILVER",
+   "amount": 81
+  },
+  "sf:SILVER_DUST": {
+   "metal": "SILVER",
+   "amount": 9
+  },
+  "sf:NUGGET_CAST_ALUMINUM": {
+   "metal": "ALUMINUM",
+   "amount": 1
+  },
+  "sf:ALUMINUM_INGOT": {
+   "metal": "ALUMINUM",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_ALUMINUM": {
+   "metal": "ALUMINUM",
+   "amount": 81
+  },
+  "sf:ALUMINUM_DUST": {
+   "metal": "ALUMINUM",
+   "amount": 9
+  },
+  "sf:NUGGET_CAST_TIN": {
+   "metal": "TIN",
+   "amount": 1
+  },
+  "sf:TIN_INGOT": {
+   "metal": "TIN",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_TIN": {
+   "metal": "TIN",
+   "amount": 81
+  },
+  "sf:TIN_DUST": {
+   "metal": "TIN",
+   "amount": 9
+  },
+  "sf:NUGGET_CAST_ZINC": {
+   "metal": "ZINC",
+   "amount": 1
+  },
+  "sf:ZINC_INGOT": {
+   "metal": "ZINC",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_ZINC": {
+   "metal": "ZINC",
+   "amount": 81
+  },
+  "sf:ZINC_DUST": {
+   "metal": "ZINC",
+   "amount": 9
+  },
+  "sf:NUGGET_CAST_MAGNESIUM": {
+   "metal": "MAGNESIUM",
+   "amount": 1
+  },
+  "sf:MAGNESIUM_INGOT": {
+   "metal": "MAGNESIUM",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_MAGNESIUM": {
+   "metal": "MAGNESIUM",
+   "amount": 81
+  },
+  "sf:MAGNESIUM_DUST": {
+   "metal": "MAGNESIUM",
+   "amount": 9
+  },
+  "sf:NUGGET_CAST_COAL": {
+   "metal": "COAL",
+   "amount": 1
+  },
+  "mc:COAL": {
+   "metal": "COAL",
+   "amount": 9
+  },
+  "mc:COAL_BLOCK": {
+   "metal": "COAL",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_STEEL": {
+   "metal": "STEEL",
+   "amount": 1
+  },
+  "sf:STEEL_INGOT": {
+   "metal": "STEEL",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_STEEL": {
+   "metal": "STEEL",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_DAMASCUS_STEEL": {
+   "metal": "DAMASCUS_STEEL",
+   "amount": 1
+  },
+  "sf:DAMASCUS_STEEL_INGOT": {
+   "metal": "DAMASCUS_STEEL",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_DAMASCUS_STEEL": {
+   "metal": "DAMASCUS_STEEL",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_DURALIUM": {
+   "metal": "DURALIUM",
+   "amount": 1
+  },
+  "sf:DURALUMIN_INGOT": {
+   "metal": "DURALIUM",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_DURALIUM": {
+   "metal": "DURALIUM",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_BRONZE": {
+   "metal": "BRONZE",
+   "amount": 1
+  },
+  "sf:BRONZE_INGOT": {
+   "metal": "BRONZE",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_BRONZE": {
+   "metal": "BRONZE",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_ALU_BRONZE": {
+   "metal": "ALUMINUM_BRONZE",
+   "amount": 1
+  },
+  "sf:ALUMINUM_BRONZE_INGOT": {
+   "metal": "ALUMINUM_BRONZE",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_ALU_BRONZE": {
+   "metal": "ALUMINUM_BRONZE",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_HARD_METAL": {
+   "metal": "HARDENED_METAL",
+   "amount": 1
+  },
+  "sf:HARDENED_METAL_INGOT": {
+   "metal": "HARDENED_METAL",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_HARD_METAL": {
+   "metal": "HARDENED_METAL",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_COR_BRONZE": {
+   "metal": "CORINTHIAN_BRONZE",
+   "amount": 1
+  },
+  "sf:CORINTHIAN_BRONZE_INGOT": {
+   "metal": "CORINTHIAN_BRONZE",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_COR_BRONZE": {
+   "metal": "CORINTHIAN_BRONZE",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_SOLDER": {
+   "metal": "SOLDER",
+   "amount": 1
+  },
+  "sf:SOLDER_INGOT": {
+   "metal": "SOLDER",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_SOLDER": {
+   "metal": "SOLDER",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_BILLON": {
+   "metal": "BILLON",
+   "amount": 1
+  },
+  "sf:BILLON_INGOT": {
+   "metal": "BILLON",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_BILLON": {
+   "metal": "BILLON",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_BRASS": {
+   "metal": "BRASS",
+   "amount": 1
+  },
+  "sf:BRASS_INGOT": {
+   "metal": "BRASS",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_BRASS": {
+   "metal": "BRASS",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_ALU_BRASS": {
+   "metal": "ALUMINUM_BRASS",
+   "amount": 1
+  },
+  "sf:ALUMINUM_BRASS_INGOT": {
+   "metal": "ALUMINUM_BRASS",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_ALU_BRASS": {
+   "metal": "ALUMINUM_BRASS",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_NICKEL": {
+   "metal": "NICKEL",
+   "amount": 1
+  },
+  "sf:NICKEL_INGOT": {
+   "metal": "NICKEL",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_NICKEL": {
+   "metal": "NICKEL",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_COBALT": {
+   "metal": "COBALT",
+   "amount": 1
+  },
+  "sf:COBALT_INGOT": {
+   "metal": "COBALT",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_COBALT": {
+   "metal": "COBALT",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_REINFORCED": {
+   "metal": "REINFORCED_ALLOY",
+   "amount": 1
+  },
+  "sf:REINFORCED_ALLOY_INGOT": {
+   "metal": "REINFORCED_ALLOY",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_REINFORCED": {
+   "metal": "REINFORCED_ALLOY",
+   "amount": 81
+  },
+  "mc:REDSTONE_BLOCK": {
+   "metal": "REDSTONE",
+   "amount": 81
+  },
+  "mc:REDSTONE_ORE": {
+   "metal": "REDSTONE",
+   "amount": 18
+  },
+  "mc:REDSTONE": {
+   "metal": "REDSTONE",
+   "amount": 9
+  },
+  "mc:QUARTZ": {
+   "metal": "SILICON",
+   "amount": 9
+  },
+  "mc:QUARTZ_BLOCK": {
+   "metal": "SILICON",
+   "amount": 81
+  },
+  "mc:NETHER_QUARTZ_ORE": {
+   "metal": "SILICON",
+   "amount": 18
+  },
+  "sf:SILICON": {
+   "metal": "SILICON",
+   "amount": 9
+  },
+  "sf:NUGGET_CAST_FERROSILICON": {
+   "metal": "FERROSILICON",
+   "amount": 1
+  },
+  "sf:FERROSILICON": {
+   "metal": "FERROSILICON",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_FERROSILICON": {
+   "metal": "FERROSILICON",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_REDSTONE_ALLOY": {
+   "metal": "REDSTONE_ALLOY",
+   "amount": 1
+  },
+  "sf:REDSTONE_ALLOY": {
+   "metal": "REDSTONE_ALLOY",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_REDSTONE_ALLOY": {
+   "metal": "REDSTONE_ALLOY",
+   "amount": 81
+  },
+  "mc:DIAMOND_BLOCK": {
+   "metal": "DIAMOND",
+   "amount": 81
+  },
+  "mc:DIAMOND_ORE": {
+   "metal": "DIAMOND",
+   "amount": 18
+  },
+  "mc:DIAMOND": {
+   "metal": "DIAMOND",
+   "amount": 9
+  },
+  "mc:DRAGON_BREATH": {
+   "metal": "DRACONIC",
+   "amount": 9
+  },
+  "sf:NUGGET_CAST_BOOMERITE": {
+   "metal": "BOOMERITE",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_BOOMERITE": {
+   "metal": "BOOMERITE",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_BOOMERITE": {
+   "metal": "BOOMERITE",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_SEFIRITE": {
+   "metal": "SEFIRITE",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_SEFIRITE": {
+   "metal": "SEFIRITE",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_SEFIRITE": {
+   "metal": "SEFIRITE",
+   "amount": 81
+  },
+  "sf:CHRISTMAS_PRESENT": {
+   "metal": "LIQUID_CHRISTMAS",
+   "amount": 9
+  },
+  "sf:NUGGET_CAST_CRINGLEIUM": {
+   "metal": "CRINGLEIUM",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_CRINGLEIUM": {
+   "metal": "CRINGLEIUM",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_CRINGLEIUM": {
+   "metal": "CRINGLEIUM",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_FONDNESS": {
+   "metal": "FLOWING_FONDNESS",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_FONDNESS": {
+   "metal": "FLOWING_FONDNESS",
+   "amount": 9
+  },
+  "sf:RAINBOW_GLASS_VALENTINE": {
+   "metal": "FLOWING_FONDNESS",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_DEVOTION": {
+   "metal": "DETAILED_DEVOTION",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_DEVOTION": {
+   "metal": "DETAILED_DEVOTION",
+   "amount": 9
+  },
+  "sf:RAINBOW_CONCRETE_VALENTINE": {
+   "metal": "DETAILED_DEVOTION",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_PASSION": {
+   "metal": "PURIFIED_PASSION",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_PASSION": {
+   "metal": "PURIFIED_PASSION",
+   "amount": 9
+  },
+  "sf:RAINBOW_GLAZED_TERRACOTTA_VALENTINE": {
+   "metal": "PURIFIED_PASSION",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_LOVE": {
+   "metal": "LIQUID_LOVE",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_LOVE": {
+   "metal": "LIQUID_LOVE",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_LOVE": {
+   "metal": "LIQUID_LOVE",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_NICE": {
+   "metal": "NICEINIUM",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_NICE": {
+   "metal": "NICEINIUM",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_NICE": {
+   "metal": "NICEINIUM",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_SMITHIUM": {
+   "metal": "SMITHIUM",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_SMITHIUM": {
+   "metal": "SMITHIUM",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_SMITHIUM": {
+   "metal": "SMITHIUM",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_ANNIVERSARIUM": {
+   "metal": "ANNIVERSARIUM",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_ANNIVERSARIUM": {
+   "metal": "ANNIVERSARIUM",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_ANNIVERSARIUM": {
+   "metal": "ANNIVERSARIUM",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_DAXI_STRENGTH": {
+   "metal": "DAXI_STRENGTH",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_DAXI_STRENGTH": {
+   "metal": "DAXI_STRENGTH",
+   "amount": 9
+  },
+  "sf:DAXI_STRENGTH": {
+   "metal": "DAXI_STRENGTH",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_DAXI_ABSORPTION": {
+   "metal": "DAXI_ABSORPTION",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_DAXI_ABSORPTION": {
+   "metal": "DAXI_ABSORPTION",
+   "amount": 9
+  },
+  "sf:DAXI_ABSORPTION": {
+   "metal": "DAXI_ABSORPTION",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_DAXI_FORTITUDE": {
+   "metal": "DAXI_FORTITUDE",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_DAXI_FORTITUDE": {
+   "metal": "DAXI_FORTITUDE",
+   "amount": 9
+  },
+  "sf:DAXI_FORTITUDE": {
+   "metal": "DAXI_FORTITUDE",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_DAXI_SATURATION": {
+   "metal": "DAXI_SATURATION",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_DAXI_SATURATION": {
+   "metal": "DAXI_SATURATION",
+   "amount": 9
+  },
+  "sf:DAXI_SATURATION": {
+   "metal": "DAXI_SATURATION",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_DAXI_REGENERATION": {
+   "metal": "DAXI_REGENERATION",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_DAXI_REGENERATION": {
+   "metal": "DAXI_REGENERATION",
+   "amount": 9
+  },
+  "sf:DAXI_REGENERATION": {
+   "metal": "DAXI_REGENERATION",
+   "amount": 81
+  },
+  "sf:NTW_INTERDIMENSIONAL_PRESENCE": {
+   "metal": "INTERDIMENSIONAL_PRESENCE",
+   "amount": 81
+  },
+  "sf:NTW_REMOTE_PRISTINE": {
+   "metal": "REMOTININIUM",
+   "amount": 81
+  },
+  "sf:VOID_DUST": {
+   "metal": "VOID",
+   "amount": 1
+  },
+  "sf:VOID_INGOT": {
+   "metal": "VOID",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_VOID": {
+   "metal": "VOID",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_MAGSTEEL": {
+   "metal": "MAGSTEEL",
+   "amount": 1
+  },
+  "sf:MAGSTEEL": {
+   "metal": "MAGSTEEL",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_MAGSTEEL": {
+   "metal": "MAGSTEEL",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_TITANIUM": {
+   "metal": "TITANIUM",
+   "amount": 1
+  },
+  "sf:TITANIUM": {
+   "metal": "TITANIUM",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_TITANIUM": {
+   "metal": "TITANIUM",
+   "amount": 81
+  },
+  "sf:IRON_SINGULARITY": {
+   "metal": "IRON_SINGULARITY",
+   "amount": 81
+  },
+  "sf:GOLD_SINGULARITY": {
+   "metal": "GOLD_SINGULARITY",
+   "amount": 81
+  },
+  "sf:COPPER_SINGULARITY": {
+   "metal": "COPPER_SINGULARITY",
+   "amount": 81
+  },
+  "sf:LEAD_SINGULARITY": {
+   "metal": "LEAD_SINGULARITY",
+   "amount": 81
+  },
+  "sf:SILVER_SINGULARITY": {
+   "metal": "SILVER_SINGULARITY",
+   "amount": 81
+  },
+  "sf:ALUMINUM_SINGULARITY": {
+   "metal": "ALUMINUM_SINGULARITY",
+   "amount": 81
+  },
+  "sf:TIN_SINGULARITY": {
+   "metal": "TIN_SINGULARITY",
+   "amount": 81
+  },
+  "sf:ZINC_SINGULARITY": {
+   "metal": "ZINC_SINGULARITY",
+   "amount": 81
+  },
+  "sf:MAGNESIUM_SINGULARITY": {
+   "metal": "MAGNESIUM_SINGULARITY",
+   "amount": 81
+  },
+  "sf:DIAMOND_SINGULARITY": {
+   "metal": "DIAMOND_SINGULARITY",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_MYTHRIL": {
+   "metal": "MYTHRIL",
+   "amount": 1
+  },
+  "sf:MYTHRIL": {
+   "metal": "MYTHRIL",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_MYTHRIL": {
+   "metal": "MYTHRIL",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_ADAMANTITE": {
+   "metal": "ADAMANTITE",
+   "amount": 1
+  },
+  "sf:ADAMANTITE": {
+   "metal": "ADAMANTITE",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_ADAMANTITE": {
+   "metal": "ADAMANTITE",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_MAGNONIUM": {
+   "metal": "MAGNONIUM",
+   "amount": 1
+  },
+  "sf:MAGNONIUM": {
+   "metal": "MAGNONIUM",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_MAGNONIUM": {
+   "metal": "MAGNONIUM",
+   "amount": 81
+  },
+  "sf:FORTUNE_SINGULARITY": {
+   "metal": "FORTUNE_SINGULARITY",
+   "amount": 9
+  },
+  "sf:MAGIC_SINGULARITY": {
+   "metal": "MAGIC_SINGULARITY",
+   "amount": 9
+  },
+  "sf:EARTH_SINGULARITY": {
+   "metal": "EARTH_SINGULARITY",
+   "amount": 9
+  },
+  "sf:METAL_SINGULARITY": {
+   "metal": "METAL_SINGULARITY",
+   "amount": 9
+  },
+  "sf:NUGGET_CAST_INFINITY": {
+   "metal": "INFINITE",
+   "amount": 1
+  },
+  "sf:INFINITE_INGOT": {
+   "metal": "INFINITE",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_INFINITY": {
+   "metal": "INFINITE",
+   "amount": 81
+  },
+  "sf:INFINITY_SINGULARITY": {
+   "metal": "INFINITY_SINGULARITY",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_REINFORCED_DRACONIUM": {
+   "metal": "REINFORCED_DRACONIUM",
+   "amount": 1
+  },
+  "sf:INGOT_CAST_REINFORCED_DRACONIUM": {
+   "metal": "REINFORCED_DRACONIUM",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_REINFORCED_DRACONIUM": {
+   "metal": "REINFORCED_DRACONIUM",
+   "amount": 81
+  },
+  "sf:SEGGANESSON": {
+   "metal": "SEGGANESSON",
+   "amount": 9
+  },
+  "sf:NUGGET_CAST_SLIMESTEEL": {
+   "metal": "SLIME_STEEL",
+   "amount": 1
+  },
+  "sf:SLIMESTEEL_INGOT": {
+   "metal": "SLIME_STEEL",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_SLIMESTEEL": {
+   "metal": "SLIME_STEEL",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_REINFORCED_SLIMESTEEL": {
+   "metal": "REINFORCED_SLIME_STEEL",
+   "amount": 1
+  },
+  "sf:REINFORCED_SLIMESTEEL_INGOT": {
+   "metal": "REINFORCED_SLIME_STEEL",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_REINFORCED_SLIMESTEEL": {
+   "metal": "REINFORCED_SLIME_STEEL",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_OSMIUM": {
+   "metal": "OSMIUM",
+   "amount": 1
+  },
+  "sf:OSMIUM_INGOT": {
+   "metal": "OSMIUM",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_OSMIUM": {
+   "metal": "OSMIUM",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_OSMIUM_SUPER_ALLOY": {
+   "metal": "OSMIUM_SUPERALLOY",
+   "amount": 1
+  },
+  "sf:OSMIUM_SUPERALLOY": {
+   "metal": "OSMIUM_SUPERALLOY",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_OSMIUM_SUPER_ALLOY": {
+   "metal": "OSMIUM_SUPERALLOY",
+   "amount": 81
+  },
+  "sf:NUGGET_CAST_UNPATENTABILUM": {
+   "metal": "UNPATENTABLIUM",
+   "amount": 1
+  },
+  "sf:UNPATENTABLIUM": {
+   "metal": "UNPATENTABLIUM",
+   "amount": 9
+  },
+  "sf:BLOCK_CAST_UNPATENTABILUM": {
+   "metal": "UNPATENTABLIUM",
+   "amount": 81
+  }
+ },
+ "alloys": {
+  "MIXED_METAL": {
+   "REFINED_IRON": 3
+  },
+  "MAG_THOR": {
+   "THORIUM": 1
+  },
+  "STEEL": {
+   "IRON": 2,
+   "COAL": 4
+  },
+  "DAMASCUS_STEEL": {
+   "STEEL": 1,
+   "IRON": 2,
+   "COAL": 8
+  },
+  "DURALIUM": {
+   "ALUMINUM": 2,
+   "COPPER": 1
+  },
+  "BRONZE": {
+   "COPPER": 2,
+   "TIN": 1
+  },
+  "ALUMINUM_BRONZE": {
+   "ALUMINUM": 2,
+   "BRONZE": 1
+  },
+  "HARDENED_METAL": {
+   "ALUMINUM_BRONZE": 1,
+   "DURALIUM": 1,
+   "DAMASCUS_STEEL": 1,
+   "COAL": 32
+  },
+  "CORINTHIAN_BRONZE": {
+   "BRONZE": 1,
+   "GOLD": 1,
+   "SILVER": 1,
+   "COPPER": 1
+  },
+  "SOLDER": {
+   "LEAD": 2,
+   "TIN": 1
+  },
+  "BILLON": {
+   "SILVER": 2,
+   "COPPER": 1
+  },
+  "BRASS": {
+   "COPPER": 2,
+   "ZINC": 1
+  },
+  "ALUMINUM_BRASS": {
+   "BRASS": 1,
+   "ALUMINUM": 2
+  },
+  "NICKEL": {
+   "IRON": 2,
+   "COPPER": 1
+  },
+  "COBALT": {
+   "IRON": 1,
+   "NICKEL": 1,
+   "COPPER": 1
+  },
+  "REINFORCED_ALLOY": {
+   "DAMASCUS_STEEL": 1,
+   "HARDENED_METAL": 1,
+   "CORINTHIAN_BRONZE": 1,
+   "SOLDER": 1,
+   "BILLON": 1,
+   "GOLD": 1
+  },
+  "FERROSILICON": {
+   "IRON": 2,
+   "SILICON": 1
+  },
+  "REDSTONE_ALLOY": {
+   "REDSTONE": 10,
+   "FERROSILICON": 1,
+   "HARDENED_METAL": 1
+  },
+  "BOOMERITE": {
+   "REINFORCED_ALLOY": 1,
+   "CORINTHIAN_BRONZE": 1,
+   "HARDENED_METAL": 1,
+   "COPPER": 5
+  },
+  "CRINGLEIUM": {
+   "REINFORCED_ALLOY": 2,
+   "LIQUID_CHRISTMAS": 3,
+   "MAGNESIUM": 2
+  },
+  "LIQUID_LOVE": {
+   "FLOWING_FONDNESS": 1,
+   "DETAILED_DEVOTION": 1,
+   "PURIFIED_PASSION": 1
+  },
+  "NICEINIUM": {
+   "REINFORCED_ALLOY": 3,
+   "HARDENED_METAL": 3,
+   "REDSTONE": 10,
+   "DIAMOND": 5
+  },
+  "SMITHIUM": {
+   "IRON": 3,
+   "COPPER": 2,
+   "SILVER": 1
+  },
+  "ANNIVERSARIUM": {
+   "REINFORCED_ALLOY": 2,
+   "HARDENED_METAL": 2,
+   "DAMASCUS_STEEL": 2,
+   "ALUMINUM_BRASS": 2
+  },
+  "ULTIMANINIUM": {
+   "INTERDIMENSIONAL_PRESENCE": 1,
+   "REMOTININIUM": 2
+  },
+  "REINFORCED_DRACONIUM": {
+   "MYTHRIL": 2
+  },
+  "REINFORCED_SLIME_STEEL": {
+   "SLIME_STEEL": 1
+  }
+ },
+ "casts": {
+  "mc:IRON_NUGGET": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "GOLD": "sf:CAST_NUGGET"
+   }
+  },
+  "mc:BRICK": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "GOLD": "sf:CAST_INGOT"
+   }
+  },
+  "mc:STONE": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "GOLD": "sf:CAST_BLOCK"
+   }
+  },
+  "mc:DIAMOND": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "GOLD": "sf:CAST_GEM"
+   }
+  },
+  "sf:DIE_REPAIR_KIT": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "GOLD": "sf:CAST_REPAIRKIT"
+   }
+  },
+  "sf:DIE_SHOVEL_HEAD": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "BRASS": "sf:CAST_SHOVELHEAD"
+   }
+  },
+  "sf:DIE_PICKAXE_HEAD": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "BRASS": "sf:CAST_PICKAXEHEAD"
+   }
+  },
+  "sf:DIE_AXE_HEAD": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "BRASS": "sf:CAST_AXE_HEAD"
+   }
+  },
+  "sf:DIE_HOE_HEAD": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "BRASS": "sf:CAST_HOEHEAD"
+   }
+  },
+  "sf:DIE_SWORD_BLADE": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "BRASS": "sf:CAST_SWORDBLADE"
+   }
+  },
+  "sf:DIE_TOOL_ROD": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "BRASS": "sf:CAST_TOOLROD"
+   }
+  },
+  "sf:DIE_HELM_PLATE": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "BRASS": "sf:CAST_HELM_PLATE"
+   }
+  },
+  "sf:DIE_CHEST_PLATE": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "BRASS": "sf:CAST_CHEST_PLATE"
+   }
+  },
+  "sf:DIE_LEG_PLATE": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "BRASS": "sf:CAST_LEG_PLATE"
+   }
+  },
+  "sf:DIE_BOOT_PLATE": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "BRASS": "sf:CAST_BOOT_PLATE"
+   }
+  },
+  "sf:DIE_MAIL_LINK": {
+   "amount": 18,
+   "burns": true,
+   "outputs": {
+    "BRASS": "sf:CAST_MAIL_LINK"
+   }
+  },
+  "sf:CAST_NUGGET": {
+   "amount": 1,
+   "burns": false,
+   "outputs": {
+    "STAINLESS_STEEL": "sf:NUGGET_CAST_STAINLESSSTEEL",
+    "REFINED_IRON": "sf:NUGGET_CAST_REFINED_IRON",
+    "MIXED_METAL": "sf:NUGGET_CAST_MIXED_METAL",
+    "ADVANCED_ALLOY": "sf:NUGGET_CAST_ADVANCED_ALLOY",
+    "MAG_THOR": "sf:NUGGET_CAST_MAG_THOR",
+    "SCRAP": "sf:NUGGET_CAST_SCRAP",
+    "IRIDIUM": "sf:NUGGET_CAST_IRIDIUM",
+    "IRON": "mc:IRON_NUGGET",
+    "GOLD": "mc:GOLD_NUGGET",
+    "COPPER": "sf:NUGGET_CAST_COPPER",
+    "LEAD": "sf:NUGGET_CAST_LEAD",
+    "SILVER": "sf:NUGGET_CAST_SILVER",
+    "ALUMINUM": "sf:NUGGET_CAST_ALUMINUM",
+    "TIN": "sf:NUGGET_CAST_TIN",
+    "ZINC": "sf:NUGGET_CAST_ZINC",
+    "MAGNESIUM": "sf:NUGGET_CAST_MAGNESIUM",
+    "COAL": "sf:NUGGET_CAST_COAL",
+    "STEEL": "sf:NUGGET_CAST_STEEL",
+    "DAMASCUS_STEEL": "sf:NUGGET_CAST_DAMASCUS_STEEL",
+    "DURALIUM": "sf:NUGGET_CAST_DURALIUM",
+    "BRONZE": "sf:NUGGET_CAST_BRONZE",
+    "ALUMINUM_BRONZE": "sf:NUGGET_CAST_ALU_BRONZE",
+    "HARDENED_METAL": "sf:NUGGET_CAST_HARD_METAL",
+    "CORINTHIAN_BRONZE": "sf:NUGGET_CAST_COR_BRONZE",
+    "SOLDER": "sf:NUGGET_CAST_SOLDER",
+    "BILLON": "sf:NUGGET_CAST_BILLON",
+    "BRASS": "sf:NUGGET_CAST_BRASS",
+    "ALUMINUM_BRASS": "sf:NUGGET_CAST_ALU_BRASS",
+    "NICKEL": "sf:NUGGET_CAST_NICKEL",
+    "COBALT": "sf:NUGGET_CAST_COBALT",
+    "REINFORCED_ALLOY": "sf:NUGGET_CAST_REINFORCED",
+    "FERROSILICON": "sf:NUGGET_CAST_FERROSILICON",
+    "REDSTONE_ALLOY": "sf:NUGGET_CAST_REDSTONE_ALLOY",
+    "BOOMERITE": "sf:NUGGET_CAST_BOOMERITE",
+    "SEFIRITE": "sf:NUGGET_CAST_SEFIRITE",
+    "CRINGLEIUM": "sf:NUGGET_CAST_CRINGLEIUM",
+    "FLOWING_FONDNESS": "sf:NUGGET_CAST_FONDNESS",
+    "DETAILED_DEVOTION": "sf:NUGGET_CAST_DEVOTION",
+    "PURIFIED_PASSION": "sf:NUGGET_CAST_PASSION",
+    "LIQUID_LOVE": "sf:NUGGET_CAST_LOVE",
+    "NICEINIUM": "sf:NUGGET_CAST_NICE",
+    "SMITHIUM": "sf:NUGGET_CAST_SMITHIUM",
+    "ANNIVERSARIUM": "sf:NUGGET_CAST_ANNIVERSARIUM",
+    "DAXI_STRENGTH": "sf:NUGGET_CAST_DAXI_STRENGTH",
+    "DAXI_ABSORPTION": "sf:NUGGET_CAST_DAXI_ABSORPTION",
+    "DAXI_FORTITUDE": "sf:NUGGET_CAST_DAXI_FORTITUDE",
+    "DAXI_SATURATION": "sf:NUGGET_CAST_DAXI_SATURATION",
+    "DAXI_REGENERATION": "sf:NUGGET_CAST_DAXI_REGENERATION",
+    "VOID": "sf:VOID_DUST",
+    "MAGSTEEL": "sf:NUGGET_CAST_MAGSTEEL",
+    "TITANIUM": "sf:NUGGET_CAST_TITANIUM",
+    "MYTHRIL": "sf:NUGGET_CAST_MYTHRIL",
+    "ADAMANTITE": "sf:NUGGET_CAST_ADAMANTITE",
+    "MAGNONIUM": "sf:NUGGET_CAST_MAGNONIUM",
+    "INFINITE": "sf:NUGGET_CAST_INFINITY",
+    "REINFORCED_DRACONIUM": "sf:NUGGET_CAST_REINFORCED_DRACONIUM",
+    "SLIME_STEEL": "sf:NUGGET_CAST_SLIMESTEEL",
+    "REINFORCED_SLIME_STEEL": "sf:NUGGET_CAST_REINFORCED_SLIMESTEEL",
+    "OSMIUM": "sf:NUGGET_CAST_OSMIUM",
+    "OSMIUM_SUPERALLOY": "sf:NUGGET_CAST_OSMIUM_SUPER_ALLOY",
+    "UNPATENTABLIUM": "sf:NUGGET_CAST_UNPATENTABILUM"
+   }
+  },
+  "sf:CAST_INGOT": {
+   "amount": 9,
+   "burns": false,
+   "outputs": {
+    "STAINLESS_STEEL": "sf:DYNATECH_STAINLESS_STEEL_INGOT",
+    "REFINED_IRON": "sf:REFINED_IRON",
+    "MIXED_METAL": "sf:MIXED_METAL_INGOT",
+    "ADVANCED_ALLOY": "sf:ADVANCED_ALLOY",
+    "MAG_THOR": "sf:MAG_THOR",
+    "SCRAP": "sf:SCRAP",
+    "IRIDIUM": "sf:IRIDIUM",
+    "IRON": "mc:IRON_INGOT",
+    "GOLD": "mc:GOLD_INGOT",
+    "COPPER": "sf:COPPER_INGOT",
+    "LEAD": "sf:LEAD_INGOT",
+    "SILVER": "sf:SILVER_INGOT",
+    "ALUMINUM": "sf:ALUMINUM_INGOT",
+    "TIN": "sf:TIN_INGOT",
+    "ZINC": "sf:ZINC_INGOT",
+    "MAGNESIUM": "sf:MAGNESIUM_INGOT",
+    "COAL": "mc:COAL",
+    "STEEL": "sf:STEEL_INGOT",
+    "DAMASCUS_STEEL": "sf:DAMASCUS_STEEL_INGOT",
+    "DURALIUM": "sf:DURALUMIN_INGOT",
+    "BRONZE": "sf:BRONZE_INGOT",
+    "ALUMINUM_BRONZE": "sf:ALUMINUM_BRONZE_INGOT",
+    "HARDENED_METAL": "sf:HARDENED_METAL_INGOT",
+    "CORINTHIAN_BRONZE": "sf:CORINTHIAN_BRONZE_INGOT",
+    "SOLDER": "sf:SOLDER_INGOT",
+    "BILLON": "sf:BILLON_INGOT",
+    "BRASS": "sf:BRASS_INGOT",
+    "ALUMINUM_BRASS": "sf:ALUMINUM_BRASS_INGOT",
+    "NICKEL": "sf:NICKEL_INGOT",
+    "COBALT": "sf:COBALT_INGOT",
+    "REINFORCED_ALLOY": "sf:REINFORCED_ALLOY_INGOT",
+    "SILICON": "mc:QUARTZ",
+    "FERROSILICON": "sf:FERROSILICON",
+    "REDSTONE_ALLOY": "sf:REDSTONE_ALLOY",
+    "BOOMERITE": "sf:INGOT_CAST_BOOMERITE",
+    "SEFIRITE": "sf:INGOT_CAST_SEFIRITE",
+    "LIQUID_CHRISTMAS": "sf:CHRISTMAS_PRESENT",
+    "CRINGLEIUM": "sf:INGOT_CAST_CRINGLEIUM",
+    "FLOWING_FONDNESS": "sf:INGOT_CAST_FONDNESS",
+    "DETAILED_DEVOTION": "sf:INGOT_CAST_DEVOTION",
+    "PURIFIED_PASSION": "sf:INGOT_CAST_PASSION",
+    "LIQUID_LOVE": "sf:INGOT_CAST_LOVE",
+    "NICEINIUM": "sf:INGOT_CAST_NICE",
+    "SMITHIUM": "sf:INGOT_CAST_SMITHIUM",
+    "ANNIVERSARIUM": "sf:INGOT_CAST_ANNIVERSARIUM",
+    "DAXI_STRENGTH": "sf:INGOT_CAST_DAXI_STRENGTH",
+    "DAXI_ABSORPTION": "sf:INGOT_CAST_DAXI_ABSORPTION",
+    "DAXI_FORTITUDE": "sf:INGOT_CAST_DAXI_FORTITUDE",
+    "DAXI_SATURATION": "sf:INGOT_CAST_DAXI_SATURATION",
+    "DAXI_REGENERATION": "sf:INGOT_CAST_DAXI_REGENERATION",
+    "VOID": "sf:VOID_INGOT",
+    "MAGSTEEL": "sf:MAGSTEEL",
+    "TITANIUM": "sf:TITANIUM",
+    "MYTHRIL": "sf:MYTHRIL",
+    "ADAMANTITE": "sf:ADAMANTITE",
+    "MAGNONIUM": "sf:MAGNONIUM",
+    "INFINITE": "sf:INFINITE_INGOT",
+    "REINFORCED_DRACONIUM": "sf:INGOT_CAST_REINFORCED_DRACONIUM",
+    "SEGGANESSON": "sf:SEGGANESSON",
+    "SLIME_STEEL": "sf:SLIMESTEEL_INGOT",
+    "REINFORCED_SLIME_STEEL": "sf:REINFORCED_SLIMESTEEL_INGOT",
+    "OSMIUM": "sf:OSMIUM_INGOT",
+    "OSMIUM_SUPERALLOY": "sf:OSMIUM_SUPERALLOY",
+    "UNPATENTABLIUM": "sf:UNPATENTABLIUM"
+   }
+  },
+  "sf:CAST_BLOCK": {
+   "amount": 81,
+   "burns": false,
+   "outputs": {
+    "STAINLESS_STEEL": "sf:BLOCK_CAST_STAINLESSSTEEL",
+    "TESSERACTING_MATERIAL": "sf:DYNATECH_TESSERACTING_OBJECT",
+    "REFINED_IRON": "sf:BLOCK_CAST_REFINED_IRON",
+    "MIXED_METAL": "sf:BLOCK_CAST_MIXED_METAL",
+    "ADVANCED_ALLOY": "sf:BLOCK_CAST_ADVANCED_ALLOY",
+    "MAG_THOR": "sf:BLOCK_CAST_MAG_THOR",
+    "SCRAP": "sf:BLOCK_CAST_SCRAP",
+    "IRIDIUM": "sf:BLOCK_CAST_IRIDIUM",
+    "IRON": "mc:IRON_BLOCK",
+    "GOLD": "mc:GOLD_BLOCK",
+    "COPPER": "sf:BLOCK_CAST_COPPER",
+    "LEAD": "sf:BLOCK_CAST_LEAD",
+    "SILVER": "sf:BLOCK_CAST_SILVER",
+    "ALUMINUM": "sf:BLOCK_CAST_ALUMINUM",
+    "TIN": "sf:BLOCK_CAST_TIN",
+    "ZINC": "sf:BLOCK_CAST_ZINC",
+    "MAGNESIUM": "sf:BLOCK_CAST_MAGNESIUM",
+    "COAL": "mc:COAL_BLOCK",
+    "STEEL": "sf:BLOCK_CAST_STEEL",
+    "DAMASCUS_STEEL": "sf:BLOCK_CAST_DAMASCUS_STEEL",
+    "DURALIUM": "sf:BLOCK_CAST_DURALIUM",
+    "BRONZE": "sf:BLOCK_CAST_BRONZE",
+    "ALUMINUM_BRONZE": "sf:BLOCK_CAST_ALU_BRONZE",
+    "HARDENED_METAL": "sf:BLOCK_CAST_HARD_METAL",
+    "CORINTHIAN_BRONZE": "sf:BLOCK_CAST_COR_BRONZE",
+    "SOLDER": "sf:BLOCK_CAST_SOLDER",
+    "BILLON": "sf:BLOCK_CAST_BILLON",
+    "BRASS": "sf:BLOCK_CAST_BRASS",
+    "ALUMINUM_BRASS": "sf:BLOCK_CAST_ALU_BRASS",
+    "NICKEL": "sf:BLOCK_CAST_NICKEL",
+    "COBALT": "sf:BLOCK_CAST_COBALT",
+    "REINFORCED_ALLOY": "sf:BLOCK_CAST_REINFORCED",
+    "REDSTONE": "mc:REDSTONE_BLOCK",
+    "SILICON": "mc:QUARTZ_BLOCK",
+    "FERROSILICON": "sf:BLOCK_CAST_FERROSILICON",
+    "REDSTONE_ALLOY": "sf:BLOCK_CAST_REDSTONE_ALLOY",
+    "DIAMOND": "mc:DIAMOND_BLOCK",
+    "BOOMERITE": "sf:BLOCK_CAST_BOOMERITE",
+    "SEFIRITE": "sf:BLOCK_CAST_SEFIRITE",
+    "CRINGLEIUM": "sf:BLOCK_CAST_CRINGLEIUM",
+    "FLOWING_FONDNESS": "sf:RAINBOW_GLASS_VALENTINE",
+    "DETAILED_DEVOTION": "sf:RAINBOW_CONCRETE_VALENTINE",
+    "PURIFIED_PASSION": "sf:RAINBOW_GLAZED_TERRACOTTA_VALENTINE",
+    "LIQUID_LOVE": "sf:BLOCK_CAST_LOVE",
+    "NICEINIUM": "sf:BLOCK_CAST_NICE",
+    "SMITHIUM": "sf:BLOCK_CAST_SMITHIUM",
+    "ANNIVERSARIUM": "sf:BLOCK_CAST_ANNIVERSARIUM",
+    "DAXI_STRENGTH": "sf:DAXI_STRENGTH",
+    "DAXI_ABSORPTION": "sf:DAXI_ABSORPTION",
+    "DAXI_FORTITUDE": "sf:DAXI_FORTITUDE",
+    "DAXI_SATURATION": "sf:DAXI_SATURATION",
+    "DAXI_REGENERATION": "sf:DAXI_REGENERATION",
+    "INTERDIMENSIONAL_PRESENCE": "sf:NTW_INTERDIMENSIONAL_PRESENCE",
+    "REMOTININIUM": "sf:NTW_REMOTE_PRISTINE",
+    "VOID": "sf:BLOCK_CAST_VOID",
+    "MAGSTEEL": "sf:BLOCK_CAST_MAGSTEEL",
+    "TITANIUM": "sf:BLOCK_CAST_TITANIUM",
+    "IRON_SINGULARITY": "sf:IRON_SINGULARITY",
+    "GOLD_SINGULARITY": "sf:GOLD_SINGULARITY",
+    "COPPER_SINGULARITY": "sf:COPPER_SINGULARITY",
+    "LEAD_SINGULARITY": "sf:LEAD_SINGULARITY",
+    "SILVER_SINGULARITY": "sf:SILVER_SINGULARITY",
+    "ALUMINUM_SINGULARITY": "sf:ALUMINUM_SINGULARITY",
+    "TIN_SINGULARITY": "sf:TIN_SINGULARITY",
+    "ZINC_SINGULARITY": "sf:ZINC_SINGULARITY",
+    "MAGNESIUM_SINGULARITY": "sf:MAGNESIUM_SINGULARITY",
+    "DIAMOND_SINGULARITY": "sf:DIAMOND_SINGULARITY",
+    "MYTHRIL": "sf:BLOCK_CAST_MYTHRIL",
+    "ADAMANTITE": "sf:BLOCK_CAST_ADAMANTITE",
+    "MAGNONIUM": "sf:BLOCK_CAST_MAGNONIUM",
+    "INFINITE": "sf:BLOCK_CAST_INFINITY",
+    "INFINITY_SINGULARITY": "sf:INFINITY_SINGULARITY",
+    "REINFORCED_DRACONIUM": "sf:BLOCK_CAST_REINFORCED_DRACONIUM",
+    "SLIME_STEEL": "sf:BLOCK_CAST_SLIMESTEEL",
+    "REINFORCED_SLIME_STEEL": "sf:BLOCK_CAST_REINFORCED_SLIMESTEEL",
+    "OSMIUM": "sf:BLOCK_CAST_OSMIUM",
+    "OSMIUM_SUPERALLOY": "sf:BLOCK_CAST_OSMIUM_SUPER_ALLOY",
+    "UNPATENTABLIUM": "sf:BLOCK_CAST_UNPATENTABILUM"
+   }
+  },
+  "sf:CAST_GEM": {
+   "amount": 9,
+   "burns": false,
+   "outputs": {
+    "VEX_GEM": "sf:DYNATECH_VEX_GEM",
+    "STAR_DUST": "sf:DYNATECH_STAR_DUST",
+    "RUBBER": "sf:RUBBER",
+    "THORIUM": "sf:THORIUM",
+    "REDSTONE": "mc:REDSTONE",
+    "SILICON": "sf:SILICON",
+    "DIAMOND": "mc:DIAMOND",
+    "DRACONIC": "mc:DRAGON_BREATH",
+    "FORTUNE_SINGULARITY": "sf:FORTUNE_SINGULARITY",
+    "MAGIC_SINGULARITY": "sf:MAGIC_SINGULARITY",
+    "EARTH_SINGULARITY": "sf:EARTH_SINGULARITY",
+    "METAL_SINGULARITY": "sf:METAL_SINGULARITY"
+   }
+  },
+  "sf:CAST_REPAIRKIT": {
+   "amount": 27,
+   "burns": false,
+   "outputs": {
+    "IRON": "sf:PART_REPAIR_KIT_IRON",
+    "GOLD": "sf:PART_REPAIR_KIT_GOLD",
+    "COPPER": "sf:PART_REPAIR_KIT_COPPER",
+    "LEAD": "sf:PART_REPAIR_KIT_LEAD",
+    "SILVER": "sf:PART_REPAIR_KIT_SILVER",
+    "ALUMINUM": "sf:PART_REPAIR_KIT_ALUMINUM",
+    "TIN": "sf:PART_REPAIR_KIT_TIN",
+    "ZINC": "sf:PART_REPAIR_KIT_ZINC",
+    "MAGNESIUM": "sf:PART_REPAIR_KIT_MAGNESIUM",
+    "STEEL": "sf:PART_REPAIR_KIT_STEEL",
+    "DAMASCUS_STEEL": "sf:PART_REPAIR_KIT_DAMASCUS_STEEL",
+    "DURALIUM": "sf:PART_REPAIR_KIT_DURALIUM",
+    "BRONZE": "sf:PART_REPAIR_KIT_BRONZE",
+    "ALUMINUM_BRONZE": "sf:PART_REPAIR_KIT_ALUMINUM_BRONZE",
+    "HARDENED_METAL": "sf:PART_REPAIR_KIT_HARDENED_METAL",
+    "CORINTHIAN_BRONZE": "sf:PART_REPAIR_KIT_CORINTHIAN_BRONZE",
+    "SOLDER": "sf:PART_REPAIR_KIT_SOLDER",
+    "BILLON": "sf:PART_REPAIR_KIT_BILLON",
+    "BRASS": "sf:PART_REPAIR_KIT_BRASS",
+    "ALUMINUM_BRASS": "sf:PART_REPAIR_KIT_ALUMINUM_BRASS",
+    "NICKEL": "sf:PART_REPAIR_KIT_NICKEL",
+    "COBALT": "sf:PART_REPAIR_KIT_COBALT",
+    "REINFORCED_ALLOY": "sf:PART_REPAIR_KIT_REINFORCED_ALLOY",
+    "FERROSILICON": "sf:PART_REPAIR_KIT_FERROSILICON",
+    "REDSTONE_ALLOY": "sf:PART_REPAIR_KIT_REDSTONE_ALLOY",
+    "BOOMERITE": "sf:PART_REPAIR_KIT_BOOMERITE",
+    "SEFIRITE": "sf:PART_REPAIR_KIT_SEFIRITE",
+    "NICEINIUM": "sf:PART_REPAIR_KIT_NICEINIUM",
+    "SMITHIUM": "sf:PART_REPAIR_KIT_SMITHIUM",
+    "ANNIVERSARIUM": "sf:PART_REPAIR_KIT_ANNIVERSARIUM"
+   }
+  },
+  "sf:CAST_SHOVELHEAD": {
+   "amount": 9,
+   "burns": false,
+   "outputs": {
+    "IRON": "sf:PART_HEAD_SHOVELIRON",
+    "GOLD": "sf:PART_HEAD_SHOVELGOLD",
+    "COPPER": "sf:PART_HEAD_SHOVELCOPPER",
+    "LEAD": "sf:PART_HEAD_SHOVELLEAD",
+    "SILVER": "sf:PART_HEAD_SHOVELSILVER",
+    "ALUMINUM": "sf:PART_HEAD_SHOVELALUMINUM",
+    "TIN": "sf:PART_HEAD_SHOVELTIN",
+    "ZINC": "sf:PART_HEAD_SHOVELZINC",
+    "MAGNESIUM": "sf:PART_HEAD_SHOVELMAGNESIUM",
+    "STEEL": "sf:PART_HEAD_SHOVELSTEEL",
+    "DAMASCUS_STEEL": "sf:PART_HEAD_SHOVELDAMASCUS_STEEL",
+    "DURALIUM": "sf:PART_HEAD_SHOVELDURALIUM",
+    "BRONZE": "sf:PART_HEAD_SHOVELBRONZE",
+    "ALUMINUM_BRONZE": "sf:PART_HEAD_SHOVELALUMINUM_BRONZE",
+    "HARDENED_METAL": "sf:PART_HEAD_SHOVELHARDENED_METAL",
+    "CORINTHIAN_BRONZE": "sf:PART_HEAD_SHOVELCORINTHIAN_BRONZE",
+    "SOLDER": "sf:PART_HEAD_SHOVELSOLDER",
+    "BILLON": "sf:PART_HEAD_SHOVELBILLON",
+    "BRASS": "sf:PART_HEAD_SHOVELBRASS",
+    "ALUMINUM_BRASS": "sf:PART_HEAD_SHOVELALUMINUM_BRASS",
+    "NICKEL": "sf:PART_HEAD_SHOVELNICKEL",
+    "COBALT": "sf:PART_HEAD_SHOVELCOBALT",
+    "REINFORCED_ALLOY": "sf:PART_HEAD_SHOVELREINFORCED_ALLOY",
+    "FERROSILICON": "sf:PART_HEAD_SHOVELFERROSILICON",
+    "BOOMERITE": "sf:PART_HEAD_SHOVELBOOMERITE",
+    "NICEINIUM": "sf:PART_HEAD_SHOVELNICEINIUM",
+    "SMITHIUM": "sf:PART_HEAD_SHOVELSMITHIUM"
+   }
+  },
+  "sf:CAST_PICKAXEHEAD": {
+   "amount": 27,
+   "burns": false,
+   "outputs": {
+    "IRON": "sf:PART_HEAD_PICKIRON",
+    "GOLD": "sf:PART_HEAD_PICKGOLD",
+    "COPPER": "sf:PART_HEAD_PICKCOPPER",
+    "LEAD": "sf:PART_HEAD_PICKLEAD",
+    "SILVER": "sf:PART_HEAD_PICKSILVER",
+    "ALUMINUM": "sf:PART_HEAD_PICKALUMINUM",
+    "TIN": "sf:PART_HEAD_PICKTIN",
+    "ZINC": "sf:PART_HEAD_PICKZINC",
+    "MAGNESIUM": "sf:PART_HEAD_PICKMAGNESIUM",
+    "STEEL": "sf:PART_HEAD_PICKSTEEL",
+    "DAMASCUS_STEEL": "sf:PART_HEAD_PICKDAMASCUS_STEEL",
+    "DURALIUM": "sf:PART_HEAD_PICKDURALIUM",
+    "BRONZE": "sf:PART_HEAD_PICKBRONZE",
+    "ALUMINUM_BRONZE": "sf:PART_HEAD_PICKALUMINUM_BRONZE",
+    "HARDENED_METAL": "sf:PART_HEAD_PICKHARDENED_METAL",
+    "CORINTHIAN_BRONZE": "sf:PART_HEAD_PICKCORINTHIAN_BRONZE",
+    "SOLDER": "sf:PART_HEAD_PICKSOLDER",
+    "BILLON": "sf:PART_HEAD_PICKBILLON",
+    "BRASS": "sf:PART_HEAD_PICKBRASS",
+    "ALUMINUM_BRASS": "sf:PART_HEAD_PICKALUMINUM_BRASS",
+    "NICKEL": "sf:PART_HEAD_PICKNICKEL",
+    "COBALT": "sf:PART_HEAD_PICKCOBALT",
+    "REINFORCED_ALLOY": "sf:PART_HEAD_PICKREINFORCED_ALLOY",
+    "FERROSILICON": "sf:PART_HEAD_PICKFERROSILICON",
+    "BOOMERITE": "sf:PART_HEAD_PICKBOOMERITE",
+    "NICEINIUM": "sf:PART_HEAD_PICKNICEINIUM",
+    "SMITHIUM": "sf:PART_HEAD_PICKSMITHIUM"
+   }
+  },
+  "sf:CAST_HOEHEAD": {
+   "amount": 18,
+   "burns": false,
+   "outputs": {
+    "IRON": "sf:PART_HEAD_HOEIRON",
+    "GOLD": "sf:PART_HEAD_HOEGOLD",
+    "COPPER": "sf:PART_HEAD_HOECOPPER",
+    "LEAD": "sf:PART_HEAD_HOELEAD",
+    "SILVER": "sf:PART_HEAD_HOESILVER",
+    "ALUMINUM": "sf:PART_HEAD_HOEALUMINUM",
+    "TIN": "sf:PART_HEAD_HOETIN",
+    "ZINC": "sf:PART_HEAD_HOEZINC",
+    "MAGNESIUM": "sf:PART_HEAD_HOEMAGNESIUM",
+    "STEEL": "sf:PART_HEAD_HOESTEEL",
+    "DAMASCUS_STEEL": "sf:PART_HEAD_HOEDAMASCUS_STEEL",
+    "DURALIUM": "sf:PART_HEAD_HOEDURALIUM",
+    "BRONZE": "sf:PART_HEAD_HOEBRONZE",
+    "ALUMINUM_BRONZE": "sf:PART_HEAD_HOEALUMINUM_BRONZE",
+    "HARDENED_METAL": "sf:PART_HEAD_HOEHARDENED_METAL",
+    "CORINTHIAN_BRONZE": "sf:PART_HEAD_HOECORINTHIAN_BRONZE",
+    "SOLDER": "sf:PART_HEAD_HOESOLDER",
+    "BILLON": "sf:PART_HEAD_HOEBILLON",
+    "BRASS": "sf:PART_HEAD_HOEBRASS",
+    "ALUMINUM_BRASS": "sf:PART_HEAD_HOEALUMINUM_BRASS",
+    "NICKEL": "sf:PART_HEAD_HOENICKEL",
+    "COBALT": "sf:PART_HEAD_HOECOBALT",
+    "REINFORCED_ALLOY": "sf:PART_HEAD_HOEREINFORCED_ALLOY",
+    "FERROSILICON": "sf:PART_HEAD_HOEFERROSILICON",
+    "BOOMERITE": "sf:PART_HEAD_HOEBOOMERITE",
+    "NICEINIUM": "sf:PART_HEAD_HOENICEINIUM",
+    "SMITHIUM": "sf:PART_HEAD_HOESMITHIUM"
+   }
+  },
+  "sf:CAST_SWORDBLADE": {
+   "amount": 18,
+   "burns": false,
+   "outputs": {
+    "IRON": "sf:PART_HEAD_SWORDIRON",
+    "GOLD": "sf:PART_HEAD_SWORDGOLD",
+    "COPPER": "sf:PART_HEAD_SWORDCOPPER",
+    "LEAD": "sf:PART_HEAD_SWORDLEAD",
+    "SILVER": "sf:PART_HEAD_SWORDSILVER",
+    "ALUMINUM": "sf:PART_HEAD_SWORDALUMINUM",
+    "TIN": "sf:PART_HEAD_SWORDTIN",
+    "ZINC": "sf:PART_HEAD_SWORDZINC",
+    "MAGNESIUM": "sf:PART_HEAD_SWORDMAGNESIUM",
+    "STEEL": "sf:PART_HEAD_SWORDSTEEL",
+    "DAMASCUS_STEEL": "sf:PART_HEAD_SWORDDAMASCUS_STEEL",
+    "DURALIUM": "sf:PART_HEAD_SWORDDURALIUM",
+    "BRONZE": "sf:PART_HEAD_SWORDBRONZE",
+    "ALUMINUM_BRONZE": "sf:PART_HEAD_SWORDALUMINUM_BRONZE",
+    "HARDENED_METAL": "sf:PART_HEAD_SWORDHARDENED_METAL",
+    "CORINTHIAN_BRONZE": "sf:PART_HEAD_SWORDCORINTHIAN_BRONZE",
+    "SOLDER": "sf:PART_HEAD_SWORDSOLDER",
+    "BILLON": "sf:PART_HEAD_SWORDBILLON",
+    "BRASS": "sf:PART_HEAD_SWORDBRASS",
+    "ALUMINUM_BRASS": "sf:PART_HEAD_SWORDALUMINUM_BRASS",
+    "NICKEL": "sf:PART_HEAD_SWORDNICKEL",
+    "COBALT": "sf:PART_HEAD_SWORDCOBALT",
+    "REINFORCED_ALLOY": "sf:PART_HEAD_SWORDREINFORCED_ALLOY",
+    "FERROSILICON": "sf:PART_HEAD_SWORDFERROSILICON",
+    "BOOMERITE": "sf:PART_HEAD_SWORDBOOMERITE",
+    "NICEINIUM": "sf:PART_HEAD_SWORDNICEINIUM",
+    "SMITHIUM": "sf:PART_HEAD_SWORDSMITHIUM"
+   }
+  },
+  "sf:CAST_TOOLROD": {
+   "amount": 9,
+   "burns": false,
+   "outputs": {
+    "IRON": "sf:PART_ROD_IRON",
+    "GOLD": "sf:PART_ROD_GOLD",
+    "COPPER": "sf:PART_ROD_COPPER",
+    "LEAD": "sf:PART_ROD_LEAD",
+    "SILVER": "sf:PART_ROD_SILVER",
+    "ALUMINUM": "sf:PART_ROD_ALUMINUM",
+    "TIN": "sf:PART_ROD_TIN",
+    "ZINC": "sf:PART_ROD_ZINC",
+    "MAGNESIUM": "sf:PART_ROD_MAGNESIUM",
+    "STEEL": "sf:PART_ROD_STEEL",
+    "DAMASCUS_STEEL": "sf:PART_ROD_DAMASCUS_STEEL",
+    "DURALIUM": "sf:PART_ROD_DURALIUM",
+    "BRONZE": "sf:PART_ROD_BRONZE",
+    "ALUMINUM_BRONZE": "sf:PART_ROD_ALUMINUM_BRONZE",
+    "HARDENED_METAL": "sf:PART_ROD_HARDENED_METAL",
+    "CORINTHIAN_BRONZE": "sf:PART_ROD_CORINTHIAN_BRONZE",
+    "SOLDER": "sf:PART_ROD_SOLDER",
+    "BILLON": "sf:PART_ROD_BILLON",
+    "BRASS": "sf:PART_ROD_BRASS",
+    "ALUMINUM_BRASS": "sf:PART_ROD_ALUMINUM_BRASS",
+    "NICKEL": "sf:PART_ROD_NICKEL",
+    "COBALT": "sf:PART_ROD_COBALT",
+    "REINFORCED_ALLOY": "sf:PART_ROD_REINFORCED_ALLOY",
+    "REDSTONE_ALLOY": "sf:PART_ROD_REDSTONE_ALLOY",
+    "SMITHIUM": "sf:PART_ROD_SMITHIUM"
+   }
+  },
+  "sf:CAST_HELM_PLATE": {
+   "amount": 45,
+   "burns": false,
+   "outputs": {
+    "IRON": "sf:PART_PLATES_HELMETIRON",
+    "GOLD": "sf:PART_PLATES_HELMETGOLD",
+    "COPPER": "sf:PART_PLATES_HELMETCOPPER",
+    "LEAD": "sf:PART_PLATES_HELMETLEAD",
+    "SILVER": "sf:PART_PLATES_HELMETSILVER",
+    "ALUMINUM": "sf:PART_PLATES_HELMETALUMINUM",
+    "TIN": "sf:PART_PLATES_HELMETTIN",
+    "ZINC": "sf:PART_PLATES_HELMETZINC",
+    "MAGNESIUM": "sf:PART_PLATES_HELMETMAGNESIUM",
+    "STEEL": "sf:PART_PLATES_HELMETSTEEL",
+    "DAMASCUS_STEEL": "sf:PART_PLATES_HELMETDAMASCUS_STEEL",
+    "DURALIUM": "sf:PART_PLATES_HELMETDURALIUM",
+    "BRONZE": "sf:PART_PLATES_HELMETBRONZE",
+    "ALUMINUM_BRONZE": "sf:PART_PLATES_HELMETALUMINUM_BRONZE",
+    "HARDENED_METAL": "sf:PART_PLATES_HELMETHARDENED_METAL",
+    "CORINTHIAN_BRONZE": "sf:PART_PLATES_HELMETCORINTHIAN_BRONZE",
+    "SOLDER": "sf:PART_PLATES_HELMETSOLDER",
+    "BILLON": "sf:PART_PLATES_HELMETBILLON",
+    "BRASS": "sf:PART_PLATES_HELMETBRASS",
+    "ALUMINUM_BRASS": "sf:PART_PLATES_HELMETALUMINUM_BRASS",
+    "NICKEL": "sf:PART_PLATES_HELMETNICKEL",
+    "COBALT": "sf:PART_PLATES_HELMETCOBALT",
+    "REINFORCED_ALLOY": "sf:PART_PLATES_HELMETREINFORCED_ALLOY",
+    "FERROSILICON": "sf:PART_PLATES_HELMETFERROSILICON",
+    "REDSTONE_ALLOY": "sf:PART_PLATES_HELMETREDSTONE_ALLOY",
+    "BOOMERITE": "sf:PART_PLATES_HELMETBOOMERITE",
+    "SEFIRITE": "sf:PART_PLATES_HELMETSEFIRITE",
+    "SMITHIUM": "sf:PART_PLATES_HELMETSMITHIUM",
+    "ANNIVERSARIUM": "sf:PART_PLATES_HELMETANNIVERSARIUM"
+   }
+  },
+  "sf:CAST_CHEST_PLATE": {
+   "amount": 72,
+   "burns": false,
+   "outputs": {
+    "IRON": "sf:PART_PLATES_CHESTPLATEIRON",
+    "GOLD": "sf:PART_PLATES_CHESTPLATEGOLD",
+    "COPPER": "sf:PART_PLATES_CHESTPLATECOPPER",
+    "LEAD": "sf:PART_PLATES_CHESTPLATELEAD",
+    "SILVER": "sf:PART_PLATES_CHESTPLATESILVER",
+    "ALUMINUM": "sf:PART_PLATES_CHESTPLATEALUMINUM",
+    "TIN": "sf:PART_PLATES_CHESTPLATETIN",
+    "ZINC": "sf:PART_PLATES_CHESTPLATEZINC",
+    "MAGNESIUM": "sf:PART_PLATES_CHESTPLATEMAGNESIUM",
+    "STEEL": "sf:PART_PLATES_CHESTPLATESTEEL",
+    "DAMASCUS_STEEL": "sf:PART_PLATES_CHESTPLATEDAMASCUS_STEEL",
+    "DURALIUM": "sf:PART_PLATES_CHESTPLATEDURALIUM",
+    "BRONZE": "sf:PART_PLATES_CHESTPLATEBRONZE",
+    "ALUMINUM_BRONZE": "sf:PART_PLATES_CHESTPLATEALUMINUM_BRONZE",
+    "HARDENED_METAL": "sf:PART_PLATES_CHESTPLATEHARDENED_METAL",
+    "CORINTHIAN_BRONZE": "sf:PART_PLATES_CHESTPLATECORINTHIAN_BRONZE",
+    "SOLDER": "sf:PART_PLATES_CHESTPLATESOLDER",
+    "BILLON": "sf:PART_PLATES_CHESTPLATEBILLON",
+    "BRASS": "sf:PART_PLATES_CHESTPLATEBRASS",
+    "ALUMINUM_BRASS": "sf:PART_PLATES_CHESTPLATEALUMINUM_BRASS",
+    "NICKEL": "sf:PART_PLATES_CHESTPLATENICKEL",
+    "COBALT": "sf:PART_PLATES_CHESTPLATECOBALT",
+    "REINFORCED_ALLOY": "sf:PART_PLATES_CHESTPLATEREINFORCED_ALLOY",
+    "FERROSILICON": "sf:PART_PLATES_CHESTPLATEFERROSILICON",
+    "REDSTONE_ALLOY": "sf:PART_PLATES_CHESTPLATEREDSTONE_ALLOY",
+    "BOOMERITE": "sf:PART_PLATES_CHESTPLATEBOOMERITE",
+    "SEFIRITE": "sf:PART_PLATES_CHESTPLATESEFIRITE",
+    "SMITHIUM": "sf:PART_PLATES_CHESTPLATESMITHIUM",
+    "ANNIVERSARIUM": "sf:PART_PLATES_CHESTPLATEANNIVERSARIUM"
+   }
+  },
+  "sf:CAST_LEG_PLATE": {
+   "amount": 63,
+   "burns": false,
+   "outputs": {
+    "IRON": "sf:PART_PLATES_LEGGINGSIRON",
+    "GOLD": "sf:PART_PLATES_LEGGINGSGOLD",
+    "COPPER": "sf:PART_PLATES_LEGGINGSCOPPER",
+    "LEAD": "sf:PART_PLATES_LEGGINGSLEAD",
+    "SILVER": "sf:PART_PLATES_LEGGINGSSILVER",
+    "ALUMINUM": "sf:PART_PLATES_LEGGINGSALUMINUM",
+    "TIN": "sf:PART_PLATES_LEGGINGSTIN",
+    "ZINC": "sf:PART_PLATES_LEGGINGSZINC",
+    "MAGNESIUM": "sf:PART_PLATES_LEGGINGSMAGNESIUM",
+    "STEEL": "sf:PART_PLATES_LEGGINGSSTEEL",
+    "DAMASCUS_STEEL": "sf:PART_PLATES_LEGGINGSDAMASCUS_STEEL",
+    "DURALIUM": "sf:PART_PLATES_LEGGINGSDURALIUM",
+    "BRONZE": "sf:PART_PLATES_LEGGINGSBRONZE",
+    "ALUMINUM_BRONZE": "sf:PART_PLATES_LEGGINGSALUMINUM_BRONZE",
+    "HARDENED_METAL": "sf:PART_PLATES_LEGGINGSHARDENED_METAL",
+    "CORINTHIAN_BRONZE": "sf:PART_PLATES_LEGGINGSCORINTHIAN_BRONZE",
+    "SOLDER": "sf:PART_PLATES_LEGGINGSSOLDER",
+    "BILLON": "sf:PART_PLATES_LEGGINGSBILLON",
+    "BRASS": "sf:PART_PLATES_LEGGINGSBRASS",
+    "ALUMINUM_BRASS": "sf:PART_PLATES_LEGGINGSALUMINUM_BRASS",
+    "NICKEL": "sf:PART_PLATES_LEGGINGSNICKEL",
+    "COBALT": "sf:PART_PLATES_LEGGINGSCOBALT",
+    "REINFORCED_ALLOY": "sf:PART_PLATES_LEGGINGSREINFORCED_ALLOY",
+    "FERROSILICON": "sf:PART_PLATES_LEGGINGSFERROSILICON",
+    "REDSTONE_ALLOY": "sf:PART_PLATES_LEGGINGSREDSTONE_ALLOY",
+    "BOOMERITE": "sf:PART_PLATES_LEGGINGSBOOMERITE",
+    "SEFIRITE": "sf:PART_PLATES_LEGGINGSSEFIRITE",
+    "SMITHIUM": "sf:PART_PLATES_LEGGINGSSMITHIUM",
+    "ANNIVERSARIUM": "sf:PART_PLATES_LEGGINGSANNIVERSARIUM"
+   }
+  },
+  "sf:CAST_BOOT_PLATE": {
+   "amount": 36,
+   "burns": false,
+   "outputs": {
+    "IRON": "sf:PART_PLATES_BOOTSIRON",
+    "GOLD": "sf:PART_PLATES_BOOTSGOLD",
+    "COPPER": "sf:PART_PLATES_BOOTSCOPPER",
+    "LEAD": "sf:PART_PLATES_BOOTSLEAD",
+    "SILVER": "sf:PART_PLATES_BOOTSSILVER",
+    "ALUMINUM": "sf:PART_PLATES_BOOTSALUMINUM",
+    "TIN": "sf:PART_PLATES_BOOTSTIN",
+    "ZINC": "sf:PART_PLATES_BOOTSZINC",
+    "MAGNESIUM": "sf:PART_PLATES_BOOTSMAGNESIUM",
+    "STEEL": "sf:PART_PLATES_BOOTSSTEEL",
+    "DAMASCUS_STEEL": "sf:PART_PLATES_BOOTSDAMASCUS_STEEL",
+    "DURALIUM": "sf:PART_PLATES_BOOTSDURALIUM",
+    "BRONZE": "sf:PART_PLATES_BOOTSBRONZE",
+    "ALUMINUM_BRONZE": "sf:PART_PLATES_BOOTSALUMINUM_BRONZE",
+    "HARDENED_METAL": "sf:PART_PLATES_BOOTSHARDENED_METAL",
+    "CORINTHIAN_BRONZE": "sf:PART_PLATES_BOOTSCORINTHIAN_BRONZE",
+    "SOLDER": "sf:PART_PLATES_BOOTSSOLDER",
+    "BILLON": "sf:PART_PLATES_BOOTSBILLON",
+    "BRASS": "sf:PART_PLATES_BOOTSBRASS",
+    "ALUMINUM_BRASS": "sf:PART_PLATES_BOOTSALUMINUM_BRASS",
+    "NICKEL": "sf:PART_PLATES_BOOTSNICKEL",
+    "COBALT": "sf:PART_PLATES_BOOTSCOBALT",
+    "REINFORCED_ALLOY": "sf:PART_PLATES_BOOTSREINFORCED_ALLOY",
+    "FERROSILICON": "sf:PART_PLATES_BOOTSFERROSILICON",
+    "REDSTONE_ALLOY": "sf:PART_PLATES_BOOTSREDSTONE_ALLOY",
+    "BOOMERITE": "sf:PART_PLATES_BOOTSBOOMERITE",
+    "SEFIRITE": "sf:PART_PLATES_BOOTSSEFIRITE",
+    "SMITHIUM": "sf:PART_PLATES_BOOTSSMITHIUM",
+    "ANNIVERSARIUM": "sf:PART_PLATES_BOOTSANNIVERSARIUM"
+   }
+  },
+  "sf:CAST_MAIL_LINK": {
+   "amount": 18,
+   "burns": false,
+   "outputs": {
+    "IRON": "sf:PART_LINKS_IRON",
+    "GOLD": "sf:PART_LINKS_GOLD",
+    "COPPER": "sf:PART_LINKS_COPPER",
+    "LEAD": "sf:PART_LINKS_LEAD",
+    "SILVER": "sf:PART_LINKS_SILVER",
+    "ALUMINUM": "sf:PART_LINKS_ALUMINUM",
+    "TIN": "sf:PART_LINKS_TIN",
+    "ZINC": "sf:PART_LINKS_ZINC",
+    "MAGNESIUM": "sf:PART_LINKS_MAGNESIUM",
+    "STEEL": "sf:PART_LINKS_STEEL",
+    "DAMASCUS_STEEL": "sf:PART_LINKS_DAMASCUS_STEEL",
+    "DURALIUM": "sf:PART_LINKS_DURALIUM",
+    "BRONZE": "sf:PART_LINKS_BRONZE",
+    "ALUMINUM_BRONZE": "sf:PART_LINKS_ALUMINUM_BRONZE",
+    "HARDENED_METAL": "sf:PART_LINKS_HARDENED_METAL",
+    "CORINTHIAN_BRONZE": "sf:PART_LINKS_CORINTHIAN_BRONZE",
+    "SOLDER": "sf:PART_LINKS_SOLDER",
+    "BILLON": "sf:PART_LINKS_BILLON",
+    "BRASS": "sf:PART_LINKS_BRASS",
+    "ALUMINUM_BRASS": "sf:PART_LINKS_ALUMINUM_BRASS",
+    "NICKEL": "sf:PART_LINKS_NICKEL",
+    "COBALT": "sf:PART_LINKS_COBALT",
+    "REINFORCED_ALLOY": "sf:PART_LINKS_REINFORCED_ALLOY",
+    "FERROSILICON": "sf:PART_LINKS_FERROSILICON",
+    "REDSTONE_ALLOY": "sf:PART_LINKS_REDSTONE_ALLOY",
+    "CRINGLEIUM": "sf:PART_LINKS_CRINGLEIUM",
+    "LIQUID_LOVE": "sf:PART_LINKS_LIQUID_LOVE",
+    "SMITHIUM": "sf:PART_LINKS_SMITHIUM"
+   }
+  },
+  "sf:CAST_AXE_HEAD": {
+   "amount": 27,
+   "burns": false,
+   "outputs": {
+    "IRON": "sf:PART_HEAD_AXEIRON",
+    "GOLD": "sf:PART_HEAD_AXEGOLD",
+    "COPPER": "sf:PART_HEAD_AXECOPPER",
+    "LEAD": "sf:PART_HEAD_AXELEAD",
+    "SILVER": "sf:PART_HEAD_AXESILVER",
+    "ALUMINUM": "sf:PART_HEAD_AXEALUMINUM",
+    "TIN": "sf:PART_HEAD_AXETIN",
+    "ZINC": "sf:PART_HEAD_AXEZINC",
+    "MAGNESIUM": "sf:PART_HEAD_AXEMAGNESIUM",
+    "STEEL": "sf:PART_HEAD_AXESTEEL",
+    "DAMASCUS_STEEL": "sf:PART_HEAD_AXEDAMASCUS_STEEL",
+    "DURALIUM": "sf:PART_HEAD_AXEDURALIUM",
+    "BRONZE": "sf:PART_HEAD_AXEBRONZE",
+    "ALUMINUM_BRONZE": "sf:PART_HEAD_AXEALUMINUM_BRONZE",
+    "HARDENED_METAL": "sf:PART_HEAD_AXEHARDENED_METAL",
+    "CORINTHIAN_BRONZE": "sf:PART_HEAD_AXECORINTHIAN_BRONZE",
+    "SOLDER": "sf:PART_HEAD_AXESOLDER",
+    "BILLON": "sf:PART_HEAD_AXEBILLON",
+    "BRASS": "sf:PART_HEAD_AXEBRASS",
+    "ALUMINUM_BRASS": "sf:PART_HEAD_AXEALUMINUM_BRASS",
+    "NICKEL": "sf:PART_HEAD_AXENICKEL",
+    "COBALT": "sf:PART_HEAD_AXECOBALT",
+    "REINFORCED_ALLOY": "sf:PART_HEAD_AXEREINFORCED_ALLOY",
+    "FERROSILICON": "sf:PART_HEAD_AXEFERROSILICON",
+    "BOOMERITE": "sf:PART_HEAD_AXEBOOMERITE",
+    "NICEINIUM": "sf:PART_HEAD_AXENICEINIUM",
+    "SMITHIUM": "sf:PART_HEAD_AXESMITHIUM"
+   }
+  }
+ }
+}

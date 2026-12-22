@@ -1,0 +1,260 @@
+{
+  "weapons": {
+    "key": "weapons",
+    "name": {
+      "text": "Weapons",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "BLADE_OF_VAMPIRES"
+    }
+  },
+  "tools": {
+    "key": "tools",
+    "name": {
+      "text": "Tools",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "SMELTERS_PICKAXE"
+    }
+  },
+  "usefulItems": {
+    "key": "items",
+    "name": {
+      "text": "Useful Items",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "MEDIUM_BACKPACK"
+    }
+  },
+  "basicMachines": {
+    "key": "basic_machines",
+    "name": {
+      "text": "Basic Machines",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "ENHANCED_CRAFTING_TABLE"
+    }
+  },
+  "food": {
+    "key": "food",
+    "name": {
+      "text": "Food",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "FORTUNE_COOKIE"
+    }
+  },
+  "armor": {
+    "key": "armor",
+    "name": {
+      "text": "Armor",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "DAMASCUS_STEEL_CHESTPLATE"
+    }
+  },
+  "magicalResources": {
+    "key": "magical_items",
+    "name": {
+      "text": "Magical Items",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "ANCIENT_RUNE_ENDER"
+    }
+  },
+  "magicalGadgets": {
+    "key": "magical_gadgets",
+    "name": {
+      "text": "Magical Gadgets",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "INFUSED_ELYTRA"
+    }
+  },
+  "magicalArmor": {
+    "key": "magical_armor",
+    "name": {
+      "text": "Magical Armor",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "ENDER_HELMET"
+    }
+  },
+  "talismans": {
+    "key": "talismans",
+    "name": {
+      "text": "Talismans - Tier I",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "COMMON_TALISMAN"
+    }
+  },
+  "talismans2": {
+    "key": "talismans_ii",
+    "name": {
+      "text": "Talismans - Tier II",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "ENDER_TALISMAN"
+    }
+  },
+  "misc": {
+    "key": "misc",
+    "name": {
+      "text": "Miscellaneous",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "CAN"
+    }
+  },
+  "technicalComponents": {
+    "key": "tech_misc",
+    "name": {
+      "text": "Technical Components",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "HEATING_COIL"
+    }
+  },
+  "technicalGadgets": {
+    "key": "technical_gadgets",
+    "name": {
+      "text": "Technical Gadgets",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "STEEL_JETPACK"
+    }
+  },
+  "resources": {
+    "key": "resources",
+    "name": {
+      "text": "Resources",
+      "color": 11184810
+    },
+    "icon": {
+      "sf": "SYNTHETIC_SAPPHIRE"
+    }
+  },
+  "electricity": {
+    "key": "electricity",
+    "name": {
+      "text": "Energy and Electricity",
+      "color": 11141375
+    },
+    "icon": {
+      "sf": "NUCLEAR_REACTOR"
+    },
+    "type": "locked",
+    "parent": "basicMachines"
+  },
+  "cargo": {
+    "key": "cargo",
+    "name": {
+      "text": "Cargo Management",
+      "color": 16733525
+    },
+    "icon": {
+      "sf": "CARGO_MANAGER"
+    },
+    "type": "locked",
+    "parent": "basicMachines"
+  },
+  "gps": {
+    "key": "gps",
+    "name": {
+      "text": "GPS-based Machines",
+      "color": 11141375
+    },
+    "icon": {
+      "sf": "GPS_TRANSMITTER"
+    },
+    "type": "locked",
+    "parent": "basicMachines"
+  },
+  "androids": {
+    "key": "androids",
+    "name": {
+      "text": "Programmable Androids",
+      "color": 16733525
+    },
+    "icon": {
+      "sf": "PROGRAMMABLE_ANDROID"
+    },
+    "type": "locked",
+    "parent": "basicMachines"
+  },
+  "christmas": {
+    "key": "christmas",
+    "name": {
+      "text": "Christmas (December)",
+      "color": 5635925
+    },
+    "icon": {
+      "sf": "CHRISTMAS_PRESENT"
+    },
+    "type": "seasonal",
+    "month": 12
+  },
+  "easter": {
+    "key": "easter",
+    "name": {
+      "text": "Easter (April)",
+      "color": 16755200
+    },
+    "icon": {
+      "sf": "EASTER_EGG"
+    },
+    "type": "seasonal",
+    "month": 4
+  },
+  "birthday": {
+    "key": "birthday",
+    "name": {
+      "text": "TheBusyBiscuit's Birthday (26th October)",
+      "color": 5635925
+    },
+    "icon": {
+      "item": "minecraft:firework_rocket"
+    },
+    "type": "seasonal",
+    "month": 10
+  },
+  "halloween": {
+    "key": "halloween",
+    "name": {
+      "text": "Halloween (31st October)",
+      "color": 16755200
+    },
+    "icon": {
+      "item": "minecraft:jack_o_lantern"
+    },
+    "type": "seasonal",
+    "month": 10
+  },
+  "valentinesDay": {
+    "key": "valentinesDay",
+    "name": {
+      "text": "Valentine's Day (February)",
+      "color": 16733525
+    },
+    "icon": {
+      "sf": "RAINBOW_WOOL_VALENTINE"
+    },
+    "type": "seasonal",
+    "month": 2
+  }
+}

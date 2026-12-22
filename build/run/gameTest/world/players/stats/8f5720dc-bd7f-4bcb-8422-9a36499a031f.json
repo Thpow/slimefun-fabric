@@ -1,0 +1,12 @@
+{
+  "stats": {
+    "minecraft:custom": {
+      "minecraft:leave_game": 1,
+      "minecraft:damage_dealt": 3
+    },
+    "minecraft:used": {
+      "minecraft:stone_sword": 2
+    }
+  },
+  "DataVersion": 5023
+}

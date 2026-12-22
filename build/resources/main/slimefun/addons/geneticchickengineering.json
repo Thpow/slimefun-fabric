@@ -1,0 +1,8523 @@
+{
+ "id": "geneticchickengineering",
+ "name": "GeneticChickengineering",
+ "description": "Capture vanilla chickens with the Chicken Net, sequence Pocket Chicken DNA, breed adult parents in the Private Coop, and passively produce the imported resource recipe output in the Excitation Chamber. Right-click a machine with a Pocket Chicken to load it; sneak-right-click empty-handed to retrieve stored chickens. Genetics, machine timing, and product mapping follow verified upstream defaults. Full machine GUIs, preservation of original chicken health/name/other metadata, configurable pain/failure/growth chambers, and optional Restoration/Growth Chambers are not implemented.",
+ "items": {
+  "GCE_POCKET_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Pocket Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Pocket Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Right click on a block",
+     "color": 11184810
+    },
+    {
+     "text": "to release the chicken.",
+     "color": 11184810
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Right click on a block",
+     "color": 11184810
+    },
+    {
+     "text": "to release the chicken.",
+     "color": 11184810
+    }
+   ],
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "release": "chicken"
+  },
+  "GCE_CHICKEN_NET": {
+   "base": "COBWEB",
+   "name": {
+    "text": "Chicken Net",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Chicken Net",
+    "color": 5635925
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Make chicken portable.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to use",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Make chicken portable.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to use",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "capture": {
+    "into": "GCE_POCKET_CHICKEN",
+    "entities": [
+     "chicken"
+    ]
+   }
+  },
+  "GCE_WATER_EGG": {
+   "base": "TURTLE_SPAWN_EGG",
+   "name": {
+    "text": "Water Egg",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Water Egg",
+    "color": 5592575
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Contains water.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to use",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Contains water.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to use",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "GCE_LAVA_EGG": {
+   "base": "STRIDER_SPAWN_EGG",
+   "name": {
+    "text": "Lava Egg",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Lava Egg",
+    "color": 16733525
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Contains lava.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to use",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Contains lava.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to use",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "GCE_GENETIC_SEQUENCER": {
+   "base": "SMOKER",
+   "name": {
+    "text": "Genetic Sequencer",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Genetic Sequencer",
+    "color": 16777045
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Used to determine a chicken's genotype.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Medium Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "6 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Used to determine a chicken's genotype.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Medium Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "6 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "GCE_EXCITATION_CHAMBER": {
+   "base": "BLAST_FURNACE",
+   "name": {
+    "text": "Excitation Chamber",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Excitation Chamber",
+    "color": 16777045
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Enables chickens to produce resources.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Medium Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "10 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Enables chickens to produce resources.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Medium Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "10 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "GCE_EXCITATION_CHAMBER_2": {
+   "base": "BLAST_FURNACE",
+   "name": {
+    "text": "Boosted Excitation Chamber",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Boosted Excitation Chamber",
+    "color": 16777045
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Enables chickens to produce resources",
+     "color": 11184810
+    },
+    {
+     "text": "faster.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "15 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Enables chickens to produce resources",
+     "color": 11184810
+    },
+    {
+     "text": "faster.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "15 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "GCE_EXCITATION_CHAMBER_3": {
+   "base": "BLAST_FURNACE",
+   "name": {
+    "text": "Ultimate Excitation Chamber",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Ultimate Excitation Chamber",
+    "color": 16777045
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Enables chickens to produce resources",
+     "color": 11184810
+    },
+    {
+     "text": "much faster.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "End-Game Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "100 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Enables chickens to produce resources",
+     "color": 11184810
+    },
+    {
+     "text": "much faster.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "End-Game Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "100 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "GCE_PRIVATE_COOP": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Private Coop",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Private Coop",
+    "color": 16777045
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Can store chickens.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Medium Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "2 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Can store chickens.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Medium Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "2 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "GCE_RESTORATION_CHAMBER": {
+   "base": "PINK_SHULKER_BOX",
+   "name": {
+    "text": "Restoration Chamber",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Restoration Chamber",
+    "color": 16777045
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Can heal chickens.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Medium Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "4 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Can heal chickens.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Medium Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "4 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "GCE_GROWTH_CHAMBER": {
+   "base": "GREEN_SHULKER_BOX",
+   "name": {
+    "text": "Growth Chamber",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Growth Chamber",
+    "color": 16777045
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Can raise baby chickens",
+     "color": 11184810
+    },
+    {
+     "text": "with wheat seeds.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "20 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Can raise baby chickens",
+     "color": 11184810
+    },
+    {
+     "text": "with wheat seeds.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "Advanced Machine",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "20 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "GCE_FEATHER_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Feather Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Feather Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Feather",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Feather Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Feather",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Feather Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_BONE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Bone Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Bone Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Bone",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Bone Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Bone",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Bone Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_COBBLESTONE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Cobblestone Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Cobblestone Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Cobblestone",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Cobblestone Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Cobblestone",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Cobblestone Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_DIRT_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Dirt Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Dirt Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Dirt",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Dirt Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Dirt",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Dirt Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_FLINT_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Flint Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Flint Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Flint",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Flint Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Flint",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Flint Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_SAND_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Sand Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Sand Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sand",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sand Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sand",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sand Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_WATER_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Water Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Water Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Water",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Water Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Water",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Water Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_COAL_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Coal Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Coal Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Coal",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Coal Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Coal",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Coal Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_STRING_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "String Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "String Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "String",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "String Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "String",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "String Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_LEATHER_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Leather Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Leather Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Leather",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Leather Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Leather",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Leather Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_SUGAR_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Sugar Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Sugar Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sugar",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sugar Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sugar",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sugar Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_SPONGE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Sponge Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Sponge Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sponge",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sponge Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sponge",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sponge Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_DIORITE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Diorite Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Diorite Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Diorite",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Diorite Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Diorite",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Diorite Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_ANDESITE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Andesite Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Andesite Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Andesite",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Andesite Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Andesite",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Andesite Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_GRAVEL_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Gravel Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Gravel Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gravel",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gravel Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gravel",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gravel Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_ICE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Ice Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Ice Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Ice",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Ice Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Ice",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Ice Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_GRANITE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Granite Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Granite Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Granite",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Granite Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Granite",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Granite Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_CLAY_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Clay Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Clay Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Clay",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Clay Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Clay",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Clay Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_OAK_LOG_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Oak Log Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Oak Log Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Oak Log",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Oak Log Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Oak Log",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Oak Log Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_GUNPOWDER_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Gunpowder Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Gunpowder Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gunpowder",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gunpowder Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gunpowder",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gunpowder Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_KELP_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Kelp Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Kelp Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Kelp",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Kelp Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Kelp",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Kelp Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_SLIME_BALL_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Slime Ball Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Slime Ball Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Slime Ball",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Slime Ball Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Slime Ball",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Slime Ball Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_GOLD_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Gold Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Gold Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gold",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gold Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gold",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gold Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_NETHERRACK_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Netherrack Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Netherrack Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Netherrack",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Netherrack Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Netherrack",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Netherrack Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_GLASS_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Glass Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Glass Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Glass",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Glass Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Glass",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Glass Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_LAPIS_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Lapis Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Lapis Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Lapis",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Lapis Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Lapis",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Lapis Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_IRON_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Iron Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Iron Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Iron",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Iron Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Iron",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Iron Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_IRON_DUST_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Iron Dust Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Iron Dust Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Iron Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Iron Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Iron Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Iron Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_GOLD_DUST_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Gold Dust Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Gold Dust Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gold Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gold Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gold Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Gold Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_SILVER_DUST_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Silver Dust Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Silver Dust Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Silver Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Silver Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Silver Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Silver Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_ZINC_DUST_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Zinc Dust Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Zinc Dust Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Zinc Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Zinc Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Zinc Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Zinc Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_CAKE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Cake Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Cake Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Cake",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Cake Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Cake",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Cake Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_OBSIDIAN_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Obsidian Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Obsidian Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Obsidian",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Obsidian Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Obsidian",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Obsidian Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_COPPER_DUST_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Copper Dust Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Copper Dust Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Copper Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Copper Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Copper Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Copper Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_MAGNESIUM_DUST_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Magnesium Dust Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Magnesium Dust Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Magnesium Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Magnesium Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Magnesium Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Magnesium Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_LAVA_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Lava Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Lava Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Lava",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Lava Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Lava",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Lava Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_TIN_DUST_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Tin Dust Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Tin Dust Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Tin Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Tin Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Tin Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Tin Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_SNOWBALL_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Snowball Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Snowball Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Snowball",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Snowball Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Snowball",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Snowball Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_REDSTONE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Redstone Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Redstone Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Redstone",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Redstone Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Redstone",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Redstone Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_CACTUS_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Cactus Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Cactus Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Cactus",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Cactus Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Cactus",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Cactus Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_ALUMINUM_DUST_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Aluminum Dust Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Aluminum Dust Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Aluminum Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Aluminum Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Aluminum Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Aluminum Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_LEAD_DUST_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Lead Dust Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Lead Dust Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Lead Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Lead Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Lead Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Lead Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_BLACKSTONE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Blackstone Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Blackstone Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Blackstone",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Blackstone Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Blackstone",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Blackstone Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_SOUL_SOIL_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Soul Soil Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Soul Soil Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Soul Soil",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Soul Soil Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Soul Soil",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Soul Soil Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_BLAZE_ROD_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Blaze Rod Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Blaze Rod Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Blaze Rod",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Blaze Rod Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Blaze Rod",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Blaze Rod Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_GHAST_TEAR_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Ghast Tear Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Ghast Tear Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Ghast Tear",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Ghast Tear Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Ghast Tear",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Ghast Tear Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_SULFATE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Sulfate Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Sulfate Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sulfate",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sulfate Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sulfate",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Sulfate Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_SHROOMLIGHT_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Shroomlight Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Shroomlight Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Shroomlight",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Shroomlight Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Shroomlight",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Shroomlight Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_QUARTZ_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Quartz Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Quartz Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Quartz",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Quartz Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Quartz",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Quartz Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_BASALT_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Basalt Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Basalt Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Basalt",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Basalt Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Basalt",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Basalt Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_CRYING_OBSIDIAN_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Crying Obsidian Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Crying Obsidian Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Crying Obsidian",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Crying Obsidian Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Crying Obsidian",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Crying Obsidian Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_SOUL_SAND_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Soul Sand Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Soul Sand Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Soul Sand",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Soul Sand Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Soul Sand",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Soul Sand Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_ENDER_PEARL_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Ender Pearl Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Ender Pearl Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Ender Pearl",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Ender Pearl Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Ender Pearl",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Ender Pearl Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_NETHER_WART_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Nether Wart Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Nether Wart Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Nether Wart",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Nether Wart Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Nether Wart",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Nether Wart Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_PHANTOM_MEMBRANE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Phantom Membrane Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Phantom Membrane Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Phantom Membrane",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Phantom Membrane Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Phantom Membrane",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Phantom Membrane Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_MAGMA_CREAM_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Magma Cream Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Magma Cream Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Magma Cream",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Magma Cream Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Magma Cream",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Magma Cream Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_GLOWSTONE_DUST_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Glowstone Dust Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Glowstone Dust Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Glowstone Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Glowstone Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Glowstone Dust",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Glowstone Dust Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_DIAMOND_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Diamond Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Diamond Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Diamond",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Diamond Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Diamond",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Diamond Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_END_STONE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "End Stone Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "End Stone Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "End Stone",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "End Stone Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "End Stone",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "End Stone Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_PRISMARINE_CRYSTALS_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Prismarine Crystals Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Prismarine Crystals Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Prismarine Crystals",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Prismarine Crystals Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Prismarine Crystals",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Prismarine Crystals Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_PRISMARINE_SHARD_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Prismarine Shard Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Prismarine Shard Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Prismarine Shard",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Prismarine Shard Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Prismarine Shard",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Prismarine Shard Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_EXPERIENCE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Experience Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Experience Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Experience",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Experience Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Experience",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Experience Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_EMERALD_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Emerald Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Emerald Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Emerald",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Emerald Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Emerald",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Emerald Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "GCE_NETHERITE_CHICKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893",
+   "name": {
+    "text": "Netherite Chicken",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Netherite Chicken",
+    "color": 5636090
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Netherite",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Netherite Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A genetically engineered chicken.",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Produces: ",
+       "color": 11184810
+      },
+      {
+       "text": "Netherite",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Type: ",
+       "color": 11184810
+      },
+      {
+       "text": "Netherite Chicken",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  }
+ },
+ "groups": {
+  "gce": {
+   "key": "gce",
+   "name": {
+    "text": "Genetic Chickengineering",
+    "color": 16777045
+   },
+   "icon": {
+    "sf": "GCE_POCKET_CHICKEN"
+   }
+  },
+  "gce_chickens": {
+   "key": "gce_chickens",
+   "name": {
+    "text": "GCE Chicken Directory",
+    "color": 16777045
+   },
+   "icon": {
+    "item": "blast_furnace"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "INTERACT",
+   "group": "gce",
+   "out": "GCE_POCKET_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_CHICKEN_NET",
+     "count": 1
+    },
+    {
+     "item": "chicken_spawn_egg",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "gce",
+   "out": "GCE_CHICKEN_NET",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "item": "string",
+     "count": 1
+    },
+    {
+     "item": "string",
+     "count": 1
+    },
+    null,
+    {
+     "item": "stick",
+     "count": 1
+    },
+    {
+     "item": "string",
+     "count": 1
+    },
+    null,
+    {
+     "item": "stick",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "gce",
+   "out": "GCE_GENETIC_SEQUENCER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "oak_planks",
+     "count": 1
+    },
+    null,
+    {
+     "item": "oak_planks",
+     "count": 1
+    },
+    {
+     "item": "cobblestone",
+     "count": 1
+    },
+    {
+     "item": "observer",
+     "count": 1
+    },
+    {
+     "item": "cobblestone",
+     "count": 1
+    },
+    {
+     "item": "cobblestone",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD",
+     "count": 1
+    },
+    {
+     "item": "cobblestone",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "gce",
+   "out": "GCE_EXCITATION_CHAMBER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "blackstone",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_CAPACITOR",
+     "count": 1
+    },
+    {
+     "item": "blackstone",
+     "count": 1
+    },
+    {
+     "item": "chain",
+     "count": 1
+    },
+    null,
+    {
+     "item": "chain",
+     "count": 1
+    },
+    {
+     "item": "stone",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "item": "stone",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "gce",
+   "out": "GCE_EXCITATION_CHAMBER_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "BLISTERING_INGOT_3",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "BLISTERING_INGOT_3",
+     "count": 1
+    },
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "BLISTERING_INGOT_3",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "BLISTERING_INGOT_3",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "gce",
+   "out": "GCE_EXCITATION_CHAMBER_3",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "sf": "NUCLEAR_REACTOR",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "GCE_EXCITATION_CHAMBER_2",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "sf": "URANIUM",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "gce",
+   "out": "GCE_PRIVATE_COOP",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "birch_planks",
+     "count": 1
+    },
+    {
+     "item": "birch_planks",
+     "count": 1
+    },
+    {
+     "item": "birch_planks",
+     "count": 1
+    },
+    {
+     "item": "jukebox",
+     "count": 1
+    },
+    {
+     "item": "red_bed",
+     "count": 1
+    },
+    {
+     "item": "poppy",
+     "count": 1
+    },
+    {
+     "item": "birch_planks",
+     "count": 1
+    },
+    {
+     "sf": "HEATING_COIL",
+     "count": 1
+    },
+    {
+     "item": "birch_planks",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "gce",
+   "out": "GCE_RESTORATION_CHAMBER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "pink_terracotta",
+     "count": 1
+    },
+    {
+     "item": "pink_terracotta",
+     "count": 1
+    },
+    {
+     "item": "pink_terracotta",
+     "count": 1
+    },
+    {
+     "sf": "BANDAGE",
+     "count": 1
+    },
+    {
+     "item": "white_bed",
+     "count": 1
+    },
+    {
+     "sf": "MEDICINE",
+     "count": 1
+    },
+    {
+     "item": "pink_terracotta",
+     "count": 1
+    },
+    {
+     "sf": "HEATING_COIL",
+     "count": 1
+    },
+    {
+     "item": "pink_terracotta",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "gce",
+   "out": "GCE_GROWTH_CHAMBER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "GOLD_24K",
+     "count": 1
+    },
+    {
+     "sf": "CAN",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_24K",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "item": "hay_block",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "FOOD_FABRICATOR",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce",
+   "out": "GCE_WATER_EGG",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_WATER_CHICKEN",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce",
+   "out": "GCE_LAVA_EGG",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_LAVA_CHICKEN",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_FEATHER_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "feather",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_BONE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "bone",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_COBBLESTONE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "cobblestone",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_DIRT_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "dirt",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_FLINT_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "flint",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_SAND_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "sand",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_WATER_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "sf": "GCE_WATER_EGG",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_COAL_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "coal",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_STRING_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "string",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_LEATHER_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "leather",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_SUGAR_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "sugar",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_SPONGE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "sponge",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_DIORITE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "diorite",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_ANDESITE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "andesite",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_GRAVEL_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "gravel",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_ICE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "ice",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_GRANITE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "granite",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_CLAY_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "clay_ball",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_OAK_LOG_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "oak_log",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_GUNPOWDER_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "gunpowder",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_KELP_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "kelp",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_SLIME_BALL_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "slime_ball",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_GOLD_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "gold_ingot",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_NETHERRACK_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "netherrack",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_GLASS_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_LAPIS_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "lapis_lazuli",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_IRON_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "iron_ingot",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_IRON_DUST_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "sf": "IRON_DUST",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_GOLD_DUST_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_DUST",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_SILVER_DUST_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_DUST",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_ZINC_DUST_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "sf": "ZINC_DUST",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_CAKE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "cake",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_OBSIDIAN_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_COPPER_DUST_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_DUST",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_MAGNESIUM_DUST_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "sf": "MAGNESIUM_DUST",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_LAVA_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "sf": "GCE_LAVA_EGG",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_TIN_DUST_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "sf": "TIN_DUST",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_SNOWBALL_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "snowball",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_REDSTONE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "redstone",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_CACTUS_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "cactus",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_ALUMINUM_DUST_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_DUST",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_LEAD_DUST_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "sf": "LEAD_DUST",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_BLACKSTONE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "blackstone",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_SOUL_SOIL_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "soul_soil",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_BLAZE_ROD_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "blaze_rod",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_GHAST_TEAR_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "ghast_tear",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_SULFATE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "sf": "SULFATE",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_SHROOMLIGHT_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "shroomlight",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_QUARTZ_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "quartz",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_BASALT_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "basalt",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_CRYING_OBSIDIAN_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "crying_obsidian",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_SOUL_SAND_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "soul_sand",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_ENDER_PEARL_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "ender_pearl",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_NETHER_WART_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "nether_wart",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_PHANTOM_MEMBRANE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "phantom_membrane",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_MAGMA_CREAM_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "magma_cream",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_GLOWSTONE_DUST_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "glowstone_dust",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_DIAMOND_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "diamond",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_END_STONE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "end_stone",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_PRISMARINE_CRYSTALS_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "prismarine_crystals",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_PRISMARINE_SHARD_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "prismarine_shard",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_EXPERIENCE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "experience_bottle",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_EMERALD_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "emerald",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "gce_chickens",
+   "out": "GCE_NETHERITE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "GCE_EXCITATION_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "GCE_POCKET_CHICKEN",
+     "count": 1
+    },
+    {
+     "item": "netherite_ingot",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "genetic_chickengineering",
+   "id": 4070,
+   "name": "Defying Nature",
+   "cost": 13,
+   "items": [
+    "GCE_POCKET_CHICKEN",
+    "GCE_CHICKEN_NET",
+    "GCE_WATER_EGG",
+    "GCE_LAVA_EGG",
+    "GCE_GENETIC_SEQUENCER",
+    "GCE_EXCITATION_CHAMBER",
+    "GCE_EXCITATION_CHAMBER_2",
+    "GCE_EXCITATION_CHAMBER_3",
+    "GCE_PRIVATE_COOP",
+    "GCE_RESTORATION_CHAMBER",
+    "GCE_GROWTH_CHAMBER"
+   ]
+  }
+ ],
+ "electric": {
+  "machineConfig": {
+   "GCE_GENETIC_SEQUENCER": {
+    "capacity": 180,
+    "energy": 3,
+    "speed": 1,
+    "class": "GeneticSequencer"
+   },
+   "GCE_EXCITATION_CHAMBER": {
+    "capacity": 250,
+    "energy": 5,
+    "speed": 1,
+    "class": "ExcitationChamber"
+   },
+   "GCE_EXCITATION_CHAMBER_2": {
+    "capacity": 1000,
+    "energy": 10,
+    "speed": 2,
+    "class": "ExcitationChamber"
+   },
+   "GCE_EXCITATION_CHAMBER_3": {
+    "capacity": 5000,
+    "energy": 50,
+    "speed": 10,
+    "class": "ExcitationChamber"
+   },
+   "GCE_PRIVATE_COOP": {
+    "capacity": 30,
+    "energy": 1,
+    "speed": 1,
+    "class": "PrivateCoop"
+   },
+   "GCE_RESTORATION_CHAMBER": {
+    "capacity": 30,
+    "energy": 2,
+    "speed": 1,
+    "class": "RestorationChamber"
+   },
+   "GCE_GROWTH_CHAMBER": {
+    "capacity": 200,
+    "energy": 20,
+    "speed": 1,
+    "class": "GrowthChamber"
+   }
+  },
+  "machineRecipes": {
+   "GeneticSequencer": [
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "sf": "GCE_POCKET_CHICKEN",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "GCE_POCKET_CHICKEN",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "PrivateCoop": [
+    {
+     "seconds": 30,
+     "in": [
+      {
+       "sf": "GCE_POCKET_CHICKEN",
+       "count": 2
+      }
+     ],
+     "out": [
+      {
+       "sf": "GCE_POCKET_CHICKEN",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "ExcitationChamber": [
+    {
+     "seconds": 14,
+     "in": [
+      {
+       "sf": "GCE_POCKET_CHICKEN",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "feather",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "RestorationChamber": [
+    {
+     "seconds": 2,
+     "in": [
+      {
+       "sf": "GCE_POCKET_CHICKEN",
+       "count": 1
+      },
+      {
+       "item": "wheat_seeds",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "GCE_POCKET_CHICKEN",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "GrowthChamber": [
+    {
+     "seconds": 60,
+     "in": [
+      {
+       "sf": "GCE_POCKET_CHICKEN",
+       "count": 1
+      },
+      {
+       "item": "wheat_seeds",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "GCE_POCKET_CHICKEN",
+       "count": 1
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

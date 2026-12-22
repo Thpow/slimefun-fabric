@@ -1,0 +1,11 @@
+{
+  "stats": {
+    "minecraft:used": {
+      "minecraft:spawner": 1
+    },
+    "minecraft:custom": {
+      "minecraft:leave_game": 1
+    }
+  },
+  "DataVersion": 5023
+}

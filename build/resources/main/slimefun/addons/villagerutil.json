@@ -1,0 +1,604 @@
+{
+ "id": "villagerutil",
+ "name": "VillagerUtil",
+ "description": "Wands and charms for transporting villagers safely, cycling unlocked trades, curing zombified villagers and de-nitwit-ifying nitwits. Wand use consumes Villager Tokens except in Creative mode; locked-trade confirmation is not supported.",
+ "items": {
+  "VU_ESSENCE": {
+   "base": "GLOWSTONE_DUST",
+   "name": {
+    "text": "Villager Essence",
+    "color": 16733695
+   },
+   "name_en": {
+    "text": "Villager Essence",
+    "color": 16733695
+   },
+   "lore_en": [
+    {
+     "text": "A rare, mysterious dust which is a key",
+     "color": 11184810
+    },
+    {
+     "text": "component of Villager Magic",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Ingredient ",
+       "color": 16777045
+      },
+      {
+       "text": "(Villager Utils)",
+       "color": 5592575,
+       "italic": true
+      }
+     ]
+    }
+   ]
+  },
+  "VU_TOKEN": {
+   "base": "EMERALD",
+   "name": {
+    "text": "Villager Token",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Villager Token",
+    "color": 5636090
+   },
+   "lore_en": [
+    {
+     "text": "A special item that is needed",
+     "color": 11184810
+    },
+    {
+     "text": "to cast Villager Magic",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Consumable ",
+       "color": 5635925
+      },
+      {
+       "text": "(Villager Utils)",
+       "color": 5592575,
+       "italic": true
+      }
+     ]
+    }
+   ]
+  },
+  "VU_TRANSPORT_CHARM": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Villager Charm",
+    "color": 5635925,
+    "bold": true
+   },
+   "name_en": {
+    "text": "Villager Charm",
+    "color": 5635925,
+    "bold": true
+   },
+   "lore_en": [
+    {
+     "text": "A magical charm which will teleport",
+     "color": 11184810
+    },
+    {
+     "text": "the associated villager to its location",
+     "color": 11184810
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to teleport the villager",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "No villager linked",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Tool ",
+       "color": 5636090
+      },
+      {
+       "text": "(Villager Utils)",
+       "color": 5592575,
+       "italic": true
+      }
+     ]
+    }
+   ],
+   "texture": "4ca8ef2458a2b10260b8756558f7679bcb7ef691d41f534efea2ba75107315cc"
+  },
+  "VU_TRANSPORT_WAND": {
+   "base": "BLAZE_ROD",
+   "name": {
+    "text": "Villager Transport Wand",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Villager Transport Wand",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " on a villager",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": "to recieve a Villager Charm",
+     "color": 11184810
+    },
+    {
+     "text": "linked to that villager",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Tool ",
+       "color": 5636090
+      },
+      {
+       "text": "(Villager Utils)",
+       "color": 5592575,
+       "italic": true
+      }
+     ]
+    }
+   ]
+  },
+  "VU_TRADE_WAND": {
+   "base": "BLAZE_ROD",
+   "name": {
+    "text": "Villager Trade Wand",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Villager Trade Wand",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " on a villager",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": "to cycle its trades",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Tool ",
+       "color": 5636090
+      },
+      {
+       "text": "(Villager Utils)",
+       "color": 5592575,
+       "italic": true
+      }
+     ]
+    }
+   ]
+  },
+  "VU_CURE_WAND": {
+   "base": "BLAZE_ROD",
+   "name": {
+    "text": "Villager Cure Wand",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Villager Cure Wand",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " on a zombified villager",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": "to cure it from its ailment",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Tool ",
+       "color": 5636090
+      },
+      {
+       "text": "(Villager Utils)",
+       "color": 5592575,
+       "italic": true
+      }
+     ]
+    }
+   ]
+  },
+  "VU_NITWIT_WAND": {
+   "base": "BLAZE_ROD",
+   "name": {
+    "text": "Villager De-nitwit-ifier",
+    "color": 11141290
+   },
+   "name_en": {
+    "text": "Villager De-nitwit-ifier",
+    "color": 11141290
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " on a nitwit-type villager",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": "to allow it to get a job",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Tool ",
+       "color": 5636090
+      },
+      {
+       "text": "(Villager Utils)",
+       "color": 5592575,
+       "italic": true
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "groups": {
+  "villager_util": {
+   "key": "villager_util",
+   "name": {
+    "text": "Villager Utils",
+    "color": 5635925
+   },
+   "icon": {
+    "item": "EMERALD_BLOCK"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "villager_util",
+   "out": "VU_ESSENCE",
+   "outCount": 16,
+   "grid": [
+    {
+     "sf": "MAGIC_LUMP_2",
+     "count": 1
+    },
+    {
+     "item": "GLASS_PANE",
+     "count": 1
+    },
+    {
+     "sf": "ENDER_LUMP_2",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_VILLAGERS",
+     "count": 1
+    },
+    {
+     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
+     "count": 1
+    },
+    {
+     "sf": "ENDER_LUMP_2",
+     "count": 1
+    },
+    {
+     "item": "GLASS_PANE",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_2",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "villager_util",
+   "out": "VU_TOKEN",
+   "outCount": 2,
+   "grid": [
+    {
+     "sf": "VU_ESSENCE",
+     "count": 1
+    },
+    {
+     "sf": "STRANGE_NETHER_GOO",
+     "count": 1
+    },
+    {
+     "item": "EMERALD",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "villager_util",
+   "out": "VU_TRANSPORT_CHARM",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "VU_TRANSPORT_WAND",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "villager_util",
+   "out": "VU_CURE_WAND",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ANCIENT_RUNE_VILLAGERS",
+     "count": 1
+    },
+    {
+     "sf": "MAGICAL_ZOMBIE_PILLS",
+     "count": 1
+    },
+    {
+     "sf": "VU_TOKEN",
+     "count": 1
+    },
+    {
+     "sf": "MAGICAL_ZOMBIE_PILLS",
+     "count": 1
+    },
+    {
+     "item": "END_ROD",
+     "count": 1
+    },
+    {
+     "item": "GOLDEN_APPLE",
+     "count": 1
+    },
+    {
+     "sf": "VU_TOKEN",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "sf": "STAFF_ELEMENTAL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "villager_util",
+   "out": "VU_NITWIT_WAND",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ANCIENT_RUNE_VILLAGERS",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD",
+     "count": 1
+    },
+    {
+     "sf": "VU_TOKEN",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD",
+     "count": 1
+    },
+    {
+     "item": "END_ROD",
+     "count": 1
+    },
+    {
+     "sf": "SYNTHETIC_DIAMOND",
+     "count": 1
+    },
+    {
+     "sf": "VU_TOKEN",
+     "count": 1
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD",
+     "count": 1
+    },
+    {
+     "sf": "STAFF_ELEMENTAL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "villager_util",
+   "out": "VU_TRADE_WAND",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ANCIENT_RUNE_VILLAGERS",
+     "count": 1
+    },
+    {
+     "sf": "STRANGE_NETHER_GOO",
+     "count": 1
+    },
+    {
+     "sf": "VU_TOKEN",
+     "count": 1
+    },
+    {
+     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
+     "count": 1
+    },
+    {
+     "item": "END_ROD",
+     "count": 1
+    },
+    {
+     "item": "EMERALD_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "VU_TOKEN",
+     "count": 1
+    },
+    {
+     "item": "EMERALD_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "STAFF_ELEMENTAL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "villager_util",
+   "out": "VU_TRANSPORT_WAND",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ANCIENT_RUNE_VILLAGERS",
+     "count": 1
+    },
+    {
+     "item": "MINECART",
+     "count": 1
+    },
+    {
+     "sf": "VU_TOKEN",
+     "count": 1
+    },
+    {
+     "item": "MINECART",
+     "count": 1
+    },
+    {
+     "item": "END_ROD",
+     "count": 1
+    },
+    {
+     "item": "EMERALD_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "VU_TOKEN",
+     "count": 1
+    },
+    {
+     "item": "EMERALD_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "STAFF_ELEMENTAL",
+     "count": 1
+    }
+   ]
+  }
+ ]
+}

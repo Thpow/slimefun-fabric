@@ -1,0 +1,4970 @@
+{
+ "id": "networks",
+ "name": "Networks",
+ "description": "An item-storage and logistics network for Slimefun (port of Sefiraat's Networks). Implemented: controller-rooted six-face network graph (200-node scan bound); Network Grid/Crafting Grid GUI — aggregated contents with paging, sort toggle and chat filter, left-click take 1, right-click take a stack, shift-click to inventory, input slot and shift-click insert; Network Cell as a 54-slot in-world + network store; Importer (9-slot buffer drained per tick); Exporter (test item -> full stack into output slot per tick; sneak-right-click clears); Purger (voids a stack of the filter item per tick); Greedy Block (template + single store that swallows matching items); Monitor (direction picker — the faced container joins network storage); Vacuum (sucks one item entity in range 2 per tick); controller status hologram. Remaining gaps: network power/capacitors, grabber/pusher + vanilla variants, wireless transmit/receive, control X/V, auto crafters/recipe encoder, quantum storages, remotes, probe/crayon/configurator, crafting-grid crafting.",
+ "items": {
+  "NTW_SYNTHETIC_EMERALD_SHARD": {
+   "base": "LIME_DYE",
+   "name": {
+    "text": "Synthetic Emerald Shard",
+    "color": 14405289
+   },
+   "name_en": {
+    "text": "Synthetic Emerald Shard",
+    "color": 14405289
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A shard of synthetic emerald that",
+     "color": 11184810
+    },
+    {
+     "text": "is the backbone for information",
+     "color": 11184810
+    },
+    {
+     "text": "transference.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crafting Material",
+     "color": 15002930
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "NTW_OPTIC_GLASS": {
+   "base": "GLASS",
+   "name": {
+    "text": "Optic Glass",
+    "color": 14405289
+   },
+   "name_en": {
+    "text": "Optic Glass",
+    "color": 14405289
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A simple glass that is able to",
+     "color": 11184810
+    },
+    {
+     "text": "transfer small bits of information.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crafting Material",
+     "color": 15002930
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "NTW_OPTIC_CABLE": {
+   "base": "STRING",
+   "name": {
+    "text": "Optic Cable",
+    "color": 14405289
+   },
+   "name_en": {
+    "text": "Optic Cable",
+    "color": 14405289
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A simple wire that is able to",
+     "color": 11184810
+    },
+    {
+     "text": "transfer large bits of information.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crafting Material",
+     "color": 15002930
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "NTW_OPTIC_STAR": {
+   "base": "NETHER_STAR",
+   "name": {
+    "text": "Optic Star",
+    "color": 14405289
+   },
+   "name_en": {
+    "text": "Optic Star",
+    "color": 14405289
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A crystalline star structure that",
+     "color": 11184810
+    },
+    {
+     "text": "can transfer large bits of information.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crafting Material",
+     "color": 15002930
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "NTW_RADIOACTIVE_OPTIC_STAR": {
+   "base": "NETHER_STAR",
+   "name": {
+    "text": "Radioactive Optic Star",
+    "color": 14405289
+   },
+   "name_en": {
+    "text": "Radioactive Optic Star",
+    "color": 14405289
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A crystalline star structure that",
+     "color": 11184810
+    },
+    {
+     "text": "can store insane amounts of information.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crafting Material",
+     "color": 15002930
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "power",
+     "lvl": 1
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "NTW_SHRINKING_BASE": {
+   "base": "PISTON",
+   "name": {
+    "text": "Shrinking Base",
+    "color": 14405289
+   },
+   "name_en": {
+    "text": "Shrinking Base",
+    "color": 14405289
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "An advanced construct able to make",
+     "color": 11184810
+    },
+    {
+     "text": "big things go small.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crafting Material",
+     "color": 15002930
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "power",
+     "lvl": 1
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "NTW_SIMPLE_NANOBOTS": {
+   "base": "MELON_SEEDS",
+   "name": {
+    "text": "Simple Nanobots",
+    "color": 14405289
+   },
+   "name_en": {
+    "text": "Simple Nanobots",
+    "color": 14405289
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Teeny Tiny little bots that can",
+     "color": 11184810
+    },
+    {
+     "text": "help you with precise tasks.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crafting Material",
+     "color": 15002930
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "NTW_ADVANCED_NANOBOTS": {
+   "base": "MELON_SEEDS",
+   "name": {
+    "text": "Advanced Nanobots",
+    "color": 14405289
+   },
+   "name_en": {
+    "text": "Advanced Nanobots",
+    "color": 14405289
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Teeny Tiny little bots that can",
+     "color": 11184810
+    },
+    {
+     "text": "help you with precise tasks.",
+     "color": 11184810
+    },
+    {
+     "text": "This version is smarter and faster.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crafting Material",
+     "color": 15002930
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "power",
+     "lvl": 1
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "NTW_AI_CORE": {
+   "base": "BRAIN_CORAL_BLOCK",
+   "name": {
+    "text": "A.I. Core",
+    "color": 14405289
+   },
+   "name_en": {
+    "text": "A.I. Core",
+    "color": 14405289
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A burgeoning artificial intelligence",
+     "color": 11184810
+    },
+    {
+     "text": "resides within this weak shell.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crafting Material",
+     "color": 15002930
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "NTW_EMPOWERED_AI_CORE": {
+   "base": "TUBE_CORAL_BLOCK",
+   "name": {
+    "text": "Empowered A.I. Core",
+    "color": 14405289
+   },
+   "name_en": {
+    "text": "Empowered A.I. Core",
+    "color": 14405289
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A flourishing artificial intelligence",
+     "color": 11184810
+    },
+    {
+     "text": "resides within this shell.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crafting Material",
+     "color": 15002930
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "NTW_PRISTINE_AI_CORE": {
+   "base": "TUBE_CORAL_BLOCK",
+   "name": {
+    "text": "Pristine A.I. Core",
+    "color": 14405289
+   },
+   "name_en": {
+    "text": "Pristine A.I. Core",
+    "color": 14405289
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A perfected artificial intelligence",
+     "color": 11184810
+    },
+    {
+     "text": "resides within this defined shell.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crafting Material",
+     "color": 15002930
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "power",
+     "lvl": 1
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "NTW_INTERDIMENSIONAL_PRESENCE": {
+   "base": "ARMOR_STAND",
+   "name": {
+    "text": "Interdimensional Presence",
+    "color": 14405289
+   },
+   "name_en": {
+    "text": "Interdimensional Presence",
+    "color": 14405289
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "An artificial intelligence that has",
+     "color": 11184810
+    },
+    {
+     "text": "grown too powerful for just a",
+     "color": 11184810
+    },
+    {
+     "text": "single dimension.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crafting Material",
+     "color": 15002930
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "power",
+     "lvl": 1
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "NTW_CONTROLLER": {
+   "base": "BLACK_STAINED_GLASS",
+   "name": {
+    "text": "Network Controller",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Controller",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network controller is the brain",
+     "color": 11184810
+    },
+    {
+     "text": "for the whole network. Max 1 per network.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_BRIDGE": {
+   "base": "WHITE_STAINED_GLASS",
+   "name": {
+    "text": "Network Bridge",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Bridge",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The bridge allows you to cheaply",
+     "color": 11184810
+    },
+    {
+     "text": "connect network objects together.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_MONITOR": {
+   "base": "GREEN_STAINED_GLASS",
+   "name": {
+    "text": "Network Monitor",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Monitor",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Monitor allows simple",
+     "color": 11184810
+    },
+    {
+     "text": "import/export interaction with adjacent",
+     "color": 11184810
+    },
+    {
+     "text": "objects.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Currently Supports:",
+     "color": 11184810
+    },
+    {
+     "text": "Infinity Barrels",
+     "color": 11184810
+    },
+    {
+     "text": "Network Shells",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_IMPORT": {
+   "base": "RED_STAINED_GLASS",
+   "name": {
+    "text": "Network Importer",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Importer",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Importer brings any",
+     "color": 11184810
+    },
+    {
+     "text": "item inside it into the network, up",
+     "color": 11184810
+    },
+    {
+     "text": "to 9 stacks per SF tick.",
+     "color": 11184810
+    },
+    {
+     "text": "Accepts items in from cargo.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_EXPORT": {
+   "base": "BLUE_STAINED_GLASS",
+   "name": {
+    "text": "Network Exporter",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Exporter",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Exporter can be set to",
+     "color": 11184810
+    },
+    {
+     "text": "constantly export 1 stack of any",
+     "color": 11184810
+    },
+    {
+     "text": "given item.",
+     "color": 11184810
+    },
+    {
+     "text": "Accepts item withdrawal from cargo.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_GRABBER": {
+   "base": "MAGENTA_STAINED_GLASS",
+   "name": {
+    "text": "Network Grabber",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Grabber",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Grabber will try",
+     "color": 11184810
+    },
+    {
+     "text": "to grab the first item it finds",
+     "color": 11184810
+    },
+    {
+     "text": "from within the selected machine.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_PUSHER": {
+   "base": "BROWN_STAINED_GLASS",
+   "name": {
+    "text": "Network Pusher",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Pusher",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Pusher will try",
+     "color": 11184810
+    },
+    {
+     "text": "to push a matching item from a",
+     "color": 11184810
+    },
+    {
+     "text": "given item into the chosen machine.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_CONTROL_X": {
+   "base": "WHITE_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Network Control: X",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Control: X",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Control: X will try",
+     "color": 11184810
+    },
+    {
+     "text": "to 'cut' a block out of the world",
+     "color": 11184810
+    },
+    {
+     "text": "and put it into the Network.",
+     "color": 11184810
+    },
+    {
+     "text": "Only works on Vanilla blocks without",
+     "color": 11184810
+    },
+    {
+     "text": "inventories.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Network Drain: ",
+       "color": 15002930
+      },
+      {
+       "text": "100",
+       "color": 11184810
+      },
+      {
+       "text": "/cut",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_CONTROL_V": {
+   "base": "PURPLE_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Network Control: V",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Control: V",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Control: V will try",
+     "color": 11184810
+    },
+    {
+     "text": "to 'paste' a block from the Network",
+     "color": 11184810
+    },
+    {
+     "text": "into the world.",
+     "color": 11184810
+    },
+    {
+     "text": "Only works with Vanilla blocks.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Network Drain: ",
+       "color": 15002930
+      },
+      {
+       "text": "100",
+       "color": 11184810
+      },
+      {
+       "text": "/paste",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_VACUUM": {
+   "base": "ORANGE_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Network Vacuum",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Vacuum",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Vacuum will suck",
+     "color": 11184810
+    },
+    {
+     "text": "items into itself within a",
+     "color": 11184810
+    },
+    {
+     "text": "4 x 4 range centered on itself.",
+     "color": 11184810
+    },
+    {
+     "text": "Vacuumed items will try to push",
+     "color": 11184810
+    },
+    {
+     "text": "into the Network.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Network Drain: ",
+       "color": 15002930
+      },
+      {
+       "text": "100",
+       "color": 11184810
+      },
+      {
+       "text": "/tick",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_VANILLA_GRABBER": {
+   "base": "ORANGE_STAINED_GLASS",
+   "name": {
+    "text": "Network Vanilla Grabber",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Vanilla Grabber",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Vanilla Pusher will try",
+     "color": 11184810
+    },
+    {
+     "text": "to grab the first possible item from",
+     "color": 11184810
+    },
+    {
+     "text": "the chosen vanilla inventory.",
+     "color": 11184810
+    },
+    {
+     "text": "You need to grab items from this",
+     "color": 11184810
+    },
+    {
+     "text": "node using a Grabber.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_VANILLA_PUSHER": {
+   "base": "LIME_STAINED_GLASS",
+   "name": {
+    "text": "Network Vanilla Pusher",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Vanilla Pusher",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Vanilla Pusher will try",
+     "color": 11184810
+    },
+    {
+     "text": "to push any item inside itself into",
+     "color": 11184810
+    },
+    {
+     "text": "the chosen vanilla inventory.",
+     "color": 11184810
+    },
+    {
+     "text": "You need to push items into this",
+     "color": 11184810
+    },
+    {
+     "text": "node from a Pusher.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_NETWORK_WIRELESS_TRANSMITTER": {
+   "base": "CYAN_STAINED_GLASS",
+   "name": {
+    "text": "Network Wireless Transmitter",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Wireless Transmitter",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Wireless Transmitter will",
+     "color": 11184810
+    },
+    {
+     "text": "try to transmit any item inside itself",
+     "color": 11184810
+    },
+    {
+     "text": "to a linked Network Wireless Receiver",
+     "color": 11184810
+    },
+    {
+     "text": "located within the same world.",
+     "color": 11184810
+    },
+    {
+     "text": "Use the Wireless Configurator to",
+     "color": 11184810
+    },
+    {
+     "text": "setup the Wireless Transmitter.",
+     "color": 11184810
+    },
+    {
+     "text": "Requires 500 Network Power per transfer.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_NETWORK_WIRELESS_RECEIVER": {
+   "base": "PURPLE_STAINED_GLASS",
+   "name": {
+    "text": "Network Wireless Receiver",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Wireless Receiver",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Wireless Receiver is",
+     "color": 11184810
+    },
+    {
+     "text": "able to receive items from a linked",
+     "color": 11184810
+    },
+    {
+     "text": "wireless transmitter located within",
+     "color": 11184810
+    },
+    {
+     "text": "the same world.",
+     "color": 11184810
+    },
+    {
+     "text": "It will try to push received items",
+     "color": 11184810
+    },
+    {
+     "text": "into the Network each tick.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_TRASH": {
+   "base": "OBSERVER",
+   "name": {
+    "text": "Network Purger",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Purger",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Purger will pull",
+     "color": 11184810
+    },
+    {
+     "text": "matching items from the network",
+     "color": 11184810
+    },
+    {
+     "text": "and instantly void them.",
+     "color": 11184810
+    },
+    {
+     "text": "Use with great care!",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_GRID": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Network Grid",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Grid",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Grid shows you all",
+     "color": 11184810
+    },
+    {
+     "text": "the items you have in the network",
+     "color": 11184810
+    },
+    {
+     "text": "and lets you insert or withdraw",
+     "color": 11184810
+    },
+    {
+     "text": "directly.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_CRAFTING_GRID": {
+   "base": "REDSTONE_LAMP",
+   "name": {
+    "text": "Network Crafting Grid",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Crafting Grid",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Crafting Grid acts",
+     "color": 11184810
+    },
+    {
+     "text": "like a normal grid but displays less",
+     "color": 11184810
+    },
+    {
+     "text": "items but allows crafting using items",
+     "color": 11184810
+    },
+    {
+     "text": "directly from the network.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_CELL": {
+   "base": "HONEYCOMB_BLOCK",
+   "name": {
+    "text": "Network Cell",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Cell",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Cell is a large",
+     "color": 11184810
+    },
+    {
+     "text": "(double chest) inventory that can",
+     "color": 11184810
+    },
+    {
+     "text": "be accessed both from the network",
+     "color": 11184810
+    },
+    {
+     "text": "and in the world.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_GREEDY_BLOCK": {
+   "base": "SHROOMLIGHT",
+   "name": {
+    "text": "Network Greedy Block",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Greedy Block",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Greedy Block can",
+     "color": 11184810
+    },
+    {
+     "text": "be set to one item which it will",
+     "color": 11184810
+    },
+    {
+     "text": "then greedily hold on to a single",
+     "color": 11184810
+    },
+    {
+     "text": "stack of. If more incoming items",
+     "color": 11184810
+    },
+    {
+     "text": "do not fit, they will not enter",
+     "color": 11184810
+    },
+    {
+     "text": "the network.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_QUANTUM_WORKBENCH": {
+   "base": "DRIED_KELP_BLOCK",
+   "name": {
+    "text": "Network Quantum Workbench",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Quantum Workbench",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Allows the crafting of Quantum Storages.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_QUANTUM_STORAGE_1": {
+   "base": "WHITE_TERRACOTTA",
+   "name": {
+    "text": "Network Quantum Storage (4K)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Quantum Storage (4K)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Stores ",
+       "color": 11184810
+      },
+      {
+       "text": "4096",
+       "color": 11184810
+      },
+      {
+       "text": " items",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores items in mass quantities within",
+     "color": 11184810
+    },
+    {
+     "text": "a quantum singularity.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_QUANTUM_STORAGE_2": {
+   "base": "LIGHT_GRAY_TERRACOTTA",
+   "name": {
+    "text": "Network Quantum Storage (32K)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Quantum Storage (32K)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Stores ",
+       "color": 11184810
+      },
+      {
+       "text": "32768",
+       "color": 11184810
+      },
+      {
+       "text": " items",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores items in mass quantities within",
+     "color": 11184810
+    },
+    {
+     "text": "a quantum singularity.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_QUANTUM_STORAGE_3": {
+   "base": "GRAY_TERRACOTTA",
+   "name": {
+    "text": "Network Quantum Storage (262K)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Quantum Storage (262K)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Stores ",
+       "color": 11184810
+      },
+      {
+       "text": "262144",
+       "color": 11184810
+      },
+      {
+       "text": " items",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores items in mass quantities within",
+     "color": 11184810
+    },
+    {
+     "text": "a quantum singularity.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_QUANTUM_STORAGE_4": {
+   "base": "BROWN_TERRACOTTA",
+   "name": {
+    "text": "Network Quantum Storage (2M)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Quantum Storage (2M)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Stores ",
+       "color": 11184810
+      },
+      {
+       "text": "2097152",
+       "color": 11184810
+      },
+      {
+       "text": " items",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores items in mass quantities within",
+     "color": 11184810
+    },
+    {
+     "text": "a quantum singularity.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_QUANTUM_STORAGE_5": {
+   "base": "BLACK_TERRACOTTA",
+   "name": {
+    "text": "Network Quantum Storage (16M)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Quantum Storage (16M)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Stores ",
+       "color": 11184810
+      },
+      {
+       "text": "16777216",
+       "color": 11184810
+      },
+      {
+       "text": " items",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores items in mass quantities within",
+     "color": 11184810
+    },
+    {
+     "text": "a quantum singularity.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_QUANTUM_STORAGE_6": {
+   "base": "PURPLE_TERRACOTTA",
+   "name": {
+    "text": "Network Quantum Storage (134M)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Quantum Storage (134M)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Stores ",
+       "color": 11184810
+      },
+      {
+       "text": "134217728",
+       "color": 11184810
+      },
+      {
+       "text": " items",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores items in mass quantities within",
+     "color": 11184810
+    },
+    {
+     "text": "a quantum singularity.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_QUANTUM_STORAGE_7": {
+   "base": "MAGENTA_TERRACOTTA",
+   "name": {
+    "text": "Network Quantum Storage (1B)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Quantum Storage (1B)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Stores ",
+       "color": 11184810
+      },
+      {
+       "text": "1073741824",
+       "color": 11184810
+      },
+      {
+       "text": " items",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores items in mass quantities within",
+     "color": 11184810
+    },
+    {
+     "text": "a quantum singularity.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_QUANTUM_STORAGE_8": {
+   "base": "RED_TERRACOTTA",
+   "name": {
+    "text": "Network Quantum Storage (∞)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Quantum Storage (∞)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores ∞ items... almost",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Stores items in mass quantities within",
+     "color": 11184810
+    },
+    {
+     "text": "a quantum singularity.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_CAPACITOR_1": {
+   "base": "BROWN_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Network Capacitor (1)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Capacitor (1)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Capacitor can take",
+     "color": 11184810
+    },
+    {
+     "text": "power in and store it for use",
+     "color": 11184810
+    },
+    {
+     "text": "within the network.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Capacity: ",
+       "color": 15002930
+      },
+      {
+       "text": "1000",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_CAPACITOR_2": {
+   "base": "GREEN_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Network Capacitor (2)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Capacitor (2)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Capacitor can take",
+     "color": 11184810
+    },
+    {
+     "text": "power in and store it for use",
+     "color": 11184810
+    },
+    {
+     "text": "within the network.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Capacity: ",
+       "color": 15002930
+      },
+      {
+       "text": "10000",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_CAPACITOR_3": {
+   "base": "BLACK_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Network Capacitor (3)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Capacitor (3)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Capacitor can take",
+     "color": 11184810
+    },
+    {
+     "text": "power in and store it for use",
+     "color": 11184810
+    },
+    {
+     "text": "within the network.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Capacity: ",
+       "color": 15002930
+      },
+      {
+       "text": "100000",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_CAPACITOR_4": {
+   "base": "GRAY_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Network Capacitor (4)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Capacitor (4)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Capacitor can take",
+     "color": 11184810
+    },
+    {
+     "text": "power in and store it for use",
+     "color": 11184810
+    },
+    {
+     "text": "within the network.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Capacity: ",
+       "color": 15002930
+      },
+      {
+       "text": "1000000",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_POWER_OUTLET_1": {
+   "base": "YELLOW_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Network Power Outlet (1)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Power Outlet (1)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Capacitor can take",
+     "color": 11184810
+    },
+    {
+     "text": "power from the Network to power",
+     "color": 11184810
+    },
+    {
+     "text": "machines or feed back into an",
+     "color": 11184810
+    },
+    {
+     "text": "EnergyNet network.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Operates at a 20% loss rate.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Max Transfer: ",
+       "color": 15002930
+      },
+      {
+       "text": "500",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_POWER_OUTLET_2": {
+   "base": "RED_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Network Power Outlet (2)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Power Outlet (2)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Capacitor can take",
+     "color": 11184810
+    },
+    {
+     "text": "power from the Network to power",
+     "color": 11184810
+    },
+    {
+     "text": "machines or feed back into an",
+     "color": 11184810
+    },
+    {
+     "text": "EnergyNet network.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Operates at a 20% loss rate.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Max Transfer: ",
+       "color": 15002930
+      },
+      {
+       "text": "2000",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_POWER_DISPLAY": {
+   "base": "TINTED_GLASS",
+   "name": {
+    "text": "Network Power Display",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Power Display",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Power Display will",
+     "color": 11184810
+    },
+    {
+     "text": "display the power in the network.",
+     "color": 11184810
+    },
+    {
+     "text": "Simple, right?",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_RECIPE_ENCODER": {
+   "base": "TARGET",
+   "name": {
+    "text": "Network Recipe Encoder",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Recipe Encoder",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Used to form a Crafting Blueprint",
+     "color": 11184810
+    },
+    {
+     "text": "from input items.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Network Drain: ",
+       "color": 15002930
+      },
+      {
+       "text": "20000",
+       "color": 11184810
+      },
+      {
+       "text": "/encode",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_AUTO_CRAFTER": {
+   "base": "BLACK_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Network Auto Crafter",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Auto Crafter",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Auto Crafter accepts",
+     "color": 11184810
+    },
+    {
+     "text": "a crafting blueprint. When the",
+     "color": 11184810
+    },
+    {
+     "text": "blueprint output item is requested",
+     "color": 11184810
+    },
+    {
+     "text": "while there is none in the network",
+     "color": 11184810
+    },
+    {
+     "text": "it will be crafted if you have",
+     "color": 11184810
+    },
+    {
+     "text": "materials.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Network Drain: ",
+       "color": 15002930
+      },
+      {
+       "text": "64",
+       "color": 11184810
+      },
+      {
+       "text": "/craft",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_AUTO_CRAFTER_WITHHOLDING": {
+   "base": "WHITE_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Network Auto Crafter (Withholding)",
+    "color": 3315112
+   },
+   "name_en": {
+    "text": "Network Auto Crafter (Withholding)",
+    "color": 3315112
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The Network Auto Crafter accepts",
+     "color": 11184810
+    },
+    {
+     "text": "a crafting blueprint. When the",
+     "color": 11184810
+    },
+    {
+     "text": "blueprint output item is requested",
+     "color": 11184810
+    },
+    {
+     "text": "while there is none in the network",
+     "color": 11184810
+    },
+    {
+     "text": "it will be crafted if you have",
+     "color": 11184810
+    },
+    {
+     "text": "materials.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "A Withholding Crafter will keep",
+     "color": 11184810
+    },
+    {
+     "text": "a stack in the output and stop",
+     "color": 11184810
+    },
+    {
+     "text": "crafting. The stack can been seen",
+     "color": 11184810
+    },
+    {
+     "text": "in the Network and also allows for",
+     "color": 11184810
+    },
+    {
+     "text": "cargo.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Network Drain: ",
+       "color": 15002930
+      },
+      {
+       "text": "128",
+       "color": 11184810
+      },
+      {
+       "text": "/craft",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Machine",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_CRAFTING_BLUEPRINT": {
+   "base": "BLUE_DYE",
+   "name": {
+    "text": "Crafting Blueprint",
+    "color": 7025320
+   },
+   "name_en": {
+    "text": "Crafting Blueprint",
+    "color": 7025320
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A blank blueprint that can",
+     "color": 11184810
+    },
+    {
+     "text": "be used to store a crafting",
+     "color": 11184810
+    },
+    {
+     "text": "recipe.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Tool",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_PROBE": {
+   "base": "CLOCK",
+   "name": {
+    "text": "Network Probe",
+    "color": 7025320
+   },
+   "name_en": {
+    "text": "Network Probe",
+    "color": 7025320
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "When used on a controller, this will",
+     "color": 11184810
+    },
+    {
+     "text": "show the nodes on the network.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Tool",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_REMOTE": {
+   "base": "PAINTING",
+   "name": {
+    "text": "Network Remote",
+    "color": 7025320
+   },
+   "name_en": {
+    "text": "Network Remote",
+    "color": 7025320
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Opens a bound grid wirelessly.",
+     "color": 11184810
+    },
+    {
+     "text": "The grid must be chunk loaded.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Range: ",
+       "color": 15002930
+      },
+      {
+       "text": "150",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Tool",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_REMOTE_EMPOWERED": {
+   "base": "ITEM_FRAME",
+   "name": {
+    "text": "Network Remote Empowered",
+    "color": 7025320
+   },
+   "name_en": {
+    "text": "Network Remote Empowered",
+    "color": 7025320
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Opens a bound grid wirelessly.",
+     "color": 11184810
+    },
+    {
+     "text": "The grid must be chunk loaded.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Range: ",
+       "color": 15002930
+      },
+      {
+       "text": "500",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Tool",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_REMOTE_PRISTINE": {
+   "base": "GLOW_ITEM_FRAME",
+   "name": {
+    "text": "Network Remote Pristine",
+    "color": 7025320
+   },
+   "name_en": {
+    "text": "Network Remote Pristine",
+    "color": 7025320
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Opens a bound grid wirelessly.",
+     "color": 11184810
+    },
+    {
+     "text": "The grid must be chunk loaded.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Range: ",
+       "color": 15002930
+      },
+      {
+       "text": "Unlimited",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Tool",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_REMOTE_ULTIMATE": {
+   "base": "GLOW_ITEM_FRAME",
+   "name": {
+    "text": "Network Remote Ultimate",
+    "color": 7025320
+   },
+   "name_en": {
+    "text": "Network Remote Ultimate",
+    "color": 7025320
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Opens a bound grid wirelessly.",
+     "color": 11184810
+    },
+    {
+     "text": "The grid must be chunk loaded.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Range: ",
+       "color": 15002930
+      },
+      {
+       "text": "Cross Dimensional",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Tool",
+     "color": 15002930
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "power",
+     "lvl": 1
+    }
+   ]
+  },
+  "NTW_CRAYON": {
+   "base": "RED_CANDLE",
+   "name": {
+    "text": "Network Crayon",
+    "color": 7025320
+   },
+   "name_en": {
+    "text": "Network Crayon",
+    "color": 7025320
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "When used on a controller, this will",
+     "color": 11184810
+    },
+    {
+     "text": "enable particle display from specific",
+     "color": 11184810
+    },
+    {
+     "text": "blocks when working.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Tool",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_CONFIGURATOR": {
+   "base": "BLAZE_ROD",
+   "name": {
+    "text": "Network Configurator",
+    "color": 7025320
+   },
+   "name_en": {
+    "text": "Network Configurator",
+    "color": 7025320
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Used to copy and paste the",
+     "color": 11184810
+    },
+    {
+     "text": "configurations of directional",
+     "color": 11184810
+    },
+    {
+     "text": "interfaces.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click: ",
+       "color": 15002930
+      },
+      {
+       "text": "Apply Config",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Shift Right Click: ",
+       "color": 15002930
+      },
+      {
+       "text": "Store Config",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Tool",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_WIRELESS_CONFIGURATOR": {
+   "base": "BLAZE_ROD",
+   "name": {
+    "text": "Network Wireless Configurator",
+    "color": 7025320
+   },
+   "name_en": {
+    "text": "Network Wireless Configurator",
+    "color": 7025320
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Used to store a Receiver location",
+     "color": 11184810
+    },
+    {
+     "text": "and then to apply to a Transmitter",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click: ",
+       "color": 15002930
+      },
+      {
+       "text": "Store Receiver Location",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "Shift Right Click: ",
+       "color": 15002930
+      },
+      {
+       "text": "Set Location to Transmitter",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Tool",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_RAKE_1": {
+   "base": "TWISTING_VINES",
+   "name": {
+    "text": "Network Rake (1)",
+    "color": 7025320
+   },
+   "name_en": {
+    "text": "Network Rake (1)",
+    "color": 7025320
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Right click a Network Object to",
+     "color": 11184810
+    },
+    {
+     "text": "break it instantly.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "250 Uses ",
+       "color": 11184810
+      },
+      {
+       "text": "left",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Tool",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_RAKE_2": {
+   "base": "WEEPING_VINES",
+   "name": {
+    "text": "Network Rake (2)",
+    "color": 7025320
+   },
+   "name_en": {
+    "text": "Network Rake (2)",
+    "color": 7025320
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Right click a Network Object to",
+     "color": 11184810
+    },
+    {
+     "text": "break it instantly.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "1000 Uses ",
+       "color": 11184810
+      },
+      {
+       "text": "left",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Tool",
+     "color": 15002930
+    }
+   ]
+  },
+  "NTW_RAKE_3": {
+   "base": "WEEPING_VINES",
+   "name": {
+    "text": "Network Rake (3)",
+    "color": 7025320
+   },
+   "name_en": {
+    "text": "Network Rake (3)",
+    "color": 7025320
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Right click a Network Object to",
+     "color": 11184810
+    },
+    {
+     "text": "break it instantly.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "9999 Uses ",
+       "color": 11184810
+      },
+      {
+       "text": "left",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Tool",
+     "color": 15002930
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "luck_of_the_sea",
+     "lvl": 1
+    }
+   ]
+  },
+  "NTW_DEBUG_STICK": {
+   "base": "STICK",
+   "name": {
+    "text": "Network Debug Stick",
+    "color": 7025320
+   },
+   "name_en": {
+    "text": "Network Debug Stick",
+    "color": 7025320
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Right click a Network Object to",
+     "color": 11184810
+    },
+    {
+     "text": "turn on debugging.",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Tool",
+     "color": 15002930
+    }
+   ],
+   "enchantments": [
+    {
+     "id": "luck_of_the_sea",
+     "lvl": 1
+    }
+   ],
+   "class": "HiddenItem"
+  }
+ },
+ "groups": {
+  "ntw_materials": {
+   "key": "ntw_materials",
+   "name": {
+    "text": "Crafting Materials",
+    "color": 2185359
+   },
+   "icon": {
+    "item": "WHITE_STAINED_GLASS"
+   }
+  },
+  "ntw_tools": {
+   "key": "ntw_tools",
+   "name": {
+    "text": "Network Management Tools",
+    "color": 2185359
+   },
+   "icon": {
+    "item": "PAINTING"
+   }
+  },
+  "ntw_network_items": {
+   "key": "ntw_network_items",
+   "name": {
+    "text": "Network Items",
+    "color": 2185359
+   },
+   "icon": {
+    "item": "BLACK_STAINED_GLASS"
+   }
+  },
+  "ntw_network_quantums": {
+   "key": "ntw_network_quantums",
+   "name": {
+    "text": "Network Quantum Storage Devices",
+    "color": 2185359
+   },
+   "icon": {
+    "item": "WHITE_TERRACOTTA"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_materials",
+   "out": "NTW_SYNTHETIC_EMERALD_SHARD",
+   "outCount": 3,
+   "grid": [
+    {
+     "sf": "STONE_CHUNK"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    null,
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_materials",
+   "out": "NTW_OPTIC_GLASS",
+   "outCount": 8,
+   "grid": [
+    {
+     "item": "GLASS"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "sf": "NTW_SYNTHETIC_EMERALD_SHARD"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "item": "GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_materials",
+   "out": "NTW_OPTIC_CABLE",
+   "outCount": 16,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "COPPER_WIRE"
+    },
+    {
+     "sf": "NTW_SYNTHETIC_EMERALD_SHARD"
+    },
+    {
+     "sf": "COPPER_WIRE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_materials",
+   "out": "NTW_OPTIC_STAR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "item": "NETHER_STAR"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_materials",
+   "out": "NTW_RADIOACTIVE_OPTIC_STAR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_STAR"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_materials",
+   "out": "NTW_SHRINKING_BASE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    },
+    {
+     "sf": "ANDROID_INTERFACE_ITEMS"
+    },
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_RADIOACTIVE_OPTIC_STAR"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE"
+    },
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_materials",
+   "out": "NTW_SIMPLE_NANOBOTS",
+   "outCount": 4,
+   "grid": [
+    {
+     "sf": "NTW_SHRINKING_BASE"
+    },
+    {
+     "sf": "PROGRAMMABLE_ANDROID"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_materials",
+   "out": "NTW_ADVANCED_NANOBOTS",
+   "outCount": 4,
+   "grid": [
+    {
+     "sf": "NTW_SHRINKING_BASE"
+    },
+    {
+     "sf": "PROGRAMMABLE_ANDROID_3"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_materials",
+   "out": "NTW_AI_CORE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "NTW_ADVANCED_NANOBOTS"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_materials",
+   "out": "NTW_EMPOWERED_AI_CORE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "NTW_RADIOACTIVE_OPTIC_STAR"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "NTW_AI_CORE"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "NTW_RADIOACTIVE_OPTIC_STAR"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_materials",
+   "out": "NTW_PRISTINE_AI_CORE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NEPTUNIUM"
+    },
+    {
+     "sf": "DAMASCUS_STEEL_MULTI_TOOL"
+    },
+    {
+     "sf": "NEPTUNIUM"
+    },
+    {
+     "sf": "NEPTUNIUM"
+    },
+    {
+     "sf": "NTW_EMPOWERED_AI_CORE"
+    },
+    {
+     "sf": "NEPTUNIUM"
+    },
+    {
+     "sf": "NEPTUNIUM"
+    },
+    {
+     "sf": "ELECTRIFIED_CRUCIBLE_3"
+    },
+    {
+     "sf": "NEPTUNIUM"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_materials",
+   "out": "NTW_INTERDIMENSIONAL_PRESENCE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PLUTONIUM"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_MULTI_TOOL"
+    },
+    {
+     "sf": "PLUTONIUM"
+    },
+    {
+     "sf": "PLUTONIUM"
+    },
+    {
+     "sf": "NTW_PRISTINE_AI_CORE"
+    },
+    {
+     "sf": "PLUTONIUM"
+    },
+    {
+     "sf": "PLUTONIUM"
+    },
+    {
+     "sf": "NETHERSTAR_REACTOR"
+    },
+    {
+     "sf": "PLUTONIUM"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_CONTROLLER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "CARGO_MANAGER"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_BRIDGE",
+   "outCount": 8,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "CARGO_NODE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_MONITOR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_IMPORT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "CARGO_NODE_INPUT"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_EXPORT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "CARGO_NODE_OUTPUT_ADVANCED"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_GRABBER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_IMPORT"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_PUSHER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_EXPORT"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_CONTROL_X",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_POWER_DISPLAY"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_GRABBER"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_POWER_OUTLET_1"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_CONTROL_V",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_POWER_DISPLAY"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_PUSHER"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_POWER_OUTLET_1"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_VACUUM",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_POWER_DISPLAY"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_IMPORT"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_POWER_OUTLET_1"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_VANILLA_GRABBER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "item": "HOPPER"
+    },
+    {
+     "sf": "NTW_GRABBER"
+    },
+    {
+     "item": "HOPPER"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_VANILLA_PUSHER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "item": "HOPPER"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_PUSHER"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "item": "HOPPER"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_NETWORK_WIRELESS_TRANSMITTER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_ADVANCED_NANOBOTS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_PUSHER"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_PRISTINE_AI_CORE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_NETWORK_WIRELESS_RECEIVER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_SIMPLE_NANOBOTS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_GRABBER"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_AI_CORE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_TRASH",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "TRASH_CAN_BLOCK"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_GRID",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "item": "NETHER_STAR"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_CRAFTING_GRID",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_STAR"
+    },
+    {
+     "sf": "NTW_OPTIC_STAR"
+    },
+    {
+     "sf": "NTW_OPTIC_STAR"
+    },
+    {
+     "sf": "NTW_OPTIC_STAR"
+    },
+    {
+     "sf": "NTW_GRID"
+    },
+    {
+     "sf": "NTW_OPTIC_STAR"
+    },
+    {
+     "sf": "NTW_OPTIC_STAR"
+    },
+    {
+     "sf": "NTW_OPTIC_STAR"
+    },
+    {
+     "sf": "NTW_OPTIC_STAR"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_CELL",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "item": "CHEST"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_GREEDY_BLOCK",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_CELL"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_SIMPLE_NANOBOTS"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_quantums",
+   "out": "NTW_QUANTUM_WORKBENCH",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "ntw_network_quantums",
+   "out": "NTW_QUANTUM_STORAGE_1",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "ntw_network_quantums",
+   "out": "NTW_QUANTUM_STORAGE_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "ALUMINUM_BRASS_INGOT"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "SYNTHETIC_SAPPHIRE"
+    },
+    {
+     "sf": "NTW_QUANTUM_STORAGE_1"
+    },
+    {
+     "sf": "SYNTHETIC_SAPPHIRE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "ALUMINUM_BRASS_INGOT"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "ntw_network_quantums",
+   "out": "NTW_QUANTUM_STORAGE_3",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "SYNTHETIC_DIAMOND"
+    },
+    {
+     "sf": "NTW_QUANTUM_STORAGE_2"
+    },
+    {
+     "sf": "SYNTHETIC_DIAMOND"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "ntw_network_quantums",
+   "out": "NTW_QUANTUM_STORAGE_4",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "sf": "NTW_QUANTUM_STORAGE_3"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "ntw_network_quantums",
+   "out": "NTW_QUANTUM_STORAGE_5",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "POWER_CRYSTAL"
+    },
+    {
+     "sf": "NTW_QUANTUM_STORAGE_4"
+    },
+    {
+     "sf": "POWER_CRYSTAL"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "ntw_network_quantums",
+   "out": "NTW_QUANTUM_STORAGE_6",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "sf": "BLISTERING_INGOT"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "NTW_QUANTUM_STORAGE_5"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "sf": "BLISTERING_INGOT"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "ntw_network_quantums",
+   "out": "NTW_QUANTUM_STORAGE_7",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "BLISTERING_INGOT_2"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "CARGO_NODE"
+    },
+    {
+     "sf": "NTW_QUANTUM_STORAGE_6"
+    },
+    {
+     "sf": "CARGO_NODE"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "BLISTERING_INGOT_2"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "ntw_network_quantums",
+   "out": "NTW_QUANTUM_STORAGE_8",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "CARGO_MANAGER"
+    },
+    {
+     "sf": "NTW_QUANTUM_STORAGE_7"
+    },
+    {
+     "sf": "CARGO_MANAGER"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_CAPACITOR_1",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "MEDIUM_CAPACITOR"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_CAPACITOR_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_CAPACITOR_1"
+    },
+    {
+     "sf": "NTW_CAPACITOR_1"
+    },
+    {
+     "sf": "NTW_CAPACITOR_1"
+    },
+    {
+     "sf": "NTW_CAPACITOR_1"
+    },
+    {
+     "sf": "BIG_CAPACITOR"
+    },
+    {
+     "sf": "NTW_CAPACITOR_1"
+    },
+    {
+     "sf": "NTW_CAPACITOR_1"
+    },
+    {
+     "sf": "NTW_CAPACITOR_1"
+    },
+    {
+     "sf": "NTW_CAPACITOR_1"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_CAPACITOR_3",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_CAPACITOR_2"
+    },
+    {
+     "sf": "NTW_CAPACITOR_2"
+    },
+    {
+     "sf": "NTW_CAPACITOR_2"
+    },
+    {
+     "sf": "NTW_CAPACITOR_2"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "NTW_CAPACITOR_2"
+    },
+    {
+     "sf": "NTW_CAPACITOR_2"
+    },
+    {
+     "sf": "NTW_CAPACITOR_2"
+    },
+    {
+     "sf": "NTW_CAPACITOR_2"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_CAPACITOR_4",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_CAPACITOR_3"
+    },
+    {
+     "sf": "NTW_CAPACITOR_3"
+    },
+    {
+     "sf": "NTW_CAPACITOR_3"
+    },
+    {
+     "sf": "NTW_CAPACITOR_3"
+    },
+    {
+     "sf": "CARBONADO_EDGED_CAPACITOR"
+    },
+    {
+     "sf": "NTW_CAPACITOR_3"
+    },
+    {
+     "sf": "NTW_CAPACITOR_3"
+    },
+    {
+     "sf": "NTW_CAPACITOR_3"
+    },
+    {
+     "sf": "NTW_CAPACITOR_3"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_POWER_OUTLET_1",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "ENERGY_CONNECTOR"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_POWER_OUTLET_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_POWER_OUTLET_1"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_POWER_OUTLET_1"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "ENERGY_CONNECTOR"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_POWER_OUTLET_1"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_POWER_OUTLET_1"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_POWER_DISPLAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "ENERGY_REGULATOR"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_CAPACITOR_1"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "ENERGY_CONNECTOR"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_RECIPE_ENCODER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "ENHANCED_AUTO_CRAFTER"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_AUTO_CRAFTER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_SIMPLE_NANOBOTS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "ENHANCED_AUTO_CRAFTER"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_network_items",
+   "out": "NTW_AUTO_CRAFTER_WITHHOLDING",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_ADVANCED_NANOBOTS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_AUTO_CRAFTER"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_tools",
+   "out": "NTW_CRAFTING_BLUEPRINT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "item": "PAPER"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_tools",
+   "out": "NTW_PROBE",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "DURALUMIN_INGOT"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_BRIDGE"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_tools",
+   "out": "NTW_REMOTE",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "NTW_GRID"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_AI_CORE"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_OPTIC_STAR"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_tools",
+   "out": "NTW_REMOTE_EMPOWERED",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "NTW_REMOTE"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_EMPOWERED_AI_CORE"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_REMOTE"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_tools",
+   "out": "NTW_REMOTE_PRISTINE",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "NTW_REMOTE_EMPOWERED"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_PRISTINE_AI_CORE"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_REMOTE_EMPOWERED"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_tools",
+   "out": "NTW_REMOTE_ULTIMATE",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "NTW_REMOTE_PRISTINE"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_INTERDIMENSIONAL_PRESENCE"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_REMOTE_PRISTINE"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_tools",
+   "out": "NTW_CRAYON",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    null,
+    null,
+    {
+     "item": "HONEYCOMB"
+    },
+    null,
+    null,
+    {
+     "item": "HONEYCOMB"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_tools",
+   "out": "NTW_CONFIGURATOR",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "NTW_RADIOACTIVE_OPTIC_STAR"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_CRAYON"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_AI_CORE"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_tools",
+   "out": "NTW_WIRELESS_CONFIGURATOR",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "NTW_RADIOACTIVE_OPTIC_STAR"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_CONFIGURATOR"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_INTERDIMENSIONAL_PRESENCE"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_tools",
+   "out": "NTW_RAKE_1",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "NTW_RADIOACTIVE_OPTIC_STAR"
+    },
+    null,
+    null,
+    {
+     "item": "DIAMOND_SWORD"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_SYNTHETIC_EMERALD_SHARD"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_tools",
+   "out": "NTW_RAKE_2",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "NTW_RADIOACTIVE_OPTIC_STAR"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_RAKE_1"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_AI_CORE"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "ntw_tools",
+   "out": "NTW_RAKE_3",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "NTW_RADIOACTIVE_OPTIC_STAR"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_RAKE_2"
+    },
+    null,
+    null,
+    {
+     "sf": "NTW_EMPOWERED_AI_CORE"
+    },
+    null
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "ntw_materials",
+   "id": 3300,
+   "name": "Network Materials",
+   "cost": 15,
+   "items": [
+    "NTW_SYNTHETIC_EMERALD_SHARD",
+    "NTW_OPTIC_GLASS",
+    "NTW_OPTIC_CABLE",
+    "NTW_OPTIC_STAR",
+    "NTW_RADIOACTIVE_OPTIC_STAR",
+    "NTW_SHRINKING_BASE",
+    "NTW_SIMPLE_NANOBOTS",
+    "NTW_ADVANCED_NANOBOTS",
+    "NTW_AI_CORE",
+    "NTW_EMPOWERED_AI_CORE",
+    "NTW_PRISTINE_AI_CORE",
+    "NTW_INTERDIMENSIONAL_PRESENCE"
+   ]
+  },
+  {
+   "key": "ntw_network_items",
+   "id": 3301,
+   "name": "Network Items",
+   "cost": 20,
+   "items": [
+    "NTW_CONTROLLER",
+    "NTW_BRIDGE",
+    "NTW_MONITOR",
+    "NTW_IMPORT",
+    "NTW_EXPORT",
+    "NTW_GRABBER",
+    "NTW_PUSHER",
+    "NTW_CONTROL_X",
+    "NTW_CONTROL_V",
+    "NTW_VACUUM",
+    "NTW_VANILLA_GRABBER",
+    "NTW_VANILLA_PUSHER",
+    "NTW_NETWORK_WIRELESS_TRANSMITTER",
+    "NTW_NETWORK_WIRELESS_RECEIVER",
+    "NTW_TRASH",
+    "NTW_GRID",
+    "NTW_CRAFTING_GRID",
+    "NTW_CELL",
+    "NTW_GREEDY_BLOCK",
+    "NTW_CAPACITOR_1",
+    "NTW_CAPACITOR_2",
+    "NTW_CAPACITOR_3",
+    "NTW_CAPACITOR_4",
+    "NTW_POWER_OUTLET_1",
+    "NTW_POWER_OUTLET_2",
+    "NTW_POWER_DISPLAY",
+    "NTW_RECIPE_ENCODER",
+    "NTW_AUTO_CRAFTER",
+    "NTW_AUTO_CRAFTER_WITHHOLDING"
+   ]
+  },
+  {
+   "key": "ntw_quantum_storage",
+   "id": 3302,
+   "name": "Quantum Storage",
+   "cost": 25,
+   "items": [
+    "NTW_QUANTUM_WORKBENCH",
+    "NTW_QUANTUM_STORAGE_1",
+    "NTW_QUANTUM_STORAGE_2",
+    "NTW_QUANTUM_STORAGE_3",
+    "NTW_QUANTUM_STORAGE_4",
+    "NTW_QUANTUM_STORAGE_5",
+    "NTW_QUANTUM_STORAGE_6",
+    "NTW_QUANTUM_STORAGE_7",
+    "NTW_QUANTUM_STORAGE_8"
+   ]
+  },
+  {
+   "key": "ntw_tools",
+   "id": 3303,
+   "name": "Network Tools",
+   "cost": 12,
+   "items": [
+    "NTW_CRAFTING_BLUEPRINT",
+    "NTW_PROBE",
+    "NTW_REMOTE",
+    "NTW_REMOTE_EMPOWERED",
+    "NTW_REMOTE_PRISTINE",
+    "NTW_REMOTE_ULTIMATE",
+    "NTW_CRAYON",
+    "NTW_CONFIGURATOR",
+    "NTW_WIRELESS_CONFIGURATOR",
+    "NTW_RAKE_1",
+    "NTW_RAKE_2",
+    "NTW_RAKE_3"
+   ]
+  }
+ ]
+}

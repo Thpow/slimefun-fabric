@@ -1,0 +1,7187 @@
+{
+  "id": "claytech",
+  "name": "ClayTech",
+  "description": "ClayTech: magic clay, element extraction, food and drink processing, and tier-1 rocketry. Machine recipe types map onto the matching machine block (e.g. the Clay Fusing Machine runs every recipe typed for it; recipes needing more than two input kinds are display-only). Moon/other-planet ores and Clay Fuel are geo-mineable instead of worldgen since planets do not exist; harvest/fishing/plucking/cleaning types are informational. Blind Sword player-vs-player melee/arrow Blindness V (five seconds) is source-verified and specified, but its handler needs a Fabric entrypoint registration to run; other weapon hit-effects, rockets, space travel, oxygen management, the copier's real book-copying, airlocks and planet bases are representational only.",
+  "items": {
+    "CT_MAGIC_CLAY": {
+      "base": "CLAY_BALL",
+      "name": {
+        "text": "Magic Clay",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "Magic Clay",
+        "color": 16755200
+      },
+      "lore_en": [
+        {
+          "text": "The basic item of ClayTech.",
+          "color": 5636095
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_STICK": {
+      "base": "STICK",
+      "name": {
+        "text": "Clay Stick",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "Clay Stick",
+        "color": 16755200
+      },
+      "lore_en": [
+        {
+          "text": "The basic item of ClayTech.",
+          "color": 5636095
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_ARTIFICIAL_GOLD_NUGGET": {
+      "base": "GOLD_NUGGET",
+      "name": {
+        "text": "Artificial Gold Nugget",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "Artificial Gold Nugget",
+        "color": 16755200
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_ARTIFICIAL_GOLD_INGOT_O": {
+      "base": "COAL",
+      "name": {
+        "text": "Artificial Gold Ingot Ore",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "Artificial Gold Ingot Ore",
+        "color": 16755200
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_ARTIFICIAL_GOLD_INGOT": {
+      "base": "GOLD_INGOT",
+      "name": {
+        "text": "Artificial Gold Ingot",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "Artificial Gold Ingot",
+        "color": 16755200
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_ARTIFICIAL_GOLD_BLOCK": {
+      "base": "GOLD_BLOCK",
+      "name": {
+        "text": "Artificial Gold Block",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "Artificial Gold Block",
+        "color": 16755200
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_ARTIFICIAL_ENCHANTED_GOLDEN_APPLE": {
+      "base": "ENCHANTED_GOLDEN_APPLE",
+      "name": {
+        "text": "Artificial Enchanted Golden Apple",
+        "color": 16733695
+      },
+      "name_en": {
+        "text": "Artificial Enchanted Golden Apple",
+        "color": 16733695
+      },
+      "effects": [
+        {
+          "effect": "regeneration",
+          "duration": 20,
+          "level": 2
+        },
+        {
+          "effect": "absorption",
+          "duration": 120,
+          "level": 4
+        },
+        {
+          "effect": "fire_resistance",
+          "duration": 300,
+          "level": 1
+        },
+        {
+          "effect": "resistance",
+          "duration": 300,
+          "level": 1
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "food"
+    },
+    "CT_BLIND_CORE": {
+      "base": "COAL",
+      "name": {
+        "text": "Blind Core",
+        "color": 11184810
+      },
+      "name_en": {
+        "text": "Blind Core",
+        "color": 11184810
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_BLIND_SWORD": {
+      "base": "NETHERITE_SWORD",
+      "name": {
+        "text": "Blind Sword",
+        "color": 11184810
+      },
+      "name_en": {
+        "text": "Blind Sword",
+        "color": 11184810
+      },
+      "lore_en": [
+        {
+          "text": "Give the target player Blind V effect",
+          "color": 16755200
+        },
+        {
+          "text": "for 5 seconds after attack",
+          "color": 16755200
+        },
+        {
+          "text": "Blind V",
+          "color": 11184810
+        }
+      ],
+      "claytech_weapon": {
+        "effect": "blindness",
+        "duration": 100,
+        "amplifier": 4,
+        "targets": "players",
+        "triggers": ["melee", "arrow"]
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_CONFUSION_CORE": {
+      "base": "INK_SAC",
+      "name": {
+        "text": "Nausea Core",
+        "color": 11184810
+      },
+      "name_en": {
+        "text": "Nausea Core",
+        "color": 11184810
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_BLACK_ROCK_BLOCK": {
+      "base": "OBSIDIAN",
+      "name": {
+        "text": "Black Rock Block",
+        "color": 11184810
+      },
+      "name_en": {
+        "text": "Black Rock Block",
+        "color": 11184810
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_SLOWNESS_CORE": {
+      "base": "OBSIDIAN",
+      "name": {
+        "text": "Slowness Core",
+        "color": 11184810
+      },
+      "name_en": {
+        "text": "Slowness Core",
+        "color": 11184810
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_POISON_EYE": {
+      "base": "SPIDER_EYE",
+      "name": {
+        "text": "Poison Eye",
+        "color": 11184810
+      },
+      "name_en": {
+        "text": "Poison Eye",
+        "color": 11184810
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_POISON_CORE": {
+      "base": "SPIDER_EYE",
+      "name": {
+        "text": "Poison Core",
+        "color": 11184810
+      },
+      "name_en": {
+        "text": "Poison Core",
+        "color": 11184810
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_ADVANCED_BLIND_CORE": {
+      "base": "COAL",
+      "name": {
+        "text": "Advanced Blind Core",
+        "color": 11184810
+      },
+      "name_en": {
+        "text": "Advanced Blind Core",
+        "color": 11184810
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_ADVANCED_CONFUSION_CORE": {
+      "base": "INK_SAC",
+      "name": {
+        "text": "Advanced Nausea Core",
+        "color": 11184810
+      },
+      "name_en": {
+        "text": "Advanced Nausea Core",
+        "color": 11184810
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_ADVANCED_SLOWNESS_CORE": {
+      "base": "OBSIDIAN",
+      "name": {
+        "text": "Advanced Slowness Core",
+        "color": 11184810
+      },
+      "name_en": {
+        "text": "Advanced Slowness Core",
+        "color": 11184810
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_ADVANCED_POISON_CORE": {
+      "base": "SPIDER_EYE",
+      "name": {
+        "text": "Advanced Poison Core",
+        "color": 11184810
+      },
+      "name_en": {
+        "text": "Advanced Poison Core",
+        "color": 11184810
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_FOUR_BOW": {
+      "base": "BOW",
+      "name": {
+        "text": "Four Bound Bow",
+        "color": 11184810
+      },
+      "name_en": {
+        "text": "Four Bound Bow",
+        "color": 11184810
+      },
+      "lore_en": [
+        {
+          "text": "Give the target player 5 seconds of Blind V,",
+          "color": 16755200
+        },
+        {
+          "text": "Slowness V and Nausea V effect and ",
+          "color": 16755200
+        },
+        {
+          "text": "2 seconds of Poison III affect",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_POISON_SWORD": {
+      "base": "NETHERITE_SWORD",
+      "name": {
+        "text": "Poison Sword",
+        "color": 11184810
+      },
+      "name_en": {
+        "text": "Poison Sword",
+        "color": 11184810
+      },
+      "lore_en": [
+        {
+          "text": "Give the target player Poison III effect",
+          "color": 16755200
+        },
+        {
+          "text": "for 2 seconds after attack",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_ANTI_SLOWNESS_BOOTS": {
+      "base": "IRON_BOOTS",
+      "name": {
+        "text": "Anti Slowness Boots",
+        "color": 11184810
+      },
+      "name_en": {
+        "text": "Anti Slowness Boots",
+        "color": 11184810
+      },
+      "lore_en": [
+        {
+          "text": "Give the attacker player 2 seconds of",
+          "color": 16755200
+        },
+        {
+          "text": "Slowness III affect when you got a hit.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_COCOA_BEAN": {
+      "base": "COCOA_BEANS",
+      "name": {
+        "text": "Cocoa Bean",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Cocoa Bean",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Yay!Yummy Cocoa Beans!",
+          "color": 16755200
+        },
+        {
+          "text": "Can craft chocolate and coffee etc.",
+          "color": 11184810
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_PLASTIC": {
+      "base": "WHITE_DYE",
+      "name": {
+        "text": "Plastic",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Plastic",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Let us keep the environment clean!",
+          "color": 16755200
+        },
+        {
+          "text": "Can craft drink bottles.",
+          "color": 11184810
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_RAW_CHICKEN_FOOT": {
+      "base": "RABBIT_FOOT",
+      "name": {
+        "text": "Chicken Drumstick",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Chicken Drumstick",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Uneatable,Please cook in the",
+          "color": 16755200
+        },
+        {
+          "text": "Food Cauldron before eating.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_RAW_BREAD": {
+      "base": "BREAD",
+      "name": {
+        "text": "Bread",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Bread",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Increase 6 hunger value after eating.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_DIRTY_TEA": {
+      "base": "KELP",
+      "name": {
+        "text": "Dirty Raw Tea",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Dirty Raw Tea",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "It's dirty.Right click me to clean!",
+          "color": 16755200
+        },
+        {
+          "text": "Gain this by breaking grasses.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_RAW_TEA": {
+      "base": "KELP",
+      "name": {
+        "text": "Raw Tea",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Raw Tea",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Can craft tea powder.",
+          "color": 16755200
+        },
+        {
+          "text": "Gain this by cleaning the Dirty Raw Tea.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_TEA_POWDER": {
+      "base": "BROWN_DYE",
+      "name": {
+        "text": "Tea Powder",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Tea Powder",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Can craft tea.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_LEMON_POWDER": {
+      "base": "YELLOW_DYE",
+      "name": {
+        "text": "Lemon Powder",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Lemon Powder",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Can craft lemon juice.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_FLOUR": {
+      "base": "SUGAR",
+      "name": {
+        "text": "Flour",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Flour",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Can do a lot of things.",
+          "color": 16755200
+        },
+        {
+          "text": "May gain this by harvesting wheats.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_STARCH": {
+      "base": "SUGAR",
+      "name": {
+        "text": "Starch",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Starch",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Can do a lot of things.",
+          "color": 16755200
+        },
+        {
+          "text": "May gain this by harvesting potatoes.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_SNAIL_HEALTHY": {
+      "base": "NAUTILUS_SHELL",
+      "name": {
+        "text": "Snail",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Snail",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Can craft snail rice noddles.",
+          "color": 16755200
+        },
+        {
+          "text": "May gain this by fishing.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_SWEET_POTATO": {
+      "base": "BEETROOT",
+      "name": {
+        "text": "Sweet Potato",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Sweet Potato",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Gain this by harvesting potatoes",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_RAW_VEGETABLE": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Lettuce",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Lettuce",
+        "color": 16777045
+      },
+      "texture": "477dd842c975d8fb03b1add66db8377a18ba987052161f22591e6a4ede7f5",
+      "lore_en": [
+        {
+          "text": "Increase 1 hunger value after eat",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_LEMON": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Lemon",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Lemon",
+        "color": 16777045
+      },
+      "texture": "957fd56ca15978779324df519354b6639a8d9bc1192c7c3de925a329baef6c",
+      "lore_en": [
+        {
+          "text": "Increase 1 hunger value and gain 10 seconds",
+          "color": 16755200
+        },
+        {
+          "text": "of nausea IV affect after eating.",
+          "color": 16755200
+        },
+        {
+          "text": "Gain this by breaking oak leaves.",
+          "color": 16755200
+        }
+      ],
+      "effects": [
+        {
+          "effect": "nausea",
+          "duration": 10,
+          "level": 4
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_DRINK_BOTTLE": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Drink Bottle",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Drink Bottle",
+        "color": 16777045
+      },
+      "texture": "9179ce4849723434e84747ec85fbbfb1121456c8aeb2e9171fb8328921d45",
+      "lore_en": [
+        {
+          "text": "Can craft drink.",
+          "color": 16755200
+        },
+        {
+          "text": "No bottle no drink!",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_DIRTY_DRINK_BOTTLE": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Dirty Drink Bottle",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Dirty Drink Bottle",
+        "color": 16777045
+      },
+      "texture": "9179ce4849723434e84747ec85fbbfb1121456c8aeb2e9171fb8328921d45",
+      "lore_en": [
+        {
+          "text": "Right click to clean!",
+          "color": 16755200
+        },
+        {
+          "text": "Which boy likes to drink dirty drink?",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CHICKEN_FOOT": {
+      "base": "RABBIT_FOOT",
+      "name": {
+        "text": "Fried Chicken Drumstick",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Fried Chicken Drumstick",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Increase 8 hunger value after eating.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "food"
+    },
+    "CT_SPICY_CHICKEN_BURGER": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Spicy Chicken Burger",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Spicy Chicken Burger",
+        "color": 16777045
+      },
+      "texture": "c5e27988a6538010efc0e24756bc3e3eea24d7536b20932c17e0404e5cc55f",
+      "lore_en": [
+        {
+          "text": "Increase 15 hunger value and gain",
+          "color": 16755200
+        },
+        {
+          "text": "twenty seconds of strength effect after eating.",
+          "color": 16755200
+        },
+        {
+          "text": "KFC?",
+          "color": 16755200
+        }
+      ],
+      "effects": [
+        {
+          "effect": "strength",
+          "duration": 20,
+          "level": 1
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "food"
+    },
+    "CT_BABA_BURGER": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Shit Burger",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Shit Burger",
+        "color": 16777045
+      },
+      "texture": "c5e27988a6538010efc0e24756bc3e3eea24d7536b20932c17e0404e5cc55f",
+      "lore_en": [
+        {
+          "text": "Try this!",
+          "color": 16755200
+        }
+      ],
+      "effects": [
+        {
+          "effect": "nausea",
+          "duration": 10,
+          "level": 3
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "food"
+    },
+    "CT_CHOCOLATE": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Chocolate",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Chocolate",
+        "color": 16777045
+      },
+      "texture": "819f948d17718adace5dd6e050c586229653fef645d7113ab94d17b639cc466",
+      "lore_en": [
+        {
+          "text": "Increase 15 hunger value and gain 30 seconds",
+          "color": 16755200
+        },
+        {
+          "text": "of resistance III affect after eating.",
+          "color": 16755200
+        }
+      ],
+      "effects": [
+        {
+          "effect": "resistance",
+          "duration": 30,
+          "level": 3
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "food"
+    },
+    "CT_SNAIL_BAD": {
+      "base": "NAUTILUS_SHELL",
+      "name": {
+        "text": "Bad Snail",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Bad Snail",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Try to eat this!",
+          "color": 16755200
+        },
+        {
+          "text": "May gain this by fishing.",
+          "color": 16755200
+        }
+      ],
+      "effects": [
+        {
+          "effect": "nausea",
+          "duration": 15,
+          "level": 4
+        },
+        {
+          "effect": "poison",
+          "duration": 10,
+          "level": 1
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "food"
+    },
+    "CT_SNAIL_FOOD": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Snail Rice Noddle",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Snail Rice Noddle",
+        "color": 16777045
+      },
+      "texture": "26834b5b25426de63538ec82ca8fbecfcbb3e682d8063643d2e67a7621bd",
+      "lore_en": [
+        {
+          "text": "Increase 12 hunger value and gain 30 seconds of",
+          "color": 16755200
+        },
+        {
+          "text": "resistance III affect after eating.",
+          "color": 16755200
+        },
+        {
+          "text": "Yummy!But it's stinking..",
+          "color": 16755200
+        }
+      ],
+      "effects": [
+        {
+          "effect": "resistance",
+          "duration": 30,
+          "level": 3
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "food"
+    },
+    "CT_COOKED_SWEET_POTATO": {
+      "base": "BEETROOT",
+      "name": {
+        "text": "Roasted Sweet Potato",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Roasted Sweet Potato",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Increase 6 hunger value after eating",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "food"
+    },
+    "CT_HONEY_SWEET": {
+      "base": "HONEYCOMB",
+      "name": {
+        "text": "Honey Sweet",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Honey Sweet",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "It's too sweet...",
+          "color": 16755200
+        },
+        {
+          "text": "Increase 8 hunger value after eating.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "food"
+    },
+    "CT_GREEN_GRASS": {
+      "base": "SHORT_GRASS",
+      "name": {
+        "text": "Green Grass",
+        "color": 43520
+      },
+      "name_en": {
+        "text": "Green Grass",
+        "color": 43520
+      },
+      "lore_en": [
+        {
+          "text": "I am a sheep!",
+          "color": 11184810
+        },
+        {
+          "text": "If you don't have enough food,",
+          "color": 11184810
+        },
+        {
+          "text": "Please try this!",
+          "color": 11184810
+        },
+        {
+          "text": "Increase 1 hunger value after eating",
+          "color": 11184810
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "food"
+    },
+    "CT_TUNA_FISH": {
+      "base": "TROPICAL_FISH",
+      "name": {
+        "text": "Tuna Fish",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Tuna Fish",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Get this by fishing",
+          "color": 5592575
+        },
+        {
+          "text": "Increase 6 hunger value after eating",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "food"
+    },
+    "CT_CLAY_COFFEE": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Clay Coffee",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Clay Coffee",
+        "color": 16777045
+      },
+      "texture": "411511bdd55bcb82803c8039f1c155fd43062636e23d4d46c4d761c04d22c2",
+      "lore_en": [
+        {
+          "text": "Increase 5 hunger value and gain three minutes",
+          "color": 16755200
+        },
+        {
+          "text": "of night vision effect after drinking.",
+          "color": 16755200
+        }
+      ],
+      "effects": [
+        {
+          "effect": "night_vision",
+          "duration": 180,
+          "level": 1
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "drink"
+    },
+    "CT_LEMON_POWDER_DRINK": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Lemon Juice",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Lemon Juice",
+        "color": 16777045
+      },
+      "texture": "d8e94ddd769a5bea748376b4ec7383fd36d267894d7c3bee011e8e4f5fcd7",
+      "lore_en": [
+        {
+          "text": "Increase 6 hunger value and gain 10 seconds",
+          "color": 16755200
+        },
+        {
+          "text": "of nausea IV affect after drinking.",
+          "color": 16755200
+        }
+      ],
+      "effects": [
+        {
+          "effect": "nausea",
+          "duration": 10,
+          "level": 4
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "drink"
+    },
+    "CT_TEA_DRINK": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Tea",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Tea",
+        "color": 16777045
+      },
+      "texture": "d8e94ddd769a5bea748376b4ec7383fd36d267894d7c3bee011e8e4f5fcd7",
+      "lore_en": [
+        {
+          "text": "Increase 6 hunger value and gain 30 seconds of",
+          "color": 16755200
+        },
+        {
+          "text": "resistance III affect after drinking.",
+          "color": 16755200
+        }
+      ],
+      "effects": [
+        {
+          "effect": "resistance",
+          "duration": 30,
+          "level": 3
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "drink"
+    },
+    "CT_LEMON_TEA_DRINK": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Lemon Tea",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Lemon Tea",
+        "color": 16777045
+      },
+      "texture": "d8e94ddd769a5bea748376b4ec7383fd36d267894d7c3bee011e8e4f5fcd7",
+      "lore_en": [
+        {
+          "text": "Increase 12 hunger value and gain 60 seconds of",
+          "color": 16755200
+        },
+        {
+          "text": "resistance III affect after drinking.",
+          "color": 16755200
+        },
+        {
+          "text": "Coldder and Coldder!",
+          "color": 16755200
+        }
+      ],
+      "effects": [
+        {
+          "effect": "resistance",
+          "duration": 60,
+          "level": 3
+        }
+      ],
+      "class": "SlimefunItem",
+      "edible": "drink"
+    },
+    "CT_ELEMENT_UNIT": {
+      "base": "FLOWER_POT",
+      "name": {
+        "text": "Element Unit",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Element Unit",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Can cover elements!",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_ELEMENT_OXYGEN": {
+      "base": "FLOWER_POT",
+      "name": {
+        "text": "Element O",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Element O",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "4P + 5O2 =Light=2P2O5",
+          "color": 16755200
+        },
+        {
+          "text": "Gain this by putting three grass blocks",
+          "color": 16755200
+        },
+        {
+          "text": "in the Element Extracter.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_ELEMENT_CARBON": {
+      "base": "FLOWER_POT",
+      "name": {
+        "text": "Element C",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Element C",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Can do a lot of things.",
+          "color": 16755200
+        },
+        {
+          "text": "Gain this by putting eight coals",
+          "color": 16755200
+        },
+        {
+          "text": "in the Element Extracter.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_ELEMENT_SILICON": {
+      "base": "FLOWER_POT",
+      "name": {
+        "text": "Element Si",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Element Si",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Can craft Silicon Ingots.",
+          "color": 16755200
+        },
+        {
+          "text": "Gain this by putting ten blocks of sand",
+          "color": 16755200
+        },
+        {
+          "text": "in the Element Extracter.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_BLISTERING_CORE": {
+      "base": "GOLD_INGOT",
+      "name": {
+        "text": "Blistering Core",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Blistering Core",
+        "color": 16777045
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_CLAYCOFFEE_HEAD": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Clay Coffee's Head",
+        "color": 5636095
+      },
+      "name_en": {
+        "text": "Clay Coffee's Head",
+        "color": 5636095
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_STALIN_HEAD": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Stalin's Head",
+        "color": 5636095
+      },
+      "name_en": {
+        "text": "Stalin's Head",
+        "color": 5636095
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_MARX_HEAD": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Marx's Head",
+        "color": 5636095
+      },
+      "name_en": {
+        "text": "Marx's Head",
+        "color": 5636095
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_CLOCK_C": {
+      "base": "CLOCK",
+      "name": {
+        "text": "Black Clock",
+        "color": 5636095
+      },
+      "name_en": {
+        "text": "Black Clock",
+        "color": 5636095
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_LANTERN_C": {
+      "base": "LANTERN",
+      "name": {
+        "text": "Lantern",
+        "color": 5636095
+      },
+      "name_en": {
+        "text": "Lantern",
+        "color": 5636095
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_AIR_LOCK_PLATE": {
+      "base": "STONE_PRESSURE_PLATE",
+      "name": {
+        "text": "Clay Airlock Plate",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Clay Airlock Plate",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Please place it on the ground",
+          "color": 43690
+        },
+        {
+          "text": "Will automatically detect the front,",
+          "color": 43690
+        },
+        {
+          "text": "rear, left, and right clay airlock blocks",
+          "color": 43690
+        },
+        {
+          "text": "within a radius of 4",
+          "color": 43690
+        },
+        {
+          "text": "Remember to align",
+          "color": 43690
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_AIR_LOCK_BLOCK": {
+      "base": "IRON_BLOCK",
+      "name": {
+        "text": "Clay Airlock Block",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Clay Airlock Block",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "Use with clay airlock plate",
+          "color": 43690
+        },
+        {
+          "text": "Active when the airlock plate is stepped on",
+          "color": 43690
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_INK_MODULE": {
+      "base": "INK_SAC",
+      "name": {
+        "text": "Ink Module",
+        "color": 5636095
+      },
+      "name_en": {
+        "text": "Ink Module",
+        "color": 5636095
+      },
+      "lore_en": [
+        {
+          "text": "There is a lot of ink in it.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_COPYING_MODULE": {
+      "base": "DIAMOND",
+      "name": {
+        "text": "Copying Module",
+        "color": 5636095
+      },
+      "name_en": {
+        "text": "Copying Module",
+        "color": 5636095
+      },
+      "lore_en": [
+        {
+          "text": "The module to copy books.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_HIGHSPEED_RAILWAY": {
+      "base": "POWERED_RAIL",
+      "name": {
+        "text": "High Speed Rail",
+        "color": 5636095
+      },
+      "name_en": {
+        "text": "High Speed Rail",
+        "color": 5636095
+      },
+      "lore_en": [
+        {
+          "text": "The minecart which is running on this kind of rail",
+          "color": 16755200
+        },
+        {
+          "text": "Its max speed can be three times!",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_ELECTRIC_MOTOR_8": {
+      "base": "FEATHER",
+      "name": {
+        "text": "Electric Motor Fragment",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Electric Motor Fragment",
+        "color": 16733525
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_TNT_EXPLOSION_CREATER": {
+      "base": "DIAMOND_HOE",
+      "name": {
+        "text": "TNT Explosion Creater",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "TNT Explosion Creater",
+        "color": 16755200
+      },
+      "lore_en": [
+        {
+          "text": "Put a lighted TNT on your location when right click",
+          "color": 5636095
+        },
+        {
+          "text": "Will affect the durability",
+          "color": 5636095
+        },
+        {
+          "text": "Won't break containers.",
+          "color": 5636095
+        },
+        {
+          "text": "Durability: 32",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_FUSION_INGOT": {
+      "base": "IRON_INGOT",
+      "name": {
+        "text": "Clay Fusion Ingot",
+        "color": 5636095
+      },
+      "name_en": {
+        "text": "Clay Fusion Ingot",
+        "color": 5636095
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_ALLOY_INGOT": {
+      "base": "IRON_INGOT",
+      "name": {
+        "text": "Clay Alloy Ingot",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Clay Alloy Ingot",
+        "color": 5592575
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_SILICON_INGOT": {
+      "base": "IRON_INGOT",
+      "name": {
+        "text": "Silicon Ingot",
+        "color": 5636095
+      },
+      "name_en": {
+        "text": "Silicon Ingot",
+        "color": 5636095
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_KREEP_ROCK": {
+      "base": "GRANITE",
+      "name": {
+        "text": "Kreep Rock",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Kreep Rock",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "Rare on the moon",
+          "color": 43690
+        },
+        {
+          "text": "Can upgrade rockets",
+          "color": 43690
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_KREEP_INGOT": {
+      "base": "IRON_INGOT",
+      "name": {
+        "text": "Kreep Ingot",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Kreep Ingot",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "Rare on the moon",
+          "color": 43690
+        },
+        {
+          "text": "Can upgrade rockets",
+          "color": 43690
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_COPPER_ORE": {
+      "base": "GOLD_BLOCK",
+      "name": {
+        "text": "Copper Ore",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "Copper Ore",
+        "color": 16755200
+      },
+      "lore_en": [
+        {
+          "text": "Put this in the middle slot of the",
+          "color": 43690
+        },
+        {
+          "text": "Clay Crafting table to gain the dust.",
+          "color": 43690
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_FUSION_ORE": {
+      "base": "IRON_BLOCK",
+      "name": {
+        "text": "Clay Fusion Ore",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "Clay Fusion Ore",
+        "color": 16755200
+      },
+      "lore_en": [
+        {
+          "text": "Put this in the middle slot of the",
+          "color": 43690
+        },
+        {
+          "text": "Clay Crafting table to gain the ingot.",
+          "color": 43690
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_FUEL": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Clay Fuel",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "Clay Fuel",
+        "color": 16755200
+      },
+      "texture": "3ce2dad9baf7eaba7e80d4d0f9fac0aab01a76b12fb71c3d2af2a16fdd4c7383",
+      "class": "SlimefunItem"
+    },
+    "CT_REINFORCED_ALLOY_PICKAXE": {
+      "base": "IRON_PICKAXE",
+      "name": {
+        "text": "Reinforced Alloy Pickaxe",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Reinforced Alloy Pickaxe",
+        "color": 5592575
+      },
+      "enchantments": [
+        {
+          "id": "unbreaking",
+          "lvl": 9
+        },
+        {
+          "id": "efficiency",
+          "lvl": 9
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_ALLOY_PICKAXE": {
+      "base": "IRON_PICKAXE",
+      "name": {
+        "text": "Clay Alloy Pickaxe",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Clay Alloy Pickaxe",
+        "color": 5592575
+      },
+      "enchantments": [
+        {
+          "id": "unbreaking",
+          "lvl": 10
+        },
+        {
+          "id": "efficiency",
+          "lvl": 10
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_ALLOY_HELMET": {
+      "base": "IRON_HELMET",
+      "name": {
+        "text": "Clay Alloy Helmet",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Clay Alloy Helmet",
+        "color": 5592575
+      },
+      "enchantments": [
+        {
+          "id": "unbreaking",
+          "lvl": 10
+        },
+        {
+          "id": "protection",
+          "lvl": 10
+        },
+        {
+          "id": "mending",
+          "lvl": 1
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_ALLOY_CHESTPLATE": {
+      "base": "IRON_CHESTPLATE",
+      "name": {
+        "text": "Clay Alloy Chestplate",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Clay Alloy Chestplate",
+        "color": 5592575
+      },
+      "enchantments": [
+        {
+          "id": "unbreaking",
+          "lvl": 10
+        },
+        {
+          "id": "protection",
+          "lvl": 10
+        },
+        {
+          "id": "mending",
+          "lvl": 1
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_ALLOY_LEGGINGS": {
+      "base": "IRON_LEGGINGS",
+      "name": {
+        "text": "Clay Alloy Leggings",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Clay Alloy Leggings",
+        "color": 5592575
+      },
+      "enchantments": [
+        {
+          "id": "unbreaking",
+          "lvl": 10
+        },
+        {
+          "id": "protection",
+          "lvl": 10
+        },
+        {
+          "id": "mending",
+          "lvl": 1
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_ALLOY_BOOTS": {
+      "base": "IRON_BOOTS",
+      "name": {
+        "text": "Clay Alloy Boots",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Clay Alloy Boots",
+        "color": 5592575
+      },
+      "enchantments": [
+        {
+          "id": "unbreaking",
+          "lvl": 10
+        },
+        {
+          "id": "protection",
+          "lvl": 10
+        },
+        {
+          "id": "mending",
+          "lvl": 1
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_SPACESUIT_HELMET": {
+      "base": "DIAMOND_HELMET",
+      "name": {
+        "text": "Spacesuit Helmet",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Spacesuit Helmet",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "Protecting Level: 1",
+          "color": 16755200
+        },
+        {
+          "text": "Oxygen: 0/40",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_SPACESUIT_CHESTPLATE": {
+      "base": "DIAMOND_CHESTPLATE",
+      "name": {
+        "text": "Spacesuit Chestplate",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Spacesuit Chestplate",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "Protecting Level: 1",
+          "color": 16755200
+        },
+        {
+          "text": "Oxygen: 0/40",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_SPACESUIT_LEGGINGS": {
+      "base": "DIAMOND_LEGGINGS",
+      "name": {
+        "text": "Spacesuit Leggings",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Spacesuit Leggings",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "Protecting Level: 1",
+          "color": 16755200
+        },
+        {
+          "text": "Oxygen: 0/40",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_SPACESUIT_BOOTS": {
+      "base": "DIAMOND_BOOTS",
+      "name": {
+        "text": "Spacesuit Boots",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Spacesuit Boots",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "Protecting Level: 1",
+          "color": 16755200
+        },
+        {
+          "text": "Oxygen: 0/40",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_ROCKET_LAUNCHER": {
+      "base": "IRON_BLOCK",
+      "name": {
+        "text": "Rocket Launcher",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "Rocket Launcher",
+        "color": 16755200
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_ROCKET_1": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Rocket (Tier I)",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Rocket (Tier I)",
+        "color": 5592575
+      },
+      "texture": "377bf2855806da82d902314ce3e706cd3d1c1f83ed986df19e179b17a0595",
+      "lore_en": [
+        {
+          "text": "Current Fuel Level: 0/125",
+          "color": 16755200
+        },
+        {
+          "text": "Don't stack",
+          "color": 11141120
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_MOTOR_CORE": {
+      "base": "NETHER_STAR",
+      "name": {
+        "text": "Motor Core",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Motor Core",
+        "color": 16777045
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_TEMPERATURE_RESISTANCE_OBSIDIAN": {
+      "base": "OBSIDIAN",
+      "name": {
+        "text": "Temperature Resistance Obsidian(Tier I)",
+        "color": 43690
+      },
+      "name_en": {
+        "text": "Temperature Resistance Obsidian(Tier I)",
+        "color": 43690
+      },
+      "lore_en": [
+        {
+          "text": "This kind of obsidian has high-temperature stability.",
+          "color": 16755200
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_ROCKET_ENGINE_SHELL": {
+      "base": "IRON_INGOT",
+      "name": {
+        "text": "Rocket Engine Shell(Tier I)",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "Rocket Engine Shell(Tier I)",
+        "color": 16755200
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_FUEL_TANK": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Fuel Tank",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "Fuel Tank",
+        "color": 16755200
+      },
+      "texture": "5175bdf47aea1a4bf1d349be6b7fa4ab37f479672f4c43aca57511b427ab4",
+      "lore_en": [
+        {
+          "text": "Can cover fuel!",
+          "color": 43690
+        },
+        {
+          "text": "Can save 10 points of fuel",
+          "color": 5636095
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_ROCKET_ENGINE": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Rocket Engine(Tier I)",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Rocket Engine(Tier I)",
+        "color": 5592575
+      },
+      "texture": "5175bdf47aea1a4bf1d349be6b7fa4ab37f479672f4c43aca57511b427ab4",
+      "class": "SlimefunItem"
+    },
+    "CT_ROCKET_ANTENNA": {
+      "base": "REDSTONE_TORCH",
+      "name": {
+        "text": "Rocket Antenna(Tier I)",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Rocket Antenna(Tier I)",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "Used for transmitting informations on the orbit",
+          "color": 43690
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_ROCKET_CPU": {
+      "base": "NETHER_STAR",
+      "name": {
+        "text": "Rocket CPU(Tier I)",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Rocket CPU(Tier I)",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "Used for processing informations.",
+          "color": 43690
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_ROCKET_CONTROL_CORE": {
+      "base": "FIREWORK_STAR",
+      "name": {
+        "text": "Rocket Control Core(Tier I)",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Rocket Control Core(Tier I)",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "The brain of a rocket.",
+          "color": 43690
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_ROCKET_FUEL_TANK": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Rocket Fuel Tank(Tier I)",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Rocket Fuel Tank(Tier I)",
+        "color": 5592575
+      },
+      "texture": "5175bdf47aea1a4bf1d349be6b7fa4ab37f479672f4c43aca57511b427ab4",
+      "lore_en": [
+        {
+          "text": "Can cover fuel!",
+          "color": 43690
+        },
+        {
+          "text": "Can save 125 points of fuel",
+          "color": 5636095
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_ROCKET_GLASS": {
+      "base": "LIME_STAINED_GLASS_PANE",
+      "name": {
+        "text": "Rocket Glass(Tier I)",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Rocket Glass(Tier I)",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "This kind of glass is unusual.",
+          "color": 43690
+        },
+        {
+          "text": "It can use in the space!",
+          "color": 43690
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_ROCKET_STEEL_PLATE": {
+      "base": "PAPER",
+      "name": {
+        "text": "Rocket Steel Plate(Tier I)",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Rocket Steel Plate(Tier I)",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "It's so 'steel'.",
+          "color": 43690
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_MIXED_ROCKET_FUEL": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Mixed Rocket Fuel",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "Mixed Rocket Fuel",
+        "color": 16755200
+      },
+      "texture": "3ce2dad9baf7eaba7e80d4d0f9fac0aab01a76b12fb71c3d2af2a16fdd4c7383",
+      "lore_en": [
+        {
+          "text": "Can inject into the rocket",
+          "color": 5592575
+        },
+        {
+          "text": "so you can go to the deeper universe",
+          "color": 5592575
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_OXYGEN_TANK": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Oxygen Tank",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Oxygen Tank",
+        "color": 5592575
+      },
+      "texture": "52baeb4a35da8a85d14bdccf7184f5545088f954da55144f235c2983fdb8e05b",
+      "lore_en": [
+        {
+          "text": "A normal oxygen tank..",
+          "color": 43690
+        },
+        {
+          "text": "Can save 5 points of oxygen",
+          "color": 5636095
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_SPACESUIT_OXYGEN_TANK": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Spacesuit Oxygen Tank",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Spacesuit Oxygen Tank",
+        "color": 5592575
+      },
+      "texture": "52baeb4a35da8a85d14bdccf7184f5545088f954da55144f235c2983fdb8e05b",
+      "lore_en": [
+        {
+          "text": "Used to craft the space suit",
+          "color": 43690
+        },
+        {
+          "text": "Can save 40 points of oxygen",
+          "color": 5636095
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_PLANET_BASE_SIGNER": {
+      "base": "OBSIDIAN",
+      "name": {
+        "text": "Planetary Base Marker",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Planetary Base Marker",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "Can sign your current location.",
+          "color": 43690
+        },
+        {
+          "text": "When you teleport to the planet you signed",
+          "color": 43690
+        },
+        {
+          "text": "It will teleport to here",
+          "color": 43690
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_TUBE": {
+      "base": "BONE",
+      "name": {
+        "text": "Tube",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Tube",
+        "color": 5592575
+      },
+      "class": "SlimefunItem"
+    },
+    "CT_OXYGEN_DISTRIBUTER": {
+      "base": "FIREWORK_STAR",
+      "name": {
+        "text": "Oxygen Distributer(Tier I)",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Oxygen Distributer(Tier I)",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "When you use this item,It will share its",
+          "color": 43690
+        },
+        {
+          "text": "oxygen level to your spacesuits averagely.",
+          "color": 43690
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_CRAFTING_TABLE": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Clay Fusing Machine",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Clay Fusing Machine",
+        "color": 16777045
+      },
+      "texture": "6d6c65b44c34b1acc2ccb346752397125f0d9ffa0ab3c50a99d1db3b74c63",
+      "lore_en": [
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Can craft some ClayTech items.",
+          "color": 16777215
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "⇨ Basic Machine",
+          "color": 5592405
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "128 J Buffer",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "16 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_ELECTRIC_STONE_CRUSHER": {
+      "base": "RED_STAINED_GLASS",
+      "name": {
+        "text": "Electric Stone Crusher",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Electric Stone Crusher",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Can crush cobblestones into gravels.",
+          "color": 16777215
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "⇨ Basic Machine",
+          "color": 5592405
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "128 J Buffer",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "16 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_FOOD_CAULDRON": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Electric Cauldron",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Electric Cauldron",
+        "color": 16777045
+      },
+      "texture": "dfd9b2f42d5f1c2a77b511fe41a4c6b5c192fb10b2ceadde05bd1af52a151",
+      "lore_en": [
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Can craft some food of ClayTech.",
+          "color": 16777215
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "⇨ Medium Machine",
+          "color": 5592405
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "512 J Buffer",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "32 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_FOOD_CHALKING_MACHINE": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Food Chalking Machine",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Food Chalking Machine",
+        "color": 16777045
+      },
+      "texture": "98636123b1a3755abd8aef6d85b2a85bf10f486edefdd1a3cef7679d825",
+      "lore_en": [
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Can craft some powder of ClayTech.",
+          "color": 16777215
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "⇨ Medium Machine",
+          "color": 5592405
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "512 J Buffer",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "32 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_ELEMENT_EXTRACTER": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Element Extracter",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Element Extracter",
+        "color": 16777045
+      },
+      "texture": "c74170c66bf3140f234b322add724c5df6949a9209f807ebf86d4f9c8c1e178",
+      "lore_en": [
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Can extract elements.",
+          "color": 16777215
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "⇨ Advanced Machine",
+          "color": 5592405
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "1024 J Buffer",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "64 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_EXPERIMENT_TABLE_BASIC": {
+      "base": "PLAYER_HEAD",
+      "name": {
+        "text": "Experiment Table(Basic)",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Experiment Table(Basic)",
+        "color": 16777045
+      },
+      "texture": "52baeb4a35da8a85d14bdccf7184f5545088f954da55144f235c2983fdb8e05b",
+      "lore_en": [
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Can do some basic experiments",
+          "color": 16777215
+        },
+        {
+          "text": "for crafting new matter.",
+          "color": 16777215
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "⇨ Advanced Machine",
+          "color": 5592405
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "1024 J Buffer",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "80 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_ROCKET_ASSEMBLING_MACHINE": {
+      "base": "GOLD_BLOCK",
+      "name": {
+        "text": "Rocket Assembling Machine",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Rocket Assembling Machine",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Can assemble rockets",
+          "color": 16777215
+        },
+        {
+          "text": "Are you ready for it?",
+          "color": 16777215
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "⇨ Advanced Machine",
+          "color": 5592405
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "512 J Buffer",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "128 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_ROCKET_FUEL_GENERATOR": {
+      "base": "EMERALD_BLOCK",
+      "name": {
+        "text": "Rocket Fuel Generator",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Rocket Fuel Generator",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Can generate rocket fuel",
+          "color": 16777215
+        },
+        {
+          "text": "Are you ready for it?",
+          "color": 16777215
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "⇨ Advanced Machine",
+          "color": 5592405
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "256 J Buffer",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "64 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_ROCKET_FUEL_INJECTOR": {
+      "base": "DIAMOND_BLOCK",
+      "name": {
+        "text": "Rocket Fuel Injector",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Rocket Fuel Injector",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Can inject rocket fuel",
+          "color": 16777215
+        },
+        {
+          "text": "Are you ready for it?",
+          "color": 16777215
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "⇨ Advanced Machine",
+          "color": 5592405
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "256 J Buffer",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "64 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_SPACESUIT_OXYGEN_INJECTOR": {
+      "base": "LAPIS_BLOCK",
+      "name": {
+        "text": "Spacesuit Oxygen Injector",
+        "color": 5592575
+      },
+      "name_en": {
+        "text": "Spacesuit Oxygen Injector",
+        "color": 5592575
+      },
+      "lore_en": [
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Can inject oxygen into the spacesuits",
+          "color": 16777215
+        },
+        {
+          "text": "During the operation, oxygen will be",
+          "color": 16777215
+        },
+        {
+          "text": "automatically extracted from the leaves above",
+          "color": 16777215
+        },
+        {
+          "text": "the machine and inject into the spacesuit",
+          "color": 16777215
+        },
+        {
+          "text": "Are you ready for it?",
+          "color": 16777215
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "⇨ Advanced Machine",
+          "color": 5592405
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "256 J Buffer",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "80 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_COBBLESTONE_GENERATOR": {
+      "base": "FURNACE",
+      "name": {
+        "text": "Cobblestone Generator",
+        "color": 5636095
+      },
+      "name_en": {
+        "text": "Cobblestone Generator",
+        "color": 5636095
+      },
+      "lore_en": [
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Can automatically generate cobblestones",
+          "color": 16777215
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "⇨ Advanced Machine",
+          "color": 5592405
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "256 J Buffer",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "50 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_ELECTRIC_WATER_PUMP": {
+      "base": "DISPENSER",
+      "name": {
+        "text": "Electric Water Pump",
+        "color": 5636095
+      },
+      "name_en": {
+        "text": "Electric Water Pump",
+        "color": 5636095
+      },
+      "lore_en": [
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Can pump water into the machine",
+          "color": 16777215
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "⇨ Advanced Machine",
+          "color": 5592405
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "256 J Buffer",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "26 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_ELECTRIC_COPIER": {
+      "base": "IRON_BLOCK",
+      "name": {
+        "text": "Clay Electric Copier",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Clay Electric Copier",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Can copy books",
+          "color": 16777215
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "⇨ Advanced Machine",
+          "color": 5592405
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "256 J Buffer",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "40 J/s",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "class": "SlimefunItem"
+    },
+    "CT_CLAY_WITHER_KILLER": {
+      "base": "OBSIDIAN",
+      "name": {
+        "text": "Wither Killer",
+        "color": 16777045
+      },
+      "name_en": {
+        "text": "Wither Killer",
+        "color": 16777045
+      },
+      "lore_en": [
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Can kill withers automatically",
+          "color": 16777215
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "⇨ End Game Machine",
+          "color": 5592405
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "5120 J Buffer",
+              "color": 11184810
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "text": "⇨ ",
+              "color": 5592405
+            },
+            {
+              "text": "⚡ ",
+              "color": 16777045
+            },
+            {
+              "text": "5120 J per wither",
+              "color": 11184810
+            }
+          ]
+        }
+      ],
+      "class": "SlimefunItem"
+    }
+  },
+  "groups": {
+    "ct_basics": {
+      "key": "ct_basics",
+      "name": {
+        "text": "ClayTech - Basic",
+        "color": 5636095
+      },
+      "icon": {
+        "sf": "CT_MAGIC_CLAY"
+      }
+    },
+    "ct_weapons": {
+      "key": "ct_weapons",
+      "name": {
+        "text": "ClayTech - Weapons",
+        "color": 5636095
+      },
+      "icon": {
+        "sf": "CT_FOUR_BOW"
+      }
+    },
+    "ct_food": {
+      "key": "ct_food",
+      "name": {
+        "text": "ClayTech - Food",
+        "color": 5636095
+      },
+      "icon": {
+        "sf": "CT_SPICY_CHICKEN_BURGER"
+      }
+    },
+    "ct_foodmakings": {
+      "key": "ct_foodmakings",
+      "name": {
+        "text": "ClayTech - FoodMakings",
+        "color": 5636095
+      },
+      "icon": {
+        "sf": "CT_COCOA_BEAN"
+      }
+    },
+    "ct_drink": {
+      "key": "ct_drink",
+      "name": {
+        "text": "ClayTech - Drink",
+        "color": 5636095
+      },
+      "icon": {
+        "sf": "CT_CLAY_COFFEE"
+      }
+    },
+    "ct_makings": {
+      "key": "ct_makings",
+      "name": {
+        "text": "ClayTech - Makings",
+        "color": 5636095
+      },
+      "icon": {
+        "sf": "CT_BLISTERING_CORE"
+      }
+    },
+    "ct_armors": {
+      "key": "ct_armors",
+      "name": {
+        "text": "ClayTech - Armors",
+        "color": 5636095
+      },
+      "icon": {
+        "sf": "CT_CLAY_ALLOY_CHESTPLATE"
+      }
+    },
+    "ct_decorates": {
+      "key": "ct_decorates",
+      "name": {
+        "text": "ClayTech - Decorates",
+        "color": 5636095
+      },
+      "icon": {
+        "sf": "CT_CLAYCOFFEE_HEAD"
+      }
+    },
+    "ct_elements": {
+      "key": "ct_elements",
+      "name": {
+        "text": "ClayTech - Elements",
+        "color": 5636095
+      },
+      "icon": {
+        "sf": "CT_ELEMENT_UNIT"
+      }
+    },
+    "ct_machines": {
+      "key": "ct_machines",
+      "name": {
+        "text": "ClayTech - Machines",
+        "color": 5636095
+      },
+      "icon": {
+        "sf": "CT_CLAY_CRAFTING_TABLE"
+      }
+    },
+    "ct_other": {
+      "key": "ct_other",
+      "name": {
+        "text": "ClayTech - Others",
+        "color": 5636095
+      },
+      "icon": {
+        "sf": "CT_CLAY_HIGHSPEED_RAILWAY"
+      }
+    },
+    "ct_tools": {
+      "key": "ct_tools",
+      "name": {
+        "text": "ClayTech - Tools",
+        "color": 5636095
+      },
+      "icon": {
+        "sf": "CT_CLAY_ALLOY_PICKAXE"
+      }
+    },
+    "ct_orethings": {
+      "key": "ct_orethings",
+      "name": {
+        "text": "ClayTech - Ores",
+        "color": 5636095
+      },
+      "icon": {
+        "sf": "CT_CLAY_FUSION_INGOT"
+      }
+    }
+  },
+  "recipes": [
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_basics",
+      "grid": [
+        {
+          "item": "COAL"
+        },
+        {
+          "item": "IRON_INGOT"
+        },
+        {
+          "item": "COAL"
+        },
+        {
+          "item": "IRON_INGOT"
+        },
+        {
+          "item": "CLAY"
+        },
+        {
+          "item": "IRON_INGOT"
+        },
+        {
+          "item": "COAL"
+        },
+        {
+          "item": "IRON_INGOT"
+        },
+        {
+          "item": "COAL"
+        }
+      ],
+      "out": "CT_MAGIC_CLAY"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_basics",
+      "grid": [
+        {
+          "item": "COAL"
+        },
+        {
+          "item": "IRON_INGOT"
+        },
+        {
+          "item": "COAL"
+        },
+        {
+          "item": "DIRT"
+        },
+        {
+          "item": "STICK"
+        },
+        {
+          "item": "DIRT"
+        },
+        {
+          "item": "COAL"
+        },
+        {
+          "item": "IRON_INGOT"
+        },
+        {
+          "item": "COAL"
+        }
+      ],
+      "out": "CT_CLAY_STICK"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "item": "GOLD_INGOT"
+        },
+        {
+          "item": "GOLD_INGOT"
+        },
+        {
+          "item": "GOLD_INGOT"
+        },
+        {
+          "item": "GOLD_INGOT"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "item": "GOLD_INGOT"
+        },
+        {
+          "item": "GOLD_INGOT"
+        },
+        {
+          "item": "GOLD_INGOT"
+        },
+        {
+          "item": "GOLD_INGOT"
+        }
+      ],
+      "out": "CT_ARTIFICIAL_GOLD_NUGGET"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_NUGGET"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_NUGGET"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_NUGGET"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_NUGGET"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_NUGGET"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_NUGGET"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_NUGGET"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_NUGGET"
+        }
+      ],
+      "out": "CT_ARTIFICIAL_GOLD_INGOT_O"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        null,
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        null,
+        null,
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_INGOT_O"
+        },
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_ARTIFICIAL_GOLD_INGOT"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_INGOT"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_INGOT"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_INGOT"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_INGOT"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_INGOT"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_INGOT"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_INGOT"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_INGOT"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_INGOT"
+        }
+      ],
+      "out": "CT_ARTIFICIAL_GOLD_BLOCK"
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "ct_food",
+      "grid": [
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_BLOCK"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_BLOCK"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_BLOCK"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_BLOCK"
+        },
+        {
+          "item": "GOLDEN_APPLE"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_BLOCK"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_BLOCK"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_BLOCK"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_BLOCK"
+        }
+      ],
+      "out": "CT_ARTIFICIAL_ENCHANTED_GOLDEN_APPLE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "item": "INK_SAC"
+        },
+        {
+          "item": "END_CRYSTAL"
+        },
+        {
+          "item": "INK_SAC"
+        },
+        {
+          "item": "INK_SAC"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "item": "INK_SAC"
+        },
+        {
+          "item": "INK_SAC"
+        },
+        {
+          "item": "END_CRYSTAL"
+        },
+        {
+          "item": "INK_SAC"
+        }
+      ],
+      "out": "CT_BLIND_CORE"
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "CT_BLIND_CORE"
+        },
+        {
+          "sf": "CT_BLIND_CORE"
+        },
+        {
+          "sf": "CT_BLIND_CORE"
+        },
+        {
+          "sf": "CT_BLIND_CORE"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "CT_BLIND_CORE"
+        },
+        {
+          "sf": "CT_BLIND_CORE"
+        },
+        {
+          "sf": "CT_BLIND_CORE"
+        },
+        {
+          "sf": "CT_BLIND_CORE"
+        }
+      ],
+      "out": "CT_ADVANCED_BLIND_CORE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "item": "SPIDER_EYE"
+        },
+        {
+          "item": "SPIDER_EYE"
+        },
+        {
+          "item": "SPIDER_EYE"
+        },
+        {
+          "item": "SPIDER_EYE"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "item": "SPIDER_EYE"
+        },
+        {
+          "item": "SPIDER_EYE"
+        },
+        {
+          "item": "SPIDER_EYE"
+        },
+        {
+          "item": "SPIDER_EYE"
+        }
+      ],
+      "out": "CT_POISON_EYE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "item": "COAL_BLOCK"
+        },
+        {
+          "sf": "CT_POISON_EYE"
+        },
+        {
+          "item": "COAL_BLOCK"
+        },
+        {
+          "item": "FERMENTED_SPIDER_EYE"
+        },
+        {
+          "item": "FERMENTED_SPIDER_EYE"
+        },
+        {
+          "item": "FERMENTED_SPIDER_EYE"
+        },
+        {
+          "item": "COAL_BLOCK"
+        },
+        {
+          "sf": "CT_POISON_EYE"
+        },
+        {
+          "item": "COAL_BLOCK"
+        }
+      ],
+      "out": "CT_POISON_CORE"
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "CT_POISON_CORE"
+        },
+        {
+          "sf": "CT_POISON_CORE"
+        },
+        {
+          "sf": "CT_POISON_CORE"
+        },
+        {
+          "sf": "CT_POISON_CORE"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "CT_POISON_CORE"
+        },
+        {
+          "sf": "CT_POISON_CORE"
+        },
+        {
+          "sf": "CT_POISON_CORE"
+        },
+        {
+          "sf": "CT_POISON_CORE"
+        }
+      ],
+      "out": "CT_ADVANCED_POISON_CORE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "item": "PUFFERFISH"
+        },
+        {
+          "item": "PUFFERFISH"
+        },
+        {
+          "item": "PUFFERFISH"
+        },
+        {
+          "item": "PUFFERFISH"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "item": "PUFFERFISH"
+        },
+        {
+          "item": "PUFFERFISH"
+        },
+        {
+          "item": "PUFFERFISH"
+        },
+        {
+          "item": "PUFFERFISH"
+        }
+      ],
+      "out": "CT_CONFUSION_CORE"
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "CT_CONFUSION_CORE"
+        },
+        {
+          "sf": "CT_CONFUSION_CORE"
+        },
+        {
+          "sf": "CT_CONFUSION_CORE"
+        },
+        {
+          "sf": "CT_CONFUSION_CORE"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "CT_CONFUSION_CORE"
+        },
+        {
+          "sf": "CT_CONFUSION_CORE"
+        },
+        {
+          "sf": "CT_CONFUSION_CORE"
+        },
+        {
+          "sf": "CT_CONFUSION_CORE"
+        }
+      ],
+      "out": "CT_ADVANCED_CONFUSION_CORE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "item": "OBSIDIAN"
+        },
+        {
+          "item": "OBSIDIAN"
+        },
+        {
+          "item": "OBSIDIAN"
+        },
+        {
+          "item": "OBSIDIAN"
+        },
+        {
+          "item": "OBSIDIAN"
+        },
+        {
+          "item": "OBSIDIAN"
+        },
+        {
+          "item": "OBSIDIAN"
+        },
+        {
+          "item": "OBSIDIAN"
+        },
+        {
+          "item": "OBSIDIAN"
+        }
+      ],
+      "out": "CT_BLACK_ROCK_BLOCK"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "CT_BLACK_ROCK_BLOCK"
+        },
+        {
+          "sf": "CT_BLACK_ROCK_BLOCK"
+        },
+        {
+          "sf": "CT_BLACK_ROCK_BLOCK"
+        },
+        {
+          "sf": "CT_BLACK_ROCK_BLOCK"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "CT_BLACK_ROCK_BLOCK"
+        },
+        {
+          "sf": "CT_BLACK_ROCK_BLOCK"
+        },
+        {
+          "sf": "CT_BLACK_ROCK_BLOCK"
+        },
+        {
+          "sf": "CT_BLACK_ROCK_BLOCK"
+        }
+      ],
+      "out": "CT_SLOWNESS_CORE"
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        },
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        },
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        },
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        },
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        },
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        },
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        }
+      ],
+      "out": "CT_ADVANCED_SLOWNESS_CORE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_weapons",
+      "grid": [
+        {
+          "sf": "CT_ADVANCED_SLOWNESS_CORE"
+        },
+        {
+          "sf": "CT_ADVANCED_POISON_CORE"
+        },
+        {
+          "sf": "CT_ADVANCED_BLIND_CORE"
+        },
+        {
+          "sf": "CT_ADVANCED_CONFUSION_CORE"
+        },
+        {
+          "item": "BOW"
+        },
+        {
+          "sf": "CT_ADVANCED_CONFUSION_CORE"
+        },
+        {
+          "sf": "CT_ADVANCED_BLIND_CORE"
+        },
+        {
+          "sf": "CT_ADVANCED_POISON_CORE"
+        },
+        {
+          "sf": "CT_ADVANCED_SLOWNESS_CORE"
+        }
+      ],
+      "out": "CT_FOUR_BOW"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_weapons",
+      "grid": [
+        {
+          "sf": "CT_BLIND_CORE"
+        },
+        {
+          "sf": "CT_BLIND_CORE"
+        },
+        {
+          "sf": "CT_BLIND_CORE"
+        },
+        {
+          "sf": "CT_BLIND_CORE"
+        },
+        {
+          "item": "NETHERITE_SWORD"
+        },
+        {
+          "sf": "CT_BLIND_CORE"
+        },
+        {
+          "sf": "CT_BLIND_CORE"
+        },
+        {
+          "sf": "CT_BLIND_CORE"
+        },
+        {
+          "sf": "CT_BLIND_CORE"
+        }
+      ],
+      "out": "CT_BLIND_SWORD"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_weapons",
+      "grid": [
+        {
+          "sf": "CT_POISON_CORE"
+        },
+        {
+          "sf": "CT_POISON_CORE"
+        },
+        {
+          "sf": "CT_POISON_CORE"
+        },
+        {
+          "sf": "CT_POISON_CORE"
+        },
+        {
+          "item": "NETHERITE_SWORD"
+        },
+        {
+          "sf": "CT_POISON_CORE"
+        },
+        {
+          "sf": "CT_POISON_CORE"
+        },
+        {
+          "sf": "CT_POISON_CORE"
+        },
+        {
+          "sf": "CT_POISON_CORE"
+        }
+      ],
+      "out": "CT_POISON_SWORD"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_armors",
+      "grid": [
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        },
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        },
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        },
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        },
+        {
+          "item": "IRON_BOOTS"
+        },
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        },
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        },
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        },
+        {
+          "sf": "CT_SLOWNESS_CORE"
+        }
+      ],
+      "out": "CT_ANTI_SLOWNESS_BOOTS"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_foodmakings",
+      "grid": [
+        {
+          "item": "COCOA_BEANS"
+        },
+        {
+          "item": "COCOA_BEANS"
+        },
+        {
+          "item": "COCOA_BEANS"
+        },
+        {
+          "item": "COCOA_BEANS"
+        },
+        {
+          "sf": "CT_CLAY_STICK"
+        },
+        {
+          "item": "COCOA_BEANS"
+        },
+        {
+          "item": "COCOA_BEANS"
+        },
+        {
+          "item": "COCOA_BEANS"
+        },
+        {
+          "item": "COCOA_BEANS"
+        }
+      ],
+      "out": "CT_COCOA_BEAN"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_foodmakings",
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "sf": "BUCKET_OF_OIL"
+        },
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_PLASTIC"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_foodmakings",
+      "grid": [
+        {
+          "sf": "CT_PLASTIC"
+        },
+        {
+          "sf": "CT_PLASTIC"
+        },
+        {
+          "sf": "CT_PLASTIC"
+        },
+        {
+          "sf": "CT_PLASTIC"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "CT_PLASTIC"
+        },
+        {
+          "sf": "CT_PLASTIC"
+        },
+        {
+          "sf": "CT_PLASTIC"
+        },
+        {
+          "sf": "CT_PLASTIC"
+        }
+      ],
+      "out": "CT_DRINK_BOTTLE"
+    },
+    {
+      "type": "CLEANING",
+      "group": "ct_foodmakings",
+      "grid": [
+        {
+          "sf": "CT_DIRTY_DRINK_BOTTLE"
+        },
+        {
+          "item": "WATER_BUCKET"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_DRINK_BOTTLE"
+    },
+    {
+      "type": "HARVEST",
+      "group": "ct_foodmakings",
+      "grid": [
+        {
+          "item": "GRASS"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_DIRTY_TEA"
+    },
+    {
+      "type": "CLEANING",
+      "group": "ct_foodmakings",
+      "grid": [
+        {
+          "sf": "CT_DIRTY_TEA"
+        },
+        {
+          "item": "WATER_BUCKET"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_RAW_TEA"
+    },
+    {
+      "type": "CT_CLAY_FOOD_CHALKING_MACHINE",
+      "group": "ct_foodmakings",
+      "grid": [
+        {
+          "sf": "CT_RAW_TEA"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_TEA_POWDER"
+    },
+    {
+      "type": "CT_CLAY_FOOD_CHALKING_MACHINE",
+      "group": "ct_foodmakings",
+      "grid": [
+        {
+          "sf": "CT_CLAY_LEMON"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_LEMON_POWDER"
+    },
+    {
+      "type": "PLUCKING",
+      "group": "ct_foodmakings",
+      "grid": [
+        {
+          "item": "OAK_LEAVES"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_CLAY_LEMON"
+    },
+    {
+      "type": "HARVEST",
+      "group": "ct_foodmakings",
+      "grid": [
+        {
+          "item": "POTATO"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_STARCH"
+    },
+    {
+      "type": "HARVEST",
+      "group": "ct_foodmakings",
+      "grid": [
+        {
+          "item": "WHEAT"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_FLOUR"
+    },
+    {
+      "type": "FISHING",
+      "group": "ct_foodmakings",
+      "grid": [
+        {
+          "item": "FISHING_ROD"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_SNAIL_HEALTHY"
+    },
+    {
+      "type": "HARVEST",
+      "group": "ct_foodmakings",
+      "grid": [
+        {
+          "item": "POTATO"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_CLAY_SWEET_POTATO"
+    },
+    {
+      "type": "CT_CLAY_FOOD_CHALKING_MACHINE",
+      "group": "ct_foodmakings",
+      "grid": [
+        {
+          "item": "CHICKEN"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_RAW_CHICKEN_FOOT"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_foodmakings",
+      "grid": [
+        null,
+        {
+          "item": "BREAD"
+        },
+        null,
+        null,
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        null,
+        null,
+        {
+          "item": "BREAD"
+        },
+        null
+      ],
+      "out": "CT_RAW_BREAD"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_foodmakings",
+      "grid": [
+        null,
+        {
+          "item": "KELP"
+        },
+        null,
+        null,
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        null,
+        null,
+        {
+          "item": "BAMBOO"
+        },
+        null
+      ],
+      "out": "CT_RAW_VEGETABLE"
+    },
+    {
+      "type": "CT_CLAY_FOOD_CAULDRON",
+      "group": "ct_drink",
+      "grid": [
+        null,
+        {
+          "sf": "CT_COCOA_BEAN"
+        },
+        null,
+        null,
+        {
+          "sf": "CT_COCOA_BEAN"
+        },
+        null,
+        null,
+        {
+          "sf": "CT_DRINK_BOTTLE"
+        },
+        null
+      ],
+      "out": "CT_CLAY_COFFEE"
+    },
+    {
+      "type": "CT_CLAY_FOOD_CAULDRON",
+      "group": "ct_drink",
+      "grid": [
+        null,
+        {
+          "sf": "CT_LEMON_POWDER"
+        },
+        null,
+        null,
+        {
+          "sf": "CT_LEMON_POWDER"
+        },
+        null,
+        null,
+        {
+          "sf": "CT_DRINK_BOTTLE"
+        },
+        null
+      ],
+      "out": "CT_LEMON_POWDER_DRINK"
+    },
+    {
+      "type": "CT_CLAY_FOOD_CAULDRON",
+      "group": "ct_drink",
+      "grid": [
+        null,
+        {
+          "sf": "CT_TEA_POWDER"
+        },
+        null,
+        null,
+        {
+          "sf": "CT_TEA_POWDER"
+        },
+        null,
+        null,
+        {
+          "sf": "CT_DRINK_BOTTLE"
+        },
+        null
+      ],
+      "out": "CT_TEA_DRINK"
+    },
+    {
+      "type": "CT_CLAY_FOOD_CAULDRON",
+      "group": "ct_drink",
+      "grid": [
+        null,
+        {
+          "sf": "CT_TEA_POWDER"
+        },
+        null,
+        {
+          "sf": "CT_LEMON_POWDER"
+        },
+        {
+          "sf": "CT_TEA_POWDER"
+        },
+        {
+          "sf": "CT_LEMON_POWDER"
+        },
+        null,
+        {
+          "sf": "CT_DRINK_BOTTLE"
+        },
+        null
+      ],
+      "out": "CT_LEMON_TEA_DRINK"
+    },
+    {
+      "type": "CT_CLAY_FOOD_CAULDRON",
+      "group": "ct_food",
+      "grid": [
+        null,
+        {
+          "item": "COAL"
+        },
+        null,
+        null,
+        {
+          "sf": "CT_RAW_CHICKEN_FOOT"
+        },
+        null,
+        null,
+        {
+          "item": "COAL"
+        },
+        null
+      ],
+      "out": "CT_CHICKEN_FOOT"
+    },
+    {
+      "type": "CT_CLAY_FOOD_CAULDRON",
+      "group": "ct_food",
+      "grid": [
+        {
+          "sf": "CT_RAW_BREAD"
+        },
+        {
+          "sf": "CT_RAW_VEGETABLE"
+        },
+        {
+          "sf": "CT_RAW_BREAD"
+        },
+        {
+          "sf": "CT_RAW_VEGETABLE"
+        },
+        {
+          "sf": "CT_CHICKEN_FOOT"
+        },
+        {
+          "sf": "CT_RAW_VEGETABLE"
+        },
+        {
+          "sf": "CT_RAW_BREAD"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "CT_RAW_BREAD"
+        }
+      ],
+      "out": "CT_SPICY_CHICKEN_BURGER"
+    },
+    {
+      "type": "CT_CLAY_FOOD_CAULDRON",
+      "group": "ct_food",
+      "grid": [
+        {
+          "item": "COAL"
+        },
+        {
+          "sf": "CT_RAW_BREAD"
+        },
+        {
+          "item": "COAL"
+        },
+        {
+          "item": "COAL"
+        },
+        {
+          "item": "COAL"
+        },
+        {
+          "item": "COAL"
+        },
+        {
+          "item": "COAL"
+        },
+        {
+          "sf": "CT_RAW_BREAD"
+        },
+        {
+          "item": "COAL"
+        }
+      ],
+      "out": "CT_BABA_BURGER"
+    },
+    {
+      "type": "CT_CLAY_FOOD_CAULDRON",
+      "group": "ct_food",
+      "grid": [
+        {
+          "sf": "CT_COCOA_BEAN"
+        },
+        {
+          "sf": "CT_COCOA_BEAN"
+        },
+        {
+          "sf": "CT_COCOA_BEAN"
+        },
+        {
+          "sf": "CT_COCOA_BEAN"
+        },
+        {
+          "sf": "CT_STARCH"
+        },
+        {
+          "sf": "CT_COCOA_BEAN"
+        },
+        {
+          "sf": "CT_COCOA_BEAN"
+        },
+        {
+          "sf": "CT_COCOA_BEAN"
+        },
+        {
+          "sf": "CT_COCOA_BEAN"
+        }
+      ],
+      "out": "CT_CHOCOLATE"
+    },
+    {
+      "type": "FISHING",
+      "group": "ct_food",
+      "grid": [
+        {
+          "item": "FISHING_ROD"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_SNAIL_BAD"
+    },
+    {
+      "type": "CT_CLAY_FOOD_CAULDRON",
+      "group": "ct_food",
+      "grid": [
+        {
+          "sf": "CT_FLOUR"
+        },
+        {
+          "sf": "CT_FLOUR"
+        },
+        {
+          "sf": "CT_FLOUR"
+        },
+        {
+          "sf": "CT_FLOUR"
+        },
+        {
+          "sf": "CT_SNAIL_HEALTHY"
+        },
+        {
+          "sf": "CT_FLOUR"
+        },
+        {
+          "sf": "CT_FLOUR"
+        },
+        {
+          "sf": "CT_FLOUR"
+        },
+        {
+          "sf": "CT_FLOUR"
+        }
+      ],
+      "out": "CT_SNAIL_FOOD"
+    },
+    {
+      "type": "CT_CLAY_FOOD_CAULDRON",
+      "group": "ct_food",
+      "grid": [
+        null,
+        {
+          "item": "COAL"
+        },
+        null,
+        null,
+        {
+          "sf": "CT_CLAY_SWEET_POTATO"
+        },
+        null,
+        null,
+        {
+          "item": "COAL"
+        },
+        null
+      ],
+      "out": "CT_COOKED_SWEET_POTATO"
+    },
+    {
+      "type": "CT_CLAY_FOOD_CAULDRON",
+      "group": "ct_food",
+      "grid": [
+        {
+          "item": "SWEET_BERRIES"
+        },
+        {
+          "item": "SWEET_BERRIES"
+        },
+        {
+          "item": "SWEET_BERRIES"
+        },
+        {
+          "item": "SUGAR"
+        },
+        {
+          "item": "HONEY_BOTTLE"
+        },
+        {
+          "item": "SUGAR"
+        },
+        {
+          "item": "SUGAR"
+        },
+        {
+          "item": "SUGAR"
+        },
+        {
+          "item": "SUGAR"
+        }
+      ],
+      "out": "CT_HONEY_SWEET"
+    },
+    {
+      "type": "HARVEST",
+      "group": "ct_food",
+      "grid": [
+        {
+          "item": "GRASS"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_GREEN_GRASS"
+    },
+    {
+      "type": "FISHING",
+      "group": "ct_food",
+      "grid": [
+        {
+          "item": "FISHING_ROD"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_TUNA_FISH"
+    },
+    {
+      "type": "INTERACT",
+      "group": "ct_foodmakings",
+      "grid": [
+        {
+          "sf": "CT_DRINK_BOTTLE"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_DIRTY_DRINK_BOTTLE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_elements",
+      "grid": [
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        },
+        null,
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        }
+      ],
+      "out": "CT_ELEMENT_UNIT"
+    },
+    {
+      "type": "CT_CLAY_ELEMENT_EXTRACTER",
+      "group": "ct_elements",
+      "grid": [
+        {
+          "item": "GRASS_BLOCK",
+          "count": 3
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_ELEMENT_OXYGEN"
+    },
+    {
+      "type": "CT_CLAY_ELEMENT_EXTRACTER",
+      "group": "ct_elements",
+      "grid": [
+        {
+          "item": "COAL",
+          "count": 8
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_ELEMENT_CARBON"
+    },
+    {
+      "type": "CT_CLAY_ELEMENT_EXTRACTER",
+      "group": "ct_elements",
+      "grid": [
+        {
+          "item": "SAND",
+          "count": 10
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_ELEMENT_SILICON"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        null,
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        null,
+        null,
+        {
+          "sf": "BLISTERING_INGOT_3"
+        },
+        null,
+        null,
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        null
+      ],
+      "out": "CT_BLISTERING_CORE"
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "ct_decorates",
+      "grid": [
+        {
+          "item": "DIAMOND_BLOCK"
+        },
+        {
+          "item": "GOLD_BLOCK"
+        },
+        {
+          "item": "DIAMOND_BLOCK"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_INGOT"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_INGOT"
+        },
+        {
+          "item": "DIAMOND_BLOCK"
+        },
+        {
+          "item": "GOLD_BLOCK"
+        },
+        {
+          "item": "DIAMOND_BLOCK"
+        }
+      ],
+      "out": "CT_CLAYCOFFEE_HEAD"
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "ct_decorates",
+      "grid": [
+        {
+          "item": "IRON_BLOCK"
+        },
+        {
+          "item": "GOLD_BLOCK"
+        },
+        {
+          "item": "IRON_BLOCK"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_NUGGET"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_NUGGET"
+        },
+        {
+          "item": "IRON_BLOCK"
+        },
+        {
+          "item": "GOLD_BLOCK"
+        },
+        {
+          "item": "IRON_BLOCK"
+        }
+      ],
+      "out": "CT_STALIN_HEAD"
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "ct_decorates",
+      "grid": [
+        {
+          "item": "IRON_BLOCK"
+        },
+        {
+          "item": "GOLD_BLOCK"
+        },
+        {
+          "item": "IRON_BLOCK"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_NUGGET"
+        },
+        {
+          "sf": "CT_CLAY_STICK"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_NUGGET"
+        },
+        {
+          "item": "IRON_BLOCK"
+        },
+        {
+          "item": "GOLD_BLOCK"
+        },
+        {
+          "item": "IRON_BLOCK"
+        }
+      ],
+      "out": "CT_MARX_HEAD"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_decorates",
+      "grid": [
+        {
+          "item": "IRON_INGOT"
+        },
+        {
+          "item": "IRON_INGOT"
+        },
+        {
+          "item": "IRON_INGOT"
+        },
+        {
+          "item": "IRON_INGOT"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "item": "IRON_INGOT"
+        },
+        {
+          "item": "BLACK_DYE"
+        },
+        {
+          "item": "IRON_INGOT"
+        },
+        null
+      ],
+      "out": "CT_CLOCK_C"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_decorates",
+      "grid": [
+        {
+          "item": "OAK_LOG"
+        },
+        {
+          "item": "OAK_LOG"
+        },
+        {
+          "item": "OAK_LOG"
+        },
+        {
+          "item": "OAK_LOG"
+        },
+        {
+          "item": "GLOWSTONE"
+        },
+        {
+          "item": "OAK_LOG"
+        },
+        {
+          "item": "OAK_LOG"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "item": "OAK_LOG"
+        }
+      ],
+      "out": "CT_LANTERN_C"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_other",
+      "grid": [
+        {
+          "item": "STICKY_PISTON"
+        },
+        {
+          "item": "STONE_PRESSURE_PLATE"
+        },
+        {
+          "item": "STICKY_PISTON"
+        },
+        {
+          "item": "STICKY_PISTON"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "item": "STICKY_PISTON"
+        },
+        {
+          "sf": "CT_BLISTERING_CORE"
+        },
+        {
+          "sf": "CT_BLISTERING_CORE"
+        },
+        {
+          "sf": "CT_BLISTERING_CORE"
+        }
+      ],
+      "out": "CT_CLAY_AIR_LOCK_PLATE"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_other",
+      "grid": [
+        {
+          "sf": "LEAD_INGOT"
+        },
+        {
+          "sf": "LEAD_INGOT"
+        },
+        {
+          "sf": "LEAD_INGOT"
+        },
+        {
+          "sf": "LEAD_INGOT"
+        },
+        null,
+        {
+          "sf": "LEAD_INGOT"
+        },
+        {
+          "sf": "LEAD_INGOT"
+        },
+        {
+          "sf": "LEAD_INGOT"
+        },
+        {
+          "sf": "LEAD_INGOT"
+        }
+      ],
+      "out": "CT_CLAY_AIR_LOCK_BLOCK"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "item": "INK_SAC"
+        },
+        {
+          "item": "INK_SAC"
+        },
+        {
+          "item": "INK_SAC"
+        },
+        {
+          "item": "INK_SAC"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "item": "INK_SAC"
+        },
+        {
+          "item": "INK_SAC"
+        },
+        {
+          "item": "WRITABLE_BOOK"
+        },
+        {
+          "item": "INK_SAC"
+        }
+      ],
+      "out": "CT_INK_MODULE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "item": "REDSTONE_BLOCK"
+        },
+        {
+          "item": "REDSTONE_BLOCK"
+        },
+        {
+          "item": "REDSTONE_BLOCK"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "BLISTERING_INGOT_3"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "CT_BLISTERING_CORE"
+        },
+        {
+          "sf": "ALUMINUM_BRONZE_INGOT"
+        },
+        {
+          "sf": "CT_BLISTERING_CORE"
+        }
+      ],
+      "out": "CT_COPYING_MODULE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_other",
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        {
+          "item": "POWERED_RAIL"
+        },
+        null,
+        null,
+        {
+          "sf": "CT_ELECTRIC_MOTOR_8"
+        },
+        null
+      ],
+      "out": "CT_CLAY_HIGHSPEED_RAILWAY"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_other",
+      "grid": [
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_ELECTRIC_MOTOR_8",
+      "outCount": 8
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_tools",
+      "grid": [
+        {
+          "item": "TNT"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "item": "TNT"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "item": "DIAMOND_HOE"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "item": "TNT"
+        },
+        {
+          "item": "FLINT_AND_STEEL"
+        },
+        {
+          "item": "TNT"
+        }
+      ],
+      "out": "CT_TNT_EXPLOSION_CREATER"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_orethings",
+      "grid": [
+        {
+          "sf": "GOLD_12K"
+        },
+        {
+          "sf": "SYNTHETIC_EMERALD"
+        },
+        {
+          "sf": "SYNTHETIC_SAPPHIRE"
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT"
+        },
+        null,
+        null,
+        null
+      ],
+      "out": "CT_CLAY_FUSION_INGOT"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_orethings",
+      "grid": [
+        {
+          "sf": "REINFORCED_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "CARBONADO"
+        },
+        {
+          "sf": "REDSTONE_ALLOY"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "GOLD_24K"
+        },
+        null,
+        null,
+        null
+      ],
+      "out": "CT_CLAY_ALLOY_INGOT"
+    },
+    {
+      "type": "CT_CLAY_EXPERIMENT_TABLE_BASIC",
+      "group": "ct_orethings",
+      "grid": [
+        {
+          "sf": "CT_ELEMENT_SILICON"
+        },
+        {
+          "sf": "CT_ELEMENT_SILICON"
+        },
+        {
+          "sf": "CT_ELEMENT_SILICON"
+        },
+        {
+          "sf": "CT_ELEMENT_SILICON"
+        },
+        {
+          "sf": "CT_ELEMENT_SILICON"
+        },
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_CLAY_SILICON_INGOT"
+    },
+    {
+      "type": "SMELTERY",
+      "group": "ct_orethings",
+      "grid": [
+        {
+          "sf": "CT_KREEP_ROCK"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_KREEP_INGOT"
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ct_orethings",
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_KREEP_ROCK"
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ct_orethings",
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_COPPER_ORE"
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ct_orethings",
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_CLAY_FUSION_ORE"
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "ct_orethings",
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_CLAY_FUEL"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_orethings",
+      "grid": [
+        {
+          "sf": "CT_COPPER_ORE"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "COPPER_DUST"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_orethings",
+      "grid": [
+        {
+          "sf": "CT_CLAY_FUSION_ORE"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_CLAY_FUSION_INGOT"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_tools",
+      "grid": [
+        {
+          "sf": "REINFORCED_ALLOY_INGOT"
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT"
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT"
+        },
+        null,
+        {
+          "sf": "REINFORCED_ALLOY_INGOT"
+        },
+        null,
+        null,
+        {
+          "sf": "REINFORCED_ALLOY_INGOT"
+        },
+        null
+      ],
+      "out": "CT_REINFORCED_ALLOY_PICKAXE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_tools",
+      "grid": [
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        null,
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        null,
+        null,
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        null
+      ],
+      "out": "CT_CLAY_ALLOY_PICKAXE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_armors",
+      "grid": [
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        null,
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        null,
+        null,
+        null
+      ],
+      "out": "CT_CLAY_ALLOY_HELMET"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_armors",
+      "grid": [
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        null,
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        }
+      ],
+      "out": "CT_CLAY_ALLOY_CHESTPLATE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_armors",
+      "grid": [
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        null,
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        null,
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        }
+      ],
+      "out": "CT_CLAY_ALLOY_LEGGINGS"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_armors",
+      "grid": [
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        null,
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        null,
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        null,
+        null,
+        null
+      ],
+      "out": "CT_CLAY_ALLOY_BOOTS"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "CT_CLAY_SILICON_INGOT"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        }
+      ],
+      "out": "CT_MOTOR_CORE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN"
+        },
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN"
+        },
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN"
+        },
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN"
+        },
+        {
+          "sf": "BLISTERING_INGOT_3"
+        },
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN"
+        },
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN"
+        },
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN"
+        },
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN"
+        }
+      ],
+      "out": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        }
+      ],
+      "out": "CT_ROCKET_ENGINE_SHELL"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "TIN_INGOT"
+        },
+        {
+          "sf": "TIN_INGOT"
+        },
+        {
+          "sf": "TIN_INGOT"
+        },
+        {
+          "sf": "TIN_INGOT"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "TIN_INGOT"
+        },
+        {
+          "sf": "TIN_INGOT"
+        },
+        {
+          "sf": "TIN_INGOT"
+        },
+        {
+          "sf": "TIN_INGOT"
+        }
+      ],
+      "out": "CT_FUEL_TANK"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "CT_ROCKET_ENGINE_SHELL"
+        },
+        {
+          "sf": "CT_ROCKET_ENGINE_SHELL"
+        },
+        {
+          "sf": "CT_ROCKET_ENGINE_SHELL"
+        },
+        {
+          "sf": "CT_MOTOR_CORE"
+        },
+        {
+          "sf": "CT_FUEL_TANK"
+        },
+        {
+          "sf": "CT_MOTOR_CORE"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_BLOCK"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_BLOCK"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_BLOCK"
+        }
+      ],
+      "out": "CT_ROCKET_ENGINE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "COPPER_WIRE"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "DAMASCUS_STEEL_INGOT"
+        }
+      ],
+      "out": "CT_ROCKET_ANTENNA"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "CT_ROCKET_ANTENNA"
+        },
+        {
+          "sf": "PROGRAMMABLE_ANDROID"
+        },
+        {
+          "sf": "CT_ROCKET_ANTENNA"
+        },
+        {
+          "sf": "CT_ROCKET_ENGINE_SHELL"
+        },
+        {
+          "sf": "CT_ROCKET_ENGINE_SHELL"
+        },
+        {
+          "sf": "CT_ROCKET_ENGINE_SHELL"
+        }
+      ],
+      "out": "CT_ROCKET_CPU"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_BLOCK"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_BLOCK"
+        },
+        {
+          "sf": "CT_ARTIFICIAL_GOLD_BLOCK"
+        },
+        {
+          "sf": "CT_ROCKET_ENGINE_SHELL"
+        },
+        {
+          "sf": "CT_ROCKET_CPU"
+        },
+        {
+          "sf": "CT_ROCKET_ENGINE_SHELL"
+        },
+        {
+          "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+        },
+        {
+          "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+        },
+        {
+          "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+        }
+      ],
+      "out": "CT_ROCKET_CONTROL_CORE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "CT_FUEL_TANK"
+        },
+        {
+          "sf": "CT_FUEL_TANK"
+        },
+        {
+          "sf": "CT_FUEL_TANK"
+        },
+        {
+          "sf": "CT_FUEL_TANK"
+        },
+        {
+          "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+        },
+        {
+          "sf": "CT_FUEL_TANK"
+        },
+        {
+          "sf": "CT_FUEL_TANK"
+        },
+        {
+          "sf": "CT_FUEL_TANK"
+        },
+        {
+          "sf": "CT_FUEL_TANK"
+        }
+      ],
+      "out": "CT_ROCKET_FUEL_TANK"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "WITHER_PROOF_GLASS"
+        },
+        {
+          "sf": "WITHER_PROOF_GLASS"
+        },
+        {
+          "sf": "WITHER_PROOF_GLASS"
+        },
+        {
+          "sf": "WITHER_PROOF_GLASS"
+        },
+        {
+          "sf": "STEEL_PLATE"
+        },
+        {
+          "sf": "WITHER_PROOF_GLASS"
+        },
+        {
+          "sf": "WITHER_PROOF_GLASS"
+        },
+        {
+          "sf": "WITHER_PROOF_GLASS"
+        },
+        {
+          "sf": "WITHER_PROOF_GLASS"
+        }
+      ],
+      "out": "CT_ROCKET_GLASS"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        null,
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        null,
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        }
+      ],
+      "out": "CT_ROCKET_STEEL_PLATE"
+    },
+    {
+      "type": "CT_CLAY_ROCKET_FUEL_GENERATOR",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "CT_CLAY_FUEL"
+        },
+        {
+          "sf": "CT_CLAY_FUEL"
+        },
+        {
+          "sf": "CT_CLAY_FUEL"
+        },
+        {
+          "item": "COAL_BLOCK"
+        },
+        {
+          "item": "COAL_BLOCK"
+        },
+        {
+          "item": "COAL_BLOCK"
+        },
+        {
+          "sf": "NETHER_ICE"
+        },
+        {
+          "sf": "NETHER_ICE"
+        },
+        {
+          "sf": "NETHER_ICE"
+        }
+      ],
+      "out": "CT_MIXED_ROCKET_FUEL"
+    },
+    {
+      "type": "CT_CLAY_ROCKET_ASSEMBLING_MACHINE",
+      "group": "ct_other",
+      "grid": [
+        {
+          "sf": "CT_ROCKET_GLASS"
+        },
+        {
+          "sf": "CT_ROCKET_FUEL_TANK"
+        },
+        {
+          "sf": "CT_ROCKET_GLASS"
+        },
+        {
+          "sf": "CT_ROCKET_STEEL_PLATE"
+        },
+        {
+          "sf": "CT_ROCKET_CONTROL_CORE"
+        },
+        {
+          "sf": "CT_ROCKET_STEEL_PLATE"
+        },
+        {
+          "sf": "CT_ROCKET_STEEL_PLATE"
+        },
+        {
+          "sf": "CT_ROCKET_ENGINE"
+        },
+        {
+          "sf": "CT_ROCKET_STEEL_PLATE"
+        }
+      ],
+      "out": "CT_ROCKET_1"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "PROGRAMMABLE_ANDROID"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        }
+      ],
+      "out": "CT_ROCKET_LAUNCHER"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "TIN_INGOT"
+        },
+        {
+          "sf": "TIN_INGOT"
+        },
+        {
+          "sf": "TIN_INGOT"
+        },
+        {
+          "sf": "TIN_INGOT"
+        },
+        {
+          "sf": "CT_CLAY_STICK"
+        },
+        {
+          "sf": "TIN_INGOT"
+        },
+        {
+          "sf": "TIN_INGOT"
+        },
+        {
+          "sf": "TIN_INGOT"
+        },
+        {
+          "sf": "TIN_INGOT"
+        }
+      ],
+      "out": "CT_OXYGEN_TANK"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "CT_OXYGEN_TANK"
+        },
+        {
+          "sf": "CT_OXYGEN_TANK"
+        },
+        {
+          "sf": "CT_OXYGEN_TANK"
+        },
+        {
+          "sf": "CT_OXYGEN_TANK"
+        },
+        {
+          "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+        },
+        {
+          "sf": "CT_OXYGEN_TANK"
+        },
+        {
+          "sf": "CT_OXYGEN_TANK"
+        },
+        {
+          "sf": "CT_OXYGEN_TANK"
+        },
+        {
+          "sf": "CT_OXYGEN_TANK"
+        }
+      ],
+      "out": "CT_SPACESUIT_OXYGEN_TANK"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_armors",
+      "grid": [
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "CT_SPACESUIT_OXYGEN_TANK"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        null,
+        null,
+        null
+      ],
+      "out": "CT_SPACESUIT_HELMET"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_armors",
+      "grid": [
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "CT_SPACESUIT_OXYGEN_TANK"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        }
+      ],
+      "out": "CT_SPACESUIT_CHESTPLATE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_armors",
+      "grid": [
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "CT_SPACESUIT_OXYGEN_TANK"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        null,
+        {
+          "sf": "PLASTIC_SHEET"
+        }
+      ],
+      "out": "CT_SPACESUIT_LEGGINGS"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_armors",
+      "grid": [
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        null,
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "CT_SPACESUIT_OXYGEN_TANK"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        null,
+        null,
+        null
+      ],
+      "out": "CT_SPACESUIT_BOOTS"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_other",
+      "grid": [
+        {
+          "sf": "STEEL_PLATE"
+        },
+        {
+          "sf": "CT_ROCKET_ANTENNA"
+        },
+        {
+          "sf": "STEEL_PLATE"
+        },
+        {
+          "sf": "HARDENED_GLASS"
+        },
+        {
+          "sf": "PROGRAMMABLE_ANDROID"
+        },
+        {
+          "sf": "HARDENED_GLASS"
+        },
+        {
+          "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+        }
+      ],
+      "out": "CT_PLANET_BASE_SIGNER"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_makings",
+      "grid": [
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        null,
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        null,
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        {
+          "sf": "PLASTIC_SHEET"
+        },
+        null,
+        {
+          "sf": "PLASTIC_SHEET"
+        }
+      ],
+      "out": "CT_TUBE"
+    },
+    {
+      "type": "CT_CLAY_CRAFTING_TABLE",
+      "group": "ct_other",
+      "grid": [
+        {
+          "sf": "REINFORCED_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_TUBE"
+        },
+        {
+          "sf": "REINFORCED_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_SPACESUIT_OXYGEN_TANK"
+        },
+        {
+          "sf": "CT_SPACESUIT_OXYGEN_TANK"
+        },
+        {
+          "sf": "CT_SPACESUIT_OXYGEN_TANK"
+        },
+        {
+          "sf": "CT_KREEP_INGOT"
+        },
+        {
+          "sf": "CT_SPACESUIT_OXYGEN_TANK"
+        },
+        {
+          "sf": "CT_KREEP_INGOT"
+        }
+      ],
+      "out": "CT_OXYGEN_DISTRIBUTER"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ELECTRO_MAGNET"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "BATTERY"
+        },
+        {
+          "item": "CRAFTING_TABLE"
+        },
+        {
+          "sf": "BATTERY"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "SMALL_CAPACITOR"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        }
+      ],
+      "out": "CT_CLAY_CRAFTING_TABLE"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ELECTRO_MAGNET"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "BATTERY"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "BATTERY"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "SMALL_CAPACITOR"
+        },
+        {
+          "item": "DISPENSER"
+        }
+      ],
+      "out": "CT_CLAY_ELECTRIC_STONE_CRUSHER"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ELECTRO_MAGNET"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "BATTERY"
+        },
+        {
+          "sf": "CT_CLAY_CRAFTING_TABLE"
+        },
+        {
+          "sf": "BATTERY"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        },
+        {
+          "sf": "MEDIUM_CAPACITOR"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        }
+      ],
+      "out": "CT_CLAY_FOOD_CAULDRON"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ELECTRO_MAGNET"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "BATTERY"
+        },
+        {
+          "sf": "CT_CLAY_CRAFTING_TABLE"
+        },
+        {
+          "sf": "BATTERY"
+        },
+        {
+          "sf": "CT_CLAY_STICK"
+        },
+        {
+          "sf": "MEDIUM_CAPACITOR"
+        },
+        {
+          "sf": "CT_MAGIC_CLAY"
+        }
+      ],
+      "out": "CT_CLAY_FOOD_CHALKING_MACHINE"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "CT_BLISTERING_CORE"
+        },
+        {
+          "sf": "CT_BLISTERING_CORE"
+        },
+        {
+          "sf": "CT_BLISTERING_CORE"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN"
+        },
+        {
+          "sf": "PROGRAMMABLE_ANDROID"
+        },
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN"
+        }
+      ],
+      "out": "CT_CLAY_ELEMENT_EXTRACTER"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "CT_CLAY_FOOD_CAULDRON"
+        },
+        {
+          "sf": "CT_BLISTERING_CORE"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        },
+        {
+          "sf": "CT_ELEMENT_UNIT"
+        },
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT"
+        }
+      ],
+      "out": "CT_CLAY_EXPERIMENT_TABLE_BASIC"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "CT_BLISTERING_CORE"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "MEDIUM_CAPACITOR"
+        },
+        {
+          "sf": "PROGRAMMABLE_ANDROID"
+        },
+        {
+          "sf": "MEDIUM_CAPACITOR"
+        }
+      ],
+      "out": "CT_CLAY_ROCKET_ASSEMBLING_MACHINE"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "SMALL_CAPACITOR"
+        },
+        {
+          "sf": "CT_CLAY_FUSION_INGOT"
+        },
+        {
+          "sf": "SMALL_CAPACITOR"
+        }
+      ],
+      "out": "CT_CLAY_ROCKET_FUEL_GENERATOR"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "SMALL_CAPACITOR"
+        },
+        {
+          "sf": "CT_BLISTERING_CORE"
+        },
+        {
+          "sf": "SMALL_CAPACITOR"
+        }
+      ],
+      "out": "CT_CLAY_ROCKET_FUEL_INJECTOR"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "CT_CLAY_ROCKET_FUEL_INJECTOR"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "SMALL_CAPACITOR"
+        },
+        {
+          "sf": "CT_OXYGEN_TANK"
+        },
+        {
+          "sf": "SMALL_CAPACITOR"
+        }
+      ],
+      "out": "CT_CLAY_SPACESUIT_OXYGEN_INJECTOR"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "item": "WATER_BUCKET"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "PROGRAMMABLE_ANDROID_MINER"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "SMALL_CAPACITOR"
+        },
+        {
+          "item": "LAVA_BUCKET"
+        },
+        {
+          "sf": "SMALL_CAPACITOR"
+        }
+      ],
+      "out": "CT_CLAY_COBBLESTONE_GENERATOR"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "item": "DISPENSER"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "PROGRAMMABLE_ANDROID_MINER"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "SMALL_CAPACITOR"
+        },
+        {
+          "item": "DISPENSER"
+        },
+        {
+          "sf": "SMALL_CAPACITOR"
+        }
+      ],
+      "out": "CT_CLAY_ELECTRIC_WATER_PUMP"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "CT_COPYING_MODULE"
+        },
+        {
+          "sf": "ELECTRIC_MOTOR"
+        },
+        {
+          "sf": "CT_INK_MODULE"
+        },
+        {
+          "sf": "PROGRAMMABLE_ANDROID_MINER"
+        },
+        {
+          "sf": "CT_INK_MODULE"
+        },
+        {
+          "sf": "SMALL_CAPACITOR"
+        },
+        {
+          "sf": "ADVANCED_CIRCUIT_BOARD"
+        },
+        {
+          "sf": "SMALL_CAPACITOR"
+        }
+      ],
+      "out": "CT_CLAY_ELECTRIC_COPIER"
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "CT_BLISTERING_CORE"
+        },
+        {
+          "sf": "PROGRAMMABLE_ANDROID_2_BUTCHER"
+        },
+        {
+          "sf": "CT_BLISTERING_CORE"
+        },
+        {
+          "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+        },
+        {
+          "sf": "WITHER_ASSEMBLER"
+        },
+        {
+          "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+        },
+        {
+          "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+        },
+        {
+          "sf": "CARBONADO_EDGED_CAPACITOR"
+        },
+        {
+          "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+        }
+      ],
+      "out": "CT_CLAY_WITHER_KILLER"
+    },
+    {
+      "type": "CT_CLAY_ELECTRIC_STONE_CRUSHER",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "item": "COBBLESTONE"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": {
+        "item": "GRAVEL"
+      }
+    },
+    {
+      "type": "CT_CLAY_COBBLESTONE_GENERATOR",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "item": "WATER_BUCKET"
+        },
+        {
+          "item": "LAVA_BUCKET"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": {
+        "item": "COBBLESTONE"
+      }
+    },
+    {
+      "type": "CT_CLAY_ELECTRIC_WATER_PUMP",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "item": "BUCKET"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": {
+        "item": "WATER_BUCKET"
+      }
+    },
+    {
+      "type": "CT_CLAY_ELECTRIC_COPIER",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "CT_INK_MODULE"
+        },
+        {
+          "item": "WRITTEN_BOOK"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": {
+        "item": "WRITABLE_BOOK"
+      }
+    },
+    {
+      "type": "CT_CLAY_WITHER_KILLER",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "item": "SOUL_SAND",
+          "count": 4
+        },
+        {
+          "item": "WITHER_SKELETON_SKULL",
+          "count": 3
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": {
+        "item": "NETHER_STAR"
+      }
+    },
+    {
+      "type": "CT_CLAY_SPACESUIT_OXYGEN_INJECTOR",
+      "group": "ct_machines",
+      "grid": [
+        {
+          "sf": "CT_OXYGEN_TANK"
+        },
+        {
+          "sf": "CT_ELEMENT_OXYGEN"
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "out": "CT_SPACESUIT_OXYGEN_TANK"
+    }
+  ],
+  "researches": [
+    {
+      "key": "claytech_basic",
+      "id": 4100,
+      "name": "The start of ClayTech",
+      "cost": 20,
+      "items": [
+        "CT_MAGIC_CLAY",
+        "CT_CLAY_STICK"
+      ]
+    },
+    {
+      "key": "claytech_electric",
+      "id": 4101,
+      "name": "Electric Machines I",
+      "cost": 65,
+      "items": [
+        "CT_CLAY_CRAFTING_TABLE",
+        "CT_CLAY_ELECTRIC_STONE_CRUSHER",
+        "CT_CLAY_FOOD_CAULDRON",
+        "CT_CLAY_FOOD_CHALKING_MACHINE"
+      ]
+    },
+    {
+      "key": "claytech_artificial",
+      "id": 4102,
+      "name": "Artificial Items",
+      "cost": 45,
+      "items": [
+        "CT_ARTIFICIAL_GOLD_NUGGET",
+        "CT_ARTIFICIAL_GOLD_INGOT_O",
+        "CT_ARTIFICIAL_GOLD_INGOT",
+        "CT_ARTIFICIAL_GOLD_BLOCK"
+      ]
+    },
+    {
+      "key": "claytech_ega",
+      "id": 4103,
+      "name": "Artificial Enchanted Golden Apple",
+      "cost": 100,
+      "items": [
+        "CT_ARTIFICIAL_ENCHANTED_GOLDEN_APPLE"
+      ]
+    },
+    {
+      "key": "claytech_cores",
+      "id": 4104,
+      "name": "Affect Cores",
+      "cost": 50,
+      "items": [
+        "CT_BLIND_CORE",
+        "CT_CONFUSION_CORE",
+        "CT_SLOWNESS_CORE",
+        "CT_POISON_CORE",
+        "CT_POISON_EYE",
+        "CT_BLACK_ROCK_BLOCK",
+        "CT_ADVANCED_BLIND_CORE",
+        "CT_ADVANCED_CONFUSION_CORE",
+        "CT_ADVANCED_SLOWNESS_CORE",
+        "CT_ADVANCED_POISON_CORE"
+      ]
+    },
+    {
+      "key": "claytech_weapons",
+      "id": 4105,
+      "name": "Affect Weapons",
+      "cost": 75,
+      "items": [
+        "CT_BLIND_SWORD",
+        "CT_POISON_SWORD",
+        "CT_FOUR_BOW"
+      ]
+    },
+    {
+      "key": "claytech_armors",
+      "id": 4106,
+      "name": "ClayTech Armors",
+      "cost": 60,
+      "items": [
+        "CT_ANTI_SLOWNESS_BOOTS",
+        "CT_CLAY_ALLOY_HELMET",
+        "CT_CLAY_ALLOY_CHESTPLATE",
+        "CT_CLAY_ALLOY_LEGGINGS",
+        "CT_CLAY_ALLOY_BOOTS"
+      ]
+    },
+    {
+      "key": "claytech_decorates",
+      "id": 4107,
+      "name": "Decorates",
+      "cost": 50,
+      "items": [
+        "CT_CLAYCOFFEE_HEAD",
+        "CT_STALIN_HEAD",
+        "CT_MARX_HEAD",
+        "CT_CLOCK_C",
+        "CT_LANTERN_C",
+        "CT_CLAY_AIR_LOCK_PLATE",
+        "CT_CLAY_AIR_LOCK_BLOCK"
+      ]
+    },
+    {
+      "key": "claytech_foodmaking",
+      "id": 4108,
+      "name": "Food Makings",
+      "cost": 50,
+      "items": [
+        "CT_COCOA_BEAN",
+        "CT_PLASTIC",
+        "CT_DRINK_BOTTLE",
+        "CT_DIRTY_DRINK_BOTTLE",
+        "CT_DIRTY_TEA",
+        "CT_RAW_TEA",
+        "CT_TEA_POWDER",
+        "CT_LEMON_POWDER",
+        "CT_FLOUR",
+        "CT_STARCH",
+        "CT_SNAIL_HEALTHY",
+        "CT_RAW_CHICKEN_FOOT",
+        "CT_RAW_BREAD",
+        "CT_RAW_VEGETABLE",
+        "CT_CLAY_LEMON",
+        "CT_CLAY_SWEET_POTATO"
+      ]
+    },
+    {
+      "key": "claytech_drinks",
+      "id": 4109,
+      "name": "Drink!",
+      "cost": 50,
+      "items": [
+        "CT_CLAY_COFFEE",
+        "CT_LEMON_POWDER_DRINK",
+        "CT_TEA_DRINK",
+        "CT_LEMON_TEA_DRINK"
+      ]
+    },
+    {
+      "key": "claytech_food",
+      "id": 4110,
+      "name": "ClayTech Food",
+      "cost": 50,
+      "items": [
+        "CT_CHICKEN_FOOT",
+        "CT_SPICY_CHICKEN_BURGER",
+        "CT_BABA_BURGER",
+        "CT_CHOCOLATE",
+        "CT_SNAIL_BAD",
+        "CT_SNAIL_FOOD",
+        "CT_COOKED_SWEET_POTATO",
+        "CT_HONEY_SWEET",
+        "CT_GREEN_GRASS",
+        "CT_TUNA_FISH"
+      ]
+    },
+    {
+      "key": "claytech_elements",
+      "id": 4111,
+      "name": "Elements",
+      "cost": 50,
+      "items": [
+        "CT_ELEMENT_UNIT",
+        "CT_ELEMENT_OXYGEN",
+        "CT_ELEMENT_CARBON",
+        "CT_ELEMENT_SILICON",
+        "CT_BLISTERING_CORE",
+        "CT_CLAY_ELEMENT_EXTRACTER",
+        "CT_CLAY_EXPERIMENT_TABLE_BASIC",
+        "CT_CLAY_SILICON_INGOT"
+      ]
+    },
+    {
+      "key": "claytech_railway",
+      "id": 4112,
+      "name": "Railways I",
+      "cost": 40,
+      "items": [
+        "CT_CLAY_HIGHSPEED_RAILWAY",
+        "CT_ELECTRIC_MOTOR_8"
+      ]
+    },
+    {
+      "key": "claytech_tools",
+      "id": 4113,
+      "name": "Tools & Effect Items",
+      "cost": 35,
+      "items": [
+        "CT_REINFORCED_ALLOY_PICKAXE",
+        "CT_CLAY_ALLOY_PICKAXE",
+        "CT_TNT_EXPLOSION_CREATER"
+      ]
+    },
+    {
+      "key": "claytech_ingots",
+      "id": 4114,
+      "name": "Ore Ingots I",
+      "cost": 50,
+      "items": [
+        "CT_CLAY_FUSION_INGOT",
+        "CT_CLAY_ALLOY_INGOT",
+        "CT_CLAY_SILICON_INGOT"
+      ]
+    },
+    {
+      "key": "claytech_ores",
+      "id": 4115,
+      "name": "Ores on the moon",
+      "cost": 50,
+      "items": [
+        "CT_KREEP_ROCK",
+        "CT_KREEP_INGOT",
+        "CT_COPPER_ORE",
+        "CT_CLAY_FUSION_ORE",
+        "CT_CLAY_FUEL"
+      ]
+    },
+    {
+      "key": "claytech_rocket",
+      "id": 4116,
+      "name": "Rocket (Tier I)",
+      "cost": 85,
+      "items": [
+        "CT_MOTOR_CORE",
+        "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+        "CT_ROCKET_ENGINE_SHELL",
+        "CT_FUEL_TANK",
+        "CT_ROCKET_ENGINE",
+        "CT_ROCKET_ANTENNA",
+        "CT_ROCKET_CPU",
+        "CT_ROCKET_CONTROL_CORE",
+        "CT_ROCKET_FUEL_TANK",
+        "CT_ROCKET_GLASS",
+        "CT_ROCKET_STEEL_PLATE",
+        "CT_MIXED_ROCKET_FUEL",
+        "CT_ROCKET_1",
+        "CT_ROCKET_LAUNCHER",
+        "CT_CLAY_ROCKET_ASSEMBLING_MACHINE",
+        "CT_CLAY_ROCKET_FUEL_GENERATOR",
+        "CT_CLAY_ROCKET_FUEL_INJECTOR"
+      ]
+    },
+    {
+      "key": "claytech_spacesuit",
+      "id": 4117,
+      "name": "Spacesuit (Tier I)",
+      "cost": 55,
+      "items": [
+        "CT_OXYGEN_TANK",
+        "CT_SPACESUIT_OXYGEN_TANK",
+        "CT_SPACESUIT_HELMET",
+        "CT_SPACESUIT_CHESTPLATE",
+        "CT_SPACESUIT_LEGGINGS",
+        "CT_SPACESUIT_BOOTS",
+        "CT_CLAY_SPACESUIT_OXYGEN_INJECTOR"
+      ]
+    },
+    {
+      "key": "claytech_machines2",
+      "id": 4118,
+      "name": "Advanced Machines",
+      "cost": 70,
+      "items": [
+        "CT_CLAY_COBBLESTONE_GENERATOR",
+        "CT_CLAY_ELECTRIC_WATER_PUMP",
+        "CT_CLAY_ELECTRIC_COPIER",
+        "CT_CLAY_WITHER_KILLER",
+        "CT_INK_MODULE",
+        "CT_COPYING_MODULE"
+      ]
+    },
+    {
+      "key": "claytech_base",
+      "id": 4119,
+      "name": "Planetary Base",
+      "cost": 50,
+      "items": [
+        "CT_PLANET_BASE_SIGNER",
+        "CT_TUBE",
+        "CT_OXYGEN_DISTRIBUTER"
+      ]
+    }
+  ],
+  "electric": {
+    "machineConfig": {
+      "CT_CLAY_CRAFTING_TABLE": {
+        "capacity": 128,
+        "energy": 16,
+        "speed": 1,
+        "class": "ClayFusingMachine"
+      },
+      "CT_CLAY_ELECTRIC_STONE_CRUSHER": {
+        "capacity": 128,
+        "energy": 16,
+        "speed": 1,
+        "class": "ClayStoneCrusher"
+      },
+      "CT_CLAY_FOOD_CAULDRON": {
+        "capacity": 512,
+        "energy": 32,
+        "speed": 1,
+        "class": "ClayFoodCauldron"
+      },
+      "CT_CLAY_FOOD_CHALKING_MACHINE": {
+        "capacity": 512,
+        "energy": 32,
+        "speed": 1,
+        "class": "ClayFoodChalkingMachine"
+      },
+      "CT_CLAY_ELEMENT_EXTRACTER": {
+        "capacity": 1024,
+        "energy": 64,
+        "speed": 1,
+        "class": "ClayElementExtracter"
+      },
+      "CT_CLAY_EXPERIMENT_TABLE_BASIC": {
+        "capacity": 1024,
+        "energy": 80,
+        "speed": 1,
+        "class": "ClayExperimentTable"
+      },
+      "CT_CLAY_ROCKET_ASSEMBLING_MACHINE": {
+        "capacity": 512,
+        "energy": 128,
+        "speed": 1,
+        "class": "ClayRocketAssembler"
+      },
+      "CT_CLAY_ROCKET_FUEL_GENERATOR": {
+        "capacity": 256,
+        "energy": 64,
+        "speed": 1,
+        "class": "ClayFuelGenerator"
+      },
+      "CT_CLAY_ROCKET_FUEL_INJECTOR": {
+        "capacity": 256,
+        "energy": 64,
+        "speed": 1,
+        "class": "ClayFuelInjector"
+      },
+      "CT_CLAY_SPACESUIT_OXYGEN_INJECTOR": {
+        "capacity": 256,
+        "energy": 80,
+        "speed": 1,
+        "class": "ClayOxygenInjector"
+      },
+      "CT_CLAY_COBBLESTONE_GENERATOR": {
+        "capacity": 256,
+        "energy": 50,
+        "speed": 1,
+        "class": "ClayCobblestoneGenerator"
+      },
+      "CT_CLAY_ELECTRIC_WATER_PUMP": {
+        "capacity": 256,
+        "energy": 26,
+        "speed": 1,
+        "class": "ClayWaterPump"
+      },
+      "CT_CLAY_ELECTRIC_COPIER": {
+        "capacity": 256,
+        "energy": 40,
+        "speed": 1,
+        "class": "ClayElectricCopier"
+      },
+      "CT_CLAY_WITHER_KILLER": {
+        "capacity": 5120,
+        "energy": 128,
+        "speed": 1,
+        "class": "ClayWitherKiller"
+      }
+    }
+  }
+}

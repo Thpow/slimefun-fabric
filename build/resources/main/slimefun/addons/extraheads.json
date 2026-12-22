@@ -1,0 +1,2311 @@
+{
+ "id": "extraheads",
+ "name": "ExtraHeads",
+ "description": "Extra Heads: collectible mob heads dropped when a player kills the matching mob. The upstream 5% drop chance (and the Sword of Beheading bonus) is not configurable in this port; kills always drop the head.",
+ "items": {
+  "BAT_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Bat Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Bat Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Bat",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "2796aa6d18edc5b724bd89e983bc3215a41bf775d112635e9b5835d1b8ad20cb"
+  },
+  "BLAZE_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Blaze Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Blaze Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Blaze",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "b78ef2e4cf2c41a2d14bfde9caff10219f5b1bf5b35a49eb51c6467882cb5f0"
+  },
+  "CAVE_SPIDER_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Cave Spider Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Cave Spider Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Cave Spider",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "41645dfd77d09923107b3496e94eeb5c30329f97efc96ed76e226e98224"
+  },
+  "CHICKEN_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Chicken Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Chicken Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Chicken",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "1638469a599ceef7207537603248a9ab11ff591fd378bea4735b346a7fae893"
+  },
+  "COW_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Cow Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Cow Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Cow",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "5d6c6eda942f7f5f71c3161c7306f4aed307d82895f9d2b07ab4525718edc5"
+  },
+  "DOLPHIN_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Dolphin Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Dolphin Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Dolphin",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "cefe7d803a45aa2af1993df2544a28df849a762663719bfefc58bf389ab7f5"
+  },
+  "DROWNED_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Drowned Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Drowned Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Drowned",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "c84df79c49104b198cdad6d99fd0d0bcf1531c92d4ab6269e40b7d3cbbb8e98c"
+  },
+  "ELDER_GUARDIAN_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Elder Guardian Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Elder Guardian Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Elder Guardian",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "4adc4a6f53afa116027b51d6f2e433ee7afa5d59b2ffa04780be464fa5d61a"
+  },
+  "ENDERMAN_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Enderman Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Enderman Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Enderman",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "7a59bb0a7a32965b3d90d8eafa899d1835f424509eadd4e6b709ada50b9cf"
+  },
+  "EVOKER_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Evoker Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Evoker Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Evoker",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "d954135dc82213978db478778ae1213591b93d228d36dd54f1ea1da48e7cba6"
+  },
+  "GHAST_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Ghast Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Ghast Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Ghast",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "8b6a72138d69fbbd2fea3fa251cabd87152e4f1c97e5f986bf685571db3cc0"
+  },
+  "GUARDIAN_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Guardian Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Guardian Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Guardian",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "932c24524c82ab3b3e57c2052c533f13dd8c0beb8bdd06369bb2554da86c123"
+  },
+  "HORSE_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Horse Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Horse Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Horse",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "61902898308730c4747299cb5a5da9c25838b1d059fe46fc36896fee662729"
+  },
+  "HUSK_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Husk Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Husk Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Husk",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "d674c63c8db5f4ca628d69a3b1f8a36e29d8fd775e1a6bdb6cabb4be4db121"
+  },
+  "ILLUSIONER_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Illusioner Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Illusioner Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Illusioner",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "2f2882dd09723e47c0ab9663eab083d6a5969273706110c82910e61bf8a8f07e"
+  },
+  "IRON_GOLEM_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Iron Golem Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Iron Golem Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Iron Golem",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "89091d79ea0f59ef7ef94d7bba6e5f17f2f7d4572c44f90f76c4819a714"
+  },
+  "LLAMA_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Llama Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Llama Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Llama",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "2a5f10e6e6232f182fe966f501f1c3799d45ae19031a1e4941b5dee0feff059b"
+  },
+  "MAGMA_CUBE_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Magma Cube Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Magma Cube Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Magma Cube",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "38957d5023c937c4c41aa2412d43410bda23cf79a9f6ab36b76fef2d7c429"
+  },
+  "MOOSHROOM_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Mooshroom Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mooshroom Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Mooshroom",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "d0bc61b9757a7b83e03cd2507a2157913c2cf016e7c096a4d6cf1fe1b8db"
+  },
+  "OCELOT_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Ocelot Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Ocelot Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Ocelot",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "5657cd5c2989ff97570fec4ddcdc6926a68a3393250c1be1f0b114a1db1"
+  },
+  "PARROT_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Parrot Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Parrot Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Parrot",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "a4ba8d66fecb1992e94b8687d6ab4a5320ab7594ac194a2615ed4df818edbc3"
+  },
+  "PIG_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Pig Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Pig Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Pig",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "621668ef7cb79dd9c22ce3d1f3f4cb6e2559893b6df4a469514e667c16aa4"
+  },
+  "POLAR_BEAR_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Polar Bear Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Polar Bear Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Polar Bear",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "442123ac15effa1ba46462472871b88f1b09c1db467621376e2f71656d3fbc"
+  },
+  "RABBIT_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Rabbit Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Rabbit Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Rabbit",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "ff1559194a175935b8b4fea6614bec60bf81cf524af6f564333c555e657bc"
+  },
+  "SHEEP_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Sheep Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Sheep Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Sheep",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "f31f9ccc6b3e32ecf13b8a11ac29cd33d18c95fc73db8a66c5d657ccb8be70"
+  },
+  "SHULKER_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Shulker Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Shulker Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Shulker",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "b1d3534d21fe8499262de87affbeac4d25ffde35c8bdca069e61e1787ff2f"
+  },
+  "SLIME_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Slime Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Slime Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Slime",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "16ad20fc2d579be250d3db659c832da2b478a73a698b7ea10d18c9162e4d9b5"
+  },
+  "SPIDER_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Spider Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Spider Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Spider",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "cd541541daaff50896cd258bdbdd4cf80c3ba816735726078bfe393927e57f1"
+  },
+  "SQUID_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Squid Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Squid Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Squid",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "01433be242366af126da434b8735df1eb5b3cb2cede39145974e9c483607bac"
+  },
+  "STRAY_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Stray Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Stray Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Stray",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "78ddf76e555dd5c4aa8a0a5fc584520cd63d489c253de969f7f22f85a9a2d56"
+  },
+  "TURTLE_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Turtle Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Turtle Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Turtle",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "0a4050e7aacc4539202658fdc339dd182d7e322f9fbcc4d5f99b5718a"
+  },
+  "VEX_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Vex Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Vex Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Vex",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "c2ec5a516617ff1573cd2f9d5f3969f56d5575c4ff4efefabd2a18dc7ab98cd"
+  },
+  "VILLAGER_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Villager Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Villager Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Villager",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "822d8e751c8f2fd4c8942c44bdb2f5ca4d8ae8e575ed3eb34c18a86e93b"
+  },
+  "VINDICATOR_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Vindicator Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Vindicator Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Vindicator",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "6deaec344ab095b48cead7527f7dee61b063ff791f76a8fa76642c8676e2173"
+  },
+  "WITCH_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Witch Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Witch Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Witch",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "ddedbee42be472e3eb791e7dbdfaf18c8fe593c638ba1396c9ef68f555cbce"
+  },
+  "WITHER_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Wither Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Wither Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Wither",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "cdf74e323ed41436965f5c57ddf2815d5332fe999e68fbb9d6cf5c8bd4139f"
+  },
+  "ZOMBIE_VILLAGER_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Zombie Villager Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Zombie Villager Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Zombie Villager",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "a6224941314bca2ebbb66b10ffd94680cc98c3435eeb71a228a08fd42c24db"
+  },
+  "RAVAGER_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Ravager Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Ravager Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Ravager",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "1cb9f139f9489d86e410a06d8cbc670c8028137508e3e4bef612fe32edd60193"
+  },
+  "PILLAGER_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Pillager Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Pillager Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Pillager",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "4aee6bb37cbfc92b0d86db5ada4790c64ff4468d68b84942fde04405e8ef5333"
+  },
+  "FOX_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Fox Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Fox Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Fox",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "46cff7a19e683a08e4587ea1457880313d5f341f346ceb5b0551195d810e3"
+  },
+  "PANDA_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Panda Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Panda Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Panda",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "7818b681cace1c641919f53edadecb142330d089a826b56219138c33b7a5e0db"
+  },
+  "WANDERING_TRADER_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Wandering Trader Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Wandering Trader Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Wandering Trader",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "5f1379a82290d7abe1efaabbc70710ff2ec02dd34ade386bc00c930c461cf932"
+  },
+  "PIGLIN_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Piglin Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Piglin Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Piglin",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "11d18bbd0d795b9ac8efaad655e3d0c59fcbb9b964c2a9948ef537f4a3fbbf87"
+  },
+  "ZOMBIFIED_PIGLIN_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Zombified Piglin Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Zombified Piglin Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Zombified Piglin",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "e935842af769380f78e8b8a88d1ea6ca2807c1e5693c2cf797456620833e936f"
+  },
+  "STRIDER_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Strider Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Strider Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Strider",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "18a9adf780ec7dd4625c9c0779052e6a15a451866623511e4c82e9655714b3c1"
+  },
+  "AXOLOTL_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Axolotl Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Axolotl Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Axolotl",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "5c138f401c67fc2e1e387d9c90a9691772ee486e8ddbf2ed375fc8348746f936"
+  },
+  "GLOW_SQUID_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Glow Squid Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Glow Squid Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Glow Squid",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "57327ee11812b764c7ade70b282cce4c58e635b2015244081d1490543da7280e"
+  },
+  "GOAT_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Goat Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Goat Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Goat",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "457a0d538fa08a7affe312903468861720f9fa34e86d44b89dcec5639265f03"
+  },
+  "ALLAY_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Allay Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Allay Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Allay",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "df5de940bfe499c59ee8dac9f9c3919e7535eff3a9acb16f4842bf290f4c679f"
+  },
+  "FROG_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Frog Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Frog Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Frog",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "45852a95928897746012988fbd5dbaa1b70b7a5fb65157016f4ff3f245374c08"
+  },
+  "TADPOLE_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Tadpole Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Tadpole Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Tadpole",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "987035f5352334c2cba6ac4c65c2b9059739d6d0e839c1dd98d75d2e77957847"
+  },
+  "CAMEL_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Camel Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Camel Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Camel",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "3642c9f71131b5df4a8c21c8c6f10684f22abafb8cd68a1d55ac4bf263a53a31"
+  },
+  "SNIFFER_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Sniffer Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Sniffer Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Sniffer",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "fe5a8341c478a134302981e6a7758ea4ecfd8d62a0df4067897e75502f9b25de"
+  },
+  "ARMADILLO_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Armadillo Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Armadillo Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Armadillo",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "9852b33ba294f560090752d113fe728cbc7dd042029a38d5382d65a2146068b7"
+  },
+  "BOGGED_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Bogged Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Bogged Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Bogged",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "a3b9003ba2d05562c75119b8a62185c67130e9282f7acbac4bc2824c21eb95d9"
+  },
+  "BREEZE_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Breeze Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Breeze Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Breeze",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "a275728af7e6a29c88125b675a39d88ae9919bb61fdc200337fed6ab0c49d65c"
+  },
+  "CREAKING_HEAD": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Creaking Head",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Creaking Head",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": "Obtained by killing a Creaking",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem",
+   "texture": "3630e03391db6c0e9c8643a59754c2d19a1f938a787150af3b3d516ba8094cda"
+  }
+ },
+ "groups": {
+  "extra_heads": {
+   "key": "extra_heads",
+   "name": {
+    "text": "Extra Heads",
+    "color": 11184810
+   },
+   "icon": {
+    "sf": "WANDERING_TRADER_HEAD"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "BAT_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "bat",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "BLAZE_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "blaze",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "CAVE_SPIDER_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "cave_spider",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "CHICKEN_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "chicken",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "COW_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "cow",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "DOLPHIN_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "dolphin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "DROWNED_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "drowned",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "ELDER_GUARDIAN_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "elder_guardian",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "ENDERMAN_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "enderman",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "EVOKER_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "evoker",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "GHAST_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "ghast",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "GUARDIAN_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "guardian",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "HORSE_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "horse",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "HUSK_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "husk",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "ILLUSIONER_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "illusioner",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "IRON_GOLEM_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "iron_golem",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "LLAMA_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "llama",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "MAGMA_CUBE_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "magma_cube",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "MOOSHROOM_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "mooshroom",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "OCELOT_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "ocelot",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "PARROT_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "parrot",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "PIG_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "pig",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "POLAR_BEAR_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "polar_bear",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "RABBIT_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "rabbit",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "SHEEP_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "sheep",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "SHULKER_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "shulker",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "SLIME_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "slime",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "SPIDER_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "spider",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "SQUID_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "squid",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "STRAY_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "stray",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "TURTLE_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "turtle",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "VEX_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "vex",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "VILLAGER_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "villager",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "VINDICATOR_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "vindicator",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "WITCH_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "witch",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "WITHER_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "wither",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "ZOMBIE_VILLAGER_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombie_villager",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "RAVAGER_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "ravager",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "PILLAGER_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "pillager",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "FOX_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "fox",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "PANDA_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "panda",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "WANDERING_TRADER_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "wandering_trader",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "PIGLIN_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "ZOMBIFIED_PIGLIN_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "STRIDER_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "strider",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "AXOLOTL_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "axolotl",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "GLOW_SQUID_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "glow_squid",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "GOAT_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "goat",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "ALLAY_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "allay",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "FROG_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "frog",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "TADPOLE_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "tadpole",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "CAMEL_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "camel",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "SNIFFER_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "sniffer",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "ARMADILLO_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "armadillo",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "BOGGED_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "bogged",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "BREEZE_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "breeze",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "extra_heads",
+   "out": "CREAKING_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "creaking",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "extra_heads",
+   "id": 4020,
+   "name": "Extra Heads",
+   "cost": 20,
+   "items": [
+    "BAT_HEAD",
+    "BLAZE_HEAD",
+    "CAVE_SPIDER_HEAD",
+    "CHICKEN_HEAD",
+    "COW_HEAD",
+    "DOLPHIN_HEAD",
+    "DROWNED_HEAD",
+    "ELDER_GUARDIAN_HEAD",
+    "ENDERMAN_HEAD",
+    "EVOKER_HEAD",
+    "GHAST_HEAD",
+    "GUARDIAN_HEAD",
+    "HORSE_HEAD",
+    "HUSK_HEAD",
+    "ILLUSIONER_HEAD",
+    "IRON_GOLEM_HEAD",
+    "LLAMA_HEAD",
+    "MAGMA_CUBE_HEAD",
+    "MOOSHROOM_HEAD",
+    "OCELOT_HEAD",
+    "PARROT_HEAD",
+    "PIG_HEAD",
+    "POLAR_BEAR_HEAD",
+    "RABBIT_HEAD",
+    "SHEEP_HEAD",
+    "SHULKER_HEAD",
+    "SLIME_HEAD",
+    "SPIDER_HEAD",
+    "SQUID_HEAD",
+    "STRAY_HEAD",
+    "TURTLE_HEAD",
+    "VEX_HEAD",
+    "VILLAGER_HEAD",
+    "VINDICATOR_HEAD",
+    "WITCH_HEAD",
+    "WITHER_HEAD",
+    "ZOMBIE_VILLAGER_HEAD",
+    "RAVAGER_HEAD",
+    "PILLAGER_HEAD",
+    "FOX_HEAD",
+    "PANDA_HEAD",
+    "WANDERING_TRADER_HEAD",
+    "PIGLIN_HEAD",
+    "ZOMBIFIED_PIGLIN_HEAD",
+    "STRIDER_HEAD",
+    "AXOLOTL_HEAD",
+    "GLOW_SQUID_HEAD",
+    "GOAT_HEAD",
+    "ALLAY_HEAD",
+    "FROG_HEAD",
+    "TADPOLE_HEAD",
+    "CAMEL_HEAD",
+    "SNIFFER_HEAD",
+    "ARMADILLO_HEAD",
+    "BOGGED_HEAD",
+    "BREEZE_HEAD",
+    "CREAKING_HEAD"
+   ]
+  }
+ ]
+}

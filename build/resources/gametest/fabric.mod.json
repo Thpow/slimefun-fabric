@@ -1,0 +1,17 @@
+{
+	"schemaVersion": 1,
+	"id": "slimefun-test",
+	"version": "1.0.0",
+	"name": "Slimefun Game Tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"com.slimefun.fabric.SlimefunGameTest"
+		]
+	},
+	"depends": {
+		"minecraft": "~26.3",
+		"slimefun": "*",
+		"fabric-api": "*"
+	}
+}

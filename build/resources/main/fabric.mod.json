@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "slimefun",
+	"version": "0.1.0",
+	"name": "Slimefun (Fabric Port)",
+	"description": "Early Fabric port of Slimefun4 for Minecraft 26.3. Server-side only; vanilla clients supported.",
+	"authors": [
+		"The Slimefun Team / port by Devin"
+	],
+	"license": "GPL-3.0",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.slimefun.fabric.SlimefunMod",
+			"com.slimefun.fabric.SimpleMaterialGeneratorsMechanics",
+			"com.slimefun.fabric.HotbarPetMechanics",
+			"com.slimefun.fabric.SlimeChemMechanics",
+			"com.slimefun.fabric.VillagerUtilMechanics"
+		],
+		"slimefun:addon": [
+			"com.slimefun.fabric.addons.GeneticChickengineering",
+			"com.slimefun.fabric.addons.MobCapturerMechanics",
+			"com.slimefun.fabric.addons.RelicsOfCthoniaMechanics"
+		]
+	},
+	"mixins": [
+		"slimefun.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

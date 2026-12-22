@@ -1,0 +1,11 @@
+{
+  "stats": {
+    "minecraft:used": {
+      "minecraft:stone_pickaxe": 8
+    },
+    "minecraft:mined": {
+      "minecraft:lapis_ore": 8
+    }
+  },
+  "DataVersion": 5023
+}

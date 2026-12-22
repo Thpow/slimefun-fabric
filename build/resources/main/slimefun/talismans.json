@@ -1,0 +1,156 @@
+{
+ "ANVIL_TALISMAN": {
+  "consume": true,
+  "cancelEvent": false,
+  "suffix": "anvil",
+  "chance": 100,
+  "effects": []
+ },
+ "MINER_TALISMAN": {
+  "consume": false,
+  "cancelEvent": false,
+  "suffix": "miner",
+  "chance": 20,
+  "effects": []
+ },
+ "FARMER_TALISMAN": {
+  "consume": false,
+  "cancelEvent": false,
+  "suffix": "farmer",
+  "chance": 20,
+  "effects": []
+ },
+ "HUNTER_TALISMAN": {
+  "consume": false,
+  "cancelEvent": false,
+  "suffix": "hunter",
+  "chance": 20,
+  "effects": []
+ },
+ "LAVA_TALISMAN": {
+  "consume": true,
+  "cancelEvent": true,
+  "suffix": "lava",
+  "chance": 100,
+  "effects": [
+   {
+    "effect": "fire_resistance",
+    "duration": 3600,
+    "level": 5
+   }
+  ]
+ },
+ "WATER_TALISMAN": {
+  "consume": true,
+  "cancelEvent": true,
+  "suffix": "water",
+  "chance": 100,
+  "effects": [
+   {
+    "effect": "water_breathing",
+    "duration": 3600,
+    "level": 5
+   }
+  ]
+ },
+ "ANGEL_TALISMAN": {
+  "consume": false,
+  "cancelEvent": true,
+  "suffix": "angel",
+  "chance": 75,
+  "effects": []
+ },
+ "FIRE_TALISMAN": {
+  "consume": true,
+  "cancelEvent": true,
+  "suffix": "fire",
+  "chance": 100,
+  "effects": [
+   {
+    "effect": "fire_resistance",
+    "duration": 3600,
+    "level": 5
+   }
+  ]
+ },
+ "MAGICIAN_TALISMAN": {
+  "consume": true,
+  "cancelEvent": true,
+  "suffix": "",
+  "chance": 100,
+  "effects": []
+ },
+ "TRAVELLER_TALISMAN": {
+  "consume": false,
+  "cancelEvent": false,
+  "suffix": "traveller",
+  "chance": 60,
+  "effects": [
+   {
+    "effect": "speed",
+    "duration": 3600,
+    "level": 3
+   }
+  ]
+ },
+ "WARRIOR_TALISMAN": {
+  "consume": true,
+  "cancelEvent": true,
+  "suffix": "warrior",
+  "chance": 100,
+  "effects": [
+   {
+    "effect": "strength",
+    "duration": 3600,
+    "level": 3
+   }
+  ]
+ },
+ "KNIGHT_TALISMAN": {
+  "consume": true,
+  "cancelEvent": true,
+  "suffix": "knight",
+  "chance": 30,
+  "effects": [
+   {
+    "effect": "regeneration",
+    "duration": 100,
+    "level": 4
+   }
+  ]
+ },
+ "CAVEMAN_TALISMAN": {
+  "consume": false,
+  "cancelEvent": false,
+  "suffix": "caveman",
+  "chance": 50,
+  "effects": [
+   {
+    "effect": "haste",
+    "duration": 800,
+    "level": 3
+   }
+  ]
+ },
+ "WISE_TALISMAN": {
+  "consume": false,
+  "cancelEvent": false,
+  "suffix": "wise",
+  "chance": 20,
+  "effects": []
+ },
+ "WHIRLWIND_TALISMAN": {
+  "consume": false,
+  "cancelEvent": true,
+  "suffix": "whirlwind",
+  "chance": 60,
+  "effects": []
+ },
+ "WIZARD_TALISMAN": {
+  "consume": false,
+  "cancelEvent": false,
+  "suffix": "wizard",
+  "chance": 60,
+  "effects": []
+ }
+}

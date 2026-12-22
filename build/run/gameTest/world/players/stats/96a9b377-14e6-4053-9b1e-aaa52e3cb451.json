@@ -1,0 +1,11 @@
+{
+  "stats": {
+    "minecraft:used": {
+      "minecraft:stone_sword": 2
+    },
+    "minecraft:custom": {
+      "minecraft:damage_dealt": 5
+    }
+  },
+  "DataVersion": 5023
+}

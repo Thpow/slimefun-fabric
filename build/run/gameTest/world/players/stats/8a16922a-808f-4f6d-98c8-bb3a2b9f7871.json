@@ -1,0 +1,14 @@
+{
+  "stats": {
+    "minecraft:custom": {
+      "minecraft:leave_game": 1
+    },
+    "minecraft:mined": {
+      "minecraft:iron_ore": 1
+    },
+    "minecraft:used": {
+      "minecraft:stone_pickaxe": 1
+    }
+  },
+  "DataVersion": 5023
+}

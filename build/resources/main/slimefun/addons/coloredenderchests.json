@@ -1,0 +1,2095 @@
+{
+ "id": "coloredenderchests",
+ "name": "ColoredEnderChests",
+ "description": "Colored Ender Chests: dye-coded ender chests (16 monochrome variants). Upstream registers all 4096 three-dye combos in small and big sizes with globally shared per-color inventories and cargo support; the shared-inventory mechanic is not implemented in this port, so placed chests behave like vanilla ender chests.",
+ "items": {
+  "COLORED_ENDER_CHEST_SMALL_0_0_0": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(White)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(White)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "White",
+       "color": 16777215
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "White",
+       "color": 16777215
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "White",
+       "color": 16777215
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_1_1_1": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Orange)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Orange)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Orange",
+       "color": 16755200
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Orange",
+       "color": 16755200
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Orange",
+       "color": 16755200
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_2_2_2": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Magenta)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Magenta)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Magenta",
+       "color": 16733695
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Magenta",
+       "color": 16733695
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Magenta",
+       "color": 16733695
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_3_3_3": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Light Blue)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Light Blue)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Light Blue",
+       "color": 5636090
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Light Blue",
+       "color": 5636090
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Light Blue",
+       "color": 5636090
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_4_4_4": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Yellow)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Yellow)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Yellow",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Yellow",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Yellow",
+       "color": 16777045
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_5_5_5": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Lime)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Lime)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Lime",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Lime",
+       "color": 5635925
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Lime",
+       "color": 5635925
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_6_6_6": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Pink)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Pink)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Pink",
+       "color": 16733695
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Pink",
+       "color": 16733695
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Pink",
+       "color": 16733695
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_7_7_7": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Dark Gray)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Dark Gray)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Dark Gray",
+       "color": 5592405
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Dark Gray",
+       "color": 5592405
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Dark Gray",
+       "color": 5592405
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_8_8_8": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Light Gray)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Light Gray)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Light Gray",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Light Gray",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Light Gray",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_9_9_9": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Cyan)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Cyan)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Cyan",
+       "color": 43690
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Cyan",
+       "color": 43690
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Cyan",
+       "color": 43690
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_10_10_10": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Purple)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Purple)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Purple",
+       "color": 11141375
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Purple",
+       "color": 11141375
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Purple",
+       "color": 11141375
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_11_11_11": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Blue)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Blue)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Blue",
+       "color": 5592575
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Blue",
+       "color": 5592575
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Blue",
+       "color": 5592575
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_12_12_12": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Brown)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Brown)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Brown",
+       "color": 16755200
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Brown",
+       "color": 16755200
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Brown",
+       "color": 16755200
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_13_13_13": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Green)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Green)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Green",
+       "color": 43520
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Green",
+       "color": 43520
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Green",
+       "color": 43520
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_14_14_14": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Red)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Red)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Red",
+       "color": 11141120
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Red",
+       "color": 11141120
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Red",
+       "color": 11141120
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "COLORED_ENDER_CHEST_SMALL_15_15_15": {
+   "base": "ENDER_CHEST",
+   "name": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Black)",
+      "color": 11184810
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Colored Ender Chest ",
+      "color": 16777045
+     },
+     {
+      "text": "(Black)",
+      "color": 11184810
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Black",
+       "color": 5592405
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Black",
+       "color": 5592405
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "- ",
+       "color": 11184810
+      },
+      {
+       "text": "Black",
+       "color": 5592405
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  }
+ },
+ "groups": {
+  "colored_enderchests": {
+   "key": "colored_enderchests",
+   "name": {
+    "text": "Colored Ender Chests",
+    "color": 11141375
+   },
+   "icon": {
+    "item": "ender_chest"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_0_0_0",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "white_wool",
+     "count": 1
+    },
+    {
+     "item": "white_wool",
+     "count": 1
+    },
+    {
+     "item": "white_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_1_1_1",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "orange_wool",
+     "count": 1
+    },
+    {
+     "item": "orange_wool",
+     "count": 1
+    },
+    {
+     "item": "orange_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_2_2_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "magenta_wool",
+     "count": 1
+    },
+    {
+     "item": "magenta_wool",
+     "count": 1
+    },
+    {
+     "item": "magenta_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_3_3_3",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "light_blue_wool",
+     "count": 1
+    },
+    {
+     "item": "light_blue_wool",
+     "count": 1
+    },
+    {
+     "item": "light_blue_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_4_4_4",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "yellow_wool",
+     "count": 1
+    },
+    {
+     "item": "yellow_wool",
+     "count": 1
+    },
+    {
+     "item": "yellow_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_5_5_5",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "lime_wool",
+     "count": 1
+    },
+    {
+     "item": "lime_wool",
+     "count": 1
+    },
+    {
+     "item": "lime_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_6_6_6",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "pink_wool",
+     "count": 1
+    },
+    {
+     "item": "pink_wool",
+     "count": 1
+    },
+    {
+     "item": "pink_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_7_7_7",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "gray_wool",
+     "count": 1
+    },
+    {
+     "item": "gray_wool",
+     "count": 1
+    },
+    {
+     "item": "gray_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_8_8_8",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "light_gray_wool",
+     "count": 1
+    },
+    {
+     "item": "light_gray_wool",
+     "count": 1
+    },
+    {
+     "item": "light_gray_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_9_9_9",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "cyan_wool",
+     "count": 1
+    },
+    {
+     "item": "cyan_wool",
+     "count": 1
+    },
+    {
+     "item": "cyan_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_10_10_10",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "purple_wool",
+     "count": 1
+    },
+    {
+     "item": "purple_wool",
+     "count": 1
+    },
+    {
+     "item": "purple_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_11_11_11",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "blue_wool",
+     "count": 1
+    },
+    {
+     "item": "blue_wool",
+     "count": 1
+    },
+    {
+     "item": "blue_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_12_12_12",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "brown_wool",
+     "count": 1
+    },
+    {
+     "item": "brown_wool",
+     "count": 1
+    },
+    {
+     "item": "brown_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_13_13_13",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "green_wool",
+     "count": 1
+    },
+    {
+     "item": "green_wool",
+     "count": 1
+    },
+    {
+     "item": "green_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_14_14_14",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "red_wool",
+     "count": 1
+    },
+    {
+     "item": "red_wool",
+     "count": 1
+    },
+    {
+     "item": "red_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "colored_enderchests",
+   "out": "COLORED_ENDER_CHEST_SMALL_15_15_15",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "black_wool",
+     "count": 1
+    },
+    {
+     "item": "black_wool",
+     "count": 1
+    },
+    {
+     "item": "black_wool",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "item": "chest",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    },
+    {
+     "item": "obsidian",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "colored_enderchests",
+   "id": 4000,
+   "name": "Colored Ender Chests",
+   "cost": 20,
+   "items": [
+    "COLORED_ENDER_CHEST_SMALL_0_0_0",
+    "COLORED_ENDER_CHEST_SMALL_1_1_1",
+    "COLORED_ENDER_CHEST_SMALL_2_2_2",
+    "COLORED_ENDER_CHEST_SMALL_3_3_3",
+    "COLORED_ENDER_CHEST_SMALL_4_4_4",
+    "COLORED_ENDER_CHEST_SMALL_5_5_5",
+    "COLORED_ENDER_CHEST_SMALL_6_6_6",
+    "COLORED_ENDER_CHEST_SMALL_7_7_7",
+    "COLORED_ENDER_CHEST_SMALL_8_8_8",
+    "COLORED_ENDER_CHEST_SMALL_9_9_9",
+    "COLORED_ENDER_CHEST_SMALL_10_10_10",
+    "COLORED_ENDER_CHEST_SMALL_11_11_11",
+    "COLORED_ENDER_CHEST_SMALL_12_12_12",
+    "COLORED_ENDER_CHEST_SMALL_13_13_13",
+    "COLORED_ENDER_CHEST_SMALL_14_14_14",
+    "COLORED_ENDER_CHEST_SMALL_15_15_15"
+   ]
+  }
+ ]
+}

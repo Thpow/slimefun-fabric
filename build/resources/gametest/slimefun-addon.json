@@ -1,0 +1,35 @@
+{
+  "items": {
+    "TEST_ADDON_ITEM": {
+      "base": "SLIME_BALL",
+      "name": { "text": "Addon Test Item", "color": 65280 }
+    }
+  },
+  "groups": {
+    "testaddon": {
+      "key": "testaddon",
+      "name": { "text": "Test Addons" },
+      "icon": { "sf": "TEST_ADDON_ITEM" }
+    }
+  },
+  "recipes": [
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "testaddon",
+      "out": "TEST_ADDON_ITEM",
+      "grid": [
+        { "item": "SLIME_BALL" },
+        null, null, null, null, null, null, null, null
+      ]
+    },
+    {
+      "type": "GEO_MINER",
+      "group": "testaddon",
+      "out": "TEST_ADDON_ITEM",
+      "grid": [null, null, null, null, null, null, null, null, null]
+    }
+  ],
+  "researches": [
+    { "key": "test_addon", "id": 9999, "name": "Test Addon", "cost": 0, "items": ["TEST_ADDON_ITEM"] }
+  ]
+}

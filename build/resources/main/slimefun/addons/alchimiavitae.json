@@ -1,0 +1,2382 @@
+{
+  "id": "alchimiavitae",
+  "name": "Alchimia Vitae",
+  "description": "Apeiros-46B's Alchimia Vitae: soul harvesting, magic plants and essences, EXP crystallization, illumium/darksteel ingots, the Divine Altar (transmutation + crafter), Cosmic Cauldron potions and 9 gear infusions. The Plant Infusion Chamber and EXP Crystallizer are real electric machines (recipes keyed to the machine). Divine Altar, Cosmic Cauldron and Altar of Infusion crafts are shown as ANCIENT_ALTAR displays. Source-implemented mechanics (AlchimiaVitaeMechanics entrypoint registration pending): Soul Collector soul drops and PvP protection, plus Condensed Soul dye protection. Not implemented: 3x EXP on the Soul Collector, altar ritual animations, potion-of-osmosis effect storage, infusion application onto gear (infusions are guide/display items).",
+  "items": {
+    "AV_SOUL_COLLECTOR": {
+      "base": "DIAMOND_SWORD",
+      "name": {
+        "text": "Soul Collector",
+        "color": 7057146
+      },
+      "name_en": {
+        "text": "Soul Collector",
+        "color": 7057146
+      },
+      "lore_en": [
+        {
+          "text": "Extracts souls",
+          "color": 5636095
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Killed mobs will drop souls",
+          "color": 11184810
+        },
+        {
+          "text": "3x EXP drops from all mobs",
+          "color": 11184810
+        },
+        {
+          "text": "Wither-related mobs will",
+          "color": 11184810
+        },
+        {
+          "text": "drop additional souls",
+          "color": 11184810
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Tool (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ],
+      "enchantments": [
+        {
+          "id": "sharpness",
+          "lvl": 3
+        }
+      ]
+    },
+    "AV_PLANT_INFUSION_CHAMBER": {
+      "base": "LIME_STAINED_GLASS",
+      "name": {
+        "text": "Plant Infusion Chamber",
+        "color": 5545060
+      },
+      "name_en": {
+        "text": "Plant Infusion Chamber",
+        "color": 5545060
+      },
+      "lore_en": [
+        {
+          "text": "Infuses plants with dark",
+          "color": 5636095
+        },
+        {
+          "text": "or light energy using",
+          "color": 5636095
+        },
+        {
+          "text": "Magical Lumps and Souls",
+          "color": 5636095
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "End-Game Machine",
+          "color": 11184810
+        },
+        {
+          "text": "Speed: 1x",
+          "color": 11184810
+        },
+        {
+          "text": "64 J/s",
+          "color": 11184810
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Machine (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    "AV_EXP_CRYSTALLIZER": {
+      "base": "LIME_STAINED_GLASS",
+      "name": {
+        "text": "Experience Crystallizer",
+        "color": 5306997
+      },
+      "name_en": {
+        "text": "Experience Crystallizer",
+        "color": 5306997
+      },
+      "lore_en": [
+        {
+          "text": "Forms experience into a crystalline,",
+          "color": 5635925
+        },
+        {
+          "text": "durable, and stable form",
+          "color": 5635925
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "End-Game Machine",
+          "color": 11184810
+        },
+        {
+          "text": "Speed: 1x",
+          "color": 11184810
+        },
+        {
+          "text": "32 J/s",
+          "color": 11184810
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Machine (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    "AV_CONDENSED_SOUL": {
+      "base": "LIGHT_BLUE_DYE",
+      "name": {
+        "text": "Condensed Soul",
+        "color": 7057146
+      },
+      "name_en": {
+        "text": "Condensed Soul",
+        "color": 7057146
+      },
+      "lore_en": [
+        {
+          "text": "A soul, condensed into an orb",
+          "color": 5636095
+        },
+        {
+          "text": "Perhaps there is a way",
+          "color": 5592575
+        },
+        {
+          "text": "to manipulate its power...",
+          "color": 5592575
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Raw Magic Resource (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ],
+      "enchantments": [
+        {
+          "id": "luck_of_the_sea",
+          "lvl": 1
+        }
+      ]
+    },
+    "AV_GOOD_MAGIC_PLANT": {
+      "base": "OAK_SAPLING",
+      "name": {
+        "text": "Plant of Light Magic",
+        "color": 3005152
+      },
+      "name_en": {
+        "text": "Plant of Light Magic",
+        "color": 3005152
+      },
+      "lore_en": [
+        {
+          "text": "Radiates an empyreal glow",
+          "color": 5635925
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Base Magic Resource (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ],
+      "enchantments": [
+        {
+          "id": "luck_of_the_sea",
+          "lvl": 1
+        }
+      ]
+    },
+    "AV_EVIL_MAGIC_PLANT": {
+      "base": "OAK_SAPLING",
+      "name": {
+        "text": "Plant of Dark Magic",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Plant of Dark Magic",
+        "color": 16733525
+      },
+      "lore_en": [
+        {
+          "text": "It's taking in a bit too much",
+          "color": 16733525
+        },
+        {
+          "text": "light to be photosynthesizing",
+          "color": 16733525
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Base Magic Resource (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ],
+      "enchantments": [
+        {
+          "id": "luck_of_the_sea",
+          "lvl": 1
+        }
+      ]
+    },
+    "AV_EXP_CRYSTAL": {
+      "base": "EMERALD",
+      "name": {
+        "text": "Experience Crystal",
+        "color": 5306997
+      },
+      "name_en": {
+        "text": "Experience Crystal",
+        "color": 5306997
+      },
+      "lore_en": [
+        {
+          "text": "Crystallized.",
+          "color": 5635925
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Base Magic Resource (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ],
+      "enchantments": [
+        {
+          "id": "luck_of_the_sea",
+          "lvl": 1
+        }
+      ]
+    },
+    "AV_GOOD_ESSENCE": {
+      "base": "SUGAR",
+      "name": {
+        "text": "Light Essence",
+        "color": 3005152
+      },
+      "name_en": {
+        "text": "Light Essence",
+        "color": 3005152
+      },
+      "lore_en": [
+        {
+          "text": "Pulsates with luminescence",
+          "color": 5635925
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Processed Magic Resource (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    "AV_EVIL_ESSENCE": {
+      "base": "GUNPOWDER",
+      "name": {
+        "text": "Dark Essence",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Dark Essence",
+        "color": 16733525
+      },
+      "lore_en": [
+        {
+          "text": "Absorbs light like a",
+          "color": 16733525
+        },
+        {
+          "text": "sponge absorbs water",
+          "color": 16733525
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Processed Magic Resource (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    "AV_ILLUMIUM": {
+      "base": "IRON_INGOT",
+      "name": {
+        "text": "Illumium Ingot",
+        "color": 3005152
+      },
+      "name_en": {
+        "text": "Illumium Ingot",
+        "color": 3005152
+      },
+      "lore_en": [
+        {
+          "text": "It energetically effuses light in your hand",
+          "color": 5635925
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Enriched Magic Resource (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ],
+      "enchantments": [
+        {
+          "id": "luck_of_the_sea",
+          "lvl": 1
+        }
+      ]
+    },
+    "AV_DARKSTEEL": {
+      "base": "NETHERITE_INGOT",
+      "name": {
+        "text": "Darksteel Ingot",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Darksteel Ingot",
+        "color": 16733525
+      },
+      "lore_en": [
+        {
+          "text": "It radiates... with darkness?",
+          "color": 16733525
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Enriched Magic Resource (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ],
+      "enchantments": [
+        {
+          "id": "luck_of_the_sea",
+          "lvl": 1
+        }
+      ]
+    },
+    "AV_DIVINE_ALTAR": {
+      "base": "ENCHANTING_TABLE",
+      "name": {
+        "text": "Divine Altar",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Divine Altar",
+        "color": 16733525
+      },
+      "lore_en": [
+        {
+          "text": "A sacred apparatus for the",
+          "color": 11141237
+        },
+        {
+          "text": "performance of ancient rituals",
+          "color": 11141237
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Altar (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    "AV_MOLTEN_MYSTERY_METAL": {
+      "base": "LAVA_BUCKET",
+      "name": {
+        "text": "Molten Mystery Metal",
+        "color": 16738117
+      },
+      "name_en": {
+        "text": "Molten Mystery Metal",
+        "color": 16738117
+      },
+      "lore_en": [
+        {
+          "text": "A conglomerate of different metals",
+          "color": 16755200
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Transmutation Resource (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    "AV_MYSTERY_METAL": {
+      "base": "IRON_INGOT",
+      "name": {
+        "text": "Mystery Metal Ingot",
+        "color": 16738117
+      },
+      "name_en": {
+        "text": "Mystery Metal Ingot",
+        "color": 16738117
+      },
+      "lore_en": [
+        {
+          "text": "Contains many metals",
+          "color": 16755200
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Transmutation Resource (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    "AV_ORNATE_CAULDRON": {
+      "base": "CAULDRON",
+      "name": {
+        "text": "Cosmic Cauldron",
+        "color": 5761982
+      },
+      "name_en": {
+        "text": "Cosmic Cauldron",
+        "color": 5761982
+      },
+      "lore_en": [
+        {
+          "text": "An altar for brewing advanced potions",
+          "color": 43531
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Altar (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    "AV_POTION_OF_OSMOSIS": {
+      "base": "POTION",
+      "name": {
+        "text": "Potion of Osmosis",
+        "color": 6452455
+      },
+      "name_en": {
+        "text": "Potion of Osmosis",
+        "color": 6452455
+      },
+      "lore_en": [
+        {
+          "text": "Absorbs your potion effects",
+          "color": 16755200
+        },
+        {
+          "text": "and stores them in a bottle on Right Click",
+          "color": 16755200
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Potion (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    "AV_BENEVOLENT_BREW_POTION": {
+      "base": "POTION",
+      "name": {
+        "text": "Benevolent Brew",
+        "color": 3005152
+      },
+      "name_en": {
+        "text": "Benevolent Brew",
+        "color": 3005152
+      },
+      "lore_en": [
+        {
+          "text": "Potion (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ],
+      "effects": [
+        {
+          "duration": 6000,
+          "level": 1,
+          "effect": "resistance"
+        },
+        {
+          "duration": 6000,
+          "level": 2,
+          "effect": "haste"
+        },
+        {
+          "duration": 6000,
+          "level": 2,
+          "effect": "regeneration"
+        },
+        {
+          "duration": 6000,
+          "level": 2,
+          "effect": "speed"
+        },
+        {
+          "duration": 6000,
+          "level": 2,
+          "effect": "jump_boost"
+        }
+      ]
+    },
+    "AV_MALEVOLENT_CONCOCTION_SPLASH_POTION": {
+      "base": "SPLASH_POTION",
+      "name": {
+        "text": "Malevolent Concoction",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Malevolent Concoction",
+        "color": 16733525
+      },
+      "lore_en": [
+        {
+          "text": "Potion (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ],
+      "effects": [
+        {
+          "duration": 6000,
+          "level": 3,
+          "effect": "weakness"
+        },
+        {
+          "duration": 3000,
+          "level": 2,
+          "effect": "slowness"
+        },
+        {
+          "duration": 600,
+          "level": 2,
+          "effect": "poison"
+        },
+        {
+          "duration": 1200,
+          "level": 1,
+          "effect": "blindness"
+        },
+        {
+          "duration": 600,
+          "level": 2,
+          "effect": "hunger"
+        }
+      ]
+    },
+    "AV_ALTAR_OF_INFUSION": {
+      "base": "LODESTONE",
+      "name": {
+        "text": "Altar of Infusion",
+        "color": 16222064
+      },
+      "name_en": {
+        "text": "Altar of Infusion",
+        "color": 16222064
+      },
+      "lore_en": [
+        {
+          "text": "Adds powerful effects to tools",
+          "color": 11141237
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Only works on gold, iron, diamond, netherite and",
+          "color": 11184810
+        },
+        {
+          "text": "gear, as well as fishing rods, bows, and crossbows",
+          "color": 11184810
+        },
+        {
+          "text": "",
+          "color": 11184810
+        },
+        {
+          "text": "Altar (AlchimiaVitae)",
+          "color": 5592575
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    "AV_DESTRUCTIVE_CRITS_INFUSION": {
+      "base": "TNT",
+      "name": {
+        "text": "Destructive Criticals",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Destructive Criticals",
+        "color": 16733525
+      },
+      "lore_en": [
+        {
+          "text": "Grants a small chance to give your opponent",
+          "color": 11141120
+        },
+        {
+          "text": "negative status effects on a critical hit,",
+          "color": 11141120
+        },
+        {
+          "text": "as well as deal additional damage to armor.",
+          "color": 11141120
+        },
+        {
+          "text": "",
+          "color": 0
+        },
+        {
+          "text": ""
+        }
+      ],
+      "class": "UnplaceableBlock"
+    },
+    "AV_PHANTOM_CRITS_INFUSION": {
+      "base": "PHANTOM_MEMBRANE",
+      "name": {
+        "text": "Phantom Criticals",
+        "color": 5636095
+      },
+      "name_en": {
+        "text": "Phantom Criticals",
+        "color": 5636095
+      },
+      "lore_en": [
+        {
+          "text": "Grants a small chance to deal extra damage",
+          "color": 11184810
+        },
+        {
+          "text": "on a critical hit, which bypasses armor",
+          "color": 11184810
+        },
+        {
+          "text": "",
+          "color": 0
+        },
+        {
+          "text": ""
+        }
+      ],
+      "class": "UnplaceableBlock"
+    },
+    "AV_FORCEFUL_INFUSION": {
+      "base": "PISTON",
+      "name": {
+        "text": "Forceful",
+        "color": 43520
+      },
+      "name_en": {
+        "text": "Forceful",
+        "color": 43520
+      },
+      "lore_en": [
+        {
+          "text": "Grants the ability to fire arrows that",
+          "color": 43531
+        },
+        {
+          "text": "travel further and deal more damage",
+          "color": 43531
+        },
+        {
+          "text": "",
+          "color": 0
+        },
+        {
+          "text": ""
+        }
+      ],
+      "class": "UnplaceableBlock"
+    },
+    "AV_HEALING_INFUSION": {
+      "base": "REDSTONE",
+      "name": {
+        "text": "Healing",
+        "color": 16733525
+      },
+      "name_en": {
+        "text": "Healing",
+        "color": 16733525
+      },
+      "lore_en": [
+        {
+          "text": "Grants the ability to heal hit",
+          "color": 16733525
+        },
+        {
+          "text": "targets instead of harming them",
+          "color": 16733525
+        },
+        {
+          "text": "",
+          "color": 0
+        },
+        {
+          "text": ""
+        }
+      ],
+      "class": "UnplaceableBlock"
+    },
+    "AV_TRUE_AIM_INFUSION": {
+      "base": "SHULKER_SHELL",
+      "name": {
+        "text": "True Aim",
+        "color": 16733695
+      },
+      "name_en": {
+        "text": "True Aim",
+        "color": 16733695
+      },
+      "lore_en": [
+        {
+          "text": "Grants the ability to fire arrows",
+          "color": 11141237
+        },
+        {
+          "text": "that are not affected by gravity",
+          "color": 11141237
+        },
+        {
+          "text": "",
+          "color": 0
+        },
+        {
+          "text": ""
+        }
+      ],
+      "class": "UnplaceableBlock"
+    },
+    "AV_VOLATILE_INFUSION": {
+      "base": "FIRE_CHARGE",
+      "name": {
+        "text": "Volatility",
+        "color": 11141120
+      },
+      "name_en": {
+        "text": "Volatility",
+        "color": 11141120
+      },
+      "lore_en": [
+        {
+          "text": "Grants the ability to shoot fireballs",
+          "color": 16733525
+        },
+        {
+          "text": "",
+          "color": 0
+        },
+        {
+          "text": ""
+        }
+      ],
+      "class": "UnplaceableBlock"
+    },
+    "AV_TOTEM_BATTERY_INFUSION": {
+      "base": "TOTEM_OF_UNDYING",
+      "name": {
+        "text": "Totem Battery",
+        "color": 16755200
+      },
+      "name_en": {
+        "text": "Totem Battery",
+        "color": 16755200
+      },
+      "lore_en": [
+        {
+          "text": "Stores up to 8 Totems of Undying which will resurrect you",
+          "color": 16755200
+        },
+        {
+          "text": "Store a totem by Shift-Right-Clicking while holding",
+          "color": 16777045
+        },
+        {
+          "text": "one and while an infused chestplate is worn",
+          "color": 16777045
+        },
+        {
+          "text": "",
+          "color": 0
+        },
+        {
+          "text": ""
+        }
+      ],
+      "class": "UnplaceableBlock"
+    },
+    "AV_KNOCKBACK_INFUSION": {
+      "base": "SLIME_BALL",
+      "name": {
+        "text": "Knockback",
+        "color": 5635925
+      },
+      "name_en": {
+        "text": "Knockback",
+        "color": 5635925
+      },
+      "lore_en": [
+        {
+          "text": "Pushes targets away instead",
+          "color": 5635925
+        },
+        {
+          "text": "of pulling them towards you",
+          "color": 5635925
+        },
+        {
+          "text": "",
+          "color": 0
+        },
+        {
+          "text": ""
+        }
+      ],
+      "class": "UnplaceableBlock"
+    },
+    "AV_AUTO_REPLANT_INFUSION": {
+      "base": "WHEAT",
+      "name": {
+        "text": "Automatic Re-plant",
+        "color": 5635925
+      },
+      "name_en": {
+        "text": "Automatic Re-plant",
+        "color": 5635925
+      },
+      "lore_en": [
+        {
+          "text": "Grants the ability to automatically replant",
+          "color": 43531
+        },
+        {
+          "text": "fully grown crops when harvesting them",
+          "color": 43531
+        },
+        {
+          "text": "",
+          "color": 0
+        },
+        {
+          "text": ""
+        }
+      ],
+      "class": "UnplaceableBlock"
+    }
+  },
+  "groups": {
+    "av_general": {
+      "key": "av_general",
+      "name": {
+        "text": "Alchimia Vitae - General",
+        "color": 16755200
+      },
+      "icon": {
+        "item": "ENCHANTED_BOOK"
+      }
+    },
+    "av_transmutation": {
+      "key": "av_transmutation",
+      "name": {
+        "text": "Alchimia Vitae - Transmutation",
+        "color": 11141237
+      },
+      "icon": {
+        "item": "ENCHANTING_TABLE"
+      }
+    },
+    "av_infusions": {
+      "key": "av_infusions",
+      "name": {
+        "text": "Alchimia Vitae - Infusion",
+        "color": 16733695
+      },
+      "icon": {
+        "item": "NETHER_STAR"
+      }
+    }
+  },
+  "recipes": [
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_general",
+      "out": "AV_SOUL_COLLECTOR",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "ANCIENT_RUNE_EARTH",
+          "count": 1
+        },
+        {
+          "sf": "SYNTHETIC_DIAMOND",
+          "count": 1
+        },
+        {
+          "sf": "ANCIENT_RUNE_AIR",
+          "count": 1
+        },
+        {
+          "sf": "ANCIENT_RUNE_WATER",
+          "count": 1
+        },
+        {
+          "sf": "NECROTIC_SKULL",
+          "count": 1
+        },
+        {
+          "sf": "ANCIENT_RUNE_FIRE",
+          "count": 1
+        },
+        {
+          "sf": "ESSENCE_OF_AFTERLIFE",
+          "count": 1
+        },
+        {
+          "item": "TOTEM_OF_UNDYING",
+          "count": 1
+        },
+        {
+          "sf": "ESSENCE_OF_AFTERLIFE",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_general",
+      "out": "AV_PLANT_INFUSION_CHAMBER",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "ELECTRIC_PRESS",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRIC_MOTOR",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRIC_PRESS",
+          "count": 1
+        },
+        {
+          "sf": "HARDENED_GLASS",
+          "count": 1
+        },
+        {
+          "sf": "HEATED_PRESSURE_CHAMBER_2",
+          "count": 1
+        },
+        {
+          "sf": "HARDENED_GLASS",
+          "count": 1
+        },
+        {
+          "sf": "HEATING_COIL",
+          "count": 1
+        },
+        {
+          "sf": "ANCIENT_ALTAR",
+          "count": 1
+        },
+        {
+          "sf": "HEATING_COIL",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "AV_PLANT_INFUSION_CHAMBER",
+      "group": "av_general",
+      "out": "AV_GOOD_MAGIC_PLANT",
+      "outCount": 1,
+      "grid": [
+        {
+          "item": "OAK_SAPLING",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_3",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "AV_PLANT_INFUSION_CHAMBER",
+      "group": "av_general",
+      "out": "AV_EVIL_MAGIC_PLANT",
+      "outCount": 1,
+      "grid": [
+        {
+          "item": "OAK_SAPLING",
+          "count": 1
+        },
+        {
+          "sf": "AV_CONDENSED_SOUL",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GRIND_STONE",
+      "group": "av_general",
+      "out": "AV_GOOD_ESSENCE",
+      "outCount": 4,
+      "grid": [
+        {
+          "sf": "AV_GOOD_MAGIC_PLANT",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "GRIND_STONE",
+      "group": "av_general",
+      "out": "AV_EVIL_ESSENCE",
+      "outCount": 4,
+      "grid": [
+        {
+          "sf": "AV_EVIL_MAGIC_PLANT",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_general",
+      "out": "AV_EXP_CRYSTALLIZER",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "WISE_TALISMAN",
+          "count": 1
+        },
+        {
+          "sf": "MAGICAL_GLASS",
+          "count": 1
+        },
+        {
+          "sf": "WISE_TALISMAN",
+          "count": 1
+        },
+        {
+          "sf": "HARDENED_GLASS",
+          "count": 1
+        },
+        {
+          "sf": "XP_COLLECTOR",
+          "count": 1
+        },
+        {
+          "sf": "HARDENED_GLASS",
+          "count": 1
+        },
+        {
+          "sf": "HEATING_COIL",
+          "count": 1
+        },
+        {
+          "sf": "ANCIENT_ALTAR",
+          "count": 1
+        },
+        {
+          "sf": "HEATING_COIL",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "AV_EXP_CRYSTALLIZER",
+      "group": "av_general",
+      "out": "AV_EXP_CRYSTAL",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "FILLED_FLASK_OF_KNOWLEDGE",
+          "count": 4
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "av_general",
+      "out": "AV_ILLUMIUM",
+      "outCount": 4,
+      "grid": [
+        {
+          "sf": "MAGIC_LUMP_1",
+          "count": 1
+        },
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_1",
+          "count": 1
+        },
+        {
+          "sf": "AV_GOOD_ESSENCE",
+          "count": 1
+        },
+        {
+          "sf": "STEEL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "AV_GOOD_ESSENCE",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_1",
+          "count": 1
+        },
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_LUMP_1",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "av_general",
+      "out": "AV_DARKSTEEL",
+      "outCount": 4,
+      "grid": [
+        {
+          "sf": "ENDER_LUMP_1",
+          "count": 1
+        },
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "ENDER_LUMP_1",
+          "count": 1
+        },
+        {
+          "sf": "AV_EVIL_ESSENCE",
+          "count": 1
+        },
+        {
+          "sf": "STEEL_INGOT",
+          "count": 1
+        },
+        {
+          "sf": "AV_EVIL_ESSENCE",
+          "count": 1
+        },
+        {
+          "sf": "ENDER_LUMP_1",
+          "count": 1
+        },
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "ENDER_LUMP_1",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_general",
+      "out": "AV_DIVINE_ALTAR",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRO_MAGNET",
+          "count": 1
+        },
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "BLISTERING_INGOT_3",
+          "count": 1
+        },
+        {
+          "sf": "ANCIENT_ALTAR",
+          "count": 1
+        },
+        {
+          "sf": "BLISTERING_INGOT_3",
+          "count": 1
+        },
+        {
+          "sf": "ANCIENT_PEDESTAL",
+          "count": 1
+        },
+        {
+          "sf": "HEATED_PRESSURE_CHAMBER",
+          "count": 1
+        },
+        {
+          "sf": "ANCIENT_PEDESTAL",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_transmutation",
+      "out": "AV_MOLTEN_MYSTERY_METAL",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "AV_ILLUMIUM",
+          "count": 1
+        },
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "AV_DARKSTEEL",
+          "count": 1
+        },
+        {
+          "item": "LAVA_BUCKET",
+          "count": 1
+        },
+        {
+          "sf": "AV_DARKSTEEL",
+          "count": 1
+        },
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "AV_ILLUMIUM",
+          "count": 1
+        },
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "av_general",
+      "out": "AV_MYSTERY_METAL",
+      "outCount": 16,
+      "grid": [
+        {
+          "sf": "AV_MOLTEN_MYSTERY_METAL",
+          "count": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_transmutation",
+      "out": "REINFORCED_ALLOY_INGOT",
+      "outCount": 2,
+      "grid": [
+        null,
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "AV_DARKSTEEL",
+          "count": 1
+        },
+        {
+          "sf": "AV_MYSTERY_METAL",
+          "count": 1
+        },
+        {
+          "sf": "AV_ILLUMIUM",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "DAMASCUS_STEEL_INGOT",
+          "count": 1
+        },
+        null
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_transmutation",
+      "out": "HARDENED_METAL_INGOT",
+      "outCount": 2,
+      "grid": [
+        null,
+        {
+          "sf": "STEEL_INGOT",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "AV_DARKSTEEL",
+          "count": 1
+        },
+        {
+          "sf": "AV_MYSTERY_METAL",
+          "count": 1
+        },
+        {
+          "sf": "AV_ILLUMIUM",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "STEEL_INGOT",
+          "count": 1
+        },
+        null
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_transmutation",
+      "out": "STEEL_INGOT",
+      "outCount": 8,
+      "grid": [
+        null,
+        {
+          "item": "IRON_BLOCK",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "AV_DARKSTEEL",
+          "count": 1
+        },
+        {
+          "sf": "AV_MYSTERY_METAL",
+          "count": 1
+        },
+        {
+          "sf": "AV_ILLUMIUM",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "CARBON",
+          "count": 1
+        },
+        null
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_transmutation",
+      "out": "DAMASCUS_STEEL_INGOT",
+      "outCount": 8,
+      "grid": [
+        null,
+        {
+          "item": "IRON_BLOCK",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "AV_DARKSTEEL",
+          "count": 1
+        },
+        {
+          "sf": "AV_MYSTERY_METAL",
+          "count": 1
+        },
+        {
+          "sf": "AV_ILLUMIUM",
+          "count": 1
+        },
+        null,
+        {
+          "sf": "COMPRESSED_CARBON",
+          "count": 1
+        },
+        null
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_transmutation",
+      "out": "COMPRESSED_CARBON",
+      "outCount": 1,
+      "grid": [
+        {
+          "item": "COAL",
+          "count": 1
+        },
+        {
+          "item": "COOKED_BEEF",
+          "count": 1
+        },
+        {
+          "item": "COAL",
+          "count": 1
+        },
+        {
+          "item": "OAK_LEAVES",
+          "count": 1
+        },
+        {
+          "item": "COAL_BLOCK",
+          "count": 1
+        },
+        {
+          "item": "KELP",
+          "count": 1
+        },
+        {
+          "item": "COAL",
+          "count": 1
+        },
+        {
+          "item": "ROTTEN_FLESH",
+          "count": 1
+        },
+        {
+          "item": "COAL",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_general",
+      "out": "AV_ORNATE_CAULDRON",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "AUTO_BREWER",
+          "count": 1
+        },
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "AV_DARKSTEEL",
+          "count": 1
+        },
+        {
+          "sf": "AV_DIVINE_ALTAR",
+          "count": 1
+        },
+        {
+          "sf": "AV_ILLUMIUM",
+          "count": 1
+        },
+        {
+          "sf": "BLISTERING_INGOT_3",
+          "count": 1
+        },
+        {
+          "sf": "FLUID_PUMP",
+          "count": 1
+        },
+        {
+          "sf": "BLISTERING_INGOT_3",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_general",
+      "out": "AV_POTION_OF_OSMOSIS",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "item": "NETHERITE_SCRAP",
+          "count": 1
+        },
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "AV_EVIL_ESSENCE",
+          "count": 1
+        },
+        {
+          "item": "HONEY_BOTTLE",
+          "count": 1
+        },
+        {
+          "sf": "AV_GOOD_ESSENCE",
+          "count": 1
+        },
+        {
+          "sf": "AV_DARKSTEEL",
+          "count": 1
+        },
+        {
+          "item": "DRAGON_BREATH",
+          "count": 1
+        },
+        {
+          "sf": "AV_ILLUMIUM",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_general",
+      "out": "AV_BENEVOLENT_BREW_POTION",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "item": "LILAC",
+          "count": 1
+        },
+        {
+          "item": "CORNFLOWER",
+          "count": 1
+        },
+        {
+          "sf": "AV_GOOD_ESSENCE",
+          "count": 1
+        },
+        {
+          "item": "HONEY_BOTTLE",
+          "count": 1
+        },
+        {
+          "item": "TOTEM_OF_UNDYING",
+          "count": 1
+        },
+        {
+          "sf": "AV_ILLUMIUM",
+          "count": 1
+        },
+        {
+          "item": "LILY_OF_THE_VALLEY",
+          "count": 1
+        },
+        {
+          "item": "POPPY",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_general",
+      "out": "AV_MALEVOLENT_CONCOCTION_SPLASH_POTION",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "item": "FERMENTED_SPIDER_EYE",
+          "count": 1
+        },
+        {
+          "item": "BONE_BLOCK",
+          "count": 1
+        },
+        {
+          "sf": "AV_EVIL_ESSENCE",
+          "count": 1
+        },
+        {
+          "item": "DRAGON_BREATH",
+          "count": 1
+        },
+        {
+          "item": "LAVA_BUCKET",
+          "count": 1
+        },
+        {
+          "sf": "AV_DARKSTEEL",
+          "count": 1
+        },
+        {
+          "sf": "AV_CONDENSED_SOUL",
+          "count": 1
+        },
+        {
+          "item": "ROTTEN_FLESH",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_general",
+      "out": "AV_ALTAR_OF_INFUSION",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "WITHER_PROOF_GLASS",
+          "count": 1
+        },
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_PLATE",
+          "count": 1
+        },
+        {
+          "item": "BEACON",
+          "count": 1
+        },
+        {
+          "sf": "REINFORCED_PLATE",
+          "count": 1
+        },
+        {
+          "sf": "BLISTERING_INGOT_3",
+          "count": 1
+        },
+        {
+          "sf": "AV_DIVINE_ALTAR",
+          "count": 1
+        },
+        {
+          "sf": "BLISTERING_INGOT_3",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_infusions",
+      "out": "AV_DESTRUCTIVE_CRITS_INFUSION",
+      "outCount": 1,
+      "grid": [
+        {
+          "item": "TNT",
+          "count": 1
+        },
+        {
+          "sf": "EXPLOSIVE_PICKAXE",
+          "count": 1
+        },
+        {
+          "item": "STONECUTTER",
+          "count": 1
+        },
+        {
+          "sf": "AV_DARKSTEEL",
+          "count": 1
+        },
+        {
+          "item": "DIAMOND_SWORD",
+          "count": 1
+        },
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN",
+          "count": 1
+        },
+        {
+          "item": "REDSTONE_BLOCK",
+          "count": 1
+        },
+        {
+          "sf": "WITHER_PROOF_OBSIDIAN",
+          "count": 1
+        },
+        {
+          "item": "TNT",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_infusions",
+      "out": "AV_PHANTOM_CRITS_INFUSION",
+      "outCount": 1,
+      "grid": [
+        {
+          "item": "PHANTOM_MEMBRANE",
+          "count": 1
+        },
+        {
+          "sf": "MAGICAL_GLASS",
+          "count": 1
+        },
+        {
+          "item": "PHANTOM_MEMBRANE",
+          "count": 1
+        },
+        {
+          "sf": "AV_DARKSTEEL",
+          "count": 1
+        },
+        {
+          "item": "DIAMOND_SWORD",
+          "count": 1
+        },
+        {
+          "sf": "HARDENED_GLASS",
+          "count": 1
+        },
+        {
+          "item": "PHANTOM_MEMBRANE",
+          "count": 1
+        },
+        {
+          "sf": "AV_CONDENSED_SOUL",
+          "count": 1
+        },
+        {
+          "item": "PHANTOM_MEMBRANE",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_infusions",
+      "out": "AV_FORCEFUL_INFUSION",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "ELECTRO_MAGNET",
+          "count": 1
+        },
+        {
+          "item": "PISTON",
+          "count": 1
+        },
+        {
+          "sf": "STAFF_ELEMENTAL_WIND",
+          "count": 1
+        },
+        {
+          "sf": "INFUSED_MAGNET",
+          "count": 1
+        },
+        {
+          "item": "BOW",
+          "count": 1
+        },
+        {
+          "sf": "STEEL_THRUSTER",
+          "count": 1
+        },
+        {
+          "sf": "ELECTRO_MAGNET",
+          "count": 1
+        },
+        {
+          "item": "PISTON",
+          "count": 1
+        },
+        {
+          "sf": "TRAVELLER_TALISMAN",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_infusions",
+      "out": "AV_HEALING_INFUSION",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "AV_BENEVOLENT_BREW_POTION",
+          "count": 1
+        },
+        {
+          "sf": "MEDICINE",
+          "count": 1
+        },
+        {
+          "sf": "VITAMINS",
+          "count": 1
+        },
+        {
+          "sf": "AV_ILLUMIUM",
+          "count": 1
+        },
+        {
+          "item": "BOW",
+          "count": 1
+        },
+        {
+          "item": "TOTEM_OF_UNDYING",
+          "count": 1
+        },
+        {
+          "item": "ENCHANTED_GOLDEN_APPLE",
+          "count": 1
+        },
+        {
+          "sf": "MEDICINE",
+          "count": 1
+        },
+        {
+          "sf": "MAGIC_SUGAR",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_infusions",
+      "out": "AV_TRUE_AIM_INFUSION",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "SYNTHETIC_SHULKER_SHELL",
+          "count": 1
+        },
+        {
+          "sf": "INFUSED_MAGNET",
+          "count": 1
+        },
+        {
+          "sf": "STAFF_ELEMENTAL_WIND",
+          "count": 1
+        },
+        {
+          "sf": "AV_DARKSTEEL",
+          "count": 1
+        },
+        {
+          "item": "BOW",
+          "count": 1
+        },
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "item": "SHULKER_BOX",
+          "count": 1
+        },
+        {
+          "sf": "INFUSED_ELYTRA",
+          "count": 1
+        },
+        {
+          "sf": "STEEL_THRUSTER",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_infusions",
+      "out": "AV_VOLATILE_INFUSION",
+      "outCount": 1,
+      "grid": [
+        {
+          "item": "BLAZE_ROD",
+          "count": 1
+        },
+        {
+          "sf": "STAFF_ELEMENTAL_FIRE",
+          "count": 1
+        },
+        {
+          "sf": "FIRE_TALISMAN",
+          "count": 1
+        },
+        {
+          "sf": "AV_DARKSTEEL",
+          "count": 1
+        },
+        {
+          "item": "BOW",
+          "count": 1
+        },
+        {
+          "sf": "LAVA_GENERATOR_2",
+          "count": 1
+        },
+        {
+          "item": "TNT",
+          "count": 1
+        },
+        {
+          "sf": "SYNTHETIC_DIAMOND",
+          "count": 1
+        },
+        {
+          "sf": "LAVA_CRYSTAL",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_infusions",
+      "out": "AV_TOTEM_BATTERY_INFUSION",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "NECROTIC_SKULL",
+          "count": 1
+        },
+        {
+          "sf": "AV_CONDENSED_SOUL",
+          "count": 1
+        },
+        {
+          "sf": "AV_BENEVOLENT_BREW_POTION",
+          "count": 1
+        },
+        {
+          "sf": "AV_ILLUMIUM",
+          "count": 1
+        },
+        {
+          "item": "DIAMOND_CHESTPLATE",
+          "count": 1
+        },
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "ESSENCE_OF_AFTERLIFE",
+          "count": 1
+        },
+        {
+          "sf": "ENERGIZED_CAPACITOR",
+          "count": 1
+        },
+        {
+          "sf": "ESSENCE_OF_AFTERLIFE",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_infusions",
+      "out": "AV_KNOCKBACK_INFUSION",
+      "outCount": 1,
+      "grid": [
+        {
+          "sf": "WHIRLWIND_TALISMAN",
+          "count": 1
+        },
+        {
+          "item": "STICKY_PISTON",
+          "count": 1
+        },
+        {
+          "sf": "AV_EXP_CRYSTAL",
+          "count": 1
+        },
+        {
+          "sf": "GRANDPAS_WALKING_STICK",
+          "count": 1
+        },
+        {
+          "item": "FISHING_ROD",
+          "count": 1
+        },
+        {
+          "item": "STICKY_PISTON",
+          "count": 1
+        },
+        {
+          "item": "SLIME_BALL",
+          "count": 1
+        },
+        {
+          "sf": "GRANDPAS_WALKING_STICK",
+          "count": 1
+        },
+        {
+          "sf": "WHIRLWIND_TALISMAN",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "ANCIENT_ALTAR",
+      "group": "av_infusions",
+      "out": "AV_AUTO_REPLANT_INFUSION",
+      "outCount": 1,
+      "grid": [
+        {
+          "item": "COMPOSTER",
+          "count": 1
+        },
+        {
+          "sf": "AV_GOOD_ESSENCE",
+          "count": 1
+        },
+        {
+          "item": "WATER_BUCKET",
+          "count": 1
+        },
+        {
+          "sf": "AV_ILLUMIUM",
+          "count": 1
+        },
+        {
+          "item": "DIAMOND_HOE",
+          "count": 1
+        },
+        {
+          "sf": "FLUID_PUMP",
+          "count": 1
+        },
+        {
+          "item": "BONE_BLOCK",
+          "count": 1
+        },
+        {
+          "sf": "AV_GOOD_MAGIC_PLANT",
+          "count": 1
+        },
+        {
+          "item": "GRINDSTONE",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "electric": {
+    "machineConfig": {
+      "AV_PLANT_INFUSION_CHAMBER": {
+        "capacity": 1280,
+        "energy": 32,
+        "speed": 1,
+        "class": "PlantInfusionChamber"
+      },
+      "AV_EXP_CRYSTALLIZER": {
+        "capacity": 640,
+        "energy": 16,
+        "speed": 1,
+        "class": "EXPCrystallizer"
+      }
+    }
+  },
+  "researches": [
+    {
+      "key": "soul",
+      "id": 4170,
+      "name": "Manipulation of life force",
+      "cost": 15,
+      "items": [
+        "AV_CONDENSED_SOUL",
+        "AV_SOUL_COLLECTOR"
+      ]
+    },
+    {
+      "key": "magic_plants",
+      "id": 4171,
+      "name": "Powerful plants",
+      "cost": 20,
+      "items": [
+        "AV_PLANT_INFUSION_CHAMBER",
+        "AV_GOOD_MAGIC_PLANT",
+        "AV_EVIL_MAGIC_PLANT"
+      ]
+    },
+    {
+      "key": "magic_essence",
+      "id": 4172,
+      "name": "Powerful powder",
+      "cost": 10,
+      "items": [
+        "AV_GOOD_ESSENCE",
+        "AV_EVIL_ESSENCE"
+      ]
+    },
+    {
+      "key": "exp_crystals",
+      "id": 4173,
+      "name": "Pure crystalline energy",
+      "cost": 12,
+      "items": [
+        "AV_EXP_CRYSTALLIZER",
+        "AV_EXP_CRYSTAL"
+      ]
+    },
+    {
+      "key": "magic_steel",
+      "id": 4174,
+      "name": "Mystical metals",
+      "cost": 16,
+      "items": [
+        "AV_DARKSTEEL",
+        "AV_ILLUMIUM"
+      ]
+    },
+    {
+      "key": "divine_altar",
+      "id": 4175,
+      "name": "The Ancient Altar's lost cousin",
+      "cost": 36,
+      "items": [
+        "AV_DIVINE_ALTAR"
+      ]
+    },
+    {
+      "key": "metal_amalgamation",
+      "id": 4176,
+      "name": "Amalgam",
+      "cost": 19,
+      "items": [
+        "AV_MOLTEN_MYSTERY_METAL",
+        "AV_MYSTERY_METAL"
+      ]
+    },
+    {
+      "key": "cosmic_cauldron",
+      "id": 4177,
+      "name": "Advanced brewery",
+      "cost": 36,
+      "items": [
+        "AV_ORNATE_CAULDRON"
+      ]
+    },
+    {
+      "key": "potion_of_osmosis",
+      "id": 4178,
+      "name": "Absorbing and reflecting",
+      "cost": 30,
+      "items": [
+        "AV_POTION_OF_OSMOSIS"
+      ]
+    },
+    {
+      "key": "benevolent_brew",
+      "id": 4179,
+      "name": "A blessing from Gaia herself",
+      "cost": 20,
+      "items": [
+        "AV_BENEVOLENT_BREW_POTION"
+      ]
+    },
+    {
+      "key": "malevolent_concoction",
+      "id": 4180,
+      "name": "A demonic liquid",
+      "cost": 20,
+      "items": [
+        "AV_MALEVOLENT_CONCOCTION_SPLASH_POTION"
+      ]
+    },
+    {
+      "key": "altar_of_infusion",
+      "id": 4181,
+      "name": "Infusion",
+      "cost": 36,
+      "items": [
+        "AV_ALTAR_OF_INFUSION",
+        "AV_DESTRUCTIVE_CRITS_INFUSION",
+        "AV_PHANTOM_CRITS_INFUSION",
+        "AV_FORCEFUL_INFUSION",
+        "AV_HEALING_INFUSION",
+        "AV_TRUE_AIM_INFUSION",
+        "AV_VOLATILE_INFUSION",
+        "AV_TOTEM_BATTERY_INFUSION",
+        "AV_KNOCKBACK_INFUSION",
+        "AV_AUTO_REPLANT_INFUSION"
+      ]
+    }
+  ]
+}

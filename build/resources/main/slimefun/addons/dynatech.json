@@ -1,0 +1,6731 @@
+{
+ "id": "dynatech",
+ "name": "DynaTech",
+ "description": "DynaTech: machine cores, mills, growth chambers, wireless energy/item transport and automation tools. Growth chambers use the CropGrowthAccelerator behavior; the Orechid converts stone/netherrack/deepslate into ores (first matching recipe wins per input). Mills are mapped onto the solar generator kind, producing their listed output when the sky is visible, and do not degrade. Tesseract, Wireless Energy Bank and Wireless Energy Point act as capacitors. Implemented upstream mechanics: the Picnic Basket (and soulbound variant) is a 27-slot backpack that automatically feeds the holder from its last non-empty slot when hungry; the Angel Gem grants creative flight (right-click cycles flight speed 0.1->1.0, sneak+click resets, state kept in item lore, flight revoked once the gem leaves the inventory); the Dimensional Home binds a home position in item lore (first/sneak right-click binds, right-click teleports there and back to the respawn point); the Bandaid Manager machine applies/removes item bands to equipment as visible lore and banded armor/hand items grant Haste II or Health Boost II; the Weather Controller changes weather from SUNFLOWER/LILAC/CREEPER_HEAD key items; the Antigravity Bubble grants flight within 16 blocks while powered; the Potion Sprinkler applies a contained potion's effect to nearby living entities; Barbed Wire yanks hostile entities toward it; the Wireless Charger charges gadgets of nearby players; the Wireless Energy Point pulls charge from a Wireless Energy Bank and the Wireless Item Output pulls item stacks from a Wireless Item Input (bind by left-clicking the bank/input while holding the item; the bound location is stored as item lore). Still representational only: material hive apiaries, mob data cards, bees and other unlisted mechanics.",
+ "items": {
+  "DYNATECH_WOOD_MACHINE_CORE": {
+   "base": "MANGROVE_WOOD",
+   "name": {
+    "text": "Wood Machine Core",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Wood Machine Core",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_STONE_MACHINE_CORE": {
+   "base": "SMOOTH_STONE",
+   "name": {
+    "text": "Stone Machine Core",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Stone Machine Core",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_IRON_MACHINE_CORE": {
+   "base": "GRAY_CONCRETE",
+   "name": {
+    "text": "Iron Machine Core",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Iron Machine Core",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_DIAMOND_MACHINE_CORE": {
+   "base": "LIGHT_BLUE_CONCRETE",
+   "name": {
+    "text": "Diamond Machine Core",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Diamond Machine Core",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_ENCHANTED_MACHINE_CORE": {
+   "base": "RESPAWN_ANCHOR",
+   "name": {
+    "text": "Enchanted Machine Core",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Enchanted Machine Core",
+    "color": 5636095
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_ANCIENT_MACHINE_CORE": {
+   "base": "LAPIS_BLOCK",
+   "name": {
+    "text": "Ancient Machine Core",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Ancient Machine Core",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_ENERGY_STORAGE_COMPONENT": {
+   "base": "REDSTONE_LAMP",
+   "name": {
+    "text": "Energy Storage Component",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Energy Storage Component",
+    "color": 16733525
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_ENERGY_INPUT_COMPONENT": {
+   "base": "COMPARATOR",
+   "name": {
+    "text": "Energy Input Component",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Energy Input Component",
+    "color": 16733525
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_ENERGY_OUTPUT_COMPONENT": {
+   "base": "REPEATER",
+   "name": {
+    "text": "Energy Output Component",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Energy Output Component",
+    "color": 16733525
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_DEGRADED_WATER_MILL": {
+   "base": "COBBLESTONE_WALL",
+   "name": {
+    "text": "Degraded Water Mill",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Degraded Water Mill",
+    "color": 16733525
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_DEGRADED_WATER_MILL_2": {
+   "base": "PRISMARINE_WALL",
+   "name": {
+    "text": "Degraded Hydro Turbine",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Degraded Hydro Turbine",
+    "color": 16733525
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_DEGRADED_WIND_MILL": {
+   "base": "LIGHT_GRAY_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Degraded Wind Mill",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Degraded Wind Mill",
+    "color": 16733525
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_DEGRADED_WIND_MILL_2": {
+   "base": "GRAY_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Degraded Wind Turbine",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Degraded Wind Turbine",
+    "color": 16733525
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_DEGRADED_EGG_MILL": {
+   "base": "CRYING_OBSIDIAN",
+   "name": {
+    "text": "Degraded Dragon Egg Mill",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Degraded Dragon Egg Mill",
+    "color": 16733525
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_DEGRADED_EGG_MILL_2": {
+   "base": "RESPAWN_ANCHOR",
+   "name": {
+    "text": "Degraded Dragon Egg Turbine",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Degraded Dragon Egg Turbine",
+    "color": 16733525
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_WATER_MILL": {
+   "base": "COBBLESTONE_WALL",
+   "name": {
+    "text": "Water Mill",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Water Mill",
+    "color": 5636095
+   },
+   "lore_en": [
+    {
+     "text": "Degrades over time.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Basic Generator",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "64 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "16 J/tick",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_WATER_MILL_2": {
+   "base": "PRISMARINE_WALL",
+   "name": {
+    "text": "Hydro Turbine",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Hydro Turbine",
+    "color": 5636095
+   },
+   "lore_en": [
+    {
+     "text": "Degrades over time.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Generator",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "64 J/tick",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_WIND_MILL": {
+   "base": "LIGHT_GRAY_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Wind Mill",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Wind Mill",
+    "color": 5636095
+   },
+   "lore_en": [
+    {
+     "text": "Degrades over time.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Basic Generator",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "16 J/tick",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_WIND_MILL_2": {
+   "base": "GRAY_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Wind Turbine",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Wind Turbine",
+    "color": 5636095
+   },
+   "lore_en": [
+    {
+     "text": "Degrades over time.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Generator",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "64 J/tick",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_EGG_MILL": {
+   "base": "CRYING_OBSIDIAN",
+   "name": {
+    "text": "Dragon Egg Mill",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Dragon Egg Mill",
+    "color": 5636095
+   },
+   "lore_en": [
+    {
+     "text": "Degrades over time.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Basic Generator",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "64 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "16 J/tick",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_EGG_MILL_2": {
+   "base": "RESPAWN_ANCHOR",
+   "name": {
+    "text": "Dragon Egg Turbine",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Dragon Egg Turbine",
+    "color": 5636095
+   },
+   "lore_en": [
+    {
+     "text": "Degrades over time.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Generator",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "64 J/tick",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_DURABILITY_GENERATOR": {
+   "base": "SPRUCE_WOOD",
+   "name": {
+    "text": "Chipping Generator",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Chipping Generator",
+    "color": 5636095
+   },
+   "lore_en": [
+    {
+     "text": "Exchanges durability for power.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Generator",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "8 J per durability point",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_FOOD_GENERATOR": {
+   "base": "BLAST_FURNACE",
+   "name": {
+    "text": "Culinary Generator",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Culinary Generator",
+    "color": 5636095
+   },
+   "lore_en": [
+    {
+     "text": "Exchanges hunger for power.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Generator",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "8 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_STARDUST_GENERATOR": {
+   "base": "IRON_BLOCK",
+   "name": {
+    "text": "Stardust Reactor",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Stardust Reactor",
+    "color": 5636095
+   },
+   "lore_en": [
+    {
+     "text": "Exchanges Star Dust for a large amount of power.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "End Game Generator",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "32768 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_STAINLESS_STEEL_INGOT": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Stainless Steel Ingot",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Stainless Steel Ingot",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_STAINLESS_STEEL_ROTOR": {
+   "base": "IRON_BLOCK",
+   "name": {
+    "text": "Stainless Steel Rotor",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Stainless Steel Rotor",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_COAL_COKE": {
+   "base": "COAL",
+   "name": {
+    "text": "Coal Coke",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Coal Coke",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_BEE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Bee",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Bee",
+    "color": 16755200
+   },
+   "texture": "12724a9a4cdd68ba49415560e5be40b4a1c47cb5be1d66aedb52a30e62ef2d47",
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_ROBOTIC_BEE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Robotic Bee",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Robotic Bee",
+    "color": 16755200
+   },
+   "texture": "16f728c89904b2cb57f853d31d0e2061f52917981fedccb1e949528e08eb4140",
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_ADVANCED_ROBOTIC_BEE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Advanced Robotic Bee",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Advanced Robotic Bee",
+    "color": 16755200
+   },
+   "texture": "c1c96e8cf83cbade55ffa667197ea6990290e5c7dc679104332caead97eef09",
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_VEX_GEM": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Vex Gem",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Vex Gem",
+    "color": 16755200
+   },
+   "texture": "b91aeca7c17e66d867231b36d96e83c1ede75eaf67ccf3a88dca15d4114ae167",
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_MACHINE_SCRAP": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Machine Scrap",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Machine Scrap",
+    "color": 16755200
+   },
+   "texture": "13ea401c7e02d13cea1de6835ee9f5c47757d399dae5c2b9c3efde6ae63ea4a2",
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_ADVANCED_MACHINE_SCRAP": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Advanced Machine Scrap",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Advanced Machine Scrap",
+    "color": 16755200
+   },
+   "texture": "4b57a4c68d1d2c5de978ea6de4db91ef387ca6c37966bb8e7c8826f937e6c3",
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_STAR_DUST": {
+   "base": "NETHER_STAR",
+   "name": {
+    "text": "Star Dust",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Star Dust",
+    "color": 16755200
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_GHOSTLY_ESSENCE": {
+   "base": "WHITE_DYE",
+   "name": {
+    "text": "Ghostly Essence",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Ghostly Essence",
+    "color": 16755200
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_TESSERACTING_OBJECT": {
+   "base": "MUSHROOM_STEM",
+   "name": {
+    "text": "Tesseracting Object",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Tesseracting Object",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "It shimmers and shifts in your hands",
+     "color": 16777215,
+     "italic": true
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_LIVINGROCK": {
+   "base": "DEEPSLATE_TILES",
+   "name": {
+    "text": "Livingrock",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Livingrock",
+    "color": 16755200
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_LIVINGWOOD": {
+   "base": "OAK_WOOD",
+   "name": {
+    "text": "Livingwood",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Livingwood",
+    "color": 16755200
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_ELECTRICAL_STIMULATOR": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Electrical Stimulator",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Electrical Stimulator",
+    "color": 16755200
+   },
+   "texture": "82a319cf66a4de12e3330e8bc4c82c985ccc3cb2230868c336a88fc4a22082a",
+   "lore_en": [
+    {
+     "text": "Automatically feed you for energy",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Stimulate your senses.",
+     "color": 16777215,
+     "italic": true
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_INVENTORY_FILTER": {
+   "base": "IRON_BARS",
+   "name": {
+    "text": "Inventory Filter",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Inventory Filter",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Filters out items on the floor that are in its inventory",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_ANGEL_GEM": {
+   "base": "NETHERITE_BLOCK",
+   "name": {
+    "text": "Flight Gem",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Flight Gem",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Permanent Creative Flight.",
+     "color": 11184810
+    },
+    {
+     "text": "Has some speed adjustment settings.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Fly just like a bird~",
+     "color": 16777215,
+     "italic": true
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "DYNATECH_RECIPE_BOOK": {
+   "base": "BOOK",
+   "name": {
+    "text": "Recipe Book",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Recipe Book",
+    "color": 16755200
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_AUTO_INPUT_UPGRADE": {
+   "base": "BLUE_STAINED_GLASS_PANE",
+   "name": {
+    "text": "Auto Input Upgrade",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Auto Input Upgrade",
+    "color": 16755200
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_AUTO_OUTPUT_UPGRADE": {
+   "base": "RED_STAINED_GLASS_PANE",
+   "name": {
+    "text": "Auto Output Upgrade",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Auto Output Upgrade",
+    "color": 16755200
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_FLUID_TANK": {
+   "base": "BUCKET",
+   "name": {
+    "text": "Fluid Tank",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Fluid Tank",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_LIQUID_TANK": {
+   "base": "BUCKET",
+   "name": {
+    "text": "Portable Liquid Tank",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Portable Liquid Tank",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Simple Liquid Snatcher.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click to grab a fluid",
+     "color": 11184810
+    },
+    {
+     "text": "Shift click to place a fluid",
+     "color": 11184810
+    }
+   ],
+   "dyna_liquid_tank": {
+    "capacity": 16000,
+    "unit": 1000
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_PICNIC_BASKET": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Picnic Basket",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Picnic Basket",
+    "color": 16755200
+   },
+   "texture": "7a6bf916e28ccb80b4ebfacf98686ad6af7c4fb257e57a8cb78c71d19dccb2",
+   "lore_en": [
+    {
+     "text": "Allows you to store food",
+     "color": 11184810
+    },
+    {
+     "text": "Automatically consumes them when you're hungry",
+     "color": 11184810
+    },
+    {
+     "text": "Must be in your inventory",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Size: 27",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunBackpack"
+  },
+  "DYNATECH_SOUL_BOUND_PICNIC_BASKET": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Soulbound Picnic Basket",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Soulbound Picnic Basket",
+    "color": 16755200
+   },
+   "texture": "7a6bf916e28ccb80b4ebfacf98686ad6af7c4fb257e57a8cb78c71d19dccb2",
+   "lore_en": [
+    {
+     "text": "Allows you to store food",
+     "color": 11184810
+    },
+    {
+     "text": "Automatically consumes them when you're hungry",
+     "color": 11184810
+    },
+    {
+     "text": "Must be in your inventory",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Size: 27",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Soulbound",
+     "color": 16733695
+    }
+   ],
+   "class": "SlimefunBackpack"
+  },
+  "DYNATECH_SCOOP": {
+   "base": "IRON_SHOVEL",
+   "name": {
+    "text": "Scoop",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Scoop",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Used to capture bees.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Make sure not to get stung",
+     "color": 16777215,
+     "italic": true
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_DIMENSIONAL_HOME": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Dimensional Home",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Dimensional Home",
+    "color": 16755200
+   },
+   "texture": "eb18cf9e1bf7ec57304ae92f2b00d91643cf0b65067dead34fb48baf18e3c385",
+   "lore_en": [
+    {
+     "text": "Teleports you to a",
+     "color": 11184810
+    },
+    {
+     "text": "separate dimensional home and back",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Home Sweet Home",
+     "color": 16777215,
+     "italic": true
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "DYNATECH_ITEM_BAND_HASTE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Hasty Item Band",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Hasty Item Band",
+    "color": 16755200
+   },
+   "texture": "4f01ec6331a3bc30a8204ec56398d08ca38788556bca9b81d776f6238d567367",
+   "lore_en": [
+    {
+     "text": "When applied to armor or tools",
+     "color": 11184810
+    },
+    {
+     "text": "gives you 2 levels of Haste",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Powerup!",
+     "color": 16777215,
+     "italic": true
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "DYNATECH_ITEM_BAND_HEALTH": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Healthy Item Band",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Healthy Item Band",
+    "color": 16755200
+   },
+   "texture": "f1e2428cb359988f4c4ff0e61de21385c62269de19a69762d773223b75dd1666",
+   "lore_en": [
+    {
+     "text": "When applied to armor or tools",
+     "color": 11184810
+    },
+    {
+     "text": "gives you 2 levels of Health Boost",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Powerup!",
+     "color": 16777215,
+     "italic": true
+    }
+   ],
+   "class": "UnplaceableBlock"
+  },
+  "DYNATECH_TESSERACT_BINDER": {
+   "base": "NETHERITE_HOE",
+   "name": {
+    "text": "Tesseract Binder",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Tesseract Binder",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Used to bind 2 Tesseract together.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click to get Location of Tesseract",
+     "color": 11184810
+    },
+    {
+     "text": "Crouch Right Click to bind location to Tesseract",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_WITHER_SKELETON_GOLEM": {
+   "base": "WITHER_SKELETON_SKULL",
+   "name": {
+    "text": "Wither Golem MultiBlock",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Wither Golem MultiBlock",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Spawns a Wither Skeleton",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_LAVA_BOTTLE": {
+   "base": "POTION",
+   "name": {
+    "text": "Lava Bottle",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Lava Bottle",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_MILK_BOTTLE": {
+   "base": "POTION",
+   "name": {
+    "text": "Milk Bottle",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Milk Bottle",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_HONEY_BUCKET": {
+   "base": "LAVA_BUCKET",
+   "name": {
+    "text": "Honey Bucket",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Honey Bucket",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_POTION_BUCKET": {
+   "base": "WATER_BUCKET",
+   "name": {
+    "text": "Potion Bucket",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Potion Bucket",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_COAL_COKE_OVEN": {
+   "base": "SMOKER",
+   "name": {
+    "text": "Coke Oven Controller",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Coke Oven Controller",
+    "color": 16777215
+   },
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_AUTO_KITCHEN": {
+   "base": "SMOKER",
+   "name": {
+    "text": "Auto Kitchen",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Auto Kitchen",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Automatically makes Kitchen recipes",
+     "color": 11184810
+    },
+    {
+     "text": "Smells like cookies",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "16 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_KITCHEN_AUTO_CRAFTER": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Kitchen Auto Crafter",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Kitchen Auto Crafter",
+    "color": 16755200
+   },
+   "texture": "c5c5b24cd5efa07d31beea655d7ff972e6f47cdb898be4404363deeba43ba5d",
+   "lore_en": [
+    {
+     "text": "Automatically makes Kitchen recipes",
+     "color": 11184810
+    },
+    {
+     "text": "Smells like cookies",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "16 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_ANTIGRAVITY_BUBBLE": {
+   "base": "OBSIDIAN",
+   "name": {
+    "text": "Antigravity Bubble",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Antigravity Bubble",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Creative Flight within an 45 block area",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "End Game Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_WEATHER_CONTROLLER": {
+   "base": "BLUE_STAINED_GLASS",
+   "name": {
+    "text": "Weather Controller",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Weather Controller",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Controls the weather when given a key item.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "32 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_POTION_SPRINKLER": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Potion Sprinkler",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Potion Sprinkler",
+    "color": 16755200
+   },
+   "texture": "8d302104180cb79d5f4cf423649ddfa8ffb31a1875fa02a983cd248c72dfb0ea",
+   "lore_en": [
+    {
+     "text": "Ranged multiple person potion effect applier.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "256 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "32 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_BARBED_WIRE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Barbed Wire",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Barbed Wire",
+    "color": 16755200
+   },
+   "texture": "b2ac6c219004d82dfa627ffab664f29c53ecc112d91c9d7a9c915c426832412",
+   "lore_en": [
+    {
+     "text": "Pushes mobs away in a radius.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "16 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_MATERIAL_HIVE": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Material Hive",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Material Hive",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Using power and bees, slowly generates materials.",
+     "color": 11184810
+    },
+    {
+     "text": "Highly Radioactive",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "End Game Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "8192 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_WIRELESS_CHARGER": {
+   "base": "CLAY",
+   "name": {
+    "text": "Wireless Charger",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Wireless Charger",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Wirelessly charge items in your inventory",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "16 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_SEED_PLUCKER": {
+   "base": "ORANGE_STAINED_GLASS",
+   "name": {
+    "text": "Seed Plucker",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Seed Plucker",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Pull seeds out of plant based items.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "32 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_BANDAID_MANAGER": {
+   "base": "LAPIS_BLOCK",
+   "name": {
+    "text": "Item Band Manager",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Item Band Manager",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Manages Item Bands",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Advanced Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "48 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_ORECHID": {
+   "base": "WITHER_ROSE",
+   "name": {
+    "text": "Orechid",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Orechid",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Using Stone or Netherrack and power,",
+     "color": 11184810
+    },
+    {
+     "text": "it makes their respective ores.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "End Game Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J per block converted",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_WIRELESS_ENERGY_POINT": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Wireless Energy Point",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Wireless Energy Point",
+    "color": 16755200
+   },
+   "texture": "335a21d95e8597759fb259c951ea68e1ad3374ca41e56ef126ffabfe03c1e0",
+   "lore_en": [
+    {
+     "text": "Transfers Energy wirelessly",
+     "color": 11184810
+    },
+    {
+     "text": "from a Wireless Energy Bank",
+     "color": 11184810
+    },
+    {
+     "text": "Right Click on the Wireless Energy Bank to connect!",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "5120 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_WIRELESS_ENERGY_BANK": {
+   "base": "SNOW_BLOCK",
+   "name": {
+    "text": "Wireless Energy Bank",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Wireless Energy Bank",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Stores power for an",
+     "color": 11184810
+    },
+    {
+     "text": "Wireless Energy Point to use.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Capacitor",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "10240 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_TESSERACT": {
+   "base": "PURPUR_BLOCK",
+   "name": {
+    "text": "Tesseract",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Tesseract",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Transfers Items and Energy Wirelessly",
+     "color": 11184810
+    },
+    {
+     "text": "These are even 2-way!",
+     "color": 11184810
+    },
+    {
+     "text": "Right Click on another Tesseract to connect!",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "End Game Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "65535 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_WIRELESS_ITEM_INPUT": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Wireless Item Input",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Wireless Item Input",
+    "color": 16755200
+   },
+   "texture": "abb55560c695d976b346e188d3df2bcd8c5aa32b933141a9715c42f64cb6cee",
+   "lore_en": [
+    {
+     "text": "Transfers Items Wirelessly",
+     "color": 11184810
+    },
+    {
+     "text": "to Wireless Item Output",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "8 J per stack of items",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_WIRELESS_ITEM_OUTPUT": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Wireless Item Output",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Wireless Item Output",
+    "color": 16755200
+   },
+   "texture": "c510d9b61ca333d2946c61a26cb17e374d4adb573b46afdebaf89f65ba5d4ae2",
+   "lore_en": [
+    {
+     "text": "Transfer Items Wirelessly",
+     "color": 11184810
+    },
+    {
+     "text": "from Wireless Item Input",
+     "color": 11184810
+    },
+    {
+     "text": "Right Click on the Wireless Item Input to connect!",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "8 J per stack of items",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_EXTERNAL_HEATER": {
+   "base": "BRICKS",
+   "name": {
+    "text": "External Heater",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "External Heater",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Externally heats Furnaces, Blast Furnaces,",
+     "color": 11184810
+    },
+    {
+     "text": "and Smokers.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "2048 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J per heated block",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_GROWTH_CHAMBER": {
+   "base": "GREEN_STAINED_GLASS",
+   "name": {
+    "text": "Growth Chamber",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Growth Chamber",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Automatically grows plants.",
+     "color": 11184810
+    },
+    {
+     "text": "Its like a small greenhouse!",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "32 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_GROWTH_CHAMBER_OCEAN": {
+   "base": "CYAN_STAINED_GLASS",
+   "name": {
+    "text": "Ocean Growth Chamber",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Ocean Growth Chamber",
+    "color": 5636095
+   },
+   "lore_en": [
+    {
+     "text": "Automatically grows water plants.",
+     "color": 11184810
+    },
+    {
+     "text": "Can revive dead coral!",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "32 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_GROWTH_CHAMBER_NETHER": {
+   "base": "RED_STAINED_GLASS",
+   "name": {
+    "text": "Nether Growth Chamber",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Nether Growth Chamber",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": "Automatically grows nether plants.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "32 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_GROWTH_CHAMBER_END": {
+   "base": "MAGENTA_STAINED_GLASS",
+   "name": {
+    "text": "End Growth Chamber",
+    "color": 16733695
+   },
+   "name_en": {
+    "text": "End Growth Chamber",
+    "color": 16733695
+   },
+   "lore_en": [
+    {
+     "text": "Automatically grows chorus flowers.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "512 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "32 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_GROWTH_CHAMBER_MK2": {
+   "base": "LIME_STAINED_GLASS",
+   "name": {
+    "text": "Growth Chamber MK2",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Growth Chamber MK2",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Automatically grows plants.",
+     "color": 11184810
+    },
+    {
+     "text": "Its like a small greenhouse!",
+     "color": 11184810
+    },
+    {
+     "text": "3x production.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ Speed x3",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN": {
+   "base": "LIGHT_BLUE_STAINED_GLASS",
+   "name": {
+    "text": "Ocean Growth Chamber MK2",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Ocean Growth Chamber MK2",
+    "color": 5636095
+   },
+   "lore_en": [
+    {
+     "text": "Automatically grows water plants.",
+     "color": 11184810
+    },
+    {
+     "text": "Can revive dead coral!",
+     "color": 11184810
+    },
+    {
+     "text": "3x production.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ Speed x3",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_GROWTH_CHAMBER_MK2_NETHER": {
+   "base": "RED_STAINED_GLASS",
+   "name": {
+    "text": "Nether Growth Chamber MK2",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Nether Growth Chamber MK2",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": "Automatically grows nether plants.",
+     "color": 11184810
+    },
+    {
+     "text": "3x production.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ Speed x3",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "DYNATECH_GROWTH_CHAMBER_MK2_END": {
+   "base": "PURPLE_STAINED_GLASS",
+   "name": {
+    "text": "End Growth Chamber MK2",
+    "color": 16733695
+   },
+   "name_en": {
+    "text": "End Growth Chamber MK2",
+    "color": 16733695
+   },
+   "lore_en": [
+    {
+     "text": "Automatically grows chorus flowers.",
+     "color": 11184810
+    },
+    {
+     "text": "3x production.",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Medium Machine",
+     "color": 5592405
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ Speed x3",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "1024 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "⇨ ",
+       "color": 5592405
+      },
+      {
+       "text": "⚡ ",
+       "color": 16777045
+      },
+      {
+       "text": "128 J/s",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunItem"
+  }
+ },
+ "groups": {
+  "dynatech_materials": {
+   "key": "dynatech_materials",
+   "name": {
+    "text": "DynaTech Materials",
+    "color": 16755200
+   },
+   "icon": {
+    "sf": "DYNATECH_STAR_DUST"
+   }
+  },
+  "dynatech_tools": {
+   "key": "dynatech_tools",
+   "name": {
+    "text": "DynaTech Tools & Gadgets",
+    "color": 16755200
+   },
+   "icon": {
+    "sf": "DYNATECH_PICNIC_BASKET"
+   }
+  },
+  "dynatech_machines": {
+   "key": "dynatech_machines",
+   "name": {
+    "text": "DynaTech Machines",
+    "color": 16755200
+   },
+   "icon": {
+    "sf": "DYNATECH_GROWTH_CHAMBER"
+   }
+  },
+  "dynatech_generators": {
+   "key": "dynatech_generators",
+   "name": {
+    "text": "DynaTech Generators",
+    "color": 5636095
+   },
+   "icon": {
+    "sf": "DYNATECH_STARDUST_GENERATOR"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "item": "STICK"
+    },
+    {
+     "item": "OAK_LOG"
+    },
+    {
+     "item": "STICK"
+    },
+    {
+     "item": "OAK_LOG"
+    },
+    {
+     "item": "REDSTONE_BLOCK"
+    },
+    {
+     "item": "OAK_LOG"
+    },
+    {
+     "item": "STICK"
+    },
+    {
+     "item": "OAK_LOG"
+    },
+    {
+     "item": "STICK"
+    }
+   ],
+   "out": "DYNATECH_WOOD_MACHINE_CORE"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "item": "BRICK"
+    },
+    {
+     "item": "STONE"
+    },
+    {
+     "item": "BRICK"
+    },
+    {
+     "item": "STONE"
+    },
+    {
+     "sf": "DYNATECH_WOOD_MACHINE_CORE"
+    },
+    {
+     "item": "STONE"
+    },
+    {
+     "item": "BRICK"
+    },
+    {
+     "item": "STONE"
+    },
+    {
+     "item": "BRICK"
+    }
+   ],
+   "out": "DYNATECH_STONE_MACHINE_CORE"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "sf": "DYNATECH_STONE_MACHINE_CORE"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "item": "IRON_INGOT"
+    }
+   ],
+   "out": "DYNATECH_IRON_MACHINE_CORE"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "item": "DIAMOND"
+    },
+    {
+     "item": "DIAMOND_BLOCK"
+    },
+    {
+     "item": "DIAMOND"
+    },
+    {
+     "item": "DIAMOND_BLOCK"
+    },
+    {
+     "sf": "DYNATECH_IRON_MACHINE_CORE"
+    },
+    {
+     "item": "DIAMOND_BLOCK"
+    },
+    {
+     "item": "DIAMOND"
+    },
+    {
+     "item": "DIAMOND_BLOCK"
+    },
+    {
+     "item": "DIAMOND"
+    }
+   ],
+   "out": "DYNATECH_DIAMOND_MACHINE_CORE"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "item": "ENCHANTED_BOOK"
+    },
+    {
+     "item": "CRYING_OBSIDIAN"
+    },
+    {
+     "item": "ENCHANTED_BOOK"
+    },
+    {
+     "item": "CRYING_OBSIDIAN"
+    },
+    {
+     "sf": "DYNATECH_DIAMOND_MACHINE_CORE"
+    },
+    {
+     "item": "CRYING_OBSIDIAN"
+    },
+    {
+     "item": "ENCHANTED_BOOK"
+    },
+    {
+     "item": "CRYING_OBSIDIAN"
+    },
+    {
+     "item": "ENCHANTED_BOOK"
+    }
+   ],
+   "out": "DYNATECH_ENCHANTED_MACHINE_CORE"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "sf": "LEAD_INGOT"
+    },
+    {
+     "sf": "MAGIC_LUMP_1"
+    },
+    {
+     "sf": "LEAD_INGOT"
+    },
+    {
+     "sf": "MAGIC_LUMP_1"
+    },
+    {
+     "item": "REDSTONE_BLOCK"
+    },
+    {
+     "sf": "MAGIC_LUMP_1"
+    },
+    {
+     "sf": "LEAD_INGOT"
+    },
+    {
+     "sf": "MAGIC_LUMP_1"
+    },
+    {
+     "sf": "LEAD_INGOT"
+    }
+   ],
+   "out": "DYNATECH_ANCIENT_MACHINE_CORE"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "sf": "REDSTONE_ALLOY"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "sf": "REDSTONE_ALLOY"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "sf": "BATTERY"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_IRON_MACHINE_CORE"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    }
+   ],
+   "out": "DYNATECH_ENERGY_STORAGE_COMPONENT"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "sf": "REDSTONE_ALLOY"
+    },
+    {
+     "item": "PINK_CONCRETE"
+    },
+    {
+     "sf": "REDSTONE_ALLOY"
+    },
+    {
+     "sf": "COPPER_WIRE"
+    },
+    {
+     "sf": "DYNATECH_IRON_MACHINE_CORE"
+    },
+    {
+     "sf": "COPPER_WIRE"
+    },
+    {
+     "sf": "REDSTONE_ALLOY"
+    },
+    {
+     "item": "PINK_CONCRETE"
+    },
+    {
+     "sf": "REDSTONE_ALLOY"
+    }
+   ],
+   "out": "DYNATECH_ENERGY_INPUT_COMPONENT"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "sf": "REDSTONE_ALLOY"
+    },
+    {
+     "item": "LIGHT_BLUE_CONCRETE"
+    },
+    {
+     "sf": "REDSTONE_ALLOY"
+    },
+    {
+     "sf": "COPPER_WIRE"
+    },
+    {
+     "sf": "DYNATECH_IRON_MACHINE_CORE"
+    },
+    {
+     "sf": "COPPER_WIRE"
+    },
+    {
+     "sf": "REDSTONE_ALLOY"
+    },
+    {
+     "item": "LIGHT_BLUE_CONCRETE"
+    },
+    {
+     "sf": "REDSTONE_ALLOY"
+    }
+   ],
+   "out": "DYNATECH_ENERGY_OUTPUT_COMPONENT"
+  },
+  {
+   "type": "BLOCK_DROP",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "DYNATECH_WIND_MILL"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_DEGRADED_WIND_MILL"
+  },
+  {
+   "type": "BLOCK_DROP",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "DYNATECH_WIND_MILL_2"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_DEGRADED_WIND_MILL_2"
+  },
+  {
+   "type": "BLOCK_DROP",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "DYNATECH_WATER_MILL"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_DEGRADED_WATER_MILL"
+  },
+  {
+   "type": "BLOCK_DROP",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "DYNATECH_WATER_MILL_2"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_DEGRADED_WATER_MILL_2"
+  },
+  {
+   "type": "BLOCK_DROP",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "DYNATECH_EGG_MILL"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_DEGRADED_EGG_MILL"
+  },
+  {
+   "type": "BLOCK_DROP",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "DYNATECH_EGG_MILL_2"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_DEGRADED_EGG_MILL_2"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_WOOD_MACHINE_CORE"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    {
+     "sf": "DYNATECH_ENERGY_STORAGE_COMPONENT"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_ENERGY_OUTPUT_COMPONENT"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    }
+   ],
+   "out": "DYNATECH_WATER_MILL"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_generators",
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    {
+     "sf": "DYNATECH_DEGRADED_WATER_MILL"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    }
+   ],
+   "out": "DYNATECH_WATER_MILL"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_STONE_MACHINE_CORE"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    {
+     "sf": "DYNATECH_WATER_MILL"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_WATER_MILL"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    }
+   ],
+   "out": "DYNATECH_WATER_MILL_2"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_generators",
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    {
+     "sf": "DYNATECH_DEGRADED_WATER_MILL_2"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    }
+   ],
+   "out": "DYNATECH_WATER_MILL_2"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_generators",
+   "grid": [
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    {
+     "sf": "DYNATECH_WOOD_MACHINE_CORE"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    {
+     "sf": "DYNATECH_ENERGY_STORAGE_COMPONENT"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    {
+     "sf": "DYNATECH_ENERGY_OUTPUT_COMPONENT"
+    }
+   ],
+   "out": "DYNATECH_WIND_MILL"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_generators",
+   "grid": [
+    null,
+    {
+     "item": "IRON_INGOT"
+    },
+    null,
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "sf": "DYNATECH_DEGRADED_WIND_MILL"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_BLOCK"
+    }
+   ],
+   "out": "DYNATECH_WIND_MILL"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_generators",
+   "grid": [
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    {
+     "sf": "DYNATECH_STONE_MACHINE_CORE"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    {
+     "sf": "DYNATECH_WIND_MILL"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    {
+     "sf": "DYNATECH_WIND_MILL"
+    }
+   ],
+   "out": "DYNATECH_WIND_MILL_2"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_generators",
+   "grid": [
+    null,
+    {
+     "item": "IRON_INGOT"
+    },
+    null,
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "sf": "DYNATECH_DEGRADED_WIND_MILL_2"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "item": "IRON_INGOT"
+    },
+    {
+     "item": "IRON_BLOCK"
+    }
+   ],
+   "out": "DYNATECH_WIND_MILL_2"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "ENDER_LUMP_3"
+    },
+    {
+     "sf": "MAGIC_LUMP_3"
+    },
+    {
+     "sf": "ENDER_LUMP_3"
+    },
+    {
+     "item": "DRAGON_EGG"
+    },
+    {
+     "sf": "DYNATECH_ENERGY_STORAGE_COMPONENT"
+    },
+    {
+     "item": "DRAGON_EGG"
+    },
+    {
+     "sf": "ENDER_LUMP_3"
+    },
+    {
+     "sf": "MAGIC_LUMP_3"
+    },
+    {
+     "sf": "ENDER_LUMP_3"
+    }
+   ],
+   "out": "DYNATECH_EGG_MILL"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "ENDER_LUMP_3"
+    },
+    {
+     "sf": "MAGIC_LUMP_3"
+    },
+    {
+     "sf": "ENDER_LUMP_3"
+    },
+    {
+     "item": "DRAGON_EGG"
+    },
+    {
+     "sf": "DYNATECH_DEGRADED_EGG_MILL"
+    },
+    {
+     "item": "DRAGON_EGG"
+    },
+    {
+     "sf": "ENDER_LUMP_3"
+    },
+    {
+     "sf": "MAGIC_LUMP_3"
+    },
+    {
+     "sf": "ENDER_LUMP_3"
+    }
+   ],
+   "out": "DYNATECH_EGG_MILL"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "ENDER_LUMP_3"
+    },
+    {
+     "sf": "MAGIC_LUMP_3"
+    },
+    {
+     "sf": "ENDER_LUMP_3"
+    },
+    {
+     "item": "DRAGON_EGG"
+    },
+    {
+     "sf": "DYNATECH_EGG_MILL"
+    },
+    {
+     "item": "DRAGON_EGG"
+    },
+    {
+     "sf": "ENDER_LUMP_3"
+    },
+    {
+     "sf": "MAGIC_LUMP_3"
+    },
+    {
+     "sf": "ENDER_LUMP_3"
+    }
+   ],
+   "out": "DYNATECH_EGG_MILL_2"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "ENDER_LUMP_3"
+    },
+    {
+     "sf": "MAGIC_LUMP_3"
+    },
+    {
+     "sf": "ENDER_LUMP_3"
+    },
+    {
+     "item": "DRAGON_EGG"
+    },
+    {
+     "sf": "DYNATECH_DEGRADED_EGG_MILL_2"
+    },
+    {
+     "item": "DRAGON_EGG"
+    },
+    {
+     "sf": "ENDER_LUMP_3"
+    },
+    {
+     "sf": "MAGIC_LUMP_3"
+    },
+    {
+     "sf": "ENDER_LUMP_3"
+    }
+   ],
+   "out": "DYNATECH_EGG_MILL_2"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "item": "DIAMOND_AXE"
+    },
+    {
+     "sf": "DYNATECH_ANCIENT_MACHINE_CORE"
+    },
+    {
+     "item": "DIAMOND_AXE"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    }
+   ],
+   "out": "DYNATECH_DURABILITY_GENERATOR"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "ALUMINUM_BRASS_INGOT"
+    },
+    {
+     "sf": "ALUMINUM_BRASS_INGOT"
+    },
+    {
+     "sf": "ALUMINUM_BRASS_INGOT"
+    },
+    {
+     "sf": "LEAD_DUST"
+    },
+    {
+     "sf": "SMALL_CAPACITOR"
+    },
+    {
+     "sf": "LEAD_DUST"
+    },
+    {
+     "item": "CAMPFIRE"
+    },
+    {
+     "item": "CAMPFIRE"
+    },
+    {
+     "item": "CAMPFIRE"
+    }
+   ],
+   "out": "DYNATECH_FOOD_GENERATOR"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "item": "FIRE_CHARGE"
+    },
+    {
+     "item": "FIRE_CHARGE"
+    },
+    {
+     "item": "FIRE_CHARGE"
+    },
+    null,
+    {
+     "sf": "NUCLEAR_REACTOR"
+    },
+    null,
+    {
+     "sf": "DYNATECH_ADVANCED_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_ANCIENT_MACHINE_CORE"
+    },
+    {
+     "sf": "DYNATECH_ADVANCED_MACHINE_SCRAP"
+    }
+   ],
+   "out": "DYNATECH_STARDUST_GENERATOR"
+  },
+  {
+   "type": "SMELTERY",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "IRON_DUST"
+    },
+    {
+     "sf": "ZINC_DUST"
+    },
+    {
+     "sf": "CARBON"
+    },
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_STAINLESS_STEEL_INGOT"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_materials",
+   "grid": [
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    null
+   ],
+   "out": "DYNATECH_STAINLESS_STEEL_ROTOR"
+  },
+  {
+   "type": "DYNATECH_COAL_COKE_OVEN",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "COAL"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_COAL_COKE"
+  },
+  {
+   "type": "DYNATECH_COAL_COKE_OVEN",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "OAK_LOG"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "CHARCOAL"
+   }
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "dynatech_materials",
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "BEE"
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_BEE"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "SYNTHETIC_SAPPHIRE"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "SYNTHETIC_SAPPHIRE"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "DYNATECH_ANCIENT_MACHINE_CORE"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    }
+   ],
+   "out": "DYNATECH_ROBOTIC_BEE"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_ADVANCED_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "GOLD_24K_BLOCK"
+    },
+    {
+     "sf": "DYNATECH_ANCIENT_MACHINE_CORE"
+    },
+    {
+     "sf": "GOLD_24K_BLOCK"
+    }
+   ],
+   "out": "DYNATECH_ADVANCED_ROBOTIC_BEE"
+  },
+  {
+   "type": "GRIND_STONE",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "sf": "PROGRAMMABLE_ANDROID"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_MACHINE_SCRAP",
+   "outCount": 8
+  },
+  {
+   "type": "GRIND_STONE",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "sf": "PROGRAMMABLE_ANDROID_2"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_ADVANCED_MACHINE_SCRAP",
+   "outCount": 8
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "dynatech_materials",
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "VEX"
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_VEX_GEM"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_materials",
+   "grid": [
+    null,
+    {
+     "sf": "SYNTHETIC_SAPPHIRE"
+    },
+    null,
+    {
+     "item": "PHANTOM_MEMBRANE"
+    },
+    {
+     "sf": "MAGIC_LUMP_3"
+    },
+    {
+     "item": "PHANTOM_MEMBRANE"
+    },
+    {
+     "sf": "DYNATECH_STAR_DUST"
+    },
+    {
+     "sf": "DYNATECH_STAR_DUST"
+    },
+    {
+     "sf": "DYNATECH_STAR_DUST"
+    }
+   ],
+   "out": "DYNATECH_VEX_GEM"
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "dynatech_materials",
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "VEX"
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_GHOSTLY_ESSENCE"
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER"
+    },
+    {
+     "item": "WITHER_ROSE"
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    }
+   ],
+   "out": "DYNATECH_TESSERACTING_OBJECT"
+  },
+  {
+   "type": "GRIND_STONE",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "item": "NETHER_STAR"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_STAR_DUST"
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "item": "CALCITE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_LIVINGROCK"
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_materials",
+   "grid": [
+    {
+     "item": "DARK_OAK_LOG"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_LIVINGWOOD"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_tools",
+   "grid": [
+    {
+     "item": "STRING"
+    },
+    {
+     "item": "IRON_BARS"
+    },
+    {
+     "item": "STRING"
+    },
+    {
+     "item": "IRON_BARS"
+    },
+    {
+     "sf": "DYNATECH_IRON_MACHINE_CORE"
+    },
+    {
+     "item": "IRON_BARS"
+    },
+    {
+     "item": "STRING"
+    },
+    {
+     "item": "IRON_BARS"
+    },
+    {
+     "item": "STRING"
+    }
+   ],
+   "out": "DYNATECH_INVENTORY_FILTER"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_tools",
+   "grid": [
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "FOOD_FABRICATOR"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    },
+    {
+     "sf": "PLASTIC_SHEET"
+    }
+   ],
+   "out": "DYNATECH_ELECTRICAL_STIMULATOR"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_tools",
+   "grid": [
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "item": "BOOK"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    null
+   ],
+   "out": "DYNATECH_RECIPE_BOOK"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_tools",
+   "grid": [
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    }
+   ],
+   "out": "DYNATECH_AUTO_OUTPUT_UPGRADE"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_tools",
+   "grid": [
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "item": "HOPPER"
+    },
+    {
+     "item": "HOPPER"
+    },
+    {
+     "item": "HOPPER"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    }
+   ],
+   "out": "DYNATECH_AUTO_INPUT_UPGRADE"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_tools",
+   "grid": [
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "item": "BUCKET"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "item": "BUCKET"
+    },
+    {
+     "item": "BUCKET"
+    },
+    {
+     "item": "BUCKET"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "item": "BUCKET"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    }
+   ],
+   "out": "DYNATECH_LIQUID_TANK"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_tools",
+   "grid": [
+    {
+     "sf": "CLOTH"
+    },
+    {
+     "sf": "CLOTH"
+    },
+    {
+     "sf": "CLOTH"
+    },
+    {
+     "item": "BAMBOO"
+    },
+    {
+     "sf": "COOLER"
+    },
+    {
+     "item": "BAMBOO"
+    },
+    {
+     "sf": "HEATING_COIL"
+    },
+    {
+     "item": "BAMBOO"
+    },
+    {
+     "sf": "COOLING_UNIT"
+    }
+   ],
+   "out": "DYNATECH_PICNIC_BASKET"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_tools",
+   "grid": [
+    {
+     "item": "CRYING_OBSIDIAN"
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER"
+    },
+    {
+     "item": "CRYING_OBSIDIAN"
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER"
+    },
+    {
+     "sf": "DYNATECH_PICNIC_BASKET"
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER"
+    },
+    {
+     "item": "CRYING_OBSIDIAN"
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER"
+    },
+    {
+     "item": "CRYING_OBSIDIAN"
+    }
+   ],
+   "out": "DYNATECH_SOUL_BOUND_PICNIC_BASKET"
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "dynatech_tools",
+   "grid": [
+    {
+     "item": "NETHERITE_INGOT"
+    },
+    {
+     "sf": "NUCLEAR_REACTOR"
+    },
+    {
+     "item": "NETHERITE_INGOT"
+    },
+    {
+     "sf": "GOLD_24K_BLOCK"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "GOLD_24K_BLOCK"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_ROTOR"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    }
+   ],
+   "out": "DYNATECH_ANGEL_GEM"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_tools",
+   "grid": [
+    {
+     "item": "WHITE_WOOL"
+    },
+    {
+     "item": "WHITE_WOOL"
+    },
+    {
+     "item": "WHITE_WOOL"
+    },
+    {
+     "item": "WHITE_WOOL"
+    },
+    {
+     "sf": "BATTERY"
+    },
+    {
+     "item": "WHITE_WOOL"
+    },
+    null,
+    {
+     "item": "STICK"
+    },
+    null
+   ],
+   "out": "DYNATECH_SCOOP"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_tools",
+   "grid": [
+    null,
+    null,
+    {
+     "sf": "GOLD_24K_BLOCK"
+    },
+    {
+     "sf": "BRONZE_INGOT"
+    },
+    {
+     "item": "BLAZE_ROD"
+    },
+    null,
+    {
+     "sf": "SYNTHETIC_SAPPHIRE"
+    },
+    {
+     "sf": "BRONZE_INGOT"
+    },
+    null
+   ],
+   "out": "DYNATECH_DIMENSIONAL_HOME"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_tools",
+   "grid": [
+    {
+     "sf": "COBALT_PICKAXE"
+    },
+    {
+     "item": "NETHER_STAR"
+    },
+    {
+     "sf": "COBALT_PICKAXE"
+    },
+    {
+     "item": "NETHER_STAR"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "item": "NETHER_STAR"
+    },
+    {
+     "sf": "COBALT_PICKAXE"
+    },
+    {
+     "item": "NETHER_STAR"
+    },
+    {
+     "sf": "COBALT_PICKAXE"
+    }
+   ],
+   "out": "DYNATECH_ITEM_BAND_HASTE"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_tools",
+   "grid": [
+    {
+     "item": "GOLDEN_CARROT"
+    },
+    {
+     "item": "NETHER_STAR"
+    },
+    {
+     "item": "GOLDEN_CARROT"
+    },
+    {
+     "item": "NETHER_STAR"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "item": "NETHER_STAR"
+    },
+    {
+     "item": "GOLDEN_CARROT"
+    },
+    {
+     "item": "NETHER_STAR"
+    },
+    {
+     "item": "GOLDEN_CARROT"
+    }
+   ],
+   "out": "DYNATECH_ITEM_BAND_HEALTH"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_tools",
+   "grid": [
+    null,
+    {
+     "sf": "DYNATECH_TESSERACTING_OBJECT"
+    },
+    null,
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    null,
+    null,
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    null
+   ],
+   "out": "DYNATECH_TESSERACT_BINDER"
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "dynatech_tools",
+   "grid": [
+    {
+     "item": "SOUL_SAND"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "item": "SOUL_SAND"
+    },
+    {
+     "item": "WITHER_SKELETON_SKULL"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "item": "WITHER_SKELETON_SKULL"
+    },
+    {
+     "item": "SOUL_SAND"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "item": "SOUL_SAND"
+    }
+   ],
+   "out": "DYNATECH_WITHER_SKELETON_GOLEM"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "BRICKS"
+    },
+    {
+     "item": "SMOKER"
+    },
+    {
+     "item": "BRICKS"
+    },
+    {
+     "item": "BRICKS"
+    },
+    {
+     "sf": "DYNATECH_IRON_MACHINE_CORE"
+    },
+    {
+     "item": "BRICKS"
+    },
+    {
+     "item": "BRICKS"
+    },
+    {
+     "item": "FIRE_CHARGE"
+    },
+    {
+     "item": "BRICKS"
+    }
+   ],
+   "out": "DYNATECH_COAL_COKE_OVEN"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "BRICK"
+    },
+    {
+     "item": "SMOKER"
+    },
+    {
+     "item": "BRICK"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "ELECTRIC_FURNACE"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "item": "TERRACOTTA"
+    },
+    {
+     "item": "TERRACOTTA"
+    },
+    {
+     "item": "TERRACOTTA"
+    }
+   ],
+   "out": "DYNATECH_AUTO_KITCHEN"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "BRICK"
+    },
+    {
+     "sf": "ELECTRIC_FURNACE"
+    },
+    {
+     "item": "BRICK"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "GOLD_24K_BLOCK"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "item": "TERRACOTTA"
+    },
+    {
+     "item": "TERRACOTTA"
+    },
+    {
+     "item": "TERRACOTTA"
+    }
+   ],
+   "out": "DYNATECH_KITCHEN_AUTO_CRAFTER"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "HARDENED_GLASS"
+    },
+    {
+     "sf": "TREE_GROWTH_ACCELERATOR"
+    },
+    {
+     "sf": "HARDENED_GLASS"
+    },
+    {
+     "item": "BONE_BLOCK"
+    },
+    {
+     "item": "GRASS_BLOCK"
+    },
+    {
+     "item": "BONE_BLOCK"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "CROP_GROWTH_ACCELERATOR_2"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    }
+   ],
+   "out": "DYNATECH_GROWTH_CHAMBER"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "sf": "DYNATECH_GROWTH_CHAMBER"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "item": "GRASS_BLOCK"
+    },
+    {
+     "item": "LIME_STAINED_GLASS"
+    },
+    {
+     "item": "SAND"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "sf": "DYNATECH_GROWTH_CHAMBER"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    }
+   ],
+   "out": "DYNATECH_GROWTH_CHAMBER_MK2"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "HARDENED_GLASS"
+    },
+    {
+     "item": "MAGENTA_STAINED_GLASS"
+    },
+    {
+     "sf": "HARDENED_GLASS"
+    },
+    {
+     "item": "PURPUR_BLOCK"
+    },
+    {
+     "item": "CHORUS_FLOWER"
+    },
+    {
+     "item": "END_STONE"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_GROWTH_CHAMBER"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    }
+   ],
+   "out": "DYNATECH_GROWTH_CHAMBER_END"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "sf": "DYNATECH_GROWTH_CHAMBER_END"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "item": "PURPUR_PILLAR"
+    },
+    {
+     "item": "PURPLE_STAINED_GLASS"
+    },
+    {
+     "item": "END_STONE_BRICKS"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "sf": "DYNATECH_GROWTH_CHAMBER_END"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    }
+   ],
+   "out": "DYNATECH_GROWTH_CHAMBER_MK2_END"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "HARDENED_GLASS"
+    },
+    {
+     "item": "RED_STAINED_GLASS"
+    },
+    {
+     "sf": "HARDENED_GLASS"
+    },
+    {
+     "item": "CRIMSON_NYLIUM"
+    },
+    {
+     "item": "SOUL_SAND"
+    },
+    {
+     "item": "WARPED_NYLIUM"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_GROWTH_CHAMBER"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    }
+   ],
+   "out": "DYNATECH_GROWTH_CHAMBER_NETHER"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "sf": "DYNATECH_GROWTH_CHAMBER_NETHER"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "item": "CRIMSON_NYLIUM"
+    },
+    {
+     "item": "SOUL_SAND"
+    },
+    {
+     "item": "WARPED_NYLIUM"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "sf": "DYNATECH_GROWTH_CHAMBER_NETHER"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    }
+   ],
+   "out": "DYNATECH_GROWTH_CHAMBER_MK2_NETHER"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "HARDENED_GLASS"
+    },
+    {
+     "item": "CYAN_STAINED_GLASS"
+    },
+    {
+     "sf": "HARDENED_GLASS"
+    },
+    {
+     "item": "WATER_BUCKET"
+    },
+    {
+     "item": "SAND"
+    },
+    {
+     "item": "WATER_BUCKET"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_GROWTH_CHAMBER"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    }
+   ],
+   "out": "DYNATECH_GROWTH_CHAMBER_OCEAN"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "sf": "DYNATECH_GROWTH_CHAMBER_OCEAN"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "item": "GRAVEL"
+    },
+    {
+     "item": "LIGHT_BLUE_STAINED_GLASS"
+    },
+    {
+     "item": "DIRT"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "sf": "DYNATECH_GROWTH_CHAMBER_OCEAN"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    }
+   ],
+   "out": "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "item": "DIAMOND_BLOCK"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "BIG_CAPACITOR"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    }
+   ],
+   "out": "DYNATECH_ANTIGRAVITY_BUBBLE"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    null,
+    {
+     "sf": "HARDENED_METAL_INGOT"
+    },
+    null,
+    {
+     "item": "WATER_BUCKET"
+    },
+    {
+     "sf": "DYNATECH_ANCIENT_MACHINE_CORE"
+    },
+    {
+     "item": "LAVA_BUCKET"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "item": "CRYING_OBSIDIAN"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    }
+   ],
+   "out": "DYNATECH_WEATHER_CONTROLLER"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "BREWING_STAND"
+    },
+    null,
+    {
+     "item": "BREWING_STAND"
+    },
+    {
+     "item": "IRON_BARS"
+    },
+    {
+     "sf": "DYNATECH_ANCIENT_MACHINE_CORE"
+    },
+    {
+     "item": "IRON_BARS"
+    },
+    {
+     "sf": "FERROSILICON"
+    },
+    {
+     "sf": "FERROSILICON"
+    },
+    {
+     "sf": "FERROSILICON"
+    }
+   ],
+   "out": "DYNATECH_POTION_SPRINKLER"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "IRON_SWORD"
+    },
+    {
+     "item": "IRON_SWORD"
+    },
+    {
+     "item": "IRON_SWORD"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "item": "OAK_LOG"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "ZINC_INGOT"
+    },
+    {
+     "sf": "ZINC_INGOT"
+    },
+    {
+     "sf": "ZINC_INGOT"
+    }
+   ],
+   "out": "DYNATECH_BARBED_WIRE"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "HARDENED_METAL_INGOT"
+    },
+    {
+     "sf": "SYNTHETIC_DIAMOND"
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT"
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT"
+    },
+    {
+     "item": "BEEHIVE"
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_ADVANCED_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_ADVANCED_MACHINE_SCRAP"
+    }
+   ],
+   "out": "DYNATECH_MATERIAL_HIVE"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    null,
+    {
+     "sf": "GPS_TRANSMITTER"
+    },
+    null,
+    {
+     "sf": "GOLD_24K"
+    },
+    {
+     "sf": "CHARGING_BENCH"
+    },
+    {
+     "sf": "GOLD_24K"
+    },
+    null,
+    {
+     "sf": "SMALL_CAPACITOR"
+    },
+    null
+   ],
+   "out": "DYNATECH_WIRELESS_CHARGER"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "HARDENED_GLASS"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "HARDENED_GLASS"
+    },
+    {
+     "item": "BONE_BLOCK"
+    },
+    null,
+    {
+     "item": "BONE_BLOCK"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "item": "SHEARS"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    }
+   ],
+   "out": "DYNATECH_SEED_PLUCKER"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "BLANK_RUNE"
+    },
+    {
+     "sf": "DYNATECH_ANCIENT_MACHINE_CORE"
+    },
+    {
+     "sf": "BLANK_RUNE"
+    },
+    {
+     "sf": "REINFORCED_CLOTH"
+    },
+    {
+     "item": "ENCHANTING_TABLE"
+    },
+    {
+     "sf": "REINFORCED_CLOTH"
+    },
+    null,
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN"
+    },
+    null
+   ],
+   "out": "DYNATECH_BANDAID_MANAGER"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "ANCIENT_RUNE_ENDER"
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER"
+    },
+    {
+     "sf": "ANCIENT_RUNE_ENDER"
+    },
+    {
+     "sf": "MAGIC_LUMP_3"
+    },
+    {
+     "item": "WITHER_ROSE"
+    },
+    {
+     "sf": "MAGIC_LUMP_3"
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT"
+    }
+   ],
+   "out": "DYNATECH_ORECHID"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "DYNATECH_ADVANCED_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_WIRELESS_CHARGER"
+    },
+    {
+     "sf": "DYNATECH_ADVANCED_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_WIRELESS_CHARGER"
+    },
+    {
+     "sf": "BIG_CAPACITOR"
+    },
+    {
+     "sf": "DYNATECH_WIRELESS_CHARGER"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    },
+    {
+     "sf": "DYNATECH_WIRELESS_CHARGER"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    }
+   ],
+   "out": "DYNATECH_WIRELESS_ENERGY_BANK"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "ENERGY_CONNECTOR"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    },
+    {
+     "sf": "ENERGY_CONNECTOR"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    },
+    {
+     "sf": "DYNATECH_ANCIENT_MACHINE_CORE"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    },
+    {
+     "sf": "ENERGY_CONNECTOR"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    },
+    {
+     "sf": "ENERGY_CONNECTOR"
+    }
+   ],
+   "out": "DYNATECH_WIRELESS_ENERGY_POINT"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "CARGO_NODE_INPUT"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    },
+    {
+     "sf": "CARGO_NODE_INPUT"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    },
+    {
+     "sf": "DYNATECH_ANCIENT_MACHINE_CORE"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    },
+    {
+     "sf": "CARGO_NODE_INPUT"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    },
+    {
+     "sf": "CARGO_NODE_INPUT"
+    }
+   ],
+   "out": "DYNATECH_WIRELESS_ITEM_INPUT"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "DYNATECH_ADVANCED_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    },
+    {
+     "sf": "DYNATECH_ADVANCED_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    },
+    {
+     "sf": "BIG_CAPACITOR"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    },
+    {
+     "sf": "CARGO_NODE_OUTPUT_ADVANCED"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE"
+    },
+    {
+     "sf": "CARGO_NODE_OUTPUT_ADVANCED"
+    }
+   ],
+   "out": "DYNATECH_WIRELESS_ITEM_OUTPUT"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "DYNATECH_TESSERACTING_OBJECT"
+    },
+    {
+     "sf": "DYNATECH_ENCHANTED_MACHINE_CORE"
+    },
+    {
+     "sf": "DYNATECH_TESSERACTING_OBJECT"
+    },
+    {
+     "sf": "DYNATECH_WIRELESS_ENERGY_BANK"
+    },
+    {
+     "sf": "DYNATECH_ENERGY_INPUT_COMPONENT"
+    },
+    {
+     "sf": "DYNATECH_WIRELESS_ENERGY_POINT"
+    },
+    {
+     "sf": "DYNATECH_WIRELESS_ITEM_INPUT"
+    },
+    {
+     "sf": "DYNATECH_ENERGY_OUTPUT_COMPONENT"
+    },
+    {
+     "sf": "DYNATECH_WIRELESS_ITEM_OUTPUT"
+    }
+   ],
+   "out": "DYNATECH_TESSERACT",
+   "outCount": 2
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "item": "OBSERVER"
+    },
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "item": "OBSIDIAN"
+    },
+    {
+     "sf": "ENERGY_REGULATOR"
+    },
+    {
+     "item": "OBSIDIAN"
+    }
+   ],
+   "out": "DYNATECH_EXTERNAL_HEATER"
+  },
+  {
+   "type": "DYNATECH_SEED_PLUCKER",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "WHEAT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "WHEAT_SEEDS"
+   }
+  },
+  {
+   "type": "DYNATECH_SEED_PLUCKER",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "BEETROOT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "BEETROOT_SEEDS"
+   }
+  },
+  {
+   "type": "DYNATECH_SEED_PLUCKER",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "PUMPKIN"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "PUMPKIN_SEEDS"
+   }
+  },
+  {
+   "type": "DYNATECH_SEED_PLUCKER",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "MELON_SLICE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "MELON_SEEDS"
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "STONE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "COAL_ORE",
+    "count": 3
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "STONE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "IRON_ORE",
+    "count": 2
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "STONE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "GOLD_ORE",
+    "count": 2
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "STONE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "COPPER_ORE",
+    "count": 3
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "STONE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "LAPIS_ORE",
+    "count": 3
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "STONE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "REDSTONE_ORE",
+    "count": 3
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "STONE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "DIAMOND_ORE"
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "STONE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "EMERALD_ORE"
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "NETHERRACK"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "NETHER_QUARTZ_ORE",
+    "count": 3
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "NETHERRACK"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "NETHER_GOLD_ORE",
+    "count": 3
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "NETHERRACK"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "ANCIENT_DEBRIS",
+    "count": 3
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "NETHERRACK"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "BASALT",
+    "count": 5
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "NETHERRACK"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "BLACKSTONE",
+    "count": 5
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "DEEPSLATE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "DEEPSLATE_COAL_ORE",
+    "count": 3
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "DEEPSLATE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "DEEPSLATE_IRON_ORE",
+    "count": 2
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "DEEPSLATE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "DEEPSLATE_GOLD_ORE",
+    "count": 2
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "DEEPSLATE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "DEEPSLATE_COPPER_ORE",
+    "count": 3
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "DEEPSLATE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "DEEPSLATE_LAPIS_ORE",
+    "count": 3
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "DEEPSLATE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "DEEPSLATE_REDSTONE_ORE",
+    "count": 3
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "DEEPSLATE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "DEEPSLATE_DIAMOND_ORE"
+   }
+  },
+  {
+   "type": "DYNATECH_ORECHID",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "item": "DEEPSLATE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": {
+    "item": "DEEPSLATE_EMERALD_ORE"
+   }
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "TIN_INGOT"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "sf": "TIN_INGOT"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "sf": "TIN_INGOT"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "sf": "TIN_INGOT"
+    },
+    {
+     "item": "GLASS"
+    },
+    {
+     "sf": "TIN_INGOT"
+    }
+   ],
+   "out": "DYNATECH_FLUID_TANK"
+  },
+  {
+   "type": "INTERACT",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "DYNATECH_FLUID_TANK"
+    },
+    {
+     "item": "LAVA_BUCKET"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_LAVA_BOTTLE"
+  },
+  {
+   "type": "INTERACT",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "DYNATECH_FLUID_TANK"
+    },
+    {
+     "item": "MILK_BUCKET"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_MILK_BOTTLE"
+  },
+  {
+   "type": "INTERACT",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "DYNATECH_FLUID_TANK"
+    },
+    {
+     "item": "HONEY_BLOCK"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_HONEY_BUCKET"
+  },
+  {
+   "type": "INTERACT",
+   "group": "dynatech_machines",
+   "grid": [
+    {
+     "sf": "DYNATECH_FLUID_TANK"
+    },
+    {
+     "item": "POTION"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "DYNATECH_POTION_BUCKET"
+  }
+ ],
+ "researches": [
+  {
+   "key": "dynatech_cores",
+   "id": 4080,
+   "name": "Machine Cores",
+   "cost": 20,
+   "items": [
+    "DYNATECH_WOOD_MACHINE_CORE",
+    "DYNATECH_STONE_MACHINE_CORE",
+    "DYNATECH_IRON_MACHINE_CORE",
+    "DYNATECH_DIAMOND_MACHINE_CORE",
+    "DYNATECH_ENCHANTED_MACHINE_CORE",
+    "DYNATECH_ANCIENT_MACHINE_CORE",
+    "DYNATECH_ENERGY_STORAGE_COMPONENT",
+    "DYNATECH_ENERGY_INPUT_COMPONENT",
+    "DYNATECH_ENERGY_OUTPUT_COMPONENT"
+   ]
+  },
+  {
+   "key": "dynatech_generators",
+   "id": 4081,
+   "name": "Dynamical Generators",
+   "cost": 25,
+   "items": [
+    "DYNATECH_WATER_MILL",
+    "DYNATECH_WATER_MILL_2",
+    "DYNATECH_WIND_MILL",
+    "DYNATECH_WIND_MILL_2",
+    "DYNATECH_EGG_MILL",
+    "DYNATECH_EGG_MILL_2",
+    "DYNATECH_DURABILITY_GENERATOR",
+    "DYNATECH_FOOD_GENERATOR",
+    "DYNATECH_STARDUST_GENERATOR",
+    "DYNATECH_DEGRADED_WATER_MILL",
+    "DYNATECH_DEGRADED_WATER_MILL_2",
+    "DYNATECH_DEGRADED_WIND_MILL",
+    "DYNATECH_DEGRADED_WIND_MILL_2",
+    "DYNATECH_DEGRADED_EGG_MILL",
+    "DYNATECH_DEGRADED_EGG_MILL_2"
+   ]
+  },
+  {
+   "key": "dynatech_materials",
+   "id": 4082,
+   "name": "DynaTech Materials",
+   "cost": 20,
+   "items": [
+    "DYNATECH_STAINLESS_STEEL_INGOT",
+    "DYNATECH_STAINLESS_STEEL_ROTOR",
+    "DYNATECH_COAL_COKE",
+    "DYNATECH_BEE",
+    "DYNATECH_ROBOTIC_BEE",
+    "DYNATECH_ADVANCED_ROBOTIC_BEE",
+    "DYNATECH_MACHINE_SCRAP",
+    "DYNATECH_ADVANCED_MACHINE_SCRAP",
+    "DYNATECH_VEX_GEM",
+    "DYNATECH_GHOSTLY_ESSENCE",
+    "DYNATECH_STAR_DUST",
+    "DYNATECH_TESSERACTING_OBJECT",
+    "DYNATECH_LIVINGROCK",
+    "DYNATECH_LIVINGWOOD"
+   ]
+  },
+  {
+   "key": "dynatech_tools",
+   "id": 4083,
+   "name": "DynaTech Tools",
+   "cost": 20,
+   "items": [
+    "DYNATECH_INVENTORY_FILTER",
+    "DYNATECH_ELECTRICAL_STIMULATOR",
+    "DYNATECH_RECIPE_BOOK",
+    "DYNATECH_AUTO_INPUT_UPGRADE",
+    "DYNATECH_AUTO_OUTPUT_UPGRADE",
+    "DYNATECH_LIQUID_TANK",
+    "DYNATECH_FLUID_TANK",
+    "DYNATECH_PICNIC_BASKET",
+    "DYNATECH_SOUL_BOUND_PICNIC_BASKET",
+    "DYNATECH_SCOOP",
+    "DYNATECH_DIMENSIONAL_HOME",
+    "DYNATECH_ITEM_BAND_HASTE",
+    "DYNATECH_ITEM_BAND_HEALTH",
+    "DYNATECH_TESSERACT_BINDER",
+    "DYNATECH_WITHER_SKELETON_GOLEM"
+   ]
+  },
+  {
+   "key": "dynatech_machines",
+   "id": 4084,
+   "name": "DynaTech Machines",
+   "cost": 30,
+   "items": [
+    "DYNATECH_COAL_COKE_OVEN",
+    "DYNATECH_AUTO_KITCHEN",
+    "DYNATECH_KITCHEN_AUTO_CRAFTER",
+    "DYNATECH_ANTIGRAVITY_BUBBLE",
+    "DYNATECH_WEATHER_CONTROLLER",
+    "DYNATECH_POTION_SPRINKLER",
+    "DYNATECH_BARBED_WIRE",
+    "DYNATECH_MATERIAL_HIVE",
+    "DYNATECH_WIRELESS_CHARGER",
+    "DYNATECH_SEED_PLUCKER",
+    "DYNATECH_BANDAID_MANAGER",
+    "DYNATECH_ORECHID",
+    "DYNATECH_EXTERNAL_HEATER"
+   ]
+  },
+  {
+   "key": "dynatech_wireless",
+   "id": 4085,
+   "name": "Wireless Transmission",
+   "cost": 30,
+   "items": [
+    "DYNATECH_WIRELESS_ENERGY_BANK",
+    "DYNATECH_WIRELESS_ENERGY_POINT",
+    "DYNATECH_WIRELESS_ITEM_INPUT",
+    "DYNATECH_WIRELESS_ITEM_OUTPUT",
+    "DYNATECH_TESSERACT"
+   ]
+  },
+  {
+   "key": "dynatech_growth",
+   "id": 4086,
+   "name": "Growth Chambers",
+   "cost": 25,
+   "items": [
+    "DYNATECH_GROWTH_CHAMBER",
+    "DYNATECH_GROWTH_CHAMBER_OCEAN",
+    "DYNATECH_GROWTH_CHAMBER_NETHER",
+    "DYNATECH_GROWTH_CHAMBER_END",
+    "DYNATECH_GROWTH_CHAMBER_MK2",
+    "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN",
+    "DYNATECH_GROWTH_CHAMBER_MK2_NETHER",
+    "DYNATECH_GROWTH_CHAMBER_MK2_END"
+   ]
+  }
+ ],
+ "electric": {
+  "machineConfig": {
+   "DYNATECH_KITCHEN_AUTO_CRAFTER": {
+    "capacity": 512,
+    "energy": 16,
+    "speed": 1,
+    "class": "EnhancedAutoCrafter"
+   },
+   "DYNATECH_ANTIGRAVITY_BUBBLE": {
+    "capacity": 1024,
+    "energy": 128,
+    "speed": 1,
+    "class": "AntigravityBubble"
+   },
+   "DYNATECH_WEATHER_CONTROLLER": {
+    "capacity": 512,
+    "energy": 32,
+    "speed": 1,
+    "class": "WeatherController"
+   },
+   "DYNATECH_POTION_SPRINKLER": {
+    "capacity": 256,
+    "energy": 32,
+    "speed": 1,
+    "class": "PotionSprinkler"
+   },
+   "DYNATECH_BARBED_WIRE": {
+    "capacity": 1024,
+    "energy": 16,
+    "speed": 1,
+    "class": "BarbedWire"
+   },
+   "DYNATECH_MATERIAL_HIVE": {
+    "capacity": 8192,
+    "energy": 1024,
+    "speed": 1,
+    "class": "MaterialHive"
+   },
+   "DYNATECH_WIRELESS_CHARGER": {
+    "capacity": 1024,
+    "energy": 16,
+    "speed": 1,
+    "class": "WirelessCharger"
+   },
+   "DYNATECH_SEED_PLUCKER": {
+    "capacity": 512,
+    "energy": 32,
+    "speed": 1,
+    "class": "SeedPlucker"
+   },
+   "DYNATECH_BANDAID_MANAGER": {
+    "capacity": 1024,
+    "energy": 48,
+    "speed": 1,
+    "class": "BandaidManager"
+   },
+   "DYNATECH_ORECHID": {
+    "capacity": 16384,
+    "energy": 1024,
+    "speed": 1,
+    "class": "Orechid"
+   },
+   "DYNATECH_WIRELESS_ENERGY_POINT": {
+    "capacity": 5120,
+    "energy": 1024,
+    "speed": 1,
+    "class": "WirelessEnergyPoint"
+   },
+   "DYNATECH_WIRELESS_ITEM_INPUT": {
+    "capacity": 1024,
+    "energy": 8,
+    "speed": 1,
+    "class": "WirelessItemInput"
+   },
+   "DYNATECH_WIRELESS_ITEM_OUTPUT": {
+    "capacity": 1024,
+    "energy": 8,
+    "speed": 1,
+    "class": "WirelessItemOutput"
+   },
+   "DYNATECH_EXTERNAL_HEATER": {
+    "capacity": 2048,
+    "energy": 128,
+    "speed": 1,
+    "class": "FurnaceController"
+   },
+   "DYNATECH_COAL_COKE_OVEN": {
+    "capacity": 64,
+    "energy": 0,
+    "speed": 1,
+    "class": "CokeOven"
+   },
+   "DYNATECH_GROWTH_CHAMBER": {
+    "capacity": 512,
+    "energy": 32,
+    "speed": 1,
+    "class": "CropGrowthAccelerator"
+   },
+   "DYNATECH_GROWTH_CHAMBER_OCEAN": {
+    "capacity": 512,
+    "energy": 32,
+    "speed": 1,
+    "class": "CropGrowthAccelerator"
+   },
+   "DYNATECH_GROWTH_CHAMBER_NETHER": {
+    "capacity": 512,
+    "energy": 32,
+    "speed": 1,
+    "class": "CropGrowthAccelerator"
+   },
+   "DYNATECH_GROWTH_CHAMBER_END": {
+    "capacity": 512,
+    "energy": 32,
+    "speed": 1,
+    "class": "CropGrowthAccelerator"
+   },
+   "DYNATECH_GROWTH_CHAMBER_MK2": {
+    "capacity": 1024,
+    "energy": 128,
+    "speed": 3,
+    "class": "CropGrowthAccelerator"
+   },
+   "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN": {
+    "capacity": 1024,
+    "energy": 128,
+    "speed": 3,
+    "class": "CropGrowthAccelerator"
+   },
+   "DYNATECH_GROWTH_CHAMBER_MK2_NETHER": {
+    "capacity": 1024,
+    "energy": 128,
+    "speed": 3,
+    "class": "CropGrowthAccelerator"
+   },
+   "DYNATECH_GROWTH_CHAMBER_MK2_END": {
+    "capacity": 1024,
+    "energy": 128,
+    "speed": 3,
+    "class": "CropGrowthAccelerator"
+   }
+  },
+  "generators": {
+   "DYNATECH_WATER_MILL": {
+    "kind": "solar",
+    "day": 16,
+    "night": 16,
+    "capacity": 64
+   },
+   "DYNATECH_WATER_MILL_2": {
+    "kind": "solar",
+    "day": 64,
+    "night": 64,
+    "capacity": 256
+   },
+   "DYNATECH_WIND_MILL": {
+    "kind": "solar",
+    "day": 16,
+    "night": 16,
+    "capacity": 256
+   },
+   "DYNATECH_WIND_MILL_2": {
+    "kind": "solar",
+    "day": 64,
+    "night": 64,
+    "capacity": 1024
+   },
+   "DYNATECH_EGG_MILL": {
+    "kind": "solar",
+    "day": 16,
+    "night": 16,
+    "capacity": 64
+   },
+   "DYNATECH_EGG_MILL_2": {
+    "kind": "solar",
+    "day": 64,
+    "night": 64,
+    "capacity": 256
+   },
+   "DYNATECH_DURABILITY_GENERATOR": {
+    "kind": "ChippingGenerator",
+    "production": 8,
+    "capacity": 256
+   },
+   "DYNATECH_FOOD_GENERATOR": {
+    "kind": "CulinaryGenerator",
+    "production": 16,
+    "capacity": 256
+   },
+   "DYNATECH_STARDUST_GENERATOR": {
+    "kind": "StardustReactor",
+    "production": 1024,
+    "capacity": 32676
+   }
+  },
+  "capacitors": {
+   "DYNATECH_WIRELESS_ENERGY_BANK": 10240,
+   "DYNATECH_WIRELESS_ENERGY_POINT": 5120,
+   "DYNATECH_TESSERACT": 65535
+  },
+  "fuels": {
+   "ChippingGenerator": [
+    {
+     "item": "WOODEN_SWORD",
+     "seconds": 4
+    },
+    {
+     "item": "WOODEN_PICKAXE",
+     "seconds": 4
+    },
+    {
+     "item": "WOODEN_AXE",
+     "seconds": 4
+    },
+    {
+     "item": "STONE_SWORD",
+     "seconds": 8
+    },
+    {
+     "item": "STONE_PICKAXE",
+     "seconds": 8
+    },
+    {
+     "item": "STONE_AXE",
+     "seconds": 8
+    },
+    {
+     "item": "IRON_SWORD",
+     "seconds": 15
+    },
+    {
+     "item": "IRON_PICKAXE",
+     "seconds": 15
+    },
+    {
+     "item": "IRON_AXE",
+     "seconds": 15
+    },
+    {
+     "item": "GOLDEN_SWORD",
+     "seconds": 10
+    },
+    {
+     "item": "GOLDEN_PICKAXE",
+     "seconds": 10
+    },
+    {
+     "item": "GOLDEN_AXE",
+     "seconds": 10
+    },
+    {
+     "item": "DIAMOND_SWORD",
+     "seconds": 40
+    },
+    {
+     "item": "DIAMOND_PICKAXE",
+     "seconds": 40
+    },
+    {
+     "item": "DIAMOND_AXE",
+     "seconds": 40
+    },
+    {
+     "item": "NETHERITE_SWORD",
+     "seconds": 80
+    },
+    {
+     "item": "NETHERITE_PICKAXE",
+     "seconds": 80
+    },
+    {
+     "item": "NETHERITE_AXE",
+     "seconds": 80
+    },
+    {
+     "item": "BOW",
+     "seconds": 15
+    },
+    {
+     "item": "FISHING_ROD",
+     "seconds": 15
+    },
+    {
+     "item": "SHEARS",
+     "seconds": 8
+    },
+    {
+     "item": "FLINT_AND_STEEL",
+     "seconds": 8
+    }
+   ],
+   "CulinaryGenerator": [
+    {
+     "item": "APPLE",
+     "seconds": 2
+    },
+    {
+     "item": "BREAD",
+     "seconds": 4
+    },
+    {
+     "item": "COOKED_BEEF",
+     "seconds": 8
+    },
+    {
+     "item": "COOKED_PORKCHOP",
+     "seconds": 8
+    },
+    {
+     "item": "COOKED_CHICKEN",
+     "seconds": 6
+    },
+    {
+     "item": "COOKED_MUTTON",
+     "seconds": 6
+    },
+    {
+     "item": "COOKED_COD",
+     "seconds": 5
+    },
+    {
+     "item": "COOKED_SALMON",
+     "seconds": 5
+    },
+    {
+     "item": "CARROT",
+     "seconds": 2
+    },
+    {
+     "item": "POTATO",
+     "seconds": 2
+    },
+    {
+     "item": "BAKED_POTATO",
+     "seconds": 5
+    },
+    {
+     "item": "BEETROOT",
+     "seconds": 2
+    },
+    {
+     "item": "BEETROOT_SOUP",
+     "seconds": 6
+    },
+    {
+     "item": "MUSHROOM_STEW",
+     "seconds": 6
+    },
+    {
+     "item": "PUMPKIN_PIE",
+     "seconds": 8
+    },
+    {
+     "item": "COOKIE",
+     "seconds": 2
+    },
+    {
+     "item": "MELON_SLICE",
+     "seconds": 2
+    },
+    {
+     "item": "GOLDEN_CARROT",
+     "seconds": 20
+    },
+    {
+     "item": "GOLDEN_APPLE",
+     "seconds": 40
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "seconds": 3
+    },
+    {
+     "item": "SWEET_BERRIES",
+     "seconds": 2
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "seconds": 6
+    },
+    {
+     "item": "DRIED_KELP",
+     "seconds": 1
+    },
+    {
+     "item": "CHORUS_FRUIT",
+     "seconds": 4
+    }
+   ],
+   "StardustReactor": [
+    {
+     "sf": "DYNATECH_STAR_DUST",
+     "seconds": 600
+    }
+   ]
+  }
+ },
+ "backpacks": {
+  "DYNATECH_PICNIC_BASKET": 27,
+  "DYNATECH_SOUL_BOUND_PICNIC_BASKET": 27
+ }
+}

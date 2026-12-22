@@ -1,0 +1,12 @@
+{
+  "stats": {
+    "minecraft:killed": {
+      "minecraft:zombie": 1
+    },
+    "minecraft:custom": {
+      "minecraft:leave_game": 1,
+      "minecraft:mob_kills": 1
+    }
+  },
+  "DataVersion": 5023
+}

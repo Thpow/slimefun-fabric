@@ -1,0 +1,8481 @@
+{
+ "id": "dyedbackpacks",
+ "name": "DyedBackpacks",
+ "description": "Dye your backpacks in all 16 colors",
+ "items": {
+  "DYED_SMALL_BACKPACK_WHITE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (White)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (White)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "ebdf8d53bdb932c223c627bbb8c1e0c5e351a616cd8056929c66e6dce44433db"
+  },
+  "DYED_SMALL_BACKPACK_ORANGE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Orange)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Orange)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a37a35522f67b2af92345592846b702b9afb9d7c8dbad5ea150673c9e44de3"
+  },
+  "DYED_SMALL_BACKPACK_MAGENTA": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Magenta)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Magenta)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "36575fcccadae87c0842f53de5e0ffa75851696866d81e1b72828348db5256"
+  },
+  "DYED_SMALL_BACKPACK_LIGHT_BLUE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Light Blue)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Light Blue)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a3c153c391c34e2d328a60839e683a9f82ad3048299d8bc6a39e6f915cc5a"
+  },
+  "DYED_SMALL_BACKPACK_YELLOW": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Yellow)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Yellow)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a254aacbf623175ff98df7ae366e0b89e91713441752f3cdf965f038b174b5"
+  },
+  "DYED_SMALL_BACKPACK_LIME": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Lime)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Lime)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a9909a9779b946b9787442fa483af4de4b2f19fd40dc2370f7a9b8f521f21ddc"
+  },
+  "DYED_SMALL_BACKPACK_PINK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Pink)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Pink)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "bddafdcb1a8df426229d7879b1e4a336fc9ab3bdc146bb4ed3be4bbf7b5b835"
+  },
+  "DYED_SMALL_BACKPACK_DARK_GRAY": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Dark Gray)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Dark Gray)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "6536ad978e1ce5050f43b7a6b3859eb49406b4f1043802a711cdc80c090c35d"
+  },
+  "DYED_SMALL_BACKPACK_LIGHT_GRAY": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Light Gray)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Light Gray)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "5a5fc7635296ca183fd30b0fb5f4c18cfc216768f0fbebb865e0211ab43b7b"
+  },
+  "DYED_SMALL_BACKPACK_CYAN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Cyan)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Cyan)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "df70fab3246fe027ce0bba885a73c6e82d8ff8f358231e8461f956560cfa58f"
+  },
+  "DYED_SMALL_BACKPACK_PURPLE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Purple)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Purple)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "5eb65bbe744945841e9234a33b5ce5cc236f6a2fc93a1a3ae42df77c9084df1e"
+  },
+  "DYED_SMALL_BACKPACK_BLUE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Blue)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Blue)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "8224b2c7391eb5bfcb278431d5c827cb26349526c7bc535b1e95f6df9f3fdf3"
+  },
+  "DYED_SMALL_BACKPACK_BROWN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Brown)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Brown)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "efb6a3d7dba97bb6e7f79a15627aec6369791233f833fa749ef21bed79e59e98"
+  },
+  "DYED_SMALL_BACKPACK_GREEN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Green)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Green)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "28a127f1cfd79986e7bd95d92de4f4f68040e4f899f81b1f8f3ca15b64f50f3"
+  },
+  "DYED_SMALL_BACKPACK_RED": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Red)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Red)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "85e4f9da68c81fa481eecdca48a138cecde2cddffeeae84ab1afd24a363e028"
+  },
+  "DYED_SMALL_BACKPACK_BLACK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Small Backpack (Black)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Small Backpack (Black)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "9",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a9ab1fdcbe878d1e55bdd43cebc5e43836a6da69541f4a233fe88f1305668"
+  },
+  "DYED_MEDIUM_BACKPACK_WHITE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (White)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (White)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "ebdf8d53bdb932c223c627bbb8c1e0c5e351a616cd8056929c66e6dce44433db"
+  },
+  "DYED_MEDIUM_BACKPACK_ORANGE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Orange)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Orange)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a37a35522f67b2af92345592846b702b9afb9d7c8dbad5ea150673c9e44de3"
+  },
+  "DYED_MEDIUM_BACKPACK_MAGENTA": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Magenta)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Magenta)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "36575fcccadae87c0842f53de5e0ffa75851696866d81e1b72828348db5256"
+  },
+  "DYED_MEDIUM_BACKPACK_LIGHT_BLUE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Light Blue)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Light Blue)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a3c153c391c34e2d328a60839e683a9f82ad3048299d8bc6a39e6f915cc5a"
+  },
+  "DYED_MEDIUM_BACKPACK_YELLOW": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Yellow)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Yellow)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a254aacbf623175ff98df7ae366e0b89e91713441752f3cdf965f038b174b5"
+  },
+  "DYED_MEDIUM_BACKPACK_LIME": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Lime)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Lime)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a9909a9779b946b9787442fa483af4de4b2f19fd40dc2370f7a9b8f521f21ddc"
+  },
+  "DYED_MEDIUM_BACKPACK_PINK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Pink)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Pink)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "bddafdcb1a8df426229d7879b1e4a336fc9ab3bdc146bb4ed3be4bbf7b5b835"
+  },
+  "DYED_MEDIUM_BACKPACK_DARK_GRAY": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Dark Gray)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Dark Gray)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "6536ad978e1ce5050f43b7a6b3859eb49406b4f1043802a711cdc80c090c35d"
+  },
+  "DYED_MEDIUM_BACKPACK_LIGHT_GRAY": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Light Gray)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Light Gray)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "5a5fc7635296ca183fd30b0fb5f4c18cfc216768f0fbebb865e0211ab43b7b"
+  },
+  "DYED_MEDIUM_BACKPACK_CYAN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Cyan)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Cyan)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "df70fab3246fe027ce0bba885a73c6e82d8ff8f358231e8461f956560cfa58f"
+  },
+  "DYED_MEDIUM_BACKPACK_PURPLE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Purple)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Purple)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "5eb65bbe744945841e9234a33b5ce5cc236f6a2fc93a1a3ae42df77c9084df1e"
+  },
+  "DYED_MEDIUM_BACKPACK_BLUE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Blue)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Blue)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "8224b2c7391eb5bfcb278431d5c827cb26349526c7bc535b1e95f6df9f3fdf3"
+  },
+  "DYED_MEDIUM_BACKPACK_BROWN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Brown)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Brown)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "efb6a3d7dba97bb6e7f79a15627aec6369791233f833fa749ef21bed79e59e98"
+  },
+  "DYED_MEDIUM_BACKPACK_GREEN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Green)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Green)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "28a127f1cfd79986e7bd95d92de4f4f68040e4f899f81b1f8f3ca15b64f50f3"
+  },
+  "DYED_MEDIUM_BACKPACK_RED": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Red)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Red)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "85e4f9da68c81fa481eecdca48a138cecde2cddffeeae84ab1afd24a363e028"
+  },
+  "DYED_MEDIUM_BACKPACK_BLACK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Backpack (Black)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Backpack (Black)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "18",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a9ab1fdcbe878d1e55bdd43cebc5e43836a6da69541f4a233fe88f1305668"
+  },
+  "DYED_LARGE_BACKPACK_WHITE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (White)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (White)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "ebdf8d53bdb932c223c627bbb8c1e0c5e351a616cd8056929c66e6dce44433db"
+  },
+  "DYED_LARGE_BACKPACK_ORANGE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Orange)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Orange)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a37a35522f67b2af92345592846b702b9afb9d7c8dbad5ea150673c9e44de3"
+  },
+  "DYED_LARGE_BACKPACK_MAGENTA": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Magenta)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Magenta)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "36575fcccadae87c0842f53de5e0ffa75851696866d81e1b72828348db5256"
+  },
+  "DYED_LARGE_BACKPACK_LIGHT_BLUE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Light Blue)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Light Blue)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a3c153c391c34e2d328a60839e683a9f82ad3048299d8bc6a39e6f915cc5a"
+  },
+  "DYED_LARGE_BACKPACK_YELLOW": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Yellow)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Yellow)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a254aacbf623175ff98df7ae366e0b89e91713441752f3cdf965f038b174b5"
+  },
+  "DYED_LARGE_BACKPACK_LIME": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Lime)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Lime)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a9909a9779b946b9787442fa483af4de4b2f19fd40dc2370f7a9b8f521f21ddc"
+  },
+  "DYED_LARGE_BACKPACK_PINK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Pink)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Pink)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "bddafdcb1a8df426229d7879b1e4a336fc9ab3bdc146bb4ed3be4bbf7b5b835"
+  },
+  "DYED_LARGE_BACKPACK_DARK_GRAY": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Dark Gray)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Dark Gray)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "6536ad978e1ce5050f43b7a6b3859eb49406b4f1043802a711cdc80c090c35d"
+  },
+  "DYED_LARGE_BACKPACK_LIGHT_GRAY": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Light Gray)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Light Gray)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "5a5fc7635296ca183fd30b0fb5f4c18cfc216768f0fbebb865e0211ab43b7b"
+  },
+  "DYED_LARGE_BACKPACK_CYAN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Cyan)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Cyan)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "df70fab3246fe027ce0bba885a73c6e82d8ff8f358231e8461f956560cfa58f"
+  },
+  "DYED_LARGE_BACKPACK_PURPLE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Purple)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Purple)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "5eb65bbe744945841e9234a33b5ce5cc236f6a2fc93a1a3ae42df77c9084df1e"
+  },
+  "DYED_LARGE_BACKPACK_BLUE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Blue)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Blue)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "8224b2c7391eb5bfcb278431d5c827cb26349526c7bc535b1e95f6df9f3fdf3"
+  },
+  "DYED_LARGE_BACKPACK_BROWN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Brown)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Brown)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "efb6a3d7dba97bb6e7f79a15627aec6369791233f833fa749ef21bed79e59e98"
+  },
+  "DYED_LARGE_BACKPACK_GREEN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Green)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Green)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "28a127f1cfd79986e7bd95d92de4f4f68040e4f899f81b1f8f3ca15b64f50f3"
+  },
+  "DYED_LARGE_BACKPACK_RED": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Red)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Red)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "85e4f9da68c81fa481eecdca48a138cecde2cddffeeae84ab1afd24a363e028"
+  },
+  "DYED_LARGE_BACKPACK_BLACK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Large Backpack (Black)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Large Backpack (Black)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "27",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a9ab1fdcbe878d1e55bdd43cebc5e43836a6da69541f4a233fe88f1305668"
+  },
+  "DYED_WOVEN_BACKPACK_WHITE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (White)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (White)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "ebdf8d53bdb932c223c627bbb8c1e0c5e351a616cd8056929c66e6dce44433db"
+  },
+  "DYED_WOVEN_BACKPACK_ORANGE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Orange)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Orange)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a37a35522f67b2af92345592846b702b9afb9d7c8dbad5ea150673c9e44de3"
+  },
+  "DYED_WOVEN_BACKPACK_MAGENTA": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Magenta)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Magenta)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "36575fcccadae87c0842f53de5e0ffa75851696866d81e1b72828348db5256"
+  },
+  "DYED_WOVEN_BACKPACK_LIGHT_BLUE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Light Blue)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Light Blue)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a3c153c391c34e2d328a60839e683a9f82ad3048299d8bc6a39e6f915cc5a"
+  },
+  "DYED_WOVEN_BACKPACK_YELLOW": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Yellow)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Yellow)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a254aacbf623175ff98df7ae366e0b89e91713441752f3cdf965f038b174b5"
+  },
+  "DYED_WOVEN_BACKPACK_LIME": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Lime)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Lime)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a9909a9779b946b9787442fa483af4de4b2f19fd40dc2370f7a9b8f521f21ddc"
+  },
+  "DYED_WOVEN_BACKPACK_PINK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Pink)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Pink)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "bddafdcb1a8df426229d7879b1e4a336fc9ab3bdc146bb4ed3be4bbf7b5b835"
+  },
+  "DYED_WOVEN_BACKPACK_DARK_GRAY": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Dark Gray)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Dark Gray)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "6536ad978e1ce5050f43b7a6b3859eb49406b4f1043802a711cdc80c090c35d"
+  },
+  "DYED_WOVEN_BACKPACK_LIGHT_GRAY": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Light Gray)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Light Gray)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "5a5fc7635296ca183fd30b0fb5f4c18cfc216768f0fbebb865e0211ab43b7b"
+  },
+  "DYED_WOVEN_BACKPACK_CYAN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Cyan)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Cyan)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "df70fab3246fe027ce0bba885a73c6e82d8ff8f358231e8461f956560cfa58f"
+  },
+  "DYED_WOVEN_BACKPACK_PURPLE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Purple)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Purple)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "5eb65bbe744945841e9234a33b5ce5cc236f6a2fc93a1a3ae42df77c9084df1e"
+  },
+  "DYED_WOVEN_BACKPACK_BLUE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Blue)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Blue)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "8224b2c7391eb5bfcb278431d5c827cb26349526c7bc535b1e95f6df9f3fdf3"
+  },
+  "DYED_WOVEN_BACKPACK_BROWN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Brown)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Brown)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "efb6a3d7dba97bb6e7f79a15627aec6369791233f833fa749ef21bed79e59e98"
+  },
+  "DYED_WOVEN_BACKPACK_GREEN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Green)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Green)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "28a127f1cfd79986e7bd95d92de4f4f68040e4f899f81b1f8f3ca15b64f50f3"
+  },
+  "DYED_WOVEN_BACKPACK_RED": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Red)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Red)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "85e4f9da68c81fa481eecdca48a138cecde2cddffeeae84ab1afd24a363e028"
+  },
+  "DYED_WOVEN_BACKPACK_BLACK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Woven Backpack (Black)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Woven Backpack (Black)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "36",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a9ab1fdcbe878d1e55bdd43cebc5e43836a6da69541f4a233fe88f1305668"
+  },
+  "DYED_GILDED_BACKPACK_WHITE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (White)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (White)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "ebdf8d53bdb932c223c627bbb8c1e0c5e351a616cd8056929c66e6dce44433db"
+  },
+  "DYED_GILDED_BACKPACK_ORANGE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Orange)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Orange)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a37a35522f67b2af92345592846b702b9afb9d7c8dbad5ea150673c9e44de3"
+  },
+  "DYED_GILDED_BACKPACK_MAGENTA": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Magenta)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Magenta)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "36575fcccadae87c0842f53de5e0ffa75851696866d81e1b72828348db5256"
+  },
+  "DYED_GILDED_BACKPACK_LIGHT_BLUE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Light Blue)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Light Blue)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a3c153c391c34e2d328a60839e683a9f82ad3048299d8bc6a39e6f915cc5a"
+  },
+  "DYED_GILDED_BACKPACK_YELLOW": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Yellow)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Yellow)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a254aacbf623175ff98df7ae366e0b89e91713441752f3cdf965f038b174b5"
+  },
+  "DYED_GILDED_BACKPACK_LIME": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Lime)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Lime)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a9909a9779b946b9787442fa483af4de4b2f19fd40dc2370f7a9b8f521f21ddc"
+  },
+  "DYED_GILDED_BACKPACK_PINK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Pink)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Pink)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "bddafdcb1a8df426229d7879b1e4a336fc9ab3bdc146bb4ed3be4bbf7b5b835"
+  },
+  "DYED_GILDED_BACKPACK_DARK_GRAY": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Dark Gray)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Dark Gray)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "6536ad978e1ce5050f43b7a6b3859eb49406b4f1043802a711cdc80c090c35d"
+  },
+  "DYED_GILDED_BACKPACK_LIGHT_GRAY": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Light Gray)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Light Gray)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "5a5fc7635296ca183fd30b0fb5f4c18cfc216768f0fbebb865e0211ab43b7b"
+  },
+  "DYED_GILDED_BACKPACK_CYAN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Cyan)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Cyan)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "df70fab3246fe027ce0bba885a73c6e82d8ff8f358231e8461f956560cfa58f"
+  },
+  "DYED_GILDED_BACKPACK_PURPLE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Purple)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Purple)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "5eb65bbe744945841e9234a33b5ce5cc236f6a2fc93a1a3ae42df77c9084df1e"
+  },
+  "DYED_GILDED_BACKPACK_BLUE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Blue)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Blue)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "8224b2c7391eb5bfcb278431d5c827cb26349526c7bc535b1e95f6df9f3fdf3"
+  },
+  "DYED_GILDED_BACKPACK_BROWN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Brown)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Brown)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "efb6a3d7dba97bb6e7f79a15627aec6369791233f833fa749ef21bed79e59e98"
+  },
+  "DYED_GILDED_BACKPACK_GREEN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Green)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Green)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "28a127f1cfd79986e7bd95d92de4f4f68040e4f899f81b1f8f3ca15b64f50f3"
+  },
+  "DYED_GILDED_BACKPACK_RED": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Red)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Red)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "85e4f9da68c81fa481eecdca48a138cecde2cddffeeae84ab1afd24a363e028"
+  },
+  "DYED_GILDED_BACKPACK_BLACK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Gilded Backpack (Black)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gilded Backpack (Black)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "45",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a9ab1fdcbe878d1e55bdd43cebc5e43836a6da69541f4a233fe88f1305668"
+  },
+  "DYED_RADIANT_BACKPACK_WHITE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (White)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (White)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "ebdf8d53bdb932c223c627bbb8c1e0c5e351a616cd8056929c66e6dce44433db"
+  },
+  "DYED_RADIANT_BACKPACK_ORANGE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Orange)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Orange)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a37a35522f67b2af92345592846b702b9afb9d7c8dbad5ea150673c9e44de3"
+  },
+  "DYED_RADIANT_BACKPACK_MAGENTA": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Magenta)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Magenta)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "36575fcccadae87c0842f53de5e0ffa75851696866d81e1b72828348db5256"
+  },
+  "DYED_RADIANT_BACKPACK_LIGHT_BLUE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Light Blue)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Light Blue)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a3c153c391c34e2d328a60839e683a9f82ad3048299d8bc6a39e6f915cc5a"
+  },
+  "DYED_RADIANT_BACKPACK_YELLOW": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Yellow)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Yellow)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a254aacbf623175ff98df7ae366e0b89e91713441752f3cdf965f038b174b5"
+  },
+  "DYED_RADIANT_BACKPACK_LIME": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Lime)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Lime)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a9909a9779b946b9787442fa483af4de4b2f19fd40dc2370f7a9b8f521f21ddc"
+  },
+  "DYED_RADIANT_BACKPACK_PINK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Pink)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Pink)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "bddafdcb1a8df426229d7879b1e4a336fc9ab3bdc146bb4ed3be4bbf7b5b835"
+  },
+  "DYED_RADIANT_BACKPACK_DARK_GRAY": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Dark Gray)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Dark Gray)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "6536ad978e1ce5050f43b7a6b3859eb49406b4f1043802a711cdc80c090c35d"
+  },
+  "DYED_RADIANT_BACKPACK_LIGHT_GRAY": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Light Gray)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Light Gray)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "5a5fc7635296ca183fd30b0fb5f4c18cfc216768f0fbebb865e0211ab43b7b"
+  },
+  "DYED_RADIANT_BACKPACK_CYAN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Cyan)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Cyan)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "df70fab3246fe027ce0bba885a73c6e82d8ff8f358231e8461f956560cfa58f"
+  },
+  "DYED_RADIANT_BACKPACK_PURPLE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Purple)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Purple)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "5eb65bbe744945841e9234a33b5ce5cc236f6a2fc93a1a3ae42df77c9084df1e"
+  },
+  "DYED_RADIANT_BACKPACK_BLUE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Blue)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Blue)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "8224b2c7391eb5bfcb278431d5c827cb26349526c7bc535b1e95f6df9f3fdf3"
+  },
+  "DYED_RADIANT_BACKPACK_BROWN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Brown)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Brown)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "efb6a3d7dba97bb6e7f79a15627aec6369791233f833fa749ef21bed79e59e98"
+  },
+  "DYED_RADIANT_BACKPACK_GREEN": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Green)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Green)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "28a127f1cfd79986e7bd95d92de4f4f68040e4f899f81b1f8f3ca15b64f50f3"
+  },
+  "DYED_RADIANT_BACKPACK_RED": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Red)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Red)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "85e4f9da68c81fa481eecdca48a138cecde2cddffeeae84ab1afd24a363e028"
+  },
+  "DYED_RADIANT_BACKPACK_BLACK": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Radiant Backpack (Black)",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Radiant Backpack (Black)",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Size: ",
+       "color": 11184810
+      },
+      {
+       "text": "54",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "parts": [
+      {
+       "text": "Right Click",
+       "color": 16777045
+      },
+      {
+       "text": " to open",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "class": "SlimefunBackpack",
+   "texture": "a9ab1fdcbe878d1e55bdd43cebc5e43836a6da69541f4a233fe88f1305668"
+  }
+ },
+ "groups": {
+  "dyed_backpacks": {
+   "key": "dyed_backpacks",
+   "name": {
+    "text": "Dyed Backpacks",
+    "color": 11141120
+   },
+   "icon": {
+    "sf": "DYED_LARGE_BACKPACK_RED"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_WHITE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_ORANGE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_MAGENTA",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_LIGHT_BLUE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_YELLOW",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_LIME",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_PINK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_DARK_GRAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_LIGHT_GRAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_CYAN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_PURPLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_BLUE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_BROWN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_GREEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_RED",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_SMALL_BACKPACK_BLACK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "SMALL_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_WHITE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_ORANGE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_MAGENTA",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_LIGHT_BLUE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_YELLOW",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_LIME",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_PINK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_DARK_GRAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_LIGHT_GRAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_CYAN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_PURPLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_BLUE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_BROWN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_GREEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_RED",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_MEDIUM_BACKPACK_BLACK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_WHITE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_ORANGE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_MAGENTA",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_LIGHT_BLUE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_YELLOW",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_LIME",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_PINK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_DARK_GRAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_LIGHT_GRAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_CYAN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_PURPLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_BLUE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_BROWN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_GREEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_RED",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_LARGE_BACKPACK_BLACK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "LARGE_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_WHITE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_ORANGE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_MAGENTA",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_LIGHT_BLUE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_YELLOW",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_LIME",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_PINK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_DARK_GRAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_LIGHT_GRAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_CYAN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_PURPLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_BLUE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_BROWN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_GREEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_RED",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_WOVEN_BACKPACK_BLACK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "WOVEN_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_WHITE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_ORANGE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_MAGENTA",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_LIGHT_BLUE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_YELLOW",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_LIME",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_PINK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_DARK_GRAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_LIGHT_GRAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_CYAN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_PURPLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_BLUE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_BROWN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_GREEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_RED",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_GILDED_BACKPACK_BLACK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "GILDED_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_WHITE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_ORANGE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "ORANGE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_MAGENTA",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MAGENTA_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_LIGHT_BLUE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_BLUE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_YELLOW",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    },
+    {
+     "item": "YELLOW_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_LIME",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIME_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_PINK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PINK_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_DARK_GRAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GRAY_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_LIGHT_GRAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LIGHT_GRAY_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_CYAN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "CYAN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_PURPLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "PURPLE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_BLUE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLUE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_BROWN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BROWN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_GREEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    },
+    {
+     "item": "GREEN_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_RED",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    },
+    {
+     "item": "RED_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dyed_backpacks",
+   "out": "DYED_RADIANT_BACKPACK_BLACK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "sf": "RADIANT_BACKPACK",
+     "count": 1
+    },
+    {
+     "item": "LEATHER",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    },
+    {
+     "item": "BLACK_WOOL",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "dyed_backpacks",
+   "id": 2000,
+   "name": "Dyed Backpacks",
+   "cost": 10,
+   "items": [
+    "DYED_SMALL_BACKPACK_WHITE",
+    "DYED_SMALL_BACKPACK_ORANGE",
+    "DYED_SMALL_BACKPACK_MAGENTA",
+    "DYED_SMALL_BACKPACK_LIGHT_BLUE",
+    "DYED_SMALL_BACKPACK_YELLOW",
+    "DYED_SMALL_BACKPACK_LIME",
+    "DYED_SMALL_BACKPACK_PINK",
+    "DYED_SMALL_BACKPACK_DARK_GRAY",
+    "DYED_SMALL_BACKPACK_LIGHT_GRAY",
+    "DYED_SMALL_BACKPACK_CYAN",
+    "DYED_SMALL_BACKPACK_PURPLE",
+    "DYED_SMALL_BACKPACK_BLUE",
+    "DYED_SMALL_BACKPACK_BROWN",
+    "DYED_SMALL_BACKPACK_GREEN",
+    "DYED_SMALL_BACKPACK_RED",
+    "DYED_SMALL_BACKPACK_BLACK",
+    "DYED_MEDIUM_BACKPACK_WHITE",
+    "DYED_MEDIUM_BACKPACK_ORANGE",
+    "DYED_MEDIUM_BACKPACK_MAGENTA",
+    "DYED_MEDIUM_BACKPACK_LIGHT_BLUE",
+    "DYED_MEDIUM_BACKPACK_YELLOW",
+    "DYED_MEDIUM_BACKPACK_LIME",
+    "DYED_MEDIUM_BACKPACK_PINK",
+    "DYED_MEDIUM_BACKPACK_DARK_GRAY",
+    "DYED_MEDIUM_BACKPACK_LIGHT_GRAY",
+    "DYED_MEDIUM_BACKPACK_CYAN",
+    "DYED_MEDIUM_BACKPACK_PURPLE",
+    "DYED_MEDIUM_BACKPACK_BLUE",
+    "DYED_MEDIUM_BACKPACK_BROWN",
+    "DYED_MEDIUM_BACKPACK_GREEN",
+    "DYED_MEDIUM_BACKPACK_RED",
+    "DYED_MEDIUM_BACKPACK_BLACK",
+    "DYED_LARGE_BACKPACK_WHITE",
+    "DYED_LARGE_BACKPACK_ORANGE",
+    "DYED_LARGE_BACKPACK_MAGENTA",
+    "DYED_LARGE_BACKPACK_LIGHT_BLUE",
+    "DYED_LARGE_BACKPACK_YELLOW",
+    "DYED_LARGE_BACKPACK_LIME",
+    "DYED_LARGE_BACKPACK_PINK",
+    "DYED_LARGE_BACKPACK_DARK_GRAY",
+    "DYED_LARGE_BACKPACK_LIGHT_GRAY",
+    "DYED_LARGE_BACKPACK_CYAN",
+    "DYED_LARGE_BACKPACK_PURPLE",
+    "DYED_LARGE_BACKPACK_BLUE",
+    "DYED_LARGE_BACKPACK_BROWN",
+    "DYED_LARGE_BACKPACK_GREEN",
+    "DYED_LARGE_BACKPACK_RED",
+    "DYED_LARGE_BACKPACK_BLACK",
+    "DYED_WOVEN_BACKPACK_WHITE",
+    "DYED_WOVEN_BACKPACK_ORANGE",
+    "DYED_WOVEN_BACKPACK_MAGENTA",
+    "DYED_WOVEN_BACKPACK_LIGHT_BLUE",
+    "DYED_WOVEN_BACKPACK_YELLOW",
+    "DYED_WOVEN_BACKPACK_LIME",
+    "DYED_WOVEN_BACKPACK_PINK",
+    "DYED_WOVEN_BACKPACK_DARK_GRAY",
+    "DYED_WOVEN_BACKPACK_LIGHT_GRAY",
+    "DYED_WOVEN_BACKPACK_CYAN",
+    "DYED_WOVEN_BACKPACK_PURPLE",
+    "DYED_WOVEN_BACKPACK_BLUE",
+    "DYED_WOVEN_BACKPACK_BROWN",
+    "DYED_WOVEN_BACKPACK_GREEN",
+    "DYED_WOVEN_BACKPACK_RED",
+    "DYED_WOVEN_BACKPACK_BLACK",
+    "DYED_GILDED_BACKPACK_WHITE",
+    "DYED_GILDED_BACKPACK_ORANGE",
+    "DYED_GILDED_BACKPACK_MAGENTA",
+    "DYED_GILDED_BACKPACK_LIGHT_BLUE",
+    "DYED_GILDED_BACKPACK_YELLOW",
+    "DYED_GILDED_BACKPACK_LIME",
+    "DYED_GILDED_BACKPACK_PINK",
+    "DYED_GILDED_BACKPACK_DARK_GRAY",
+    "DYED_GILDED_BACKPACK_LIGHT_GRAY",
+    "DYED_GILDED_BACKPACK_CYAN",
+    "DYED_GILDED_BACKPACK_PURPLE",
+    "DYED_GILDED_BACKPACK_BLUE",
+    "DYED_GILDED_BACKPACK_BROWN",
+    "DYED_GILDED_BACKPACK_GREEN",
+    "DYED_GILDED_BACKPACK_RED",
+    "DYED_GILDED_BACKPACK_BLACK",
+    "DYED_RADIANT_BACKPACK_WHITE",
+    "DYED_RADIANT_BACKPACK_ORANGE",
+    "DYED_RADIANT_BACKPACK_MAGENTA",
+    "DYED_RADIANT_BACKPACK_LIGHT_BLUE",
+    "DYED_RADIANT_BACKPACK_YELLOW",
+    "DYED_RADIANT_BACKPACK_LIME",
+    "DYED_RADIANT_BACKPACK_PINK",
+    "DYED_RADIANT_BACKPACK_DARK_GRAY",
+    "DYED_RADIANT_BACKPACK_LIGHT_GRAY",
+    "DYED_RADIANT_BACKPACK_CYAN",
+    "DYED_RADIANT_BACKPACK_PURPLE",
+    "DYED_RADIANT_BACKPACK_BLUE",
+    "DYED_RADIANT_BACKPACK_BROWN",
+    "DYED_RADIANT_BACKPACK_GREEN",
+    "DYED_RADIANT_BACKPACK_RED",
+    "DYED_RADIANT_BACKPACK_BLACK"
+   ]
+  }
+ ],
+ "backpacks": {
+  "DYED_SMALL_BACKPACK_WHITE": 9,
+  "DYED_SMALL_BACKPACK_ORANGE": 9,
+  "DYED_SMALL_BACKPACK_MAGENTA": 9,
+  "DYED_SMALL_BACKPACK_LIGHT_BLUE": 9,
+  "DYED_SMALL_BACKPACK_YELLOW": 9,
+  "DYED_SMALL_BACKPACK_LIME": 9,
+  "DYED_SMALL_BACKPACK_PINK": 9,
+  "DYED_SMALL_BACKPACK_DARK_GRAY": 9,
+  "DYED_SMALL_BACKPACK_LIGHT_GRAY": 9,
+  "DYED_SMALL_BACKPACK_CYAN": 9,
+  "DYED_SMALL_BACKPACK_PURPLE": 9,
+  "DYED_SMALL_BACKPACK_BLUE": 9,
+  "DYED_SMALL_BACKPACK_BROWN": 9,
+  "DYED_SMALL_BACKPACK_GREEN": 9,
+  "DYED_SMALL_BACKPACK_RED": 9,
+  "DYED_SMALL_BACKPACK_BLACK": 9,
+  "DYED_MEDIUM_BACKPACK_WHITE": 18,
+  "DYED_MEDIUM_BACKPACK_ORANGE": 18,
+  "DYED_MEDIUM_BACKPACK_MAGENTA": 18,
+  "DYED_MEDIUM_BACKPACK_LIGHT_BLUE": 18,
+  "DYED_MEDIUM_BACKPACK_YELLOW": 18,
+  "DYED_MEDIUM_BACKPACK_LIME": 18,
+  "DYED_MEDIUM_BACKPACK_PINK": 18,
+  "DYED_MEDIUM_BACKPACK_DARK_GRAY": 18,
+  "DYED_MEDIUM_BACKPACK_LIGHT_GRAY": 18,
+  "DYED_MEDIUM_BACKPACK_CYAN": 18,
+  "DYED_MEDIUM_BACKPACK_PURPLE": 18,
+  "DYED_MEDIUM_BACKPACK_BLUE": 18,
+  "DYED_MEDIUM_BACKPACK_BROWN": 18,
+  "DYED_MEDIUM_BACKPACK_GREEN": 18,
+  "DYED_MEDIUM_BACKPACK_RED": 18,
+  "DYED_MEDIUM_BACKPACK_BLACK": 18,
+  "DYED_LARGE_BACKPACK_WHITE": 27,
+  "DYED_LARGE_BACKPACK_ORANGE": 27,
+  "DYED_LARGE_BACKPACK_MAGENTA": 27,
+  "DYED_LARGE_BACKPACK_LIGHT_BLUE": 27,
+  "DYED_LARGE_BACKPACK_YELLOW": 27,
+  "DYED_LARGE_BACKPACK_LIME": 27,
+  "DYED_LARGE_BACKPACK_PINK": 27,
+  "DYED_LARGE_BACKPACK_DARK_GRAY": 27,
+  "DYED_LARGE_BACKPACK_LIGHT_GRAY": 27,
+  "DYED_LARGE_BACKPACK_CYAN": 27,
+  "DYED_LARGE_BACKPACK_PURPLE": 27,
+  "DYED_LARGE_BACKPACK_BLUE": 27,
+  "DYED_LARGE_BACKPACK_BROWN": 27,
+  "DYED_LARGE_BACKPACK_GREEN": 27,
+  "DYED_LARGE_BACKPACK_RED": 27,
+  "DYED_LARGE_BACKPACK_BLACK": 27,
+  "DYED_WOVEN_BACKPACK_WHITE": 36,
+  "DYED_WOVEN_BACKPACK_ORANGE": 36,
+  "DYED_WOVEN_BACKPACK_MAGENTA": 36,
+  "DYED_WOVEN_BACKPACK_LIGHT_BLUE": 36,
+  "DYED_WOVEN_BACKPACK_YELLOW": 36,
+  "DYED_WOVEN_BACKPACK_LIME": 36,
+  "DYED_WOVEN_BACKPACK_PINK": 36,
+  "DYED_WOVEN_BACKPACK_DARK_GRAY": 36,
+  "DYED_WOVEN_BACKPACK_LIGHT_GRAY": 36,
+  "DYED_WOVEN_BACKPACK_CYAN": 36,
+  "DYED_WOVEN_BACKPACK_PURPLE": 36,
+  "DYED_WOVEN_BACKPACK_BLUE": 36,
+  "DYED_WOVEN_BACKPACK_BROWN": 36,
+  "DYED_WOVEN_BACKPACK_GREEN": 36,
+  "DYED_WOVEN_BACKPACK_RED": 36,
+  "DYED_WOVEN_BACKPACK_BLACK": 36,
+  "DYED_GILDED_BACKPACK_WHITE": 45,
+  "DYED_GILDED_BACKPACK_ORANGE": 45,
+  "DYED_GILDED_BACKPACK_MAGENTA": 45,
+  "DYED_GILDED_BACKPACK_LIGHT_BLUE": 45,
+  "DYED_GILDED_BACKPACK_YELLOW": 45,
+  "DYED_GILDED_BACKPACK_LIME": 45,
+  "DYED_GILDED_BACKPACK_PINK": 45,
+  "DYED_GILDED_BACKPACK_DARK_GRAY": 45,
+  "DYED_GILDED_BACKPACK_LIGHT_GRAY": 45,
+  "DYED_GILDED_BACKPACK_CYAN": 45,
+  "DYED_GILDED_BACKPACK_PURPLE": 45,
+  "DYED_GILDED_BACKPACK_BLUE": 45,
+  "DYED_GILDED_BACKPACK_BROWN": 45,
+  "DYED_GILDED_BACKPACK_GREEN": 45,
+  "DYED_GILDED_BACKPACK_RED": 45,
+  "DYED_GILDED_BACKPACK_BLACK": 45,
+  "DYED_RADIANT_BACKPACK_WHITE": 54,
+  "DYED_RADIANT_BACKPACK_ORANGE": 54,
+  "DYED_RADIANT_BACKPACK_MAGENTA": 54,
+  "DYED_RADIANT_BACKPACK_LIGHT_BLUE": 54,
+  "DYED_RADIANT_BACKPACK_YELLOW": 54,
+  "DYED_RADIANT_BACKPACK_LIME": 54,
+  "DYED_RADIANT_BACKPACK_PINK": 54,
+  "DYED_RADIANT_BACKPACK_DARK_GRAY": 54,
+  "DYED_RADIANT_BACKPACK_LIGHT_GRAY": 54,
+  "DYED_RADIANT_BACKPACK_CYAN": 54,
+  "DYED_RADIANT_BACKPACK_PURPLE": 54,
+  "DYED_RADIANT_BACKPACK_BLUE": 54,
+  "DYED_RADIANT_BACKPACK_BROWN": 54,
+  "DYED_RADIANT_BACKPACK_GREEN": 54,
+  "DYED_RADIANT_BACKPACK_RED": 54,
+  "DYED_RADIANT_BACKPACK_BLACK": 54
+ }
+}

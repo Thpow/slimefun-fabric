@@ -1,0 +1,107 @@
+{
+ "id": "soundmuffler",
+ "name": "SoundMuffler",
+ "description": "Adds the Sound Muffler, a block that muffles all sound in an 8 block radius. Implemented: outgoing sound packets (positioned + entity sounds) are filtered per-player against enabled mufflers; right-click opens the volume/enable menu, sneak-right-click toggles it. Volume 0 mutes, 1-100 replaces the sound volume (upstream parity). Gap: energy consumption (352 J capacity, 8 J/tick) is not wired - the muffler works without power.",
+ "items": {
+  "SOUND_MUFFLER": {
+   "base": "WHITE_CONCRETE",
+   "name": {
+    "text": "Sound Muffler",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Sound Muffler",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Muffles all sound in a",
+     "color": 11184810
+    },
+    {
+     "text": "8 block radius",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "\u26a1 Requires power to use",
+     "color": 16777045
+    }
+   ]
+  }
+ },
+ "groups": {
+  "sound_muffler": {
+   "key": "sound_muffler",
+   "name": {
+    "text": "SoundMuffler",
+    "color": 11184810
+   },
+   "icon": {
+    "item": "BEACON"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "sound_muffler",
+   "out": "SOUND_MUFFLER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "sound_muffler",
+   "id": 4120,
+   "name": "Sound Muffler",
+   "cost": 11,
+   "items": [
+    "SOUND_MUFFLER"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,5621 @@
+{
+ "id": "relicsofcthonia",
+ "name": "Relics of Cthonia",
+ "description": "FN-FAL113's Relics of Cthonia: 33 collectible relics in five rarities plus relic voiders. Source-backed offhand uses and voider pickup/quota mechanics are in RelicsOfCthoniaMechanics.java; that class must be registered as a slimefun:addon entrypoint to activate (startup files are unchanged). Not implemented: source condition/drop-chance RNG, piglin right-click bartering, protection checks for the Mysterious Holocron, and exact pickup/scroll event cancellation semantics. Existing INTERACT/MOB_DROP displays and MAGIC_WORKBENCH voider recipes are retained.",
+ "items": {
+  "COMMON_RELIC_CTHONIAN_PEARL": {
+   "base": "PLAYER_HEAD",
+   "texture": "377d4a206d7757f479f332ec1a2bbbee57cef97568dd88df81f4864aee7d3d98",
+   "name": {
+    "text": "Cthonian Pearl",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Cthonian Pearl",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Commonly used by cthonians for",
+     "color": 5636095
+    },
+    {
+     "text": "transportation and are widely",
+     "color": 5636095
+    },
+    {
+     "text": "scattered in the waste due to",
+     "color": 5636095
+    },
+    {
+     "text": "high amount of produced pearls",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Common",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "COMMON_RELIC_RING_OF_SUFFERING": {
+   "base": "PLAYER_HEAD",
+   "texture": "2462ba9115b808a6b7ff16851ff3b4c9e85add489deb7c15110f8cc6bb6d95aa",
+   "name": {
+    "text": "Ring of Suffering",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Ring of Suffering",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "This ring is given to sinners of",
+     "color": 5636095
+    },
+    {
+     "text": "Cthonia as a punishment for the",
+     "color": 5636095
+    },
+    {
+     "text": "sins made against the polis or",
+     "color": 5636095
+    },
+    {
+     "text": "city.",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Common",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "COMMON_RELIC_FISHING_SACK": {
+   "base": "PLAYER_HEAD",
+   "texture": "be8cd3f57d9fe1ac3cd54fb85f3c96a95479b14f99d2e5a0119f5a52c21ec327",
+   "name": {
+    "text": "Fishing Sack",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Fishing Sack",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Used by the fishermen of Cthonia",
+     "color": 5636095
+    },
+    {
+     "text": "to store caught fish and worn as",
+     "color": 5636095
+    },
+    {
+     "text": "backpack or cape for ease use",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Common",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "COMMON_RELIC_PETTY_MARBLE_BLOCK": {
+   "base": "PLAYER_HEAD",
+   "texture": "785a206697d35709ce271f3853933d8a4b4ef105629d2d74e4ad93ce70b1fc0c",
+   "name": {
+    "text": "Petty Marble Block",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Petty Marble Block",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "A common marble block from the",
+     "color": 5636095
+    },
+    {
+     "text": "quarries of cthonia, petty but",
+     "color": 5636095
+    },
+    {
+     "text": "it still holds a little value",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Common",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "COMMON_RELIC_HEALING_POTION": {
+   "base": "PLAYER_HEAD",
+   "texture": "6b4a5c29d901721851d8868b9075f49c476a894098c7ef2665813c552bbc9add",
+   "name": {
+    "text": "Healing Potion",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Healing Potion",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Preserved healing potion that",
+     "color": 5636095
+    },
+    {
+     "text": "were used by the people of",
+     "color": 5636095
+    },
+    {
+     "text": "cthonia, may not be as effective",
+     "color": 5636095
+    },
+    {
+     "text": "anymore but handy to have",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Common",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "COMMON_RELIC_LEATHER_HELMET": {
+   "base": "PLAYER_HEAD",
+   "texture": "a804b82567acbae7c0fafe6538fd0ad6a826bd2f1ffa9f2ffa0cb78c0c2d28d2",
+   "name": {
+    "text": "Leather helmet",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Leather helmet",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Commonly used by cthonian",
+     "color": 5636095
+    },
+    {
+     "text": "army specifically lower",
+     "color": 5636095
+    },
+    {
+     "text": "ranked soldiers. Light to",
+     "color": 5636095
+    },
+    {
+     "text": "use and gives more agile",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Common",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "COMMON_RELIC_MUSHROOM": {
+   "base": "PLAYER_HEAD",
+   "texture": "c9d9df8213a1ad4660589c8318608d791bac3a77e373a3fb55d36e95e7234c04",
+   "name": {
+    "text": "Mushroom",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Mushroom",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Usually stored under the ground",
+     "color": 5636095
+    },
+    {
+     "text": "with a cover to preserve and is",
+     "color": 5636095
+    },
+    {
+     "text": "a survival delicacy, commonly",
+     "color": 5636095
+    },
+    {
+     "text": "found in the outskirts of cthonia",
+     "color": 5636095
+    },
+    {
+     "text": " and gives a good amount of energy",
+     "color": 5636095
+    },
+    {
+     "text": "when consumed",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Common",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "UNCOMMON_RELIC_PINK_SALT": {
+   "base": "PLAYER_HEAD",
+   "texture": "6d9d3005c9368ced2992eaf386acfdc958ae24845a72fd5b335a780cb3e12a31",
+   "name": {
+    "text": "Pink Salt",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Pink Salt",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "An ingredient used for brewing",
+     "color": 5636095
+    },
+    {
+     "text": "potions which are found in the",
+     "color": 5636095
+    },
+    {
+     "text": "in the thrace region of cthonia",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Uncommon",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "UNCOMMON_RELIC_SKULL_HAT": {
+   "base": "PLAYER_HEAD",
+   "texture": "567c420bdba7ca36c968d4d1368564af7956379637aa431db68198d6254bbedb",
+   "name": {
+    "text": "Skull Hat",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Skull Hat",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Worn during the celebration of",
+     "color": 5636095
+    },
+    {
+     "text": "the dead. Not commonly found",
+     "color": 5636095
+    },
+    {
+     "text": "since its only a seasonal item",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Uncommon",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "UNCOMMON_RELIC_CTHONIAN_TOKEN": {
+   "base": "PLAYER_HEAD",
+   "texture": "1326cafa585acf7c04f19a3d9359ba778557ae4cd790021afc648988653bb99b",
+   "name": {
+    "text": "Cthonian Token",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Cthonian Token",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "A currency for paying goods",
+     "color": 5636095
+    },
+    {
+     "text": "and services. Exact currency",
+     "color": 5636095
+    },
+    {
+     "text": "is unknown though",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Uncommon",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "UNCOMMON_RELIC_AGED_WINE": {
+   "base": "PLAYER_HEAD",
+   "texture": "bd2b65b79b4904514a0fc7232ea89a9e8c6ac60ee3dba1b5975b7755127338a4",
+   "name": {
+    "text": "Aged Wine",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Aged Wine",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "200+ years aged wine that",
+     "color": 5636095
+    },
+    {
+     "text": "are leftovers of desolated",
+     "color": 5636095
+    },
+    {
+     "text": "cthonia.",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Uncommon",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "UNCOMMON_RELIC_TANZANITE_BLOCK": {
+   "base": "PLAYER_HEAD",
+   "texture": "e32b72ad6ea8149dda6690f76db523f5bb11579af32242397265641b60090246",
+   "name": {
+    "text": "Tanzanite Block",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Tanzanite Block",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Uncommon mineral block that",
+     "color": 5636095
+    },
+    {
+     "text": "cthonians mine in the quarries",
+     "color": 5636095
+    },
+    {
+     "text": "they haven't fully excavated",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Uncommon",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "UNCOMMON_RELIC_BLUE_GLOWSTONE": {
+   "base": "PLAYER_HEAD",
+   "texture": "904bef1ff44f5c979639c574b55187ce236c3cf173295ad45b50407fef4e92",
+   "name": {
+    "text": "Blue Glowstone",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Blue Glowstone",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "A lighting block uncommonly seen",
+     "color": 5636095
+    },
+    {
+     "text": "in some cthonian buildings",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Uncommon",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "UNCOMMON_RELIC_GRAY_BERRY": {
+   "base": "PLAYER_HEAD",
+   "texture": "6e7653873d0a3a29d4c6a32552ee7db0c2342a1b700171c4cd337c9e9aff68f2",
+   "name": {
+    "text": "Gray Berry",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Gray Berry",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "I wonder why these are colored",
+     "color": 5636095
+    },
+    {
+     "text": "gray but these berries are",
+     "color": 5636095
+    },
+    {
+     "text": "preserved well under the grounds",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Uncommon",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "RARE_RELIC_MARRIAGE_RING": {
+   "base": "PLAYER_HEAD",
+   "texture": "12ed9a330d08be07d17cfa6a296e7f1b5f82bf9f4144596f1d23d72d9721b7f8",
+   "name": {
+    "text": "Marriage Ring",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Marriage Ring",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "A special ring sought of by",
+     "color": 5636095
+    },
+    {
+     "text": "cthonian researchers for whom",
+     "color": 5636095
+    },
+    {
+     "text": "they belong to",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Rare",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "RARE_RELIC_BLAZE_ASHES": {
+   "base": "PLAYER_HEAD",
+   "texture": "93068a116f66d4cf13b5febe23719186421bce6a8ab51e321b3a182b5d0f0169",
+   "name": {
+    "text": "Blaze Ashes",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Blaze Ashes",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Leftover ashes during the",
+     "color": 5636095
+    },
+    {
+     "text": "desolation of cthonia, it",
+     "color": 5636095
+    },
+    {
+     "text": "holds an element unknown to",
+     "color": 5636095
+    },
+    {
+     "text": "cthonian researchers",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Rare",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "RARE_RELIC_CROSSED_SWORDS": {
+   "base": "PLAYER_HEAD",
+   "texture": "6a5361b52daf4f1c5c5480a39faaa10897595fa5763f757bdda3956588fec678",
+   "name": {
+    "text": "Crossed Swords",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Crossed Swords",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Dropped by soldiers during the",
+     "color": 5636095
+    },
+    {
+     "text": "cthonian war of roses. Cannot",
+     "color": 5636095
+    },
+    {
+     "text": "be used in combat due to its",
+     "color": 5636095
+    },
+    {
+     "text": "condition but a rare relic to have",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Rare",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "RARE_RELIC_CERULEAN_GEM": {
+   "base": "PLAYER_HEAD",
+   "texture": "e4e71671db5f69d2c46a0d72766b249c1236d726782c00a0e22668df5772d4b9",
+   "name": {
+    "text": "Cerulean Gem",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Cerulean Gem",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "A rare gem that can only be found",
+     "color": 5636095
+    },
+    {
+     "text": "con the baltic region of cthonia.",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Rare",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "RARE_RELIC_TERRACOTTA_POT": {
+   "base": "PLAYER_HEAD",
+   "texture": "79e73f08459f2053f6acabeedbd6c0ef2c508830222ab1c0066ca9d9ffb7935e",
+   "name": {
+    "text": "Terracotta Pot",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Terracotta Pot",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rare potteries rich in floral",
+     "color": 5636095
+    },
+    {
+     "text": "paintings that depicts the daily",
+     "color": 5636095
+    },
+    {
+     "text": "life of cthonian people",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Rare",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "RARE_RELIC_GOLDEN_JAR": {
+   "base": "PLAYER_HEAD",
+   "texture": "7b32617ae031163baf549b6e113f6c401470faac4bdbe9beb75c19d9aad83f8e",
+   "name": {
+    "text": "Golden Jar",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Golden Jar",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Shiny golden jars from the early",
+     "color": 5636095
+    },
+    {
+     "text": "cthonic age that are kept only",
+     "color": 5636095
+    },
+    {
+     "text": "by the high politeia",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Rare",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "RARE_RELIC_HORN_OF_TAURUS": {
+   "base": "PLAYER_HEAD",
+   "texture": "79b8d0cf93532c1b6c70223cdd0440ef6def2ad436b51e2850ca8e5c64e84470",
+   "name": {
+    "text": "Horn of Taurus",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Horn of Taurus",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "One of the rare items that were",
+     "color": 5636095
+    },
+    {
+     "text": "sought off by relic traders due",
+     "color": 5636095
+    },
+    {
+     "text": "to its historical value",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Rare",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "EPIC_RELIC_LUMINOUS_PEARL": {
+   "base": "PLAYER_HEAD",
+   "texture": "2dbd4e5d3d9c05a036fb62e6e70faf9e6f98d294f9d006781c144c9f15b87715",
+   "name": {
+    "text": "Luminous Pearl",
+    "color": 16733695
+   },
+   "name_en": {
+    "text": "Luminous Pearl",
+    "color": 16733695
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "A shiny bright pearl only found",
+     "color": 5636095
+    },
+    {
+     "text": "under the black oceans of cthonia",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Epic",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "EPIC_RELIC_VALIANT_TALISMAN": {
+   "base": "PLAYER_HEAD",
+   "texture": "50857d0860dc9e21461126a444262b8d70d5ed9a8aed51144a0be03bb5a41899",
+   "name": {
+    "text": "Valiant Talisman",
+    "color": 16733695
+   },
+   "name_en": {
+    "text": "Valiant Talisman",
+    "color": 16733695
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Only awarded to high ranked soldiers",
+     "color": 5636095
+    },
+    {
+     "text": "of cthonia and symbolizes valor as",
+     "color": 5636095
+    },
+    {
+     "text": "depicted in cthonian war of attrition",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Epic",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "EPIC_RELIC_FLAWLESS_AQUA_GEM": {
+   "base": "PLAYER_HEAD",
+   "texture": "a11067bae82704b15490af20a8a60626321fe677195b9e5bd57e6aa79059503d",
+   "name": {
+    "text": "Flawless Aqua Gem",
+    "color": 16733695
+   },
+   "name_en": {
+    "text": "Flawless Aqua Gem",
+    "color": 16733695
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Gem collectors are anticipated of",
+     "color": 5636095
+    },
+    {
+     "text": "this gem. It can only be mined under",
+     "color": 5636095
+    },
+    {
+     "text": "the vast white oceans of cthonia",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Epic",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "EPIC_RELIC_BOTTLE_O_POWER": {
+   "base": "PLAYER_HEAD",
+   "texture": "348a7ea198ec4efd8b56bcda8aa4230039e04d1338ee98fa85897bd4f342d632",
+   "name": {
+    "text": "Bottle o Power",
+    "color": 16733695
+   },
+   "name_en": {
+    "text": "Bottle o Power",
+    "color": 16733695
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Magically filled bottle that aims",
+     "color": 5636095
+    },
+    {
+     "text": "to give cthonian soldiers advantage",
+     "color": 5636095
+    },
+    {
+     "text": "in combat by increasing their overall",
+     "color": 5636095
+    },
+    {
+     "text": "strength and logical thinking",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Epic",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "EPIC_RELIC_FERVOR_HELMET": {
+   "base": "PLAYER_HEAD",
+   "texture": "1d47cf6e12d12a5eb161759ba95689a9237ec111473e92a140ecab0158dfd258",
+   "name": {
+    "text": "Fervor Helmet",
+    "color": 16733695
+   },
+   "name_en": {
+    "text": "Fervor Helmet",
+    "color": 16733695
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Helmet of Fervor who fought until his",
+     "color": 5636095
+    },
+    {
+     "text": "demise, such replicas exist with the",
+     "color": 5636095
+    },
+    {
+     "text": "blessing of fervor that traders are",
+     "color": 5636095
+    },
+    {
+     "text": "searching for",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Epic",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "EPIC_RELIC_THUNDER_IN_A_BOTTLE": {
+   "base": "PLAYER_HEAD",
+   "texture": "ab3616f523bf5a00bf2b3e9fb8314c47390b90a5ca68c5db3684acd567430cd3",
+   "name": {
+    "text": "Thunder In A Bottle",
+    "color": 16733695
+   },
+   "name_en": {
+    "text": "Thunder In A Bottle",
+    "color": 16733695
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "One can summon a thunder with this",
+     "color": 5636095
+    },
+    {
+     "text": "filled bottle and cause chaos in the",
+     "color": 5636095
+    },
+    {
+     "text": "path of warriors",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Epic",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "LEGENDARY_RELIC_MYSTERIOUS_HOLOCRON": {
+   "base": "PLAYER_HEAD",
+   "texture": "b069c4498b7e4e90276fee28786bf5e9b3ff8b39d667d36a6923d880a627ab77",
+   "name": {
+    "text": "Mysterious Holocron",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Mysterious Holocron",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Found in dwemer dungeons of cthonia",
+     "color": 5636095
+    },
+    {
+     "text": "where it is highly sought off by",
+     "color": 5636095
+    },
+    {
+     "text": "researchers due to its historical",
+     "color": 5636095
+    },
+    {
+     "text": "value and knowledge",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Legendary",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "LEGENDARY_RELIC_EYE_OF_SAURON": {
+   "base": "PLAYER_HEAD",
+   "texture": "86648a14748a3b00ef6391f669ca19b8a91ec2f31f43a99cdff9f7b511869f62",
+   "name": {
+    "text": "Eye of Sauron",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Eye of Sauron",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "The legendary of eye of sauron",
+     "color": 5636095
+    },
+    {
+     "text": "which can be obtained by killing",
+     "color": 5636095
+    },
+    {
+     "text": "the high ainur guards of sauron",
+     "color": 5636095
+    },
+    {
+     "text": "tower",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Legendary",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "LEGENDARY_RELIC_SKULL_OF_PROMETHEUS": {
+   "base": "PLAYER_HEAD",
+   "texture": "662196e42def995819298fbd2a9bbfc2f45564fd448faf9ac9bed7bb87754574",
+   "name": {
+    "text": "Skull of Prometheus",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Skull of Prometheus",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "The legendary skull of prometheus",
+     "color": 5636095
+    },
+    {
+     "text": "droppped by slaying prometheus mobs",
+     "color": 5636095
+    },
+    {
+     "text": "in the dark valleys of cthonia",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Legendary",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "LEGENDARY_RELIC_MAGMA_GAUNTLET": {
+   "base": "PLAYER_HEAD",
+   "texture": "168a2bfe6e56ddea103de8cec000efa83ebb9a959c68d82402543c01d4137d26",
+   "name": {
+    "text": "Magma Gauntlet",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Magma Gauntlet",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Only the mighty can obtain this item",
+     "color": 5636095
+    },
+    {
+     "text": "from the depths of hellica, a magma",
+     "color": 5636095
+    },
+    {
+     "text": "formed gauntlet from the ancient past",
+     "color": 5636095
+    },
+    {
+     "text": "during the golden age of cthonia",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Legendary",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "LEGENDARY_RELIC_GLAZING_PEARL": {
+   "base": "PLAYER_HEAD",
+   "texture": "46e0a3cc6657d4205818ffef5cc7b7e36c381d4269b69010c7297a6fa68d83d7",
+   "name": {
+    "text": "Glazing Pearl",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Glazing Pearl",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Oh glazing pearl, I seek for wisdom",
+     "color": 5636095
+    },
+    {
+     "text": "and knowledge to relive the past for",
+     "color": 5636095
+    },
+    {
+     "text": "when cthonia still exist",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Legendary",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "LEGENDARY_RELIC_SAPPHIRE_RING": {
+   "base": "PLAYER_HEAD",
+   "texture": "dd8df6feff41a987f53a1e03c298017771767b263808203386b7737a9c86613f",
+   "name": {
+    "text": "Sapphire Ring",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Sapphire Ring",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Only cthonian kings can posses this",
+     "color": 5636095
+    },
+    {
+     "text": "sapphire ring for which it symbolizes",
+     "color": 5636095
+    },
+    {
+     "text": "the prosperity of cthonia",
+     "color": 5636095
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Rarity: Legendary",
+     "color": 16733695
+    },
+    {
+     "text": "Condition: ",
+     "color": 16733695
+    },
+    {
+     "text": "%",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Drop chance: ",
+     "color": 16777045
+    },
+    {
+     "text": "%",
+     "color": 16777045
+    },
+    {
+     "text": "Drops on:",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Piglin trade chance:",
+     "color": 5635925
+    },
+    {
+     "text": "‣ Depends on Relic Condition",
+     "color": 5635925
+    },
+    {
+     "text": "Possible Piglin reward:",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click a piglin to",
+     "color": 16777045
+    },
+    {
+     "text": "trade this relic",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Right click this relic in your",
+     "color": 16777045
+    },
+    {
+     "text": "offhand to check for uses",
+     "color": 16777045
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Φ Relics of Cthonia Φ",
+     "color": 16755200
+    }
+   ]
+  },
+  "COMMON_RELIC_VOIDER": {
+   "base": "PLAYER_HEAD",
+   "texture": "895bd42f9a365bc7830bfd1a739ea7be79db431ca958175b226de4f33adac8d1",
+   "name": {
+    "text": "Common Relic Voider",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Common Relic Voider",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Voids any common relics you pickup",
+     "color": 5635925
+    },
+    {
+     "text": "which are under the condition quota",
+     "color": 5635925
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Sneak and scroll up/down to set a condition",
+     "color": 16733695
+    },
+    {
+     "text": "Condition Quota: 0%",
+     "color": 16733695
+    }
+   ]
+  },
+  "UNCOMMON_RELIC_VOIDER": {
+   "base": "PLAYER_HEAD",
+   "texture": "82dd52a1bd0733ae3321f4162b7972d94304c1585c3a62a40ebd6f06f0f2c4c",
+   "name": {
+    "text": "Uncommon Relic Voider",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Uncommon Relic Voider",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Voids any uncommon & below relics you pickup",
+     "color": 11184810
+    },
+    {
+     "text": "which are under the condition quota",
+     "color": 11184810
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Sneak and scroll up/down to set a condition",
+     "color": 16733695
+    },
+    {
+     "text": "Condition Quota: 0%",
+     "color": 16733695
+    }
+   ]
+  },
+  "RARE_RELIC_VOIDER": {
+   "base": "PLAYER_HEAD",
+   "texture": "648901175e22e30f13d480a032e8aa5c5fbae4d7bbd86b9bd4f431d161fe9b38",
+   "name": {
+    "text": "Rare Relic Voider",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Rare Relic Voider",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Voids any rare & below relics you pickup",
+     "color": 5592575
+    },
+    {
+     "text": "which are under the condition quota",
+     "color": 5592575
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Sneak and scroll up/down to set a condition",
+     "color": 16733695
+    },
+    {
+     "text": "Condition Quota: 0%",
+     "color": 16733695
+    }
+   ]
+  },
+  "EPIC_RELIC_VOIDER": {
+   "base": "PLAYER_HEAD",
+   "texture": "7e05734818bb02867e73cf8fb003d3d68eaaf2a2b4a1dc2ce10fdea972c7a179",
+   "name": {
+    "text": "Epic Relic Voider",
+    "color": 16733695
+   },
+   "name_en": {
+    "text": "Epic Relic Voider",
+    "color": 16733695
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Voids any epic & below relics you pickup",
+     "color": 16733695
+    },
+    {
+     "text": "which are under the condition quota",
+     "color": 16733695
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Sneak and scroll up/down to set a condition",
+     "color": 16733695
+    },
+    {
+     "text": "Condition Quota: 0%",
+     "color": 16733695
+    }
+   ]
+  },
+  "LEGENDARY_RELIC_VOIDER": {
+   "base": "PLAYER_HEAD",
+   "texture": "a70f6c40cc7b56a5e701cfccd31c1435ababfc45eb33d815a5b41203f2115a0b",
+   "name": {
+    "text": "Legendary Relic Voider",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Legendary Relic Voider",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Voids any relics you pickup",
+     "color": 16755200
+    },
+    {
+     "text": "which are under the condition quota",
+     "color": 16755200
+    },
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Sneak and scroll up/down to set a condition",
+     "color": 16733695
+    },
+    {
+     "text": "Condition Quota: 0%",
+     "color": 16733695
+    }
+   ]
+  },
+  "RELIC_DROP_TYPE": {
+   "base": "PLAYER_HEAD",
+   "texture": "7406e45318e9a4a6bfe132f202fe3ceac15d11eaedbef1eb06a376db433090a8",
+   "name": {
+    "text": "Drop type",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Drop type",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "",
+     "color": 11184810
+    },
+    {
+     "text": "Obtain this item by mining materials",
+     "color": 16777045
+    },
+    {
+     "text": "or killing mobs according to the",
+     "color": 16777045
+    },
+    {
+     "text": "item lore of the relic",
+     "color": 16777045
+    }
+   ],
+   "class": "HiddenItem"
+  }
+ },
+ "groups": {
+  "relic_common": {
+   "key": "relic_common",
+   "name": {
+    "text": "Common Relics",
+    "color": 5635925
+   },
+   "icon": {
+    "sf": "COMMON_RELIC_CTHONIAN_PEARL"
+   }
+  },
+  "relic_uncommon": {
+   "key": "relic_uncommon",
+   "name": {
+    "text": "Uncommon Relics",
+    "color": 11184810
+   },
+   "icon": {
+    "sf": "UNCOMMON_RELIC_PINK_SALT"
+   }
+  },
+  "relic_rare": {
+   "key": "relic_rare",
+   "name": {
+    "text": "Rare Relics",
+    "color": 5592575
+   },
+   "icon": {
+    "sf": "RARE_RELIC_MARRIAGE_RING"
+   }
+  },
+  "relic_epic": {
+   "key": "relic_epic",
+   "name": {
+    "text": "Epic Relics",
+    "color": 16733695
+   },
+   "icon": {
+    "sf": "EPIC_RELIC_LUMINOUS_PEARL"
+   }
+  },
+  "relic_legendary": {
+   "key": "relic_legendary",
+   "name": {
+    "text": "Legendary Relics",
+    "color": 16755200
+   },
+   "icon": {
+    "sf": "LEGENDARY_RELIC_EYE_OF_SAURON"
+   }
+  },
+  "relic_voiders": {
+   "key": "relic_voiders",
+   "name": {
+    "text": "Relic Voiders",
+    "color": 16755200
+   },
+   "icon": {
+    "sf": "COMMON_RELIC_VOIDER"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "INTERACT",
+   "group": "relic_common",
+   "out": "COMMON_RELIC_CTHONIAN_PEARL",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_common",
+   "out": "COMMON_RELIC_CTHONIAN_PEARL",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_common",
+   "out": "COMMON_RELIC_RING_OF_SUFFERING",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_common",
+   "out": "COMMON_RELIC_RING_OF_SUFFERING",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_common",
+   "out": "COMMON_RELIC_FISHING_SACK",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_common",
+   "out": "COMMON_RELIC_FISHING_SACK",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_common",
+   "out": "COMMON_RELIC_PETTY_MARBLE_BLOCK",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_common",
+   "out": "COMMON_RELIC_PETTY_MARBLE_BLOCK",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_common",
+   "out": "COMMON_RELIC_HEALING_POTION",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_common",
+   "out": "COMMON_RELIC_HEALING_POTION",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_common",
+   "out": "COMMON_RELIC_LEATHER_HELMET",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_common",
+   "out": "COMMON_RELIC_LEATHER_HELMET",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_common",
+   "out": "COMMON_RELIC_MUSHROOM",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_common",
+   "out": "COMMON_RELIC_MUSHROOM",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_uncommon",
+   "out": "UNCOMMON_RELIC_PINK_SALT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_uncommon",
+   "out": "UNCOMMON_RELIC_PINK_SALT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_uncommon",
+   "out": "UNCOMMON_RELIC_SKULL_HAT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_uncommon",
+   "out": "UNCOMMON_RELIC_SKULL_HAT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_uncommon",
+   "out": "UNCOMMON_RELIC_CTHONIAN_TOKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_uncommon",
+   "out": "UNCOMMON_RELIC_CTHONIAN_TOKEN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_uncommon",
+   "out": "UNCOMMON_RELIC_AGED_WINE",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_uncommon",
+   "out": "UNCOMMON_RELIC_AGED_WINE",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_uncommon",
+   "out": "UNCOMMON_RELIC_TANZANITE_BLOCK",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_uncommon",
+   "out": "UNCOMMON_RELIC_TANZANITE_BLOCK",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_uncommon",
+   "out": "UNCOMMON_RELIC_BLUE_GLOWSTONE",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_uncommon",
+   "out": "UNCOMMON_RELIC_BLUE_GLOWSTONE",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_uncommon",
+   "out": "UNCOMMON_RELIC_GRAY_BERRY",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_uncommon",
+   "out": "UNCOMMON_RELIC_GRAY_BERRY",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_rare",
+   "out": "RARE_RELIC_MARRIAGE_RING",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_rare",
+   "out": "RARE_RELIC_MARRIAGE_RING",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_rare",
+   "out": "RARE_RELIC_BLAZE_ASHES",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_rare",
+   "out": "RARE_RELIC_BLAZE_ASHES",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_rare",
+   "out": "RARE_RELIC_CROSSED_SWORDS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_rare",
+   "out": "RARE_RELIC_CROSSED_SWORDS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_rare",
+   "out": "RARE_RELIC_CERULEAN_GEM",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_rare",
+   "out": "RARE_RELIC_CERULEAN_GEM",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_rare",
+   "out": "RARE_RELIC_TERRACOTTA_POT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_rare",
+   "out": "RARE_RELIC_TERRACOTTA_POT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_rare",
+   "out": "RARE_RELIC_GOLDEN_JAR",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_rare",
+   "out": "RARE_RELIC_GOLDEN_JAR",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_rare",
+   "out": "RARE_RELIC_HORN_OF_TAURUS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_rare",
+   "out": "RARE_RELIC_HORN_OF_TAURUS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_epic",
+   "out": "EPIC_RELIC_LUMINOUS_PEARL",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_epic",
+   "out": "EPIC_RELIC_LUMINOUS_PEARL",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_epic",
+   "out": "EPIC_RELIC_VALIANT_TALISMAN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_epic",
+   "out": "EPIC_RELIC_VALIANT_TALISMAN",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_epic",
+   "out": "EPIC_RELIC_FLAWLESS_AQUA_GEM",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_epic",
+   "out": "EPIC_RELIC_FLAWLESS_AQUA_GEM",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_epic",
+   "out": "EPIC_RELIC_BOTTLE_O_POWER",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_epic",
+   "out": "EPIC_RELIC_BOTTLE_O_POWER",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_epic",
+   "out": "EPIC_RELIC_FERVOR_HELMET",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_epic",
+   "out": "EPIC_RELIC_FERVOR_HELMET",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_epic",
+   "out": "EPIC_RELIC_THUNDER_IN_A_BOTTLE",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_epic",
+   "out": "EPIC_RELIC_THUNDER_IN_A_BOTTLE",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_legendary",
+   "out": "LEGENDARY_RELIC_MYSTERIOUS_HOLOCRON",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_legendary",
+   "out": "LEGENDARY_RELIC_MYSTERIOUS_HOLOCRON",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_legendary",
+   "out": "LEGENDARY_RELIC_EYE_OF_SAURON",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_legendary",
+   "out": "LEGENDARY_RELIC_EYE_OF_SAURON",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_legendary",
+   "out": "LEGENDARY_RELIC_SKULL_OF_PROMETHEUS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_legendary",
+   "out": "LEGENDARY_RELIC_SKULL_OF_PROMETHEUS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_legendary",
+   "out": "LEGENDARY_RELIC_MAGMA_GAUNTLET",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_legendary",
+   "out": "LEGENDARY_RELIC_MAGMA_GAUNTLET",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_legendary",
+   "out": "LEGENDARY_RELIC_GLAZING_PEARL",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_legendary",
+   "out": "LEGENDARY_RELIC_GLAZING_PEARL",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "INTERACT",
+   "group": "relic_legendary",
+   "out": "LEGENDARY_RELIC_SAPPHIRE_RING",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ],
+   "chance": 0.02
+  },
+  {
+   "type": "MOB_DROP",
+   "group": "relic_legendary",
+   "out": "LEGENDARY_RELIC_SAPPHIRE_RING",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "mob": "zombified_piglin",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "relic_voiders",
+   "out": "COMMON_RELIC_VOIDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    },
+    {
+     "sf": "MAGICAL_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    },
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    null,
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "relic_voiders",
+   "out": "UNCOMMON_RELIC_VOIDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 1
+    },
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    },
+    {
+     "sf": "COMMON_RELIC_VOIDER",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    },
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 1
+    },
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "relic_voiders",
+   "out": "RARE_RELIC_VOIDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "END_STONE",
+     "count": 1
+    },
+    {
+     "item": "BONE",
+     "count": 1
+    },
+    {
+     "item": "END_STONE",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_2",
+     "count": 1
+    },
+    {
+     "sf": "UNCOMMON_RELIC_VOIDER",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_2",
+     "count": 1
+    },
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 1
+    },
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "relic_voiders",
+   "out": "EPIC_RELIC_VOIDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 1
+    },
+    {
+     "item": "FERMENTED_SPIDER_EYE",
+     "count": 1
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_2",
+     "count": 1
+    },
+    {
+     "sf": "RARE_RELIC_VOIDER",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_2",
+     "count": 1
+    },
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    },
+    {
+     "item": "BONE",
+     "count": 1
+    },
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "relic_voiders",
+   "out": "LEGENDARY_RELIC_VOIDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLAZE_POWDER",
+     "count": 1
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 1
+    },
+    {
+     "item": "BLAZE_POWDER",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "sf": "EPIC_RELIC_VOIDER",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "SOUL_SAND",
+     "count": 1
+    },
+    {
+     "item": "FERMENTED_SPIDER_EYE",
+     "count": 1
+    },
+    {
+     "item": "NETHERRACK",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "common_relics",
+   "id": 4160,
+   "name": "Common Relics",
+   "cost": 10,
+   "items": [
+    "COMMON_RELIC_CTHONIAN_PEARL",
+    "COMMON_RELIC_RING_OF_SUFFERING",
+    "COMMON_RELIC_FISHING_SACK",
+    "COMMON_RELIC_PETTY_MARBLE_BLOCK",
+    "COMMON_RELIC_HEALING_POTION",
+    "COMMON_RELIC_LEATHER_HELMET",
+    "COMMON_RELIC_MUSHROOM"
+   ]
+  },
+  {
+   "key": "uncommon_relics",
+   "id": 4161,
+   "name": "Uncommon Relics",
+   "cost": 15,
+   "items": [
+    "UNCOMMON_RELIC_PINK_SALT",
+    "UNCOMMON_RELIC_SKULL_HAT",
+    "UNCOMMON_RELIC_CTHONIAN_TOKEN",
+    "UNCOMMON_RELIC_AGED_WINE",
+    "UNCOMMON_RELIC_TANZANITE_BLOCK",
+    "UNCOMMON_RELIC_BLUE_GLOWSTONE",
+    "UNCOMMON_RELIC_GRAY_BERRY"
+   ]
+  },
+  {
+   "key": "rare_relics",
+   "id": 4162,
+   "name": "Rare Relics",
+   "cost": 20,
+   "items": [
+    "RARE_RELIC_MARRIAGE_RING",
+    "RARE_RELIC_BLAZE_ASHES",
+    "RARE_RELIC_CROSSED_SWORDS",
+    "RARE_RELIC_CERULEAN_GEM",
+    "RARE_RELIC_TERRACOTTA_POT",
+    "RARE_RELIC_GOLDEN_JAR",
+    "RARE_RELIC_HORN_OF_TAURUS"
+   ]
+  },
+  {
+   "key": "epic_relics",
+   "id": 4163,
+   "name": "Epic Relics",
+   "cost": 25,
+   "items": [
+    "EPIC_RELIC_LUMINOUS_PEARL",
+    "EPIC_RELIC_VALIANT_TALISMAN",
+    "EPIC_RELIC_FLAWLESS_AQUA_GEM",
+    "EPIC_RELIC_BOTTLE_O_POWER",
+    "EPIC_RELIC_FERVOR_HELMET",
+    "EPIC_RELIC_THUNDER_IN_A_BOTTLE"
+   ]
+  },
+  {
+   "key": "legendary_relics",
+   "id": 4164,
+   "name": "Legendary Relics",
+   "cost": 30,
+   "items": [
+    "LEGENDARY_RELIC_MYSTERIOUS_HOLOCRON",
+    "LEGENDARY_RELIC_EYE_OF_SAURON",
+    "LEGENDARY_RELIC_SKULL_OF_PROMETHEUS",
+    "LEGENDARY_RELIC_MAGMA_GAUNTLET",
+    "LEGENDARY_RELIC_GLAZING_PEARL",
+    "LEGENDARY_RELIC_SAPPHIRE_RING"
+   ]
+  },
+  {
+   "key": "relic_voiders",
+   "id": 4165,
+   "name": "Relic Voiders",
+   "cost": 12,
+   "items": [
+    "COMMON_RELIC_VOIDER",
+    "UNCOMMON_RELIC_VOIDER",
+    "RARE_RELIC_VOIDER",
+    "EPIC_RELIC_VOIDER",
+    "LEGENDARY_RELIC_VOIDER"
+   ]
+  }
+ ]
+}
