@@ -6470,6 +6470,35 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void slimechemNuclearFurnaceSmeltsWithUraniumFuel(GameTestHelper helper) throws ReflectiveOperationException {
+        // upstream NuclearFurnace: uranium fuel burns for N instant smelts, one per tick
+        var tickM = com.slimefun.fabric.electric.MachineSpecials.class.getDeclaredMethod("tick",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class,
+                String.class, com.slimefun.fabric.electric.Electric.MachineCfg.class,
+                net.minecraft.nbt.CompoundTag.class);
+        tickM.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String id = "NUCLEAR_FURNACE";
+        storage.clearMachineState(id);
+        var state = storage.machineState(id);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("URANIUM")));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.RAW_IRON, 3)));
+        state.put("in", in);
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        for (int i = 0; i < 4; i++) {
+            tickM.invoke(null, storage, helper.getLevel(), id, id, cfg, state);
+        }
+        var out = state.getListOrEmpty("out");
+        helper.assertTrue(!out.isEmpty(), "nuclear furnace produced nothing, fuel=" + state.getIntOr("nuclear_fuel", -1));
+        var output = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
+        helper.assertTrue(output.is(Items.IRON_INGOT),
+                "wrong output: " + output.getItem());
+        helper.assertTrue(output.getCount() >= 2, "should smelt one per tick, got " + output.getCount());
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void dynatechOrechidConvertsStoneToOre(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream Orechid: every 10 machine ticks, horizontal stone neighbors convert to weighted ores
         var tickM = com.slimefun.fabric.electric.MachineSpecials.class.getDeclaredMethod("tick",
