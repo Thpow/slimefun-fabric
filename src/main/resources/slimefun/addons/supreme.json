@@ -19969,19 +19969,19 @@
     "capacity": 1000,
     "energy": 20,
     "speed": 1,
-    "class": "ElectricIngotFactory"
+    "class": "ForgeMagical"
    },
    "SUPREME_FORGE_MAGICAL_II": {
     "capacity": 5000,
     "energy": 100,
     "speed": 5,
-    "class": "ElectricIngotFactory"
+    "class": "ForgeMagical"
    },
    "SUPREME_FORGE_MAGICAL_III": {
     "capacity": 15000,
     "energy": 300,
     "speed": 15,
-    "class": "ElectricIngotFactory"
+    "class": "ForgeMagical"
    },
    "SUPREME_MAGIC_ALTAR_I": {
     "capacity": 40,
@@ -26025,6 +26025,655 @@
       {
        "sf": "ZINC_DUST",
        "count": 1
+      }
+     ]
+    }
+   ],
+   "ElectricIngotFactory": [
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "LEAD_DUST",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "LEAD_INGOT",
+       "count": 32
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "ALUMINUM_DUST",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "ALUMINUM_INGOT",
+       "count": 32
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SILVER_DUST",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "SILVER_INGOT",
+       "count": 32
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "COPPER_DUST",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "COPPER_INGOT",
+       "count": 32
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "MAGNESIUM_DUST",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "MAGNESIUM_INGOT",
+       "count": 32
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "TIN_DUST",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "TIN_INGOT",
+       "count": 32
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "ZINC_DUST",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "ZINC_INGOT",
+       "count": 32
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "GOLD_DUST",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_4K",
+       "count": 32
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "GOLD_4K",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_6K",
+       "count": 32
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "GOLD_6K",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_8K",
+       "count": 32
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "GOLD_8K",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_10K",
+       "count": 30
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "GOLD_10K",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_12K",
+       "count": 28
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "GOLD_12K",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_14K",
+       "count": 26
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "GOLD_14K",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_16K",
+       "count": 24
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "GOLD_16K",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_18K",
+       "count": 22
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "GOLD_18K",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_20K",
+       "count": 20
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "GOLD_20K",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_22K",
+       "count": 18
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "GOLD_22K",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_24K",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "NICKEL_INGOT",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "COBALT_INGOT",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "STEEL_INGOT",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "DAMASCUS_STEEL_INGOT",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SILICON",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "FERROSILICON",
+       "count": 16
+      }
+     ]
+    }
+   ],
+   "ForgeMagical": [
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "MAGIC_LUMP_1",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "ENDER_LUMP_1",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "ENDER_LUMP_2",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "ENDER_LUMP_2",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "ENDER_LUMP_3",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SYNTHETIC_SAPPHIRE",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "SYNTHETIC_EMERALD",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "CARBON",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "COMPRESSED_CARBON",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "COMPRESSED_CARBON",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "CARBON_CHUNK",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "CARBON_CHUNK",
+       "count": 16
+      }
+     ],
+     "out": [
+      {
+       "sf": "SYNTHETIC_DIAMOND",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SYNTHETIC_DIAMOND",
+       "count": 16
+      }
+     ],
+     "out": [
+      {
+       "sf": "CARBONADO",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "FERROSILICON",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "SOLAR_PANEL",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "COBALT_INGOT",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "MAGNET",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "MAGNET",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "ELECTRO_MAGNET",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "ELECTRO_MAGNET",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "ELECTRIC_MOTOR",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "ELECTRIC_MOTOR",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "HEATING_COIL",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "CRUSHED_ORE",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "TINY_URANIUM",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "TINY_URANIUM",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "SMALL_URANIUM",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SMALL_URANIUM",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "URANIUM",
+       "count": 8
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "URANIUM",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "BLISTERING_INGOT",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "BLISTERING_INGOT",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "BLISTERING_INGOT_2",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "BLISTERING_INGOT_2",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "BLISTERING_INGOT_3",
+       "count": 16
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "STEEL_INGOT",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "STEEL_PLATE",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "REINFORCED_ALLOY_INGOT",
+       "count": 32
+      }
+     ],
+     "out": [
+      {
+       "sf": "REINFORCED_PLATE",
+       "count": 4
       }
      ]
     }
