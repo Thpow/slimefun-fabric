@@ -207,9 +207,15 @@ public final class GeneticChickengineering implements SlimefunAddon {
         }
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
+        java.util.List<Map.Entry<String, String>> machineBlocks = new java.util.ArrayList<>();
+        for (String mid : MACHINE_IDS) {
+            for (String key : storage.keysWithId(mid)) {
+                machineBlocks.add(Map.entry(key, mid));
+            }
+        }
+        for (Map.Entry<String, String> entry : machineBlocks) {
             String id = entry.getValue();
-            if (!MACHINE_IDS.contains(id) || SlimefunItems.disabledFor(server, id)
+            if (SlimefunItems.disabledFor(server, id)
                     || SlimefunCommands.tickSkipped(entry.getKey())) {
                 continue;
             }

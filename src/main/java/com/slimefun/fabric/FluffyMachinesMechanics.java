@@ -882,11 +882,15 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         }
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
+        java.util.List<Map.Entry<String, String>> nodeBlocks = new java.util.ArrayList<>();
+        for (String key : storage.keysWithId("ENDER_CHEST_EXTRACTION_NODE")) {
+            nodeBlocks.add(Map.entry(key, "ENDER_CHEST_EXTRACTION_NODE"));
+        }
+        for (String key : storage.keysWithId("ENDER_CHEST_INSERTION_NODE")) {
+            nodeBlocks.add(Map.entry(key, "ENDER_CHEST_INSERTION_NODE"));
+        }
+        for (Map.Entry<String, String> entry : nodeBlocks) {
             boolean extraction = "ENDER_CHEST_EXTRACTION_NODE".equals(entry.getValue());
-            if (!extraction && !"ENDER_CHEST_INSERTION_NODE".equals(entry.getValue())) {
-                continue;
-            }
             if (SlimefunItems.disabledFor(server, entry.getValue())) {
                 continue;
             }

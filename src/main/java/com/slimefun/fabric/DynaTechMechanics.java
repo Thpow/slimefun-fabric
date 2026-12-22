@@ -700,9 +700,15 @@ public final class DynaTechMechanics implements ModInitializer {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
         Set<String> bubbleKeys = new HashSet<>();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
+        java.util.List<Map.Entry<String, String>> tickedBlocks = new java.util.ArrayList<>();
+        for (String tid : TICKED) {
+            for (String key : storage.keysWithId(tid)) {
+                tickedBlocks.add(Map.entry(key, tid));
+            }
+        }
+        for (Map.Entry<String, String> entry : tickedBlocks) {
             String id = entry.getValue();
-            if (!TICKED.contains(id) || !Addons.isEnabled("dynatech")
+            if (!Addons.isEnabled("dynatech")
                     || SlimefunItems.disabledFor(server, id)
                     || SlimefunCommands.tickSkipped(entry.getKey())) {
                 continue;
