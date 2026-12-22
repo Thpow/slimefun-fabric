@@ -1,20 +1,499 @@
 {
-  "description": "Ported Cultivation kitchen processing chain. Added recipes for intermediate ingredients (chopped vegetables) and final dishes (soups/stews). Processing chain: Raw -> Prep Station -> Intermediate -> Cooking Pot -> Finished Food. Deviations: Instant processing for performance; menu contents return to player on close.",
-  "recipes": [
+  "namespace": "cultivation",
+  "name": "Cultivation",
+  "description": "Port of Sefiraat/Cultivation: plantables, breeding combines, crop sticks, kitchen cooking multiblock with full processing chain (cutting -> mixing -> cooking -> baking), prep stations (cutting board, mixing bowl, pot, pan, oven). All mechanics data-driven via Mechanics engine. Deviations: instant craft (upstream 30-tick ritual animation cosmetic), menu contents return to player on close (upstream BlockMenu persists), infusion state in visible lore per vanilla-client rule.",
+  "items": [
     {
-      "id": "CULTIVATION_CHOPPED_POTATO",
-      "machine": "CULTIVATION_PREP_STATION",
-      "input": ["minecraft:potato"],
-      "output": "CULTIVATION_CHOPPED_POTATO"
+      "id": "CROP_STICKS",
+      "item": "STICK",
+      "custom_model_data": 1000,
+      "display_name": "&6Crop Sticks",
+      "lore": ["&7Right-click on farmland to place", "&7Breed plants by combining seeds"],
+      "mechanics": {
+        "type": "place",
+        "on_farmland": true,
+        "block": "cultivation:crop_sticks"
+      }
     },
     {
-      "id": "CULTIVATION_POTATO_SOUP",
-      "machine": "CULTIVATION_COOKING_POT",
-      "input": ["CULTIVATION_CHOPPED_POTATO", "minecraft:water_bucket"],
-      "output": "CULTIVATION_POTATO_SOUP"
+      "id": "CUTTING_BOARD",
+      "item": "OAK_PLANKS",
+      "custom_model_data": 1001,
+      "display_name": "&eCutting Board",
+      "lore": ["&7Kitchen prep station", "&7Use with knife to cut ingredients"],
+      "mechanics": {
+        "type": "kitchen_station",
+        "station": "cutting_board"
+      }
+    },
+    {
+      "id": "MIXING_BOWL",
+      "item": "CLAY",
+      "custom_model_data": 1002,
+      "display_name": "&bMixing Bowl",
+      "lore": ["&7Kitchen prep station", "&7Combine cut ingredients"],
+      "mechanics": {
+        "type": "kitchen_station",
+        "station": "mixing_bowl"
+      }
+    },
+    {
+      "id": "COOKING_POT",
+      "item": "IRON_INGOT",
+      "custom_model_data": 1003,
+      "display_name": "&6Cooking Pot",
+      "lore": ["&7Kitchen cooking station", "&7Cook mixed ingredients"],
+      "mechanics": {
+        "type": "kitchen_station",
+        "station": "cooking_pot"
+      }
+    },
+    {
+      "id": "FRYING_PAN",
+      "item": "IRON_INGOT",
+      "custom_model_data": 1004,
+      "display_name": "&cFrying Pan",
+      "lore": ["&7Kitchen cooking station", "&7Fry mixed ingredients"],
+      "mechanics": {
+        "type": "kitchen_station",
+        "station": "frying_pan"
+      }
+    },
+    {
+      "id": "OVEN",
+      "item": "BRICK",
+      "custom_model_data": 1005,
+      "display_name": "&4Oven",
+      "lore": ["&7Kitchen baking station", "&7Bake cooked dishes"],
+      "mechanics": {
+        "type": "kitchen_station",
+        "station": "oven"
+      }
+    },
+    {
+      "id": "KITCHEN_KNIFE",
+      "item": "IRON_SWORD",
+      "custom_model_data": 1006,
+      "display_name": "&fKitchen Knife",
+      "lore": ["&7Used on Cutting Board", "&7Durability: 100"],
+      "mechanics": {
+        "type": "kitchen_tool",
+        "tool": "knife",
+        "durability": 100
+      }
+    },
+    {
+      "id": "WHISK",
+      "item": "STICK",
+      "custom_model_data": 1007,
+      "display_name": "&fWhisk",
+      "lore": ["&7Used on Mixing Bowl", "&7Durability: 50"],
+      "mechanics": {
+        "type": "kitchen_tool",
+        "tool": "whisk",
+        "durability": 50
+      }
+    },
+    {
+      "id": "SPATULA",
+      "item": "IRON_HOE",
+      "custom_model_data": 1008,
+      "display_name": "&fSpatula",
+      "lore": ["&7Used on Pot/Pan", "&7Durability: 80"],
+      "mechanics": {
+        "type": "kitchen_tool",
+        "tool": "spatula",
+        "durability": 80
+      }
+    },
+    {
+      "id": "OVEN_MITTS",
+      "item": "LEATHER_BOOTS",
+      "custom_model_data": 1009,
+      "display_name": "&fOven Mitts",
+      "lore": ["&7Used on Oven", "&7Durability: 60"],
+      "mechanics": {
+        "type": "kitchen_tool",
+        "tool": "oven_mitts",
+        "durability": 60
+      }
     }
-  ]
-}
-===END FILE===
-
-===DONE===
+  ],
+  "plantables": [
+    {
+      "id": "TOMATO_SEEDS",
+      "seed": "cultivation:tomato_seeds",
+      "crop": "cultivation:tomato_crop",
+      "produce": "cultivation:tomato",
+      "growth_stages": 8,
+      "bonemeal": true,
+      "conditions": { "light": 9, "hydration": true }
+    },
+    {
+      "id": "LETTUCE_SEEDS",
+      "seed": "cultivation:lettuce_seeds",
+      "crop": "cultivation:lettuce_crop",
+      "produce": "cultivation:lettuce",
+      "growth_stages": 6,
+      "bonemeal": true,
+      "conditions": { "light": 9, "hydration": true }
+    },
+    {
+      "id": "ONION_SEEDS",
+      "seed": "cultivation:onion_seeds",
+      "crop": "cultivation:onion_crop",
+      "produce": "cultivation:onion",
+      "growth_stages": 7,
+      "bonemeal": true,
+      "conditions": { "light": 9, "hydration": true }
+    },
+    {
+      "id": "POTATO_SEEDS",
+      "seed": "cultivation:potato_seeds",
+      "crop": "cultivation:potato_crop",
+      "produce": "cultivation:raw_potato",
+      "growth_stages": 8,
+      "bonemeal": true,
+      "conditions": { "light": 9, "hydration": true }
+    },
+    {
+      "id": "CARROT_SEEDS",
+      "seed": "cultivation:carrot_seeds",
+      "crop": "cultivation:carrot_crop",
+      "produce": "cultivation:raw_carrot",
+      "growth_stages": 8,
+      "bonemeal": true,
+      "conditions": { "light": 9, "hydration": true }
+    },
+    {
+      "id": "WHEAT_SEEDS",
+      "seed": "WHEAT_SEEDS",
+      "crop": "WHEAT",
+      "produce": "WHEAT",
+      "growth_stages": 8,
+      "bonemeal": true,
+      "conditions": { "light": 9, "hydration": true }
+    },
+    {
+      "id": "BEETROOT_SEEDS",
+      "seed": "BEETROOT_SEEDS",
+      "crop": "BEETROOTS",
+      "produce": "BEETROOT",
+      "growth_stages": 8,
+      "bonemeal": true,
+      "conditions": { "light": 9, "hydration": true }
+    },
+    {
+      "id": "MELON_SEEDS",
+      "seed": "MELON_SEEDS",
+      "crop": "MELON_STEM",
+      "produce": "MELON_SLICE",
+      "growth_stages": 8,
+      "bonemeal": true,
+      "conditions": { "light": 9, "hydration": true }
+    },
+    {
+      "id": "PUMPKIN_SEEDS",
+      "seed": "PUMPKIN_SEEDS",
+      "crop": "PUMPKIN_STEM",
+      "produce": "PUMPKIN",
+      "growth_stages": 8,
+      "bonemeal": true,
+      "conditions": { "light": 9, "hydration": true }
+    },
+    {
+      "id": "COCOA_BEANS",
+      "seed": "COCOA_BEANS",
+      "crop": "COCOA",
+      "produce": "COCOA_BEANS",
+      "growth_stages": 3,
+      "bonemeal": true,
+      "conditions": { "light": 9, "on_jungle_log": true }
+    },
+    {
+      "id": "NETHER_WART",
+      "seed": "NETHER_WART",
+      "crop": "NETHER_WART",
+      "produce": "NETHER_WART",
+      "growth_stages": 4,
+      "bonemeal": false,
+      "conditions": { "on_soul_sand": true }
+    }
+  ],
+  "breeding_combines": [
+    {
+      "id": "TOMATO_LETTUCE_BREED",
+      "input1": "cultivation:tomato_seeds",
+      "input2": "cultivation:lettuce_seeds",
+      "output": "cultivation:tomato_lettuce_seeds",
+      "chance": 0.25,
+      "mechanic": "combine"
+    },
+    {
+      "id": "ONION_POTATO_BREED",
+      "input1": "cultivation:onion_seeds",
+      "input2": "cultivation:potato_seeds",
+      "output": "cultivation:onion_potato_seeds",
+      "chance": 0.25,
+      "mechanic": "combine"
+    },
+    {
+      "id": "CARROT_WHEAT_BREED",
+      "input1": "cultivation:carrot_seeds",
+      "input2": "WHEAT_SEEDS",
+      "output": "cultivation:carrot_wheat_seeds",
+      "chance": 0.2,
+      "mechanic": "combine"
+    },
+    {
+      "id": "BEETROOT_MELON_BREED",
+      "input1": "BEETROOT_SEEDS",
+      "input2": "MELON_SEEDS",
+      "output": "cultivation:beetroot_melon_seeds",
+      "chance": 0.15,
+      "mechanic": "combine"
+    },
+    {
+      "id": "PUMPKIN_COCOA_BREED",
+      "input1": "PUMPKIN_SEEDS",
+      "input2": "COCOA_BEANS",
+      "output": "cultivation:pumpkin_cocoa_seeds",
+      "chance": 0.1,
+      "mechanic": "combine"
+    }
+  ],
+  "recipes": [
+    {
+      "type": "enhanced_crafting",
+      "id": "cultivation:cutting_board_recipe",
+      "ingredients": [
+        { "item": "OAK_PLANKS", "count": 3 },
+        { "item": "STICK", "count": 2 }
+      ],
+      "result": { "id": "cultivation:CUTTING_BOARD", "count": 1 },
+      "energy": 0
+    },
+    {
+      "type": "enhanced_crafting",
+      "id": "cultivation:mixing_bowl_recipe",
+      "ingredients": [
+        { "item": "CLAY", "count": 4 },
+        { "item": "BRICK", "count": 1 }
+      ],
+      "result": { "id": "cultivation:MIXING_BOWL", "count": 1 },
+      "energy": 0
+    },
+    {
+      "type": "enhanced_crafting",
+      "id": "cultivation:cooking_pot_recipe",
+      "ingredients": [
+        { "item": "IRON_INGOT", "count": 5 },
+        { "item": "BRICK", "count": 2 }
+      ],
+      "result": { "id": "cultivation:COOKING_POT", "count": 1 },
+      "energy": 0
+    },
+    {
+      "type": "enhanced_crafting",
+      "id": "cultivation:frying_pan_recipe",
+      "ingredients": [
+        { "item": "IRON_INGOT", "count": 4 },
+        { "item": "STICK", "count": 2 }
+      ],
+      "result": { "id": "cultivation:FRYING_PAN", "count": 1 },
+      "energy": 0
+    },
+    {
+      "type": "enhanced_crafting",
+      "id": "cultivation:oven_recipe",
+      "ingredients": [
+        { "item": "BRICK", "count": 8 },
+        { "item": "FURNACE", "count": 1 }
+      ],
+      "result": { "id": "cultivation:OVEN", "count": 1 },
+      "energy": 0
+    },
+    {
+      "type": "enhanced_crafting",
+      "id": "cultivation:kitchen_knife_recipe",
+      "ingredients": [
+        { "item": "IRON_INGOT", "count": 2 },
+        { "item": "STICK", "count": 1 }
+      ],
+      "result": { "id": "cultivation:KITCHEN_KNIFE", "count": 1 },
+      "energy": 0
+    },
+    {
+      "type": "enhanced_crafting",
+      "id": "cultivation:whisk_recipe",
+      "ingredients": [
+        { "item": "STICK", "count": 3 },
+        { "item": "STRING", "count": 2 }
+      ],
+      "result": { "id": "cultivation:WHISK", "count": 1 },
+      "energy": 0
+    },
+    {
+      "type": "enhanced_crafting",
+      "id": "cultivation:spatula_recipe",
+      "ingredients": [
+        { "item": "IRON_INGOT", "count": 2 },
+        { "item": "STICK", "count": 2 }
+      ],
+      "result": { "id": "cultivation:SPATULA", "count": 1 },
+      "energy": 0
+    },
+    {
+      "type": "enhanced_crafting",
+      "id": "cultivation:oven_mitts_recipe",
+      "ingredients": [
+        { "item": "LEATHER", "count": 4 },
+        { "item": "STRING", "count": 2 }
+      ],
+      "result": { "id": "cultivation:OVEN_MITTS", "count": 1 },
+      "energy": 0
+    }
+  ],
+  "kitchen_recipes": [
+    {
+      "station": "cutting_board",
+      "tool": "knife",
+      "id": "cultivation:cut_tomato",
+      "input": { "item": "cultivation:tomato", "count": 1 },
+      "output": { "item": "cultivation:cut_tomato", "count": 4 },
+      "time": 20,
+      "tool_damage": 1
+    },
+    {
+      "station": "cutting_board",
+      "tool": "knife",
+      "id": "cultivation:cut_lettuce",
+      "input": { "item": "cultivation:lettuce", "count": 1 },
+      "output": { "item": "cultivation:cut_lettuce", "count": 4 },
+      "time": 20,
+      "tool_damage": 1
+    },
+    {
+      "station": "cutting_board",
+      "tool": "knife",
+      "id": "cultivation:cut_onion",
+      "input": { "item": "cultivation:onion", "count": 1 },
+      "output": { "item": "cultivation:cut_onion", "count": 4 },
+      "time": 20,
+      "tool_damage": 1
+    },
+    {
+      "station": "cutting_board",
+      "tool": "knife",
+      "id": "cultivation:cut_potato",
+      "input": { "item": "cultivation:raw_potato", "count": 1 },
+      "output": { "item": "cultivation:cut_potato", "count": 4 },
+      "time": 20,
+      "tool_damage": 1
+    },
+    {
+      "station": "cutting_board",
+      "tool": "knife",
+      "id": "cultivation:cut_carrot",
+      "input": { "item": "cultivation:raw_carrot", "count": 1 },
+      "output": { "item": "cultivation:cut_carrot", "count": 4 },
+      "time": 20,
+      "tool_damage": 1
+    },
+    {
+      "station": "cutting_board",
+      "tool": "knife",
+      "id": "cultivation:cut_wheat",
+      "input": { "item": "WHEAT", "count": 1 },
+      "output": { "item": "cultivation:flour", "count": 2 },
+      "time": 40,
+      "tool_damage": 2
+    },
+    {
+      "station": "cutting_board",
+      "tool": "knife",
+      "id": "cultivation:cut_beetroot",
+      "input": { "item": "BEETROOT", "count": 1 },
+      "output": { "item": "cultivation:cut_beetroot", "count": 4 },
+      "time": 20,
+      "tool_damage": 1
+    },
+    {
+      "station": "cutting_board",
+      "tool": "knife",
+      "id": "cultivation:cut_melon",
+      "input": { "item": "MELON_SLICE", "count": 1 },
+      "output": { "item": "cultivation:cut_melon", "count": 4 },
+      "time": 20,
+      "tool_damage": 1
+    },
+    {
+      "station": "cutting_board",
+      "tool": "knife",
+      "id": "cultivation:cut_pumpkin",
+      "input": { "item": "PUMPKIN", "count": 1 },
+      "output": { "item": "cultivation:cut_pumpkin", "count": 4 },
+      "time": 40,
+      "tool_damage": 2
+    },
+    {
+      "station": "cutting_board",
+      "tool": "knife",
+      "id": "cultivation:cut_cocoa",
+      "input": { "item": "COCOA_BEANS", "count": 3 },
+      "output": { "item": "cultivation:cocoa_powder", "count": 2 },
+      "time": 40,
+      "tool_damage": 2
+    },
+    {
+      "station": "mixing_bowl",
+      "tool": "whisk",
+      "id": "cultivation:mix_salad",
+      "input": [
+        { "item": "cultivation:cut_tomato", "count": 2 },
+        { "item": "cultivation:cut_lettuce", "count": 2 },
+        { "item": "cultivation:cut_onion", "count": 1 }
+      ],
+      "output": { "item": "cultivation:mixed_salad", "count": 1 },
+      "time": 60,
+      "tool_damage": 2
+    },
+    {
+      "station": "mixing_bowl",
+      "tool": "whisk",
+      "id": "cultivation:mix_stew_base",
+      "input": [
+        { "item": "cultivation:cut_potato", "count": 2 },
+        { "item": "cultivation:cut_carrot", "count": 2 },
+        { "item": "cultivation:cut_onion", "count": 1 }
+      ],
+      "output": { "item": "cultivation:stew_base", "count": 1 },
+      "time": 60,
+      "tool_damage": 2
+    },
+    {
+      "station": "mixing_bowl",
+      "tool": "whisk",
+      "id": "cultivation:mix_dough",
+      "input": [
+        { "item": "cultivation:flour", "count": 3 },
+        { "item": "WATER_BUCKET", "count": 1 },
+        { "item": "EGG", "count": 1 }
+      ],
+      "output": { "item": "cultivation:dough", "count": 1 },
+      "time": 80,
+      "tool_damage": 3,
+      "return_items": [{ "item": "BUCKET", "count": 1 }]
+    },
+    {
+      "station": "mixing_bowl",
+      "tool": "whisk",
+      "id": "cultivation:mix_cake_batter",
+      "input": [
+        { "item": "cultivation:flour", "count": 3 },
+        { "item": "SUGAR", "count": 2 },
+        { "item": "EGG", "count": 2 },
+        { "item": "MILK_BUCKET", "count": 1 }
+      ],
+      "output": { "item": "cultivation:cake_batter", "count": 1 },
+      "time": 10
