@@ -8404,25 +8404,25 @@
     "capacity": 24,
     "energy": 24,
     "speed": 1,
-    "class": "ElectricIngotFactory"
+    "class": "MaterialGeneratorCobble1"
    },
    "ADVANCED_COBBLE_GEN": {
     "capacity": 75,
     "energy": 75,
     "speed": 4,
-    "class": "ElectricIngotFactory"
+    "class": "MaterialGeneratorCobble4"
    },
    "INFINITY_COBBLE_GEN": {
     "capacity": 800,
     "energy": 800,
     "speed": 64,
-    "class": "ElectricIngotFactory"
+    "class": "MaterialGeneratorCobble64"
    },
    "BASIC_OBSIDIAN_GEN": {
     "capacity": 240,
     "energy": 240,
     "speed": 1,
-    "class": "ElectricIngotFactory"
+    "class": "MaterialGeneratorObsidian"
    },
    "RESOURCE_SYNTHESIZER": {
     "capacity": 1000000,
@@ -8559,6 +8559,71 @@
      "out": [
       {
        "sf": "NETHER_ICE_COOLANT_CELL",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "MaterialGenerator": [
+    {
+     "seconds": 1,
+     "passive": true,
+     "in": [],
+     "out": [
+      {
+       "item": "COBBLESTONE",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "MaterialGeneratorCobble1": [
+    {
+     "seconds": 1,
+     "passive": true,
+     "in": [],
+     "out": [
+      {
+       "item": "COBBLESTONE",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "MaterialGeneratorCobble4": [
+    {
+     "seconds": 1,
+     "passive": true,
+     "in": [],
+     "out": [
+      {
+       "item": "COBBLESTONE",
+       "count": 4
+      }
+     ]
+    }
+   ],
+   "MaterialGeneratorCobble64": [
+    {
+     "seconds": 1,
+     "passive": true,
+     "in": [],
+     "out": [
+      {
+       "item": "COBBLESTONE",
+       "count": 64
+      }
+     ]
+    }
+   ],
+   "MaterialGeneratorObsidian": [
+    {
+     "seconds": 1,
+     "passive": true,
+     "in": [],
+     "out": [
+      {
+       "item": "OBSIDIAN",
        "count": 1
       }
      ]
