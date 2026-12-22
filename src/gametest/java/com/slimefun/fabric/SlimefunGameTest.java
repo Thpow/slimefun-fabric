@@ -6470,6 +6470,45 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void infinityIngotFormerRequiresFullIngredientCounts(GameTestHelper helper) throws ReflectiveOperationException {
+        // regression: count-insensitive matching let multi-count recipes craft nearly free.
+        // upstream INGOT_FORMER: 8 copper dust -> 4 copper ingots; 7 dust must NOT craft.
+        var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickMachine",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class,
+                String.class, com.slimefun.fabric.electric.Electric.MachineCfg.class);
+        tick.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String id = "INGOT_FORMER";
+        storage.clearMachineState(id);
+        var state = storage.machineState(id);
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        // insufficient count first: 7 dust must never start the craft
+        var in7 = new net.minecraft.nbt.ListTag();
+        in7.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("COPPER_DUST").copyWithCount(7)));
+        state.put("in", in7);
+        for (int i = 0; i < 20; i++) {
+            tick.invoke(null, storage, helper.getLevel(), id, id, cfg);
+        }
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty() && state.getIntOr("active", -1) == -1,
+                "7 dust must not craft (needs 8)");
+        // sufficient count: 8 dust split across two slots must craft (aggregated consumption)
+        var in8 = new net.minecraft.nbt.ListTag();
+        in8.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("COPPER_DUST").copyWithCount(5)));
+        in8.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("COPPER_DUST").copyWithCount(3)));
+        state.put("in", in8);
+        for (int i = 0; i < 20; i++) {
+            tick.invoke(null, storage, helper.getLevel(), id, id, cfg);
+        }
+        var out = state.getListOrEmpty("out");
+        helper.assertTrue(!out.isEmpty(), "ingot former produced nothing with 8 dust");
+        var output = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
+        helper.assertTrue("COPPER_INGOT".equals(SlimefunItems.idOf(output)),
+                "wrong output: " + SlimefunItems.idOf(output));
+        helper.assertTrue(output.getCount() == 4, "expected 4 ingots, got " + output.getCount());
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void slimechemNuclearFurnaceSmeltsWithUraniumFuel(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream NuclearFurnace: uranium fuel burns for N instant smelts, one per tick
         var tickM = com.slimefun.fabric.electric.MachineSpecials.class.getDeclaredMethod("tick",
