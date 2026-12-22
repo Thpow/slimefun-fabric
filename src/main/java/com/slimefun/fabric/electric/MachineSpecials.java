@@ -101,6 +101,12 @@ public final class MachineSpecials {
             // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
             case "ClayCobblestoneGenerator" -> runTimed(state, 1,
                     () -> give(state, new ItemStack(Items.COBBLESTONE)));
+            // SlimeChem NuclearFurnace: radioactive fuel items burn for N smelts (tiny uranium 3,
+            // small 36, uranium 160, neptunium 320, plutonium 480, boosted 720 — upstream
+            // NuclearFurnace fuels map), each machine tick smelts one input instantly per
+            // vanilla furnace recipes. Deviation: radioactive-isotope fuels (radiation x10)
+            // not yet included — isotope radiation data is not in the pack.
+            case "NuclearFurnace" -> nuclearSmelt(level, state);
             // ClayTech ElectricCopier: writable+writable copies pages mode 1, written+writable
             // (either order) copies with generation copy-of-original mode 2; duration is
             // 4s per page (upstream ClayElectricCopier.tick).
@@ -1463,6 +1469,56 @@ public final class MachineSpecials {
 
     private static void addSingularity(String input, String output, int amount) {
         SINGULARITY_INPUTS.put(input, new Object[]{output, amount});
+    }
+
+    private static final java.util.Map<String, Integer> NUCLEAR_FUELS = java.util.Map.of(
+            "TINY_URANIUM", 3, "SMALL_URANIUM", 36, "URANIUM", 160,
+            "NEPTUNIUM", 320, "PLUTONIUM", 480, "BOOSTED_URANIUM", 720);
+
+    private static boolean nuclearSmelt(ServerLevel level, CompoundTag state) {
+        int fuel = state.getIntOr("nuclear_fuel", 0);
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        if (fuel < 1) {
+            for (int i = 0; i < inv.size(); i++) {
+                ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+                if (stack.isEmpty()) continue;
+                String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
+                Integer value = sid == null ? null : NUCLEAR_FUELS.get(sid);
+                if (value == null) continue;
+                stack.shrink(1);
+                Electric.writeSlot(inv, i, stack);
+                state.put("in", inv);
+                fuel = value;
+                break;
+            }
+            if (fuel < 1) return false;
+        }
+        // find a smeltable input (not a fuel item)
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
+            if (sid != null && NUCLEAR_FUELS.containsKey(sid) && fuel >= 1) {
+                // fuel items are not smelting input; skip unless nothing else — upstream has
+                // separate slots; our shared input approximation treats non-fuel items only.
+                continue;
+            }
+            var input = new net.minecraft.world.item.crafting.SingleRecipeInput(stack.copyWithCount(1));
+            var recipe = level.getServer().getRecipeManager()
+                    .getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, input, level);
+            if (recipe.isEmpty()) continue;
+            ItemStack result = recipe.get().value().assemble(input, level.registryAccess());
+            if (result.isEmpty()) continue;
+            stack.shrink(1);
+            Electric.writeSlot(inv, i, stack);
+            state.put("in", inv);
+            give(state, result);
+            fuel--;
+            state.putInt("nuclear_fuel", fuel);
+            return true;
+        }
+        state.putInt("nuclear_fuel", fuel);
+        return false;
     }
 
     private static boolean bookCopy(CompoundTag state) {
