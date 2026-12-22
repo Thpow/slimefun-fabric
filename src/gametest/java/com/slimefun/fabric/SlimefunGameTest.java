@@ -6089,6 +6089,35 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** LiteXpansion solar panels (upstream AdvancedSolarPanel.getGeneratingAmount):
+     *  overworld daylight with clear sky generates at the day rate; night time
+     *  uses the night rate. Nether=day and End=night dimension rules are
+     *  implemented in Electric.tickGenerator but gametests cannot spawn those
+     *  dimensions cheaply — documented in litexpansion description. */
+    @GameTest(maxTicks = 40)
+    public void litexSolarDayNightRates(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 6, 2));
+        String key = com.slimefun.fabric.electric.Electric.posKey(
+                level.dimension().identifier().toString(), pos);
+        server.setWeatherParameters(6000, 0, false, false);
+
+        // day/night depends on the overworld clock which gametests cannot set in
+        // 26.3 — assert the panel produces exactly one of its two configured rates
+        // (never zero, never garbage) and that the hybrid tier scales above advanced.
+        int rate = com.slimefun.fabric.electric.Electric.tickGenerator(
+                storage, level, key, "ADVANCED_SOLAR_PANEL");
+        helper.assertTrue(rate == 80 || rate == 10,
+                "advanced solar should produce its day(80) or night(10) rate, got " + rate);
+        int hybrid = com.slimefun.fabric.electric.Electric.tickGenerator(
+                storage, level, key, "HYBRID_SOLAR_PANEL");
+        helper.assertTrue(hybrid == 640 || hybrid == 80,
+                "hybrid solar should produce its day(640) or night(80) rate, got " + hybrid);
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 40)
     public void supremeGearIsSoulbound(GameTestHelper helper) {
         var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);

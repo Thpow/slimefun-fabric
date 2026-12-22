@@ -44,7 +44,7 @@ public final class Electric {
 
     public record MachineCfg(int capacity, int energy, int speed, String cls) {}
 
-    public record GenCfg(int production, int capacity, String kind, int day, int night) {}
+    public record GenCfg(int production, int capacity, String kind, int day, int night, boolean litexDims) {}
 
     public record MRecipe(int seconds, List<Ingredient> in, List<Ingredient> out) {}
 
@@ -79,7 +79,8 @@ public final class Electric {
                     g.get("capacity").getAsInt(),
                     g.get("kind").getAsString(),
                     g.has("day") ? g.get("day").getAsInt() : 0,
-                    g.has("night") ? g.get("night").getAsInt() : 0));
+                    g.has("night") ? g.get("night").getAsInt() : 0,
+                    "litex".equals(g.has("dims") ? g.get("dims").getAsString() : "")));
         }
         for (var en : e.getAsJsonObject("capacitors").entrySet()) {
             CAPACITORS.put(en.getKey(), en.getValue().getAsInt());
@@ -447,13 +448,32 @@ public final class Electric {
         }
     }
 
-    private static int tickGenerator(SlimefunStorage storage, ServerLevel level, String pos, String id) {
+    public static int tickGenerator(SlimefunStorage storage, ServerLevel level, String pos, String id) {
         GenCfg g = GENERATORS.get(id);
         if (g == null) {
             return 0;
         }
         if ("solar".equals(g.kind())) {
             BlockPos p = blockPos(pos);
+            if (g.litexDims()) {
+                // upstream LiteXpansion AdvancedSolarPanel.getGeneratingAmount:
+                // nether generates at the day rate unconditionally, end at the
+                // night rate; overworld uses night rate on storm/thunder/
+                // time>=13000/skylight!=15 (checked one block above the panel).
+                if (level.dimension().equals(net.minecraft.world.level.Level.NETHER)) {
+                    return g.day();
+                }
+                if (level.dimension().equals(net.minecraft.world.level.Level.END)) {
+                    return g.night();
+                }
+                if (!level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) {
+                    return 0;
+                }
+                long lt = level.getOverworldClockTime() % 24000L;
+                boolean litexNight = level.isThundering() || level.isRaining() || lt >= 13000
+                        || level.getMaxLocalRawBrightness(p.above()) != 15;
+                return litexNight ? g.night() : g.day();
+            }
             // SF4 SolarGenerator.getGeneratedOutput: overworld only (the
             // other-dimensions-use-night-energy setting defaults to false),
             // skylight 15, and a fixed day window with no active storm.

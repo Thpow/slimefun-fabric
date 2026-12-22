@@ -1,7 +1,7 @@
 {
   "id": "litexpansion",
   "name": "LiteXpansion",
-  "description": "LiteXpansion: IC2-style industrial addon. Manual Mill recipes map to Grind Stone, Metal Forge/Refined Smeltery recipes map to Enhanced Crafting Table/Smeltery. MFE/MFSU act as capacitors. Solar panels and fuel generators provide energy, and configured powered machines (including Macerator, Recycler, Mass Fabricator, Rubber Synthesizer, Converter, UU-Crafter, and Food Synthesizer) run through the shared EnergyNet. UU-Crafter recipes mirror the UU-Matter recipes. Deviations: generator fuel lists and machine recipes follow the imported pack data; upstream-specific menus and progress displays are not reproduced.",
+  "description": "LiteXpansion: IC2-style industrial addon. Manual Mill recipes map to Grind Stone, Metal Forge/Refined Smeltery recipes map to Enhanced Crafting Table/Smeltery. MFE/MFSU act as capacitors. Solar panels and fuel generators provide energy, and configured powered machines (including Macerator, Recycler, Mass Fabricator, Rubber Synthesizer, Converter, UU-Crafter, and Food Synthesizer) run through the shared EnergyNet. UU-Crafter recipes mirror the UU-Matter recipes. Deviations: generator fuel lists and machine recipes follow the imported pack data; upstream-specific menus and progress displays are not reproduced. Solar panels upstream-exact incl. nether=day/end=night dimension rules (gametest covers overworld rates only \u2014 nether/end dimension spawns are impractical in-test).",
   "items": {
     "ELECTRIC_CHESTPLATE": {
       "base": "LEATHER_CHESTPLATE",
@@ -5878,19 +5878,22 @@
         "day": 80,
         "night": 10,
         "capacity": 320000,
-        "kind": "solar"
+        "kind": "solar",
+        "dims": "litex"
       },
       "HYBRID_SOLAR_PANEL": {
         "day": 640,
         "night": 80,
         "capacity": 1000000,
-        "kind": "solar"
+        "kind": "solar",
+        "dims": "litex"
       },
       "ULTIMATE_SOLAR_PANEL": {
         "day": 5120,
         "night": 640,
         "capacity": 10000000,
-        "kind": "solar"
+        "kind": "solar",
+        "dims": "litex"
       },
       "GENERATOR": {
         "production": 10,
