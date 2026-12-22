@@ -36,7 +36,7 @@ the server; clients are **vanilla** (resource pack supplied separately).
 ## Architecture map
 
 - `SlimefunData` — loads `src/main/resources/slimefun/*.json` + `addons/*.json`
-  (37 packs, ~8.4k items, ~11.2k recipes). All content is data-driven.
+  (37 packs, ~8.4k items/blocks, ~11.2k recipes). All content is data-driven.
 - `SlimefunItems` — item registry, `stack(id)` / `idOf(stack)`, custom-model-data map.
 - `SlimefunBlocks` / `SlimefunStorage` — placed-block tracking + persistent per-block
   `machineState` (NBT-backed; use it for all block state).
@@ -60,7 +60,7 @@ the server; clients are **vanilla** (resource pack supplied separately).
 - `ServerPlayer.serverLevel()` → `.level()`; `EntityType.X` constants → `EntityTypes.X`.
 - `Sheep` → `net.minecraft.world.entity.animal.sheep.Sheep`;
   `Snowball` → `net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball`;
-  `AbstractArrow` → `net.minecraft.world.entity.projectile.arrow.AbstractArrow` (check).
+  `AbstractArrow` → `net.minecraft.world.entity.json` — check.
 - Entity NBT: `saveWithoutId`/`load` take `ValueOutput`/`ValueInput` — use
   `TagValueOutput.createWithContext(ProblemReporter, HolderLookup.Provider)` /
   `TagValueInput.create(...)`.
@@ -74,8 +74,7 @@ the server; clients are **vanilla** (resource pack supplied separately).
   `helper.makeMockServerPlayer(GameType.SURVIVAL)` and cast to `ServerPlayer` for
   `gameMode.destroyBlock`.
 - JDK 25 + MC 26.3: G1 GC can crash with EXCEPTION_ACCESS_VIOLATION — server run
-  config sets `-XX:+UseParallelGC` (in `build.
+  config sets `-XX:+UseParallelGC` (in `b
 // ...TRUNCATED...
 
-===END FILE===
-===END FILE===
+The context files are truncated. Let me read the full files and explore the repository structure to understand the codebase patterns.
