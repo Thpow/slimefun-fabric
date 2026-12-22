@@ -177,6 +177,10 @@ public final class SlimefunItems {
         return ITEMS.values();
     }
 
+    public static java.util.Set<String> ids() {
+        return ITEMS.keySet();
+    }
+
     public static SfItem get(String id) {
         return ITEMS.get(id);
     }

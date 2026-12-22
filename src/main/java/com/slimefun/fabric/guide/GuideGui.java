@@ -74,7 +74,7 @@ public final class GuideGui {
         for (int i = start; i < Math.min(start + INNER_SLOTS.length, sections.size()); i++) {
             int slot = INNER_SLOTS[i - start];
             GuideSection section = sections.get(i);
-            c.getItems().set(slot, section.icon());
+            c.getItems().set(slot, section.icon().copy());
             actions.put(slot, () -> openSection(player, section, 0, cheat));
         }
 
@@ -120,7 +120,30 @@ public final class GuideGui {
         open(player, c, actions, title(cheat ? "SLIMEFUN  /  ADMIN INDEX" : "SLIMEFUN  /  FIELD GUIDE"));
     }
 
+    private static volatile List<GuideSection> SECTIONS_NORMAL;
+    private static volatile List<GuideSection> SECTIONS_CHEAT;
+
+    /** Drops memoized guide structures (called when addon toggles change). */
+    public static void invalidateCaches() {
+        SECTIONS_NORMAL = null;
+        SECTIONS_CHEAT = null;
+    }
+
     private static List<GuideSection> guideSections(boolean cheat) {
+        List<GuideSection> cached = cheat ? SECTIONS_CHEAT : SECTIONS_NORMAL;
+        if (cached != null) {
+            return cached;
+        }
+        List<GuideSection> sections = buildSections(cheat);
+        if (cheat) {
+            SECTIONS_CHEAT = sections;
+        } else {
+            SECTIONS_NORMAL = sections;
+        }
+        return sections;
+    }
+
+    private static List<GuideSection> buildSections(boolean cheat) {
         List<GuideSection> sections = new ArrayList<>();
         List<String> armorIds = armorIds(cheat);
         sections.add(new GuideSection("@armor", "ARMOR & EQUIPMENT",
@@ -569,7 +592,13 @@ public final class GuideGui {
     /** All Slimefun item ids in the given group: recipe outputs plus items
      * that declare {@code "group"} in items.json (multiblocks, talismans and
      * other items with no crafting recipe), in registry order. */
+    private static final Map<String, List<String>> ITEMS_IN_GROUP_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
     private static List<String> itemsInGroup(String group) {
+        List<String> cached = ITEMS_IN_GROUP_CACHE.get(group);
+        if (cached != null) {
+            return cached;
+        }
         Set<String> ids = new LinkedHashSet<>();
         for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.allGrid()) {
             if (r.group().equals(group) && r.out().sfId() != null && SlimefunItems.get(r.out().sfId()) != null) {
@@ -584,17 +613,27 @@ public final class GuideGui {
                 ids.add(e.getKey());
             }
         }
-        return new ArrayList<>(ids);
+        List<String> out = java.util.Collections.unmodifiableList(new ArrayList<>(ids));
+        ITEMS_IN_GROUP_CACHE.putIfAbsent(group, out);
+        return ITEMS_IN_GROUP_CACHE.get(group);
     }
 
+    private static final Map<String, List<SlimefunRecipes.GridRecipe>> RECIPES_FOR_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
     private static List<SlimefunRecipes.GridRecipe> recipesFor(String itemId) {
+        List<SlimefunRecipes.GridRecipe> cached = RECIPES_FOR_CACHE.get(itemId);
+        if (cached != null) {
+            return cached;
+        }
         List<SlimefunRecipes.GridRecipe> out = new ArrayList<>();
         for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.allGrid()) {
             if (itemId.equals(r.out().sfId())) {
                 out.add(r);
             }
         }
-        return out;
+        List<SlimefunRecipes.GridRecipe> fin = java.util.Collections.unmodifiableList(out);
+        RECIPES_FOR_CACHE.putIfAbsent(itemId, fin);
+        return RECIPES_FOR_CACHE.get(itemId);
     }
 
     /** machines.json multiblock structure for an item id (ENHANCED_CRAFTING_TABLE

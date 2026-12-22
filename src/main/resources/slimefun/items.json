@@ -18891,7 +18891,7 @@
   ]
  },
  "COAL_GENERATOR": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Coal Generator",
    "color": 16733525
@@ -18984,7 +18984,7 @@
   "texture": "9343ce58da54c79924a2c9331cfc417fe8ccbbea9be45a7ac85860a6c730"
  },
  "COAL_GENERATOR_2": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Coal Generator 2",
    "color": 16733525
@@ -19077,7 +19077,7 @@
   "texture": "9343ce58da54c79924a2c9331cfc417fe8ccbbea9be45a7ac85860a6c730"
  },
  "LAVA_GENERATOR": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Lava Generator",
    "color": 11141120
@@ -19170,7 +19170,7 @@
   "texture": "9343ce58da54c79924a2c9331cfc417fe8ccbbea9be45a7ac85860a6c730"
  },
  "LAVA_GENERATOR_2": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Lava Generator 2",
    "color": 11141120
@@ -21047,7 +21047,7 @@
   ]
  },
  "SMALL_CAPACITOR": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Small Capacitor",
    "color": 5635925
@@ -21132,7 +21132,7 @@
   "texture": "91361e576b493cbfdfae328661cedd1add55fab4e5eb418b92cebf6275f8bb4"
  },
  "MEDIUM_CAPACITOR": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Medium Capacitor",
    "color": 5635925
@@ -21217,7 +21217,7 @@
   "texture": "91361e576b493cbfdfae328661cedd1add55fab4e5eb418b92cebf6275f8bb4"
  },
  "BIG_CAPACITOR": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Big Capacitor",
    "color": 5635925
@@ -21302,7 +21302,7 @@
   "texture": "91361e576b493cbfdfae328661cedd1add55fab4e5eb418b92cebf6275f8bb4"
  },
  "LARGE_CAPACITOR": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Large Capacitor",
    "color": 5635925
@@ -21387,7 +21387,7 @@
   "texture": "91361e576b493cbfdfae328661cedd1add55fab4e5eb418b92cebf6275f8bb4"
  },
  "CARBONADO_EDGED_CAPACITOR": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Carbonado Edged Capacitor",
    "color": 5635925
@@ -21472,7 +21472,7 @@
   "texture": "91361e576b493cbfdfae328661cedd1add55fab4e5eb418b92cebf6275f8bb4"
  },
  "ENERGIZED_CAPACITOR": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Energized Capacitor",
    "color": 5635925
@@ -22648,7 +22648,7 @@
   "texture": "3b472df0ad9a3be88f2e5d5d422d02b116d64d8df1475ed32e546afc84b31"
  },
  "GPS_TRANSMITTER": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Gps Transmitter",
    "color": 5636095
@@ -22735,7 +22735,7 @@
   "texture": "b0c9c1a022f40b73f14b4cba37c718c6a533f3a2864b6536d5f456934cc1f"
  },
  "GPS_TRANSMITTER_2": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Gps Transmitter 2",
    "color": 16733525
@@ -22822,7 +22822,7 @@
   "texture": "b0c9c1a022f40b73f14b4cba37c718c6a533f3a2864b6536d5f456934cc1f"
  },
  "GPS_TRANSMITTER_3": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Gps Transmitter 3",
    "color": 11141120
@@ -22909,7 +22909,7 @@
   "texture": "b0c9c1a022f40b73f14b4cba37c718c6a533f3a2864b6536d5f456934cc1f"
  },
  "GPS_TRANSMITTER_4": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Gps Transmitter 4",
    "color": 16777045
@@ -23447,7 +23447,7 @@
   ]
  },
  "GEO_MINER": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Geo Miner",
    "color": 16755200
@@ -23618,7 +23618,7 @@
   ]
  },
  "OIL_PUMP": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Oil Pump",
    "color": 16777215
@@ -23753,7 +23753,7 @@
   ]
  },
  "COMBUSTION_REACTOR": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Combustion Reactor",
    "color": 16733525
@@ -24878,7 +24878,7 @@
   ]
  },
  "ELECTRIC_PRESS": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Electric Press",
    "color": 16777045
@@ -24979,7 +24979,7 @@
   ]
  },
  "ELECTRIC_PRESS_2": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Electric Press 2",
    "color": 16777045
@@ -28583,7 +28583,7 @@
   "texture": "de4073be40cb3deb310a0be959b4cac68e825372728fafb6c2973e4e7c33"
  },
  "NUCLEAR_REACTOR": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Nuclear Reactor",
    "color": 43520
@@ -28746,7 +28746,7 @@
   ]
  },
  "NETHERSTAR_REACTOR": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Netherstar Reactor",
    "color": 16777215
@@ -30527,7 +30527,7 @@
   ]
  },
  "VANILLA_AUTO_CRAFTER": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Vanilla Auto Crafter",
    "color": 43520
@@ -30666,7 +30666,7 @@
   ]
  },
  "ENHANCED_AUTO_CRAFTER": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Enhanced Auto Crafter",
    "color": 43520
@@ -30797,7 +30797,7 @@
   ]
  },
  "ARMOR_AUTO_CRAFTER": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Armor Auto Crafter",
    "color": 43520
@@ -31311,7 +31311,7 @@
   ]
  },
  "MAGNESIUM_GENERATOR": {
-  "base": "PLAYER_HEAD",
+  "base": "NOTE_BLOCK",
   "name": {
    "text": "Magnesium Generator",
    "color": 16733525
