@@ -214,6 +214,16 @@ public final class TinkerTableMenu extends AbstractContainerMenu {
         private final SlimefunStorage storage;
         private final ItemStack border;
         private final Kind kind;
+        // broadcastChanges queries every slot every player tick; decoding NBT or
+        // rebuilding previews per query pegs the server thread (fresh instances
+        // also make every slot look permanently changed). cache per slot and
+        // invalidate on mutation.
+        private final ItemStack[] cache = new ItemStack[54];
+        private final boolean[] cached = new boolean[54];
+
+        private void invalidate() {
+            java.util.Arrays.fill(cached, false);
+        }
 
         TinkerContainer(String key, Player player, Kind kind) {
             this.key = key;
@@ -254,6 +264,18 @@ public final class TinkerTableMenu extends AbstractContainerMenu {
 
         @Override
         public ItemStack getItem(int slot) {
+            if (slot >= 0 && slot < 54 && cached[slot]) {
+                return cache[slot];
+            }
+            ItemStack result = computeItem(slot);
+            if (slot >= 0 && slot < 54) {
+                cache[slot] = result;
+                cached[slot] = true;
+            }
+            return result;
+        }
+
+        private ItemStack computeItem(int slot) {
             int inputIndex = inputIndex(slot);
             if (inputIndex >= 0) {
                 ListTag inputs = state().getListOrEmpty("tinker_inputs");
@@ -310,6 +332,7 @@ public final class TinkerTableMenu extends AbstractContainerMenu {
 
         @Override
         public void setItem(int slot, ItemStack stack) {
+            invalidate();
             int inputIndex = inputIndex(slot);
             if (inputIndex >= 0) {
                 ListTag inputs = state().getListOrEmpty("tinker_inputs").copy();

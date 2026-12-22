@@ -4546,11 +4546,13 @@ public final class SlimefunGameTest {
      *  cycler rotates quirp spin, stabilizer upgrades unstable ingots. All 8t upstream. */
     @GameTest
     public void transcendenceContainerMachines(GameTestHelper helper) throws ReflectiveOperationException {
-        warfareProcess(helper, "QUIRP_ANNIHILATOR", 8, "QUIRPCONDENSATE", 1,
+        // upstream registerRecipe(8, ...) is SECONDS; machine ticks are 0.5s,
+        // so a craft completes after 16 processing ticks
+        warfareProcess(helper, "QUIRP_ANNIHILATOR", 16, "QUIRPCONDENSATE", 1,
                 SlimefunItems.stack("QUIRP_UP"), SlimefunItems.stack("QUIRP_DOWN"));
-        warfareProcess(helper, "QUIRP_CYCLER", 8, "QUIRP_RIGHT", 1,
+        warfareProcess(helper, "QUIRP_CYCLER", 16, "QUIRP_RIGHT", 1,
                 SlimefunItems.stack("QUIRP_UP"));
-        warfareProcess(helper, "STABILIZER", 8, "UNSTABLEINGOT2", 1,
+        warfareProcess(helper, "STABILIZER", 16, "UNSTABLEINGOT2", 1,
                 SlimefunItems.stack("UNSTABLEINGOT"), SlimefunItems.stack("QUIRPCONDENSATE"));
         helper.succeed();
     }
@@ -4833,13 +4835,17 @@ public final class SlimefunGameTest {
         storage.putBlock(dim, sapling.getX(), sapling.getY(), sapling.getZ(), "LEMON_SAPLING");
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
                 new ItemStack(net.minecraft.world.item.Items.BONE_MEAL, 4));
-        var hit = new net.minecraft.world.phys.BlockHitResult(
-                net.minecraft.world.phys.Vec3.atCenterOf(sapling),
-                net.minecraft.core.Direction.UP, sapling, false);
-        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
-                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
-        helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
-                "bonemeal on lemon sapling should grow the tree, got " + result);
+        // the real vanilla path: bonemeal growCrop ticks the sapling; the first
+        // application advances STAGE 0->1, the second triggers advanceTree which
+        // the ExoticTreesSaplingMixin redirects into the schematic paste
+        boolean grew = false;
+        for (int attempt = 0; attempt < 6 && !grew; attempt++) {
+            net.minecraft.world.item.BoneMealItem.growCrop(
+                    new ItemStack(net.minecraft.world.item.Items.BONE_MEAL), level, sapling);
+            grew = level.getBlockState(sapling).is(net.minecraft.tags.BlockTags.LOGS)
+                    || !level.getBlockState(sapling).is(Blocks.OAK_SAPLING);
+        }
+        helper.assertTrue(grew, "bonemeal on lemon sapling should grow the tree");
         // note: bonemeal consumption is not asserted — mock players hardcode
         // gameMode() to CREATIVE, and creative players never consume items
 
@@ -4847,7 +4853,7 @@ public final class SlimefunGameTest {
         boolean anyLog = false;
         boolean anyFruit = false;
         BlockPos fruitPos = null;
-        for (int dx = -5; dx <= 5 && !anyFruit; dx++) {
+        for (int dx = -5; dx <= 5; dx++) {
             for (int dy = 0; dy <= 10; dy++) {
                 for (int dz = -5; dz <= 5; dz++) {
                     BlockPos scan = sapling.offset(dx, dy, dz);
@@ -4875,7 +4881,8 @@ public final class SlimefunGameTest {
                     new net.minecraft.world.phys.BlockHitResult(
                             net.minecraft.world.phys.Vec3.atCenterOf(fruitPos),
                             net.minecraft.core.Direction.UP, fruitPos, false));
-            helper.assertTrue(harvest == net.minecraft.world.InteractionResult.SUCCESS,
+            // upstream cancels the interact event on harvest; the fabric analog is FAIL
+            helper.assertTrue(harvest == net.minecraft.world.InteractionResult.FAIL,
                     "fruit harvest should succeed, got " + harvest);
             helper.assertTrue(level.getBlockState(fruitPos).isAir(),
                     "harvested fruit skull must be removed");

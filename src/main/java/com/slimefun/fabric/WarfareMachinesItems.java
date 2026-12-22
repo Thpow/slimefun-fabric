@@ -276,7 +276,7 @@ public final class WarfareMachinesItems {
             return InteractionResult.SUCCESS;
         }
         // Install the 3 extra modules via offhand suit + mainhand module, matching PowerSuitMechanics.
-        if (EXTRA_MODULES.contains(mainId) && installModule(player.getOffhandItem(), main)) {
+        if (mainId != null && EXTRA_MODULES.contains(mainId) && installModule(player.getOffhandItem(), main)) {
             main.shrink(1);
             SlimefunItems.SfItem def = SlimefunItems.get(mainId);
             String name = def == null ? mainId : def.name().getString();

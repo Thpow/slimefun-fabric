@@ -854,10 +854,36 @@ public final class Electric {
         return server.getLevel(rk);
     }
 
+    // Menus query decodeStack for every slot on every player tick; the codec
+    // parse is expensive enough to send the server into a tick catch-up spiral
+    // (100% CPU, build hangs). Memoize on the tag's content hash and hand out
+    // copies so callers can't corrupt the shared instance.
+    // keyed by the identity hash of the state tag; machine writes always encode
+    // fresh tag objects, so a repeated decode of the SAME tag object is safe to
+    // serve from cache. entries store the tag reference to rule out collisions.
+    private static final java.util.concurrent.ConcurrentHashMap<Integer, Object[]> DECODE_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     public static ItemStack decodeStack(CompoundTag tag) {
         if (tag.isEmpty()) {
             return ItemStack.EMPTY;
         }
+        int hash = System.identityHashCode(tag);
+        Object[] hit = DECODE_CACHE.get(hash);
+        if (hit != null && hit[0] == tag) {
+            return ((ItemStack) hit[1]).copy();
+        }
+        ItemStack decoded = decodeStackUncached(tag);
+        if (!decoded.isEmpty()) {
+            if (DECODE_CACHE.size() > 8192) {
+                DECODE_CACHE.clear();
+            }
+            DECODE_CACHE.put(hash, new Object[] {tag, decoded.copy()});
+        }
+        return decoded;
+    }
+
+    private static ItemStack decodeStackUncached(CompoundTag tag) {
         var provider = SlimefunItems.registryAccess;
         if (provider != null) {
             var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, provider);

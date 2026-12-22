@@ -74,6 +74,17 @@ public final class ExoticTrees implements ModInitializer {
             }
         });
         UseBlockCallback.EVENT.register(ExoticTrees::onUseBlock);
+        // tags are not bound yet during mod init ("Tags not bound" crash) —
+        // the sapling-tag scan waits for server start
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            for (Block block : BuiltInRegistries.BLOCK) {
+                if (block.defaultBlockState().is(BlockTags.SAPLINGS)
+                        && block.asItem() != Items.AIR
+                        && !VANILLA_GRASS_DROPS.contains(block.asItem())) {
+                    VANILLA_GRASS_DROPS.add(block.asItem());
+                }
+            }
+        });
     }
 
     /** Loads the additive data annotations from exoticgarden.json. */
@@ -122,18 +133,9 @@ public final class ExoticTrees implements ModInitializer {
             }
         }
 
-        // Upstream: wheat/pumpkin/melon seeds plus every dynamic Tag.SAPLINGS
-        // material, then the addon's grass seeds/crop bushes/tree saplings.
         VANILLA_GRASS_DROPS.add(Items.WHEAT_SEEDS);
         VANILLA_GRASS_DROPS.add(Items.PUMPKIN_SEEDS);
         VANILLA_GRASS_DROPS.add(Items.MELON_SEEDS);
-        for (Block block : BuiltInRegistries.BLOCK) {
-            if (block.defaultBlockState().is(BlockTags.SAPLINGS)
-                    && block.asItem() != Items.AIR
-                    && !VANILLA_GRASS_DROPS.contains(block.asItem())) {
-                VANILLA_GRASS_DROPS.add(block.asItem());
-            }
-        }
         initialized = true;
     }
 

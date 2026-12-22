@@ -117,6 +117,11 @@ public final class Talismans {
     }
 
     private static boolean trigger(ServerPlayer player, String id, int roll, boolean sendMessage) {
+        // hurtAndBreak fires for mobs too (undead armor burning in daylight
+        // crashed the test server) — the anvil talisman mixin passes null
+        if (player == null) {
+            return false;
+        }
         TalismanInfo info = data.get(id);
         // Upstream uses `nextInt(100) > chance` (not >=); keep that exact edge behavior.
         if (info == null || roll > info.chance()) {
