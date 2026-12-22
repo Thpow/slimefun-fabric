@@ -351,8 +351,9 @@ public final class GalactifunSpace {
                         x + random.nextInt(3) - 1,
                         Math.max(1, Math.min(100, y + random.nextInt(3) - 1)),
                         z + random.nextInt(3) - 1);
-                if (level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.STONE)) {
-                    level.setBlock(pos, oreBlock.defaultBlockState(), 3);
+                if (chunk.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.STONE)) {
+                    chunk.setBlockState(pos, oreBlock.defaultBlockState(),
+                            0);
                     if (sfId != null) {
                         SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
                                 pos.getX(), pos.getY(), pos.getZ(), sfId);
@@ -379,8 +380,9 @@ public final class GalactifunSpace {
                         x + random.nextInt(3) - 1,
                         Math.max(1, Math.min(30, y + random.nextInt(3) - 1)),
                         z + random.nextInt(3) - 1);
-                if (level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.STONE)) {
-                    level.setBlock(pos, oreBlock.defaultBlockState(), 3);
+                if (chunk.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.STONE)) {
+                    chunk.setBlockState(pos, oreBlock.defaultBlockState(),
+                            0);
                     if (sfId != null) {
                         SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
                                 pos.getX(), pos.getY(), pos.getZ(), sfId);
@@ -391,19 +393,22 @@ public final class GalactifunSpace {
         }
     }
 
-    /** upstream LakePopulator: every air block below maxY in the chunk becomes liquid. */
+    /** upstream LakePopulator: every air block below maxY in the chunk becomes liquid.
+     * Writes directly into the generating chunk — level.setBlock here triggers light
+     * and neighbor cascades per block, which is minutes per chunk at this volume. */
     private static void floodBelow(net.minecraft.server.level.ServerLevel level,
             net.minecraft.world.level.chunk.LevelChunk chunk, int maxY,
             net.minecraft.world.level.block.Block liquid) {
-        int startX = chunk.getPos().x() << 4;
-        int startZ = chunk.getPos().z() << 4;
         var state = liquid.defaultBlockState();
-        for (int x = startX; x < startX + 16; x++) {
-            for (int z = startZ; z < startZ + 16; z++) {
+        var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
+        int baseX = chunk.getPos().x() << 4;
+        int baseZ = chunk.getPos().z() << 4;
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
                 for (int y = level.getMinY(); y < maxY; y++) {
-                    net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(x, y, z);
-                    if (level.getBlockState(pos).isAir()) {
-                        level.setBlock(pos, state, 3);
+                    pos.set(baseX + x, y, baseZ + z);
+                    if (chunk.getBlockState(pos).isAir()) {
+                        chunk.setBlockState(pos, state, 0);
                     }
                 }
             }
