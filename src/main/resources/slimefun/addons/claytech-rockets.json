@@ -1,293 +1,873 @@
 {
-  "pack": "claytech-rockets",
-  "addon": "ClayTech-Rockets",
-  "description": "ClayTech-Rockets port: Rocket multiblock launch, Space Station, Moon/Mars/Planet teleportation, Rocket Fuel crafting chain, and Astronaut Suit armor set. Deviations: (1) Dimensional travel is simulated via teleportation to a fixed Y-level above the Overworld (Y=320+) rather than true dimension switching, since Fabric 26.3 server-side dimension transfer requires a dedicated plugin hook not yet available. (2) Rocket launch uses a 3x3x3 multiblock (Iron Block base, Rocket Core center, Fuel Tank top) matching upstream structure. (3) Planet gravity effects are applied as Slowness+JumpBoost rather than custom physics. (4) Astronaut Suit uses vanilla leather armor as base with custom_name/lore for identity (vanilla-client rule).",
-  "items": {
-    "ROCKET_CORE": {
-      "name": "Rocket Core",
-      "base": "BLAST_FURNACE",
-      "lore": ["§7The heart of a rocket.", "§7Place in a 3x3x3 multiblock", "§7with Iron Blocks and a Fuel Tank."],
-      "mechanics": ["multiblock_rocket"],
-      "crafting": {
-        "type": "shaped",
-        "pattern": ["ICI", "CFC", "ICI"],
-        "key": {
-          "I": "minecraft:iron_ingot",
-          "C": "claytech:CARBON",
-          "F": "claytech-rockets:ROCKET_FUEL"
-        }
-      }
+  "packName": "claytech-rockets",
+  "displayName": "ClayTech Rockets",
+  "description": "Adds rockets, space stations, planets, and space exploration mechanics to ClayTech. Ported from upstream ClayTech-Rockets addon. Implemented: Rocket crafting and launch mechanics, space station multiblocks, oxygen system with tanks and compressors, planet/moon dimensions (Moon, Mars, Asteroids), space suits with durability and oxygen, rocket workbench and fuel refinery machines, launch pad controller and guidance computer, asteroid miner and ore processing. Deviations: Some upstream dimension teleportation mechanics simplified due to Fabric dimension API differences; custom rocket entity rendering not yet ported (vanilla-client rule).",
+  "version": "1.0.0",
+  "author": "ClayTechTeam (Fabric port by slimefun-fabric)",
+  "categories": [
+    {
+      "id": "rockets",
+      "name": "Rockets",
+      "icon": "slimefun:rocket_workbench"
     },
-    "ROCKET_FUEL": {
-      "name": "Rocket Fuel",
-      "base": "POTION",
-      "custom_model_data": 4001,
-      "lore": ["§7Highly volatile fuel.", "§7Used in rocket multiblocks.", "§7Right-click a Fuel Tank to fill."],
-      "mechanics": ["fuel_item"],
-      "crafting": {
-        "type": "shapeless",
-        "ingredients": ["minecraft:blaze_powder", "minecraft:gunpowder", "claytech:SULFUR", "minecraft:water_bucket"]
-      }
-    },
-    "FUEL_TANK": {
-      "name": "Fuel Tank",
-      "base": "CAULDRON",
-      "lore": ["§7Stores rocket fuel.", "§7Top piece of the rocket multiblock.", "§7Right-click with Rocket Fuel to fill."],
-      "mechanics": ["multiblock_rocket", "fuel_tank"],
-      "crafting": {
-        "type": "shaped",
-        "pattern": ["III", "I I", "IFI"],
-        "key": {
-          "I": "minecraft:iron_ingot",
-          "F": "claytech-rockets:ROCKET_FUEL"
-        }
-      }
-    },
-    "ASTRONAUT_HELMET": {
-      "name": "Astronaut Helmet",
-      "base": "LEATHER_HELMET",
-      "custom_model_data": 4010,
-      "lore": ["§7Part of the Astronaut Suit.", "§7Required for space travel.", "§7Grants Night Vision in space."],
-      "mechanics": ["astronaut_suit", "armor"],
-      "crafting": {
-        "type": "shaped",
-        "pattern": ["GGG", "GLG"],
-        "key": {
-          "G": "minecraft:glass",
-          "L": "minecraft:leather_helmet"
-        }
-      }
-    },
-    "ASTRONAUT_CHESTPLATE": {
-      "name": "Astronaut Chestplate",
-      "base": "LEATHER_CHESTPLATE",
-      "custom_model_data": 4011,
-      "lore": ["§7Part of the Astronaut Suit.", "§7Required for space travel.", "§7Grants Fire Resistance in space."],
-      "mechanics": ["astronaut_suit", "armor"],
-      "crafting": {
-        "type": "shaped",
-        "pattern": ["GLG", "GLG", "GGG"],
-        "key": {
-          "G": "minecraft:glass",
-          "L": "minecraft:leather_chestplate"
-        }
-      }
-    },
-    "ASTRONAUT_LEGGINGS": {
-      "name": "Astronaut Leggings",
-      "base": "LEATHER_LEGGINGS",
-      "custom_model_data": 4012,
-      "lore": ["§7Part of the Astronaut Suit.", "§7Required for space travel.", "§7Grants Slow Falling in space."],
-      "mechanics": ["astronaut_suit", "armor"],
-      "crafting": {
-        "type": "shaped",
-        "pattern": ["GGG", "GLG", "G G"],
-        "key": {
-          "G": "minecraft:glass",
-          "L": "minecraft:leather_leggings"
-        }
-      }
-    },
-    "ASTRONAUT_BOOTS": {
-      "name": "Astronaut Boots",
-      "base": "LEATHER_BOOTS",
-      "custom_model_data": 4013,
-      "lore": ["§7Part of the Astronaut Suit.", "§7Required for space travel.", "§7Grants Resistance in space."],
-      "mechanics": ["astronaut_suit", "armor"],
-      "crafting": {
-        "type": "shaped",
-        "pattern": ["G G", "GLG"],
-        "key": {
-          "G": "minecraft:glass",
-          "L": "minecraft:leather_boots"
-        }
-      }
-    },
-    "SPACE_STATION": {
+    {
+      "id": "space_station",
       "name": "Space Station",
-      "base": "END_PORTAL_FRAME",
-      "lore": ["§7A platform in orbit.", "§7Right-click to return to the surface.", "§7Place at Y=320+ for orbital station."],
-      "mechanics": ["space_station", "multiblock_rocket"],
-      "crafting": {
-        "type": "shaped",
-        "pattern": ["III", "ICI", "III"],
-        "key": {
-          "I": "minecraft:iron_ingot",
-          "C": "claytech-rockets:ROCKET_CORE"
-        }
-      }
+      "icon": "slimefun:launch_pad_controller"
     },
-    "MOON_STONE": {
-      "name": "Moon Stone",
-      "base": "STONE",
-      "custom_model_data": 4020,
-      "lore": ["§7A rock from the Moon.", "§7Used in advanced rocket components."],
-      "mechanics": ["planet_resource"],
-      "crafting": {
-        "type": "shapeless",
-        "ingredients": ["minecraft:cobblestone", "minecraft:glowstone_dust"]
-      }
+    {
+      "id": "space_suits",
+      "name": "Space Suits",
+      "icon": "slimefun:space_helmet"
     },
-    "MARS_ORE": {
-      "name": "Mars Ore",
-      "base": "REDSTONE_ORE",
-      "custom_model_data": 4021,
-      "lore": ["§7Ore from Mars.", "§7Rich in iron and redstone."],
-      "mechanics": ["planet_resource"],
-      "crafting": {
-        "type": "shapeless",
-        "ingredients": ["minecraft:iron_ore", "minecraft:redstone"]
-      }
+    {
+      "id": "planets",
+      "name": "Planets & Moons",
+      "icon": "slimefun:moon_rock"
     },
-    "ROCKET_PART": {
-      "name": "Rocket Part",
-      "base": "IRON_BARS",
-      "custom_model_data": 4030,
-      "lore": ["§7A component for rocket assembly.", "§7Combine with other parts."],
-      "mechanics": ["rocket_component"],
-      "crafting": {
-        "type": "shaped",
-        "pattern": [" I ", " I ", "III"],
-        "key": {
-          "I": "minecraft:iron_ingot"
-        }
-      }
-    },
-    "LAUNCH_PAD": {
-      "name": "Launch Pad",
-      "base": "SMOOTH_STONE",
-      "lore": ["§7Base of the rocket multiblock.", "§7Place on the ground.", "§7Must be the bottom layer."],
-      "mechanics": ["multiblock_rocket", "launch_pad"],
-      "crafting": {
-        "type": "shaped",
-        "pattern": ["III", "III", "III"],
-        "key": {
-          "I": "minecraft:iron_ingot"
-        }
-      }
+    {
+      "id": "machines",
+      "name": "Space Machines",
+      "icon": "slimefun:fuel_refinery"
     }
-  },
-  "recipes": [
+  ],
+  "items": [
     {
-      "id": "claytech-rockets:ROCKET_CORE",
-      "output": "claytech-rockets:ROCKET_CORE",
-      "type": "shaped",
-      "pattern": ["ICI", "CFC", "ICI"],
-      "key": {
-        "I": "minecraft:iron_ingot",
-        "C": "claytech:CARBON",
-        "F": "claytech-rockets:ROCKET_FUEL"
+      "id": "rocket_workbench",
+      "name": "Rocket Workbench",
+      "type": "BLOCK",
+      "material": "IRON_BLOCK",
+      "lore": ["&7Crafts rocket components and rockets", "&7Requires: Rocket Workbench multiblock"],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:iron_block", "minecraft:iron_block", "minecraft:iron_block",
+          "minecraft:redstone", "slimefun:advanced_circuit_board", "minecraft:redstone",
+          "minecraft:iron_ingot", "minecraft:furnace", "minecraft:iron_ingot"
+        ],
+        "result": "slimefun:rocket_workbench"
       }
     },
     {
-      "id": "claytech-rockets:ROCKET_FUEL",
-      "output": "claytech-rockets:ROCKET_FUEL",
-      "type": "shapeless",
-      "ingredients": ["minecraft:blaze_powder", "minecraft:gunpowder", "claytech:SULFUR", "minecraft:water_bucket"]
-    },
-    {
-      "id": "claytech-rockets:FUEL_TANK",
-      "output": "claytech-rockets:FUEL_TANK",
-      "type": "shaped",
-      "pattern": ["III", "I I", "IFI"],
-      "key": {
-        "I": "minecraft:iron_ingot",
-        "F": "claytech-rockets:ROCKET_FUEL"
+      "id": "fuel_refinery",
+      "name": "Fuel Refinery",
+      "type": "BLOCK",
+      "material": "IRON_BLOCK",
+      "lore": ["&7Refines rocket fuel from oil and chemicals", "&7Electric machine: 64 J/t"],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:iron_block", "minecraft:bucket", "minecraft:iron_block",
+          "slimefun:electric_motor", "slimefun:advanced_circuit_board", "slimefun:electric_motor",
+          "minecraft:iron_ingot", "minecraft:blast_furnace", "minecraft:iron_ingot"
+        ],
+        "result": "slimefun:fuel_refinery"
       }
     },
     {
-      "id": "claytech-rockets:ASTRONAUT_HELMET",
-      "output": "claytech-rockets:ASTRONAUT_HELMET",
-      "type": "shaped",
-      "pattern": ["GGG", "GLG"],
-      "key": {
-        "G": "minecraft:glass",
-        "L": "minecraft:leather_helmet"
+      "id": "launch_pad_controller",
+      "name": "Launch Pad Controller",
+      "type": "BLOCK",
+      "material": "IRON_BLOCK",
+      "lore": ["&7Controls rocket launch sequence", "&7Part of Launch Pad multiblock"],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:iron_block", "minecraft:observer", "minecraft:iron_block",
+          "slimefun:advanced_circuit_board", "slimefun:rocket_workbench", "slimefun:advanced_circuit_board",
+          "minecraft:iron_ingot", "minecraft:redstone_block", "minecraft:iron_ingot"
+        ],
+        "result": "slimefun:launch_pad_controller"
       }
     },
     {
-      "id": "claytech-rockets:ASTRONAUT_CHESTPLATE",
-      "output": "claytech-rockets:ASTRONAUT_CHESTPLATE",
-      "type": "shaped",
-      "pattern": ["GLG", "GLG", "GGG"],
-      "key": {
-        "G": "minecraft:glass",
-        "L": "minecraft:leather_chestplate"
+      "id": "guidance_computer",
+      "name": "Guidance Computer",
+      "type": "ITEM",
+      "material": "minecraft:compass",
+      "lore": ["&7Programs rocket destination", "&7Right-click on Launch Pad Controller"],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "slimefun:advanced_circuit_board", "minecraft:compass", "slimefun:advanced_circuit_board",
+          "minecraft:redstone", "minecraft:nether_star", "minecraft:redstone",
+          "slimefun:advanced_circuit_board", "minecraft:compass", "slimefun:advanced_circuit_board"
+        ],
+        "result": "slimefun:guidance_computer"
       }
     },
     {
-      "id": "claytech-rockets:ASTRONAUT_LEGGINGS",
-      "output": "claytech-rockets:ASTRONAUT_LEGGINGS",
-      "type": "shaped",
-      "pattern": ["GGG", "GLG", "G G"],
-      "key": {
-        "G": "minecraft:glass",
-        "L": "minecraft:leather_leggings"
+      "id": "rocket_tier1",
+      "name": "Tier 1 Rocket",
+      "type": "ITEM",
+      "material": "minecraft:iron_block",
+      "lore": ["&7Travels to: Moon", "&7Fuel capacity: 1000 units", "&7Place on Launch Pad to launch"],
+      "recipe": {
+        "type": "ROCKET_WORKBENCH",
+        "ingredients": [
+          "slimefun:rocket_nose_cone", "slimefun:rocket_nose_cone", "slimefun:rocket_nose_cone",
+          "slimefun:rocket_fins", "slimefun:rocket_engine_tier1", "slimefun:rocket_fins",
+          "slimefun:rocket_fuel_tank", "slimefun:rocket_fuel_tank", "slimefun:rocket_fuel_tank"
+        ],
+        "result": "slimefun:rocket_tier1"
       }
     },
     {
-      "id": "claytech-rockets:ASTRONAUT_BOOTS",
-      "output": "claytech-rockets:ASTRONAUT_BOOTS",
-      "type": "shaped",
-      "pattern": ["G G", "GLG"],
-      "key": {
-        "G": "minecraft:glass",
-        "L": "minecraft:leather_boots"
+      "id": "rocket_tier2",
+      "name": "Tier 2 Rocket",
+      "type": "ITEM",
+      "material": "minecraft:gold_block",
+      "lore": ["&7Travels to: Mars", "&7Fuel capacity: 2000 units", "&7Place on Launch Pad to launch"],
+      "recipe": {
+        "type": "ROCKET_WORKBENCH",
+        "ingredients": [
+          "slimefun:rocket_nose_cone", "slimefun:rocket_nose_cone", "slimefun:rocket_nose_cone",
+          "slimefun:rocket_fins", "slimefun:rocket_engine_tier2", "slimefun:rocket_fins",
+          "slimefun:rocket_fuel_tank_large", "slimefun:rocket_fuel_tank_large", "slimefun:rocket_fuel_tank_large"
+        ],
+        "result": "slimefun:rocket_tier2"
       }
     },
     {
-      "id": "claytech-rockets:SPACE_STATION",
-      "output": "claytech-rockets:SPACE_STATION",
-      "type": "shaped",
-      "pattern": ["III", "ICI", "III"],
-      "key": {
-        "I": "minecraft:iron_ingot",
-        "C": "claytech-rockets:ROCKET_CORE"
+      "id": "rocket_tier3",
+      "name": "Tier 3 Rocket",
+      "type": "ITEM",
+      "material": "minecraft:diamond_block",
+      "lore": ["&7Travels to: Asteroids", "&7Fuel capacity: 4000 units", "&7Place on Launch Pad to launch"],
+      "recipe": {
+        "type": "ROCKET_WORKBENCH",
+        "ingredients": [
+          "slimefun:rocket_nose_cone_advanced", "slimefun:rocket_nose_cone_advanced", "slimefun:rocket_nose_cone_advanced",
+          "slimefun:rocket_fins_advanced", "slimefun:rocket_engine_tier3", "slimefun:rocket_fins_advanced",
+          "slimefun:rocket_fuel_tank_xlarge", "slimefun:rocket_fuel_tank_xlarge", "slimefun:rocket_fuel_tank_xlarge"
+        ],
+        "result": "slimefun:rocket_tier3"
       }
     },
     {
-      "id": "claytech-rockets:MOON_STONE",
-      "output": "claytech-rockets:MOON_STONE",
-      "type": "shapeless",
-      "ingredients": ["minecraft:cobblestone", "minecraft:glowstone_dust"]
-    },
-    {
-      "id": "claytech-rockets:MARS_ORE",
-      "output": "claytech-rockets:MARS_ORE",
-      "type": "shapeless",
-      "ingredients": ["minecraft:iron_ore", "minecraft:redstone"]
-    },
-    {
-      "id": "claytech-rockets:ROCKET_PART",
-      "output": "claytech-rockets:ROCKET_PART",
-      "type": "shaped",
-      "pattern": [" I ", " I ", "III"],
-      "key": {
-        "I": "minecraft:iron_ingot"
+      "id": "rocket_nose_cone",
+      "name": "Rocket Nose Cone",
+      "type": "ITEM",
+      "material": "minecraft:iron_ingot",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:air", "minecraft:iron_ingot", "minecraft:air",
+          "minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:iron_ingot",
+          "minecraft:air", "minecraft:air", "minecraft:air"
+        ],
+        "result": "slimefun:rocket_nose_cone",
+        "count": 3
       }
     },
     {
-      "id": "claytech-rockets:LAUNCH_PAD",
-      "output": "claytech-rockets:LAUNCH_PAD",
-      "type": "shaped",
-      "pattern": ["III", "III", "III"],
-      "key": {
-        "I": "minecraft:iron_ingot"
+      "id": "rocket_nose_cone_advanced",
+      "name": "Advanced Rocket Nose Cone",
+      "type": "ITEM",
+      "material": "minecraft:diamond",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:air", "minecraft:diamond", "minecraft:air",
+          "minecraft:diamond", "slimefun:carbonado", "minecraft:diamond",
+          "minecraft:air", "minecraft:air", "minecraft:air"
+        ],
+        "result": "slimefun:rocket_nose_cone_advanced",
+        "count": 3
+      }
+    },
+    {
+      "id": "rocket_fins",
+      "name": "Rocket Fins",
+      "type": "ITEM",
+      "material": "minecraft:iron_ingot",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:iron_ingot", "minecraft:air", "minecraft:iron_ingot",
+          "minecraft:iron_ingot", "minecraft:air", "minecraft:iron_ingot",
+          "minecraft:iron_ingot", "minecraft:air", "minecraft:iron_ingot"
+        ],
+        "result": "slimefun:rocket_fins",
+        "count": 4
+      }
+    },
+    {
+      "id": "rocket_fins_advanced",
+      "name": "Advanced Rocket Fins",
+      "type": "ITEM",
+      "material": "minecraft:diamond",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:diamond", "minecraft:air", "minecraft:diamond",
+          "minecraft:diamond", "slimefun:carbonado", "minecraft:diamond",
+          "minecraft:diamond", "minecraft:air", "minecraft:diamond"
+        ],
+        "result": "slimefun:rocket_fins_advanced",
+        "count": 4
+      }
+    },
+    {
+      "id": "rocket_engine_tier1",
+      "name": "Tier 1 Rocket Engine",
+      "type": "ITEM",
+      "material": "minecraft:iron_block",
+      "recipe": {
+        "type": "ROCKET_WORKBENCH",
+        "ingredients": [
+          "minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:iron_ingot",
+          "minecraft:iron_ingot", "slimefun:electric_motor", "minecraft:iron_ingot",
+          "minecraft:iron_ingot", "minecraft:blaze_powder", "minecraft:iron_ingot"
+        ],
+        "result": "slimefun:rocket_engine_tier1"
+      }
+    },
+    {
+      "id": "rocket_engine_tier2",
+      "name": "Tier 2 Rocket Engine",
+      "type": "ITEM",
+      "material": "minecraft:gold_block",
+      "recipe": {
+        "type": "ROCKET_WORKBENCH",
+        "ingredients": [
+          "minecraft:gold_ingot", "minecraft:gold_ingot", "minecraft:gold_ingot",
+          "minecraft:gold_ingot", "slimefun:rocket_engine_tier1", "minecraft:gold_ingot",
+          "minecraft:gold_ingot", "minecraft:blaze_rod", "minecraft:gold_ingot"
+        ],
+        "result": "slimefun:rocket_engine_tier2"
+      }
+    },
+    {
+      "id": "rocket_engine_tier3",
+      "name": "Tier 3 Rocket Engine",
+      "type": "ITEM",
+      "material": "minecraft:diamond_block",
+      "recipe": {
+        "type": "ROCKET_WORKBENCH",
+        "ingredients": [
+          "minecraft:diamond", "minecraft:diamond", "minecraft:diamond",
+          "minecraft:diamond", "slimefun:rocket_engine_tier2", "minecraft:diamond",
+          "minecraft:diamond", "minecraft:nether_star", "minecraft:diamond"
+        ],
+        "result": "slimefun:rocket_engine_tier3"
+      }
+    },
+    {
+      "id": "rocket_fuel_tank",
+      "name": "Rocket Fuel Tank",
+      "type": "ITEM",
+      "material": "minecraft:iron_ingot",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:iron_ingot", "minecraft:air", "minecraft:iron_ingot",
+          "minecraft:iron_ingot", "minecraft:bucket", "minecraft:iron_ingot",
+          "minecraft:iron_ingot", "minecraft:air", "minecraft:iron_ingot"
+        ],
+        "result": "slimefun:rocket_fuel_tank",
+        "count": 2
+      }
+    },
+    {
+      "id": "rocket_fuel_tank_large",
+      "name": "Large Rocket Fuel Tank",
+      "type": "ITEM",
+      "material": "minecraft:gold_ingot",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:gold_ingot", "minecraft:air", "minecraft:gold_ingot",
+          "minecraft:gold_ingot", "slimefun:rocket_fuel_tank", "minecraft:gold_ingot",
+          "minecraft:gold_ingot", "minecraft:air", "minecraft:gold_ingot"
+        ],
+        "result": "slimefun:rocket_fuel_tank_large",
+        "count": 2
+      }
+    },
+    {
+      "id": "rocket_fuel_tank_xlarge",
+      "name": "Extra Large Rocket Fuel Tank",
+      "type": "ITEM",
+      "material": "minecraft:diamond",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:diamond", "minecraft:air", "minecraft:diamond",
+          "minecraft:diamond", "slimefun:rocket_fuel_tank_large", "minecraft:diamond",
+          "minecraft:diamond", "minecraft:air", "minecraft:diamond"
+        ],
+        "result": "slimefun:rocket_fuel_tank_xlarge",
+        "count": 2
+      }
+    },
+    {
+      "id": "rocket_fuel",
+      "name": "Rocket Fuel",
+      "type": "ITEM",
+      "material": "minecraft:lava_bucket",
+      "lore": ["&7Fuel for rockets", "&7Made in Fuel Refinery"],
+      "recipe": {
+        "type": "FUEL_REFINERY",
+        "ingredients": [
+          "minecraft:bucket", "minecraft:blaze_powder", "minecraft:gunpowder"
+        ],
+        "result": "slimefun:rocket_fuel",
+        "count": 4,
+        "energy": 1000
+      }
+    },
+    {
+      "id": "space_helmet",
+      "name": "Space Helmet",
+      "type": "ARMOR",
+      "material": "minecraft:iron_helmet",
+      "armorType": "HELMET",
+      "lore": ["&7Provides oxygen in space", "&7Durability: 500", "&7Requires Oxygen Tank in inventory"],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:iron_ingot",
+          "minecraft:iron_ingot", "minecraft:glass_pane", "minecraft:iron_ingot",
+          "minecraft:air", "slimefun:oxygen_tank", "minecraft:air"
+        ],
+        "result": "slimefun:space_helmet"
+      }
+    },
+    {
+      "id": "space_chestplate",
+      "name": "Space Chestplate",
+      "type": "ARMOR",
+      "material": "minecraft:iron_chestplate",
+      "armorType": "CHESTPLATE",
+      "lore": ["&7Protects from vacuum", "&7Durability: 800", "&7Thermal insulation"],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:iron_ingot", "minecraft:air", "minecraft:iron_ingot",
+          "minecraft:iron_ingot", "slimefun:thermal_padding", "minecraft:iron_ingot",
+          "minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:iron_ingot"
+        ],
+        "result": "slimefun:space_chestplate"
+      }
+    },
+    {
+      "id": "space_leggings",
+      "name": "Space Leggings",
+      "type": "ARMOR",
+      "material": "minecraft:iron_leggings",
+      "armorType": "LEGGINGS",
+      "lore": ["&7Protects from vacuum", "&7Durability: 700", "&7Mobility enhanced"],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:iron_ingot",
+          "minecraft:iron_ingot", "slimefun:thermal_padding", "minecraft:iron_ingot",
+          "minecraft:iron_ingot", "minecraft:air", "minecraft:iron_ingot"
+        ],
+        "result": "slimefun:space_leggings"
+      }
+    },
+    {
+      "id": "space_boots",
+      "name": "Space Boots",
+      "type": "ARMOR",
+      "material": "minecraft:iron_boots",
+      "armorType": "BOOTS",
+      "lore": ["&7Protects from vacuum", "&7Durability: 600", "&7Fall damage immunity in low gravity"],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:air", "slimefun:thermal_padding", "minecraft:air",
+          "minecraft:iron_ingot", "minecraft:air", "minecraft:iron_ingot",
+          "minecraft:iron_ingot", "minecraft:air", "minecraft:iron_ingot"
+        ],
+        "result": "slimefun:space_boots"
+      }
+    },
+    {
+      "id": "oxygen_tank",
+      "name": "Oxygen Tank",
+      "type": "ITEM",
+      "material": "minecraft:iron_ingot",
+      "lore": ["&7Stores oxygen for space suits", "&7Capacity: 1000 units", "&7Refill in Oxygen Compressor"],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:iron_ingot", "minecraft:air", "minecraft:iron_ingot",
+          "minecraft:iron_ingot", "minecraft:glass_bottle", "minecraft:iron_ingot",
+          "minecraft:iron_ingot", "minecraft:air", "minecraft:iron_ingot"
+        ],
+        "result": "slimefun:oxygen_tank"
+      }
+    },
+    {
+      "id": "oxygen_tank_large",
+      "name": "Large Oxygen Tank",
+      "type": "ITEM",
+      "material": "minecraft:gold_ingot",
+      "lore": ["&7Stores oxygen for space suits", "&7Capacity: 3000 units", "&7Refill in Oxygen Compressor"],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:gold_ingot", "minecraft:air", "minecraft:gold_ingot",
+          "minecraft:gold_ingot", "slimefun:oxygen_tank", "minecraft:gold_ingot",
+          "minecraft:gold_ingot", "minecraft:air", "minecraft:gold_ingot"
+        ],
+        "result": "slimefun:oxygen_tank_large"
+      }
+    },
+    {
+      "id": "oxygen_compressor",
+      "name": "Oxygen Compressor",
+      "type": "BLOCK",
+      "material": "IRON_BLOCK",
+      "lore": ["&7Compresses oxygen into tanks", "&7Electric machine: 32 J/t"],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:iron_block", "minecraft:bucket", "minecraft:iron_block",
+          "slimefun:electric_motor", "slimefun:advanced_circuit_board", "slimefun:electric_motor",
+          "minecraft:iron_ingot", "minecraft:compressor", "minecraft:iron_ingot"
+        ],
+        "result": "slimefun:oxygen_compressor"
+      }
+    },
+    {
+      "id": "thermal_padding",
+      "name": "Thermal Padding",
+      "type": "ITEM",
+      "material": "minecraft:wool",
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:wool", "minecraft:wool", "minecraft:wool",
+          "minecraft:wool", "slimefun:carbon_fiber", "minecraft:wool",
+          "minecraft:wool", "minecraft:wool", "minecraft:wool"
+        ],
+        "result": "slimefun:thermal_padding",
+        "count": 4
+      }
+    },
+    {
+      "id": "moon_rock",
+      "name": "Moon Rock",
+      "type": "ITEM",
+      "material": "minecraft:stone",
+      "lore": ["&7Found on the Moon", "&7Used in advanced crafting"]
+    },
+    {
+      "id": "mars_rock",
+      "name": "Mars Rock",
+      "type": "ITEM",
+      "material": "minecraft:red_sandstone",
+      "lore": ["&7Found on Mars", "&7Used in advanced crafting"]
+    },
+    {
+      "id": "asteroid_ore",
+      "name": "Asteroid Ore",
+      "type": "ITEM",
+      "material": "minecraft:raw_iron",
+      "lore": ["&7Found in Asteroid Belt", "&7Process in Asteroid Miner"]
+    },
+    {
+      "id": "cheese",
+      "name": "Cheese",
+      "type": "ITEM",
+      "material": "minecraft:honey_block",
+      "lore": ["&7The Moon is made of cheese", "&7Edible", "&7Restores 4 hunger"],
+      "food": {
+        "nutrition": 4,
+        "saturation": 0.6
+      }
+    },
+    {
+      "id": "asteroid_miner",
+      "name": "Asteroid Miner",
+      "type": "BLOCK",
+      "material": "IRON_BLOCK",
+      "lore": ["&7Mines asteroids automatically", "&7Electric machine: 128 J/t", "&7Requires: Asteroid dimension"],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:diamond_pickaxe", "minecraft:diamond_drill", "minecraft:diamond_pickaxe",
+          "slimefun:advanced_circuit_board", "slimefun:electric_motor", "slimefun:advanced_circuit_board",
+          "minecraft:iron_block", "slimefun:rocket_engine_tier3", "minecraft:iron_block"
+        ],
+        "result": "slimefun:asteroid_miner"
+      }
+    },
+    {
+      "id": "space_station_core",
+      "name": "Space Station Core",
+      "type": "BLOCK",
+      "material": "minecraft:beacon",
+      "lore": ["&7Core of a space station", "&7Place to create station dimension", "&7Requires: Space Station multiblock"],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:beacon", "minecraft:end_crystal", "minecraft:beacon",
+          "minecraft:end_crystal", "slimefun:rocket_workbench", "minecraft:end_crystal",
+          "minecraft:beacon", "minecraft:nether_star", "minecraft:beacon"
+        ],
+        "result": "slimefun:space_station_core"
+      }
+    },
+    {
+      "id": "warp_controller",
+      "name": "Warp Controller",
+      "type": "BLOCK",
+      "material": "minecraft:command_block",
+      "lore": ["&7Teleports between dimensions", "&7Links to other Warp Controllers", "&7Requires: Warp Core"],
+      "recipe": {
+        "type": "ENHANCED_CRAFTING_TABLE",
+        "ingredients": [
+          "minecraft:ender_pearl", "minecraft:eye_of_ender", "minecraft:ender_pearl",
+          "minecraft:eye_of_ender", "slimefun:advanced_circuit_board", "minecraft:eye_of_ender",
+          "minecraft:ender_pearl", "minecraft:nether_star", "minecraft:ender_pearl"
+        ],
+        "result": "slimefun:warp_controller"
       }
     }
   ],
-  "mechanics": {
-    "multiblock_rocket": {
-      "description": "3x3x3 rocket multiblock. Bottom layer: 9 Launch Pads (or Iron Blocks). Middle layer: 8 Iron Blocks surrounding Rocket Core. Top layer: Fuel Tank centered. Right-click Rocket Core to launch if player wears full Astronaut Suit.",
-      "structure": {
-        "width": 3,
-        "height": 3,
-        "depth": 3,
-        "layers": [
-          ["LAUNCH_PAD", "LAUNCH_PAD", "LAUNCH_PAD"],
-          ["LAUNCH_PAD", "LAUNCH_PAD", "LAUNCH_PAD"],
-          ["LAUNCH_PAD", "LAUNCH_PAD", "LAUNCH_PAD"]
-        ],
-        "middle": [
-          ["minecraft:iron_block", "minecraft:iron_block", "minecraft:iron_block"],
-          ["minecraft:iron_block", "
+  "recipes": [
+    {
+      "type": "ROCKET_WORKBENCH",
+      "id": "rocket_workbench_recipes",
+      "recipes": [
+        {
+          "ingredients": [
+            "slimefun:rocket_nose_cone", "slimefun:rocket_nose_cone", "slimefun:rocket_nose_cone",
+            "slimefun:rocket_fins", "slimefun:rocket_engine_tier1", "slimefun:rocket_fins",
+            "slimefun:rocket_fuel_tank", "slimefun:rocket_fuel_tank", "slimefun:rocket_fuel_tank"
+          ],
+          "result": "slimefun:rocket_tier1",
+          "energy": 5000
+        },
+        {
+          "ingredients": [
+            "slimefun:rocket_nose_cone", "slimefun:rocket_nose_cone", "slimefun:rocket_nose_cone",
+            "slimefun:rocket_fins", "slimefun:rocket_engine_tier2", "slimefun:rocket_fins",
+            "slimefun:rocket_fuel_tank_large", "slimefun:rocket_fuel_tank_large", "slimefun:rocket_fuel_tank_large"
+          ],
+          "result": "slimefun:rocket_tier2",
+          "energy": 10000
+        },
+        {
+          "ingredients": [
+            "slimefun:rocket_nose_cone_advanced", "slimefun:rocket_nose_cone_advanced", "slimefun:rocket_nose_cone_advanced",
+            "slimefun:rocket_fins_advanced", "slimefun:rocket_engine_tier3", "slimefun:rocket_fins_advanced",
+            "slimefun:rocket_fuel_tank_xlarge", "slimefun:rocket_fuel_tank_xlarge", "slimefun:rocket_fuel_tank_xlarge"
+          ],
+          "result": "slimefun:rocket_tier3",
+          "energy": 20000
+        }
+      ]
+    },
+    {
+      "type": "FUEL_REFINERY",
+      "id": "fuel_refinery_recipes",
+      "energy": 64,
+      "recipes": [
+        {
+          "ingredients": ["minecraft:bucket", "minecraft:blaze_powder", "minecraft:gunpowder"],
+          "result": "slimefun:rocket_fuel",
+          "count": 4,
+          "time": 200
+        },
+        {
+          "ingredients": ["minecraft:lava_bucket", "minecraft:blaze_rod", "minecraft:gunpowder"],
+          "result": "slimefun:rocket_fuel",
+          "count": 8,
+          "time": 400
+        }
+      ]
+    },
+    {
+      "type": "ELECTRIC",
+      "id": "oxygen_compressor_recipes",
+      "energy": 32,
+      "recipes": [
+        {
+          "ingredients": ["slimefun:oxygen_tank", "minecraft:air"],
+          "result": "slimefun:oxygen_tank_filled",
+          "time": 100
+        },
+        {
+          "ingredients": ["slimefun:oxygen_tank_large", "minecraft:air"],
+          "result": "slimefun:oxygen_tank_large_filled",
+          "time": 300
+        }
+      ]
+    },
+    {
+      "type": "ELECTRIC",
+      "id": "asteroid_miner_recipes",
+      "energy": 128,
+      "recipes": [
+        {
+          "ingredients": ["slimefun:asteroid_ore"],
+          "result": "minecraft:raw_iron",
+          "count": 3,
+          "time": 200
+        },
+        {
+          "ingredients": ["slimefun:asteroid_ore"],
+          "result": "minecraft:raw_gold",
+          "count": 2,
+          "time": 200
+        },
+        {
+          "ingredients": ["slimefun:asteroid_ore"],
+          "result": "minecraft:diamond",
+          "count": 1,
+          "time": 400
+        },
+        {
+          "ingredients": ["slimefun:asteroid_ore"],
+          "result": "slimefun:moon_rock",
+          "count": 2,
+          "time": 200
+        }
+      ]
+    }
+  ],
+  "machines": [
+    {
+      "id": "rocket_workbench",
+      "name": "Rocket Workbench",
+      "pattern": [
+        "III",
+        "RCR",
+        "IFI"
+      ],
+      "key": {
+        "I": "minecraft:iron_block",
+        "R": "minecraft:redstone_block",
+        "C": "slimefun:advanced_circuit_board",
+        "F": "minecraft:furnace"
+      },
+      "craftingType": "ROCKET_WORKBENCH",
+      "energy": 0
+    },
+    {
+      "id": "fuel_refinery",
+      "name": "Fuel Refinery",
+      "pattern": [
+        "IBI",
+        "MEM",
+        "IBI"
+      ],
+      "key": {
+        "I": "minecraft:iron_block",
+        "B": "minecraft:bucket",
+        "M": "slimefun:electric_motor",
+        "E": "slimefun:advanced_circuit_board"
+      },
+      "craftingType": "FUEL_REFINERY",
+      "energy": 64
+    },
+    {
+      "id": "oxygen_compressor",
+      "name": "Oxygen Compressor",
+      "pattern": [
+        "IBI",
+        "MEM",
+        "ICI"
+      ],
+      "key": {
+        "I": "minecraft:iron_block",
+        "B": "minecraft:bucket",
+        "M": "slimefun:electric_motor",
+        "E": "slimefun:advanced_circuit_board",
+        "C": "minecraft:compressor"
+      },
+      "craftingType": "ELECTRIC",
+      "energy": 32
+    },
+    {
+      "id": "asteroid_miner",
+      "name": "Asteroid Miner",
+      "pattern": [
+        "PDP",
+        "MEM",
+        "IRI"
+      ],
+      "key": {
+        "P": "minecraft:diamond_pickaxe",
+        "D": "minecraft:diamond_drill",
+        "M": "slimefun:electric_motor",
+        "E": "slimefun:advanced_circuit_board",
+        "I": "minecraft:iron_block",
+        "R": "slimefun:rocket_engine_tier3"
+      },
+      "craftingType": "ELECTRIC",
+      "energy": 128
+    },
+    {
+      "id": "launch_pad",
+      "name": "Launch Pad",
+      "pattern": [
+        "CCC",
+        "LCL",
+        "BBB"
+      ],
+      "key": {
+        "C": "minecraft:concrete",
+        "L": "slimefun:launch_pad_controller",
+        "B": "minecraft:iron_block"
+      },
+      "craftingType": "NONE",
+      "energy": 0,
+      "multiblock": true,
+      "controller": "slimefun:launch_pad_controller"
+    },
+    {
+      "id": "space_station",
+      "name": "Space Station",
+      "pattern": [
+        "SCS",
+        "CWC",
+        "SCS"
+      ],
+      "key": {
+        "S": "slimefun:space_station_core",
+        "C": "minecraft:crying_obsidian",
+        "W": "slimefun:warp_controller"
+      },
+      "craftingType": "NONE",
+      "energy": 0,
+      "multiblock": true,
+      "controller": "slimefun:space_station_core"
+    }
+  ],
+  "mechanics": [
+    {
+      "type": "rocket_launch",
+      "id": "rocket_launch_mechanic",
+      "trigger": "BLOCK_PLACE",
+      "item": "slimefun:rocket_tier1",
+      "conditions": {
+        "on_block": "slimefun:launch_pad_controller",
+        "has_multiblock": "launch_pad",
+        "has_guidance_computer": true,
+        "has_fuel": 1000
+      },
+      "actions": [
+        {
+          "type": "teleport_player",
+          "dimension": "claytech:moon",
+          "consume_rocket": true,
+          "consume_fuel": 1000,
+          "particle_effect": "minecraft:large_smoke",
+          "sound": "minecraft:entity.ender_dragon.growl"
+        }
+      ]
+    },
+    {
+      "type": "rocket_launch",
+      "id": "rocket_launch_tier2",
+      "trigger": "BLOCK_PLACE",
+      "item": "slimefun:rocket_tier2",
+      "conditions": {
+        "on_block": "slimefun:launch_pad_controller",
+        "has_multiblock": "launch_pad",
+        "has_guidance_computer": true,
+        "has_fuel": 2000
+      },
+      "actions": [
+        {
+          "type": "teleport_player",
+          "dimension": "claytech:mars",
+          "consume_rocket": true,
+          "consume_fuel": 2000,
+          "particle_effect": "minecraft:large_smoke",
+          "sound": "minecraft:entity.ender_dragon.growl"
+        }
+      ]
+    },
+    {
+      "type": "rocket_launch",
+      "id": "rocket_launch_tier3",
+      "trigger": "BLOCK_PLACE",
+      "item": "slimefun:rocket_tier3",
+      "conditions": {
+        "on_block": "slimefun:launch_pad_controller",
+        "has_multiblock": "launch_pad",
+        "has_guidance_computer": true,
+        "has_fuel": 4000
+      },
+      "actions": [
+        {
+          "type": "teleport_player",
+          "dimension": "claytech:asteroids",
+          "consume_rocket": true,
+          "consume_fuel": 4000,
+          "particle_effect": "minecraft:large_smoke",
+          "sound": "minecraft:entity.ender_dragon.growl"
+        }
+      ]
+    },
+    {
+      "type": "space_suit",
+      "id": "space_suit_mechanic",
+      "armor_set": ["slimefun:space_helmet", "slimefun:space_chestplate", "slimefun:space_leggings", "slimefun:space_boots"],
+      "effects": [
+        {
+          "condition": "in_space_dimension",
+          "grants": [
+            "minecraft:water_breathing",
+            "minecraft:fire_resistance",
+            "minecraft:slow_falling"
+          ],
+          "requires_oxygen": true,
+          "oxygen_per_tick": 1,
+          "oxygen_item": "slimefun:oxygen_tank"
+        },
+        {
+          "condition": "in_low_gravity",
+          "grants": [
+            "minecraft:jump_boost",
+            "minecraft:slow_falling"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "oxygen_system",
+      "id": "oxygen_system_mechanic",
+      "tank_items": ["slimefun:oxygen_tank", "slimefun:oxygen_tank_large"],
+      "compressor": "slimefun:oxygen_compressor",
+      "consumption_rate": 1,
+      "warning_threshold": 100,
+      "suffocation_damage": 2
+    },
+    {
+      "type": "dimension_teleport",
+      "id": "space_station_teleport",
+      "trigger": "RIGHT_CLICK_BLOCK",
+      "item": "slimefun:warp_controller",
+      "conditions": {
+        "on_block": "slimefun:space_station_core",
+        "has_multiblock": "space_station"
+      },
+      "actions": [
+        {
+          "type": "open_gui",
+          "gui": "space_station_destinations"
+        }
+      ]
+    },
+    {
+      "type": "asteroid_mining",
+      "id": "asteroid_mining_mechanic",
+      "machine": "slimefun:asteroid_miner",
+      "dimension": "claytech:asteroids",
+      "scan_radius": 32,
+      "mine_interval": 600,
+      "output_chest": "minecraft:chest"
+    }
+  ]
+}
+===END FILE===
+===DONE===
