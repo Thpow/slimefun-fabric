@@ -6478,9 +6478,9 @@
    },
    "MATERIAL_HIVE": {
     "capacity": 1024,
-    "consumption": 64,
     "speed": 1,
-    "class": "MaterialHive"
+    "class": "MaterialHive",
+    "energy": 64
    }
   },
   "generators": {
