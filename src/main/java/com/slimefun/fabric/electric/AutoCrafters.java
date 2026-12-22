@@ -58,7 +58,10 @@ public final class AutoCrafters {
             // in energy/speed stats which live in machineConfig.
             "AUTO_CRAFTING_TABLE", "AUTO_ENHANCED_CRAFTING_TABLE", "AUTO_MAGIC_WORKBENCH",
             "AUTO_ARMOR_FORGE", "AUTO_TABLE_SAW",
-            "SUPREME_ELECTRIC_CRAFTER_I", "SUPREME_ELECTRIC_CRAFTER_II", "SUPREME_ELECTRIC_CRAFTER_III");
+            "SUPREME_ELECTRIC_CRAFTER_I", "SUPREME_ELECTRIC_CRAFTER_II", "SUPREME_ELECTRIC_CRAFTER_III",
+            // DynaTech kitchen auto crafter — same SlimefunAutoCrafter mechanic upstream,
+            // bound to the ExoticGarden KITCHEN recipe type.
+            "DYNATECH_KITCHEN_AUTO_CRAFTER");
 
     /** The slimefun recipe type a crafter id uses (null = vanilla recipes). */
     static String recipeTypeOf(String sfId) {
@@ -69,6 +72,7 @@ public final class AutoCrafters {
             case "ARMOR_AUTO_CRAFTER", "AUTO_ARMOR_FORGE" -> "ARMOR_FORGE";
             case "AUTO_MAGIC_WORKBENCH" -> "MAGIC_WORKBENCH";
             case "AUTO_TABLE_SAW" -> "TABLE_SAW";
+            case "DYNATECH_KITCHEN_AUTO_CRAFTER" -> "KITCHEN";
             default -> null;
         };
     }
