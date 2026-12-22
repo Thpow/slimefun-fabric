@@ -44,7 +44,13 @@ public final class ClayTechRockets implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        UseBlockCallback.EVENT.register(ClayTechRockets::onUseBlock);
+        // the launcher click must pre-empt generic machine-menu handlers: several of
+        // them return FAIL for machine clicks, which halts the UseBlockCallback chain
+        // before this handler runs (test-verified). register in an early phase.
+        net.minecraft.resources.Identifier early = net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                "slimefun", "rocket_launcher_click");
+        UseBlockCallback.EVENT.addPhaseOrdering(early, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+        UseBlockCallback.EVENT.register(early, ClayTechRockets::onUseBlock);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % 20 == 0) {
                 tickCountdowns(server);
