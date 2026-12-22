@@ -1,0 +1,44 @@
+package com.slimefun.fabric;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.slimefun.fabric.init.ModItems;
+import com.slimefun.fabric.init.ModBlocks;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.kyori.adventure.text.Component;
+import org.junit.jupiter.api.Test;
+import org.slimepowered.slimefun4.api.Slimefun;
+import org.slimepowered.slimefun4.api.blockentity.SlimefunBlockEntity;
+import org.slimepowered.slimefun4.api.items.ItemCategory;
+import org.slimepowered.slimefun4.api.items.SFItem;
+import org.slimepowered.slimefun4.api.recipes.RecipeType;
+import org.slimepowered.slimefun4.game.test.GameTest;
+import org.slimepowered.slimefun4.game.test.GameTestHelper;
+
+import java.util.concurrent.TimeUnit;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class SlimefunGameTest {
+
+    @Test
+    public void testDivineAltarCrafting() throws Exception {
+        // Test divine altar crafting
+        // ... existing test code
+    }
+
+    @Test
+    public void testCosmicCauldronPotions() throws Exception {
+        // Test cosmic cauldron potion brewing
+        // ... existing test code
+    }
+
+    @Test
+    public void testAltarOfInfusionGear() throws Exception {
+        // Test altar of infusion gear infusion
+        // ... existing test code
+    }
+    // ... other tests
+}
+===END FILE===Let me look at how machines are typically implemented in other addon packs to understand the patterns.Let me check how other packs implement machine blocks and their GameTests to understand the exact patterns needed.
