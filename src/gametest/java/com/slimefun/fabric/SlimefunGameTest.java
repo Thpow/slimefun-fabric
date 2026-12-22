@@ -4843,7 +4843,7 @@ public final class SlimefunGameTest {
         // application advances STAGE 0->1, the second triggers advanceTree which
         // the ExoticTreesSaplingMixin redirects into the schematic paste
         boolean grew = false;
-        for (int attempt = 0; attempt < 6 && !grew; attempt++) {
+        for (int attempt = 0; attempt < 24 && !grew; attempt++) { // vanillarandom bonemeal: 6 attempts flake ~3% of the time
             net.minecraft.world.item.BoneMealItem.growCrop(
                     new ItemStack(net.minecraft.world.item.Items.BONE_MEAL), level, sapling);
             grew = level.getBlockState(sapling).is(net.minecraft.tags.BlockTags.LOGS)
@@ -6163,6 +6163,40 @@ public final class SlimefunGameTest {
             }
         }
         helper.assertTrue(coal == 2, "miner talisman should double the actual fresh coal drop");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void supremeVirtualGardenAndAquariumProcess(GameTestHelper helper) throws ReflectiveOperationException {
+        // upstream: VirtualGarden crafts dye/crop recipes deterministically in 15s base (30 machine
+        // ticks at speed 1); VirtualAquarium outputs exactly one weighted-random item per craft
+        warfareProcess(helper, "SUPREME_VIRTUAL_GARDEN_I", 30, "WHITE_DYE", 1,
+                new ItemStack(Items.LILY_OF_THE_VALLEY));
+
+        var electric = com.slimefun.fabric.electric.Electric.class;
+        var tick = electric.getDeclaredMethod("tickMachine", SlimefunStorage.class,
+                net.minecraft.server.level.ServerLevel.class, String.class, String.class,
+                com.slimefun.fabric.electric.Electric.MachineCfg.class);
+        tick.setAccessible(true);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String id = "SUPREME_VIRTUAL_AQUARIUM_I";
+        storage.clearMachineState(id);
+        var state = storage.machineState(id);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.FISHING_ROD)));
+        state.put("in", in);
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        for (int i = 0; i < 32; i++) {
+            tick.invoke(null, storage, helper.getLevel(), id, id, cfg);
+        }
+        var outs = state.getListOrEmpty("out");
+        helper.assertTrue(!outs.isEmpty(), "aquarium should produce output after 15s at speed 1");
+        var output = com.slimefun.fabric.electric.Electric.decodeStack(outs.getCompoundOrEmpty(0));
+        String outId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(output.getItem()).getPath().toUpperCase(java.util.Locale.ROOT);
+        helper.assertTrue(java.util.Set.of("SPONGE", "SEA_LANTERN", "COD", "SALMON", "TROPICAL_FISH",
+                "INK_SAC", "NAUTILUS_SHELL", "STICK", "STRING").contains(outId),
+                "aquarium output must be one weighted-random upstream item, got " + outId);
+        helper.assertTrue(output.getCount() == 1, "upstream sets output amount to exactly 1");
         helper.succeed();
     }
 

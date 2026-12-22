@@ -752,8 +752,24 @@ public final class Electric {
             state.putInt("progress_max", recipe.seconds() * 2); // 1 machine tick = 0.5s
             int progress = state.getIntOr("progress", 0) + cfg.speed();
             if (progress >= recipe.seconds() * 2) {
-                for (Ingredient out : recipe.out()) {
-                    pushOutput(state, out.stack());
+                // upstream supreme weighted outputs: exactly one output is chosen
+                // weighted-random per craft when weights are present
+                boolean weighted = recipe.out().stream().anyMatch(o -> o.weight() > 0);
+                if (weighted) {
+                    int total = recipe.out().stream().mapToInt(o -> Math.max(o.weight(), 0)).sum();
+                    int roll = total > 0 ? level.getRandom().nextInt(total) : 0;
+                    int acc = 0;
+                    for (Ingredient out : recipe.out()) {
+                        acc += Math.max(out.weight(), 0);
+                        if (roll < acc) {
+                            pushOutput(state, out.stack());
+                            break;
+                        }
+                    }
+                } else {
+                    for (Ingredient out : recipe.out()) {
+                        pushOutput(state, out.stack());
+                    }
                 }
                 state.putInt("progress", 0);
                 state.putInt("active", -1);

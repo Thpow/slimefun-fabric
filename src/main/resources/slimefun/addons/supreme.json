@@ -1,7 +1,7 @@
 {
  "id": "supreme",
  "name": "Supreme",
- "description": "Supreme: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Thornium armor tiers grant their configured slot effects, scaling from amplifier I through III; basic Adamantium, Aurum and Titanium armor has no potion effects. Any unlocked Supreme armor piece protects against bee stings and flying-into-wall damage. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Guide workbench recipes remain available. Quarries use per-block timers and the container directly below. Tech generators accept one upgrade stack; mob-tech tiers use lore. Collectors target exact vanilla species. Uses default settings and core electric menus, without Bukkit sounds or custom status panels.",
+ "description": "Supreme: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Thornium armor tiers grant their configured slot effects, scaling from amplifier I through III; basic Adamantium, Aurum and Titanium armor has no potion effects. Any unlocked Supreme armor piece protects against bee stings and flying-into-wall damage. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Guide workbench recipes remain available. Quarries use per-block timers and the container directly below. Tech generators accept one upgrade stack; mob-tech tiers use lore. Collectors target exact vanilla species. Uses default settings and core electric menus, without Bukkit sounds or custom status panels. VirtualGarden upstream-verified (43 recipes, 15s base). VirtualAquarium upstream-verified weighted-random outputs (rod/trident/hoe); deviation: input tool is consumed per craft instead of taking +2 durability damage. MagicAltar (19 recipes) and Foundry (7 recipes) upstream-extracted.",
  "items": {
   "SUPREME_ADAMANTIUM_HELMET": {
    "base": "DIAMOND_HELMET",
@@ -19933,19 +19933,19 @@
     "capacity": 1000,
     "energy": 20,
     "speed": 1,
-    "class": "CropGrowthAccelerator"
+    "class": "VirtualGarden"
    },
    "SUPREME_VIRTUAL_GARDEN_II": {
     "capacity": 5000,
     "energy": 100,
     "speed": 5,
-    "class": "CropGrowthAccelerator"
+    "class": "VirtualGarden"
    },
    "SUPREME_VIRTUAL_GARDEN_III": {
     "capacity": 15000,
     "energy": 300,
     "speed": 15,
-    "class": "CropGrowthAccelerator"
+    "class": "VirtualGarden"
    },
    "SUPREME_FORGE_INGOT_I": {
     "capacity": 1000,
@@ -19987,37 +19987,37 @@
     "capacity": 40,
     "energy": 20,
     "speed": 1,
-    "class": "AutoEnchanter"
+    "class": "SupremeMagicAltar"
    },
    "SUPREME_MAGIC_ALTAR_II": {
     "capacity": 200,
     "energy": 100,
     "speed": 5,
-    "class": "AutoEnchanter"
+    "class": "SupremeMagicAltar"
    },
    "SUPREME_MAGIC_ALTAR_III": {
     "capacity": 600,
     "energy": 300,
     "speed": 15,
-    "class": "AutoEnchanter"
+    "class": "SupremeMagicAltar"
    },
    "SUPREME_FOUNDRY_I": {
     "capacity": 2000,
     "energy": 1000,
     "speed": 1,
-    "class": "ElectricSmeltery"
+    "class": "SupremeFoundry"
    },
    "SUPREME_FOUNDRY_II": {
     "capacity": 10000,
     "energy": 5000,
     "speed": 5,
-    "class": "ElectricSmeltery"
+    "class": "SupremeFoundry"
    },
    "SUPREME_FOUNDRY_III": {
     "capacity": 30000,
     "energy": 15000,
     "speed": 15,
-    "class": "ElectricSmeltery"
+    "class": "SupremeFoundry"
    },
    "SUPREME_ELECTRIC_CRAFTER_I": {
     "capacity": 1000,
@@ -20041,19 +20041,19 @@
     "capacity": 1000,
     "energy": 20,
     "speed": 1,
-    "class": "ProduceCollector"
+    "class": "VirtualAquarium"
    },
    "SUPREME_VIRTUAL_AQUARIUM_II": {
     "capacity": 5000,
     "energy": 100,
     "speed": 5,
-    "class": "ProduceCollector"
+    "class": "VirtualAquarium"
    },
    "SUPREME_VIRTUAL_AQUARIUM_III": {
     "capacity": 15000,
     "energy": 300,
     "speed": 15,
-    "class": "ProduceCollector"
+    "class": "VirtualAquarium"
    },
    "MOB_TECH_COLLECTOR_MACHINE": {
     "capacity": 1000,
@@ -20252,6 +20252,1837 @@
    "SUPREME_MOB_COLLECTOR_TOOL_III": {
     "capacity": 5000
    }
+  },
+  "machineRecipes": {
+   "VirtualGarden": [
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "LILY_OF_THE_VALLEY",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "WHITE_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "ORANGE_TULIP",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "ORANGE_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "ALLIUM",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "MAGENTA_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "BLUE_ORCHID",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "LIGHT_BLUE_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "DANDELION",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "YELLOW_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "BAMBOO",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "LIME_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "PINK_TULIP",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "PINK_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "BROWN_MUSHROOM",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GRAY_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "WHITE_TULIP",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "LIGHT_GRAY_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "TWISTING_VINES",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "CYAN_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "CHORUS_FRUIT",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "PURPLE_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "CORNFLOWER",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "BLUE_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "COCOA_BEANS",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "BROWN_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "CACTUS",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GREEN_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "POPPY",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "RED_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "INK_SAC",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "BLACK_DYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "POTATO",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "POTATO",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "CARROT",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "CARROT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "BEETROOT_SEEDS",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "BEETROOT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "WHEAT_SEEDS",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "WHEAT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "SUGAR_CANE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "SUGAR_CANE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "SWEET_BERRIES",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "SWEET_BERRIES",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "MELON_SEEDS",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "MELON",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "PUMPKIN_SEEDS",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "PUMPKIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "PUMPKIN",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "CARVED_PUMPKIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "APPLE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "APPLE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "DARK_OAK_SAPLING",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "DARK_OAK_LOG",
+       "count": 1
+      },
+      {
+       "item": "DARK_OAK_LEAVES",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "JUNGLE_SAPLING",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "JUNGLE_LOG",
+       "count": 1
+      },
+      {
+       "item": "JUNGLE_LEAVES",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "BIRCH_SAPLING",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "BIRCH_LOG",
+       "count": 1
+      },
+      {
+       "item": "BIRCH_LEAVES",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "SPRUCE_SAPLING",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "SPRUCE_LOG",
+       "count": 1
+      },
+      {
+       "item": "SPRUCE_LEAVES",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "ACACIA_SAPLING",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "ACACIA_LOG",
+       "count": 1
+      },
+      {
+       "item": "ACACIA_LEAVES",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "OAK_SAPLING",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "OAK_LOG",
+       "count": 1
+      },
+      {
+       "item": "OAK_LEAVES",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "CRIMSON_FUNGUS",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "CRIMSON_STEM",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "WARPED_FUNGUS",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "WARPED_STEM",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "WITHER_ROSE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "WITHER_ROSE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "NETHER_WART",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "NETHER_WART",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "HONEY_BLOCK",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "HONEY_BOTTLE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "CLAY",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "CLAY_BALL",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "SNOW_BLOCK",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "SNOWBALL",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "END_CRYSTAL",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "END_STONE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "POLISHED_GRANITE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "GRANITE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "POLISHED_DIORITE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "DIORITE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "POLISHED_ANDESITE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "ANDESITE",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "VirtualAquarium": [
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "FISHING_ROD",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "SPONGE",
+       "count": 1,
+       "weight": 2
+      },
+      {
+       "item": "SEA_LANTERN",
+       "count": 1,
+       "weight": 2
+      },
+      {
+       "item": "COD",
+       "count": 1,
+       "weight": 20
+      },
+      {
+       "item": "SALMON",
+       "count": 1,
+       "weight": 20
+      },
+      {
+       "item": "TROPICAL_FISH",
+       "count": 1,
+       "weight": 20
+      },
+      {
+       "item": "INK_SAC",
+       "count": 1,
+       "weight": 20
+      },
+      {
+       "item": "NAUTILUS_SHELL",
+       "count": 1,
+       "weight": 6
+      },
+      {
+       "item": "STICK",
+       "count": 1,
+       "weight": 5
+      },
+      {
+       "item": "STRING",
+       "count": 1,
+       "weight": 5
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "TRIDENT",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "SPONGE",
+       "count": 1,
+       "weight": 10
+      },
+      {
+       "item": "SEA_LANTERN",
+       "count": 1,
+       "weight": 10
+      },
+      {
+       "item": "COD",
+       "count": 1,
+       "weight": 5
+      },
+      {
+       "item": "SALMON",
+       "count": 1,
+       "weight": 5
+      },
+      {
+       "item": "TROPICAL_FISH",
+       "count": 1,
+       "weight": 5
+      },
+      {
+       "item": "INK_SAC",
+       "count": 1,
+       "weight": 5
+      },
+      {
+       "item": "NAUTILUS_SHELL",
+       "count": 1,
+       "weight": 20
+      },
+      {
+       "item": "STICK",
+       "count": 1,
+       "weight": 20
+      },
+      {
+       "item": "STRING",
+       "count": 1,
+       "weight": 20
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "GOLDEN_HOE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "SPONGE",
+       "count": 1,
+       "weight": 1
+      },
+      {
+       "item": "SEA_LANTERN",
+       "count": 1,
+       "weight": 1
+      },
+      {
+       "item": "COD",
+       "count": 1,
+       "weight": 3
+      },
+      {
+       "item": "SALMON",
+       "count": 1,
+       "weight": 3
+      },
+      {
+       "item": "TROPICAL_FISH",
+       "count": 1,
+       "weight": 2
+      },
+      {
+       "item": "INK_SAC",
+       "count": 1,
+       "weight": 2
+      },
+      {
+       "item": "NAUTILUS_SHELL",
+       "count": 1,
+       "weight": 5
+      },
+      {
+       "item": "STICK",
+       "count": 1,
+       "weight": 50
+      },
+      {
+       "item": "STRING",
+       "count": 1,
+       "weight": 33
+      }
+     ]
+    }
+   ],
+   "SupremeMagicAltar": [
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "FEATHER",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_1",
+       "count": 1
+      },
+      {
+       "item": "FEATHER",
+       "count": 1
+      },
+      {
+       "item": "GHAST_TEAR",
+       "count": 1
+      },
+      {
+       "sf": "BLANK_RUNE",
+       "count": 1
+      },
+      {
+       "item": "GHAST_TEAR",
+       "count": 1
+      },
+      {
+       "item": "FEATHER",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_1",
+       "count": 1
+      },
+      {
+       "item": "FEATHER",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "ANCIENT_RUNE_AIR",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "DIRT",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_1",
+       "count": 1
+      },
+      {
+       "item": "STONE",
+       "count": 1
+      },
+      {
+       "item": "OBSIDIAN",
+       "count": 1
+      },
+      {
+       "sf": "BLANK_RUNE",
+       "count": 1
+      },
+      {
+       "item": "OBSIDIAN",
+       "count": 1
+      },
+      {
+       "item": "STONE",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_1",
+       "count": 1
+      },
+      {
+       "item": "DIRT",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "ANCIENT_RUNE_EARTH",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "FIRE_CHARGE",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      },
+      {
+       "item": "FIRE_CHARGE",
+       "count": 1
+      },
+      {
+       "item": "BLAZE_POWDER",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_EARTH",
+       "count": 1
+      },
+      {
+       "item": "FLINT_AND_STEEL",
+       "count": 1
+      },
+      {
+       "item": "FIRE_CHARGE",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      },
+      {
+       "item": "FIRE_CHARGE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "ANCIENT_RUNE_FIRE",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "SALMON",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      },
+      {
+       "item": "WATER_BUCKET",
+       "count": 1
+      },
+      {
+       "item": "SAND",
+       "count": 1
+      },
+      {
+       "sf": "BLANK_RUNE",
+       "count": 1
+      },
+      {
+       "item": "SAND",
+       "count": 1
+      },
+      {
+       "item": "WATER_BUCKET",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      },
+      {
+       "item": "COD",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "ANCIENT_RUNE_WATER",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "ENDER_PEARL",
+       "count": 1
+      },
+      {
+       "sf": "ENDER_LUMP_3",
+       "count": 1
+      },
+      {
+       "item": "ENDER_PEARL",
+       "count": 1
+      },
+      {
+       "item": "ENDER_EYE",
+       "count": 1
+      },
+      {
+       "sf": "BLANK_RUNE",
+       "count": 1
+      },
+      {
+       "item": "ENDER_EYE",
+       "count": 1
+      },
+      {
+       "item": "ENDER_PEARL",
+       "count": 1
+      },
+      {
+       "sf": "ENDER_LUMP_3",
+       "count": 1
+      },
+      {
+       "item": "ENDER_PEARL",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "ANCIENT_RUNE_ENDER",
+       "count": 6
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "IRON_INGOT",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 1
+      },
+      {
+       "item": "IRON_INGOT",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_AIR",
+       "count": 1
+      },
+      {
+       "item": "PHANTOM_MEMBRANE",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_WATER",
+       "count": 1
+      },
+      {
+       "item": "IRON_INGOT",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 1
+      },
+      {
+       "item": "IRON_INGOT",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "ANCIENT_RUNE_LIGHTNING",
+       "count": 4
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "RED_DYE",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 1
+      },
+      {
+       "item": "CYAN_DYE",
+       "count": 1
+      },
+      {
+       "item": "WHITE_WOOL",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_ENDER",
+       "count": 1
+      },
+      {
+       "item": "WHITE_WOOL",
+       "count": 1
+      },
+      {
+       "item": "YELLOW_DYE",
+       "count": 1
+      },
+      {
+       "sf": "ENDER_LUMP_3",
+       "count": 1
+      },
+      {
+       "item": "MAGENTA_DYE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "ANCIENT_RUNE_RAINBOW",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 1
+      },
+      {
+       "sf": "ESSENCE_OF_AFTERLIFE",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 1
+      },
+      {
+       "sf": "ENDER_LUMP_3",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_ENDER",
+       "count": 1
+      },
+      {
+       "sf": "ENDER_LUMP_3",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 1
+      },
+      {
+       "sf": "ESSENCE_OF_AFTERLIFE",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "ANCIENT_RUNE_SOULBOUND",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 1
+      },
+      {
+       "sf": "MAGICAL_GLASS",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 1
+      },
+      {
+       "sf": "MAGICAL_GLASS",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_LIGHTNING",
+       "count": 1
+      },
+      {
+       "sf": "MAGICAL_GLASS",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 1
+      },
+      {
+       "sf": "MAGICAL_GLASS",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "ANCIENT_RUNE_ENCHANTMENT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 1
+      },
+      {
+       "sf": "MAGICAL_GLASS",
+       "count": 1
+      },
+      {
+       "item": "CRYING_OBSIDIAN",
+       "count": 1
+      },
+      {
+       "sf": "STRANGE_NETHER_GOO",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_FIRE",
+       "count": 1
+      },
+      {
+       "sf": "STRANGE_NETHER_GOO",
+       "count": 1
+      },
+      {
+       "item": "CRYING_OBSIDIAN",
+       "count": 1
+      },
+      {
+       "sf": "MAGICAL_GLASS",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "ANCIENT_RUNE_VILLAGERS",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "STONE",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_1",
+       "count": 1
+      },
+      {
+       "item": "STONE",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_1",
+       "count": 1
+      },
+      {
+       "item": "OBSIDIAN",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_1",
+       "count": 1
+      },
+      {
+       "item": "STONE",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_1",
+       "count": 1
+      },
+      {
+       "item": "STONE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "BLANK_RUNE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "ENDER_LUMP_3",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_AIR",
+       "count": 1
+      },
+      {
+       "sf": "ENDER_LUMP_3",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_EARTH",
+       "count": 1
+      },
+      {
+       "sf": "NECROTIC_SKULL",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_FIRE",
+       "count": 1
+      },
+      {
+       "sf": "ENDER_LUMP_3",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_WATER",
+       "count": 1
+      },
+      {
+       "sf": "ENDER_LUMP_3",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "ESSENCE_OF_AFTERLIFE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "MAGIC_LUMP_1",
+       "count": 1
+      },
+      {
+       "item": "BLAZE_POWDER",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_1",
+       "count": 1
+      },
+      {
+       "item": "BLAZE_POWDER",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_FIRE",
+       "count": 1
+      },
+      {
+       "item": "BLAZE_POWDER",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_1",
+       "count": 1
+      },
+      {
+       "item": "BLAZE_POWDER",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_1",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "LAVA_CRYSTAL",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      },
+      {
+       "sf": "GOLD_DUST",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      },
+      {
+       "item": "EXPERIENCE_BOTTLE",
+       "count": 1
+      },
+      {
+       "item": "GLASS_PANE",
+       "count": 1
+      },
+      {
+       "item": "EXPERIENCE_BOTTLE",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      },
+      {
+       "item": "EXPERIENCE_BOTTLE",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "MAGICAL_GLASS",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      },
+      {
+       "sf": "GOLD_8K",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      },
+      {
+       "item": "EMERALD",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      },
+      {
+       "sf": "GOLD_8K",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "COMMON_TALISMAN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      },
+      {
+       "item": "BOOK",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      },
+      {
+       "sf": "MAGIC_LUMP_2",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "MAGICAL_BOOK_COVER",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "REDSTONE",
+       "count": 1
+      },
+      {
+       "sf": "SYNTHETIC_SAPPHIRE",
+       "count": 1
+      },
+      {
+       "item": "REDSTONE",
+       "count": 1
+      },
+      {
+       "sf": "SYNTHETIC_SAPPHIRE",
+       "count": 1
+      },
+      {
+       "sf": "SYNTHETIC_DIAMOND",
+       "count": 1
+      },
+      {
+       "sf": "SYNTHETIC_SAPPHIRE",
+       "count": 1
+      },
+      {
+       "item": "REDSTONE",
+       "count": 1
+      },
+      {
+       "sf": "SYNTHETIC_SAPPHIRE",
+       "count": 1
+      },
+      {
+       "item": "REDSTONE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "POWER_CRYSTAL",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "ENDER_LUMP_3",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_AIR",
+       "count": 1
+      },
+      {
+       "sf": "ENDER_LUMP_3",
+       "count": 1
+      },
+      {
+       "item": "PHANTOM_MEMBRANE",
+       "count": 1
+      },
+      {
+       "item": "FEATHER",
+       "count": 1
+      },
+      {
+       "item": "PHANTOM_MEMBRANE",
+       "count": 1
+      },
+      {
+       "sf": "ENDER_LUMP_3",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_AIR",
+       "count": 1
+      },
+      {
+       "sf": "ENDER_LUMP_3",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "ELYTRA_SCALE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "ELYTRA_SCALE",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_AIR",
+       "count": 1
+      },
+      {
+       "sf": "ELYTRA_SCALE",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_AIR",
+       "count": 1
+      },
+      {
+       "item": "LEATHER_CHESTPLATE",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_AIR",
+       "count": 1
+      },
+      {
+       "sf": "ELYTRA_SCALE",
+       "count": 1
+      },
+      {
+       "sf": "ANCIENT_RUNE_AIR",
+       "count": 1
+      },
+      {
+       "sf": "ELYTRA_SCALE",
+       "count": 1
+      },
+      {
+       "item": "ELYTRA",
+       "count": 1
+      },
+      {
+       "sf": "FLASK_OF_KNOWLEDGE",
+       "count": 1
+      },
+      {
+       "sf": "ELYTRA_SCALE",
+       "count": 1
+      },
+      {
+       "sf": "FLASK_OF_KNOWLEDGE",
+       "count": 1
+      },
+      {
+       "sf": "FLASK_OF_KNOWLEDGE",
+       "count": 1
+      },
+      {
+       "item": "ELYTRA",
+       "count": 1
+      },
+      {
+       "sf": "FLASK_OF_KNOWLEDGE",
+       "count": 1
+      },
+      {
+       "sf": "FLASK_OF_KNOWLEDGE",
+       "count": 1
+      },
+      {
+       "sf": "ELYTRA_SCALE",
+       "count": 1
+      },
+      {
+       "sf": "FLASK_OF_KNOWLEDGE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "INFUSED_ELYTRA",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "SupremeFoundry": [
+    {
+     "seconds": 15,
+     "in": [],
+     "out": [
+      {
+       "sf": "BLISTERING_INGOT_3",
+       "count": 64
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [],
+     "out": [
+      {
+       "sf": "REDSTONE_ALLOY",
+       "count": 64
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [],
+     "out": [
+      {
+       "sf": "HARDENED_METAL_INGOT",
+       "count": 64
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [],
+     "out": [
+      {
+       "sf": "REINFORCED_ALLOY_INGOT",
+       "count": 64
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "ENCHANTED_GOLDEN_APPLE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "SOLAR_PANEL",
+       "count": 64
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [],
+     "out": [
+      {
+       "sf": "BUCKET_OF_OIL",
+       "count": 64
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [],
+     "out": [
+      {
+       "sf": "PLASTIC_SHEET",
+       "count": 64
+      }
+     ]
+    }
+   ]
   }
  }
 }

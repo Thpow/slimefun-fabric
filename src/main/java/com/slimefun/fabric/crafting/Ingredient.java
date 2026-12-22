@@ -10,7 +10,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /** One slot of a recipe: a vanilla item or a Slimefun item, with a required count. */
-public record Ingredient(Item item, String sfId, int count) {
+public record Ingredient(Item item, String sfId, int count, int weight) {
+
+    // upstream Supreme VirtualAquarium/MobCollector: outputs carry weights and exactly
+    // one is chosen at random per craft (weight 0 = deterministic output)
+    public Ingredient(Item item, String sfId, int count) {
+        this(item, sfId, count, 0);
+    }
 
     public static Ingredient of(Item item, int count) {
         return new Ingredient(item, null, count);
@@ -22,8 +28,10 @@ public record Ingredient(Item item, String sfId, int count) {
 
     public static Ingredient parse(JsonObject o) {
         int count = o.has("count") ? o.get("count").getAsInt() : 1;
+        int weight = o.has("weight") ? o.get("weight").getAsInt() : 0;
         if (o.has("sf")) {
-            return sf(o.get("sf").getAsString(), count);
+            Ingredient base = sf(o.get("sf").getAsString(), count);
+            return weight == 0 ? base : new Ingredient(null, base.sfId(), count, weight);
         }
         if (o.has("item")) {
             Item item = BuiltInRegistries.ITEM.getValue(
@@ -31,7 +39,7 @@ public record Ingredient(Item item, String sfId, int count) {
             if (item == null || item == Items.AIR) {
                 item = Items.BARRIER;
             }
-            return of(item, count);
+            return weight == 0 ? of(item, count) : new Ingredient(item, null, count, weight);
         }
         return null;
     }
