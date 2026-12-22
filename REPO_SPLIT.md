@@ -34,7 +34,17 @@ keeping the core engine in `slimefun-fabric`.
 **Per-addon repos** — `slimefun-fabric-<addon>` (37 repos). Each:
 - Depends on the published core artifact (gradle `implementation`).
 - Ships its JSON pack + addon-specific mechanics Java + its own mixins.
-- Independent versioning, independent releases — servers compose the mod set they want.
+- Independent versioning, independent releases for MC 26.3 — servers compose
+  the mod set they want; core + any subset of addons must plug together.
+
+**slimefun-fabric-resourcepack** — the unified merged resource pack in its own
+repo with its own release. Generated from core + all addon pack fragments at
+release time; servers download one zip regardless of which addons they run
+(glyphs/models for absent addons are simply unused).
+
+**README** — the core repo README expands on every addon in the family and
+links all repos. Final deliverable: all repos public under github.com/Thpow
+with 26.3 releases, links listed.
 
 ## Migration plan (phased, each phase green-buildable)
 
