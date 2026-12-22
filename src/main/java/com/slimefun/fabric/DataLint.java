@@ -36,6 +36,7 @@ public final class DataLint {
         lintElectric();
         lintTinkerMaterials();
         lintTinkerSmeltery();
+        lintCrystamae();
         SlimefunMod.LOGGER.info("DataLint: {} issue(s) across {} items", ERRORS.size(),
                 SlimefunData.items.size());
         return ERRORS;
@@ -353,6 +354,54 @@ public final class DataLint {
         }
         if (!deadTypes.isEmpty()) {
             SlimefunMod.LOGGER.warn("DataLint: {} dead machine types (see DEAD_MACHINE warnings)", deadTypes.size());
+        }
+    }
+
+
+    /** CrystamaeHistoria additive annotations: liquefaction liquid tables and rune recipes. */
+    private static void lintCrystamae() {
+        Set<String> types = Set.of("ELEMENTAL", "MECHANICAL", "ALCHEMICAL", "HISTORICAL",
+                "HUMAN", "ANIMAL", "CELESTIAL", "VOID", "PHILOSOPHICAL");
+        Set<String> requirements = Set.of("day", "night", "clear_weather", "storm", "beach_biome",
+                "christmas", "valentines", "birthday_cheesy", "birthday_bwhite", "birthday_decoy",
+                "birthday_oddish", "tenth_anniversary", "max_story_rank", "max_spell_rank",
+                "max_gilding_rank");
+        if (SlimefunData.recipes != null) {
+            for (JsonElement el : SlimefunData.recipes) {
+                JsonObject r = el.getAsJsonObject();
+                if (!r.has("liquefaction")) {
+                    continue;
+                }
+                String out = r.has("out") ? r.get("out").getAsString() : "?";
+                JsonObject liq = r.getAsJsonObject("liquefaction");
+                if (!liq.has("liquid") || !liq.get("liquid").isJsonObject()) {
+                    error(out, "crystamaehistoria", "liquefaction missing liquid object");
+                    continue;
+                }
+                JsonObject liquid = liq.getAsJsonObject("liquid");
+                if (liquid.size() != 3) {
+                    error(out, "crystamaehistoria", "liquefaction must require exactly 3 crysta types");
+                }
+                for (Map.Entry<String, JsonElement> entry : liquid.entrySet()) {
+                    if (!types.contains(entry.getKey())) {
+                        error(out, "crystamaehistoria", "unknown liquefaction crysta type '"
+                                + entry.getKey() + "'");
+                    } else if (entry.getValue().getAsInt() <= 0) {
+                        error(out, "crystamaehistoria", "liquefaction amount must be positive for "
+                                + entry.getKey());
+                    }
+                }
+                if (liq.has("requirement") && !requirements.contains(liq.get("requirement").getAsString())) {
+                    error(out, "crystamaehistoria", "unknown liquefaction requirement '"
+                            + liq.get("requirement").getAsString() + "'");
+                }
+                if (!r.has("grid") || !r.getAsJsonArray("grid").get(4).isJsonObject()) {
+                    error(out, "crystamaehistoria", "liquefaction recipe has no center input");
+                }
+            }
+        }
+        for (String detail : CrystamaeRunes.validateRawData()) {
+            error("crystamae_runes", "crystamaehistoria", detail);
         }
     }
 
