@@ -1490,13 +1490,21 @@
           "L": "GF_LIFE_SUPPORT_MODULE",
           "R": "GF_ROCKET_ENGINE",
           "2": "GF_ROCKET_ENGINE_2",
-          "3": "GF_ROCKET_ENGINE_3"
+          "3": "GF_ROCKET_ENGINE_3",
+          "B": "GF_BLISTERING_VOLCANIC_INGOT",
+          "Z": "GF_LASERITE",
+          "P": "GF_FUSION_PELLET",
+          "I": "GF_ION_ENGINE",
+          "C": "ENERGIZED_CAPACITOR",
+          "G": "GF_FUSION_REACTOR"
         },
         "recipes": {
           "GF_STARGATE_RING": "UUUUUU UEEEEU UEEEEU UEEEEU UEEEEU UUUUUU",
           "GF_ROCKET_TIER_ONE": "..NN.. ..HH.. .HAAH. HFLLFH HFFFFH H.RR.H",
           "GF_ROCKET_TIER_TWO": "..NN.. ..HH.. .HAAH. HFLLFH HFFFFH H.22.H",
-          "GF_ROCKET_TIER_THREE": "..NN.. ..UU.. .UAAU. UTLLTU UTFFTU U.33.U"
+          "GF_ROCKET_TIER_THREE": "..NN.. ..UU.. .UAAU. UTLLTU UTFFTU U.33.U",
+          "GF_FUSION_REACTOR": "UUAAUU UBZZBU UZPPZU UZPPZU UBZZBU UUUUUU",
+          "GF_ION_ROCKET": "..NN.. ..UU.. .HAAU. UGLLCU UTFFTU U.II.U"
         }
       }
     },
@@ -6362,22 +6370,6 @@
           "seconds": 10,
           "in": [
             {
-              "sf": "BUCKET_OF_OIL"
-            }
-          ],
-          "out": [
-            {
-              "sf": "GF_ATMOSPHERIC_GAS_HYDROCARBONS"
-            },
-            {
-              "item": "BUCKET"
-            }
-          ]
-        },
-        {
-          "seconds": 10,
-          "in": [
-            {
               "sf": "GF_ATMOSPHERIC_GAS_WATER"
             }
           ],
@@ -6443,16 +6435,15 @@
           "seconds": 10,
           "in": [
             {
-              "sf": "GF_ATMOSPHERIC_GAS_AMMONIA"
+              "sf": "BUCKET_OF_OIL"
             }
           ],
           "out": [
             {
-              "sf": "GF_ATMOSPHERIC_GAS_NITROGEN"
+              "sf": "GF_ATMOSPHERIC_GAS_HYDROCARBONS"
             },
             {
-              "sf": "GF_ATMOSPHERIC_GAS_HYDROGEN",
-              "count": 3
+              "item": "BUCKET"
             }
           ]
         },
@@ -6460,16 +6451,16 @@
           "seconds": 10,
           "in": [
             {
+              "sf": "GF_ATMOSPHERIC_GAS_AMMONIA"
+            }
+          ],
+          "out": [
+            {
               "sf": "GF_ATMOSPHERIC_GAS_NITROGEN"
             },
             {
               "sf": "GF_ATMOSPHERIC_GAS_HYDROGEN",
               "count": 3
-            }
-          ],
-          "out": [
-            {
-              "sf": "GF_ATMOSPHERIC_GAS_AMMONIA"
             }
           ]
         }
