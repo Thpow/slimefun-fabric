@@ -16,19 +16,19 @@ SLOT_HI = (72, 80, 98, 255)
 # machine family -> (name, accent, background, panel, titlebar)
 THEMES = {
     # default computer-terminal cyan
-    "machine":   ((0, 200, 220), (17, 19, 25), (26, 30, 40), (22, 25, 33)),
+    "machine":   ((0, 200, 220), (24, 27, 36), (36, 42, 56), (30, 34, 45)),
     # heat/cooking: ember orange
-    "furnace":   ((255, 138, 30), (24, 17, 13), (38, 27, 20), (34, 23, 16)),
+    "furnace":   ((255, 138, 30), (34, 24, 18), (52, 38, 28), (46, 32, 22)),
     # industrial crushing/grinding: steel teal-green
-    "industrial":((120, 200, 160), (15, 20, 18), (23, 32, 28), (20, 27, 24)),
+    "industrial":((120, 200, 160), (22, 28, 26), (32, 44, 39), (28, 38, 33)),
     # crafting/assembly: blueprint blue
-    "crafter":   ((90, 150, 255), (14, 17, 26), (20, 26, 42), (18, 22, 36)),
+    "crafter":   ((90, 150, 255), (20, 25, 38), (28, 36, 58), (25, 31, 50)),
     # energy generation/storage: power amber
-    "energy":    ((255, 200, 40), (22, 19, 12), (34, 29, 16), (30, 25, 14)),
+    "energy":    ((255, 200, 40), (32, 28, 18), (48, 42, 24), (42, 36, 20)),
     # magic/enchanting: arcane violet
-    "magic":     ((190, 110, 255), (20, 14, 26), (30, 20, 40), (26, 17, 34)),
+    "magic":     ((190, 110, 255), (28, 20, 36), (42, 30, 56), (36, 24, 47)),
     # guide/os desktop: neutral slate cyan-grey
-    "guide":     ((140, 220, 235), (16, 18, 24), (24, 28, 38), (21, 24, 32)),
+    "guide":     ((140, 220, 235), (22, 25, 33), (34, 40, 53), (29, 33, 44)),
 }
 
 def slot(d, x, y):
@@ -100,6 +100,17 @@ def window(kind, accent, bg, panel, titlebar):
             slot(d, x, y)
             # accent pin-light top-left of the well
             d.point((x + 1, y + 1), fill=tint + (255,))
+        # module backing plates: raised frames grouping input / output / progress
+        def plate(x, y, w2, h2):
+            d.rectangle([x, y, x + w2, y + h2], fill=(14, 16, 22, 255))
+            d.line([x, y, x + w2, y], fill=accent + (200,))
+            d.line([x, y, x, y + h2], fill=(70, 78, 96, 255))
+            d.line([x, y + h2, x + w2, y + h2], fill=(6, 7, 10, 255))
+            d.line([x + w2, y, x + w2, y + h2], fill=(6, 7, 10, 255))
+        plate(22, 50, 41, 23)    # input module (slots 19/20)
+        plate(76, 50, 23, 23)    # progress module (slot 22)
+        plate(112, 50, 41, 59)   # output bank (slots 24/25/33/34/42/43)
+        plate(58, 68, 23, 23)    # coolant module (slot 30)
         IN_WELLS = [(1, 2), (2, 2)]
         OUT_WELLS = [(6, 2), (7, 2), (6, 3), (7, 3), (6, 4), (7, 4)]
         COOL_WELLS = [(3, 3)]

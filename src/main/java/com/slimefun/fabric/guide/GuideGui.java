@@ -690,18 +690,10 @@ public final class GuideGui {
             }
             if (i == 4) {
                 c.getItems().set(i, com.slimefun.fabric.ComputerGui.titleChip("SLIMEFUN GUIDE"));
-            } else if (border) {
-                boolean accent = i == 49 || i == 13 || i == 40;
-                net.minecraft.world.item.Item paneItem = accent
-                        ? Items.STAINED_GLASS_PANE.cyan()
-                        : Items.STAINED_GLASS_PANE.black();
-                ItemStack pane = new ItemStack(paneItem);
-                pane.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
-                        Component.literal(" "));
-                c.getItems().set(i, pane);
-            } else {
-                c.getItems().set(i, com.slimefun.fabric.ComputerGui.screen());
             }
+            // texture-driven interface: the guide window texture carries frame
+            // and surface — dead chrome slots stay empty so content icons float
+            // directly on the textured desktop.
         }
     }
 
