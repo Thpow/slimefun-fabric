@@ -139,6 +139,10 @@ final class MachineSpecials {
             // full suits are pushed to the output. Deviation: the unsealed-vacuum lockout
             // is omitted — planetary vacuum worlds don't exist as dimensions here.
             case "OxygenFiller" -> oxygenFill(state);
+            // SlimefunWarfare IonExchangeSeparator: consumes monazite, 10s, outputs one
+            // weighted-random rare-earth ingot (holmium/erbium/ytterbium; bastnaesite
+            // only when the Nuclear addon is present — not ported here).
+            case "IonExchangeSeparator" -> runTimed(state, 10, () -> ionSeparate(state));
             default -> false;
         };
     }
@@ -1407,5 +1411,13 @@ final class MachineSpecials {
             return true;
         }
         return false;
+    }
+
+    private static boolean ionSeparate(CompoundTag state) {
+        if (!takeOneOf(state, "MONAZITE")) return false;
+        String[] results = {"HOLMIUM_INGOT", "ERBIUM_INGOT", "YTTERBIUM_INGOT"};
+        String pick = results[new java.util.Random().nextInt(results.length)];
+        give(state, com.slimefun.fabric.SlimefunItems.stack(pick));
+        return true;
     }
 }
