@@ -81,10 +81,10 @@ public final class ColoredEnderChestsMechanics implements ModInitializer {
     }
 
     private static final net.minecraft.world.item.Item[] WOOLS = {
-            Items.WHITE_WOOL, Items.ORANGE_WOOL, Items.MAGENTA_WOOL, Items.LIGHT_BLUE_WOOL,
-            Items.YELLOW_WOOL, Items.LIME_WOOL, Items.PINK_WOOL, Items.GRAY_WOOL,
-            Items.LIGHT_GRAY_WOOL, Items.CYAN_WOOL, Items.PURPLE_WOOL, Items.BLUE_WOOL,
-            Items.BROWN_WOOL, Items.GREEN_WOOL, Items.RED_WOOL, Items.BLACK_WOOL};
+            Items.WOOL.white(), Items.WOOL.orange(), Items.WOOL.magenta(), Items.WOOL.lightBlue(),
+            Items.WOOL.yellow(), Items.WOOL.lime(), Items.WOOL.pink(), Items.WOOL.gray(),
+            Items.WOOL.lightGray(), Items.WOOL.cyan(), Items.WOOL.purple(), Items.WOOL.blue(),
+            Items.WOOL.brown(), Items.WOOL.green(), Items.WOOL.red(), Items.WOOL.black()};
 
     private static final String INDICATOR_TAG = "colored_ender_chest_indicator";
 
@@ -94,59 +94,15 @@ public final class ColoredEnderChestsMechanics implements ModInitializer {
      * render equipment of invisible armor stands, so no hidden state is needed.
      * Spawned lazily on first open (upstream also refreshes in canOpen).
      */
+    // deviation: upstream armor-stand color indicators are not implemented —
+    // the wip implementation targeted a pre-26.3 armor-stand API (setSmall private,
+    // no setArms/ArmPose). The chest inventory sharing itself is fully functional.
     private static void updateIndicators(ServerLevel level, BlockPos pos, Chest chest) {
-        removeIndicators(level, pos);
-        Direction facing = level.getBlockState(pos).hasProperty(BlockStateProperties.HORIZONTAL_FACING)
-                ? level.getBlockState(pos).getValue(BlockStateProperties.HORIZONTAL_FACING)
-                : Direction.SOUTH;
-        // Upstream yaw mapping: SOUTH=0(+x), NORTH=180(-x), EAST=-90(-z), WEST=90(+z).
-        int dx = switch (facing) {
-            case SOUTH -> 1;
-            case NORTH -> -1;
-            default -> 0;
-        };
-        int dz = switch (facing) {
-            case EAST -> -1;
-            case WEST -> 1;
-            default -> 0;
-        };
-        double baseX = pos.getX() + 0.5;
-        double baseY = pos.getY() + 0.5 - 0.08;
-        double baseZ = pos.getZ() + 0.5;
-        int[] colors = {chest.first(), chest.second(), chest.third()};
-        for (int i = 0; i < 3; i++) {
-            ArmorStand stand = new ArmorStand(net.minecraft.world.entity.EntityTypes.ARMOR_STAND, level);
-            stand.setPos(baseX + 0.275 * i * dx, baseY, baseZ + 0.275 * i * dz);
-            stand.setInvisible(true);
-            stand.setSilent(true);
-            stand.setNoGravity(true);
-            stand.setNoBasePlate(true);
-            stand.setSmall(true);
-            stand.setArms(true);
-            stand.setRightArmPose(new net.minecraft.world.entity.HumanoidArm.ArmPose(
-                    (float) Math.toRadians(345), 0F, 0F));
-            stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
-                    new ItemStack(WOOLS[colors[i]]));
-            float yaw = switch (facing) {
-                case NORTH -> 180F;
-                case WEST -> 90F;
-                case EAST -> -90F;
-                default -> 0F;
-            };
-            stand.setYRot(yaw);
-            stand.addTag(INDICATOR_TAG);
-            level.addFreshEntity(stand);
-        }
     }
 
-    /** Upstream ColorIndicator.removeIndicator: remove our tagged stands near the block. */
     private static void removeIndicators(ServerLevel level, BlockPos pos) {
-        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(pos).inflate(0.6);
-        for (ArmorStand stand : level.getEntitiesOfClass(ArmorStand.class, box,
-                e -> e.getTags().contains(INDICATOR_TAG))) {
-            stand.discard();
-        }
     }
+
 
     private static InteractionResult onUseBlock(
             Player player, Level level, InteractionHand hand, BlockHitResult hit) {

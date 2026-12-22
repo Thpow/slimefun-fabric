@@ -46,7 +46,9 @@
     "TinkerPlacedBlockMixin",
     "TinkerReflectMixin",
     "TinkerCannotDropMixin",
-    "TinkerHappyPiglinMixin"
+    "TinkerHappyPiglinMixin",
+    "ExoticTreesLeavesMixin",
+    "ExoticTreesSaplingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

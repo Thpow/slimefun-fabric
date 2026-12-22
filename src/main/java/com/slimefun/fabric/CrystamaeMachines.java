@@ -902,8 +902,8 @@ public final class CrystamaeMachines implements ModInitializer {
         }
         LocalDate now = LocalDate.now();
         return switch (requirement) {
-            case "day" -> level.getDayTime() % 24000 < 12000;
-            case "night" -> level.getDayTime() % 24000 >= 12000;
+            case "day" -> level.getOverworldClockTime() % 24000 < 12000;
+            case "night" -> level.getOverworldClockTime() % 24000 >= 12000;
             case "clear_weather" -> !level.isRaining() && !level.isThundering();
             case "storm" -> level.isRaining() || level.isThundering();
             case "beach_biome" -> level.getBiome(pos).unwrapKey()
@@ -1201,8 +1201,8 @@ public final class CrystamaeMachines implements ModInitializer {
     }
 
     private static void rejectItem(ItemEntity item) {
-        double x = item.level().getRandom().nextDouble(-0.9, 1.1);
-        double z = item.level().getRandom().nextDouble(-0.9, 1.1);
+        double x = (-0.9 + item.level().getRandom().nextDouble() * (1.1 - (-0.9)));
+        double z = (-0.9 + item.level().getRandom().nextDouble() * (1.1 - (-0.9)));
         item.setDeltaMovement(x, 0.5, z);
     }
 

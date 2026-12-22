@@ -221,7 +221,7 @@ public final class ExoticKitchen implements ModInitializer {
     }
 
     private static void tickSounds() {
-        for (var it = SOUND_TASKS.iterator(); it.hasNext();) {
+        for (var it = SOUND_TASKS.listIterator(); it.hasNext();) {
             SoundTask task = it.next();
             int left = task.ticksLeft() - 1;
             if (left <= 0) {
