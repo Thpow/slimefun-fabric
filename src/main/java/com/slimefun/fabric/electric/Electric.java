@@ -296,6 +296,9 @@ public final class Electric {
                 String title = def != null ? def.name().getString() : id;
                 if (id.equals("IRON_GOLEM_ASSEMBLER") || id.equals("WITHER_ASSEMBLER")) {
                     AutoCrafters.openAssemblerMenu(player, key, title);
+                } else if (id.equals("UU_CRAFTER")) {
+                    com.slimefun.fabric.LitexUUCrafter.open(
+                            (net.minecraft.server.level.ServerPlayer) player, level, hit.getBlockPos());
                 } else {
                     MachineMenu.open(player, key, title);
                 }
@@ -458,6 +461,12 @@ public final class Electric {
             // Disabled-addon machines also stop ticking.
             if (com.slimefun.fabric.SlimefunCommands.tickSkipped(pos)
                     || com.slimefun.fabric.Addons.disabled(electric.get(pos))) {
+                continue;
+            }
+            // UU_CRAFTER's runtime is the shaped template-grid craft in
+            // LitexUUCrafter — upstream has no standard input/output processing;
+            // the buffer still fills above as a normal consumer.
+            if ("UU_CRAFTER".equals(electric.get(pos))) {
                 continue;
             }
             long t0 = System.nanoTime();

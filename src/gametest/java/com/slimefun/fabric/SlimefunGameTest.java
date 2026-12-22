@@ -4375,6 +4375,65 @@ public final class SlimefunGameTest {
                 id + " wrong output: " + outputId + " x" + output.getCount());
     }
 
+    @GameTest(template = "slimefun:empty")
+    public void uuCrafterShapedCraft(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(pos, Blocks.DISPENSER.defaultBlockState());
+        String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "UU_CRAFTER");
+        storage.setCharge(key, 100000);
+        storage.clearMachineState(key);
+        var state = storage.machineState(key);
+        var menu = new net.minecraft.nbt.ListTag();
+        while (menu.size() < 54) menu.add(new net.minecraft.nbt.CompoundTag());
+        // diamond pattern: all 9 template slots filled (uu count 9)
+        for (int cs : new int[] {12, 13, 14, 21, 22, 23, 30, 31, 32}) {
+            menu.set(cs, com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("UU_MATTER")));
+        }
+        // input slot 19 holds 20 uu-matter
+        var input = SlimefunItems.stack("UU_MATTER");
+        input.setCount(20);
+        menu.set(19, com.slimefun.fabric.electric.Electric.encodeStack(input));
+        state.put("uumenu", menu);
+        state.putBoolean("uurunning", true);
+        storage.touchMachines();
+        var blocks = storage.blockMap();
+        boolean crafted = LitexUUCrafter.tickCraft(storage, blocks, (net.minecraft.server.level.ServerLevel) level, key);
+        helper.assertTrue(crafted, "uu crafter diamond-pattern craft should fire");
+        var after = state.getListOrEmpty("uumenu");
+        var outTag = after.getCompoundOrEmpty(25);
+        helper.assertTrue(!outTag.isEmpty(), "output slot 25 should hold the diamond");
+        ItemStack out = com.slimefun.fabric.electric.Electric.decodeStack(outTag);
+        helper.assertTrue(out.is(Items.DIAMOND), "output should be diamond, was " + out.getItem());
+        var inAfter = com.slimefun.fabric.electric.Electric.decodeStack(after.getCompoundOrEmpty(19));
+        helper.assertTrue(inAfter.getCount() == 11,
+                "input should shrink by 9 uu-matter (20-9=11), was " + inAfter.getCount());
+        helper.assertTrue(storage.charge(key) == 50000,
+                "50000 energy consumed, remaining " + storage.charge(key));
+        // stopping the machine blocks further crafts
+        state.putBoolean("uurunning", false);
+        helper.assertTrue(!LitexUUCrafter.tickCraft(storage, blocks, (net.minecraft.server.level.ServerLevel) level, key),
+                "stopped machine must not craft");
+        // non-matching pattern (only corner filled) crafts nothing
+        state.putBoolean("uurunning", true);
+        var menu2 = state.getListOrEmpty("uumenu");
+        menu2.set(13, new net.minecraft.nbt.CompoundTag());
+        menu2.set(14, new net.minecraft.nbt.CompoundTag());
+        menu2.set(21, new net.minecraft.nbt.CompoundTag());
+        menu2.set(22, new net.minecraft.nbt.CompoundTag());
+        menu2.set(23, new net.minecraft.nbt.CompoundTag());
+        menu2.set(30, new net.minecraft.nbt.CompoundTag());
+        menu2.set(31, new net.minecraft.nbt.CompoundTag());
+        menu2.set(32, new net.minecraft.nbt.CompoundTag());
+        state.put("uumenu", menu2);
+        helper.assertTrue(!LitexUUCrafter.tickCraft(storage, blocks, (net.minecraft.server.level.ServerLevel) level, key),
+                "single-corner template matches no recipe");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 40)
     public void warfareElementalReactor(GameTestHelper helper) throws ReflectiveOperationException {
         var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickGenerator",

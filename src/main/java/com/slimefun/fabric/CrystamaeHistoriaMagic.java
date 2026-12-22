@@ -1608,53 +1608,11 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
         String machine = SlimefunBlocks.idAt(level, pos);
         ItemStack held = player.getMainHandItem();
         String id = SlimefunItems.idOf(held);
-        if ("CRY_STAVE_CONFIGURATOR".equals(machine) && id != null && id.matches("CRY_STAVE_[123]") && held.getCount() == 1) {
-            // Upstream uses a 45-slot chest menu (stave in, plates arranged per-slot,
-            // save button). Deviation: interact-driven — charged plate in offhand fills
-            // the first empty slot (Right Click, Shift Right Click, Left Click,
-            // Shift Left Click order); empty offhand pops the last-filled slot's plate
-            // back out as a charged plate preserving its crysta.
-            var lines = new ArrayList<>(held.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-            ItemStack plate = player.getOffhandItem();
-            if (plate.isEmpty()) {
-                for (int s = SLOT_LABELS.size() - 1; s >= 0; s--) {
-                    String prefix = SLOT_LABELS.get(s) + " / ";
-                    for (int i = 0; i < lines.size(); i++) {
-                        String line = lines.get(i).getString();
-                        if (!line.startsWith(prefix)) continue;
-                        String rest = line.substring(prefix.length());
-                        int sep = rest.indexOf(" / Crysta: ");
-                        if (sep < 0) continue;
-                        String spellId = rest.substring(0, sep);
-                        String crysta = rest.substring(sep + " / Crysta: ".length());
-                        lines.remove(i);
-                        held.set(DataComponents.LORE, new ItemLore(lines));
-                        var out = SlimefunItems.stack("CRY_CHARGED_PLATE_1");
-                        var pl = new ArrayList<>(out.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-                        pl.add(Component.literal(PLATE_PREFIX + spellId + " / Crysta: " + crysta));
-                        out.set(DataComponents.LORE, new ItemLore(pl));
-                        if (!player.getInventory().add(out)) player.drop(out, false, net.minecraft.util.Prediction.SERVER_ONLY);
-                        return InteractionResult.SUCCESS;
-                    }
-                }
-                return InteractionResult.FAIL;
-            }
-            if (!"CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(plate))) return InteractionResult.FAIL;
-            int charge = plateCharge(plate);
-            String spellId = plateSpell(plate);
-            if (charge < 0 || spellId == null) return InteractionResult.FAIL;
-            String target = null;
-            for (String label : SLOT_LABELS) {
-                String prefix = label + " / ";
-                if (lines.stream().noneMatch(l -> l.getString().startsWith(prefix))) {
-                    target = label;
-                    break;
-                }
-            }
-            if (target == null) return InteractionResult.FAIL; // all four slots full
-            lines.add(Component.literal(target + " / " + spellId + " / Crysta: " + charge));
-            held.set(DataComponents.LORE, new ItemLore(lines));
-            plate.shrink(1);
+        if ("CRY_STAVE_CONFIGURATOR".equals(machine)) {
+            // upstream StaveConfigurator is a MenuBlock: clicking opens the 45-slot
+            // chest menu (stave input, 4 plate slots, remove/save buttons). The menu
+            // covers all interactions; the interact-driven fill/pop is retired.
+            CrystamaeConfigurator.open(player, level, pos);
             return InteractionResult.SUCCESS;
         }
         if (machine == null || !machine.matches("CRY_LIQUEFACTION_BASIN_[1-5]")) return InteractionResult.PASS;
