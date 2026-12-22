@@ -129,6 +129,11 @@ final class MachineSpecials {
             // LiteXpansion MassFabricator: consumes 1 SCRAP per progress tick (10 total),
             // produces 1 UU_MATTER (upstream MassFabricator.tick).
             case "MassFabricator" -> massFabricate(state);
+            // Galactifun SpaceSuitUpgrader: suit piece + upgrade item in the inputs ->
+            // 5s craft consuming one upgrade, outputting the upgraded suit (upstream
+            // SpaceSuitUpgrader.findNextRecipe; installUpgrade applies the visible-lore
+            // upgrade line, rejects when the suit's upgrade slots are full).
+            case "SpaceSuitUpgrader" -> runTimed(state, 5, () -> suitUpgrade(state));
             default -> false;
         };
     }
@@ -1345,6 +1350,33 @@ final class MachineSpecials {
         // upstream consumes one scrap per progress tick including the first
         if (!takeOneOf(state, "SCRAP")) return false;
         state.putInt("progress", progress + 1);
+        return true;
+    }
+
+    private static boolean suitUpgrade(CompoundTag state) {
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        int suitSlot = -1, upgradeSlot = -1;
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
+            if (sid == null) continue;
+            if (suitSlot < 0 && sid.startsWith("GF_SPACE_SUIT")) {
+                suitSlot = i;
+            } else if (upgradeSlot < 0 && sid.endsWith("_UPGRADE")) {
+                upgradeSlot = i;
+            }
+        }
+        if (suitSlot < 0 || upgradeSlot < 0) return false;
+        ItemStack suit = Electric.decodeStack(inv.getCompoundOrEmpty(suitSlot)).copy();
+        ItemStack upgrade = Electric.decodeStack(inv.getCompoundOrEmpty(upgradeSlot));
+        if (!com.slimefun.fabric.GalactifunMechanics.installUpgrade(suit, upgrade)) return false;
+        upgrade.shrink(1);
+        Electric.writeSlot(inv, upgradeSlot, upgrade);
+        // consume the suit input and emit the upgraded copy
+        Electric.writeSlot(inv, suitSlot, ItemStack.EMPTY);
+        state.put("in", inv);
+        give(state, suit);
         return true;
     }
 }
