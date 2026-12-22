@@ -34,6 +34,7 @@ public final class DataLint {
         lintRecipes();
         lintResearches();
         lintElectric();
+        lintSlimeChem();
         lintTinkerMaterials();
         lintTinkerSmeltery();
         SlimefunMod.LOGGER.info("DataLint: {} issue(s) across {} items", ERRORS.size(),
@@ -270,6 +271,12 @@ public final class DataLint {
                     }
                 }
             }
+        }
+    }
+
+    private static void lintSlimeChem() {
+        for (String error : ChemReactions.validate()) {
+            error("slimechem chemistry", "slimechem", error);
         }
     }
 
