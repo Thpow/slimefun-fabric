@@ -2831,4 +2831,73 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    /** ExtraHeads upstream HeadListener: base chance is exactly 5% and a
+     *  non-disabled Sword of Beheading multiplies it by 1.8 (exactly 9%). */
+    @GameTest(maxTicks = 80)
+    public void extraHeadsUseFivePercentAndBeheadingBounds(GameTestHelper helper) {
+        Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        var source = player.damageSources().playerAttack(player);
+
+        var baseHit = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.CHICKEN, 1, 1, 1);
+        baseHit.hurtServer(level, source, 1.0F);
+        ExtraHeadsMechanics.onKill(baseHit, source, 4);
+        int baseLowDrops = 0;
+        for (net.minecraft.world.entity.item.ItemEntity drop : level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(baseHit.blockPosition()).inflate(1.0))) {
+            if ("CHICKEN_HEAD".equals(SlimefunItems.idOf(drop.getItem()))) {
+                baseLowDrops++;
+            }
+        }
+        helper.assertTrue(baseLowDrops == 1,
+                "roll 4 must drop at the upstream 5% base chance, got " + baseLowDrops);
+
+        var baseBoundary = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.CHICKEN, 3, 1, 1);
+        baseBoundary.hurtServer(level, source, 1.0F);
+        ExtraHeadsMechanics.onKill(baseBoundary, source, 5);
+        int baseBoundaryDrops = 0;
+        for (net.minecraft.world.entity.item.ItemEntity drop : level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(baseBoundary.blockPosition()).inflate(1.0))) {
+            if ("CHICKEN_HEAD".equals(SlimefunItems.idOf(drop.getItem()))) {
+                baseBoundaryDrops++;
+            }
+        }
+        helper.assertTrue(baseBoundaryDrops == 0,
+                "roll 5 must not drop at the upstream 5% base chance, got " + baseBoundaryDrops);
+
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("SWORD_OF_BEHEADING"));
+        var swordHit = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.CHICKEN, 1, 1, 3);
+        swordHit.hurtServer(level, source, 1.0F);
+        ExtraHeadsMechanics.onKill(swordHit, source, 8);
+        int swordLowDrops = 0;
+        for (net.minecraft.world.entity.item.ItemEntity drop : level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(swordHit.blockPosition()).inflate(1.0))) {
+            if ("CHICKEN_HEAD".equals(SlimefunItems.idOf(drop.getItem()))) {
+                swordLowDrops++;
+            }
+        }
+        helper.assertTrue(swordLowDrops == 1,
+                "roll 8 must drop with the Sword of Beheading 9% chance, got " + swordLowDrops);
+
+        var swordBoundary = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.CHICKEN, 3, 1, 3);
+        swordBoundary.hurtServer(level, source, 1.0F);
+        ExtraHeadsMechanics.onKill(swordBoundary, source, 9);
+        int swordBoundaryDrops = 0;
+        for (net.minecraft.world.entity.item.ItemEntity drop : level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(swordBoundary.blockPosition()).inflate(1.0))) {
+            if ("CHICKEN_HEAD".equals(SlimefunItems.idOf(drop.getItem()))) {
+                swordBoundaryDrops++;
+            }
+        }
+        helper.assertTrue(swordBoundaryDrops == 0,
+                "roll 9 must not drop with the Sword of Beheading 9% chance, got " + swordBoundaryDrops);
+        helper.succeed();
+    }
+
 }

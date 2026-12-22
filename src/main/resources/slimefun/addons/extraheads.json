@@ -1,7 +1,7 @@
 {
  "id": "extraheads",
  "name": "ExtraHeads",
-  "description": "Collectible mob heads currently use unconditional player-kill drops. Upstream's 5% per-head chance and 1.8x Sword of Beheading multiplier are not yet integrated because the generic MOB_DROP handler also processes these recipes.",
+  "description": "Collectible mob heads drop on player kills with the upstream default 5% chance; using the Sword of Beheading applies the upstream 1.8x multiplier (9%). Recipes use the upstream DECAPITATION type. Runtime chance configuration is fixed to upstream defaults.",
  "items": {
   "BAT_HEAD": {
    "base": "PLAYER_HEAD",
@@ -1101,7 +1101,7 @@
  },
  "recipes": [
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "BAT_HEAD",
    "outCount": 1,
@@ -1121,7 +1121,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "BLAZE_HEAD",
    "outCount": 1,
@@ -1141,7 +1141,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "CAVE_SPIDER_HEAD",
    "outCount": 1,
@@ -1161,7 +1161,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "CHICKEN_HEAD",
    "outCount": 1,
@@ -1181,7 +1181,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "COW_HEAD",
    "outCount": 1,
@@ -1201,7 +1201,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "DOLPHIN_HEAD",
    "outCount": 1,
@@ -1221,7 +1221,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "DROWNED_HEAD",
    "outCount": 1,
@@ -1241,7 +1241,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "ELDER_GUARDIAN_HEAD",
    "outCount": 1,
@@ -1261,7 +1261,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "ENDERMAN_HEAD",
    "outCount": 1,
@@ -1281,7 +1281,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "EVOKER_HEAD",
    "outCount": 1,
@@ -1301,7 +1301,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "GHAST_HEAD",
    "outCount": 1,
@@ -1321,7 +1321,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "GUARDIAN_HEAD",
    "outCount": 1,
@@ -1341,7 +1341,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "HORSE_HEAD",
    "outCount": 1,
@@ -1361,7 +1361,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "HUSK_HEAD",
    "outCount": 1,
@@ -1381,7 +1381,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "ILLUSIONER_HEAD",
    "outCount": 1,
@@ -1401,7 +1401,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "IRON_GOLEM_HEAD",
    "outCount": 1,
@@ -1421,7 +1421,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "LLAMA_HEAD",
    "outCount": 1,
@@ -1441,7 +1441,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "MAGMA_CUBE_HEAD",
    "outCount": 1,
@@ -1461,7 +1461,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "MOOSHROOM_HEAD",
    "outCount": 1,
@@ -1481,7 +1481,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "OCELOT_HEAD",
    "outCount": 1,
@@ -1501,7 +1501,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "PARROT_HEAD",
    "outCount": 1,
@@ -1521,7 +1521,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "PIG_HEAD",
    "outCount": 1,
@@ -1541,7 +1541,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "POLAR_BEAR_HEAD",
    "outCount": 1,
@@ -1561,7 +1561,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "RABBIT_HEAD",
    "outCount": 1,
@@ -1581,7 +1581,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "SHEEP_HEAD",
    "outCount": 1,
@@ -1601,7 +1601,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "SHULKER_HEAD",
    "outCount": 1,
@@ -1621,7 +1621,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "SLIME_HEAD",
    "outCount": 1,
@@ -1641,7 +1641,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "SPIDER_HEAD",
    "outCount": 1,
@@ -1661,7 +1661,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "SQUID_HEAD",
    "outCount": 1,
@@ -1681,7 +1681,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "STRAY_HEAD",
    "outCount": 1,
@@ -1701,7 +1701,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "TURTLE_HEAD",
    "outCount": 1,
@@ -1721,7 +1721,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "VEX_HEAD",
    "outCount": 1,
@@ -1741,7 +1741,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "VILLAGER_HEAD",
    "outCount": 1,
@@ -1761,7 +1761,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "VINDICATOR_HEAD",
    "outCount": 1,
@@ -1781,7 +1781,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "WITCH_HEAD",
    "outCount": 1,
@@ -1801,7 +1801,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "WITHER_HEAD",
    "outCount": 1,
@@ -1821,7 +1821,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "ZOMBIE_VILLAGER_HEAD",
    "outCount": 1,
@@ -1841,7 +1841,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "RAVAGER_HEAD",
    "outCount": 1,
@@ -1861,7 +1861,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "PILLAGER_HEAD",
    "outCount": 1,
@@ -1881,7 +1881,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "FOX_HEAD",
    "outCount": 1,
@@ -1901,7 +1901,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "PANDA_HEAD",
    "outCount": 1,
@@ -1921,7 +1921,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "WANDERING_TRADER_HEAD",
    "outCount": 1,
@@ -1941,7 +1941,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "PIGLIN_HEAD",
    "outCount": 1,
@@ -1961,7 +1961,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "ZOMBIFIED_PIGLIN_HEAD",
    "outCount": 1,
@@ -1981,7 +1981,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "STRIDER_HEAD",
    "outCount": 1,
@@ -2001,7 +2001,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "AXOLOTL_HEAD",
    "outCount": 1,
@@ -2021,7 +2021,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "GLOW_SQUID_HEAD",
    "outCount": 1,
@@ -2041,7 +2041,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "GOAT_HEAD",
    "outCount": 1,
@@ -2061,7 +2061,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "ALLAY_HEAD",
    "outCount": 1,
@@ -2081,7 +2081,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "FROG_HEAD",
    "outCount": 1,
@@ -2101,7 +2101,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "TADPOLE_HEAD",
    "outCount": 1,
@@ -2121,7 +2121,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "CAMEL_HEAD",
    "outCount": 1,
@@ -2141,7 +2141,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "SNIFFER_HEAD",
    "outCount": 1,
@@ -2161,7 +2161,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "ARMADILLO_HEAD",
    "outCount": 1,
@@ -2181,7 +2181,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "BOGGED_HEAD",
    "outCount": 1,
@@ -2201,7 +2201,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "BREEZE_HEAD",
    "outCount": 1,
@@ -2221,7 +2221,7 @@
    ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "DECAPITATION",
    "group": "extra_heads",
    "out": "CREAKING_HEAD",
    "outCount": 1,

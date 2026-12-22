@@ -33,6 +33,15 @@ public final class ExtraHeadsMechanics implements ModInitializer {
     }
 
     private static void onKill(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
+        if (entity.level() instanceof ServerLevel level) {
+            onKill(entity, source, level.getRandom().nextInt(100));
+        }
+    }
+
+    /** Roll is explicit in the testable overload; production passes nextInt(100),
+     *  matching upstream ThreadLocalRandom.current().nextInt(100). */
+    static void onKill(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source,
+            int roll) {
         if (!(entity.level() instanceof ServerLevel level)) {
             return;
         }
@@ -54,13 +63,14 @@ public final class ExtraHeadsMechanics implements ModInitializer {
         double chance = BASE_CHANCE;
         if (killer instanceof ServerPlayer serverPlayer) {
             ItemStack weapon = serverPlayer.getMainHandItem();
-            if ("SWORD_OF_BEHEADING".equals(SlimefunItems.idOf(weapon))) {
+            if ("SWORD_OF_BEHEADING".equals(SlimefunItems.idOf(weapon))
+                    && !SlimefunItems.disabledFor(level.getServer(), "SWORD_OF_BEHEADING")) {
                 chance *= BEHEADING_MULTIPLIER;
             }
         }
 
         // Roll and drop
-        if (level.getRandom().nextInt(100) < chance) {
+        if (roll < chance) {
             ItemStack head = SlimefunItems.stack(sfHeadId);
             if (!head.isEmpty()) {
                 entity.spawnAtLocation(level, head);
@@ -70,15 +80,15 @@ public final class ExtraHeadsMechanics implements ModInitializer {
 
     /**
      * Find the Slimefun head item ID for the given entity type by scanning
-     * MOB_DROP recipes loaded by MobDrops.init(). Returns null if no match.
+     * DECAPITATION recipes. Returns null if no match.
      */
     private static String findHeadForEntity(EntityType<?> type) {
         String entityId = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
         
-        // Scan recipes for MOB_DROP with matching entity
+        // Scan recipes for DECAPITATION with a matching entity
         for (var el : SlimefunData.recipes) {
             var r = el.getAsJsonObject();
-            if (!"MOB_DROP".equals(r.get("type").getAsString())
+            if (!"DECAPITATION".equals(r.get("type").getAsString())
                     || !"extra_heads".equals(r.get("group").getAsString())) {
                 continue;
             }
