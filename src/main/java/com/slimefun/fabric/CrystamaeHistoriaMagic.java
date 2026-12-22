@@ -476,9 +476,12 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
         }
     }
 
-    /** Slot line prefix — upstream stave lore: "<SLOT_NAME>" then "Spell: X" / "Crysta: N".
-     *  Port format keeps one line: "Right Click / <SPELL> / Crysta: <n>". */
+    /** Slot line format: "<slot label> / <SPELL> / Crysta: <n>" — one visible lore line
+     *  per stave slot. Upstream spreads this over three hidden-PDC-backed lines; visible
+     *  lore is used instead per the vanilla-client rule. */
     static final String SLOT_PREFIX = "Right Click / ";
+    static final java.util.List<String> SLOT_LABELS = java.util.List.of(
+            "Right Click", "Shift Right Click", "Left Click", "Shift Left Click");
     @Override public void onInitialize() {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(CrystamaeHistoriaMagic::tickTickers);
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
@@ -487,38 +490,53 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
         });
         UseItemCallback.EVENT.register((player, level, hand) -> {
             if (!(player instanceof ServerPlayer sp) || hand != InteractionHand.MAIN_HAND
-                    || player.isShiftKeyDown() || !Addons.isEnabled("crystamaehistoria")) return InteractionResult.PASS;
-            ItemStack stave = player.getMainHandItem();
-            String id = SlimefunItems.idOf(stave);
-            int tier = switch (id == null ? "" : id) {
-                case "CRY_STAVE_1" -> 1; case "CRY_STAVE_2" -> 2; case "CRY_STAVE_3" -> 3; default -> 0;
-            };
-            if (tier == 0 || stave.getCount() != 1) return InteractionResult.PASS;
-            var lines = new ArrayList<>(stave.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-            for (int i = 0; i < lines.size(); i++) {
-                String line = lines.get(i).getString();
-                if (!line.startsWith(SLOT_PREFIX)) continue;
-                // format: "Right Click / <SPELL_ID> / Crysta: <charge>"
-                String rest = line.substring(SLOT_PREFIX.length());
-                int sep = rest.indexOf(" / Crysta: ");
-                if (sep < 0) continue;
-                SpellDef spell = SPELLS.get(rest.substring(0, sep).toUpperCase(java.util.Locale.ROOT).replace(" ", "_"));
-                if (spell == null) continue;
-                int charge;
-                try { charge = Integer.parseInt(rest.substring(sep + " / Crysta: ".length())); }
-                catch (NumberFormatException ex) { return InteractionResult.FAIL; }
-                long now = System.currentTimeMillis();
-                var data = stave.get(DataComponents.CUSTOM_DATA);
-                // upstream InstancePlate.tryCastSpell: crysta check, then cooldown check
-                if (charge < spell.cost(tier) || data.copyTag().getLongOr("cry_right_ready", 0L) > now) return InteractionResult.FAIL;
-                castSpell(spell, sp, tier);
-                lines.set(i, Component.literal(SLOT_PREFIX + spell.id() + " / Crysta: " + (charge - (int) spell.cost(tier))));
-                stave.set(DataComponents.LORE, new ItemLore(lines));
-                stave.set(DataComponents.CUSTOM_DATA, data.update(tag -> tag.putLong("cry_right_ready", now + spell.cooldownMillis(tier))));
-                return InteractionResult.SUCCESS;
-            }
-            return InteractionResult.PASS;
+                    || !Addons.isEnabled("crystamaehistoria")) return InteractionResult.PASS;
+            return tryCastSlot(sp, player.isShiftKeyDown() ? "Shift Right Click" : "Right Click",
+                    player.isShiftKeyDown() ? "cry_sright_ready" : "cry_right_ready");
         });
+        // Left-click slots fire on entity attacks (upstream also supports air-clicks via
+        // the client swing packet — not detectable server-side, documented deviation).
+        net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (!(player instanceof ServerPlayer sp) || hand != InteractionHand.MAIN_HAND
+                    || !Addons.isEnabled("crystamaehistoria")) return InteractionResult.PASS;
+            tryCastSlot(sp, player.isShiftKeyDown() ? "Shift Left Click" : "Left Click",
+                    player.isShiftKeyDown() ? "cry_sleft_ready" : "cry_left_ready");
+            return InteractionResult.PASS; // never consume the attack itself
+        });
+    }
+
+    /** Upstream InstancePlate.tryCastSpell: crysta check, then cooldown check, then cast.
+     *  Reads the visible lore line for the given slot label. */
+    private static InteractionResult tryCastSlot(ServerPlayer sp, String slotLabel, String cooldownKey) {
+        ItemStack stave = sp.getMainHandItem();
+        String id = SlimefunItems.idOf(stave);
+        int tier = switch (id == null ? "" : id) {
+            case "CRY_STAVE_1" -> 1; case "CRY_STAVE_2" -> 2; case "CRY_STAVE_3" -> 3; default -> 0;
+        };
+        if (tier == 0 || stave.getCount() != 1) return InteractionResult.PASS;
+        String prefix = slotLabel + " / ";
+        var lines = new ArrayList<>(stave.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i).getString();
+            if (!line.startsWith(prefix)) continue;
+            String rest = line.substring(prefix.length());
+            int sep = rest.indexOf(" / Crysta: ");
+            if (sep < 0) continue;
+            SpellDef spell = SPELLS.get(rest.substring(0, sep).toUpperCase(java.util.Locale.ROOT).replace(" ", "_"));
+            if (spell == null) continue;
+            int charge;
+            try { charge = Integer.parseInt(rest.substring(sep + " / Crysta: ".length())); }
+            catch (NumberFormatException ex) { return InteractionResult.FAIL; }
+            long now = System.currentTimeMillis();
+            var data = stave.get(DataComponents.CUSTOM_DATA);
+            if (charge < spell.cost(tier) || data.copyTag().getLongOr(cooldownKey, 0L) > now) return InteractionResult.FAIL;
+            castSpell(spell, sp, tier);
+            lines.set(i, Component.literal(prefix + spell.id() + " / Crysta: " + (charge - (int) spell.cost(tier))));
+            stave.set(DataComponents.LORE, new ItemLore(lines));
+            stave.set(DataComponents.CUSTOM_DATA, data.update(tag -> tag.putLong(cooldownKey, now + spell.cooldownMillis(tier))));
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.PASS;
     }
 
     private static final String PLATE_PREFIX = "Spell: ";
@@ -1591,14 +1609,50 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
         ItemStack held = player.getMainHandItem();
         String id = SlimefunItems.idOf(held);
         if ("CRY_STAVE_CONFIGURATOR".equals(machine) && id != null && id.matches("CRY_STAVE_[123]") && held.getCount() == 1) {
-            ItemStack plate = player.getOffhandItem();
+            // Upstream uses a 45-slot chest menu (stave in, plates arranged per-slot,
+            // save button). Deviation: interact-driven — charged plate in offhand fills
+            // the first empty slot (Right Click, Shift Right Click, Left Click,
+            // Shift Left Click order); empty offhand pops the last-filled slot's plate
+            // back out as a charged plate preserving its crysta.
             var lines = new ArrayList<>(held.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-            if (lines.stream().anyMatch(l -> l.getString().startsWith(SLOT_PREFIX))) return InteractionResult.FAIL;
+            ItemStack plate = player.getOffhandItem();
+            if (plate.isEmpty()) {
+                for (int s = SLOT_LABELS.size() - 1; s >= 0; s--) {
+                    String prefix = SLOT_LABELS.get(s) + " / ";
+                    for (int i = 0; i < lines.size(); i++) {
+                        String line = lines.get(i).getString();
+                        if (!line.startsWith(prefix)) continue;
+                        String rest = line.substring(prefix.length());
+                        int sep = rest.indexOf(" / Crysta: ");
+                        if (sep < 0) continue;
+                        String spellId = rest.substring(0, sep);
+                        String crysta = rest.substring(sep + " / Crysta: ".length());
+                        lines.remove(i);
+                        held.set(DataComponents.LORE, new ItemLore(lines));
+                        var out = SlimefunItems.stack("CRY_CHARGED_PLATE_1");
+                        var pl = new ArrayList<>(out.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+                        pl.add(Component.literal(PLATE_PREFIX + spellId + " / Crysta: " + crysta));
+                        out.set(DataComponents.LORE, new ItemLore(pl));
+                        if (!player.getInventory().add(out)) player.drop(out, false, net.minecraft.util.Prediction.SERVER_ONLY);
+                        return InteractionResult.SUCCESS;
+                    }
+                }
+                return InteractionResult.FAIL;
+            }
             if (!"CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(plate))) return InteractionResult.FAIL;
             int charge = plateCharge(plate);
             String spellId = plateSpell(plate);
             if (charge < 0 || spellId == null) return InteractionResult.FAIL;
-            lines.add(Component.literal(SLOT_PREFIX + spellId + " / Crysta: " + charge));
+            String target = null;
+            for (String label : SLOT_LABELS) {
+                String prefix = label + " / ";
+                if (lines.stream().noneMatch(l -> l.getString().startsWith(prefix))) {
+                    target = label;
+                    break;
+                }
+            }
+            if (target == null) return InteractionResult.FAIL; // all four slots full
+            lines.add(Component.literal(target + " / " + spellId + " / Crysta: " + charge));
             held.set(DataComponents.LORE, new ItemLore(lines));
             plate.shrink(1);
             return InteractionResult.SUCCESS;

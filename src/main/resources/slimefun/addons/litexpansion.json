@@ -6666,7 +6666,7 @@
           "seconds": 13,
           "in": [
             {
-              "sf": "OIL_BUCKET"
+              "sf": "BUCKET_OF_OIL"
             }
           ],
           "out": [

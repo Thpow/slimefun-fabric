@@ -4520,7 +4520,7 @@ public final class SlimefunGameTest {
         // machine ticks are 0.5s: completion needs seconds*2 ticks
         warfareProcess(helper, "MACERATOR", 11, "BLAZE_POWDER", 5, new ItemStack(Items.BLAZE_ROD));
         warfareProcess(helper, "CONVER", 11, "GOLD_4K", 1, new ItemStack(Items.GOLD_INGOT));
-        warfareProcess(helper, "RUBBER_SYNTHESIZER", 27, "RUBBER", 8, SlimefunItems.stack("OIL_BUCKET"));
+        warfareProcess(helper, "RUBBER_SYNTHESIZER", 27, "RUBBER", 8, SlimefunItems.stack("BUCKET_OF_OIL"));
         helper.succeed();
     }
 
