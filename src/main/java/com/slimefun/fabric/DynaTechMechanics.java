@@ -116,6 +116,7 @@ public final class DynaTechMechanics implements ModInitializer {
     private static final String ITEM_BAND_HEALTH = "DYNATECH_ITEM_BAND_HEALTH";
     private static final String BANDAID_MANAGER = "DYNATECH_BANDAID_MANAGER";
     private static final String WEATHER_CONTROLLER = "DYNATECH_WEATHER_CONTROLLER";
+    private static final String COAL_COKE_OVEN = "DYNATECH_COAL_COKE_OVEN";
     private static final String ANTIGRAVITY_BUBBLE = "DYNATECH_ANTIGRAVITY_BUBBLE";
     private static final String POTION_SPRINKLER = "DYNATECH_POTION_SPRINKLER";
     private static final String BARBED_WIRE = "DYNATECH_BARBED_WIRE";
@@ -136,7 +137,8 @@ public final class DynaTechMechanics implements ModInitializer {
     /** Machines this file ticks itself (not driven by MachineSpecials). */
     private static final Set<String> TICKED = Set.of(
             WEATHER_CONTROLLER, ANTIGRAVITY_BUBBLE, POTION_SPRINKLER, BARBED_WIRE,
-            WIRELESS_CHARGER, BANDAID_MANAGER, WIRELESS_ENERGY_POINT, WIRELESS_ITEM_OUTPUT, TESSERACT);
+            WIRELESS_CHARGER, BANDAID_MANAGER, WIRELESS_ENERGY_POINT, WIRELESS_ITEM_OUTPUT, TESSERACT,
+            COAL_COKE_OVEN);
 
     // ---------------- lore keys ----------------
 
@@ -717,6 +719,7 @@ public final class DynaTechMechanics implements ModInitializer {
             CompoundTag state = storage.machineState(key);
             switch (id) {
                 case WEATHER_CONTROLLER -> tickWeather(storage, blocks, key, level, pos, state);
+                case COAL_COKE_OVEN -> tickCokeOven(level, pos, state);
                 case ANTIGRAVITY_BUBBLE -> {
                     tickBubble(server, storage, blocks, key, level, pos, state);
                     bubbleKeys.add(key);
@@ -744,6 +747,88 @@ public final class DynaTechMechanics implements ModInitializer {
             if (!POTION_SPRINKLER.equals(blocks.get(key))) {
                 SPRINKLERS.remove(key);
             }
+        }
+    }
+
+    // ---------------- Coal Coke Oven ----------------
+
+    /**
+     * Upstream CokeOvenController: a 3x3x3 mud-brick multiblock with the controller
+     * embedded, an input barrel and an output barrel in the middle ring. One coal
+     * becomes one coal coke after 160 machine ticks (80 s). Deviation: the port has
+     * no facing data, so any horizontal orientation of the barrel pair is accepted
+     * and the shell check counts mud bricks in the 3x3x3 instead of validating the
+     * exact rotated pattern.
+     */
+    private static void tickCokeOven(ServerLevel level, BlockPos pos, CompoundTag state) {
+        int bricks = 0;
+        net.minecraft.world.level.block.entity.BarrelBlockEntity input = null;
+        net.minecraft.world.level.block.entity.BarrelBlockEntity output = null;
+        java.util.List<net.minecraft.world.level.block.entity.BarrelBlockEntity> barrels = new java.util.ArrayList<>();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0) {
+                        continue;
+                    }
+                    var bs = level.getBlockState(pos.offset(dx, dy, dz));
+                    if (bs.is(net.minecraft.world.level.block.Blocks.MUD_BRICKS)) {
+                        bricks++;
+                    }
+                    if (dy == 1 && bs.is(net.minecraft.world.level.block.Blocks.BARREL)
+                            && level.getBlockEntity(pos.offset(dx, dy, dz)) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity barrel) {
+                        barrels.add(barrel);
+                    }
+                }
+            }
+        }
+        if (bricks < 20 || barrels.size() < 2) {
+            state.remove("cokeProgress");
+            return;
+        }
+        input = barrels.get(0);
+        output = barrels.get(1);
+        int progress = state.getIntOr("cokeProgress", -1);
+        if (progress < 0) {
+            // find coal in the input barrel; upstream consumes at recipe start
+            for (int slot = 0; slot < input.getContainerSize(); slot++) {
+                net.minecraft.world.item.ItemStack stack = input.getItem(slot);
+                if (stack.is(net.minecraft.world.item.Items.COAL)) {
+                    stack.shrink(1);
+                    input.setChanged();
+                    state.putInt("cokeProgress", 160);
+                    return;
+                }
+            }
+            return;
+        }
+        progress--;
+        if (progress <= 0) {
+            state.remove("cokeProgress");
+            net.minecraft.world.item.ItemStack coke = SlimefunItems.stack("DYNATECH_COAL_COKE");
+            if (coke.isEmpty()) {
+                return;
+            }
+            for (int slot = 0; slot < output.getContainerSize(); slot++) {
+                net.minecraft.world.item.ItemStack existing = output.getItem(slot);
+                if (existing.isEmpty()) {
+                    output.setItem(slot, coke.copy());
+                    output.setChanged();
+                    return;
+                }
+                if (net.minecraft.world.item.ItemStack.isSameItemSameComponents(existing, coke)
+                        && existing.getCount() < existing.getMaxStackSize()) {
+                    existing.grow(1);
+                    output.setChanged();
+                    return;
+                }
+            }
+            // no room: drop at the controller, upstream drops overflow naturally
+            var drop = new net.minecraft.world.entity.item.ItemEntity(level,
+                    pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, coke.copy());
+            level.addFreshEntity(drop);
+        } else {
+            state.putInt("cokeProgress", progress);
         }
     }
 

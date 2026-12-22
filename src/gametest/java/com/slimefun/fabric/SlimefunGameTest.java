@@ -3693,6 +3693,41 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void dynatechCokeOvenConvertsCoalToCoke(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        BlockPos center = helper.absolutePos(new BlockPos(3, 2, 3));
+        // 3x3x3 mud brick shell around the controller position
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0) {
+                        continue;
+                    }
+                    level.setBlock(center.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.MUD_BRICKS.defaultBlockState(), 3);
+                }
+            }
+        }
+        // barrels at the top ring (dy == 1), replacing two shell positions
+        level.setBlock(center.offset(1, 1, 0), net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState(), 3);
+        level.setBlock(center.offset(-1, 1, 0), net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState(), 3);
+        coreauditPlace(helper, center, "DYNATECH_COAL_COKE_OVEN");
+        var input = (net.minecraft.world.level.block.entity.BarrelBlockEntity) level.getBlockEntity(center.offset(-1, 1, 0));
+        var output = (net.minecraft.world.level.block.entity.BarrelBlockEntity) level.getBlockEntity(center.offset(1, 1, 0));
+        input.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL, 3));
+        // first tick consumes one coal and starts the 160-tick timer
+        DynaTechMechanics.tickMachines(server);
+        helper.assertTrue(input.getItem(0).getCount() == 2, "coke oven consumes coal at recipe start");
+        for (int i = 0; i < 160; i++) {
+            DynaTechMechanics.tickMachines(server);
+        }
+        helper.assertTrue(output.getItem(0).isEmpty() == false, "coke oven produces output");
+        helper.assertTrue("DYNATECH_COAL_COKE".equals(SlimefunItems.idOf(output.getItem(0))),
+                "coke oven output is coal coke, got " + SlimefunItems.idOf(output.getItem(0)));
+        helper.succeed();
+    }
+
+    @GameTest
     public void coreauditEnergyBuffers(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var storage = SlimefunStorage.get(server);
