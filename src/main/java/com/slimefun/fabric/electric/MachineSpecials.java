@@ -1459,8 +1459,8 @@ final class MachineSpecials {
 
     private static boolean singularityConstruct(CompoundTag state, String id) {
         int speed = "INFINITY_CONSTRUCTOR".equals(id) ? 64 : 1;
-        String active = state.getStringOr("sc_input", "");
-        int progress = state.getIntOr("sc_progress", 0);
+        String active = state.getStringOr("material", "");
+        int progress = state.getIntOr("built", 0);
         ListTag inv = state.getListOrEmpty("in");
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(i));
@@ -1477,12 +1477,13 @@ final class MachineSpecials {
             com.slimefun.fabric.electric.Electric.writeSlot(inv, i, stack);
             state.put("in", inv);
             progress += take;
-            state.putString("sc_input", key);
-            state.putInt("sc_progress", progress);
+            state.putString("material", key);
+            state.putInt("built", progress);
+            state.putInt("required", total);
             if (progress >= total) {
                 give(state, com.slimefun.fabric.SlimefunItems.stack((String) recipe[0]));
-                state.putInt("sc_progress", 0);
-                state.remove("sc_input");
+                state.putInt("built", 0);
+                state.remove("material");
             }
             return true;
         }
