@@ -6200,4 +6200,43 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void supremeMobCollectorKillDrops(GameTestHelper helper) throws ReflectiveOperationException {
+        // upstream: MobCollector with an iron sword collects kill-drops from nearby mobs
+        // (zombie -> rotten flesh); entity proximity is required
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String id = "SUPREME_MOB_COLLECTOR_MACHINE_I";
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        String dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), id);
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, pos);
+        storage.clearMachineState(key);
+        var state = storage.machineState(key);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.IRON_SWORD, 4)));
+        state.put("in", in);
+
+        net.minecraft.world.entity.monster.zombie.Zombie zombie = new net.minecraft.world.entity.monster.zombie.Zombie(level);
+        zombie.setPos(pos.getX() + 1.5, pos.getY(), pos.getZ() + 0.5);
+        level.addFreshEntity(zombie);
+        zombie.setPersistenceRequired();
+
+        var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickMachine",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class, String.class,
+                com.slimefun.fabric.electric.Electric.MachineCfg.class);
+        tick.setAccessible(true);
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        helper.assertTrue(cfg != null, "mob collector machineConfig");
+        for (int i = 0; i < 12; i++) {
+            tick.invoke(null, storage, level, key, id, cfg);
+        }
+        var outs = state.getListOrEmpty("out");
+        helper.assertTrue(!outs.isEmpty(), "collector should produce rotten flesh with zombie nearby");
+        var output = com.slimefun.fabric.electric.Electric.decodeStack(outs.getCompoundOrEmpty(0));
+        helper.assertTrue(output.is(Items.ROTTEN_FLESH),
+                "zombie kill-drop is rotten flesh, got " + output.getItem());
+        helper.succeed();
+    }
+
 }

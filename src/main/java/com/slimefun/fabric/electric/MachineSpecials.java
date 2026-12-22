@@ -942,9 +942,69 @@ final class MachineSpecials {
      * ProduceCollector gate: an input item (BUCKET/BOWL) is present and a
      * matching adult animal (cow/goat resp. mooshroom) is within range 2.
      */
+    // upstream supreme MobCollector: input tool + required nearby entity -> produce.
+    // bottle=fill, shears=harvest (tool not consumed upstream), sword/ingot=kill-drops
+    private static final String[][] MOB_COLLECT = {
+            {"GLASS_BOTTLE", "HONEY_BOTTLE", "bee"}, {"GLASS_BOTTLE", "INK_SAC", "squid"},
+            {"GLASS_BOTTLE", "GLOW_INK_SAC", "glow_squid"}, {"GLASS_BOTTLE", "DRAGON_BREATH", "ender_dragon"},
+            {"SHEARS", "HONEYCOMB", "bee"}, {"SHEARS", "LEATHER", "cow"},
+            {"SHEARS", "FEATHER", "chicken"}, {"SHEARS", "SPONGE", "guardian"},
+            {"SHEARS", "SPIDER_EYE", "spider"}, {"SHEARS", "COAL", "wither_skeleton"},
+            {"IRON_SWORD", "PHANTOM_MEMBRANE", "phantom"}, {"IRON_SWORD", "ROTTEN_FLESH", "zombie"},
+            {"IRON_SWORD", "BONE", "skeleton"}, {"IRON_SWORD", "GUNPOWDER", "creeper"},
+            {"IRON_SWORD", "SLIME_BALL", "slime"}, {"IRON_SWORD", "STRING", "spider"},
+            {"IRON_SWORD", "WITHER_SKELETON_SKULL", "wither_skeleton"}, {"IRON_SWORD", "ENDER_PEARL", "enderman"},
+            {"IRON_SWORD", "BLAZE_ROD", "blaze"}, {"IRON_SWORD", "MAGMA_CREAM", "magma_cube"},
+            {"IRON_SWORD", "NETHER_STAR", "wither"}, {"IRON_SWORD", "GHAST_TEAR", "ghast"},
+            {"IRON_SWORD", "TOTEM_OF_UNDYING", "ravager"}, {"IRON_SWORD", "BEEF", "cow"},
+            {"IRON_SWORD", "PORKCHOP", "pig"}, {"IRON_SWORD", "CHICKEN", "chicken"},
+            {"IRON_SWORD", "MUTTON", "sheep"}, {"IRON_SWORD", "SNOWBALL", "snowman"},
+            {"IRON_SWORD", "IRON_INGOT", "iron_golem"}, {"IRON_SWORD", "NAUTILUS_SHELL", "drowned"},
+            {"IRON_SWORD", "PRISMARINE_SHARD", "guardian"}, {"IRON_SWORD", "PRISMARINE_CRYSTALS", "elder_guardian"},
+            {"IRON_SWORD", "GLASS_BOTTLE", "witch"}, {"GOLD_INGOT", "IRON_SWORD", "piglin"},
+    };
+    private static final String[][] MOB_COLLECT_SF = {
+            {"GLASS_BOTTLE", "FILLED_FLASK_OF_KNOWLEDGE", "wither"},
+            {"SHEARS", "COMPRESSED_CARBON", "wither"},
+            {"SHEARS", "BASIC_CIRCUIT_BOARD", "iron_golem"},
+    };
+
+    private static boolean supremeMachine(String pos) {
+        return pos.contains("SUPREME") || true; // id-scoped below via machine id lookup
+    }
+
+    private static int collectRange(String pos) {
+        return 4; // tier-dependent upstream (4/8/16); flattened — documented deviation
+    }
+
+    private static boolean entityNearby(ServerLevel level, BlockPos p, String entityPath, int range) {
+        AABB box = new AABB(p).inflate(range);
+        var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(entityPath));
+        if (type == null) {
+            return false;
+        }
+        final net.minecraft.world.entity.EntityType<?> ft = type;
+        return !level.getEntities((net.minecraft.world.entity.Entity) null, box,
+                e -> e.getType() == ft).isEmpty();
+    }
+
+    private static boolean sheepOfColorNearby(ServerLevel level, BlockPos p, int range,
+            net.minecraft.world.item.DyeColor color) {
+        AABB box = new AABB(p).inflate(range);
+        return !level.getEntities((net.minecraft.world.entity.Entity) null, box,
+                e -> e instanceof net.minecraft.world.entity.animal.sheep.Sheep sh
+                        && sh.getColor() == color && !sh.isSheared()).isEmpty();
+    }
+
+    private static final String[] WOOL_COLORS = {"WHITE", "ORANGE", "MAGENTA", "LIGHT_BLUE", "YELLOW",
+            "LIME", "PINK", "GRAY", "LIGHT_GRAY", "CYAN", "PURPLE", "BLUE", "BROWN", "GREEN", "RED", "BLACK"};
+
     private static boolean produceReady(ServerLevel level, String pos, CompoundTag state) {
         BlockPos p = Electric.blockPos(pos);
         AABB box = new AABB(p).inflate(2);
+        String machId = com.slimefun.fabric.SlimefunBlocks.idAt(level, p);
+        boolean supreme = machId != null && machId.startsWith("SUPREME_MOB_COLLECTOR");
         for (ItemStack in : inputs(state)) {
             if (in.is(Items.BUCKET) && hasAnimal(level, box,
                     e -> (e instanceof net.minecraft.world.entity.animal.cow.Cow
@@ -956,6 +1016,28 @@ final class MachineSpecials {
                     e -> e instanceof net.minecraft.world.entity.animal.cow.MushroomCow
                             && !((net.minecraft.world.entity.AgeableMob) e).isBaby())) {
                 return true;
+            }
+            if (supreme) {
+                int range = collectRange(pos);
+                String inName = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getKey(in.getItem()).getPath().toUpperCase(java.util.Locale.ROOT);
+                for (String[] row : MOB_COLLECT) {
+                    if (row[0].equals(inName) && entityNearby(level, p, row[2], range)) {
+                        return true;
+                    }
+                }
+                for (String[] row : MOB_COLLECT_SF) {
+                    if (row[0].equals(inName) && entityNearby(level, p, row[2], range)) {
+                        return true;
+                    }
+                }
+                if (in.is(Items.SHEARS)) {
+                    for (String c : WOOL_COLORS) {
+                        if (sheepOfColorNearby(level, p, range, net.minecraft.world.item.DyeColor.valueOf(c))) {
+                            return true;
+                        }
+                    }
+                }
             }
         }
         return false;
@@ -970,6 +1052,62 @@ final class MachineSpecials {
     private static void produceCollect(ServerLevel level, String pos, CompoundTag state) {
         BlockPos p = Electric.blockPos(pos);
         AABB box = new AABB(p).inflate(2);
+        String machId = com.slimefun.fabric.SlimefunBlocks.idAt(level, p);
+        boolean supreme = machId != null && machId.startsWith("SUPREME_MOB_COLLECTOR");
+        if (supreme) {
+            int range = collectRange(pos);
+            int speed = Math.max(1, com.slimefun.fabric.electric.Electric.machine(machId) != null
+                    ? com.slimefun.fabric.electric.Electric.machine(machId).speed() : 1);
+            // upstream: input/output counts scale with machine speed; shears are tools
+            // and not consumed (deviation: sword/ingot consumed per upstream kill abstraction)
+            for (String[] row : MOB_COLLECT) {
+                if (!entityNearby(level, p, row[2], range)) {
+                    continue;
+                }
+                net.minecraft.world.item.Item inItem = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(row[0].toLowerCase(java.util.Locale.ROOT)));
+                net.minecraft.world.item.Item outItem = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(row[1].toLowerCase(java.util.Locale.ROOT)));
+                if (inItem == null || outItem == null) {
+                    continue;
+                }
+                boolean tool = row[0].equals("SHEARS");
+                if (tool ? !inputs(state).stream().anyMatch(st -> st.getItem() == inItem)
+                        : take(state, st -> st.getItem() == inItem, speed).isEmpty()) {
+                    continue;
+                }
+                give(state, new ItemStack(outItem, speed));
+                return;
+            }
+            for (String[] row : MOB_COLLECT_SF) {
+                if (!entityNearby(level, p, row[2], range)) {
+                    continue;
+                }
+                net.minecraft.world.item.Item inItem = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(row[0].toLowerCase(java.util.Locale.ROOT)));
+                boolean tool = row[0].equals("SHEARS");
+                if (tool ? !inputs(state).stream().anyMatch(st -> st.getItem() == inItem)
+                        : take(state, st -> st.getItem() == inItem, speed).isEmpty()) {
+                    continue;
+                }
+                give(state, SlimefunItems.stack(row[1], speed));
+                return;
+            }
+            if (!inputs(state).stream().noneMatch(st -> st.is(Items.SHEARS))) {
+                for (String c : WOOL_COLORS) {
+                    if (sheepOfColorNearby(level, p, range, net.minecraft.world.item.DyeColor.valueOf(c))) {
+                        net.minecraft.world.item.Item wool = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .getValue(net.minecraft.resources.Identifier
+                                        .withDefaultNamespace(c.toLowerCase(java.util.Locale.ROOT) + "_wool"));
+                        if (wool != null) {
+                            give(state, new ItemStack(wool, speed));
+                            return;
+                        }
+                    }
+                }
+            }
+            return;
+        }
         if (hasAnimal(level, box, e -> (e instanceof net.minecraft.world.entity.animal.cow.Cow
                 || e instanceof net.minecraft.world.entity.animal.goat.Goat)
                 && !((net.minecraft.world.entity.AgeableMob) e).isBaby())
