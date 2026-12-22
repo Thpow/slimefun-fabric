@@ -197,6 +197,26 @@ public final class GalactifunSpace {
                         attr.setBaseValue(alien.health());
                         mob.setHealth((float) alien.health());
                     }
+                    // upstream Martian spawn: full iron armor + iron sword, and a
+                    // 1/64 chance of the red-named "The Zerix" variant
+                    if ("MARTIAN".equals(alien.id())) {
+                        if (level.getRandom().nextDouble() <= 0.015625) {
+                            mob.setCustomName(net.minecraft.network.chat.Component.literal("The Zerix")
+                                    .withStyle(net.minecraft.ChatFormatting.RED));
+                        }
+                        if (mob instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager zv) {
+                            zv.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+                            zv.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,
+                                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+                            zv.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS,
+                                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_LEGGINGS));
+                            zv.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,
+                                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_BOOTS));
+                            zv.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+                        }
+                    }
                     level.addFreshEntity(mob);
                     aliens++;
                 }
@@ -205,7 +225,7 @@ public final class GalactifunSpace {
     }
 
     private static final java.util.Set<String> ALIEN_NAMES = java.util.Set.of(
-            "Firestorm", "Skywhale", "Martian", "Mutant Creeper", "Leech", "Titan", "Titan King");
+            "Firestorm", "Skywhale", "Martian", "The Zerix", "Mutant Creeper", "Leech", "Titan", "Titan King");
 
     static boolean isAlienName(String name) {
         return name != null && ALIEN_NAMES.contains(name);
@@ -347,6 +367,28 @@ public final class GalactifunSpace {
 
     public static void register() {
         GalactifunKnowledge.load();
+        // upstream alien death drops: martian drops 2 iron ingots + red sand
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            var name = entity.getCustomName();
+            if (name == null || !isAlienName(name.getString())) {
+                return;
+            }
+            if ("Martian".equals(name.getString()) || "The Zerix".equals(name.getString())) {
+                var level = entity.level();
+                if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
+                    return;
+                }
+                // clear vanilla zombie-villager drops is not possible here; upstream
+                // replaces the drop list — spawn our items on top (documented deviation:
+                // vanilla rotten flesh may also drop)
+                serverLevel.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(serverLevel,
+                        entity.getX(), entity.getY(), entity.getZ(),
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 2)));
+                serverLevel.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(serverLevel,
+                        entity.getX(), entity.getY(), entity.getZ(),
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RED_SAND)));
+            }
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             tickLaunches(server);
             GalactifunKnowledge.tick();
