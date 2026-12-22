@@ -2874,4 +2874,50 @@ public final class SlimefunGameTest {
         helper.assertTrue(!GalactifunStargate.active(level, controller), "deactivation should remove the portal cells");
         helper.succeed();
     }
+
+    /** Galactifun StargateController stores an address destination and reroutes a portal user
+     *  to the upstream east-face exit block. */
+    @GameTest(maxTicks = 40)
+    public void galactifunStargateDestinationReroutesToEastExit(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos source = buildGalactifunStargate(level, helper.absolutePos(new BlockPos(7, 3, 4)));
+        BlockPos destination = buildGalactifunStargate(level, helper.absolutePos(new BlockPos(2, 3, 4)));
+        GalactifunStargate.activate(level, source);
+        GalactifunStargate.activate(level, destination);
+
+        String destinationAddress = GalactifunStargate.address(level, destination);
+        helper.assertTrue(!destinationAddress.isEmpty(), "destination address should be generated");
+        helper.assertTrue(GalactifunStargate.setDestination(level, source, destinationAddress),
+                "an active source gate should accept an existing destination address");
+
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BlockPos portal = source.offset(0, 1, 0);
+        player.setPos(portal.getX() + 0.5, portal.getY() + 0.5, portal.getZ() + 0.5);
+        player.portalProcess = new net.minecraft.world.entity.PortalProcessor(
+                (net.minecraft.world.level.block.Portal) Blocks.END_GATEWAY, portal);
+
+        helper.assertTrue(GalactifunStargate.reroutePortal(player),
+                "a portal entry with a configured destination should be rerouted");
+        helper.assertTrue(player.portalProcess == null, "rerouting consumes the vanilla portal process");
+        helper.assertValueEqual(player.blockPosition(), GalactifunStargate.destinationExit(destination),
+                "player exits at the destination controller's east face");
+        helper.succeed();
+    }
+
+    private static BlockPos buildGalactifunStargate(
+            net.minecraft.server.level.ServerLevel level, BlockPos controller) {
+        level.setBlockAndUpdate(controller, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, controller.getX(), controller.getY(), controller.getZ(), "GF_STARGATE_CONTROLLER");
+        int[][] ring = {{0, 1}, {0, -1}, {1, -2}, {1, 2}, {5, -2}, {5, 2}, {2, 3}, {3, 3}, {4, 3},
+                {2, -3}, {3, -3}, {4, -3}, {6, -1}, {6, 0}, {6, 1}};
+        for (int[] offset : ring) {
+            BlockPos pos = controller.offset(0, offset[0], offset[1]);
+            level.setBlockAndUpdate(pos, Blocks.QUARTZ_BLOCK.defaultBlockState());
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "GF_STARGATE_RING");
+        }
+        return controller.immutable();
+    }
+
 }
