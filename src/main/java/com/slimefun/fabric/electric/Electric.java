@@ -819,21 +819,26 @@ public final class Electric {
     }
 
     public static boolean matchesMultiset(List<Ingredient> want, List<ItemStack> have) {
+        // count-aware multiset matching aggregated across slots: a recipe ingredient
+        // requiring N items must not match smaller or split stacks totalling less —
+        // otherwise multi-count recipes (supreme tier upgrades, claytech rocket parts)
+        // craft nearly free.
         List<ItemStack> remaining = new ArrayList<>(have);
         for (Ingredient w : want) {
-            boolean found = false;
-            for (int i = 0; i < remaining.size(); i++) {
-                // count-aware: a recipe ingredient requiring N items must not match a
-                // smaller stack — otherwise multi-count recipes (supreme tier upgrades,
-                // claytech rocket parts) craft nearly free.
-                if (w.matchesIgnoreCount(remaining.get(i)) && remaining.get(i).getCount() >= w.count()) {
-                    remaining.remove(i);
-                    found = true;
-                    break;
+            int needed = w.count();
+            List<Integer> matched = new ArrayList<>();
+            for (int i = 0; i < remaining.size() && needed > 0; i++) {
+                ItemStack stack = remaining.get(i);
+                if (!stack.isEmpty() && w.matchesIgnoreCount(stack)) {
+                    needed -= stack.getCount();
+                    matched.add(i);
                 }
             }
-            if (!found) {
+            if (needed > 0) {
                 return false;
+            }
+            for (int i = matched.size() - 1; i >= 0; i--) {
+                remaining.remove((int) matched.get(i));
             }
         }
         return true;
@@ -874,12 +879,14 @@ public final class Electric {
     private static void consumeInputs(CompoundTag state, List<Ingredient> ins) {
         ListTag inv = state.getListOrEmpty("in");
         for (Ingredient w : ins) {
-            for (int i = 0; i < inv.size(); i++) {
+            int needed = w.count();
+            for (int i = 0; i < inv.size() && needed > 0; i++) {
                 ItemStack s = decodeStack(inv.getCompoundOrEmpty(i));
                 if (!s.isEmpty() && w.matchesIgnoreCount(s)) {
-                    s.shrink(w.count());
+                    int take = Math.min(needed, s.getCount());
+                    s.shrink(take);
+                    needed -= take;
                     writeSlot(inv, i, s);
-                    break;
                 }
             }
         }
