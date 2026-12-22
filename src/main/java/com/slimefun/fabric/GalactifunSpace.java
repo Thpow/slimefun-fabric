@@ -508,6 +508,70 @@ public final class GalactifunSpace {
         }
     }
 
+    /**
+     * Surface scan that only reads the generating chunk itself — never use
+     * level.getHeightmapPos inside CHUNK_GENERATE: it routes through getChunk
+     * and deadlocks the server thread mid-generation.
+     */
+    private static net.minecraft.core.BlockPos chunkSurface(
+            net.minecraft.world.level.chunk.ChunkAccess chunk, net.minecraft.server.level.ServerLevel level, int x, int z) {
+        int top = Math.min(level.getMaxY() - 1, chunk.getHighestSectionPosition() + 15);
+        var pos = new net.minecraft.core.BlockPos.MutableBlockPos(x, top, z);
+        for (int y = top; y > level.getMinY() + 1; y--) {
+            pos.setY(y);
+            var state = chunk.getBlockState(pos);
+            if (!state.isAir() && !state.canBeReplaced()) {
+                return new net.minecraft.core.BlockPos(x, y + 1, z);
+            }
+        }
+        return new net.minecraft.core.BlockPos(x, level.getMinY() + 1, z);
+    }
+
+    /**
+     * Deferred surface-feature placement. Nothing inside CHUNK_GENERATE may touch
+     * level.getBlockState/setBlock/heightmaps: those route through getChunk and
+     * deadlock the server thread mid-generation. Positions are computed with
+     * chunk-local reads during generation, queued here, and written with normal
+     * level access on a later tick once the chunk is fully in the world.
+     */
+    private record PendingFeature(String dim, int x, int y, int z, String sfId, boolean texture) {}
+
+    private static final java.util.Queue<PendingFeature> PENDING_FEATURES =
+            new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    private static void drainPendingFeatures(net.minecraft.server.MinecraftServer server) {
+        PendingFeature f;
+        int budget = 64;
+        while (budget-- > 0 && (f = PENDING_FEATURES.poll()) != null) {
+            var level = server.getLevel(net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.DIMENSION,
+                    net.minecraft.resources.Identifier.parse(f.dim())));
+            if (level == null) {
+                continue;
+            }
+            var pos = new net.minecraft.core.BlockPos(f.x(), f.y(), f.z());
+            if (!level.hasChunkAt(pos)) {
+                PENDING_FEATURES.offer(f);
+                continue;
+            }
+            var stack = SlimefunItems.stack(f.sfId());
+            if (stack.isEmpty()) {
+                continue;
+            }
+            var block = net.minecraft.world.level.block.Block.byItem(stack.getItem());
+            if (block == net.minecraft.world.level.block.Blocks.AIR) {
+                continue;
+            }
+            level.setBlock(pos, block.defaultBlockState(), 3);
+            if (f.texture() && level.getBlockEntity(pos) != null) {
+                level.getBlockEntity(pos).applyComponentsFromItemStack(stack);
+                level.getBlockEntity(pos).setChanged();
+                level.sendBlockUpdated(pos, block.defaultBlockState(), block.defaultBlockState(), 3);
+            }
+            SlimefunStorage.get(server).putBlock(f.dim(), f.x(), f.y(), f.z(), f.sfId());
+        }
+    }
+
     private static void placeRelic(net.minecraft.server.level.ServerLevel level,
             net.minecraft.server.MinecraftServer server, net.minecraft.core.BlockPos pos, String sfId) {
         var stack = SlimefunItems.stack(sfId);
@@ -826,39 +890,30 @@ public final class GalactifunSpace {
                     && System.getProperty("slimefun.gametest") == null) {
                 int lx = (chunk.getPos().x() << 4) + level.getRandom().nextInt(16);
                 int lz = (chunk.getPos().z() << 4) + level.getRandom().nextInt(16);
-                net.minecraft.core.BlockPos top = level.getHeightmapPos(
-                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
-                        new net.minecraft.core.BlockPos(lx, level.getMaxY(), lz));
-                if (!level.getBlockState(top).isSolidRender() && level.getBlockState(top.below()).isSolidRender()) {
-                    var luckyStack = SlimefunItems.stack("LUCKY_BLOCK");
-                    if (!luckyStack.isEmpty()) {
-                        level.setBlock(top, net.minecraft.world.level.block.Blocks.PLAYER_HEAD.defaultBlockState(), 3);
-                        if (level.getBlockEntity(top) != null) {
-                            level.getBlockEntity(top).applyComponentsFromItemStack(luckyStack);
-                            level.getBlockEntity(top).setChanged();
-                        }
-                        SlimefunStorage.get(level.getServer()).putBlock(dimId,
-                                top.getX(), top.getY(), top.getZ(), "LUCKY_BLOCK");
-                    }
+                net.minecraft.core.BlockPos top = chunkSurface(chunk, level, lx, lz);
+                var topState = chunk.getBlockState(top);
+                var belowState = chunk.getBlockState(top.below());
+                if (!topState.isSolidRender() && belowState.isSolidRender()) {
+                    PENDING_FEATURES.offer(new PendingFeature(dimId, top.getX(), top.getY(), top.getZ(),
+                            "LUCKY_BLOCK", true));
                 }
             }
             // upstream FallenSatellitePopulator: 0.5% of chunks on alien worlds get a
             // fallen satellite relic at the surface plus up to two broken solar panels
             if (dimId.startsWith("slimefun:") && !"slimefun:dimensionalhome".equals(dimId)
                     && level.getRandom().nextDouble() * 100 < 0.5) {
-                var server3 = level.getServer();
                 int sx = (chunk.getPos().x() << 4) + level.getRandom().nextInt(16);
                 int sz = (chunk.getPos().z() << 4) + level.getRandom().nextInt(16);
-                net.minecraft.core.BlockPos surface = level.getHeightmapPos(
-                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
-                        new net.minecraft.core.BlockPos(sx, level.getMaxY(), sz));
-                placeRelic(level, server3, surface, "GF_FALLEN_SATELLITE_RELIC");
+                net.minecraft.core.BlockPos surface = chunkSurface(chunk, level, sx, sz);
+                PENDING_FEATURES.offer(new PendingFeature(dimId, surface.getX(), surface.getY(), surface.getZ(),
+                        "GF_FALLEN_SATELLITE_RELIC", false));
                 boolean xAxis = level.getRandom().nextBoolean();
                 int dir = 1;
                 for (int i = 0; i < 2; i++) {
                     if (level.getRandom().nextBoolean()) {
                         net.minecraft.core.BlockPos panelPos = surface.offset(xAxis ? dir : 0, 0, xAxis ? 0 : dir);
-                        placeRelic(level, server3, panelPos, "GF_BROKEN_SOLAR_PANEL_RELIC");
+                        PENDING_FEATURES.offer(new PendingFeature(dimId, panelPos.getX(), panelPos.getY(), panelPos.getZ(),
+                                "GF_BROKEN_SOLAR_PANEL_RELIC", false));
                     }
                     dir = -1;
                 }
@@ -911,6 +966,7 @@ public final class GalactifunSpace {
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            drainPendingFeatures(server);
             tickLaunches(server);
             tickTrades(server);
             tickMoonCheese(server);
