@@ -223,6 +223,10 @@ public final class SlimefunMod implements ModInitializer {
                         // replenish what the cull removes. summon spells add entities
                         // directly, which this gamerule does not gate; the earlier
                         // regression attribution was the mock-player cull bug instead.
+                        // world is reused across builds to skip regeneration: wipe all
+                        // slimefun block/machine data once at startup so orphaned machines
+                        // from previous runs never tick (physical blocks stay but are inert)
+                        SlimefunStorage.get(server).clearBlockData();
                         rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS, false, server);
                         rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MONSTERS, false, server);
                         // accumulated test-structure chunks tick forever across batches;
