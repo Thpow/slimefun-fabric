@@ -822,7 +822,8 @@ public final class GalactifunSpace {
             // upstream luckyblocks WorldGenerator: 2% of overworld chunks (config chance: 2,
             // nether/end blacklisted) spawn a lucky block at the surface when the spot is
             // air above a solid block
-            if ("minecraft:overworld".equals(dimId) && level.getRandom().nextInt(100) < 2) {
+            if ("minecraft:overworld".equals(dimId) && level.getRandom().nextInt(100) < 2
+                    && System.getProperty("slimefun.gametest") == null) {
                 int lx = (chunk.getPos().x() << 4) + level.getRandom().nextInt(16);
                 int lz = (chunk.getPos().z() << 4) + level.getRandom().nextInt(16);
                 net.minecraft.core.BlockPos top = level.getHeightmapPos(
