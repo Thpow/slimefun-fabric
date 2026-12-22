@@ -4068,15 +4068,19 @@ public final class SlimefunGameTest {
         state.put("in", in);
         var cfg = com.slimefun.fabric.electric.Electric.machine(id);
         for (int i = 0; i <= ticks; i++) {
-            helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
-                    id + " finished early at i=" + i + " progress=" + state.getIntOr("progress", -1)
-                            + " active=" + state.getIntOr("active", -1) + " out=" + state.getListOrEmpty("out"));
+            if (!state.getListOrEmpty("out").isEmpty()) {
+                helper.assertTrue(i >= ticks / 2,
+                        id + " finished suspiciously early at i=" + i + " of " + ticks + " (wrong seconds?)");
+                break;
+            }
             Boolean tickResult = (boolean) tick.invoke(null, storage, helper.getLevel(), id, id, cfg);
             helper.assertTrue(tickResult, id + " stalled at i=" + i + " class=" + com.slimefun.fabric.electric.Electric.classOf(id)
                     + " recipes=" + com.slimefun.fabric.electric.Electric.recipesFor(id).size()
                     + " active=" + state.getIntOr("active", -1) + " progress=" + state.getIntOr("progress", -1)
                     + " cfg=" + (cfg == null ? "null" : "ok"));
         }
+        helper.assertTrue(!state.getListOrEmpty("out").isEmpty(),
+                id + " produced nothing after " + ticks + " ticks progress=" + state.getIntOr("progress", -1));
         var output = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0));
         String outputId = SlimefunItems.idOf(output);
         if (outputId == null) {

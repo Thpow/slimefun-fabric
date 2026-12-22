@@ -3089,18 +3089,15 @@
           "seconds": 60,
           "in": [
             {
-              "item": "OAK_SAPLING",
-              "count": 1
+              "item": "OAK_SAPLING"
             },
             {
-              "sf": "MAGIC_LUMP_3",
-              "count": 1
+              "sf": "MAGIC_LUMP_3"
             }
           ],
           "out": [
             {
-              "sf": "AV_GOOD_MAGIC_PLANT",
-              "count": 1
+              "sf": "AV_GOOD_MAGIC_PLANT"
             }
           ]
         },
@@ -3108,18 +3105,15 @@
           "seconds": 60,
           "in": [
             {
-              "item": "OAK_SAPLING",
-              "count": 1
+              "item": "OAK_SAPLING"
             },
             {
-              "sf": "AV_CONDENSED_SOUL",
-              "count": 1
+              "sf": "AV_CONDENSED_SOUL"
             }
           ],
           "out": [
             {
-              "sf": "AV_EVIL_MAGIC_PLANT",
-              "count": 1
+              "sf": "AV_EVIL_MAGIC_PLANT"
             }
           ]
         }
