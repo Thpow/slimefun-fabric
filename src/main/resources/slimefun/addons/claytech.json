@@ -7170,6 +7170,1196 @@
         "speed": 1,
         "class": "ClayWitherKiller"
       }
+    },
+    "machineRecipes": {
+      "ClayStoneCrusher": [
+        {
+          "seconds": 2,
+          "in": [
+            {
+              "item": "COBBLESTONE"
+            }
+          ],
+          "out": [
+            {
+              "item": "GRAVEL"
+            }
+          ]
+        }
+      ],
+      "ClayElementExtracter": [
+        {
+          "seconds": 10,
+          "in": [
+            {
+              "item": "DIRT",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ELEMENT_OXYGEN"
+            }
+          ]
+        },
+        {
+          "seconds": 10,
+          "in": [
+            {
+              "item": "COAL",
+              "count": 8
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ELEMENT_CARBON"
+            }
+          ]
+        },
+        {
+          "seconds": 10,
+          "in": [
+            {
+              "item": "SAND",
+              "count": 10
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ELEMENT_SILICON"
+            }
+          ]
+        }
+      ],
+      "ClayFoodChalkingMachine": [
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "CT_RAW_TEA"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_TEA_POWDER"
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "CT_CLAY_LEMON"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_LEMON_POWDER"
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "item": "CHICKEN"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_RAW_CHICKEN_FOOT"
+            }
+          ]
+        }
+      ],
+      "ClayFoodCauldron": [
+        {
+          "seconds": 30,
+          "in": [
+            {
+              "item": "COAL",
+              "count": 2
+            },
+            {
+              "sf": "CT_RAW_CHICKEN_FOOT"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_CHICKEN_FOOT"
+            }
+          ]
+        },
+        {
+          "seconds": 30,
+          "in": [
+            {
+              "sf": "CT_RAW_BREAD",
+              "count": 4
+            },
+            {
+              "sf": "CT_RAW_VEGETABLE",
+              "count": 3
+            },
+            {
+              "sf": "CT_CHICKEN_FOOT"
+            },
+            {
+              "sf": "CT_MAGIC_CLAY"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_SPICY_CHICKEN_BURGER"
+            }
+          ]
+        },
+        {
+          "seconds": 30,
+          "in": [
+            {
+              "item": "COAL",
+              "count": 7
+            },
+            {
+              "sf": "CT_RAW_BREAD",
+              "count": 2
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_BABA_BURGER"
+            }
+          ]
+        },
+        {
+          "seconds": 30,
+          "in": [
+            {
+              "sf": "CT_COCOA_BEAN",
+              "count": 8
+            },
+            {
+              "sf": "CT_STARCH"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_CHOCOLATE"
+            }
+          ]
+        },
+        {
+          "seconds": 30,
+          "in": [
+            {
+              "sf": "CT_FLOUR",
+              "count": 8
+            },
+            {
+              "sf": "CT_SNAIL_HEALTHY"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_SNAIL_FOOD"
+            }
+          ]
+        },
+        {
+          "seconds": 10,
+          "in": [
+            {
+              "item": "SWEET_BERRIES",
+              "count": 3
+            },
+            {
+              "item": "SUGAR",
+              "count": 5
+            },
+            {
+              "item": "HONEY_BOTTLE"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_HONEY_SWEET"
+            }
+          ]
+        },
+        {
+          "seconds": 15,
+          "in": [
+            {
+              "item": "COAL",
+              "count": 2
+            },
+            {
+              "sf": "CT_CLAY_SWEET_POTATO"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_COOKED_SWEET_POTATO"
+            }
+          ]
+        },
+        {
+          "seconds": 30,
+          "in": [
+            {
+              "sf": "CT_COCOA_BEAN",
+              "count": 2
+            },
+            {
+              "sf": "CT_DRINK_BOTTLE"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_CLAY_COFFEE"
+            }
+          ]
+        },
+        {
+          "seconds": 30,
+          "in": [
+            {
+              "sf": "CT_LEMON_POWDER",
+              "count": 2
+            },
+            {
+              "sf": "CT_DRINK_BOTTLE"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_LEMON_POWDER_DRINK"
+            }
+          ]
+        },
+        {
+          "seconds": 30,
+          "in": [
+            {
+              "sf": "CT_TEA_POWDER",
+              "count": 2
+            },
+            {
+              "sf": "CT_DRINK_BOTTLE"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_TEA_DRINK"
+            }
+          ]
+        },
+        {
+          "seconds": 30,
+          "in": [
+            {
+              "sf": "CT_TEA_POWDER",
+              "count": 2
+            },
+            {
+              "sf": "CT_LEMON_POWDER",
+              "count": 2
+            },
+            {
+              "sf": "CT_DRINK_BOTTLE"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_LEMON_TEA_DRINK"
+            }
+          ]
+        }
+      ],
+      "ClayFusingMachine": [
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "item": "INK_SAC",
+              "count": 6
+            },
+            {
+              "item": "END_CRYSTAL",
+              "count": 2
+            },
+            {
+              "sf": "CT_MAGIC_CLAY"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_BLIND_CORE"
+            }
+          ]
+        },
+        {
+          "seconds": 100,
+          "in": [
+            {
+              "sf": "CT_BLIND_CORE",
+              "count": 8
+            },
+            {
+              "item": "NETHERITE_SWORD"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_BLIND_SWORD"
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "item": "SPIDER_EYE",
+              "count": 8
+            },
+            {
+              "sf": "CT_MAGIC_CLAY"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_POISON_EYE"
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "item": "COAL_BLOCK",
+              "count": 4
+            },
+            {
+              "sf": "CT_POISON_EYE",
+              "count": 2
+            },
+            {
+              "item": "FERMENTED_SPIDER_EYE",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_POISON_CORE"
+            }
+          ]
+        },
+        {
+          "seconds": 40,
+          "in": [
+            {
+              "sf": "CT_POISON_CORE",
+              "count": 8
+            },
+            {
+              "sf": "CT_MAGIC_CLAY"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ADVANCED_POISON_CORE"
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "item": "PUFFERFISH",
+              "count": 8
+            },
+            {
+              "sf": "CT_MAGIC_CLAY"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_CONFUSION_CORE"
+            }
+          ]
+        },
+        {
+          "seconds": 40,
+          "in": [
+            {
+              "sf": "CT_CONFUSION_CORE",
+              "count": 8
+            },
+            {
+              "sf": "CT_MAGIC_CLAY"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ADVANCED_CONFUSION_CORE"
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "item": "OBSIDIAN",
+              "count": 9
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_BLACK_ROCK_BLOCK"
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "CT_BLACK_ROCK_BLOCK",
+              "count": 8
+            },
+            {
+              "sf": "CT_MAGIC_CLAY"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_SLOWNESS_CORE"
+            }
+          ]
+        },
+        {
+          "seconds": 40,
+          "in": [
+            {
+              "sf": "CT_SLOWNESS_CORE",
+              "count": 8
+            },
+            {
+              "sf": "CT_MAGIC_CLAY"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ADVANCED_SLOWNESS_CORE"
+            }
+          ]
+        },
+        {
+          "seconds": 40,
+          "in": [
+            {
+              "sf": "CT_BLIND_CORE",
+              "count": 8
+            },
+            {
+              "sf": "CT_MAGIC_CLAY"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ADVANCED_BLIND_CORE"
+            }
+          ]
+        },
+        {
+          "seconds": 400,
+          "in": [
+            {
+              "sf": "CT_ADVANCED_SLOWNESS_CORE",
+              "count": 2
+            },
+            {
+              "sf": "CT_ADVANCED_POISON_CORE",
+              "count": 2
+            },
+            {
+              "sf": "CT_ADVANCED_BLIND_CORE",
+              "count": 2
+            },
+            {
+              "sf": "CT_ADVANCED_CONFUSION_CORE",
+              "count": 2
+            },
+            {
+              "item": "BOW"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_FOUR_BOW"
+            }
+          ]
+        },
+        {
+          "seconds": 100,
+          "in": [
+            {
+              "sf": "CT_POISON_CORE",
+              "count": 8
+            },
+            {
+              "item": "NETHERITE_SWORD"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_POISON_SWORD"
+            }
+          ]
+        },
+        {
+          "seconds": 100,
+          "in": [
+            {
+              "sf": "CT_SLOWNESS_CORE",
+              "count": 8
+            },
+            {
+              "item": "IRON_BOOTS"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ANTI_SLOWNESS_BOOTS"
+            }
+          ]
+        },
+        {
+          "seconds": 80,
+          "in": [
+            {
+              "sf": "CT_CLAY_FUSION_INGOT",
+              "count": 2
+            },
+            {
+              "sf": "BLISTERING_INGOT_3"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_BLISTERING_CORE"
+            }
+          ]
+        },
+        {
+          "seconds": 30,
+          "in": [
+            {
+              "sf": "DAMASCUS_STEEL_INGOT",
+              "count": 8
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ELEMENT_UNIT"
+            }
+          ]
+        },
+        {
+          "seconds": 8,
+          "in": [
+            {
+              "sf": "ELECTRIC_MOTOR"
+            }
+          ],
+          "out": []
+        },
+        {
+          "seconds": 180,
+          "in": [
+            {
+              "sf": "REINFORCED_ALLOY_INGOT",
+              "count": 5
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_REINFORCED_ALLOY_PICKAXE"
+            }
+          ]
+        },
+        {
+          "seconds": 40,
+          "in": [
+            {
+              "sf": "GOLD_12K"
+            },
+            {
+              "sf": "SYNTHETIC_EMERALD"
+            },
+            {
+              "sf": "SYNTHETIC_SAPPHIRE"
+            },
+            {
+              "sf": "REINFORCED_ALLOY_INGOT",
+              "count": 2
+            },
+            {
+              "sf": "CT_MAGIC_CLAY"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_CLAY_FUSION_INGOT"
+            }
+          ]
+        },
+        {
+          "seconds": 50,
+          "in": [
+            {
+              "sf": "REINFORCED_ALLOY_INGOT"
+            },
+            {
+              "sf": "CT_CLAY_FUSION_INGOT"
+            },
+            {
+              "sf": "CARBONADO"
+            },
+            {
+              "sf": "REDSTONE_ALLOY"
+            },
+            {
+              "sf": "CT_MAGIC_CLAY"
+            },
+            {
+              "sf": "GOLD_24K"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_CLAY_ALLOY_INGOT"
+            }
+          ]
+        },
+        {
+          "seconds": 300,
+          "in": [
+            {
+              "sf": "CT_CLAY_ALLOY_INGOT",
+              "count": 5
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_CLAY_ALLOY_PICKAXE"
+            }
+          ]
+        },
+        {
+          "seconds": 300,
+          "in": [
+            {
+              "sf": "CT_CLAY_ALLOY_INGOT"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_CLAY_ALLOY_HELMET"
+            }
+          ]
+        },
+        {
+          "seconds": 300,
+          "in": [
+            {
+              "sf": "CT_CLAY_ALLOY_INGOT"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_CLAY_ALLOY_CHESTPLATE"
+            }
+          ]
+        },
+        {
+          "seconds": 300,
+          "in": [
+            {
+              "sf": "CT_CLAY_ALLOY_INGOT"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_CLAY_ALLOY_LEGGINGS"
+            }
+          ]
+        },
+        {
+          "seconds": 300,
+          "in": [
+            {
+              "sf": "CT_CLAY_ALLOY_INGOT"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_CLAY_ALLOY_BOOTS"
+            }
+          ]
+        },
+        {
+          "seconds": 60,
+          "in": [
+            {
+              "sf": "WITHER_PROOF_OBSIDIAN",
+              "count": 8
+            },
+            {
+              "sf": "BLISTERING_INGOT_3"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+            }
+          ]
+        },
+        {
+          "seconds": 120,
+          "in": [
+            {
+              "sf": "DAMASCUS_STEEL_INGOT",
+              "count": 4
+            },
+            {
+              "sf": "CT_CLAY_FUSION_INGOT",
+              "count": 4
+            },
+            {
+              "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ROCKET_ENGINE_SHELL"
+            }
+          ]
+        },
+        {
+          "seconds": 45,
+          "in": [
+            {
+              "sf": "TIN_INGOT",
+              "count": 8
+            },
+            {
+              "sf": "CT_MAGIC_CLAY"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_FUEL_TANK"
+            }
+          ]
+        },
+        {
+          "seconds": 180,
+          "in": [
+            {
+              "sf": "CT_ROCKET_ENGINE_SHELL",
+              "count": 3
+            },
+            {
+              "sf": "CT_MOTOR_CORE",
+              "count": 2
+            },
+            {
+              "sf": "CT_FUEL_TANK"
+            },
+            {
+              "sf": "CT_ARTIFICIAL_GOLD_BLOCK",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ROCKET_ENGINE"
+            }
+          ]
+        },
+        {
+          "seconds": 120,
+          "in": [
+            {
+              "sf": "DAMASCUS_STEEL_INGOT",
+              "count": 4
+            },
+            {
+              "sf": "CT_CLAY_FUSION_INGOT",
+              "count": 4
+            },
+            {
+              "sf": "COPPER_WIRE"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ROCKET_ANTENNA"
+            }
+          ]
+        },
+        {
+          "seconds": 300,
+          "in": [
+            {
+              "sf": "CT_CLAY_FUSION_INGOT",
+              "count": 2
+            },
+            {
+              "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+            },
+            {
+              "sf": "CT_ROCKET_ANTENNA",
+              "count": 2
+            },
+            {
+              "sf": "PROGRAMMABLE_ANDROID"
+            },
+            {
+              "sf": "CT_ROCKET_ENGINE_SHELL",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ROCKET_CPU"
+            }
+          ]
+        },
+        {
+          "seconds": 400,
+          "in": [
+            {
+              "sf": "CT_ARTIFICIAL_GOLD_BLOCK",
+              "count": 3
+            },
+            {
+              "sf": "CT_ROCKET_ENGINE_SHELL",
+              "count": 2
+            },
+            {
+              "sf": "CT_ROCKET_CPU"
+            },
+            {
+              "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ROCKET_CONTROL_CORE"
+            }
+          ]
+        },
+        {
+          "seconds": 200,
+          "in": [
+            {
+              "sf": "CT_FUEL_TANK",
+              "count": 8
+            },
+            {
+              "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ROCKET_FUEL_TANK"
+            }
+          ]
+        },
+        {
+          "seconds": 45,
+          "in": [
+            {
+              "sf": "WITHER_PROOF_GLASS",
+              "count": 8
+            },
+            {
+              "sf": "STEEL_PLATE"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ROCKET_GLASS"
+            }
+          ]
+        },
+        {
+          "seconds": 60,
+          "in": [
+            {
+              "sf": "CT_CLAY_FUSION_INGOT",
+              "count": 6
+            },
+            {
+              "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_ROCKET_STEEL_PLATE"
+            }
+          ]
+        },
+        {
+          "seconds": 50,
+          "in": [
+            {
+              "sf": "TIN_INGOT",
+              "count": 8
+            },
+            {
+              "sf": "CT_CLAY_STICK"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_OXYGEN_TANK"
+            }
+          ]
+        },
+        {
+          "seconds": 100,
+          "in": [
+            {
+              "sf": "CT_OXYGEN_TANK",
+              "count": 8
+            },
+            {
+              "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_SPACESUIT_OXYGEN_TANK"
+            }
+          ]
+        },
+        {
+          "seconds": 300,
+          "in": [
+            {
+              "sf": "PLASTIC_SHEET",
+              "count": 5
+            },
+            {
+              "sf": "CT_SPACESUIT_OXYGEN_TANK"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_SPACESUIT_HELMET"
+            }
+          ]
+        },
+        {
+          "seconds": 300,
+          "in": [
+            {
+              "sf": "PLASTIC_SHEET",
+              "count": 8
+            },
+            {
+              "sf": "CT_SPACESUIT_OXYGEN_TANK"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_SPACESUIT_CHESTPLATE"
+            }
+          ]
+        },
+        {
+          "seconds": 300,
+          "in": [
+            {
+              "sf": "PLASTIC_SHEET",
+              "count": 7
+            },
+            {
+              "sf": "CT_SPACESUIT_OXYGEN_TANK"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_SPACESUIT_LEGGINGS"
+            }
+          ]
+        },
+        {
+          "seconds": 300,
+          "in": [
+            {
+              "sf": "PLASTIC_SHEET",
+              "count": 4
+            },
+            {
+              "sf": "CT_SPACESUIT_OXYGEN_TANK"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_SPACESUIT_BOOTS"
+            }
+          ]
+        },
+        {
+          "seconds": 60,
+          "in": [
+            {
+              "sf": "STEEL_PLATE",
+              "count": 2
+            },
+            {
+              "sf": "CT_ROCKET_ANTENNA"
+            },
+            {
+              "sf": "HARDENED_GLASS",
+              "count": 2
+            },
+            {
+              "sf": "PROGRAMMABLE_ANDROID"
+            },
+            {
+              "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+              "count": 2
+            },
+            {
+              "sf": "ELECTRIC_MOTOR"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_PLANET_BASE_SIGNER"
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "PLASTIC_SHEET",
+              "count": 6
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_TUBE"
+            }
+          ]
+        },
+        {
+          "seconds": 60,
+          "in": [
+            {
+              "sf": "REINFORCED_ALLOY_INGOT",
+              "count": 2
+            },
+            {
+              "sf": "CT_TUBE"
+            },
+            {
+              "sf": "CT_SPACESUIT_OXYGEN_TANK",
+              "count": 4
+            },
+            {
+              "sf": "CT_KREEP_INGOT",
+              "count": 2
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_OXYGEN_DISTRIBUTER"
+            }
+          ]
+        },
+        {
+          "seconds": 2,
+          "in": [
+            {
+              "sf": "CT_COPPER_ORE"
+            }
+          ],
+          "out": [
+            {
+              "sf": "COPPER_DUST"
+            }
+          ]
+        },
+        {
+          "seconds": 2,
+          "in": [
+            {
+              "sf": "CT_CLAY_FUSION_ORE"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_CLAY_FUSION_INGOT"
+            }
+          ]
+        },
+        {
+          "seconds": 30,
+          "in": [
+            {
+              "item": "INK_SAC",
+              "count": 7
+            },
+            {
+              "sf": "ELECTRIC_MOTOR"
+            },
+            {
+              "item": "WRITABLE_BOOK"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_INK_MODULE"
+            }
+          ]
+        },
+        {
+          "seconds": 60,
+          "in": [
+            {
+              "item": "REDSTONE_BLOCK",
+              "count": 3
+            },
+            {
+              "sf": "ELECTRIC_MOTOR",
+              "count": 2
+            },
+            {
+              "sf": "BLISTERING_INGOT_3"
+            },
+            {
+              "sf": "CT_BLISTERING_CORE",
+              "count": 2
+            },
+            {
+              "sf": "ALUMINUM_BRONZE_INGOT"
+            }
+          ],
+          "out": [
+            {
+              "sf": "CT_COPYING_MODULE"
+            }
+          ]
+        }
+      ]
     }
   }
 }
