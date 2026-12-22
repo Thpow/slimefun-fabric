@@ -76,9 +76,9 @@ public class HudMechanics implements ModInitializer {
             int capacity = cfg != null ? cfg.capacity() : gen.capacity();
             int pct = capacity > 0 ? Math.min(100, (int) (charge * 100L / capacity)) : 0;
             out.append(Component.literal(BOLT + " ").setStyle(FONT))
-               .append(Component.literal("⚡ " + fmt(charge) + " / " + fmt(capacity) + " J")
+               .append(Component.literal(fmt(charge) + " / " + fmt(capacity) + " J")
                        .setStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0xFFD23C)))
-               .append(Component.literal("  §8▪  §f" + pct + "%  §8▪  §7" + name));
+               .append(Component.literal("  §8·  §f" + pct + "%  §8·  §7" + name));
         } else {
             out.append(Component.literal(GEAR + " ").setStyle(FONT))
                .append(Component.literal("§7" + name));
