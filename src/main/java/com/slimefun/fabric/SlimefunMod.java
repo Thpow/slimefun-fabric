@@ -212,7 +212,10 @@ public final class SlimefunMod implements ModInitializer {
                                                 entity.getName().getString())) excess.add(entity);
                                         continue;
                                     }
-                                    if (++count > 150) excess.add(entity);
+                                    // age-gated: only cull entities older than 60s — active tests
+                                    // complete in seconds, so their mobs/drops are never touched;
+                                    // leaked entities (spell summons, capture targets) are old.
+                                    if (++count > 150 && entity.tickCount > 1200) excess.add(entity);
                                 }
                                 excess.forEach(net.minecraft.world.entity.Entity::discard);
                             }
