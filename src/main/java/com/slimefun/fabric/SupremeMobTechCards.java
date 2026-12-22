@@ -34,6 +34,12 @@ import net.minecraft.world.phys.AABB;
  * The machine methods operate on the standard electric-machine {@code in/out}
  * state so they can be called from the shared electric tick when wired by the
  * integrator. Card inputs are catalysts and are never consumed.
+ *
+ * <p>Required integrator wiring: dispatch these ids to {@link #tickMachine}
+ * before the generic electric class handlers; use {@link #generatorEnergyUse}
+ * for TechGenerator power draw; route right-clicks to {@link SupremeMobTechMenu};
+ * and treat {@link SupremeGearAbilities#protectsAgainstRadiation} as full
+ * radiation protection in the shared radiation task.
  */
 public final class SupremeMobTechCards implements ModInitializer {
 
@@ -210,6 +216,19 @@ public final class SupremeMobTechCards implements ModInitializer {
     // ------------------------------------------------------------------
     // Machine-special entry point used by the electric-machine integration.
 
+    /** True for every MobTech machine implemented by this slice. */
+    public static boolean isSupremeMachine(String id) {
+        return TECH_GENERATOR.equals(id)
+                || COLLECTOR_I.equals(id) || COLLECTOR_II.equals(id) || COLLECTOR_III.equals(id)
+                || TECH_ROBOTIC_I.equals(id) || TECH_ROBOTIC_II.equals(id) || TECH_ROBOTIC_III.equals(id);
+    }
+
+
+    /** Power draw for integration; only TechGenerator is modifier-dependent. */
+    public static int energyUse(String id, CompoundTag state, int baseConsumption) {
+        return TECH_GENERATOR.equals(id) ? generatorEnergyUse(state, baseConsumption) : baseConsumption;
+    }
+
     /** Returns true while work is being done and this machine tick should draw power. */
     public static boolean tickMachine(ServerLevel level, String pos, String id, CompoundTag state) {
         if (TECH_GENERATOR.equals(id)) {
@@ -239,30 +258,35 @@ public final class SupremeMobTechCards implements ModInitializer {
             if (victim == null) {
                 return false;
             }
+            String outputId = simpleIdFor(victim);
+            ItemStack output = SlimefunItems.stack(outputId);
+            // Upstream checks output fit before consuming the capsule or mob.
+            if (output.isEmpty() || !canPushOutput(state, output, 1)) {
+                return false;
+            }
             ItemStack input = input(state, inputSlot);
             input.shrink(1);
             input(state, inputSlot, input);
-            victim.discard();
-            state.putString("supreme_collect_type", simpleIdFor(victim));
-            state.putInt("supreme_collect_progress", 0);
+            removeMatchingMobs(level, Electric.blockPos(pos), collectorRange(id), victim);
+            state.putString("supreme_collect_type", outputId);
+            state.putInt("supreme_collect_progress", COLLECTOR_TICKS);
             return false; // upstream consumes power only once processing starts
         }
 
-        int progress = state.getIntOr("supreme_collect_progress", 0) + 1;
-        if (progress < COLLECTOR_TICKS) {
-            state.putInt("supreme_collect_progress", progress);
-            state.putInt("progress", progress);
-            state.putInt("progress_max", COLLECTOR_TICKS);
-            return true;
+        int remaining = state.getIntOr("supreme_collect_progress", COLLECTOR_TICKS);
+        if (remaining <= 0) {
+            // Upstream pushes even if the output filled after the recipe started;
+            // any unfitting remainder follows pushItem's normal loss behavior.
+            pushOutput(state, SlimefunItems.stack(active), 1);
+            state.remove("supreme_collect_type");
+            state.putInt("supreme_collect_progress", 0);
+            state.putInt("progress", 0);
+            return false;
         }
-        ItemStack output = SlimefunItems.stack(active);
-        if (!pushOutput(state, output)) {
-            state.putInt("supreme_collect_progress", COLLECTOR_TICKS);
-            return true; // output full: upstream keeps the powered process alive
-        }
-        state.remove("supreme_collect_type");
-        state.putInt("supreme_collect_progress", 0);
-        state.putInt("progress", 0);
+        remaining = Math.max(0, remaining - 1);
+        state.putInt("supreme_collect_progress", remaining);
+        state.putInt("progress", COLLECTOR_TICKS - remaining);
+        state.putInt("progress_max", COLLECTOR_TICKS);
         return true;
     }
 
@@ -275,6 +299,25 @@ public final class SupremeMobTechCards implements ModInitializer {
         List<Entity> entities = level.getEntities((Entity) null, box,
                 e -> e instanceof Bee || e instanceof IronGolem || e instanceof Zombie);
         return entities.isEmpty() ? null : entities.get(0);
+    }
+
+    /**
+     * Upstream's entity predicate removes every matching mob found by the scan,
+     * not merely the first one. Preserve that observable behavior exactly.
+     */
+    private static void removeMatchingMobs(ServerLevel level, BlockPos center, int range, Entity first) {
+        AABB box = new AABB(center).inflate(range);
+        java.util.function.Predicate<Entity> family;
+        if (first instanceof Bee) {
+            family = e -> e instanceof Bee;
+        } else if (first instanceof IronGolem) {
+            family = e -> e instanceof IronGolem;
+        } else {
+            family = e -> e instanceof Zombie;
+        }
+        for (Entity entity : level.getEntities((Entity) null, box, family)) {
+            entity.discard();
+        }
     }
 
     private static String simpleIdFor(Entity entity) {
@@ -316,20 +359,20 @@ public final class SupremeMobTechCards implements ModInitializer {
             return false; // setup tick, matching upstream
         }
 
-        int remaining = state.getIntOr("supreme_robotic_progress", 60 * 2) - 1;
-        if (remaining > 0) {
-            state.putInt("supreme_robotic_progress", remaining);
-            state.putInt("progress", 120 - remaining);
-            state.putInt("progress_max", 120);
-            return true;
+        int remaining = state.getIntOr("supreme_robotic_progress", 60 * 2);
+        if (remaining <= 0) {
+            // Completion is a separate unpowered tick upstream. pushItem is
+            // unconditional at that point; unfitting overflow is not preserved.
+            pushOutput(state, Electric.decodeStack(encodedOutput), 1);
+            state.remove("supreme_robotic_output");
+            state.putInt("supreme_robotic_progress", 0);
+            state.putInt("progress", 0);
+            return false;
         }
-        if (!pushOutput(state, Electric.decodeStack(encodedOutput))) {
-            state.putInt("supreme_robotic_progress", 1);
-            return true;
-        }
-        state.remove("supreme_robotic_output");
-        state.putInt("supreme_robotic_progress", 0);
-        state.putInt("progress", 0);
+        remaining = Math.max(0, remaining - 1);
+        state.putInt("supreme_robotic_progress", remaining);
+        state.putInt("progress", 120 - remaining);
+        state.putInt("progress_max", 120);
         return true;
     }
 
@@ -475,6 +518,17 @@ public final class SupremeMobTechCards implements ModInitializer {
             return false;
         }
 
+        int remaining = state.getIntOr("supreme_card_progress", GENERATOR_TICKS);
+        if (remaining <= 0) {
+            // Completion is a separate unpowered tick upstream. Notably this
+            // happens before revalidating the catalyst card.
+            produceGeneratorOutput(state, active);
+            state.remove("supreme_card_output");
+            state.putInt("supreme_card_progress", 0);
+            state.putInt("progress", 0);
+            return false;
+        }
+
         String card = SlimefunItems.idOf(input(state, 0));
         if (!active.equals(CARD_OUTPUTS.get(card))) {
             // Removing/swapping the card aborts the process upstream.
@@ -484,7 +538,6 @@ public final class SupremeMobTechCards implements ModInitializer {
             return false;
         }
 
-        int remaining = state.getIntOr("supreme_card_progress", GENERATOR_TICKS);
         int step = 1; // speed 1
         for (int slot = 1; slot <= 4; slot++) {
             ItemStack stack = input(state, slot);
@@ -504,14 +557,6 @@ public final class SupremeMobTechCards implements ModInitializer {
         state.putInt("supreme_card_progress", remaining);
         state.putInt("progress", GENERATOR_TICKS - remaining);
         state.putInt("progress_max", GENERATOR_TICKS);
-        if (remaining > 0) {
-            return true;
-        }
-
-        produceGeneratorOutput(state, active);
-        state.remove("supreme_card_output");
-        state.putInt("supreme_card_progress", 0);
-        state.putInt("progress", 0);
         return true;
     }
 
@@ -674,13 +719,17 @@ public final class SupremeMobTechCards implements ModInitializer {
         state.put("in", inv);
     }
 
-    /** TechGenerator has ten output positions upstream; the stored state is not GUI-limited. */
+    /** TechGenerator has ten output positions upstream; collector/robotic have one. */
     private static boolean pushOutput(CompoundTag state, ItemStack stack) {
+        return pushOutput(state, stack, 10);
+    }
+
+    private static boolean pushOutput(CompoundTag state, ItemStack stack, int slots) {
         if (stack.isEmpty()) {
             return false;
         }
         ListTag out = state.getListOrEmpty("out");
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < slots; i++) {
             ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
             if (cur.isEmpty()) {
                 while (out.size() <= i) {
@@ -695,6 +744,21 @@ public final class SupremeMobTechCards implements ModInitializer {
                 cur.grow(stack.getCount());
                 out.set(i, Electric.encodeStack(cur));
                 state.put("out", out);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean canPushOutput(CompoundTag state, ItemStack stack, int slots) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        ListTag out = state.getListOrEmpty("out");
+        for (int i = 0; i < slots; i++) {
+            ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
+            if (cur.isEmpty() || (ItemStack.isSameItemSameComponents(cur, stack)
+                    && cur.getCount() + stack.getCount() <= cur.getMaxStackSize())) {
                 return true;
             }
         }

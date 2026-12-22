@@ -50,11 +50,9 @@ public final class SupremeGearAbilities implements ModInitializer {
         }
         registered = true;
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            // Once a second is enough for inventory normalization and avoids
-            // rewriting components on every game tick.
-            if (server.getTickCount() % 20 != 0) {
-                return;
-            }
+            // Normalization is cheap because unchanged stacks are not rewritten;
+            // running every tick avoids a one-second window in which a newly
+            // acquired soulbound item could be dropped by death.
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 normalizeInventory(player);
             }
@@ -75,13 +73,18 @@ public final class SupremeGearAbilities implements ModInitializer {
                 }
                 return false;
             }
+            String helmetId = SlimefunItems.idOf(player.getItemBySlot(EquipmentSlot.HEAD));
             if ((source.is(DamageTypes.FLY_INTO_WALL) || source.is(DamageTypes.FALL))
                     && player.isFallFlying()
-                    && SlimefunItems.idOf(player.getItemBySlot(EquipmentSlot.HEAD)) != null
+                    && helmetId != null
+                    && Researches.isUnlocked(player, helmetId)
                     && hasSupremeArmor(player)) {
                 // ElytraImpactListener: impact/fall damage while gliding is
-                // cancelled. Supreme gear is unbreakable at Thornium+ tiers;
-                // basic pieces follow vanilla durability through the item itself.
+                // cancelled and BLOCK_STONE_HIT is played. Supreme armor does
+                // not implement DamageableItem, so the helmet is not damaged.
+                player.level().playSound(null, player.blockPosition(),
+                        net.minecraft.sounds.SoundEvents.STONE_HIT,
+                        net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
                 return false;
             }
             return true;

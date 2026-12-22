@@ -3000,11 +3000,15 @@ public final class SlimefunGameTest {
         SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH"));
         var zombie = helper.spawnWithNoFreeWill(
                 net.minecraft.world.entity.EntityTypes.ZOMBIE, machineRel.offset(1, 0, 0));
+        var secondZombie = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.ZOMBIE, machineRel.offset(0, 0, 1));
 
         helper.assertTrue(!SupremeMobTechCards.tickCollector(level, key,
                 SupremeMobTechCards.COLLECTOR_I, state),
                 "the setup tick only starts processing and does not consume energy");
         helper.assertTrue(zombie.isRemoved(), "collector should remove the nearby zombie");
+        helper.assertTrue(secondZombie.isRemoved(),
+                "upstream scan removes every matching nearby mob, not just the first");
         helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty(),
                 "empty MobTech input should be consumed");
         for (int i = 0; i < 30; i++) {
@@ -3012,6 +3016,9 @@ public final class SlimefunGameTest {
                     SupremeMobTechCards.COLLECTOR_I, state),
                     "active collector tick " + i + " should consume energy");
         }
+        helper.assertTrue(!SupremeMobTechCards.tickCollector(level, key,
+                        SupremeMobTechCards.COLLECTOR_I, state),
+                "collector completion is a separate unpowered tick upstream");
         ItemStack out = SupremeMobTechCards.output(state, 0);
         helper.assertTrue("SUPREME_SIMPLE_ZOMBIE".equals(SlimefunItems.idOf(out)),
                 "collector output should be simple zombie MobTech, got " + out);
@@ -3039,7 +3046,11 @@ public final class SlimefunGameTest {
 
         state.putInt("supreme_card_progress", 1);
         helper.assertTrue(SupremeMobTechCards.tickTechGenerator(state),
-                "completion tick should consume energy");
+                "the tick that reaches zero should still consume energy");
+        helper.assertTrue(SupremeMobTechCards.output(state, 0).isEmpty(),
+                "output must not appear until the following completion tick");
+        helper.assertTrue(!SupremeMobTechCards.tickTechGenerator(state),
+                "generator completion is a separate unpowered tick upstream");
         ItemStack out = SupremeMobTechCards.output(state, 0);
         helper.assertTrue(out.is(net.minecraft.world.item.Items.COAL) && out.getCount() == 64,
                 "coal card should produce 64 coal, got " + out);
@@ -3065,6 +3076,9 @@ public final class SlimefunGameTest {
                             SupremeMobTechCards.TECH_ROBOTIC_I, state),
                     "active robotic tick " + i + " should consume energy");
         }
+        helper.assertTrue(!SupremeMobTechCards.tickTechRobotic(
+                        SupremeMobTechCards.TECH_ROBOTIC_I, state),
+                "robotic completion is a separate unpowered tick upstream");
         ItemStack out = SupremeMobTechCards.output(state, 0);
         helper.assertTrue("SUPREME_ACCELERATION_BEE".equals(SlimefunItems.idOf(out)),
                 "robotic output should keep the same MobTech family, got " + out);
@@ -3073,6 +3087,84 @@ public final class SlimefunGameTest {
         var info = SupremeMobTechCards.mobTechInfo(out);
         helper.assertTrue(info != null && info.tier() == 2,
                 "upgraded output should parse as tier II");
+        helper.succeed();
+    }
+
+    /** Supreme Tech Generator GUI: exact upstream positions expose the card
+     *  catalyst plus four MobTech modifier inputs and ten output positions. */
+    @GameTest(maxTicks = 30)
+    public void supremegearTechGeneratorMenuExposesAllUpstreamSlots(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        String key = com.slimefun.fabric.electric.Electric.posKey(
+                helper.getLevel().dimension().identifier().toString(), pos);
+        SupremeMobTechMenu.open(player, key, "Tech Generator",
+                SupremeMobTechMenu.Kind.TECH_GENERATOR);
+        helper.assertTrue(player.containerMenu instanceof SupremeMobTechMenu,
+                "direct open should create SupremeMobTechMenu, got "
+                        + player.containerMenu.getClass().getName());
+        SupremeMobTechMenu menu = (SupremeMobTechMenu) player.containerMenu;
+
+        helper.assertTrue(menu.getSlot(10).mayPlace(SlimefunItems.stack("SUPREME_CARD_COAL")),
+                "GUI slot 10 is the upstream card catalyst input");
+        menu.getSlot(10).set(SlimefunItems.stack("SUPREME_CARD_COAL"));
+        var state = SlimefunStorage.get(helper.getLevel().getServer()).machineState(key);
+        helper.assertTrue("SUPREME_CARD_COAL".equals(
+                        SlimefunItems.idOf(SupremeMobTechCards.input(state, 0))),
+                "GUI slot 10 must map to logical input 0");
+        menu.getSlot(13).set(SlimefunItems.stack("SUPREME_ACCELERATION_BEE"));
+        helper.assertTrue("SUPREME_ACCELERATION_BEE".equals(
+                        SlimefunItems.idOf(SupremeMobTechCards.input(state, 1))),
+                "GUI slot 13 must map to logical modifier input 1");
+        helper.assertTrue(!menu.getSlot(40).mayPlace(new ItemStack(Items.COAL)),
+                "upstream output slots must reject manual insertion");
+        helper.assertTrue(!menu.getSlot(37).mayPickup(player),
+                "upstream progress slot must be decorative");
+        helper.succeed();
+    }
+
+    /** TechGenerator cloning/luck MobTech adds the exact upstream bonus stack:
+     *  min(stack size * tier, 64), in addition to the base 64-item output. */
+    @GameTest(maxTicks = 40)
+    public void supremegearTechGeneratorLuckAddsBonusOutput(GameTestHelper helper) {
+        var state = new net.minecraft.nbt.CompoundTag();
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_CARD_COAL"));
+        SupremeMobTechCards.input(state, 1, SlimefunItems.stack("SUPREME_LUCK_BEE", 10));
+        helper.assertTrue(!SupremeMobTechCards.tickTechGenerator(state),
+                "setup starts the catalyst process without consuming power");
+        state.putInt("supreme_card_progress", 1);
+        helper.assertTrue(SupremeMobTechCards.tickTechGenerator(state),
+                "last countdown tick consumes power");
+        helper.assertTrue(!SupremeMobTechCards.tickTechGenerator(state),
+                "completion is the following unpowered tick");
+        ItemStack base = SupremeMobTechCards.output(state, 0);
+        ItemStack bonus = SupremeMobTechCards.output(state, 1);
+        helper.assertTrue(base.is(Items.COAL) && base.getCount() == 64,
+                "base coal card output should be 64, got " + base);
+        helper.assertTrue(bonus.is(Items.COAL) && bonus.getCount() == 10,
+                "tier-I luck with 10 MobTech should add a 10-item clone stack, got " + bonus);
+        helper.succeed();
+    }
+
+    /** TechGenerator energy modifiers use the upstream sequential percentage
+     *  formula: tier I full-stack efficiency/intelligence is -20%, acceleration/berserk +20%. */
+    @GameTest(maxTicks = 30)
+    public void supremegearTechGeneratorEnergyModifiersMatchUpstream(GameTestHelper helper) {
+        var efficient = new net.minecraft.nbt.CompoundTag();
+        SupremeMobTechCards.input(efficient, 1, SlimefunItems.stack("SUPREME_EFFICIENCY_BEE", 64));
+        helper.assertTrue(SupremeMobTechCards.generatorEnergyUse(efficient, 2000) == 1600,
+                "full tier-I efficiency stack should reduce 2000 J to 1600 J");
+
+        var accelerating = new net.minecraft.nbt.CompoundTag();
+        SupremeMobTechCards.input(accelerating, 1, SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 64));
+        helper.assertTrue(SupremeMobTechCards.generatorEnergyUse(accelerating, 2000) == 2400,
+                "full tier-I acceleration stack should increase 2000 J to 2400 J");
+
+        var simple = new net.minecraft.nbt.CompoundTag();
+        SupremeMobTechCards.input(simple, 1, SlimefunItems.stack("SUPREME_SIMPLE_BEE", 64));
+        helper.assertTrue(SupremeMobTechCards.generatorEnergyUse(simple, 2000) == 2000,
+                "simple MobTech affects speed only, not energy");
         helper.succeed();
     }
 
