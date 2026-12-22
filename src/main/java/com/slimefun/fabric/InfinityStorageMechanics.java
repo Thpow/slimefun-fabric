@@ -30,13 +30,21 @@ public final class InfinityStorageMechanics implements ModInitializer {
             "BASIC_STORAGE", "ADVANCED_STORAGE", "REINFORCED_STORAGE",
             "VOID_STORAGE", "INFINITY_STORAGE", "STORAGE_FORGE");
 
-    private static final Map<String, Integer> STORAGE_CAPACITIES = Map.of(
+    private static final Map<String, Integer> STORAGE_CAPACITIES = new java.util.HashMap<>(Map.of(
             "BASIC_STORAGE", 6400,
             "ADVANCED_STORAGE", 25600,
             "REINFORCED_STORAGE", 102400,
             "VOID_STORAGE", 409600,
             "INFINITY_STORAGE", 1_600_000_000,
-            "STORAGE_FORGE", 1024);
+            "STORAGE_FORGE", 1024));
+
+    static {
+        // upstream networks NetworkQuantumStorage SIZES ladder, 8 tiers
+        int[] quantumSizes = {4096, 32768, 262144, 2097152, 16777216, 134217728, 1073741824, Integer.MAX_VALUE};
+        for (int i = 0; i < quantumSizes.length; i++) {
+            STORAGE_CAPACITIES.put("NTW_QUANTUM_STORAGE_" + (i + 1), quantumSizes[i]);
+        }
+    }
 
     @Override
     public void onInitialize() {
@@ -51,7 +59,7 @@ public final class InfinityStorageMechanics implements ModInitializer {
         }
         BlockPos pos = hit.getBlockPos();
         String id = SlimefunBlocks.idAt(level, pos);
-        if (id == null || !STORAGE_IDS.contains(id)) {
+        if (id == null || !(STORAGE_IDS.contains(id) || id.startsWith("NTW_QUANTUM_STORAGE_"))) {
             return InteractionResult.PASS;
         }
         if (!(level instanceof ServerLevel serverLevel)) {
