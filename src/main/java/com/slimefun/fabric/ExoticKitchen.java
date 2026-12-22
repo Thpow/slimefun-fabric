@@ -204,7 +204,7 @@ public final class ExoticKitchen implements ModInitializer {
         // Vanilla recipe inputs upstream are plain ItemStacks: added item
         // meta/components makes isItemSimilar reject them. Slimefun inputs are
         // compared by their slimefun id instead.
-        return input.sfId() != null || slot.getComponents().isEmpty();
+        return input.sfId() != null || slot.getComponentsPatch().isEmpty();
     }
 
     private static boolean sameOutput(ItemStack result, ItemStack output) {
@@ -221,15 +221,15 @@ public final class ExoticKitchen implements ModInitializer {
     }
 
     private static void tickSounds() {
-        for (var it = SOUND_TASKS.iterator(); it.hasNext();) {
-            SoundTask task = it.next();
+        for (int i = SOUND_TASKS.size() - 1; i >= 0; i--) {
+            SoundTask task = SOUND_TASKS.get(i);
             int left = task.ticksLeft() - 1;
             if (left <= 0) {
                 task.level().playSound(null, task.pos(), task.sound(),
                         SoundSource.BLOCKS, task.volume(), 1.0f);
-                it.remove();
+                SOUND_TASKS.remove(i);
             } else {
-                it.set(new SoundTask(task.level(), task.pos(), left,
+                SOUND_TASKS.set(i, new SoundTask(task.level(), task.pos(), left,
                         task.sound(), task.volume()));
             }
         }

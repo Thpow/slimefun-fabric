@@ -2831,4 +2831,214 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+
+    /** ExoticGarden Kitchen: exact multiblock shape, positional recipe matching,
+     *  milk bucket conversion, and output delivery into the adjacent furnace. */
+    @GameTest(maxTicks = 60)
+    public void exoticKitchenCraftsOakApplePie(GameTestHelper helper) {
+        helper.assertTrue(ExoticKitchen.validateData().isEmpty(),
+                "kitchen data errors: " + ExoticKitchen.validateData());
+
+        BlockPos trapdoor = new BlockPos(1, 2, 1);
+        helper.setBlock(trapdoor, Blocks.IRON_TRAPDOOR);
+        helper.setBlock(trapdoor.above(), Blocks.BRICK_STAIRS);
+        helper.setBlock(trapdoor.below(), Blocks.DISPENSER);
+
+        BlockPos north = trapdoor.north();
+        helper.setBlock(north, Blocks.STONE_PRESSURE_PLATE);
+        helper.setBlock(north.above(), Blocks.BRICK_STAIRS);
+        helper.setBlock(north.below(), Blocks.FURNACE);
+
+        BlockPos south = trapdoor.south();
+        helper.setBlock(south, Blocks.BOOKSHELF);
+        helper.setBlock(south.above(), Blocks.BRICKS);
+        helper.setBlock(south.below(), Blocks.CRAFTING_TABLE);
+
+        BlockPos absTrapdoor = helper.absolutePos(trapdoor);
+        helper.assertTrue(ExoticKitchen.structureMatches(helper.getLevel(), absTrapdoor),
+                "the upstream 3x3 kitchen slice should be detected");
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(trapdoor.below(), DispenserBlockEntity.class);
+        dispenser.setItem(0, SlimefunItems.stack("OAK_APPLE"));
+        dispenser.setItem(1, new ItemStack(Items.EGG));
+        dispenser.setItem(2, new ItemStack(Items.SUGAR));
+        dispenser.setItem(3, new ItemStack(Items.MILK_BUCKET));
+        dispenser.setItem(4, SlimefunItems.stack("WHEAT_FLOUR"));
+
+        dispenser.setItem(8, new ItemStack(Items.DIRT));
+        helper.assertTrue(ExoticKitchen.matchRecipe(dispenser) == null,
+                "an item in a recipe-empty slot must prevent positional matching");
+        dispenser.setItem(8, ItemStack.EMPTY);
+        helper.assertTrue(ExoticKitchen.matchRecipe(dispenser) != null,
+                "the exact oak apple pie ingredient grid should match");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        ExoticKitchen.interact(player, helper.getLevel(), absTrapdoor);
+
+        net.minecraft.world.level.block.entity.FurnaceBlockEntity furnace =
+                helper.getBlockEntity(north.below(),
+                        net.minecraft.world.level.block.entity.FurnaceBlockEntity.class);
+        helper.assertTrue("OAK_APPLE_PIE".equals(SlimefunItems.idOf(furnace.getItem(2))),
+                "the pie should be inserted into the furnace result slot, got "
+                        + furnace.getItem(2));
+        helper.assertTrue(dispenser.getItem(0).isEmpty()
+                && dispenser.getItem(1).isEmpty() && dispenser.getItem(2).isEmpty()
+                && dispenser.getItem(4).isEmpty(),
+                "one item should be consumed from every ingredient slot");
+        helper.assertTrue(dispenser.getItem(3).is(Items.BUCKET),
+                "the milk bucket should become an empty bucket");
+        helper.succeed();
+    }
+
+    /** ExoticGarden grass drops use one 6% roll, then one uniform pick from
+     *  vanilla seeds/saplings plus every addon grass-drop entry. */
+    @GameTest(maxTicks = 40)
+    public void exoticGrassDropUsesSingleUniformPool(GameTestHelper helper) {
+        helper.assertTrue(ExoticTrees.validateData().isEmpty(),
+                "tree/grass data errors: " + ExoticTrees.validateData());
+        helper.assertTrue(ExoticTrees.grassDropPoolSize() > 34,
+                "the combined pool should include vanilla seeds/saplings plus 34 sf drops");
+
+        long successfulSeed = -1;
+        ItemStack expected = ItemStack.EMPTY;
+        for (long seed = 0; seed < 200; seed++) {
+            ItemStack rolled = ExoticTrees.rollGrassDrop(net.minecraft.util.RandomSource.create(seed));
+            if (!rolled.isEmpty()) {
+                successfulSeed = seed;
+                expected = rolled;
+                break;
+            }
+        }
+        helper.assertTrue(successfulSeed >= 0, "at least one test seed should pass the 6% roll");
+
+        BlockPos rel = new BlockPos(2, 1, 2);
+        helper.setBlock(rel, Blocks.SHORT_GRASS);
+        BlockPos abs = helper.absolutePos(rel);
+        helper.assertTrue(ExoticTrees.rollAndDropGrass(helper.getLevel(), abs,
+                net.minecraft.util.RandomSource.create(successfulSeed)),
+                "the successful roll should spawn one grass drop");
+
+        int found = 0;
+        for (net.minecraft.world.entity.item.ItemEntity drop :
+                helper.getLevel().getEntitiesOfClass(
+                        net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(abs).inflate(3))) {
+            if (ItemStack.isSameItemSameComponents(drop.getItem(), expected)) {
+                found++;
+            }
+        }
+        helper.assertTrue(found == 1, "exactly one selected grass drop should spawn, found " + found);
+        helper.succeed();
+    }
+
+    /** ExoticGarden tree growth: a tracked mature vanilla sapling is replaced
+     *  by the species schematic, complete with logs, leaves, and textured fruit heads. */
+    @GameTest(maxTicks = 80)
+    public void exoticDragonFruitSaplingGrowsIntoSchematic(GameTestHelper helper) {
+        helper.assertTrue(ExoticTrees.validateData().isEmpty(),
+                "tree/grass data errors: " + ExoticTrees.validateData());
+        BlockPos rel = new BlockPos(2, 1, 2);
+        helper.setBlock(rel, Blocks.OAK_SAPLING.defaultBlockState().setValue(
+                net.minecraft.world.level.block.SaplingBlock.STAGE, 1));
+        BlockPos abs = helper.absolutePos(rel);
+        String dim = helper.getLevel().dimension().identifier().toString();
+        SlimefunStorage.get(helper.getLevel().getServer()).putBlock(
+                dim, abs.getX(), abs.getY(), abs.getZ(), "DRAGON_FRUIT_SAPLING");
+
+        boolean grew = ExoticTrees.growTracked(helper.getLevel(), abs,
+                helper.getLevel().getBlockState(abs), net.minecraft.util.RandomSource.create(7));
+        helper.assertTrue(grew, "a mature tracked sapling should consume the vanilla growth event");
+
+        int logs = 0;
+        int heads = 0;
+        int trackedFruit = 0;
+        for (int x = -2; x <= 2; x++) {
+            for (int y = 0; y <= 3; y++) {
+                for (int z = -2; z <= 2; z++) {
+                    BlockPos pos = abs.offset(x, y, z);
+                    var state = helper.getLevel().getBlockState(pos);
+                    if (state.is(Blocks.JUNGLE_LOG)) {
+                        logs++;
+                    }
+                    if (state.is(Blocks.PLAYER_HEAD)) {
+                        heads++;
+                        if ("DRAGON_FRUIT".equals(SlimefunBlocks.idAt(helper.getLevel(), pos))) {
+                            trackedFruit++;
+                        }
+                    }
+                }
+            }
+        }
+        helper.assertTrue(logs == 2, "dragon fruit schematic should paste exactly 2 logs, got " + logs);
+        helper.assertTrue(heads == 5, "dragon fruit schematic should paste exactly 5 fruit heads, got " + heads);
+        helper.assertTrue(trackedFruit == heads,
+                "every pasted fruit head should keep its slimefun fruit identity");
+        helper.succeed();
+    }
+
+    /** ExoticGarden fruit harvest: breaking one fruit/leaf scans the upstream
+     *  3x3x3 neighborhood and drops all fruit heads in it. */
+    @GameTest(maxTicks = 80)
+    public void exoticTreeBreakHarvestsNeighboringFruit(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(2, 1, 2);
+        BlockPos abs = helper.absolutePos(rel);
+        helper.assertTrue(ExoticTrees.pasteSchematic(helper.getLevel(), abs,
+                "DRAGON_FRUIT_SAPLING", net.minecraft.util.RandomSource.create(11)),
+                "dragon fruit schematic data should be pasteable");
+
+        java.util.List<BlockPos> heads = new java.util.ArrayList<>();
+        for (int x = -2; x <= 2; x++) {
+            for (int y = 0; y <= 3; y++) {
+                for (int z = -2; z <= 2; z++) {
+                    BlockPos pos = abs.offset(x, y, z);
+                    if (helper.getLevel().getBlockState(pos).is(Blocks.PLAYER_HEAD)) {
+                        heads.add(pos.immutable());
+                    }
+                }
+            }
+        }
+        helper.assertTrue(heads.size() == 5,
+                "test tree should contain 5 fruit heads, got " + heads.size());
+
+        BlockPos clusteredHead = null;
+        int expectedHarvested = 0;
+        for (BlockPos head : heads) {
+            int neighbors = 0;
+            for (BlockPos other : heads) {
+                if (!other.equals(head)
+                        && Math.abs(other.getX() - head.getX()) <= 1
+                        && Math.abs(other.getY() - head.getY()) <= 1
+                        && Math.abs(other.getZ() - head.getZ()) <= 1) {
+                    neighbors++;
+                }
+            }
+            if (neighbors > 0) {
+                clusteredHead = head;
+                expectedHarvested = neighbors;
+                break;
+            }
+        }
+        helper.assertTrue(clusteredHead != null,
+                "dragon fruit schematic should contain a clustered fruit head");
+
+        int harvested = ExoticTrees.dropFruitFromTree(helper.getLevel(), clusteredHead, true);
+        int drops = 0;
+        for (net.minecraft.world.entity.item.ItemEntity drop :
+                helper.getLevel().getEntitiesOfClass(
+                        net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(abs).inflate(4))) {
+            if ("DRAGON_FRUIT".equals(SlimefunItems.idOf(drop.getItem()))) {
+                drops++;
+            }
+        }
+        helper.assertTrue(harvested == expectedHarvested && drops == harvested,
+                "neighborhood harvest should drop each fruit it removes: expected="
+                        + expectedHarvested + " harvested=" + harvested + " drops=" + drops);
+        helper.assertTrue(SlimefunBlocks.idAt(helper.getLevel(), clusteredHead) != null,
+                "skipping the broken center head must leave that tracked fruit intact");
+        helper.succeed();
+    }
+
 }
