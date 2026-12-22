@@ -28,7 +28,9 @@ final class InfinityMenu extends AbstractContainerMenu {
 
     static void open(Player player, BlockPos pos, String id) {
         player.openMenu(new SimpleMenuProvider((sync, inv, p) -> new InfinityMenu(sync, inv, pos, id),
-                SlimefunItems.get(id).name()));
+                com.slimefun.fabric.ComputerGui.windowTitle(
+                        SlimefunItems.get(id).name().getString(),
+                        com.slimefun.fabric.ComputerGui.familyFor(id))));
     }
 
     InfinityMenu(int sync, Inventory inv, BlockPos pos, String id) {

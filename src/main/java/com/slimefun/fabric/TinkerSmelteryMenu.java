@@ -129,7 +129,7 @@ public final class TinkerSmelteryMenu extends AbstractContainerMenu {
         SmelteryContainer container = new SmelteryContainer(posKey, player);
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
                 (syncId, inv, p) -> new TinkerSmelteryMenu(syncId, inv, container),
-                Component.literal(title)));
+                com.slimefun.fabric.ComputerGui.windowTitle(title, "furnace")));
     }
 
     /** Upstream onBreak: input/output/cast/cast-store drop; tank contents are lost. */

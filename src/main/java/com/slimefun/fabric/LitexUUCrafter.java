@@ -213,7 +213,7 @@ public final class LitexUUCrafter implements net.fabricmc.api.ModInitializer {
                         }
                         return copy;
                     }
-                }, Component.literal("UU Crafter")));
+                }, com.slimefun.fabric.ComputerGui.windowTitle("UU Crafter", "crafter")));
     }
 
     private static boolean isCraftingSlot(int slot) {

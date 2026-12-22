@@ -161,7 +161,7 @@ public final class CrystamaeConfigurator {
                         }
                         return copy;
                     }
-                }, Component.literal("Stave Configurator")));
+                }, com.slimefun.fabric.ComputerGui.windowTitle("Stave Configurator", "magic")));
     }
 
     private static boolean isPlateSlot(int slot) {

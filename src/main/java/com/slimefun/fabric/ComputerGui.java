@@ -98,16 +98,52 @@ public final class ComputerGui {
      *  chest-menu title. Without the resource pack the glyph chars are absent and
      *  the slot-based chrome carries the design alone (graceful fallback). */
     public static Component windowTitle(String name) {
+        return windowTitle(name, "machine");
+    }
+
+    /** family: machine|furnace|industrial|crafter|energy|magic|guide — picks the
+     *  per-family texture glyph (\\uE000..\\uE006 in generator order). */
+    public static Component windowTitle(String name, String family) {
         var font = net.minecraft.network.chat.Style.EMPTY.withFont(
                 new net.minecraft.network.chat.FontDescription.Resource(
                         net.minecraft.resources.Identifier.parse("slimefun:gui")));
+        int glyph = 0xE000 + switch (family) {
+            case "furnace" -> 1;
+            case "industrial" -> 2;
+            case "crafter" -> 3;
+            case "energy" -> 4;
+            case "magic" -> 5;
+            case "guide" -> 6;
+            default -> 0;
+        };
         // -8px to window edge, glyph (176px wide), then back -160px so the
         // machine name lands in the title bar at the vanilla position
-        String seq = "\uf803\ue000\uf806\uf805";
+        String seq = "\uf803" + (char) glyph + "\uf806\uf805";
         return Component.empty()
                 .append(Component.literal(seq).setStyle(font))
                 .append(Component.literal(name).setStyle(
                         net.minecraft.network.chat.Style.EMPTY.withColor(0xC8D8E8)));
+    }
+
+    /** classify a slimefun machine id into a texture family. */
+    public static String familyFor(String machineId) {
+        String id = machineId.toUpperCase();
+        if (id.contains("FURNACE") || id.contains("SMELT") || id.contains("OVEN")
+                || id.contains("FORGE") || id.contains("KILN") || id.contains("HEATER")
+                || id.contains("FREEZER") || id.contains("FOUNDRY")) return "furnace";
+        if (id.contains("GRIND") || id.contains("CRUSH") || id.contains("MILL")
+                || id.contains("PULVER") || id.contains("CRUSHER") || id.contains("PRESS")
+                || id.contains("COMPACT") || id.contains("EXTRACT") || id.contains("QUARRY")
+                || id.contains("MINER") || id.contains("DRILL") || id.contains("SAW")) return "industrial";
+        if (id.contains("CRAFT") || id.contains("ASSEMBL") || id.contains("CONSTRUCT")
+                || id.contains("FABRICAT") || id.contains("WORKBENCH") || id.contains("BUILDER")) return "crafter";
+        if (id.contains("GENERATOR") || id.contains("SOLAR") || id.contains("REACTOR")
+                || id.contains("CAPACITOR") || id.contains("BATTERY") || id.contains("TURBINE")
+                || id.contains("POWER") || id.contains("ENERGY")) return "energy";
+        if (id.contains("ENCHANT") || id.contains("MAGIC") || id.contains("ALTAR")
+                || id.contains("RITUAL") || id.contains("SPELL") || id.contains("ARCANE")
+                || id.contains("INFUSER") || id.contains("WAND") || id.contains("STAVE")) return "magic";
+        return "machine";
     }
 
     private static ItemStack named(ItemStack stack, String legacyName) {

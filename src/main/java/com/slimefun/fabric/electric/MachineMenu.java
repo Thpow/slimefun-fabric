@@ -177,7 +177,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         }
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
                 (syncId, inv, p) -> new MachineMenu(syncId, inv, container, posKey, buttons),
-                com.slimefun.fabric.ComputerGui.windowTitle(title)));
+                com.slimefun.fabric.ComputerGui.windowTitle(title, com.slimefun.fabric.ComputerGui.familyFor(title))));
     }
 
     // ----------------------------------------------------------------

@@ -328,9 +328,7 @@ public final class GuideGui {
     }
 
     private static Component title(String text) {
-        return Component.literal(text).setStyle(Style.EMPTY
-                .withColor(net.minecraft.network.chat.TextColor.fromRgb(0x70E1D0))
-                .withBold(true).withItalic(false));
+        return com.slimefun.fabric.ComputerGui.windowTitle(text, "guide");
     }
 
     /** SF4 SurvivalSlimefunGuide search: items whose id or name matches the query. */

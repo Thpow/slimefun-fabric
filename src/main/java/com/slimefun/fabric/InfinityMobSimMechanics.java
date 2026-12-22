@@ -288,7 +288,7 @@ public final class InfinityMobSimMechanics implements ModInitializer {
                         }
                         return copy;
                     }
-                }, Component.literal("Mob Simulation Chamber")));
+                }, com.slimefun.fabric.ComputerGui.windowTitle("Mob Simulation Chamber", "magic")));
         paintStatus(container, key, storage);
     }
 
