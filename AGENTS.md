@@ -60,3 +60,4 @@ the server; clients are **vanilla** (resource pack supplied separately).
   `AbstractArrow` → `net.minecraft.world.items.Item` (check).
 - Entity NBT: `saveWithoutId`/`load` take `ValueOutput`/`ValueInput` — use
   `TagValueOutput.createWithContext(`
+
