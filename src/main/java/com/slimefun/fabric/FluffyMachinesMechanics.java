@@ -503,10 +503,8 @@ public final class FluffyMachinesMechanics implements ModInitializer {
     private static void drainCrankCores(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            if (!"GENERATOR_CORE".equals(entry.getValue())) {
-                continue;
-            }
+        for (String key0 : storage.keysWithId("GENERATOR_CORE")) {
+            Map.Entry<String, String> entry = Map.entry(key0, "GENERATOR_CORE");
             int buffered = storage.charge(entry.getKey());
             if (buffered <= 0) {
                 continue;

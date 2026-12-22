@@ -48,12 +48,10 @@ public final class FoxyDome implements ModInitializer {
         });
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
             if (level instanceof ServerLevel serverLevel) {
-                for (Map.Entry<String, String> entry : SlimefunStorage.get(level.getServer()).blockMap().entrySet()) {
-                    if (ITEM_ID.equals(entry.getValue())) {
-                        Position dome = parse(level.getServer(), entry.getKey());
-                        if (dome != null && active(dome.level(), dome.pos()) && onShell(dome.pos(), pos)) {
-                            return false;
-                        }
+                for (String key0 : SlimefunStorage.get(level.getServer()).keysWithId(ITEM_ID)) {
+                    Position dome = parse(level.getServer(), key0);
+                    if (dome != null && active(dome.level(), dome.pos()) && onShell(dome.pos(), pos)) {
+                        return false;
                     }
                 }
             }
@@ -70,10 +68,8 @@ public final class FoxyDome implements ModInitializer {
                 return;
             }
             SlimefunStorage storage = SlimefunStorage.get(server);
-            for (Map.Entry<String, String> entry : storage.blockMap().entrySet()) {
-                if (!ITEM_ID.equals(entry.getValue())) {
-                    continue;
-                }
+            for (String key0 : storage.keysWithId(ITEM_ID)) {
+                Map.Entry<String, String> entry = Map.entry(key0, ITEM_ID);
                 Position dome = parse(server, entry.getKey());
                 if (dome != null && active(dome.level(), dome.pos())
                         && !storage.machineState(entry.getKey()).getBooleanOr("powered", false)) {

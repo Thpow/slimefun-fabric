@@ -129,10 +129,8 @@ public final class SoundMufflerMechanics implements ModInitializer {
         lastRebuildTick = server.getTickCount();
         SlimefunStorage storage = SlimefunStorage.get(server);
         List<Muffler> found = new ArrayList<>();
-        for (Map.Entry<String, String> e : storage.blockMap().entrySet()) {
-            if (!ITEM_ID.equals(e.getValue())) {
-                continue;
-            }
+        for (String key0 : storage.keysWithId(ITEM_ID)) {
+            Map.Entry<String, String> e = Map.entry(key0, ITEM_ID);
             String[] p = e.getKey().split(";");
             if (p.length != 4) {
                 continue;
