@@ -200,6 +200,33 @@ public final class SlimefunMod implements ModInitializer {
                         // random ticks (crop/fire/ice) are the dominant per-chunk cost and
                         // no test depends on them (growth tests invoke logic directly)
                         rules.set(net.minecraft.world.level.gamerules.GameRules.RANDOM_TICK_SPEED, 0, server);
+                        // entity pileup prevention: wandering test mobs repath constantly and
+                        // leash/pathfinding cost explodes superlinearly with entity count.
+                        // no test can outlive 600 ticks (max maxTicks is 340), so aged mobs
+                        // are always leaks from finished tests.
+                        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(srv -> {
+                            if (srv.getTickCount() % 40 != 0) {
+                                return;
+                            }
+                            for (net.minecraft.server.level.ServerLevel lvl : srv.getAllLevels()) {
+                                int count = 0;
+                                java.util.List<net.minecraft.world.entity.Entity> aged = new java.util.ArrayList<>();
+                                for (net.minecraft.world.entity.Entity ent : lvl.getAllEntities()) {
+                                    if (ent instanceof net.minecraft.world.entity.player.Player) {
+                                        continue;
+                                    }
+                                    count++;
+                                    if (ent.tickCount > 600) {
+                                        aged.add(ent);
+                                    }
+                                }
+                                if (count > 120) {
+                                    for (net.minecraft.world.entity.Entity ent : aged) {
+                                        ent.discard();
+                                    }
+                                }
+                            }
+                        });
                         // mock players leak out of finished tests and each one costs
                         // menu broadcasts + attribute updates per tick; there are no
                         // real players in the gametest run, so cap the population.
