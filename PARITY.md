@@ -1,22 +1,12 @@
 # Addon parity status & remaining work
 
-Status of all 37 packs (core + 36 addons) as of the last green build (46 GameTests,
-DataLint clean, 8,404 items / 11,183 recipes / 485 researches). Item/recipe counts
-dropped because invented SoulJars repaired-spawner items were removed during
-upstream-parity cleanup. Pack `description`
+Status of all 37 packs (core + 36 addons) as of the last green build (46 GameTests, DataLint clean, 8,404 items / 11,183 recipes / 485 researches). Item/recipe counts dropped because invented SoulJars repaired-spawner items were removed during upstream-parity cleanup. Pack `description`
 fields may lag behind this file — this file is authoritative.
 
-**Work order for the cloud session**: (1) remaining core gaps, (2) "partial" packs
-below, biggest gameplay loop first, (3) per-pack polish. For every mechanic: read
-upstream source, implement, extend DataLint if new data, add a behavioral GameTest,
-keep `./gradlew build` green. See AGENTS.md for rules + 26.3 API pitfalls.
+**Work order for the cloud session**: (1) remaining core gaps, (2) "partial" packs below, biggest gameplay loop first, (3) per-pack polish. For every mechanic: read upstream source, implement, extend DataLint if new data, add a behavioral GameTest, keep `./gradlew build` green. See AGENTS.md for rules + 26.3 API pitfalls.
 
 ## Core Slimefun (upstream: Slimefun/Slimefun4)
-Ported: multiblock machines, electric network, cargo, GPS, androids, altar/runes,
-talismans, backpacks, soulbound, guide, researches, commands, worn armor effects (jump/speed/fire-resistance/water-breathing/night-vision pieces incl. bee+slime boots verified behavioral). Pickaxe of
-Containment recovery, Ancient Altar spawner repair, typed reinforced-spawner
-placement, and broken-spawner unplaceability now match upstream through visible
-`Type:` lore. Gaps: some SPECIAL machines are approximations.
+Ported: multiblock machines, electric network, cargo, GPS, androids, altar/runes, talismans, backpacks, soulbound, guide, researches, commands, worn armor effects (jump/speed/fire-resistance/water-breathing/night-vision pieces incl. bee+slime boots verified behavioral). Pickaxe of Containment recovery, Ancient Altar spawner repair, typed reinforced-spawner placement, and broken-spawner unplaceability now match upstream through visible `Type:` lore. Gaps: some SPECIAL machines are approximations.
 
 ## Per-addon status
 
@@ -25,7 +15,7 @@ placement, and broken-spawner unplaceability now match upstream through visible
 | alchimiavitae | Apeiros-46B/AlchimiaVitae | Mostly done | altar crafting runtimes upstream-verified (CraftingBlock model: 27-slot chest menu, left 3x3 input grid, center-column craft button, right 3x3 output, click-to-craft): Divine Altar 8 recipes (5 transmutations + molten mystery metal + ornate cauldron + altar of infusion), Cosmic Cauldron 3 potions, Altar of Infusion all 9 gear infusions onto player-supplied center gear preserving damage/enchants, gear-type gating per upstream `Infusion.canApply`, double-infusion rejection, catalysts not consumed on invalid gear; behavioral GameTests `alchimiavitaeDivineAndCosmicCrafts`, `alchimiavitaeNineInfusions`, `alchimiavitaeTotemsAndHarvest`. Deviations: craft is instant (upstream 30-tick x 3-4 layer ritual animation/sound/lightning-effect sequence is cosmetic); menu contents return to the player on close instead of persisting in the block (upstream BlockMenu persists inventory); infusion state lives in visible lore lines ("Infusion:" / "› name" / "Stored totems: n/8") instead of hidden PDC per the vanilla-client rule. Gaps: plants/essences acquisition loop |
 | claytech | ClayTechTeam/ClayTech | Partial | harvest/fishing/plucking/cleaning types informational; planets don't exist (geo-mining instead); most machines data-only; Blind Sword works |
 | coloredenderchests | Sefiraat/ColoredEnderChests | **Mostly done** | 16 colors share per-key inventories via ColoredEnderChestsMechanics; 4096 three-dye combos not registered (16 monochrome only); cargo support |
-| crystamaehistoria | Sefiraat/CrystamaeHistoria | Substantially ported | realisation altars + liquefaction basins + stave/plate spell framework upstream-verified: **all 70/70 tier-1 spells** implemented with exact cost/cooldown/range scaling, projectile/summon spell-object runtime (geometric hit detection, temporary-mob lifecycle with expiry + tick particles), ticking-spell framework. Deviations documented inline: resistance-255 approximates invulnerability (26.3 has no damage-cancel event without new mixin), custom combat goals simplified to retarget-at-caster's-victim, display entities become real item drops in EASTER_EGG. Gaps: stave slots beyond right-click, spells tiers 2+ |
+| **crystamaehistoria** | **Sefiraat/CrystamaeHistoria** | **Substantially ported** | **realisation altars + liquefaction basins + stave/plate spell framework upstream-verified: all 70/70 tier-1 spells implemented with exact cost/cooldown/range scaling, projectile/summon spell-object runtime (geometric hit detection, temporary-mob lifecycle with expiry + tick particles), ticking-spell framework. Deviations documented inline: resistance-255 approximates invulnerability (26.3 has no damage-cancel event without new mixin), custom combat goals simplified to retarget-at-caster's-victim, display entities become real item drops in EASTER_EGG. Gaps: stave slots beyond right-click, spells tiers 2+** |
 | cultivation | Sefiraat/Cultivation | Partial | plantables + breeding combines + crop sticks work, mechanics wired into startup. Kitchen cooking multiblock runtime + prep stations work (behavioral tests pass). Gaps: full processing chain depth |
 | dyedbackpacks | Slimefun-Addon-Community/DyedBackpacks | Done (cosmetic) | — |
 | dynatech | ProfElements/DynaTech | Partial | liquid tank, picnic basket, wireless charger, orechid, mills, growth chambers work. Dimensional Home corrected to upstream: private barrier-walled chunk in the dimensionalhome void world (visible CHUNK ID lore, incrementing assignment, teleport in/out), which also activates SlimeTinker hyperbolic charging. Tesseract item/energy transport + automation upgrades now wired. Gaps: remaining automation tool polish |
@@ -62,13 +52,34 @@ placement, and broken-spawner unplaceability now match upstream through visible
 
 ## Cross-cutting gaps (touch many packs)
 
-- **Protection/claim hooks**: intentional deviation — upstream hooks target Bukkit
-  region plugins (WorldGuard, GriefPrevention) that do not exist in this Fabric
-  server-side context; vanilla spawn protection and vanilla permission checks apply
-  naturally through the vanilla interaction paths the port uses.
-- **Protection of mechanic registration**: `fabric.mod.json` `main` = SlimefunMod,
-  SimpleMaterialGenerators, HotbarPet, SlimeChem, VillagerUtil; `slimefun:addon` =
-  GeneticChickengineering, MobCapturer, RelicsOfCthonia. Everything else is manually
-  invoked from `SlimefunMod.onInitialize` — check there before assuming unregistered.
-- **Resource pack**: 24 addon namespaces have no item models (they use skull/fallback
-  rendering). Merging more upstream packs requires per-pack license/compat review.
+- **Protection/claim hooks**: intentional deviation — upstream hooks target Bukkit region plugins (WorldGuard, GriefPrevention) that do not exist in this Fabric server-side context; vanilla spawn protection and vanilla permission checks apply naturally through the vanilla interaction paths the port uses.
+- **Protection of mechanic registration**: `fabric.mod.json` `main` = SlimefunMod, SimpleMaterialGenerators, HotbarPet, SlimeChem, VillagerUtil; `slimefun:addon` = GeneticChickengineering, MobCapturer, RelicsOfCthonia. Everything else is manually invoked from `SlimefunMod.onInitialize` — check there before assuming unregistered.
+- **Resource pack**: 24 addon namespaces have no item models (they use skull/fallback rendering). Merging more upstream packs requires per-pack license/compat review.
+
+---
+Task: Port the remaining parity gaps for your assigned scope in this Fabric port of Slimefun4 addons.
+
+FIRST read PARITY.md for your pack's status and remaining items, and AGENTS.md for hard rules.
+Upstream Java sources are at C:/Users/thoma/omniworkers/upstream/ — ALWAYS verify behavior in upstream source before implementing. Never invent behavior. Document deviations in the pack description field.
+
+SCOPE: crystamae-tiers — as detailed in PARITY.md's entry for the matching addon pack. Pick the highest-weight incomplete mechanics first.
+
+REQUIRED:
+1. Implement mechanics as data annotations in the pack JSON where the generic engine supports them, or Java classes implementing ModInitializer for new runtime behavior.
+2. Add behavioral GameTest methods in src/gametest/java/com/slimefun/fabric/SlimefunGameTest.java — new tests only, unique names, never modify existing tests.
+3. Update the pack description with what you implemented and any deviations.
+
+HARD RULES:
+- NEVER edit SlimefunMod.java, fabric.mod.json, slimefun.mixins.json, Mechanics.java — report wiring needs inside a ===NOTES=== block instead.
+- No hidden custom_data user-facing state. Vanilla-client rule applies.
+- Package com.slimefun.fabric, Minecraft 26.3 — copy exact API patterns from existing code (read similar classes first).
+
+CTX: AGENTS.md
+CTX: PARITY.md
+===END FILE===
+
+Now I understand the scope. The pack is `crystamaehistoria` (referred to as `crystamae-tiers` in the task). The remaining gaps are:
+1. stave slots beyond right-click
+2. spells tiers 2+
+
+Let me explore the existing code structure for this pack to understand what's already implemented.I can see the `crystamaehistoria` pack (referred to as `crystamae-tiers` in the task) has remaining gaps: "stave slots beyond right-click, spells tiers 2+". All 70 tier-1 spells are already implemented. Let me explore the existing pack structure to understand what's already there.
