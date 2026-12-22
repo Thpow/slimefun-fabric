@@ -6728,7 +6728,7 @@
       },
       "UU_CRAFTER": {
         "capacity": 50000,
-        "energy": 50000,
+        "energy": 1250,
         "speed": 1,
         "class": "UUCrafter"
       },
@@ -7542,6 +7542,528 @@
             },
             {
               "item": "BUCKET"
+            }
+          ]
+        }
+      ],
+      "UUCrafter": [
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "item": "COAL",
+              "count": 20
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "sf": "COPPER_DUST"
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 9
+            }
+          ],
+          "out": [
+            {
+              "item": "DIAMOND"
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 5
+            }
+          ],
+          "out": [
+            {
+              "item": "GOLD_ORE",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 5
+            }
+          ],
+          "out": [
+            {
+              "item": "IRON_ORE",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "item": "LAPIS_LAZULI",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 4
+            }
+          ],
+          "out": [
+            {
+              "item": "REDSTONE",
+              "count": 24
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "count": 5,
+              "sf": "TIN_DUST"
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 5
+            }
+          ],
+          "out": [
+            {
+              "item": "CHISELED_STONE_BRICKS",
+              "count": 48
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 5
+            }
+          ],
+          "out": [
+            {
+              "item": "CLAY_BALL",
+              "count": 48
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 4
+            }
+          ],
+          "out": [
+            {
+              "item": "GLASS",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 6
+            }
+          ],
+          "out": [
+            {
+              "item": "GLOWSTONE",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 2
+            }
+          ],
+          "out": [
+            {
+              "item": "GRASS_BLOCK",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "item": "MOSSY_COBBLESTONE",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 5
+            }
+          ],
+          "out": [
+            {
+              "item": "MYCELIUM",
+              "count": 24
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "item": "NETHERRACK",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 4
+            }
+          ],
+          "out": [
+            {
+              "item": "OBSIDIAN",
+              "count": 12
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 2
+            }
+          ],
+          "out": [
+            {
+              "item": "SANDSTONE",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 2
+            }
+          ],
+          "out": [
+            {
+              "item": "SNOW_BLOCK",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "STONE",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "OAK_LOG",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "item": "WHITE_WOOL",
+              "count": 12
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 4
+            }
+          ],
+          "out": [
+            {
+              "item": "BONE",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 6
+            }
+          ],
+          "out": [
+            {
+              "item": "CACTUS",
+              "count": 48
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 5
+            }
+          ],
+          "out": [
+            {
+              "item": "COCOA_BEANS",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 4
+            }
+          ],
+          "out": [
+            {
+              "item": "FEATHER",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 5
+            }
+          ],
+          "out": [
+            {
+              "item": "FLINT",
+              "count": 32
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 7
+            }
+          ],
+          "out": [
+            {
+              "item": "GUNPOWDER",
+              "count": 15
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 5
+            }
+          ],
+          "out": [
+            {
+              "item": "INK_SAC",
+              "count": 48
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "item": "LAVA_BUCKET"
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 2
+            }
+          ],
+          "out": [
+            {
+              "item": "WATER_BUCKET"
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "item": "SNOWBALL",
+              "count": 16
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 6
+            }
+          ],
+          "out": [
+            {
+              "item": "SUGAR_CANE",
+              "count": 48
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 3
+            }
+          ],
+          "out": [
+            {
+              "item": "VINE",
+              "count": 24
+            }
+          ]
+        },
+        {
+          "seconds": 20,
+          "in": [
+            {
+              "sf": "UU_MATTER",
+              "count": 4
+            }
+          ],
+          "out": [
+            {
+              "sf": "STICKY_RESIN"
             }
           ]
         }
