@@ -20119,43 +20119,43 @@
     "capacity": 1000,
     "energy": 10,
     "speed": 1,
-    "class": "GEOMiner"
+    "class": "QuarryStone"
    },
    "SUPREME_COAL_QUARRY": {
     "capacity": 1000,
     "energy": 10,
     "speed": 1,
-    "class": "GEOMiner"
+    "class": "QuarryCoal"
    },
    "SUPREME_IRON_QUARRY": {
     "capacity": 1000,
     "energy": 10,
     "speed": 1,
-    "class": "GEOMiner"
+    "class": "QuarryIron"
    },
    "SUPREME_GOLD_QUARRY": {
     "capacity": 1000,
     "energy": 10,
     "speed": 1,
-    "class": "GEOMiner"
+    "class": "QuarryGold"
    },
    "SUPREME_DIAMOND_QUARRY": {
     "capacity": 1000,
     "energy": 10,
     "speed": 1,
-    "class": "GEOMiner"
+    "class": "QuarryDiamond"
    },
    "SUPREME_THORNIUM_QUARRY": {
     "capacity": 1000,
     "energy": 10,
     "speed": 1,
-    "class": "GEOMiner"
+    "class": "QuarryThornium"
    },
    "SUPREME_SUPREME_NUGGETS_QUARRY": {
     "capacity": 1000,
     "energy": 10,
     "speed": 1,
-    "class": "GEOMiner"
+    "class": "QuarryNuggets"
    }
   },
   "generators": {
@@ -22079,6 +22079,299 @@
       {
        "sf": "PLASTIC_SHEET",
        "count": 64
+      }
+     ]
+    }
+   ],
+   "QuarryStone": [
+    {
+     "seconds": 1,
+     "passive": true,
+     "in": [],
+     "out": [
+      {
+       "count": 1,
+       "weight": 80,
+       "item": "COBBLESTONE"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "STONE"
+      }
+     ]
+    }
+   ],
+   "QuarryCoal": [
+    {
+     "seconds": 1,
+     "passive": true,
+     "in": [],
+     "out": [
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "COAL"
+      },
+      {
+       "count": 1,
+       "weight": 10,
+       "item": "MYCELIUM"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "GRAVEL"
+      },
+      {
+       "count": 1,
+       "weight": 10,
+       "item": "SAND"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "CLAY_BALL"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "SNOWBALL"
+      }
+     ]
+    }
+   ],
+   "QuarryIron": [
+    {
+     "seconds": 1,
+     "passive": true,
+     "in": [],
+     "out": [
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "IRON_INGOT"
+      },
+      {
+       "count": 1,
+       "weight": 10,
+       "item": "COPPER_INGOT"
+      },
+      {
+       "count": 1,
+       "weight": 10,
+       "item": "ICE"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "GRANITE"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "ANDESITE"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "DIORITE"
+      }
+     ]
+    }
+   ],
+   "QuarryGold": [
+    {
+     "seconds": 1,
+     "passive": true,
+     "in": [],
+     "out": [
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "GOLD_INGOT"
+      },
+      {
+       "count": 1,
+       "weight": 5,
+       "item": "GLOWSTONE_DUST"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "LAPIS_LAZULI"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "REDSTONE"
+      },
+      {
+       "count": 1,
+       "weight": 10,
+       "sf": "SULFATE"
+      },
+      {
+       "count": 1,
+       "weight": 5,
+       "sf": "BUCKET_OF_OIL"
+      },
+      {
+       "count": 1,
+       "weight": 10,
+       "item": "CLAY"
+      },
+      {
+       "count": 1,
+       "weight": 10,
+       "item": "SNOWBALL"
+      }
+     ]
+    }
+   ],
+   "QuarryDiamond": [
+    {
+     "seconds": 1,
+     "passive": true,
+     "in": [],
+     "out": [
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "DIAMOND"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "EMERALD"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "QUARTZ"
+      },
+      {
+       "count": 1,
+       "weight": 5,
+       "item": "OBSIDIAN"
+      },
+      {
+       "count": 1,
+       "weight": 5,
+       "item": "CRYING_OBSIDIAN"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "END_STONE"
+      },
+      {
+       "count": 1,
+       "weight": 5,
+       "item": "SEA_LANTERN"
+      },
+      {
+       "count": 1,
+       "weight": 5,
+       "item": "BLACKSTONE"
+      }
+     ]
+    }
+   ],
+   "QuarryThornium": [
+    {
+     "seconds": 1,
+     "passive": true,
+     "in": [],
+     "out": [
+      {
+       "count": 1,
+       "weight": 5,
+       "sf": "SUPREME_THORNIUM_BIT"
+      },
+      {
+       "count": 1,
+       "weight": 5,
+       "item": "NETHERITE_INGOT"
+      },
+      {
+       "count": 1,
+       "weight": 15,
+       "item": "IRON_BLOCK"
+      },
+      {
+       "count": 1,
+       "weight": 15,
+       "item": "COAL_BLOCK"
+      },
+      {
+       "count": 1,
+       "weight": 15,
+       "item": "LAPIS_BLOCK"
+      },
+      {
+       "count": 1,
+       "weight": 15,
+       "item": "QUARTZ_BLOCK"
+      },
+      {
+       "count": 1,
+       "weight": 15,
+       "item": "REDSTONE_BLOCK"
+      },
+      {
+       "count": 1,
+       "weight": 15,
+       "item": "GOLD_BLOCK"
+      }
+     ]
+    }
+   ],
+   "QuarryNuggets": [
+    {
+     "seconds": 1,
+     "passive": true,
+     "in": [],
+     "out": [
+      {
+       "count": 1,
+       "weight": 5,
+       "sf": "SUPREME_SUPREME_NUGGET"
+      },
+      {
+       "count": 1,
+       "weight": 5,
+       "item": "NETHERITE_BLOCK"
+      },
+      {
+       "count": 1,
+       "weight": 10,
+       "item": "EMERALD_BLOCK"
+      },
+      {
+       "count": 1,
+       "weight": 10,
+       "item": "DIAMOND_BLOCK"
+      },
+      {
+       "count": 1,
+       "weight": 10,
+       "sf": "SUPREME_THORNIUM_BIT"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "COAL_BLOCK"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "IRON_BLOCK"
+      },
+      {
+       "count": 1,
+       "weight": 20,
+       "item": "GOLD_BLOCK"
       }
      ]
     }

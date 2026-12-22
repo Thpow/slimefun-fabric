@@ -6239,4 +6239,32 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void supremeQuarryWeightedPassiveOutput(GameTestHelper helper) throws ReflectiveOperationException {
+        // upstream: quarries produce one weighted-random item per cycle with no input;
+        // stone quarry table is cobblestone 80 / stone 20 (config.yml quarry-custom-output)
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String id = "SUPREME_STONE_QUARRY";
+        var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickMachine",
+                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class, String.class,
+                com.slimefun.fabric.electric.Electric.MachineCfg.class);
+        tick.setAccessible(true);
+        storage.clearMachineState(id);
+        var state = storage.machineState(id);
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        helper.assertTrue(cfg != null, "quarry machineConfig");
+        for (int i = 0; i < 4; i++) {
+            tick.invoke(null, storage, level, id, id, cfg);
+        }
+        var outs = state.getListOrEmpty("out");
+        helper.assertTrue(!outs.isEmpty(), "passive quarry should produce within 2s of ticks");
+        var output = com.slimefun.fabric.electric.Electric.decodeStack(outs.getCompoundOrEmpty(0));
+        String outId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(output.getItem())
+                .getPath().toUpperCase(java.util.Locale.ROOT);
+        helper.assertTrue(outId.equals("COBBLESTONE") || outId.equals("STONE"),
+                "stone quarry output must be weighted table item, got " + outId);
+        helper.succeed();
+    }
+
 }
