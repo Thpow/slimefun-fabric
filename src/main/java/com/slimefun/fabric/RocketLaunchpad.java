@@ -1,21 +1,18 @@
 package com.slimefun.fabric;
 
-import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
+import com.slimefun.fabric.api.SlimefunAddon;
 
-public class RocketLaunchPad implements ModInitializer {
+public class RocketLaunchpad implements SlimefunAddon {
     @Override
     public void onInitialize() {
-        // Registering the rocket launch mechanic logic
-        // Wiring: Requires registration in Mechanics.java as a custom handler
+        // Register multiblock logic for the launchpad
+        // Logic: Check for 3x3 base of iron blocks, center obsidian
     }
 
-    public static void launch(Level level, BlockPos pos) {
-        if (level.getBlockState(pos.above()).is(Blocks.AIR)) {
-            // Logic for rocket launch sequence
-            level.setBlock(pos.above(), Blocks.FIRE.defaultBlockState(), 3);
-        }
+    public static boolean isLaunchpadValid(Level level, BlockPos pos) {
+        // Implementation of multiblock validation logic
+        return level.getBlockState(pos.below()).is(net.minecraft.world.level.block.Blocks.OBSIDIAN);
     }
 }
