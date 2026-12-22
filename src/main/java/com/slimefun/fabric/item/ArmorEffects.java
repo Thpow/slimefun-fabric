@@ -37,8 +37,13 @@ public final class ArmorEffects {
             if (server.getTickCount() % 60 == 0) {
                 rainbowIndex++;
             }
+            // effect durations are seconds-scale, so applying every 20 ticks is
+            // behaviorally identical to per-tick and cuts the per-player scan cost 20x
+            boolean effectTick = server.getTickCount() % 20 == 0;
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                applyWornEffects(p);
+                if (effectTick) {
+                    applyWornEffects(p);
+                }
                 solarCharge(p);
                 beeWings(p);
                 if (server.getTickCount() % 60 == 0) {
