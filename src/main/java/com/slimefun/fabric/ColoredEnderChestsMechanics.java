@@ -80,11 +80,10 @@ public final class ColoredEnderChestsMechanics implements ModInitializer {
         return true;
     }
 
-    private static final net.minecraft.world.item.Item[] WOOLS = {
-            Items.WHITE_WOOL, Items.ORANGE_WOOL, Items.MAGENTA_WOOL, Items.LIGHT_BLUE_WOOL,
-            Items.YELLOW_WOOL, Items.LIME_WOOL, Items.PINK_WOOL, Items.GRAY_WOOL,
-            Items.LIGHT_GRAY_WOOL, Items.CYAN_WOOL, Items.PURPLE_WOOL, Items.BLUE_WOOL,
-            Items.BROWN_WOOL, Items.GREEN_WOOL, Items.RED_WOOL, Items.BLACK_WOOL};
+    /** MC 26.3 consolidates colored items: wool by upstream dye index (0=white .. 15=black). */
+    private static net.minecraft.world.item.Item wool(int index) {
+        return Items.WOOL.pick(net.minecraft.world.item.DyeColor.byId(index));
+    }
 
     private static final String INDICATOR_TAG = "colored_ender_chest_indicator";
 
@@ -121,12 +120,13 @@ public final class ColoredEnderChestsMechanics implements ModInitializer {
             stand.setSilent(true);
             stand.setNoGravity(true);
             stand.setNoBasePlate(true);
-            stand.setSmall(true);
-            stand.setArms(true);
-            stand.setRightArmPose(new net.minecraft.world.entity.HumanoidArm.ArmPose(
-                    (float) Math.toRadians(345), 0F, 0F));
+            stand.setShowArms(true);
+            stand.getEntityData().set(ArmorStand.DATA_CLIENT_FLAGS,
+                    (byte) (stand.getEntityData().get(ArmorStand.DATA_CLIENT_FLAGS)
+                            | ArmorStand.CLIENT_FLAG_SMALL | ArmorStand.CLIENT_FLAG_MARKER));
+            stand.setRightArmPose(new net.minecraft.core.Rotations(345F, 0F, 0F));
             stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
-                    new ItemStack(WOOLS[colors[i]]));
+                    new ItemStack(wool(colors[i])));
             float yaw = switch (facing) {
                 case NORTH -> 180F;
                 case WEST -> 90F;
