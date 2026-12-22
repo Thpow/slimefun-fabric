@@ -740,6 +740,17 @@ public final class NetworksMechanics implements ModInitializer {
                 || state.getDestroySpeed(level, target) < 0) {
             return;
         }
+        // upstream: template slot 25 — when non-empty, only blocks matching the
+        // template item type are cut
+        var machineState = storage.machineState(level.dimension().identifier().toString() + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
+        var templateList = machineState.getListOrEmpty("in");
+        if (!templateList.isEmpty()) {
+            ItemStack template = com.slimefun.fabric.electric.Electric.decodeStack(
+                    templateList.getCompoundOrEmpty(0));
+            if (!template.isEmpty() && template.getItem() != state.getBlock().asItem()) {
+                return;
+            }
+        }
         var drops = net.minecraft.world.level.block.Block.getDrops(state, level, target,
                 level.getBlockEntity(target));
         if (drops.isEmpty()) {
@@ -772,6 +783,25 @@ public final class NetworksMechanics implements ModInitializer {
         // pull one placeable block item out of the network. Deviation: probing is
         // limited to common building blocks — scanning the full item registry every
         // tick is too expensive, and upstream's template GUI is not ported.
+        // upstream template slot: when set, place exactly the template block type
+        var machineState = storage.machineState(level.dimension().identifier().toString()
+                + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
+        var templateList = machineState.getListOrEmpty("in");
+        if (!templateList.isEmpty()) {
+            ItemStack template = com.slimefun.fabric.electric.Electric.decodeStack(
+                    templateList.getCompoundOrEmpty(0));
+            if (!template.isEmpty()) {
+                var block = net.minecraft.world.level.block.Block.byItem(template.getItem());
+                if (block != net.minecraft.world.level.block.Blocks.AIR) {
+                    ItemStack fetched = networkExtract(storage, level, scan,
+                            new ItemStack(template.getItem()), 1);
+                    if (!fetched.isEmpty()) {
+                        level.setBlock(target, block.defaultBlockState(), 3);
+                    }
+                }
+                return;
+            }
+        }
         for (net.minecraft.world.level.block.Block block : PLACER_PROBE) {
             ItemStack probe = new ItemStack(block.asItem());
             ItemStack fetched = networkExtract(storage, level, scan, probe, 1);
