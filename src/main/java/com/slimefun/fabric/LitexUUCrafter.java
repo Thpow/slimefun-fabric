@@ -85,7 +85,7 @@ public final class LitexUUCrafter implements net.fabricmc.api.ModInitializer {
         add("STICKY_RESIN", 1, "x x   x x");
     }
 
-    private LitexUUCrafter() {}
+    public LitexUUCrafter() {}
 
     // ---------------- container ----------------
 
@@ -127,7 +127,7 @@ public final class LitexUUCrafter implements net.fabricmc.api.ModInitializer {
         }
     }
 
-    static void open(ServerPlayer player, Level level, BlockPos pos) {
+    public static void open(ServerPlayer player, Level level, BlockPos pos) {
         String key = level.dimension().identifier().toString() + ";"
                 + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
         SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());

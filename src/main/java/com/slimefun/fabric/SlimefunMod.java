@@ -1,6 +1,7 @@
 package com.slimefun.fabric;
 
 import com.slimefun.fabric.api.SlimefunAddon;
+import net.minecraft.core.BlockPos;
 import com.slimefun.fabric.api.SlimefunAddonRegistry;
 import com.slimefun.fabric.crafting.AncientAltar;
 import com.slimefun.fabric.crafting.Machines;
@@ -213,6 +214,19 @@ public final class SlimefunMod implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(
                 server -> {
                     SlimefunItems.registryAccess = server.registryAccess();
+                    // one-shot showcase map generation: -Dslimefun.showcase=true on a
+                    // fresh flat world builds the exhibition platform at spawn; the
+                    // marker block prevents rebuilds on later starts
+                    if (Boolean.getBoolean("slimefun.showcase")
+                            && server.getClass().getSimpleName().contains("GameTest") == false
+                            && !Boolean.getBoolean("slimefun.gametest")) {
+                        var ov = server.overworld();
+                        BlockPos marker = new BlockPos(0, 63, 0);
+                        if (!ov.getBlockState(marker).is(net.minecraft.world.level.block.Blocks.BEDROCK)) {
+                            ShowcaseBuilder.build(ov);
+                            ov.setBlockAndUpdate(marker, net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState());
+                        }
+                    }
                     if (server.getClass().getSimpleName().equals("GameTestServer") || Boolean.getBoolean("slimefun.gametest")) {
                         // test harness only: natural mob spawning counts scale with entity
                         // accumulation across parallel test structures and starve the tick

@@ -14,6 +14,10 @@ loom {
 			// JDK 25.0.2 G1GC crashes (EXCEPTION_ACCESS_VIOLATION in GC
 			// threads) on this machine — ParallelGC is the workaround.
 			vmArg "-XX:+UseParallelGC"
+			// -Pshowcase generates the exhibition platform once at server start
+			if (project.hasProperty("showcase")) {
+				vmArg "-Dslimefun.showcase=true"
+			}
 		}
 		gametest {
 			vmArg "-XX:+UseParallelGC"

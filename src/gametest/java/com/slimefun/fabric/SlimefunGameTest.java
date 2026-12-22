@@ -4299,6 +4299,10 @@ public final class SlimefunGameTest {
         storage.putBlock(dim, chamberPos.getX(), chamberPos.getY(), chamberPos.getZ(), "MOB_SIMULATION_CHAMBER");
         storage.putBlock(dim, capPos.getX(), capPos.getY(), capPos.getZ(), "SMALL_CAPACITOR");
         storage.setCharge(capKey, 100000);
+        // energy only flows in networks with a regulator core — place one adjacent
+        BlockPos regPos = helper.absolutePos(new BlockPos(1, 1, 0));
+        level.setBlockAndUpdate(regPos, Blocks.DISPENSER.defaultBlockState());
+        storage.putBlock(dim, regPos.getX(), regPos.getY(), regPos.getZ(), "ENERGY_REGULATOR");
         storage.clearMachineState(chamberKey);
         // insert a zombie card into the persisted menu card slot (37)
         var state = storage.machineState(chamberKey);
@@ -4375,7 +4379,7 @@ public final class SlimefunGameTest {
                 id + " wrong output: " + outputId + " x" + output.getCount());
     }
 
-    @GameTest(template = "slimefun:empty")
+    @GameTest
     public void uuCrafterShapedCraft(GameTestHelper helper) {
         var level = helper.getLevel();
         var storage = SlimefunStorage.get(level.getServer());
