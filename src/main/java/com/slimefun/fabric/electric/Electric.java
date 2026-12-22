@@ -285,7 +285,12 @@ public final class Electric {
                 return net.minecraft.world.InteractionResult.PASS;
             }
             String id = com.slimefun.fabric.SlimefunBlocks.idAt(level, hit.getBlockPos());
-            if (id != null && (MACHINES.containsKey(id) || GENERATORS.containsKey(id) || CAPACITORS.containsKey(id))) {
+            // CT_ROCKET_LAUNCHER is a machine for energy accounting, but its click
+            // interaction is the rocket-launch countdown in ClayTechRockets — opening
+            // the generic machine menu here would swallow the click (returns FAIL,
+            // which halts the UseBlockCallback chain before the rocket handler).
+            if (id != null && !"CT_ROCKET_LAUNCHER".equals(id)
+                    && (MACHINES.containsKey(id) || GENERATORS.containsKey(id) || CAPACITORS.containsKey(id))) {
                 String key = posKey(dimKey(level), hit.getBlockPos());
                 var def = SlimefunItems.get(id);
                 String title = def != null ? def.name().getString() : id;
