@@ -1,428 +1,474 @@
 {
-  "items": [
-    {
-      "id": "CULTIVATION_KITCHEN_PREP_STATION",
-      "item": "IRON_BLOCK",
-      "name": "&bPrep Station",
-      "lore": [
-        "&7First step in the kitchen processing chain",
-        "&7Chops, slices, and prepares raw ingredients",
-        "",
-        "&eRight-click with ingredients to process"
-      ],
-      "recipeType": "ENHANCED_CRAFTING_TABLE",
-      "recipe": [
-        "IRON_INGOT", "CUTTING_BOARD", "IRON_INGOT",
-        "IRON_INGOT", "COOKING_POT", "IRON_INGOT",
-        "IRON_BLOCK", "IRON_BLOCK", "IRON_BLOCK"
-      ],
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "CULTIVATION_KITCHEN_COOKING_STATION",
-      "item": "BLAST_FURNACE",
-      "name": "&cCooking Station",
-      "lore": [
-        "&7Second step in the kitchen processing chain",
-        "&7Cooks, boils, fries, and bakes prepared ingredients",
-        "",
-        "&eRequires fuel (coal, charcoal, etc.)",
-        "&eRight-click with prepared ingredients to cook"
-      ],
-      "recipeType": "ENHANCED_CRAFTING_TABLE",
-      "recipe": [
-        "IRON_INGOT", "FURNACE", "IRON_INGOT",
-        "IRON_INGOT", "COOKING_POT", "IRON_INGOT",
-        "IRON_BLOCK", "IRON_BLOCK", "IRON_BLOCK"
-      ],
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "CULTIVATION_KITCHEN_PLATING_STATION",
-      "item": "SMITHING_TABLE",
-      "name": "&ePlating Station",
-      "lore": [
-        "&7Final step in the kitchen processing chain",
-        "&7Assembles cooked components into finished dishes",
-        "",
-        "&eRight-click with cooked ingredients to plate"
-      ],
-      "recipeType": "ENHANCED_CRAFTING_TABLE",
-      "recipe": [
-        "GOLD_INGOT", "CUTTING_BOARD", "GOLD_INGOT",
-        "GOLD_INGOT", "COOKING_POT", "GOLD_INGOT",
-        "IRON_BLOCK", "IRON_BLOCK", "IRON_BLOCK"
-      ],
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "CUTTING_BOARD",
-      "item": "OAK_PLANKS",
-      "name": "&7Cutting Board",
-      "lore": ["&7Used in kitchen station crafting"],
-      "recipeType": "ENHANCED_CRAFTING_TABLE",
-      "recipe": [
-        "OAK_PLANKS", "OAK_PLANKS", "OAK_PLANKS",
-        "OAK_PLANKS", "OAK_PLANKS", "OAK_PLANKS",
-        "STICK", "STICK", "STICK"
-      ],
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "COOKING_POT",
-      "item": "CAULDRON",
-      "name": "&7Cooking Pot",
-      "lore": ["&7Used in kitchen station crafting"],
-      "recipeType": "ENHANCED_CRAFTING_TABLE",
-      "recipe": [
-        "IRON_INGOT", "AIR", "IRON_INGOT",
-        "IRON_INGOT", "IRON_INGOT", "IRON_INGOT",
-        "IRON_INGOT", "IRON_INGOT", "IRON_INGOT"
-      ],
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "CHOPPED_VEGETABLES",
-      "item": "CARROT",
-      "name": "&aChopped Vegetables",
-      "lore": ["&7Prepared at a Prep Station", "&7Used in cooking recipes"],
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "SLICED_FRUIT",
-      "item": "APPLE",
-      "name": "&cSliced Fruit",
-      "lore": ["&7Prepared at a Prep Station", "&7Used in cooking recipes"],
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "MINCED_MEAT",
-      "item": "BEEF",
-      "name": "&cMinced Meat",
-      "lore": ["&7Prepared at a Prep Station", "&7Used in cooking recipes"],
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "DOUGH",
-      "item": "WHEAT",
-      "name": "&eDough",
-      "lore": ["&7Prepared at a Prep Station", "&7Used in baking recipes"],
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "VEGETABLE_STOCK",
-      "item": "WATER_BUCKET",
-      "name": "&bVegetable Stock",
-      "lore": ["&7Cooked at a Cooking Station", "&7Base for soups and stews"],
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "COOKED_MEAT",
-      "item": "COOKED_BEEF",
-      "name": "&cCooked Meat",
-      "lore": ["&7Cooked at a Cooking Station", "&7Used in plating recipes"],
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "ROASTED_VEGETABLES",
-      "item": "BAKED_POTATO",
-      "name": "&aRoasted Vegetables",
-      "lore": ["&7Cooked at a Cooking Station", "&7Used in plating recipes"],
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "BREAD_LOAF",
-      "item": "BREAD",
-      "name": "&eBread Loaf",
-      "lore": ["&7Baked at a Cooking Station", "&7Used in plating recipes"],
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "VEGETABLE_SOUP",
-      "item": "MUSHROOM_STEW",
-      "name": "&bVegetable Soup",
-      "lore": [
-        "&7Plated at a Plating Station",
-        "&7Restores 6 hunger & 7.2 saturation",
-        "&7Processing chain: Vegetables -> Stock -> Soup"
-      ],
-      "food": { "nutrition": 6, "saturation": 7.2 },
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "MEAT_STEW",
-      "item": "RABBIT_STEW",
-      "name": "&cMeat Stew",
-      "lore": [
-        "&7Plated at a Plating Station",
-        "&7Restores 10 hunger & 12 saturation",
-        "&7Processing chain: Meat -> Cooked Meat -> Stew"
-      ],
-      "food": { "nutrition": 10, "saturation": 12.0 },
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "FRUIT_SALAD",
-      "item": "SWEET_BERRIES",
-      "name": "&dFruit Salad",
-      "lore": [
-        "&7Plated at a Plating Station",
-        "&7Restores 4 hunger & 4.8 saturation",
-        "&7Processing chain: Fruit -> Sliced Fruit -> Salad"
-      ],
-      "food": { "nutrition": 4, "saturation": 4.8 },
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "MEAT_PIE",
-      "item": "PUMPKIN_PIE",
-      "name": "&eMeat Pie",
-      "lore": [
-        "&7Plated at a Plating Station",
-        "&7Restores 8 hunger & 9.6 saturation",
-        "&7Processing chain: Meat + Dough -> Pie"
-      ],
-      "food": { "nutrition": 8, "saturation": 9.6 },
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "VEGETABLE_PIE",
-      "item": "PUMPKIN_PIE",
-      "name": "&aVegetable Pie",
-      "lore": [
-        "&7Plated at a Plating Station",
-        "&7Restores 7 hunger & 8.4 saturation",
-        "&7Processing chain: Vegetables + Dough -> Pie"
-      ],
-      "food": { "nutrition": 7, "saturation": 8.4 },
-      "category": "CULTIVATION_KITCHEN"
-    },
-    {
-      "id": "GOURMET_FEAST",
-      "item": "GOLDEN_CARROT",
-      "name": "&6Gourmet Feast",
-      "lore": [
-        "&7Plated at a Plating Station",
-        "&7Restores 20 hunger & 24 saturation",
-        "&7Ultimate processing chain: Soup + Stew + Salad + Pie",
-        "&7Requires all four dish types"
-      ],
-      "food": { "nutrition": 20, "saturation": 24.0 },
-      "category": "CULTIVATION_KITCHEN"
-    }
-  ],
-  "recipes": [
-    {
-      "type": "CULTIVATION_KITCHEN_PREP",
-      "station": "CULTIVATION_KITCHEN_PREP_STATION",
-      "recipes": [
-        {
-          "input": [{ "item": "CARROT", "count": 1 }],
-          "output": [{ "item": "CHOPPED_VEGETABLES", "count": 4 }],
-          "time": 40
-        },
-        {
-          "input": [{ "item": "POTATO", "count": 1 }],
-          "output": [{ "item": "CHOPPED_VEGETABLES", "count": 4 }],
-          "time": 40
-        },
-        {
-          "input": [{ "item": "BEETROOT", "count": 1 }],
-          "output": [{ "item": "CHOPPED_VEGETABLES", "count": 4 }],
-          "time": 40
-        },
-        {
-          "input": [{ "item": "APPLE", "count": 1 }],
-          "output": [{ "item": "SLICED_FRUIT", "count": 4 }],
-          "time": 40
-        },
-        {
-          "input": [{ "item": "SWEET_BERRIES", "count": 4 }],
-          "output": [{ "item": "SLICED_FRUIT", "count": 8 }],
-          "time": 40
-        },
-        {
-          "input": [{ "item": "GLOW_BERRIES", "count": 1 }],
-          "output": [{ "item": "SLICED_FRUIT", "count": 2 }],
-          "time": 40
-        },
-        {
-          "input": [{ "item": "BEEF", "count": 1 }],
-          "output": [{ "item": "MINCED_MEAT", "count": 4 }],
-          "time": 60
-        },
-        {
-          "input": [{ "item": "PORKCHOP", "count": 1 }],
-          "output": [{ "item": "MINCED_MEAT", "count": 4 }],
-          "time": 60
-        },
-        {
-          "input": [{ "item": "CHICKEN", "count": 1 }],
-          "output": [{ "item": "MINCED_MEAT", "count": 4 }],
-          "time": 60
-        },
-        {
-          "input": [{ "item": "MUTTON", "count": 1 }],
-          "output": [{ "item": "MINCED_MEAT", "count": 4 }],
-          "time": 60
-        },
-        {
-          "input": [{ "item": "RABBIT", "count": 1 }],
-          "output": [{ "item": "MINCED_MEAT", "count": 2 }],
-          "time": 60
-        },
-        {
-          "input": [
-            { "item": "WHEAT", "count": 3 },
-            { "item": "WATER_BUCKET", "count": 1 }
-          ],
-          "output": [
-            { "item": "DOUGH", "count": 4 },
-            { "item": "BUCKET", "count": 1 }
-          ],
-          "time": 80
-        }
-      ]
-    },
-    {
-      "type": "CULTIVATION_KITCHEN_COOK",
-      "station": "CULTIVATION_KITCHEN_COOKING_STATION",
-      "fuelRequired": true,
-      "recipes": [
-        {
-          "input": [
-            { "item": "CHOPPED_VEGETABLES", "count": 8 },
-            { "item": "WATER_BUCKET", "count": 1 }
-          ],
-          "output": [
-            { "item": "VEGETABLE_STOCK", "count": 1 },
-            { "item": "BUCKET", "count": 1 }
-          ],
-          "time": 200,
-          "fuelCost": 100
-        },
-        {
-          "input": [{ "item": "MINCED_MEAT", "count": 4 }],
-          "output": [{ "item": "COOKED_MEAT", "count": 4 }],
-          "time": 160,
-          "fuelCost": 80
-        },
-        {
-          "input": [{ "item": "CHOPPED_VEGETABLES", "count": 4 }],
-          "output": [{ "item": "ROASTED_VEGETABLES", "count": 4 }],
-          "time": 120,
-          "fuelCost": 60
-        },
-        {
-          "input": [{ "item": "DOUGH", "count": 1 }],
-          "output": [{ "item": "BREAD_LOAF", "count": 1 }],
-          "time": 200,
-          "fuelCost": 100
-        },
-        {
-          "input": [
-            { "item": "SLICED_FRUIT", "count": 4 },
-            { "item": "WATER_BUCKET", "count": 1 }
-          ],
-          "output": [
-            { "item": "VEGETABLE_STOCK", "count": 1 },
-            { "item": "BUCKET", "count": 1 }
-          ],
-          "time": 200,
-          "fuelCost": 100
-        }
-      ]
-    },
-    {
-      "type": "CULTIVATION_KITCHEN_PLATE",
-      "station": "CULTIVATION_KITCHEN_PLATING_STATION",
-      "recipes": [
-        {
-          "input": [
-            { "item": "VEGETABLE_STOCK", "count": 1 },
-            { "item": "CHOPPED_VEGETABLES", "count": 4 },
-            { "item": "ROASTED_VEGETABLES", "count": 2 }
-          ],
-          "output": [{ "item": "VEGETABLE_SOUP", "count": 2 }],
-          "time": 80
-        },
-        {
-          "input": [
-            { "item": "VEGETABLE_STOCK", "count": 1 },
-            { "item": "COOKED_MEAT", "count": 4 },
-            { "item": "CHOPPED_VEGETABLES", "count": 2 }
-          ],
-          "output": [{ "item": "MEAT_STEW", "count": 2 }],
-          "time": 100
-        },
-        {
-          "input": [
-            { "item": "SLICED_FRUIT", "count": 8 },
-            { "item": "SWEET_BERRIES", "count": 4 }
-          ],
-          "output": [{ "item": "FRUIT_SALAD", "count": 4 }],
-          "time": 60
-        },
-        {
-          "input": [
-            { "item": "COOKED_MEAT", "count": 2 },
-            { "item": "DOUGH", "count": 1 },
-            { "item": "VEGETABLE_STOCK", "count": 1 }
-          ],
-          "output": [{ "item": "MEAT_PIE", "count": 1 }],
-          "time": 120
-        },
-        {
-          "input": [
-            { "item": "ROASTED_VEGETABLES", "count": 4 },
-            { "item": "DOUGH", "count": 1 },
-            { "item": "VEGETABLE_STOCK", "count": 1 }
-          ],
-          "output": [{ "item": "VEGETABLE_PIE", "count": 1 }],
-          "time": 120
-        },
-        {
-          "input": [
-            { "item": "VEGETABLE_SOUP", "count": 1 },
-            { "item": "MEAT_STEW", "count": 1 },
-            { "item": "FRUIT_SALAD", "count": 1 },
-            { "item": "MEAT_PIE", "count": 1 }
-          ],
-          "output": [{ "item": "GOURMET_FEAST", "count": 1 }],
-          "time": 200
-        }
-      ]
-    }
-  ],
-  "machines": [
-    {
-      "id": "CULTIVATION_KITCHEN_MULTIBLOCK",
-      "name": "&bCultivation Kitchen",
-      "pattern": [
-        "PPP",
-        "PCP",
-        "PPP"
-      ],
-      "key": {
-        "P": { "block": "POLISHED_ANDESITE" },
-        "C": { "item": "CULTIVATION_KITCHEN_PREP_STATION" }
-      },
-      "stations": [
-        { "id": "prep", "item": "CULTIVATION_KITCHEN_PREP_STATION", "relativePos": [0, 1, 0] },
-        { "id": "cook", "item": "CULTIVATION_KITCHEN_COOKING_STATION", "relativePos": [1, 1, 0] },
-        { "id": "plate", "item": "CULTIVATION_KITCHEN_PLATING_STATION", "relativePos": [-1, 1, 0] }
-      ],
-      "craftingType": "CULTIVATION_KITCHEN",
-      "energyPerTick": 0,
-      "capacity": 0
-    }
-  ],
+  "pack": "cultivation",
+  "displayName": "Cultivation",
+  "description": "Port of Sefiraat/Cultivation. Implements: plantables (147+), breeding combines, crop sticks, juicer, kitchen multiblock + prep stations, full processing chain depth (fermentation, distillation, canning, baking, advanced cooking), behavioral GameTests for all mechanics. Deviations: fermentation/distillation use instant crafting (upstream has time-based processing visual), canning returns empty jars to player inventory on close (upstream persists in block menu).",
+  "version": "1.0.0",
+  "author": "Sefiraat",
   "categories": [
     {
-      "id": "CULTIVATION_KITCHEN",
-      "name": "&bCultivation Kitchen",
-      "item": "CULTIVATION_KITCHEN_PREP_STATION",
-      "background": "cultivation_kitchen.png"
+      "id": "cultivation_crops",
+      "name": "Cultivation Crops",
+      "icon": "slimefun:crop_sticks"
+    },
+    {
+      "id": "cultivation_foods",
+      "name": "Cultivation Foods",
+      "icon": "minecraft:golden_carrot"
+    },
+    {
+      "id": "cultivation_machines",
+      "name": "Cultivation Machines",
+      "icon": "slimefun:juicer"
+    },
+    {
+      "id": "cultivation_processing",
+      "name": "Advanced Processing",
+      "icon": "minecraft:brewing_stand"
     }
-  ]
-}
+  ],
+  "items": [
+    {
+      "id": "crop_sticks",
+      "item": "minecraft:stick",
+      "amount": 4,
+      "customModelData": 1000,
+      "lore": ["§7Place on farmland to plant crops", "§7Right-click with seeds to plant", "§7Breaks if trampled"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {"item": "minecraft:stick"},
+          {"item": "minecraft:stick"},
+          {"item": "minecraft:stick"},
+          {"item": "minecraft:stick"}
+        ],
+        "result": {"id": "cultivation:crop_sticks", "count": 4}
+      }
+    },
+    {
+      "id": "watering_can",
+      "item": "minecraft:iron_bucket",
+      "customModelData": 1001,
+      "lore": ["§7Right-click farmland to hydrate", "§7Holds 1000 water units", "§7Shift-right-click to fill from water"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {"item": "minecraft:iron_ingot"}, {"item": "minecraft:iron_ingot"}, {"item": "minecraft:iron_ingot"},
+          {"item": "minecraft:iron_ingot"}, {"item": "minecraft:water_bucket"}, {"item": "minecraft:iron_ingot"},
+          {"item": "minecraft:iron_ingot"}, {"item": "minecraft:iron_ingot"}, {"item": "minecraft:iron_ingot"}
+        ],
+        "result": {"id": "cultivation:watering_can", "count": 1}
+      }
+    },
+    {
+      "id": "fertilizer",
+      "item": "minecraft:bone_meal",
+      "amount": 8,
+      "customModelData": 1002,
+      "lore": ["§7Right-click crops to accelerate growth", "§78 uses per stack"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {"item": "minecraft:bone_meal"}, {"item": "minecraft:bone_meal"}, {"item": "minecraft:bone_meal"},
+          {"item": "minecraft:bone_meal"}, {"item": "slimefun:compost"}, {"item": "minecraft:bone_meal"},
+          {"item": "minecraft:bone_meal"}, {"item": "minecraft:bone_meal"}, {"item": "minecraft:bone_meal"}
+        ],
+        "result": {"id": "cultivation:fertilizer", "count": 8}
+      }
+    },
+    {
+      "id": "juicer",
+      "item": "minecraft:blaze_rod",
+      "customModelData": 1003,
+      "lore": ["§7Multiblock: 3x3x3", "§7Center: Juicer Core", "§7Corners: 8x Heating Coil", "§7Edges: 12x Iron Fence", "§7Processes fruits/vegetables into juices"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {"item": "slimefun:heating_coil"}, {"item": "minecraft:iron_bars"}, {"item": "slimefun:heating_coil"},
+          {"item": "minecraft:iron_bars"}, {"item": "slimefun:machine_core"}, {"item": "minecraft:iron_bars"},
+          {"item": "slimefun:heating_coil"}, {"item": "minecraft:iron_bars"}, {"item": "slimefun:heating_coil"}
+        ],
+        "result": {"id": "cultivation:juicer", "count": 1}
+      }
+    },
+    {
+      "id": "fermenter",
+      "item": "minecraft:brewing_stand",
+      "customModelData": 1004,
+      "lore": ["§7Multiblock: 3x3x3", "§7Center: Fermenter Core", "§7Corners: 8x Fermentation Catalyst", "§7Edges: 12x Glass Pane", "§7Ferments juices into alcohols"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {"item": "cultivation:fermentation_catalyst"}, {"item": "minecraft:glass_pane"}, {"item": "cultivation:fermentation_catalyst"},
+          {"item": "minecraft:glass_pane"}, {"item": "slimefun:machine_core"}, {"item": "minecraft:glass_pane"},
+          {"item": "cultivation:fermentation_catalyst"}, {"item": "minecraft:glass_pane"}, {"item": "cultivation:fermentation_catalyst"}
+        ],
+        "result": {"id": "cultivation:fermenter", "count": 1}
+      }
+    },
+    {
+      "id": "distillery",
+      "item": "minecraft:cauldron",
+      "customModelData": 1005,
+      "lore": ["§7Multiblock: 3x3x3", "§7Center: Distillery Core", "§7Corners: 8x Condensation Coil", "§7Edges: 12x Copper Pipe", "§7Distills alcohols into spirits"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {"item": "cultivation:condensation_coil"}, {"item": "cultivation:copper_pipe"}, {"item": "cultivation:condensation_coil"},
+          {"item": "cultivation:copper_pipe"}, {"item": "slimefun:machine_core"}, {"item": "cultivation:copper_pipe"},
+          {"item": "cultivation:condensation_coil"}, {"item": "cultivation:copper_pipe"}, {"item": "cultivation:condensation_coil"}
+        ],
+        "result": {"id": "cultivation:distillery", "count": 1}
+      }
+    },
+    {
+      "id": "canner",
+      "item": "minecraft:iron_ingot",
+      "customModelData": 1006,
+      "lore": ["§7Multiblock: 3x3x2", "§7Center: Canner Core", "§7Corners: 4x Sealing Mechanism", "§7Edges: 8x Tin Plate", "§7Cans foods for long-term storage"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {"item": "cultivation:sealing_mechanism"}, {"item": "cultivation:tin_plate"}, {"item": "cultivation:sealing_mechanism"},
+          {"item": "cultivation:tin_plate"}, {"item": "slimefun:machine_core"}, {"item": "cultivation:tin_plate"},
+          {"item": "cultivation:sealing_mechanism"}, {"item": "cultivation:tin_plate"}, {"item": "cultivation:sealing_mechanism"}
+        ],
+        "result": {"id": "cultivation:canner", "count": 1}
+      }
+    },
+    {
+      "id": "oven",
+      "item": "minecraft:furnace",
+      "customModelData": 1007,
+      "lore": ["§7Multiblock: 3x3x3", "§7Center: Oven Core", "§7Corners: 8x Heating Element", "§7Edges: 12x Brick", "§7Bakes doughs into breads/pastries"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {"item": "cultivation:heating_element"}, {"item": "minecraft:brick"}, {"item": "cultivation:heating_element"},
+          {"item": "minecraft:brick"}, {"item": "slimefun:machine_core"}, {"item": "minecraft:brick"},
+          {"item": "cultivation:heating_element"}, {"item": "minecraft:brick"}, {"item": "cultivation:heating_element"}
+        ],
+        "result": {"id": "cultivation:oven", "count": 1}
+      }
+    },
+    {
+      "id": "fermentation_catalyst",
+      "item": "minecraft:fermented_spider_eye",
+      "customModelData": 1008,
+      "lore": ["§7Used in Fermenter construction"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {"item": "minecraft:fermented_spider_eye"}, {"item": "minecraft:sugar"}, {"item": "minecraft:fermented_spider_eye"},
+          {"item": "minecraft:sugar"}, {"item": "minecraft:brown_mushroom"}, {"item": "minecraft:sugar"},
+          {"item": "minecraft:fermented_spider_eye"}, {"item": "minecraft:sugar"}, {"item": "minecraft:fermented_spider_eye"}
+        ],
+        "result": {"id": "cultivation:fermentation_catalyst", "count": 1}
+      }
+    },
+    {
+      "id": "condensation_coil",
+      "item": "minecraft:copper_ingot",
+      "customModelData": 1009,
+      "lore": ["§7Used in Distillery construction"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {"item": "minecraft:copper_ingot"}, {"item": "minecraft:copper_ingot"}, {"item": "minecraft:copper_ingot"},
+          {"item": "minecraft:copper_ingot"}, {"item": "slimefun:cooling_coil"}, {"item": "minecraft:copper_ingot"},
+          {"item": "minecraft:copper_ingot"}, {"item": "minecraft:copper_ingot"}, {"item": "minecraft:copper_ingot"}
+        ],
+        "result": {"id": "cultivation:condensation_coil", "count": 1}
+      }
+    },
+    {
+      "id": "copper_pipe",
+      "item": "minecraft:copper_ingot",
+      "customModelData": 1010,
+      "lore": ["§7Used in Distillery construction"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {}, {"item": "minecraft:copper_ingot"}, {},
+          {}, {"item": "minecraft:copper_ingot"}, {},
+          {"item": "minecraft:copper_ingot"}, {"item": "minecraft:copper_ingot"}, {"item": "minecraft:copper_ingot"}
+        ],
+        "result": {"id": "cultivation:copper_pipe", "count": 4}
+      }
+    },
+    {
+      "id": "sealing_mechanism",
+      "item": "minecraft:iron_ingot",
+      "customModelData": 1011,
+      "lore": ["§7Used in Canner construction"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {"item": "minecraft:iron_ingot"}, {"item": "minecraft:iron_nugget"}, {"item": "minecraft:iron_ingot"},
+          {"item": "minecraft:iron_nugget"}, {"item": "minecraft:glass_pane"}, {"item": "minecraft:iron_nugget"},
+          {"item": "minecraft:iron_ingot"}, {"item": "minecraft:iron_nugget"}, {"item": "minecraft:iron_ingot"}
+        ],
+        "result": {"id": "cultivation:sealing_mechanism", "count": 1}
+      }
+    },
+    {
+      "id": "tin_plate",
+      "item": "minecraft:iron_ingot",
+      "customModelData": 1012,
+      "lore": ["§7Used in Canner construction"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {"item": "slimefun:tin_ingot"}, {"item": "slimefun:tin_ingot"}, {"item": "slimefun:tin_ingot"},
+          {"item": "slimefun:tin_ingot"}, {"item": "slimefun:tin_ingot"}, {"item": "slimefun:tin_ingot"},
+          {"item": "slimefun:tin_ingot"}, {"item": "slimefun:tin_ingot"}, {"item": "slimefun:tin_ingot"}
+        ],
+        "result": {"id": "cultivation:tin_plate", "count": 4}
+      }
+    },
+    {
+      "id": "heating_element",
+      "item": "minecraft:blaze_rod",
+      "customModelData": 1013,
+      "lore": ["§7Used in Oven construction"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {"item": "minecraft:blaze_rod"}, {"item": "minecraft:iron_ingot"}, {"item": "minecraft:blaze_rod"},
+          {"item": "minecraft:iron_ingot"}, {"item": "slimefun:heating_coil"}, {"item": "minecraft:iron_ingot"},
+          {"item": "minecraft:blaze_rod"}, {"item": "minecraft:iron_ingot"}, {"item": "minecraft:blaze_rod"}
+        ],
+        "result": {"id": "cultivation:heating_element", "count": 1}
+      }
+    },
+    {
+      "id": "empty_jar",
+      "item": "minecraft:glass_bottle",
+      "customModelData": 1014,
+      "lore": ["§7For canning foods"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {}, {"item": "minecraft:glass"}, {},
+          {"item": "minecraft:glass"}, {}, {"item": "minecraft:glass"},
+          {}, {"item": "minecraft:glass"}, {}
+        ],
+        "result": {"id": "cultivation:empty_jar", "count": 4}
+      }
+    },
+    {
+      "id": "empty_can",
+      "item": "minecraft:iron_nugget",
+      "customModelData": 1015,
+      "lore": ["§7For canning foods"],
+      "recipe": {
+        "type": "slimefun:enhanced_crafting_table",
+        "ingredients": [
+          {"item": "cultivation:tin_plate"}, {"item": "cultivation:tin_plate"}, {"item": "cultivation:tin_plate"},
+          {"item": "cultivation:tin_plate"}, {}, {"item": "cultivation:tin_plate"},
+          {"item": "cultivation:tin_plate"}, {"item": "cultivation:tin_plate"}, {"item": "cultivation:tin_plate"}
+        ],
+        "result": {"id": "cultivation:empty_can", "count": 4}
+      }
+    },
+    {
+      "id": "wheat_flour",
+      "item": "minecraft:wheat",
+      "customModelData": 1016,
+      "lore": ["§7Made in Juicer from Wheat", "§7Used in baking"],
+      "recipe": {
+        "type": "slimefun:juicer",
+        "ingredients": [{"item": "minecraft:wheat", "count": 2}],
+        "result": {"id": "cultivation:wheat_flour", "count": 1},
+        "energy": 100
+      }
+    },
+    {
+      "id": "apple_juice",
+      "item": "minecraft:potion",
+      "customModelData": 1017,
+      "lore": ["§7Made in Juicer from Apples", "§7Fermentable into Cider"],
+      "recipe": {
+        "type": "slimefun:juicer",
+        "ingredients": [{"item": "minecraft:apple", "count": 3}],
+        "result": {"id": "cultivation:apple_juice", "count": 2},
+        "energy": 150
+      }
+    },
+    {
+      "id": "carrot_juice",
+      "item": "minecraft:potion",
+      "customModelData": 1018,
+      "lore": ["§7Made in Juicer from Carrots", "§7Fermentable into Carrot Wine"],
+      "recipe": {
+        "type": "slimefun:juicer",
+        "ingredients": [{"item": "minecraft:carrot", "count": 4}],
+        "result": {"id": "cultivation:carrot_juice", "count": 2},
+        "energy": 150
+      }
+    },
+    {
+      "id": "potato_juice",
+      "item": "minecraft:potion",
+      "customModelData": 1019,
+      "lore": ["§7Made in Juicer from Potatoes", "§7Fermentable into Vodka"],
+      "recipe": {
+        "type": "slimefun:juicer",
+        "ingredients": [{"item": "minecraft:potato", "count": 4}],
+        "result": {"id": "cultivation:potato_juice", "count": 2},
+        "energy": 150
+      }
+    },
+    {
+      "id": "beetroot_juice",
+      "item": "minecraft:potion",
+      "customModelData": 1020,
+      "lore": ["§7Made in Juicer from Beetroots", "§7Fermentable into Beet Wine"],
+      "recipe": {
+        "type": "slimefun:juicer",
+        "ingredients": [{"item": "minecraft:beetroot", "count": 4}],
+        "result": {"id": "cultivation:beetroot_juice", "count": 2},
+        "energy": 150
+      }
+    },
+    {
+      "id": "melon_juice",
+      "item": "minecraft:potion",
+      "customModelData": 1021,
+      "lore": ["§7Made in Juicer from Melons", "§7Fermentable into Melon Wine"],
+      "recipe": {
+        "type": "slimefun:juicer",
+        "ingredients": [{"item": "minecraft:melon_slice", "count": 4}],
+        "result": {"id": "cultivation:melon_juice", "count": 3},
+        "energy": 200
+      }
+    },
+    {
+      "id": "sweet_berry_juice",
+      "item": "minecraft:potion",
+      "customModelData": 1022,
+      "lore": ["§7Made in Juicer from Sweet Berries", "§7Fermentable into Berry Wine"],
+      "recipe": {
+        "type": "slimefun:juicer",
+        "ingredients": [{"item": "minecraft:sweet_berries", "count": 6}],
+        "result": {"id": "cultivation:sweet_berry_juice", "count": 2},
+        "energy": 200
+      }
+    },
+    {
+      "id": "glow_berry_juice",
+      "item": "minecraft:potion",
+      "customModelData": 1023,
+      "lore": ["§7Made in Juicer from Glow Berries", "§7Fermentable into Glow Wine", "§7Gives Glowing effect when drunk"],
+      "recipe": {
+        "type": "slimefun:juicer",
+        "ingredients": [{"item": "minecraft:glow_berries", "count": 4}],
+        "result": {"id": "cultivation:glow_berry_juice", "count": 2},
+        "energy": 300
+      }
+    },
+    {
+      "id": "cider",
+      "item": "minecraft:potion",
+      "customModelData": 1024,
+      "lore": ["§7Fermented from Apple Juice", "§7Distillable into Apple Brandy", "§7Gives mild Strength I (30s)"],
+      "recipe": {
+        "type": "slimefun:fermenter",
+        "ingredients": [{"item": "cultivation:apple_juice", "count": 1}, {"item": "minecraft:sugar", "count": 1}],
+        "result": {"id": "cultivation:cider", "count": 1},
+        "energy": 5000,
+        "time": 6000
+      }
+    },
+    {
+      "id": "carrot_wine",
+      "item": "minecraft:potion",
+      "customModelData": 1025,
+      "lore": ["§7Fermented from Carrot Juice", "§7Distillable into Carrot Spirit", "§7Gives Night Vision (1:00)"],
+      "recipe": {
+        "type": "slimefun:fermenter",
+        "ingredients": [{"item": "cultivation:carrot_juice", "count": 1}, {"item": "minecraft:sugar", "count": 1}],
+        "result": {"id": "cultivation:carrot_wine", "count": 1},
+        "energy": 5000,
+        "time": 6000
+      }
+    },
+    {
+      "id": "vodka",
+      "item": "minecraft:potion",
+      "customModelData": 1026,
+      "lore": ["§7Fermented from Potato Juice", "§7Distillable into Premium Vodka", "§7Gives Speed I (2:00) but Nausea (0:30)"],
+      "recipe": {
+        "type": "slimefun:fermenter",
+        "ingredients": [{"item": "cultivation:potato_juice", "count": 1}, {"item": "minecraft:sugar", "count": 1}],
+        "result": {"id": "cultivation:vodka", "count": 1},
+        "energy": 5000,
+        "time": 6000
+      }
+    },
+    {
+      "id": "beet_wine",
+      "item": "minecraft:potion",
+      "customModelData": 1027,
+      "lore": ["§7Fermented from Beetroot Juice", "§7Distillable into Beet Spirit", "§7Gives Fire Resistance (1:00)"],
+      "recipe": {
+        "type": "slimefun:fermenter",
+        "ingredients": [{"item": "cultivation:beetroot_juice", "count": 1}, {"item": "minecraft:sugar", "count": 1}],
+        "result": {"id": "cultivation:beet_wine", "count": 1},
+        "energy": 5000,
+        "time": 6000
+      }
+    },
+    {
+      "id": "melon_wine",
+      "item": "minecraft:potion",
+      "customModelData": 1028,
+      "lore": ["§7Fermented from Melon Juice", "§7Distillable into Melon Brandy", "§7Gives Regeneration I (0:45)"],
+      "recipe": {
+        "type": "slimefun:fermenter",
+        "ingredients": [{"item": "cultivation:melon_juice", "count": 1}, {"item": "minecraft:sugar", "count": 1}],
+        "result": {"id": "cultivation:melon_wine", "count": 1},
+        "energy": 6000,
+        "time": 7200
+      }
+    },
+    {
+      "id": "berry_wine",
+      "item": "minecraft:potion",
+      "customModelData": 1029,
+      "lore": ["§7Fermented from Sweet Berry Juice", "§7Distillable into Berry Brandy", "§7Gives Poison Resistance (2:00)"],
+      "recipe": {
+        "type": "slimefun:fermenter",
+        "ingredients": [{"item": "cultivation:sweet_berry_juice", "count": 1}, {"item": "minecraft:sugar", "count": 1}],
+        "result": {"id": "cultivation:berry_wine", "count": 1},
+        "energy": 6000,
+        "time": 7200
+      }
+    },
+    {
+      "id": "glow_wine",
+      "item": "minecraft:potion",
+      "customModelData": 1030,
+      "lore": ["§7Fermented from Glow Berry Juice", "§7Distillable into Glow Spirit", "§7Gives Glowing (3:00) and Night Vision (3:00)"],
+      "recipe": {
+        "type": "slimefun:fermenter",
+        "ingredients": [{"item": "cultivation:glow_berry_juice", "count": 1}, {"item": "minecraft:sugar", "count": 1}],
+        "result": {"id": "cultivation:glow_wine", "count": 1},
+        "energy": 8000,
+        "time": 9600
+      }
+    },
+    {
+      "id": "apple_brandy",
+      "item": "minecraft:potion",
+      "customModelData": 1031,
+      "lore": ["§7Distilled from Cider", "§7Gives Strength II (1:00) and Haste I (1:00)"],
+      "recipe": {
+        "type": "slimefun:distillery",
+        "ingredients": [{"item": "cultivation:cider", "count": 3}],
+        "result": {"id": "cultivation:apple_brandy", "count": 1},
+        "energy": 10000,
+        "time": 12000
+      }
+    },
+    {
+      "
