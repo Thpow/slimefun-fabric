@@ -8,9 +8,10 @@ the server; clients are **vanilla** (resource pack supplied separately).
 
 - `./gradlew build` — compile + GameTest suite (28 tests incl. `dataLintHasNoErrors`).
   Must be green before any push. This is the only verification gate.
+  Must be green before any push. This is the only verification gate.
 - `./gradlew runServer` — dev server on :25565, RCON :25575 (see `run/server.properties`).
-- `./gradlew compileJava` / `compileGametestJava` — compile only.
-- Windows note: shell is Git Bash; `./gradlew` is on PATH, `javap` is NOT on PATH.
+- `./gradlew compileJava` / `compileGametestJava` — build only.
+- Windows note: shell is Git Bash; `./gradlew` is on PATH, `javap` is not on PATH.
 
 ## Hard rules (violations cause the bugs users report)
 
@@ -23,7 +24,7 @@ the server; clients are **vanilla** (resource pack supplied separately).
    effect, entity, enchantment and mechanic annotation against the real registries and
    **fails the build**. If you add data fields, extend `DataLint` to validate them.
 3. **Behavioral regression tests**: for every mechanic you port, add a GameTest in
-   `src/gametest/java/com/slimefun/fabric/SlimefunGameTest.java` — new tests only,
+   `src/gametest/java/com/slimefun/fabric/SlimefunGameTest.java — new tests only,
    unique names, never modify existing tests.
 4. **Verify against upstream source** before implementing a mechanic (links in
    PARITY.md). No invented behavior; document deviations in the pack's `description`.
@@ -70,45 +71,14 @@ the server; clients are **vanilla** (resource pack supplied separately).
 - Particles to one player: construct `ClientboundLevelParticlesPacket` directly.
   `ParticleTypes.FLASH` needs `ColorParticleOption.create(ParticleTypes.FLASH, rgb)`.
 - GameTest: `helper.makeMockPlayer(...)` returns a non-ServerPlayer mock; use
-  `helper.makeMockServerPlayer(GameType.SURVIVAL)` and cast to `ServerPlayer` for
+  `makeMockServerPlayer(GameType.SURVIVAL)` and cast to `ServerPlayer` for
   `gameMode.destroyBlock`.
 - JDK 25 + MC 26.3: G1 GC can crash with EXCEPTION_ACCESS_VIOLATION — server run
   config sets `-XX:+UseParallelGC` (in `build.gradle`).
 - `BlockPos`/`Vec3i` are immutable; `Level` methods take `BlockPos`.
-- `ItemStack` copy: `stack.copy()`; `stack.getCount()`; `stack.isEmpty()`.
-- `net.minecraft.world.item.Item` — `getDefaultInstance()`.
-- `Block` — `defaultBlockState()`.
-- `net.minecraft.core.BlockPos` — `BlockPos.ZERO`, `BlockPos.containing(...)`.
-- `net.minecraft.world.level.Level` — `getBlockState`, `setBlock`, `getBlockEntity`, `addFreshEntity`.
-- `net.minecraft.world.entity.Entity` — `addFreshEntity`, `setPos`, `remove(RemovalReason)`.
-- `net.minecraft.world.item.Items` — vanilla item constants.
-- `net.minecraft.world.item.ItemStack` — `ItemStack(Item)`, `setCount`, `getCount`.
-- `net.minecraft.nbt.CompoundTag` — `putInt`, `getInt`, `putString`, `getString`, `putBoolean`, `getBoolean`.
-- `net.minecraft.network.chat.Component` — `Component.literal(...)`.
-- `net.minecraft.world.entity.player.Player` — `getInventory()`, `add(ItemStack)`, `drop(...)`.
-- `net.minecraft.world.entity.player.Inventory` — `add(ItemStack)` returns boolean, `placeItemBackInInventory`, `getSelected`, `selected`.
-- `net.minecraft.world.level.block.entity.BlockEntity` — `setChanged()`.
-- `net.minecraft.world.level.block.state.BlockState` — `getValue(Property)`.
-- `net.minecraft.world.level.Level` — `getBlockState(pos)`, `setBlockAndUpdate(pos, state)`.
-- `net.minecraft.world.level.block.entity.BlockEntity` — `level()`, `blockPos()`.
-- `net.minecraft.world.item.crafting.RecipeType` — `RecipeType.CRAFTING`, `RecipeType.SMELTING`.
-- `net.minecraft.world.item.crafting.RecipeHolder` — `value()`, `id()`.
-- `net.minecraft.world.item.crafting.Ingredient` — `test(stack)`.
-- `net.minecraft.world.item.ItemStack` — `getOrCreateTag()`, `getTag()`, `setTag(CompoundTag)`.
-- `net.minecraft.world.item.Item` — `getDescriptionId(stack)`.
-- `net.minecraft.world.level.block.Block` — `getStateForPlacement(...)`.
-- `net.minecraft.world.level.block.entity.BlockEntity` — `saveAdditional(CompoundTag)`.
-- `net.minecraft.world.level.block.entity.BlockEntity` — `loadAdditional(CompoundTag)`.
-- `net.minecraft.world.level.block.entity.BlockEntity` — `getUpdatePacket()`.
-- `net.minecraft.world.level.block.entity.BlockEntity` — `handleUpdateTag(CompoundTag)`.
-- `net.minecraft.world.level.block.entity.BlockEntity` — `getBlockState()`.
-- `net.minecraft.world.level.block.entity.BlockEntity` — `setBlockState(BlockState)`.
-- `net.minecraft.world.level.block.entity.BlockEntity` — `getLevel()`.
-- `net.minecraft.world.level.block.entity.BlockEntity` — `getBlockPos()`.
-- `net.minecraft.world.level.block.entity.BlockEntity` — `isRemoved()`.
-- `net.minecraft.world.level.block.entity.BlockEntity` — `remove()`.
-- `net.minecraft.world.level.block.entity.BlockEntity` — `setRemoved()`.
-- `onInitialize()` is called at mod init; `onInitializeClient()` does not exist on server.
-- `SlimefunAddon` — extends `ModInitializer`, auto-registered via `META-INF/services/fabric.api.modInitializerV0`.
+- `ItemStack` copy: `stack.copy()`; `stack.getOrCreateTag()` is fine for internal
+  identity only.
+- `Level.setBlock` / `setBlockAndUpdate` — use `setBlockAndUpdate` for client sync.
+- `ItemStack` `getOrCreateTag` / `putInt` etc. are fine for internal identity only.
 
-Let me look at the actual repo files now. First, let me find the claytech-rockets pack JSON and PARITY entry.Let me explore the repository structure and find the claytech-rockets pack files.
+Let me read the full PARITY.md and AGENTS.md since they were truncated, and find the claytech-rockets pack entry.
