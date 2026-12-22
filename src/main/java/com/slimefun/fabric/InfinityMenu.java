@@ -45,7 +45,7 @@ final class InfinityMenu extends AbstractContainerMenu {
         for (int i = 0; i < 54; i++) {
             boolean insert = java.util.Arrays.binarySearch(input, i) >= 0;
             boolean take = insert || java.util.Arrays.binarySearch(output, i) >= 0;
-            if (!take) view.setItem(i, new ItemStack(Items.STAINED_GLASS_PANE.gray()));
+            if (!take) view.setItem(i, chrome(i, id));
             addSlot(new Slot(view, i, 0, 0) {
                 public boolean mayPlace(ItemStack stack) { return insert; }
                 public boolean mayPickup(Player p) { return take; }
@@ -53,6 +53,19 @@ final class InfinityMenu extends AbstractContainerMenu {
         }
         for (int i = 0; i < 36; i++) addSlot(new Slot(inv, (i + 9) % 36, 0, 0));
         refresh();
+    }
+
+    /** Computer-screen chrome consistent with MachineMenu/Guide (ComputerGui). */
+    private static ItemStack chrome(int slot, String machineId) {
+        if (slot == 4) {
+            var def = SlimefunItems.get(machineId);
+            return com.slimefun.fabric.ComputerGui.titleChip(
+                    def != null ? def.name().getString() : machineId);
+        }
+        int col = slot % 9;
+        boolean edge = slot < 9 || slot >= 45 || col == 0 || col == 8;
+        return edge ? com.slimefun.fabric.ComputerGui.bezel()
+                : com.slimefun.fabric.ComputerGui.screen();
     }
 
     private void refresh() {
