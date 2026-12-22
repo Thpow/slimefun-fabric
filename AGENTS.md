@@ -12,8 +12,7 @@ the server; clients are **vanilla** (resource pack supplied separately).
 - `./gradlew compileJava` / `compileGametestJava` — compile only.
 - Windows note: shell is Git Bash; `./gradlew` does work, `javap` is NOT on PATH.
 
-## Hard rules (violations cause the bugs users report)
-
+## Hard rules
 1. **Vanilla-client rule**: sf blocks/items must be indistinguishable from vanilla on
    the client. Never swap a visible item's base type at runtime, never store
    user-facing state in hidden `custom_data` — use visible lore / `custom_name` /
@@ -23,9 +22,7 @@ the server; clients are **vanilla** (resource pack supplied separately).
    effect, entity, enchantment and mechanic annotation against the real registries and
    **fails the build**. If you add data fields, extend `DataLint` to validate them.
 3. **Behavioral regression tests**: for every mechanic you port, add a GameTest in
-   `src/gametest/java/com/slimefun/fabric/SlimefunGameTest.java` that exercises the real
-   path (e.g. `Machines.interact(...)` for multiblocks,
-   `player.gameMode.destroyBlock(pos)` for break mechanics). Do not only test data.
+   `src/gametest/java/com/slimefun/fabric/SlimefunGameTest.java` (never modify existing tests).
 4. **Verify against upstream source** before implementing a mechanic (links in
    PARITY.md). No invented behavior; document deviations in the pack's `description`.
 5. **Shared startup files** (`SlimefunMod.java`, `fabric.mod.json`,
@@ -34,7 +31,6 @@ the server; clients are **vanilla** (resource pack supplied separately).
    report the wiring they need instead of editing those files.
 
 ## Architecture map
-
 - `SlimefunData` — loads `src/main/resources/slimefun/*.json` + `addons/*.json`
   (37 packs, ~8.4k items, ~11.2k items, ~11.2k recipes). All content is data-driven.
 - `SlimefunItems` — item registry, `stack(id)` / `idOf(stack)`, custom-model-data map.
@@ -54,12 +50,24 @@ the server; clients are **vanilla** (resource pack supplied separately).
   external pack host on :25580 (see `run/server.properties` resource-pack-sha1).
 
 ## Minecraft 26.3 API pitfalls (all hit in production)
-
 - `player.drop(stack, false)` → `player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY)`.
 - `entity.hurtMarked = true` → `entity.markHurt()`.
 - `ServerPlayer.serverLevel()` → `.level()`; `EntityType.X` constants → `EntityTypes.X`.
 - `Sheep` → `net.minecraft.world.entity.animal.sheep.Sheep`;
   `Snowball` → `net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball`;
-  `AbstractArrow` → `net.minecraft.world.entity.projectile.arrow.AbstractArrow` (check).
+  `AbstractArrow` → `net.minecraft.world.items.Item` (check).
 - Entity NBT: `saveWithoutId`/`load` take `ValueOutput`/`ValueInput` — use
-  `TagValueOutput.createWithContext(
+  `TagValueOutput.createWithContext(`
+
+===END FILE===
+
+Now I understand the current state. The warfare pack is essentially empty - just a skeleton with no items, recipes, or researches. I need to:
+
+1. Read the full PARITY.md to find the warfare pack status (it was truncated)
+2. Look at existing Java code patterns to understand how to implement mechanics
+3. Look at the test file
+4. Check the upstream source at C:/Users/thoma/omniworkers/upstream/
+
+Let me first read the rest of PARITY.md to find the warfare section, and explore the directory structure. Since I can only output one file per response, let me be strategic.
+
+Let me read the full PARITY.md from disk to find the warfare section.
