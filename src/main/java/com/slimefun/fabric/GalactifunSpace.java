@@ -260,6 +260,41 @@ public final class GalactifunSpace {
     /** upstream TitanKing: blue boss bar with fog+darken-sky flags, health-scaled. */
     private static final java.util.Map<java.util.UUID, net.minecraft.server.level.ServerBossEvent> TITAN_KING_BARS = new java.util.HashMap<>();
 
+    // upstream Firestorm: its fireballs are electrified — lightning strikes where they land.
+    // No fabric projectile-impact event; track fireball positions per tick and strike when
+    // one disappears (impact despawn).
+    private static final java.util.Map<java.util.UUID, double[]> FIRESTORM_BALLS = new java.util.HashMap<>();
+
+    private static void tickFirestormBalls(net.minecraft.server.MinecraftServer server) {
+        java.util.Set<java.util.UUID> seen = new java.util.HashSet<>();
+        for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+            if (!"slimefun:io".equals(level.dimension().identifier().toString())) {
+                continue;
+            }
+            for (net.minecraft.world.entity.Entity ent : level.getAllEntities()) {
+                if (!(ent instanceof net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile ball)) {
+                    continue;
+                }
+                var owner = ball.getOwner();
+                if (owner != null && owner.getCustomName() != null
+                        && "Firestorm".equals(owner.getCustomName().getString())) {
+                    seen.add(ball.getUUID());
+                    FIRESTORM_BALLS.put(ball.getUUID(), new double[]{ball.getX(), ball.getY(), ball.getZ()});
+                }
+            }
+            for (var entry : new java.util.ArrayList<>(FIRESTORM_BALLS.entrySet())) {
+                if (!seen.contains(entry.getKey())) {
+                    double[] pos = entry.getValue();
+                    var lightning = new net.minecraft.world.entity.LightningBolt(
+                            net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT, level);
+                    lightning.setPos(pos[0], pos[1], pos[2]);
+                    level.addFreshEntity(lightning);
+                    FIRESTORM_BALLS.remove(entry.getKey());
+                }
+            }
+        }
+    }
+
     private static void tickTitanKingBars(net.minecraft.server.MinecraftServer server) {
         if (server.getTickCount() % 20 != 0) {
             return;
@@ -857,6 +892,7 @@ public final class GalactifunSpace {
             tickTrades(server);
             tickMoonCheese(server);
             tickTitanKingBars(server);
+            tickFirestormBalls(server);
             GalactifunKnowledge.tick();
             for (ServerLevel level : server.getAllLevels()) {
                 tickPads(level);
