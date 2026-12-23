@@ -70,7 +70,7 @@ public final class KitchenMechanics {
             if (kitchen == null) {
                 var grid = SlimefunData.machines.getAsJsonObject("Kitchen").getAsJsonArray("grid");
                 String[] blocks = new String[9];
-                for (int i = 0; i < 9; i++) blocks[i] = grid.get(i).getAsString();
+                for (int i = 0; i < 9; i++) blocks[i] = i < grid.size() && !grid.get(i).isJsonNull() ? grid.get(i).getAsString() : null;
                 kitchen = new Machines.MachineDef("Kitchen", blocks, "SELF", Machines.Mode.GRID, "KITCHEN");
             }
             if (!Machines.structureMatches(level, pos, kitchen)

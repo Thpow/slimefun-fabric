@@ -426,6 +426,14 @@ public final class DataLint {
         if (SlimefunData.machines != null) {
             for (String key : SlimefunData.machines.keySet()) {
                 multiblockTypes.add(key.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toUpperCase(java.util.Locale.ROOT));
+                // multiblock grids are always 3x3 — a short grid crashes every
+                // interact on the trigger block (exoticgarden Kitchen dedup
+                // extraction bug: consecutive duplicate blocks collapsed)
+                com.google.gson.JsonObject def = SlimefunData.machines.getAsJsonObject(key);
+                if (def.has("grid") && def.getAsJsonArray("grid").size() != 9) {
+                    error(key, "machines", "grid must have exactly 9 entries, found "
+                            + def.getAsJsonArray("grid").size());
+                }
             }
         }
         if (SlimefunData.recipes != null) {

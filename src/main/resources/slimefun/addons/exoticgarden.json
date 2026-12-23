@@ -19461,6 +19461,7 @@
   "Kitchen": {
    "grid": [
     "BRICK_STAIRS",
+    "BRICK_STAIRS",
     "BRICKS",
     "STONE_PRESSURE_PLATE",
     "IRON_TRAPDOOR",
