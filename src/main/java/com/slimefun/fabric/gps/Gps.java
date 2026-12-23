@@ -100,6 +100,13 @@ public final class Gps {
                     return InteractionResult.FAIL;
                 }
                 case "GPS_TELEPORTATION_MATRIX" -> {
+                    // a bare FAIL here eats placement clicks: the activation
+                    // devices are placeable pressure plates and the matrix is
+                    // exactly where players click to place them. PASS anything
+                    // placeable through; the hint message is for empty-hand use.
+                    if (!player.getItemInHand(hand).isEmpty()) {
+                        return InteractionResult.PASS;
+                    }
                     player.sendSystemMessage(Component.literal(
                             "Place an activation plate on top and step on it to teleport."));
                     return InteractionResult.FAIL;
