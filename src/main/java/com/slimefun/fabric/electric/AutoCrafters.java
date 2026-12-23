@@ -566,7 +566,7 @@ public final class AutoCrafters {
             p.openMenu(new SimpleMenuProvider(
                     (syncId, inv, pl) -> new RecipePickerMenu(syncId, inv, c, posKey, sfId,
                             recipes, page),
-                    Component.literal("Choose recipe")));
+                    com.slimefun.fabric.ComputerGui.windowTitle("Choose recipe", "crafter")));
         }
 
         private static void navItem(SimpleContainer c, int slot, String name) {
@@ -647,7 +647,7 @@ public final class AutoCrafters {
             c.setItem(49, toggle);
             p.openMenu(new SimpleMenuProvider(
                     (syncId, inv, pl) -> new RecipeViewMenu(syncId, inv, c, posKey, sfId),
-                    Component.literal("Auto Crafter")));
+                    com.slimefun.fabric.ComputerGui.windowTitle("Auto Crafter", "crafter")));
         }
 
         @Override

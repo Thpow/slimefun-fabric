@@ -73,7 +73,7 @@ public final class SmartPortMenu extends AbstractContainerMenu {
         AutoCrafters.PortContainer port = new AutoCrafters.PortContainer(st, posKey);
         player.openMenu(new SimpleMenuProvider(
                 (syncId, inv, p) -> new SmartPortMenu(syncId, inv, new PortView(st, posKey, port)),
-                Component.literal("Crafter Smart Port")));
+                com.slimefun.fabric.ComputerGui.windowTitle("Crafter Smart Port", "crafter")));
     }
 
     @Override

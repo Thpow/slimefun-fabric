@@ -165,7 +165,7 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
                 (syncId, inv, p) -> new CargoNodeMenu(syncId, inv,
                         new NodeContainer(nodeKey, player, isInput)),
-                Component.literal(title)));
+                com.slimefun.fabric.ComputerGui.windowTitle(title, "industrial")));
     }
 
     // ----------------------------------------------------------------
