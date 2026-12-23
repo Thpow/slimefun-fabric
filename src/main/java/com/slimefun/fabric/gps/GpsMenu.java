@@ -192,7 +192,7 @@ public final class GpsMenu extends AbstractContainerMenu {
                 if (idx >= 0 && idx < storage.waypoints(waypointOwner).size()) {
                     if (mode == Mode.TELEPORTER && player instanceof ServerPlayer sp) {
                         String msg = Gps.beginTeleport(sp, waypointOwner, idx,
-                                player.level().getGameTime());
+                                sp.level().getServer().getTickCount());
                         sp.sendSystemMessage(Component.literal(msg));
                         sp.closeContainer();
                     } else {
