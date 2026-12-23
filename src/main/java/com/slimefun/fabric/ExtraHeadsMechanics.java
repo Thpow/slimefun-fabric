@@ -37,6 +37,9 @@ public final class ExtraHeadsMechanics implements ModInitializer {
             return;
         }
         Player killer = entity.getKillCredit() instanceof Player p ? p : null;
+if (killer == null) {
+    return;
+}
 
         // Find matching MOB_DROP recipe for this entity type
         EntityType<?> type = entity.getType();
@@ -73,7 +76,11 @@ public final class ExtraHeadsMechanics implements ModInitializer {
      * MOB_DROP recipes loaded by MobDrops.init(). Returns null if no match.
      */
     private static String findHeadForEntity(EntityType<?> type) {
-        String entityId = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+        var key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+if (key == null) {
+    return null;
+}
+String entityId = key.toString();
         
         // Scan recipes for MOB_DROP with matching entity
         for (var el : SlimefunData.recipes) {
@@ -104,7 +111,11 @@ public final class ExtraHeadsMechanics implements ModInitializer {
             }
             
             // Check if the output starts with one of the ExtraHeads prefixes
-            String out = r.get("out").getAsString();
+            var outObj = r.get("out");
+if (outObj == null || !outObj.isJsonPrimitive()) {
+    return null;
+}
+String out = outObj.getAsString();
             if (out.endsWith("_HEAD") && !out.equals("PLAYER_HEAD")) {
                 return out;
             }
