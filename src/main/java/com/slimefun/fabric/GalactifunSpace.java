@@ -1245,8 +1245,10 @@ public final class GalactifunSpace {
         if (planet.gravityRatio() == 0) {
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, false, false, false));
         } else if (planet.gravityRatio() != 1.0) {
+            // upstream Gravity: amplifier unclamped — negative values on high-gravity
+            // worlds are the intended jump-reduction effect
             int lvl = (int) (Math.log(planet.gravityRatio()) / Math.log(1.45)) * -1;
-            player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 200, Math.max(0, lvl - 1), false, false, false));
+            player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 200, lvl - 1, false, false, false));
         }
 
         // atmospheric effects reduced by matching suit resistance stat and by
