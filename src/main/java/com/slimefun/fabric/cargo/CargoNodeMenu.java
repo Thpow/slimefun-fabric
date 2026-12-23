@@ -136,7 +136,7 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return true;
+        return com.slimefun.fabric.MenuDistance.stillValid(nc.key, player);
     }
 
     private static final class DecoSlot extends Slot {

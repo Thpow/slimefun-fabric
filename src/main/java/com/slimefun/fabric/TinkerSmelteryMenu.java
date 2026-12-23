@@ -122,7 +122,7 @@ public final class TinkerSmelteryMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return true;
+        return com.slimefun.fabric.MenuDistance.stillValid(container.key, player);
     }
 
     public static void open(Player player, String posKey, String title) {

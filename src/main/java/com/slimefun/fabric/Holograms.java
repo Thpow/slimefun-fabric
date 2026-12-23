@@ -39,6 +39,27 @@ public final class Holograms {
                 return;
             }
         }
+        // uuid lookups only hit loaded entities — a hologram whose chunk was
+        // unloaded looks missing and respawning it here orphans the original,
+        // accumulating duplicates. Reuse/dedupe any text displays already at
+        // the hologram anchor before spawning a new one.
+        var anchor = new net.minecraft.world.phys.AABB(
+                pos.getX() - 0.5, pos.getY() - 0.5, pos.getZ() - 0.5,
+                pos.getX() + 1.5, pos.getY() + 2.0, pos.getZ() + 1.5);
+        Display.TextDisplay found = null;
+        for (var e : level.getEntitiesOfClass(Display.TextDisplay.class, anchor)) {
+            if (found == null) {
+                found = e;
+            } else {
+                e.discard();
+            }
+        }
+        if (found != null) {
+            found.setText(text);
+            state.putString(KEY, found.getUUID().toString());
+            st.touchMachines();
+            return;
+        }
         @SuppressWarnings("unchecked")
         EntityType<Display.TextDisplay> type = (EntityType<Display.TextDisplay>)
                 (EntityType<?>) EntityLookup.byId("text_display");
