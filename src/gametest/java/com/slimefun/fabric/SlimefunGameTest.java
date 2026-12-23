@@ -3145,6 +3145,33 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** TechGenerator output insertion follows DirtyChestMenu.pushItem exactly:
+     *  matching partial stacks are topped up before the first empty output slot. */
+    @GameTest(maxTicks = 30)
+    public void supremegearTechGeneratorOutputTopsPartialStacksFirst(GameTestHelper helper) {
+        var state = new net.minecraft.nbt.CompoundTag();
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_CARD_COAL"));
+        helper.assertTrue(!SupremeMobTechCards.tickTechGenerator(state),
+                "setup should be unpowered");
+        state.putInt("supreme_card_progress", 1);
+        helper.assertTrue(SupremeMobTechCards.tickTechGenerator(state),
+                "the final countdown tick should be powered");
+
+        var outputs = new net.minecraft.nbt.ListTag();
+        outputs.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COAL, 32)));
+        while (outputs.size() < 10) {
+            outputs.add(new net.minecraft.nbt.CompoundTag());
+        }
+        state.put("out", outputs);
+        helper.assertTrue(!SupremeMobTechCards.tickTechGenerator(state),
+                "completion should remain unpowered");
+        helper.assertTrue(SupremeMobTechCards.output(state, 0).getCount() == 64,
+                "the existing 32-coal partial stack should first be topped to 64");
+        helper.assertTrue(SupremeMobTechCards.output(state, 1).getCount() == 32,
+                "only the remaining 32 coal should occupy the first empty output slot");
+        helper.succeed();
+    }
+
     /** Tech Robotic I consumes exactly 64 tier-I robotic MobTech and emits one
      *  visibly named tier-II result after 60 seconds (120 half-second ticks). */
     @GameTest(maxTicks = 40)
@@ -3383,6 +3410,34 @@ public final class SlimefunGameTest {
         helper.assertTrue(player.getHealth() >= before,
                 "same-tick glide-stop impact should be cancelled with a Slimefun helmet "
                         + "and one Supreme armor piece: before=" + before + " after=" + player.getHealth());
+        helper.succeed();
+    }
+
+    /** Upstream MobTech implements NotPlaceable even though its vanilla base is
+     *  a player head, so neither simple nor advanced MobTech can be placed. */
+    @GameTest(maxTicks = 20)
+    public void supremegearMobTechHeadsAreNotPlaceable(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(base, Blocks.STONE.defaultBlockState());
+        player.setPos(base.getX() + 0.5, base.getY() + 1.0, base.getZ() + 2.5);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(base),
+                net.minecraft.core.Direction.UP, base, false);
+
+        for (String id : new String[] {"SUPREME_SIMPLE_BEE", "SUPREME_ACCELERATION_BEE"}) {
+            level.setBlockAndUpdate(base.above(), Blocks.AIR.defaultBlockState());
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    SlimefunItems.stack(id));
+            player.gameMode.useItemOn(player, level, player.getMainHandItem(),
+                    net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            helper.assertFalse(level.getBlockState(base.above()).is(Blocks.PLAYER_HEAD),
+                    id + " must be NotPlaceable like upstream MobTech");
+            helper.assertTrue(player.getMainHandItem().getCount() == 1,
+                    id + " must not be consumed by the blocked placement");
+        }
         helper.succeed();
     }
 

@@ -7918,6 +7918,7 @@
     },
     "SUPREME_SIMPLE_BEE": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "259001a851bb1b9e9c05de5d5c68b1ea0dc8bd86babf188e0aded8f912c07d0d",
       "name": {
         "text": "Common Bee",
@@ -7932,6 +7933,7 @@
     },
     "SUPREME_BERSERK_BEE": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "d8916ea1ffb39f13dbbf4e62449dd2cbd5d2812f414e97608af0609e139d6115",
       "name": {
         "text": "Berserk Mutant Bee",
@@ -7946,6 +7948,7 @@
     },
     "SUPREME_ACCELERATION_BEE": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "725926d73f6f9480efad9e930e8a4a2566c115287a5b40ec0f50d58afab1a72a",
       "name": {
         "text": "Robotic Bee Accelerator",
@@ -7960,6 +7963,7 @@
     },
     "SUPREME_INTELLIGENCE_BEE": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "1445c3def689427fd8df8cad824c0a6b553d4f847eb03705196a69c7eed946af",
       "name": {
         "text": "Intelligent Mutant Bee",
@@ -7974,6 +7978,7 @@
     },
     "SUPREME_EFFICIENCY_BEE": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "fb7a761d715d2c3c73a7d01411e61f4237e4f7633cc9f4db2cf05f66d2030a17",
       "name": {
         "text": "Efficient Robotic Bee",
@@ -7988,6 +7993,7 @@
     },
     "SUPREME_LUCK_BEE": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "929fa8cd84ac125021d6201a148a9e862c0b772c48477b06c19145c4a673aa24",
       "name": {
         "text": "Lucky Mutant Bee",
@@ -8002,6 +8008,7 @@
     },
     "SUPREME_CLONING_BEE": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "2ea2ba84c8c91dcb28af56a36dd49a1e51c3557e853f5d3777877758737b5557",
       "name": {
         "text": "Cloner Robotic Bee",
@@ -8016,6 +8023,7 @@
     },
     "SUPREME_SIMPLE_GOLEM": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "e13f34227283796bc017244cb46557d64bd562fa9dab0e12af5d23ad699cf697",
       "name": {
         "text": "Common Golem",
@@ -8030,6 +8038,7 @@
     },
     "SUPREME_BERSERK_GOLEM": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "ca14326aeac97f96189bb9969e7b955ec650d37b7c9790356ff09f32010f1ae0",
       "name": {
         "text": "Berserk Mutant Golem",
@@ -8044,6 +8053,7 @@
     },
     "SUPREME_ACCELERATION_GOLEM": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "1bfb3534baf81dc3f82feffbcd1c9ae33fac7dcc8291d2ee43d819d5a9b61",
       "name": {
         "text": "Robotic Accelerator Golem",
@@ -8058,6 +8068,7 @@
     },
     "SUPREME_INTELLIGENCE_GOLEM": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "562f0e9a738265c75bdd92b9e2e02377fec9f3b027086a0dec273bbdf6798be",
       "name": {
         "text": "Intelligent Mutant Golem",
@@ -8072,6 +8083,7 @@
     },
     "SUPREME_EFFICIENCY_GOLEM": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "6d351a4ef45749565514d22f48e9695005a582b9ddbbbc444647ff0b056f4ffa",
       "name": {
         "text": "Efficient Robotic Golem",
@@ -8086,6 +8098,7 @@
     },
     "SUPREME_LOCK_GOLEM": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "ef6e7a9c941e71bbfeb9ccdf91119ed7868bef05e661b1e14d3e34a9b17088d9",
       "name": {
         "text": "Lucky Mutant Golem",
@@ -8100,6 +8113,7 @@
     },
     "SUPREME_CLONING_GOLEM": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "ec4a74ac2d0ceff89157ad16121b6bcb2b5e5e694b460a27d3b9944f368c17ce",
       "name": {
         "text": "Cloner Robotic Golem",
@@ -8114,6 +8128,7 @@
     },
     "SUPREME_SIMPLE_ZOMBIE": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "311dd91ee4d31ddd591d2832ea1ec080f2eded33ab89ee1db8b04b26a68a",
       "name": {
         "text": "Common Zombie",
@@ -8128,6 +8143,7 @@
     },
     "SUPREME_BERSERK_ZOMBIE": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "5c23fd70d0eaff52461f0708c616aa671b495865972297b56689088318f4258e",
       "name": {
         "text": "Berserk Mutant Zombie",
@@ -8142,6 +8158,7 @@
     },
     "SUPREME_ACCELERATION_ZOMBIE": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "a2f620381658c9d7f9a1d861198277b9e86ba9e0293a5d2d722d8ec926642d99",
       "name": {
         "text": "Robotic Zombie Accelerator",
@@ -8156,6 +8173,7 @@
     },
     "SUPREME_INTELLIGENCE_ZOMBIE": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "deffe193e441b71d59b8f3db2256355a1203dc478b1d587c4fb3e110b116a653",
       "name": {
         "text": "Intelligent Mutant Zombie",
@@ -8170,6 +8188,7 @@
     },
     "SUPREME_EFFICIENCY_ZOMBIE": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "c14b277ddbc58c4880d9a57b11eeacab9da856e9e28bf61593ede7ce539184d",
       "name": {
         "text": "Efficient Robotic Zombie",
@@ -8184,6 +8203,7 @@
     },
     "SUPREME_LUCK_ZOMBIE": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "f644c8f36e21d5ea95624928e3f35a2b4949ce75b2fa68ccd2bc84d9ada0cb7",
       "name": {
         "text": "Lucky Mutant Zombie",
@@ -8198,6 +8218,7 @@
     },
     "SUPREME_CLONING_ZOMBIE": {
       "base": "PLAYER_HEAD",
+      "class": "UnplaceableBlock",
       "texture": "6f35ac5534b1bf1ab96be198e6aceac1a36112d86863d0a637f865839d2bb4a6",
       "name": {
         "text": "Cloner Robotic Zombie",

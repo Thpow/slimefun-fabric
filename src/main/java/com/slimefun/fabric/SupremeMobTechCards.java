@@ -772,30 +772,40 @@ public final class SupremeMobTechCards implements ModInitializer {
         return pushOutput(state, stack, 10);
     }
 
+    /**
+     * DirtyChestMenu.pushItem semantics: scan output positions in order, top
+     * up matching partial stacks as far as possible, and place the remaining
+     * amount in the first empty position. Callers upstream ignore the returned
+     * overflow, so a partially inserted remainder is lost when every position
+     * fills; preserving that partial insertion is important for TechGenerator.
+     */
     private static boolean pushOutput(CompoundTag state, ItemStack stack, int slots) {
         if (stack.isEmpty()) {
             return false;
         }
         ListTag out = state.getListOrEmpty("out");
-        for (int i = 0; i < slots; i++) {
+        int remaining = stack.getCount();
+        for (int i = 0; i < slots && remaining > 0; i++) {
             ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
+            while (out.size() <= i) {
+                out.add(new CompoundTag());
+            }
             if (cur.isEmpty()) {
-                while (out.size() <= i) {
-                    out.add(new CompoundTag());
-                }
-                out.set(i, Electric.encodeStack(stack));
+                ItemStack inserted = stack.copy();
+                inserted.setCount(remaining);
+                out.set(i, Electric.encodeStack(inserted));
                 state.put("out", out);
                 return true;
             }
-            if (ItemStack.isSameItemSameComponents(cur, stack)
-                    && cur.getCount() + stack.getCount() <= cur.getMaxStackSize()) {
-                cur.grow(stack.getCount());
+            if (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() < cur.getMaxStackSize()) {
+                int moved = Math.min(remaining, cur.getMaxStackSize() - cur.getCount());
+                cur.grow(moved);
+                remaining -= moved;
                 out.set(i, Electric.encodeStack(cur));
                 state.put("out", out);
-                return true;
             }
         }
-        return false;
+        return remaining <= 0;
     }
 
     private static boolean canPushOutput(CompoundTag state, ItemStack stack, int slots) {
