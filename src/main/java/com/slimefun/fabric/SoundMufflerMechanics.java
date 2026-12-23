@@ -188,6 +188,9 @@ public final class SoundMufflerMechanics implements ModInitializer {
                 || !(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.PASS;
         }
+        if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+            return InteractionResult.PASS;
+        }
         BlockPos pos = hit.getBlockPos();
         if (!ITEM_ID.equals(SlimefunBlocks.idAt(level, pos))) {
             return InteractionResult.PASS;

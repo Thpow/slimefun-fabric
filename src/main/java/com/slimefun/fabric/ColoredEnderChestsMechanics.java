@@ -111,6 +111,9 @@ public final class ColoredEnderChestsMechanics implements ModInitializer {
             return InteractionResult.PASS;
         }
 
+        if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+            return InteractionResult.PASS;
+        }
         BlockPos pos = hit.getBlockPos();
         String id = SlimefunBlocks.idAt(level, pos);
         Chest chest = parse(id);

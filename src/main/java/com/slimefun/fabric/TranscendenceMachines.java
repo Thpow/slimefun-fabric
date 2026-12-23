@@ -63,6 +63,9 @@ public final class TranscendenceMachines implements ModInitializer {
             if (level.isClientSide()) {
                 return InteractionResult.PASS;
             }
+            if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+                return InteractionResult.PASS;
+            }
             String id = SlimefunBlocks.idAt(level, hit.getBlockPos());
             if (!"QUIRP_OSCILLATOR".equals(id) && !"ZOT_OVERLOADER".equals(id)) {
                 return InteractionResult.PASS;

@@ -62,6 +62,9 @@ public final class GalactifunStargate {
                 || !"GF_STARGATE_CONTROLLER".equals(SlimefunBlocks.idAt(level, hit.getBlockPos()))) {
             return InteractionResult.PASS;
         }
+        if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+            return InteractionResult.PASS;
+        }
         BlockPos controller = hit.getBlockPos().immutable();
         if (!assembled(level, controller)) {
             sp.sendSystemMessage(Component.literal("The Stargate is not assembled!"));

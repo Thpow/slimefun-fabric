@@ -88,6 +88,9 @@ public final class Tinker {
         if (blockId == null) {
             return InteractionResult.PASS;
         }
+        if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+            return InteractionResult.PASS;
+        }
         ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
         switch (blockId) {
             case "SMELTERY_CONTROLLER":

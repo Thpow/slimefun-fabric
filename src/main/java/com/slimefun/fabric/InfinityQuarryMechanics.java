@@ -71,6 +71,9 @@ public final class InfinityQuarryMechanics implements ModInitializer {
         if (level.isClientSide() || hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
+        if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+            return InteractionResult.PASS;
+        }
         String id = SlimefunBlocks.idAt(level, hit.getBlockPos());
         if (!QUARRIES.containsKey(id)) {
             return InteractionResult.PASS;
