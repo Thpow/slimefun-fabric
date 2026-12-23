@@ -104,10 +104,31 @@ public final class ComputerGui {
     /** family: machine|furnace|industrial|crafter|energy|magic|guide — picks the
      *  per-family texture glyph (\\uE000..\\uE006 in generator order). */
     public static Component windowTitle(String name, String family) {
+        return windowTitle(name, family, 6);
+    }
+
+    /** rows: 6 for full 9x6 chest windows, 3 for 9x3 menus (texture height and
+     *  glyph range differ — 9x3 variants live at \uE020+). */
+    /** "AV_INFUSION_ALTAR" -> "Av Infusion Altar" for bare-id callers. */
+    public static String prettifyId(String id) {
+        StringBuilder sb = new StringBuilder();
+        for (String part : id.split("_")) {
+            if (part.isEmpty()) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append(' ');
+            }
+            sb.append(part.charAt(0)).append(part.substring(1).toLowerCase());
+        }
+        return sb.toString();
+    }
+
+    public static Component windowTitle(String name, String family, int rows) {
         var font = net.minecraft.network.chat.Style.EMPTY.withFont(
                 new net.minecraft.network.chat.FontDescription.Resource(
                         net.minecraft.resources.Identifier.parse("slimefun:gui")));
-        int glyph = 0xE000 + switch (family) {
+        int glyph = (rows == 3 ? 0xE020 : 0xE000) + switch (family) {
             case "furnace" -> 1;
             case "industrial" -> 2;
             case "crafter" -> 3;

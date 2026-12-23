@@ -70,7 +70,7 @@ public final class AlchimiaVitaeMechanics implements ModInitializer {
             if (genericAddon != null && Addons.isEnabled(genericAddon) && !p.isShiftKeyDown()) {
                 if (!Researches.isUnlocked(p, id)) return InteractionResult.FAIL;
                 sp.openMenu(new SimpleMenuProvider((sync, inv, player) -> new AlchimiaMenu(sync, player, pos, id),
-                        SlimefunItems.get(id).name()));
+                        com.slimefun.fabric.ComputerGui.windowTitle(com.slimefun.fabric.ComputerGui.prettifyId(id), "magic", 3)));
                 return InteractionResult.SUCCESS;
             }
             if (!Addons.isEnabled("alchimiavitae")) return InteractionResult.PASS;
@@ -80,7 +80,7 @@ public final class AlchimiaVitaeMechanics implements ModInitializer {
             }
             if (!Researches.isUnlocked(p, id)) return InteractionResult.FAIL;
             sp.openMenu(new SimpleMenuProvider((sync, inv, player) -> new AlchimiaMenu(sync, player, pos, id),
-                    SlimefunItems.get(id).name()));
+                    com.slimefun.fabric.ComputerGui.windowTitle(com.slimefun.fabric.ComputerGui.prettifyId(id), "magic", 3)));
             return InteractionResult.SUCCESS;
         });
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, damage) -> {

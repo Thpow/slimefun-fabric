@@ -71,8 +71,8 @@ def motif(d, kind, accent, w):
         for (dx, dy) in [(2, 0), (3, 0), (1, 1), (4, 1), (1, 3), (4, 3), (2, 4), (3, 4), (2, 2)]:
             d.point((x0 + dx + 1, 3 + dy), fill=a)
 
-def window(kind, accent, bg, panel, titlebar):
-    w, h = 176, 222
+def window(kind, accent, bg, panel, titlebar, rows=6):
+    w, h = 176, 222 - (6 - rows) * 18
     img = Image.new("RGBA", (w, h), bg + (255,))
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, w - 1, h - 1], outline=BEZEL, width=2)
@@ -81,16 +81,17 @@ def window(kind, accent, bg, panel, titlebar):
     d.line([3, 14, w - 4, 14], fill=accent + (255,))
     motif(d, kind, accent + (255,), w)
     # machine screen area (chest zone) — subtle panel tint
-    d.rectangle([4, 16, w - 5, 125], fill=panel + (255,))
+    d.rectangle([4, 16, w - 5, 125 - (6 - rows) * 18], fill=panel + (255,))
     # player-inventory zone: raised lighter panel so the hardcoded dark
     # 'Inventory' label stays readable — like a keyboard deck under the monitor
-    d.rectangle([3, 129, w - 4, h - 4], fill=(42, 46, 58, 255))
-    d.line([3, 129, w - 4, 129], fill=(90, 98, 118, 255))
+    inv_top = 129 - (6 - rows) * 18
+    d.rectangle([3, inv_top, w - 4, h - 4], fill=(42, 46, 58, 255))
+    d.line([3, inv_top, w - 4, inv_top], fill=(90, 98, 118, 255))
     # chest zone: machine families get a purpose-built control-surface layout
     # (input wells, progress arrow cavity, output bank, coolant port, energy
     # gauge) instead of a uniform grid — the texture IS the interface.
-    if kind in ("guide",):
-        for row in range(6):
+    if kind in ("guide",) or rows < 6:
+        for row in range(rows):
             for col in range(9):
                 slot(d, 7 + col * 18, 17 + row * 18)
     else:
@@ -142,17 +143,18 @@ def window(kind, accent, bg, panel, titlebar):
         for col in range(9):
             x = 7 + col * 18
             d.rectangle([x + 1, 109, x + 16, 123], outline=(34, 38, 50, 255))
-    # player inventory 9x3 at (8,140)
+    # player inventory 9x3 + hotbar shift up with the short window
+    inv_y = 139 - (6 - rows) * 18
     for row in range(3):
         for col in range(9):
-            slot(d, 7 + col * 18, 139 + row * 18)
-    # hotbar at (8,198)
+            slot(d, 7 + col * 18, inv_y + row * 18)
     for col in range(9):
-        slot(d, 7 + col * 18, 197)
-    img.save(OUT + "/assets/slimefun/textures/gui/%s_9x6.png" % kind)
+        slot(d, 7 + col * 18, inv_y + 58)
+    img.save(OUT + "/assets/slimefun/textures/gui/%s_9x%d.png" % (kind, rows))
 
 for kind, (accent, bg, panel, tb) in THEMES.items():
     window(kind, accent, bg, panel, tb)
+    window(kind, accent, bg, panel, tb, rows=3)
 
 # ---- font json ----
 font = {"providers": []}
@@ -402,6 +404,12 @@ for idx, kind in enumerate(kinds):
         "ascent": 13,
         "height": 222,
         "chars": [chr(0xE000 + idx)]})
+    font["providers"].append({
+        "type": "bitmap",
+        "file": "slimefun:gui/%s_9x3.png" % kind,
+        "ascent": 13,
+        "height": 168,
+        "chars": [chr(0xE020 + idx)]})
 
 for i, name in enumerate(icons):
     font["providers"].append({

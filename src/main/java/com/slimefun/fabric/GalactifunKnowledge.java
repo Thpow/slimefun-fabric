@@ -122,7 +122,7 @@ public final class GalactifunKnowledge {
                         }
                         super.clicked(slotId, button, type, clicker);
                     }
-                }, Component.literal("Observe Planet")));
+                }, com.slimefun.fabric.ComputerGui.windowTitle("Observe Planet", "guide", 3)));
     }
 
     /** Server tick: complete due scans. Package-visible for tests. */

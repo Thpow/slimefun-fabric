@@ -125,7 +125,7 @@ public final class GalactifunSpace {
                     species(net.minecraft.world.entity.EntityTypes.ZOMBIE_VILLAGER, "MARTIAN", "Martian", 32, 1, 1)),
             "slimefun:the_moon", List.of(
                     species(net.minecraft.world.entity.EntityTypes.CREEPER, "MUTANT_CREEPER", "Mutant Creeper", 40, 5, 0),
-                    species(net.minecraft.world.entity.EntityTypes.COW, "MOON_COW", "Moon Cow", 20, 40, 1)),
+                    species(net.minecraft.world.entity.EntityTypes.COW, "MOON_COW", "Moon Cow", 20, 4, 1)),
             "slimefun:titan", List.of(
                     species(net.minecraft.world.entity.EntityTypes.SILVERFISH, "LEECH", "Leech", 10, 1, 0),
                     species(net.minecraft.world.entity.EntityTypes.ILLUSIONER, "TITAN", "Titan", 32, 5, 0),
@@ -150,7 +150,7 @@ public final class GalactifunSpace {
         int cap = players.size() * 8;
         int aliens = 0;
         for (var entity : level.getAllEntities()) {
-            if (entity instanceof net.minecraft.world.entity.Mob mob && mob.isCustomNameVisible()
+            if (entity instanceof net.minecraft.world.entity.Mob mob
                     && mob.getCustomName() != null && isAlienName(mob.getCustomName().getString())) {
                 aliens++;
             }
@@ -999,6 +999,20 @@ public final class GalactifunSpace {
                 return InteractionResult.PASS;
             }
             if ("GF_LAUNCH_PAD_CORE".equals(id)) {
+                int padFloors = 0;
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        if ((dx != 0 || dz != 0) && "GF_LAUNCH_PAD_FLOOR".equals(
+                                SlimefunBlocks.idAt(level, hit.getBlockPos().offset(dx, 0, dz)))) {
+                            padFloors++;
+                        }
+                    }
+                }
+                if (padFloors < 8) {
+                    serverPlayer.sendSystemMessage(Component.literal(
+                            "Surround this block with 8 launch pad floors before attempting to use it"));
+                    return InteractionResult.FAIL;
+                }
                 // upstream LaunchPadCore: clicking the pad while holding a rocket
                 // places it on top of the core instead of opening the GUI
                 String heldId = SlimefunItems.idOf(player.getItemInHand(hand));
@@ -1578,8 +1592,10 @@ public final class GalactifunSpace {
 
         // countdown messages (upstream launch-msgs at 40-tick intervals)
         String key = keyOf(level, pos);
-        int surfaceY = destLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        BlockPos destPos = new BlockPos(x, Math.max(surfaceY + 1, destLevel.getMinY() + 5), z);
+        // landing height is resolved at execution time (executeLaunch scans the
+        // actual column) — measuring here races chunk generation in the target
+        // dimension and embeds the landing chest underground
+        BlockPos destPos = new BlockPos(x, destLevel.getMinY(), z);
         LAUNCHES.add(new Launch(key, rocketId, destLevel, destPos, 200, cargo, fuelLeft));
         for (int delay : new int[]{40, 80, 120, 160}) {
             final int d = delay;
@@ -1630,8 +1646,23 @@ public final class GalactifunSpace {
         }
         BlockPos rocketPos = new BlockPos(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
 
-        // landing chest with remaining fuel, the rocket item and cargo
-        BlockPos chestPos = launch.destPos;
+        // resolve the true surface now: the destination chunk must exist, then
+        // scan top-down for the first solid block with air above it
+        launch.destLevel.getChunkAt(launch.destPos);
+        int scanX = launch.destPos.getX();
+        int scanZ = launch.destPos.getZ();
+        int topY = launch.destLevel.getMaxY() - 1;
+        int surfaceY = launch.destLevel.getMinY() + 4;
+        for (int y = topY; y > launch.destLevel.getMinY() + 4; y--) {
+            BlockPos probe = new BlockPos(scanX, y, scanZ);
+            var bs = launch.destLevel.getBlockState(probe);
+            if (!bs.isAir() && bs.isSolidRender()
+                    && launch.destLevel.getBlockState(probe.above()).isAir()) {
+                surfaceY = y + 1;
+                break;
+            }
+        }
+        BlockPos chestPos = new BlockPos(scanX, surfaceY, scanZ);
         if (!launch.destLevel.getBlockState(chestPos).is(Blocks.CHEST)) {
             launch.destLevel.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
         }
