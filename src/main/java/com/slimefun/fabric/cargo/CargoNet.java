@@ -94,6 +94,18 @@ public final class CargoNet {
             tickCounter = 0;
             SlimefunStorage storage = SlimefunStorage.get(server);
             for (String key : storage.keysWithId("CARGO_MANAGER")) {
+                // upstream parity: cargo tickers are chunk-bound — a manager in an
+                // unloaded chunk pauses its network instead of ticking 24/7.
+                net.minecraft.server.level.ServerLevel lvl = null;
+                for (net.minecraft.server.level.ServerLevel l : server.getAllLevels()) {
+                    if (l.dimension().identifier().toString().equals(dimOf(key))) {
+                        lvl = l;
+                        break;
+                    }
+                }
+                if (lvl == null || !lvl.isLoaded(parsePos(key))) {
+                    continue;
+                }
                 if (!com.slimefun.fabric.SlimefunCommands.tickSkipped(key)) {
                     tickManager(storage, server, key);
                 }

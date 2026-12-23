@@ -231,6 +231,7 @@ public final class SlimefunCommands {
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
+        player.sendSystemMessage(Component.literal("Gave " + resolved + "."));
         return 1;
     }
 
