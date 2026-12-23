@@ -3242,17 +3242,259 @@ public final class SlimefunGameTest {
                 SlimefunItems.stack("HOTBAR_PET_CREEPER"));
         player.getInventory().add(new ItemStack(Items.GUNPOWDER));
 
+        helper.assertTrue(Researches.isUnlocked(player, "HOTBAR_PET_CREEPER"),
+                "test setup should unlock the creeper pet research");
+        helper.assertTrue(!SlimefunItems.disabledFor(
+                helper.getLevel().getServer(), "HOTBAR_PET_CREEPER"),
+                "test setup should have the HotbarPets addon enabled");
         var result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(
                 player, helper.getLevel(), net.minecraft.world.InteractionHand.MAIN_HAND);
 
         helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
                 "creeper pet use should be handled");
-        var tnt = helper.getLevel().getEntitiesOfClass(
-                net.minecraft.world.entity.item.PrimedTnt.class,
+        int gunpowderAfter = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if (player.getInventory().getItem(slot).is(Items.GUNPOWDER)) {
+                gunpowderAfter += player.getInventory().getItem(slot).getCount();
+            }
+        }
+        helper.assertTrue(gunpowderAfter == 0,
+                "creeper pet use should consume gunpowder; result=" + result
+                        + ", remaining=" + gunpowderAfter);
+        helper.runAfterDelay(1, () -> {
+            var tnt = helper.getLevel().getEntitiesOfClass(
+                    net.minecraft.world.entity.item.PrimedTnt.class,
+                    player.getBoundingBox().inflate(3.0));
+            helper.assertTrue(!tnt.isEmpty(), "creeper pet should spawn primed TNT");
+            helper.assertTrue(tnt.get(0).getFuse() > 0,
+                    "primed TNT should keep its normal fuse rather than exploding immediately");
+            helper.succeed();
+        });
+    }
+
+
+    /** Upstream GCE pocket chickens preserve entity metadata through capture and
+     *  release, and surface it in visible lore/custom name rather than relying on
+     *  hidden state alone. */
+    @GameTest(maxTicks = 60)
+    public void gcePocketChickenPreservesMetadataThroughCaptureRelease(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var chicken = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.CHICKEN, 1, 1, 1);
+        chicken.setHealth(2.0F);
+        chicken.setBaby(true);
+        chicken.setCustomName(net.minecraft.network.chat.Component.literal("Clucky"));
+        chicken.addTag("sf_gce_dna:bbccddffssww");
+        chicken.addTag("sf_gce_learned");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("GCE_CHICKEN_NET"));
+
+        var capture = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, chicken, null);
+        helper.assertTrue(capture != net.minecraft.world.InteractionResult.PASS,
+                "chicken net capture should be handled");
+        helper.assertTrue(!chicken.isAlive(), "capture should remove the original chicken");
+
+        ItemStack pocket = ItemStack.EMPTY;
+        for (net.minecraft.world.entity.item.ItemEntity drop : level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(chicken.blockPosition()).inflate(2.0))) {
+            if ("GCE_POCKET_CHICKEN".equals(SlimefunItems.idOf(drop.getItem()))) {
+                pocket = drop.getItem().copy();
+                drop.discard();
+                break;
+            }
+        }
+        helper.assertTrue(!pocket.isEmpty(), "capture should drop a pocket chicken at the chicken");
+        var lore = pocket.get(net.minecraft.core.component.DataComponents.LORE);
+        helper.assertTrue(lore != null, "pocket chicken metadata should be visible in lore");
+        String loreText = lore.lines().stream()
+                .map(net.minecraft.network.chat.Component::getString)
+                .reduce("", (a, b) -> a + "\n" + b);
+        helper.assertTrue(loreText.contains("Health: 2.0"),
+                "lore should show captured health, got: " + loreText);
+        helper.assertTrue(loreText.contains("Name: Clucky"),
+                "lore should show captured custom name, got: " + loreText);
+        helper.assertTrue(loreText.contains("Baby:"),
+                "lore should show captured baby state, got: " + loreText);
+        helper.assertTrue(loreText.contains("DNA: bbccddffssww"),
+                "learned DNA should be visible, got: " + loreText);
+        helper.assertTrue(loreText.contains("Type: Netherite Chicken"),
+                "learned resource type should be visible, got: " + loreText);
+
+        BlockPos releaseBase = helper.absolutePos(new BlockPos(3, 1, 3));
+        level.setBlockAndUpdate(releaseBase, Blocks.STONE.defaultBlockState());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pocket);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(releaseBase), net.minecraft.core.Direction.UP, releaseBase, false);
+        var release = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(release != net.minecraft.world.InteractionResult.PASS,
+                "pocket chicken release should be handled");
+
+        var released = level.getEntitiesOfClass(
+                net.minecraft.world.entity.animal.chicken.Chicken.class,
+                new net.minecraft.world.phys.AABB(releaseBase).inflate(3.0));
+        helper.assertTrue(!released.isEmpty(), "release should respawn a chicken");
+        var restored = released.get(0);
+        helper.assertTrue(Math.abs(restored.getHealth() - 2.0F) < 0.001F,
+                "release should restore health, got " + restored.getHealth());
+        helper.assertTrue(restored.isBaby(), "release should restore baby state");
+        helper.assertTrue(restored.getCustomName() != null
+                        && restored.getCustomName().getString().contains("Clucky")
+                        && restored.getCustomName().getString().contains("(Netherite)"),
+                "learned release should restore the custom name and upstream resource label, got "
+                        + (restored.getCustomName() == null ? "<none>" : restored.getCustomName().getString()));
+        helper.assertTrue(restored.isCustomNameVisible(),
+                "upstream learned resource label should be visible");
+        helper.succeed();
+    }
+
+
+    /** Upstream ShulkerPet levitation arrows are marked and removed when their
+     *  projectile hit lands instead of persisting as ordinary arrows. */
+    @GameTest(maxTicks = 40)
+    public void hotbarPetShulkerArrowIsRemovedAfterHit(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("HOTBAR_PET_SHULKER"));
+        player.getInventory().add(new ItemStack(Items.CHORUS_FRUIT));
+
+        var result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(
+                player, helper.getLevel(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
+                "shulker pet use should be handled");
+        var arrows = helper.getLevel().getEntitiesOfClass(
+                net.minecraft.world.entity.projectile.arrow.Arrow.class,
                 player.getBoundingBox().inflate(3.0));
-        helper.assertTrue(!tnt.isEmpty(), "creeper pet should spawn primed TNT");
-        helper.assertTrue(tnt.get(0).getFuse() > 0,
-                "primed TNT should keep its normal fuse rather than exploding immediately");
+        helper.assertTrue(!arrows.isEmpty(), "shulker pet should fire an arrow");
+        var arrow = arrows.get(0);
+        helper.assertTrue(arrow.entityTags().contains("sf_hotbarpets_projectile"),
+                "shulker arrow should carry the upstream projectile marker");
+        arrow.horizontalCollision = true;
+
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(!arrow.isAlive(),
+                    "marked shulker arrow should be removed after impact");
+            helper.succeed();
+        });
+    }
+
+
+    /** Sequencer storage keeps the whole captured pocket-chicken stack, so a
+     *  named/hurt/baby chicken survives machine processing rather than being
+     *  recreated as a default chicken. */
+    @GameTest(maxTicks = 60)
+    public void gceSequencerPreservesPocketChickenMetadata(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var chicken = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.CHICKEN, 1, 1, 1);
+        chicken.setHealth(1.5F);
+        chicken.setBaby(true);
+        chicken.setCustomName(net.minecraft.network.chat.Component.literal("MachineBird"));
+        chicken.addTag("sf_gce_dna:bbccddffssww");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("GCE_CHICKEN_NET"));
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, chicken, null);
+
+        ItemStack pocket = ItemStack.EMPTY;
+        for (net.minecraft.world.entity.item.ItemEntity drop : level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(chicken.blockPosition()).inflate(2.0))) {
+            if ("GCE_POCKET_CHICKEN".equals(SlimefunItems.idOf(drop.getItem()))) {
+                pocket = drop.getItem().copy();
+                drop.discard();
+                break;
+            }
+        }
+        helper.assertTrue(!pocket.isEmpty(), "capture setup should drop a pocket chicken");
+
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos machinePos = helper.absolutePos(new BlockPos(3, 1, 1));
+        level.setBlockAndUpdate(machinePos, Blocks.BLAST_FURNACE.defaultBlockState());
+        storage.putBlock(dim, machinePos.getX(), machinePos.getY(), machinePos.getZ(),
+                "GCE_GENETIC_SEQUENCER");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pocket);
+        var insert = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(machinePos),
+                        net.minecraft.core.Direction.UP, machinePos, false));
+        helper.assertTrue(insert != net.minecraft.world.InteractionResult.PASS,
+                "sequencer should accept the captured chicken");
+
+        String key = dim + ";" + machinePos.getX() + ";" + machinePos.getY() + ";" + machinePos.getZ();
+        storage.machineState(key).putLong("gce_due", level.getGameTime());
+        storage.touchMachines();
+        com.slimefun.fabric.addons.GeneticChickengineering.tickMachines(level.getServer());
+
+        ItemStack output = ItemStack.EMPTY;
+        for (net.minecraft.world.entity.item.ItemEntity drop : level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(machinePos).inflate(2.0))) {
+            if ("GCE_POCKET_CHICKEN".equals(SlimefunItems.idOf(drop.getItem()))) {
+                output = drop.getItem();
+                break;
+            }
+        }
+        helper.assertTrue(!output.isEmpty(), "sequencer should output the learned pocket chicken");
+        var outputData = output.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        helper.assertTrue(outputData != null && outputData.copyTag().contains("gce_entity"),
+                "sequencer output should retain the serialized chicken entity");
+        var lore = output.get(net.minecraft.core.component.DataComponents.LORE);
+        helper.assertTrue(lore != null, "sequencer output should retain visible metadata lore");
+        String loreText = lore.lines().stream()
+                .map(net.minecraft.network.chat.Component::getString)
+                .reduce("", (a, b) -> a + " " + b);
+        helper.assertTrue(loreText.contains("Health: 1.5")
+                        && loreText.contains("Name: MachineBird")
+                        && loreText.contains("Baby:")
+                        && loreText.contains("DNA: bbccddffssww"),
+                "sequencer output lore should preserve and reveal metadata, got: " + loreText);
+
+        storage.removeBlock(dim, machinePos.getX(), machinePos.getY(), machinePos.getZ());
+        storage.clearMachineState(key);
+        helper.succeed();
+    }
+
+
+    /** Upstream ResourceEgg: right-clicking a block face places water in the
+     *  replaceable adjacent position and consumes the egg outside creative. */
+    @GameTest(maxTicks = 40)
+    public void gceWaterEggPlacesWaterAndIsConsumed(GameTestHelper helper) {
+        // makeMockServerPlayerInLevel() hard-codes CREATIVE; the SURVIVAL factory
+        // is required for item-consumption assertions.
+        net.minecraft.server.level.ServerPlayer player =
+                (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlockAndUpdate(base, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(base.above(), Blocks.AIR.defaultBlockState());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("GCE_WATER_EGG"));
+
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(base),
+                        net.minecraft.core.Direction.UP, base, false));
+
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
+                "water egg use should be handled");
+        helper.assertTrue(level.getBlockState(base.above()).is(Blocks.WATER),
+                "water egg should place water on the clicked face");
+        helper.assertTrue(player.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND).isEmpty(),
+                "water egg should be consumed in survival");
         helper.succeed();
     }
 

@@ -49,6 +49,7 @@ public final class HotbarPetMechanics implements ModInitializer {
     private static final Map<UUID, Boolean> MEAL_STARTED = new HashMap<>();
     private static final Map<UUID, Long> FOOD_WARNING_TICKS = new HashMap<>();
     private static final String ID_KEY = "slimefun_id";
+    private static final String PROJECTILE_TAG = "sf_hotbarpets_projectile";
 
     @Override
     public void onInitialize() {
@@ -75,6 +76,13 @@ public final class HotbarPetMechanics implements ModInitializer {
             InteractionResult result = usePet(serverPlayer, level, player.getItemInHand(hand));
             return result == InteractionResult.PASS ? InteractionResult.FAIL : result;
         });
+        ServerTickEvents.START_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % 2000 == 0) {
+                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                    playProductionSounds(player);
+                }
+            }
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 completeMeal(player);
@@ -98,6 +106,15 @@ public final class HotbarPetMechanics implements ModInitializer {
                                 && consumeFood(target, panda.food())) {
                             phantom.discard();
                         }
+                    }
+                    // Upstream removes its marked levitation arrow as soon as
+                    // the projectile hit lands. Fabric has no common projectile-hit
+                    // event, so the server tick observes the same terminal states.
+                    if (entity instanceof Arrow arrow
+                            && arrow.entityTags().contains(PROJECTILE_TAG)
+                            && (arrow.horizontalCollision || arrow.verticalCollision
+                                    || arrow.getDeltaMovement().lengthSqr() < 0.0001D)) {
+                        arrow.discard();
                     }
                 }
             }
@@ -267,17 +284,18 @@ public final class HotbarPetMechanics implements ModInitializer {
         if (!consumeFood(player, behavior.food())) {
             return InteractionResult.FAIL;
         }
-        applyAction(player, level, behavior);
+        applyAction(player, level, id, behavior);
         return InteractionResult.CONSUME;
     }
 
-    private static void applyAction(ServerPlayer player, Level level, PetBehavior behavior) {
+    private static void applyAction(ServerPlayer player, Level level, String petId, PetBehavior behavior) {
         if (behavior.effect() != null) {
             BuiltInRegistries.MOB_EFFECT
                     .get(Identifier.withDefaultNamespace(behavior.effect()))
                     .ifPresent(effect -> player.addEffect(new MobEffectInstance(
                             effect, behavior.duration(), Math.max(0, behavior.level() - 1))));
         }
+        playUseSound(player, petId);
         switch (behavior.action()) {
             case "fireball" -> shoot(player, "fireball", 1.0);
             case "dragon_fireball" -> shoot(player, "dragon_fireball", 1.0);
@@ -288,6 +306,7 @@ public final class HotbarPetMechanics implements ModInitializer {
                         : createProjectile(player, arrowType, 2.5);
                 if (arrowEntity instanceof Arrow arrow) {
                     arrow.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 10, 0));
+                    arrow.addTag(PROJECTILE_TAG);
                 }
             }
             case "explode" -> {
@@ -339,6 +358,122 @@ public final class HotbarPetMechanics implements ModInitializer {
                 // Effect-only actions are intentionally supported by the
                 // generic effect field above.
             }
+        }
+    }
+
+    private static void playUseSound(ServerPlayer player, String petId) {
+        if (!(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        net.minecraft.sounds.SoundEvent sound = switch (petId) {
+            case "HOTBAR_PET_CREEPER" -> net.minecraft.sounds.SoundEvents.CREEPER_PRIMED;
+            case "HOTBAR_PET_ENDER_CHEST" -> net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT;
+            case "HOTBAR_PET_DRAGON" -> net.minecraft.sounds.SoundEvents.ENDER_DRAGON_AMBIENT;
+            case "HOTBAR_PET_ENDER_MAN" -> net.minecraft.sounds.SoundEvents.ENDERMAN_AMBIENT;
+            case "HOTBAR_PET_IRON_GOLEM" -> net.minecraft.sounds.SoundEvents.IRON_GOLEM_STEP;
+            case "HOTBAR_PET_PHANTOM" -> net.minecraft.sounds.SoundEvents.PHANTOM_AMBIENT;
+            case "HOTBAR_PET_SHULKER" -> net.minecraft.sounds.SoundEvents.SHULKER_AMBIENT;
+            case "HOTBAR_PET_MRCOOKIESLIME" -> net.minecraft.sounds.SoundEvents.SLIME_BLOCK_STEP;
+            case "HOTBAR_PET_PATRIOT" -> net.minecraft.sounds.SoundEvents.ZOMBIE_CONVERTED_TO_DROWNED;
+            case "HOTBAR_PET_SPIDER" -> net.minecraft.sounds.SoundEvents.SPIDER_AMBIENT;
+            case "HOTBAR_PET_WORKBENCH" -> net.minecraft.sounds.SoundEvents.WOODEN_BUTTON_CLICK_ON;
+            default -> null;
+        };
+        if (sound != null) {
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    sound, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 2.0F);
+        } else if ("HOTBAR_PET_COW".equals(petId) || "HOTBAR_PET_PURPLICIOUS_COW".equals(petId)) {
+            var cowSounds = net.minecraft.sounds.SoundEvents.COW_SOUNDS.get(
+                    net.minecraft.world.entity.animal.cow.CowSoundVariants.SoundSet.CLASSIC);
+            if (cowSounds != null) {
+                level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        cowSounds.ambientSound(), net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 2.0F);
+            }
+        }
+    }
+
+    private static void playProductionSounds(ServerPlayer player) {
+        if (!(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        int wheatSeeds = countItem(player, Items.WHEAT_SEEDS);
+        int redMushrooms = countItem(player, Items.RED_MUSHROOM);
+        int goldenCarrots = countItem(player, Items.GOLDEN_CARROT);
+        for (int slot = 0; slot < 9; slot++) {
+            String id = SlimefunItems.idOf(player.getInventory().getItem(slot));
+            if (id == null) {
+                continue;
+            }
+            net.minecraft.sounds.SoundEvent sound = null;
+            float volume = 1.0F;
+            switch (id) {
+                case "HOTBAR_PET_CHICKEN" -> {
+                    if (wheatSeeds > 0) {
+                        wheatSeeds--;
+                        sound = net.minecraft.sounds.SoundEvents.CHICKEN_EGG;
+                    }
+                }
+                case "HOTBAR_PET_FISH" -> {
+                    if (wheatSeeds > 0) {
+                        wheatSeeds--;
+                        sound = net.minecraft.sounds.SoundEvents.WATER_AMBIENT;
+                    }
+                }
+                case "HOTBAR_PET_MOOSHROOM" -> {
+                    if (redMushrooms > 0) {
+                        redMushrooms--;
+                        var cowSounds = net.minecraft.sounds.SoundEvents.COW_SOUNDS.get(
+                                net.minecraft.world.entity.animal.cow.CowSoundVariants.SoundSet.CLASSIC);
+                        if (cowSounds != null) {
+                            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                                    cowSounds.ambientSound(), net.minecraft.sounds.SoundSource.PLAYERS,
+                                    1.0F, 2.0F);
+                        }
+                    }
+                }
+                case "HOTBAR_PET_GOLDEN_COW" -> {
+                    if (goldenCarrots > 0) {
+                        goldenCarrots--;
+                        var cowSounds = net.minecraft.sounds.SoundEvents.COW_SOUNDS.get(
+                                net.minecraft.world.entity.animal.cow.CowSoundVariants.SoundSet.CLASSIC);
+                        if (cowSounds != null) {
+                            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                                    cowSounds.ambientSound(), net.minecraft.sounds.SoundSource.PLAYERS,
+                                    0.8F, 2.0F);
+                        }
+                    }
+                }
+                default -> {
+                }
+            }
+            if (sound != null) {
+                level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        sound, net.minecraft.sounds.SoundSource.PLAYERS, volume, 2.0F);
+            }
+        }
+    }
+
+    private static void playDamageSound(ServerPlayer player, String petId, String cause) {
+        if (!(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        net.minecraft.sounds.SoundEvent sound = switch (cause) {
+            case "explosion" -> "HOTBAR_PET_CREEPER".equals(petId)
+                    ? net.minecraft.sounds.SoundEvents.CREEPER_PRIMED : null;
+            case "lava" -> "HOTBAR_PET_MAGMA_CUBE".equals(petId)
+                    ? net.minecraft.sounds.SoundEvents.MAGMA_CUBE_JUMP : null;
+            case "fall" -> "HOTBAR_PET_SLIME".equals(petId)
+                    || "HOTBAR_PET_MRCOOKIESLIME".equals(petId)
+                    ? net.minecraft.sounds.SoundEvents.SLIME_BLOCK_STEP : null;
+            case "wither" -> "HOTBAR_PET_WITHER".equals(petId)
+                    ? net.minecraft.sounds.SoundEvents.WITHER_AMBIENT : null;
+            case "fire" -> "HOTBAR_PET_BLAZE".equals(petId)
+                    ? net.minecraft.sounds.SoundEvents.BLAZE_AMBIENT : null;
+            default -> null;
+        };
+        if (sound != null) {
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    sound, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 2.0F);
         }
     }
 
@@ -401,6 +536,7 @@ public final class HotbarPetMechanics implements ModInitializer {
             if ("fire".equals(cause)) {
                 player.clearFire();
             }
+            playDamageSound(player, pet.getKey(), cause);
             return false;
         }
         return true;

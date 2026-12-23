@@ -20,6 +20,11 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.ChatFormatting;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -32,8 +37,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 
@@ -50,6 +59,8 @@ public final class GeneticChickengineering implements SlimefunAddon {
 
     private static final String POCKET_CHICKEN = "GCE_POCKET_CHICKEN";
     private static final String CHICKEN_NET = "GCE_CHICKEN_NET";
+    private static final String WATER_EGG = "GCE_WATER_EGG";
+    private static final String LAVA_EGG = "GCE_LAVA_EGG";
     private static final String SEQUENCER = "GCE_GENETIC_SEQUENCER";
     private static final String PRIVATE_COOP = "GCE_PRIVATE_COOP";
     private static final String EXCITATION_CHAMBER = "GCE_EXCITATION_CHAMBER";
@@ -59,6 +70,10 @@ public final class GeneticChickengineering implements SlimefunAddon {
     private static final String LEARNED_KEY = "gce_learned";
     private static final String BABY_KEY = "gce_baby";
     private static final String ENTITY_NAME_PREFIX = "sf_gce:";
+    private static final String ENTITY_DATA_KEY = "gce_entity";
+    private static final String ENTITY_ITEM_SUFFIX = "_item";
+    private static final String DNA_TAG_PREFIX = "sf_gce_dna:";
+    private static final String LEARNED_TAG = "sf_gce_learned";
     private static final String[] LOCI = {"b", "c", "d", "f", "s", "w"};
 
     /** ChickenTypes typing index -> ChickenTypes product key from upstream. */
@@ -142,13 +157,40 @@ public final class GeneticChickengineering implements SlimefunAddon {
 
         String entityMarker = chicken.getCustomName() == null
                 ? "" : chicken.getCustomName().getString();
-        String dna = entityDna(entityMarker);
+        String dna = entityDna(chicken);
+        boolean learned = chicken.entityTags().contains(LEARNED_TAG)
+                || entityMarker.startsWith(ENTITY_NAME_PREFIX) && entityMarker.endsWith(":learned");
+        if (learned && chicken.isCustomNameVisible()) {
+            String display = "(" + typeDisplayName(typing(dna)) + ")";
+            String name = chicken.getCustomName() == null
+                    ? "" : chicken.getCustomName().getString().replace(display, "");
+            if (name.isEmpty()) {
+                chicken.setCustomName(null);
+                chicken.setCustomNameVisible(false);
+            } else {
+                chicken.setCustomName(Component.literal(name));
+            }
+        }
         ItemStack pocketChicken = SlimefunItems.stack(POCKET_CHICKEN);
-        setChickenData(pocketChicken, dna,
-                entityMarker.startsWith(ENTITY_NAME_PREFIX) && entityMarker.endsWith(":learned"),
-                chicken.isBaby());
+        setChickenData(pocketChicken, dna, learned, chicken.isBaby());
+
+        // Upstream's AnimalsAdapter preserves the chicken's gameplay metadata
+        // (health, custom name, age, effects, attributes, flags) in the item.
+        TagValueOutput output = TagValueOutput.createWithContext(
+                ProblemReporter.DISCARDING, chicken.registryAccess());
+        chicken.saveWithoutId(output);
+        CompoundTag entityData = output.buildResult();
+        entityData.putString("id", "minecraft:chicken");
+        CompoundTag itemData = stackData(pocketChicken);
+        itemData.put(ENTITY_DATA_KEY, entityData);
+        pocketChicken.set(DataComponents.CUSTOM_DATA, CustomData.of(itemData));
+        refreshPocketLore(pocketChicken);
+
+        BlockPos dropPos = chicken.blockPosition();
         chicken.discard();
-        giveOrDrop(serverPlayer, pocketChicken);
+        Block.popResource(level, dropPos, pocketChicken);
+        ((ServerLevel) level).playSound(null, dropPos, net.minecraft.sounds.SoundEvents.CHICKEN_EGG,
+                net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 1.0F);
         return InteractionResult.SUCCESS;
     }
 
@@ -162,17 +204,24 @@ public final class GeneticChickengineering implements SlimefunAddon {
 
         BlockPos pos = hit.getBlockPos();
         String machineId = SlimefunBlocks.idAt(level, pos);
-        boolean pocketChicken = POCKET_CHICKEN.equals(
-                SlimefunItems.idOf(player.getItemInHand(hand)));
+        ItemStack heldStack = player.getItemInHand(hand);
+        String heldId = SlimefunItems.idOf(heldStack);
+        boolean pocketChicken = POCKET_CHICKEN.equals(heldId);
+        boolean resourceEgg = WATER_EGG.equals(heldId) || LAVA_EGG.equals(heldId);
         boolean gceMachine = SEQUENCER.equals(machineId) || PRIVATE_COOP.equals(machineId)
                 || isExcitationChamber(machineId);
         if (!Addons.isEnabled("geneticchickengineering")
-                && (pocketChicken || gceMachine || CHICKEN_NET.equals(
-                        SlimefunItems.idOf(player.getItemInHand(hand))))) {
+                && (pocketChicken || resourceEgg || gceMachine || CHICKEN_NET.equals(heldId))) {
             return InteractionResult.FAIL;
         }
+        if (CHICKEN_NET.equals(heldId)) {
+            return InteractionResult.FAIL;
+        }
+        if (resourceEgg) {
+            return useResourceEgg(serverPlayer, serverLevel, hit, hand, WATER_EGG.equals(heldId));
+        }
         if (pocketChicken && !gceMachine) {
-            return releaseChicken(serverPlayer, serverLevel, pos, hand);
+            return releaseChicken(serverPlayer, serverLevel, hit, hand);
         }
         if (!SEQUENCER.equals(machineId) && !PRIVATE_COOP.equals(machineId)
                 && !isExcitationChamber(machineId)) {
@@ -199,12 +248,17 @@ public final class GeneticChickengineering implements SlimefunAddon {
         boolean baby = chickenIsBaby(held);
         boolean learned = isLearned(held);
         if (SEQUENCER.equals(machineId)) {
+            if (learned) {
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "This chicken's DNA has already been sequenced."));
+                return InteractionResult.SUCCESS;
+            }
             if (state.contains("gce_dna")) {
                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         "The Genetic Sequencer is already processing a chicken."));
                 return InteractionResult.SUCCESS;
             }
-            storeChicken(state, "gce_dna", dna, "gce_learned", learned, "gce_baby", baby);
+            storeChicken(state, "gce_dna", dna, "gce_learned", learned, "gce_baby", baby, held);
             state.putLong("gce_due", level.getGameTime() + 600);
             state.putString("gce_kind", "sequencer");
         } else if (PRIVATE_COOP.equals(machineId)) {
@@ -221,7 +275,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
                 return InteractionResult.SUCCESS;
             }
             storeChicken(state, parentKey, dna,
-                    parentKey + "_learned", learned, parentKey + "_baby", false);
+                    parentKey + "_learned", learned, parentKey + "_baby", false, held);
             state.putString("gce_kind", "coop");
             if (state.contains("gce_parent_a") && state.contains("gce_parent_b")) {
                 state.putLong("gce_due", level.getGameTime() + 1200);
@@ -238,7 +292,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
                         "The Excitation Chamber already contains a chicken."));
                 return InteractionResult.SUCCESS;
             }
-            storeChicken(state, "gce_dna", dna, "gce_learned", learned, "gce_baby", false);
+            storeChicken(state, "gce_dna", dna, "gce_learned", learned, "gce_baby", false, held);
             state.putLong("gce_due", level.getGameTime() + productionTicks(dna, machineSpeed(machineId)));
             state.putString("gce_kind", "excitation");
         }
@@ -248,8 +302,39 @@ public final class GeneticChickengineering implements SlimefunAddon {
         return InteractionResult.SUCCESS;
     }
 
+    private static InteractionResult useResourceEgg(
+            ServerPlayer player, ServerLevel level, BlockHitResult hit,
+            net.minecraft.world.InteractionHand hand, boolean water) {
+        String itemId = water ? WATER_EGG : LAVA_EGG;
+        if (!Researches.isUnlocked(player, itemId)) {
+            return InteractionResult.FAIL;
+        }
+        BlockPos placePos = hit.getBlockPos().relative(hit.getDirection());
+        if (!level.getBlockState(placePos).canBeReplaced()) {
+            return InteractionResult.SUCCESS;
+        }
+        ItemStack held = player.getItemInHand(hand);
+        if (water && level.dimension() == Level.NETHER) {
+            // Upstream default allow-nether-water=false: the egg evaporates
+            // with a cloud puff and lava-extinguish sound in the Nether.
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,
+                    placePos.getX() + 0.5, placePos.getY(), placePos.getZ() + 0.5,
+                    5, 0.0, 0.0, 0.0, 0.0);
+            level.playSound(null, placePos, net.minecraft.sounds.SoundEvents.LAVA_EXTINGUISH,
+                    net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
+        } else {
+            level.setBlockAndUpdate(placePos, water
+                    ? net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()
+                    : net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState());
+        }
+        if (!player.isCreative()) {
+            held.shrink(1);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
     private static InteractionResult releaseChicken(
-            ServerPlayer player, ServerLevel level, BlockPos pos,
+            ServerPlayer player, ServerLevel level, BlockHitResult hit,
             net.minecraft.world.InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         var chickenType = com.slimefun.fabric.EntityLookup.byId("chicken");
@@ -258,16 +343,40 @@ public final class GeneticChickengineering implements SlimefunAddon {
         if (!(entity instanceof Chicken chicken)) {
             return InteractionResult.FAIL;
         }
-        chicken.snapTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
-        chicken.setBaby(chickenIsBaby(held));
+        CompoundTag entityData = stackData(held).getCompound(ENTITY_DATA_KEY).orElse(null);
+        if (entityData != null) {
+            chicken.load(TagValueInput.create(
+                    ProblemReporter.DISCARDING, chicken.registryAccess(), entityData));
+        } else {
+            chicken.setBaby(chickenIsBaby(held));
+        }
+        BlockPos spawnPos = hit.getBlockPos().relative(hit.getDirection());
+        chicken.snapTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5,
+                chicken.getYRot(), chicken.getXRot());
         String dna = getOrCreateDna(held);
-        chicken.setCustomName(net.minecraft.network.chat.Component.literal(
-                ENTITY_NAME_PREFIX + dna + (isLearned(held) ? ":learned" : "")));
-        chicken.setCustomNameVisible(false);
+        for (String tag : java.util.Set.copyOf(chicken.entityTags())) {
+            if (tag.startsWith(DNA_TAG_PREFIX) || tag.equals(LEARNED_TAG)
+                    || tag.startsWith(ENTITY_NAME_PREFIX)) {
+                chicken.removeTag(tag);
+            }
+        }
+        chicken.addTag(DNA_TAG_PREFIX + dna);
+        boolean learned = isLearned(held);
+        if (learned) {
+            chicken.addTag(LEARNED_TAG);
+            String typeName = "(" + typeDisplayName(typing(dna)) + ")";
+            Component customName = chicken.getCustomName();
+            String name = customName == null ? typeName
+                    : customName.getString() + " " + typeName;
+            chicken.setCustomName(Component.literal(name).withStyle(ChatFormatting.WHITE));
+            chicken.setCustomNameVisible(true);
+        }
         if (!level.addFreshEntity(chicken)) {
             return InteractionResult.FAIL;
         }
-        held.shrink(1);
+        if (!player.isCreative()) {
+            held.shrink(1);
+        }
         return InteractionResult.SUCCESS;
     }
 
@@ -292,7 +401,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
         if (!state.contains(dnaKey)) {
             return;
         }
-        ItemStack chicken = SlimefunItems.stack(POCKET_CHICKEN);
+        ItemStack chicken = storedChicken(state, dnaKey);
         setChickenData(chicken, state.getStringOr(dnaKey, randomDna()),
                 state.getBooleanOr(learnedKey, false), state.getBooleanOr(babyKey, false));
         giveOrDrop(player, chicken);
@@ -340,7 +449,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
 
             String kind = state.getStringOr("gce_kind", "");
             if ("sequencer".equals(kind)) {
-                ItemStack output = SlimefunItems.stack(POCKET_CHICKEN);
+                ItemStack output = storedChicken(state, "gce_dna");
                 setChickenData(output, state.getStringOr("gce_dna", randomDna()),
                         true, state.getBooleanOr("gce_baby", false));
                 pop(level, pos, output);
@@ -378,17 +487,35 @@ public final class GeneticChickengineering implements SlimefunAddon {
 
     private static void storeChicken(
             CompoundTag state, String dnaKey, String dna,
-            String learnedKey, boolean learned, String babyKey, boolean baby) {
+            String learnedKey, boolean learned, String babyKey, boolean baby,
+            ItemStack source) {
         state.putString(dnaKey, dna);
         state.putBoolean(learnedKey, learned);
         state.putBoolean(babyKey, baby);
+        ItemStack one = source.copy();
+        one.setCount(1);
+        state.put(dnaKey + ENTITY_ITEM_SUFFIX,
+                com.slimefun.fabric.electric.Electric.encodeStack(one));
+    }
+
+    private static ItemStack storedChicken(CompoundTag state, String dnaKey) {
+        CompoundTag encoded = state.getCompound(dnaKey + ENTITY_ITEM_SUFFIX).orElse(null);
+        if (encoded != null) {
+            ItemStack stored = com.slimefun.fabric.electric.Electric.decodeStack(encoded);
+            if (POCKET_CHICKEN.equals(SlimefunItems.idOf(stored))) {
+                return stored;
+            }
+        }
+        return SlimefunItems.stack(POCKET_CHICKEN);
     }
 
     private static void clearMachineState(CompoundTag state) {
         for (String key : new String[] {
             "gce_dna", "gce_learned", "gce_baby", "gce_parent_a",
             "gce_parent_a_learned", "gce_parent_a_baby", "gce_parent_b",
-            "gce_parent_b_learned", "gce_parent_b_baby", "gce_due", "gce_kind"
+            "gce_parent_b_learned", "gce_parent_b_baby", "gce_due", "gce_kind",
+            "gce_dna" + ENTITY_ITEM_SUFFIX, "gce_parent_a" + ENTITY_ITEM_SUFFIX,
+            "gce_parent_b" + ENTITY_ITEM_SUFFIX
         }) {
             state.remove(key);
         }
@@ -435,6 +562,70 @@ public final class GeneticChickengineering implements SlimefunAddon {
         tag.putBoolean(LEARNED_KEY, learned);
         tag.putBoolean(BABY_KEY, baby);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        refreshPocketLore(stack);
+    }
+
+    private static void refreshPocketLore(ItemStack stack) {
+        CompoundTag data = stackData(stack);
+        CompoundTag entityData = data.getCompound(ENTITY_DATA_KEY).orElse(null);
+        double health = entityData == null ? 4.0 : entityData.getFloatOr("Health", 4.0F);
+        int fireTicks = entityData == null ? 0 : entityData.getIntOr("Fire", 0);
+        Component entityName = entityData == null ? null : componentTag(entityData, "CustomName");
+        boolean baby = data.getBooleanOr(BABY_KEY, false);
+        String dna = data.getStringOr(DNA_KEY, "");
+        boolean learned = data.getBooleanOr(LEARNED_KEY, false);
+
+        java.util.List<Component> lines = new java.util.ArrayList<>();
+        lines.add(Component.empty());
+        lines.add(loreValue("Health: ", String.format(java.util.Locale.ROOT, "%.1f", health)));
+        if (entityName != null) {
+            lines.add(loreValue("Name: ", entityName.getString()));
+        }
+        if (fireTicks > 0) {
+            lines.add(loreText("On Fire: ✓"));
+        }
+        if (baby) {
+            lines.add(loreText("Baby: ✓"));
+        }
+        if (learned && validDna(dna)) {
+            lines.add(loreValue("DNA: ", dna));
+            lines.add(loreValue("Type: ", typeDisplayName(typing(dna)) + " Chicken"));
+        }
+        stack.set(DataComponents.LORE, new ItemLore(lines));
+    }
+
+    private static Component componentTag(CompoundTag tag, String key) {
+        Tag value = tag.get(key);
+        if (value == null) {
+            return null;
+        }
+        return ComponentSerialization.CODEC.parse(NbtOps.INSTANCE, value).result().orElse(null);
+    }
+
+    private static Component loreValue(String label, String value) {
+        return Component.empty()
+                .append(Component.literal(label).withStyle(ChatFormatting.GRAY))
+                .append(Component.literal(value).withStyle(ChatFormatting.YELLOW))
+                .withStyle(style -> style.withItalic(false));
+    }
+
+    private static Component loreText(String text) {
+        return Component.literal(text).withStyle(ChatFormatting.GRAY)
+                .withStyle(style -> style.withItalic(false));
+    }
+
+    private static String typeDisplayName(int typing) {
+        if (typing < 0 || typing >= TYPE_KEYS.length) {
+            return "Unknown";
+        }
+        StringBuilder out = new StringBuilder();
+        for (String word : TYPE_KEYS[typing].toLowerCase(java.util.Locale.ROOT).split("_")) {
+            if (out.length() > 0) {
+                out.append(' ');
+            }
+            out.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        }
+        return out.toString();
     }
 
     private static String randomDna() {
@@ -481,7 +672,16 @@ public final class GeneticChickengineering implements SlimefunAddon {
         return true;
     }
 
-    private static String entityDna(String marker) {
+    private static String entityDna(Chicken chicken) {
+        for (String tag : chicken.entityTags()) {
+            if (tag.startsWith(DNA_TAG_PREFIX)) {
+                String dna = tag.substring(DNA_TAG_PREFIX.length());
+                if (validDna(dna)) {
+                    return dna;
+                }
+            }
+        }
+        String marker = chicken.getCustomName() == null ? "" : chicken.getCustomName().getString();
         if (marker.startsWith(ENTITY_NAME_PREFIX)) {
             String dna = marker.substring(ENTITY_NAME_PREFIX.length())
                     .replaceFirst(":learned$", "");

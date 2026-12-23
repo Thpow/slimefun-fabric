@@ -1,7 +1,7 @@
 {
  "id": "geneticchickengineering",
  "name": "GeneticChickengineering",
- "description": "Capture vanilla chickens with the Chicken Net, sequence Pocket Chicken DNA, breed adult parents in the Private Coop, and passively produce the imported resource recipe output in the Excitation Chamber. Right-click a machine with a Pocket Chicken to load it; sneak-right-click empty-handed to retrieve stored chickens. Genetics, tiered Excitation Chamber speed multipliers (1/2/10), machine timing, and product mapping follow verified upstream defaults. Full machine GUIs and energy consumption, preservation of original chicken health/name/other metadata, configurable pain/failure/growth chambers, and optional Restoration/Growth Chambers are not implemented.",
+ "description": "Capture vanilla chickens with the Chicken Net, sequence Pocket Chicken DNA, breed adult parents in the Private Coop, produce resources in tiered Excitation Chambers, and place water/lava with Resource Eggs. Chicken health, custom name, age/baby state, attributes, effects, and flags are preserved through capture, machine storage, and release; learned DNA/resource types are visible in lore and the released chicken name. Right-click machines to load chickens and sneak-right-click empty-handed to retrieve them. Deviations: direct-click machine storage replaces upstream GUIs and energy consumption; runtime configuration is fixed at upstream defaults (pain disabled, resource failure 0%, Growth Chamber disabled, water eggs evaporate in the Nether), so Restoration/Growth Chambers are inactive; cross-plugin protection hooks are unavailable in the Fabric port.",
  "items": {
   "GCE_POCKET_CHICKEN": {
    "base": "PLAYER_HEAD",
