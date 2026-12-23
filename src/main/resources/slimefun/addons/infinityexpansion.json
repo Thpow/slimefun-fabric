@@ -1630,9 +1630,7 @@
    "name_en": {
     "text": "Basic Storage Unit",
     "color": 5592575
-   },
-   "class": "UnplaceableBlock"
-  },
+   } },
   "ADVANCED_STORAGE": {
    "base": "DARK_OAK_WOOD",
    "name": {
@@ -1642,9 +1640,7 @@
    "name_en": {
     "text": "Advanced Storage Unit",
     "color": 16733525
-   },
-   "class": "UnplaceableBlock"
-  },
+   } },
   "REINFORCED_STORAGE": {
    "base": "ACACIA_WOOD",
    "name": {
@@ -1654,9 +1650,7 @@
    "name_en": {
     "text": "Reinforced Storage Unit",
     "color": 16777215
-   },
-   "class": "UnplaceableBlock"
-  },
+   } },
   "VOID_STORAGE": {
    "base": "CRIMSON_HYPHAE",
    "name": {
@@ -1666,9 +1660,7 @@
    "name_en": {
     "text": "Void Storage Unit",
     "color": 5592405
-   },
-   "class": "UnplaceableBlock"
-  },
+   } },
   "INFINITY_STORAGE": {
    "base": "WARPED_HYPHAE",
    "name": {
@@ -1678,9 +1670,7 @@
    "name_en": {
     "text": "Infinity Storage Unit",
     "color": 5636090
-   },
-   "class": "UnplaceableBlock"
-  },
+   } },
   "COW_DATA_CARD": {
    "base": "IRON_CHESTPLATE",
    "name": {
