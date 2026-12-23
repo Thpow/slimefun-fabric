@@ -69,7 +69,9 @@ public final class MachineMenu extends AbstractContainerMenu {
         this.buttons = buttons;
         this.layout = machineInv instanceof MachineContainer machine ? machine.layout : DEFAULT_LAYOUT;
         for (int i = 0; i < 54; i++) {
-            if (isFunctional(i, this.layout)) {
+            if (isOutput(i, this.layout)) {
+                addSlot(new OutputSlot(machineInv, i, 0, 0));
+            } else if (isFunctional(i, this.layout)) {
                 addSlot(new Slot(machineInv, i, 0, 0));
             } else {
                 addSlot(new DecoSlot(machineInv, i, 0, 0));
@@ -82,6 +84,23 @@ public final class MachineMenu extends AbstractContainerMenu {
         }
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(playerInv, col, 0, 0));
+        }
+    }
+
+    private static boolean isOutput(int slot, Layout layout) {
+        for (int i : layout.outputs()) if (i == slot) return true;
+        return false;
+    }
+
+    /** Output wells: players may take but never insert (SF4 output-slot rule). */
+    private static final class OutputSlot extends Slot {
+        OutputSlot(Container c, int slot, int x, int y) {
+            super(c, slot, x, y);
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return false;
         }
     }
 
