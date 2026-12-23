@@ -29,7 +29,7 @@ placement, and broken-spawner unplaceability now match upstream through visible
 | cultivation | Sefiraat/Cultivation | Partial | plantables + breeding combines + crop sticks work. Gaps: kitchen cooking multiblock, full processing chain, tree mechanics |
 | dyedbackpacks | Slimefun-Addon-Community/DyedBackpacks | Done (cosmetic) | — |
 | dynatech | ProfElements/DynaTech | Partial | liquid tank, picnic basket, wireless charger, orechid, mills, growth chambers work. Gaps: tesseract item transport, full wireless energy net, automation tools |
-| exoticgarden | Slimefun/ExoticGarden | Partial | 147 plantables + juicer + foods + crook work. Gaps: kitchen multiblock runtime, real tree growth, grass-drop rates tuning vs upstream |
+| exoticgarden | Slimefun/ExoticGarden | Partial | 147 plantables + juicer + foods + crook work. Kitchen multiblock runtime, sapling schematic growth/harvest, and upstream single-roll uniform grass drops implemented (integrator wiring reported). Gaps: world generation and remaining plantable integration |
 | extragear | Slimefun-Addon-Community/ExtraGear | Done (data) | armor/sword enchant data only by design |
 | extraheads | Slimefun-Addon-Community/ExtraHeads | Partial | heads always drop (5% upstream chance + Sword of Beheading bonus not implemented) |
 | extratools | Slimefun-Addon-Community/ExtraTools | Mostly done | Hammer + cobblegen wired; vaporizer/concrete factory/gold transmuter approximations |
