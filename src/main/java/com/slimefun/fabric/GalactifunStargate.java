@@ -214,7 +214,7 @@ public final class GalactifunStargate {
                 }
                 super.clicked(slotId, button, type, clicker);
             }
-        }, Component.literal("Stargate Controller")));
+        }, com.slimefun.fabric.ComputerGui.windowTitle("Stargate Controller", "energy", 1)));
     }
 
     private static ItemStack named(ItemStack stack, String name, String... lore) {

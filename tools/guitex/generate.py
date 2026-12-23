@@ -153,8 +153,8 @@ def window(kind, accent, bg, panel, titlebar, rows=6):
     img.save(OUT + "/assets/slimefun/textures/gui/%s_9x%d.png" % (kind, rows))
 
 for kind, (accent, bg, panel, tb) in THEMES.items():
-    window(kind, accent, bg, panel, tb)
-    window(kind, accent, bg, panel, tb, rows=3)
+    for rows in (6, 3, 1):
+        window(kind, accent, bg, panel, tb, rows=rows)
 
 # ---- font json ----
 font = {"providers": []}
@@ -410,6 +410,12 @@ for idx, kind in enumerate(kinds):
         "ascent": 13,
         "height": 168,
         "chars": [chr(0xE020 + idx)]})
+    font["providers"].append({
+        "type": "bitmap",
+        "file": "slimefun:gui/%s_9x1.png" % kind,
+        "ascent": 13,
+        "height": 132,
+        "chars": [chr(0xE040 + idx)]})
 
 for i, name in enumerate(icons):
     font["providers"].append({

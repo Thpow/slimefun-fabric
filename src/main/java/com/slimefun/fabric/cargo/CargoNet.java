@@ -49,6 +49,9 @@ public final class CargoNet {
             if (level.isClientSide()) {
                 return net.minecraft.world.InteractionResult.PASS;
             }
+        if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+            return net.minecraft.world.InteractionResult.PASS;
+        }
             String id = com.slimefun.fabric.SlimefunBlocks.idAt(level, hit.getBlockPos());
             if (id != null && "CARGO_MANAGER".equals(id)) {
                 // SF4 CargoManager BlockUseHandler: toggles the network visualizer.

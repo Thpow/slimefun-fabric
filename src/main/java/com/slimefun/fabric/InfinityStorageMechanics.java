@@ -57,6 +57,9 @@ public final class InfinityStorageMechanics implements ModInitializer {
         if (level.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.PASS;
         }
+        if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+            return InteractionResult.PASS;
+        }
         BlockPos pos = hit.getBlockPos();
         String id = SlimefunBlocks.idAt(level, pos);
         if (id == null || !(STORAGE_IDS.contains(id) || id.startsWith("NTW_QUANTUM_STORAGE_"))) {

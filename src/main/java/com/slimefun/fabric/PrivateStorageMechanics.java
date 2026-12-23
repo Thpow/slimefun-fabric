@@ -63,6 +63,9 @@ public final class PrivateStorageMechanics implements ModInitializer {
             if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
                 return InteractionResult.PASS;
             }
+        if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+            return InteractionResult.PASS;
+        }
             BlockPos pos = hit.getBlockPos();
             String id = SlimefunBlocks.idAt(level, pos);
             Safe safe = parse(id, level, pos);

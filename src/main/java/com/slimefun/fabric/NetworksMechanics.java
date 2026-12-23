@@ -209,6 +209,9 @@ public final class NetworksMechanics implements ModInitializer {
                 || !Addons.isEnabled("networks")) {
             return InteractionResult.PASS;
         }
+        if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+            return InteractionResult.PASS;
+        }
         String id = SlimefunBlocks.idAt(level, hit.getBlockPos());
         // upstream NetworkCrayon: right-click controller toggles crayon visualization
         ItemStack heldTool = player.getItemInHand(hand);
