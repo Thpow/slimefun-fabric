@@ -342,10 +342,20 @@ public final class SupremeMobTechCards implements ModInitializer {
     }
 
     private static Entity findCollectible(ServerLevel level, BlockPos center, int range) {
-        AABB box = new AABB(center).inflate(range);
-        List<Entity> entities = level.getEntities((Entity) null, box,
+        List<Entity> entities = level.getEntities((Entity) null, collectorScanBox(center, range),
                 e -> e instanceof Bee || e instanceof IronGolem || e instanceof Zombie);
         return entities.isEmpty() ? null : entities.get(0);
+    }
+
+    /**
+     * Bukkit World#getNearbyEntities centers the box on Block#getLocation.
+     * That location is the block's integer north-west-bottom corner rather
+     * than the center of the block volume, so upstream's scan is deliberately
+     * asymmetric: [pos - range, pos + range] on every axis.
+     */
+    private static AABB collectorScanBox(BlockPos center, int range) {
+        return new AABB(center.getX() - range, center.getY() - range, center.getZ() - range,
+                center.getX() + range, center.getY() + range, center.getZ() + range);
     }
 
     /**
@@ -353,7 +363,7 @@ public final class SupremeMobTechCards implements ModInitializer {
      * not merely the first one. Preserve that observable behavior exactly.
      */
     private static void removeMatchingMobs(ServerLevel level, BlockPos center, int range, Entity first) {
-        AABB box = new AABB(center).inflate(range);
+        AABB box = collectorScanBox(center, range);
         java.util.function.Predicate<Entity> family;
         if (first instanceof Bee) {
             family = e -> e instanceof Bee;

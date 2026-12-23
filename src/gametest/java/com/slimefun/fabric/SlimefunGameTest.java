@@ -3110,6 +3110,41 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Bukkit centers World#getNearbyEntities on Block#getLocation, which is
+     *  the integer block corner rather than the center of the block volume.
+     *  The collector must preserve that asymmetric upstream scan box. */
+    @GameTest(maxTicks = 25)
+    public void supremegearCollectorUsesUpstreamCornerCenteredScanBox(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos machineRel = new BlockPos(2, 2, 2);
+        BlockPos machineAbs = helper.absolutePos(machineRel);
+        String key = com.slimefun.fabric.electric.Electric.posKey(
+                level.dimension().identifier().toString(), machineAbs);
+        var state = new net.minecraft.nbt.CompoundTag();
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH"));
+        var zombie = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.ZOMBIE, machineRel);
+
+        // Collector I has range 3. This point intersects a block-volume-inflated
+        // box (positive side +4) but not upstream's corner-centered box (+3).
+        zombie.setPos(machineAbs.getX() + 3.75, machineAbs.getY() + 0.5, machineAbs.getZ() + 0.5);
+        helper.assertTrue(!SupremeMobTechCards.tickCollector(level, key,
+                        SupremeMobTechCards.COLLECTOR_I, state),
+                "a mob beyond upstream's positive corner-box edge must not start collection");
+        helper.assertTrue(!zombie.isRemoved(), "the out-of-range zombie should remain alive");
+        helper.assertTrue(SupremeMobTechCards.input(state, 0).getCount() == 1,
+                "an out-of-range scan must not consume the Empty MobTech capsule");
+
+        zombie.setPos(machineAbs.getX() + 2.5, machineAbs.getY() + 0.5, machineAbs.getZ() + 0.5);
+        helper.assertTrue(!SupremeMobTechCards.tickCollector(level, key,
+                        SupremeMobTechCards.COLLECTOR_I, state),
+                "moving the same zombie inside the upstream box should start the unpowered setup");
+        helper.assertTrue(zombie.isRemoved(), "the in-range zombie should be collected");
+        helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty(),
+                "the in-range setup should consume its first capsule");
+        helper.succeed();
+    }
+
     /** Tech Generator: a card is a non-consumed catalyst; acceleration MobTech
      *  speeds processing and completion emits the card's 64-output product. */
     @GameTest(maxTicks = 40)
