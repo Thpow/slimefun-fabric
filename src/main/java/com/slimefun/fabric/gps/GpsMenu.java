@@ -230,7 +230,12 @@ public final class GpsMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return true;
+        // teleporter/elevator menus anchor to their plate; the panel is handheld.
+        if (elevatorPos == null) {
+            return true;
+        }
+        return player.distanceToSqr(elevatorPos.getX() + 0.5, elevatorPos.getY() + 0.5,
+                elevatorPos.getZ() + 0.5) <= 64.0;
     }
 
     private static final class DecoSlot extends Slot {
