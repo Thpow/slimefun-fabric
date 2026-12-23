@@ -2104,6 +2104,46 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Core energy loop end-to-end: regulator + coal generator + capacitor + machine.
+     *  Coal burns -> generator produces -> machine buffer fills (capped) -> overflow
+     *  lands in the capacitor. */
+    @GameTest(maxTicks = 60)
+    public void energyNetworkFlowEndToEnd(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        // linear chain at y=1: regulator(1) generator(2) capacitor(3) furnace-machine(4)
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) -> {
+            BlockPos abs = helper.absolutePos(new BlockPos(xz[0], 1, xz[1]));
+            st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+            return dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
+        };
+        String reg = place.apply(new int[]{1, 1}, "ENERGY_REGULATOR");
+        String gen = place.apply(new int[]{2, 1}, "COAL_GENERATOR");
+        String cap = place.apply(new int[]{3, 1}, "SMALL_CAPACITOR");
+        String machine = place.apply(new int[]{4, 1}, "ELECTRIC_FURNACE");
+        // feed the generator coal through its real container interface
+        var container = new com.slimefun.fabric.electric.MachineContainer(st, gen);
+        container.setItem(0, new ItemStack(net.minecraft.world.item.Items.COAL, 64));
+        // pre-charge check: everything starts empty
+        helper.assertTrue(st.charge(machine) == 0, "machine starts uncharged");
+        // run several energy ticks: production 8/tick, coal burn should sustain
+        for (int i = 0; i < 40; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        int machineCharge = st.charge(machine);
+        int capCharge = st.charge(cap);
+        helper.assertTrue(machineCharge > 0, "machine should charge from the network, got " + machineCharge);
+        int machineCap = com.slimefun.fabric.electric.Electric.machine("ELECTRIC_FURNACE").capacity();
+        helper.assertTrue(machineCharge <= machineCap,
+                "machine charge must never exceed capacity: " + machineCharge + " > " + machineCap);
+        helper.assertTrue(capCharge <= 128, "capacitor must never exceed 128, got " + capCharge);
+        // overflow energy should accumulate in the capacitor once the machine is full
+        helper.assertTrue(capCharge > 0, "capacitor should bank overflow energy, got " + capCharge);
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 100)
     public void galactifunLaunchLandsChestWithRocketAndCargo(GameTestHelper helper) {
         var level = helper.getLevel();
