@@ -50,7 +50,10 @@ public final class Runes {
                     || villager.getVillagerData().profession().is(VillagerProfession.NITWIT)) {
                 return net.minecraft.world.InteractionResult.FAIL;
             }
-            player.getItemInHand(hand).shrink(1);
+            // Upstream VillagerRune: creative players do not consume the rune.
+            if (!player.isCreative()) {
+                player.getItemInHand(hand).shrink(1);
+            }
             var professions = level.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION);
             villager.setVillagerData(villager.getVillagerData()
                     .withProfession(professions.getOrThrow(VillagerProfession.NONE))
@@ -90,7 +93,9 @@ public final class Runes {
                     continue;
                 }
                 ItemStack stack = item.getItem();
-                if (stack.getCount() != 1 || SlimefunItems.idOf(stack) != null
+                // Upstream findCompatibleItem: the target's pickup delay must have
+                // expired, so items thrown together with the rune are not yet compatible.
+                if (stack.getCount() != 1 || item.hasPickUpDelay() || SlimefunItems.idOf(stack) != null
                         && isRuneId(SlimefunItems.idOf(stack))) {
                     continue;
                 }

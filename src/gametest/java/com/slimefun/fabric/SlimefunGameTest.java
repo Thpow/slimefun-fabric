@@ -3444,5 +3444,39 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
+    public void coreauditVillagerRuneCreativeDoesNotConsume(GameTestHelper helper) {
+        // Upstream VillagerRune: creative players keep the rune; the villager
+        // is still reset to profession NONE at level 1 with zero xp.
+        var level = helper.getLevel();
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
+        var villager = new net.minecraft.world.entity.npc.villager.Villager(
+                net.minecraft.world.entity.EntityTypes.VILLAGER, level);
+        villager.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        var professions = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.VILLAGER_PROFESSION);
+        villager.setVillagerData(villager.getVillagerData()
+                .withProfession(professions.getOrThrow(net.minecraft.world.entity.npc.villager.VillagerProfession.FARMER))
+                .withLevel(3));
+        villager.setVillagerXp(50);
+        level.addFreshEntity(villager);
+        ItemStack rune = com.slimefun.fabric.SlimefunItems.stack("ANCIENT_RUNE_VILLAGERS");
+        helper.assertTrue(!rune.isEmpty(), "villager rune item must exist");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, rune);
+
+        var result = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, villager, null);
+
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
+                "the villager rune interaction must be handled");
+        helper.assertTrue(player.getMainHandItem().getCount() == 1,
+                "creative players must not consume the villager rune");
+        helper.assertTrue(villager.getVillagerData().profession().is(
+                net.minecraft.world.entity.npc.villager.VillagerProfession.NONE)
+                && villager.getVillagerData().level() == 1 && villager.getVillagerXp() == 0,
+                "the villager is reset to a level-1 unemployed state");
+        helper.succeed();
+    }
+
 
 }

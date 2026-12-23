@@ -30,6 +30,15 @@ Compared four gameplay paths with local Slimefun4 revision 5374034. Source refer
 - Tests: `coreauditCargoChannelFilter`, `coreauditCargoFurnaceInputSlotRanges`, `coreauditCargoBrewingInputSlotRanges`, `coreauditCargoMachineOutputSlotRanges`, `coreauditCargoInsertStopsAfterFirstPartialMerge`, `coreauditCargoRoundRobinIgnoresPartialInsertion`, `coreauditCargoInsertsIntoElectricMachineInputs`, and `coreauditCargoWithdrawsElectricMachineOutputs`; the pre-existing `cargoRoutesItems` now explicitly configures blacklist mode because upstream's unconfigured default is an empty whitelist.
 - Remaining architectural difference: upstream each machine class can customize its item-transport slot ordering (notably Electric Smeltery/Heated Pressure Chamber balanced input distribution, entity assemblers, growth accelerators, and auto-crafters). Fabric's state-backed machine inventory currently exposes the standard two-input/six-output abstraction to cargo, so those per-machine ordering nuances remain unported. Upstream's incremental network-position cache/max-size accounting and protection-plugin hooks also have no direct equivalent in this worker's scope.
 
+## Ancient runes
+
+`implementation/items/magical/runes/{SoulboundRune,EnchantmentRune,VillagerRune}.java`.
+
+- VillagerRune consumed the rune even in creative mode; upstream only consumes outside creative (`GameMode.CREATIVE` check). Fixed.
+- Rune targets now require an expired pickup delay, matching upstream `findCompatibleItem` — items thrown together with the rune are not yet compatible, so the throw-item-first ordering matters as upstream.
+- `coreauditVillagerRuneCreativeDoesNotConsume`: creative non-consumption plus villager profession/level/xp reset.
+- Remaining architectural difference: upstream activates a dropped rune exactly once, 20 ticks after the drop event; Fabric has no item-drop event, so the port continuously scans aged dropped runes, which also retries when no compatible item was nearby at first scan. Upstream's count!=1 fail-fast and slimefun-item enchantability config nuances are absorbed into the scan filter instead.
+
 ## GPS transmitters
 
 `api/gps/{GPSNetwork,TeleportationManager}.java`, `implementation/items/gps/GPSTransmitter.java`, `implementation/listeners/TeleporterListener.java`, `implementation/setup/SlimefunItemSetup.java` (1885-1938).
