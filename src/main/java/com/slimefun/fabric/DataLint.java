@@ -37,6 +37,9 @@ public final class DataLint {
         lintSlimeChem();
         lintTinkerMaterials();
         lintTinkerSmeltery();
+        for (String error : TinkerTraits.validate()) {
+            error("tinker_trait_events", "slimetinker", error);
+        }
         lintCrystamae();
         SlimefunMod.LOGGER.info("DataLint: {} issue(s) across {} items", ERRORS.size(),
                 SlimefunData.items.size());
