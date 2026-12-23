@@ -2217,6 +2217,41 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Network topology cache must invalidate when a link block is removed:
+     *  power stops flowing to segments cut off from the regulator. */
+    @GameTest(maxTicks = 60)
+    public void energyNetworkTopologyInvalidatesOnBreak(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) -> {
+            BlockPos abs = helper.absolutePos(new BlockPos(xz[0], 1, xz[1]));
+            st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+            return dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
+        };
+        String reg = place.apply(new int[]{1, 1}, "ENERGY_REGULATOR");
+        String gen = place.apply(new int[]{2, 1}, "COAL_GENERATOR");
+        String link = place.apply(new int[]{3, 1}, "ENERGY_CONNECTOR");
+        String machine = place.apply(new int[]{4, 1}, "ELECTRIC_FURNACE");
+        var container = new com.slimefun.fabric.electric.MachineContainer(st, gen);
+        container.setItem(0, new ItemStack(net.minecraft.world.item.Items.COAL, 64));
+        for (int i = 0; i < 30; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        helper.assertTrue(st.charge(machine) > 0, "machine charges while connected");
+        // sever the connector: machine must stop gaining charge
+        String[] parts = link.split(";");
+        st.removeBlock(parts[0], Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
+        int before = st.charge(machine);
+        for (int i = 0; i < 30; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        helper.assertTrue(st.charge(machine) <= before,
+                "severed machine must not gain charge: " + before + " -> " + st.charge(machine));
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 100)
     public void galactifunLaunchLandsChestWithRocketAndCargo(GameTestHelper helper) {
         var level = helper.getLevel();
