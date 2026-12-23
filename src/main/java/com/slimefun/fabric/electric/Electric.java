@@ -338,8 +338,20 @@ public final class Electric {
     private record Net(List<String> positions, List<String> capacitors, List<String> generators,
             List<String> consumers) {}
 
+    private static long cachedTopologyVersion = -1;
+    private static Map<String, String> cachedElectric = null;
+    private static List<Net> cachedNets = null;
+
     public static void tick(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
+        // topology (the electric index + network partition) only changes when a
+        // block is placed/broken — rebuild on version change, not every tick.
+        if (cachedNets != null && storage.blockVersion() == cachedTopologyVersion) {
+            for (Net net : cachedNets) {
+                tickNet(server, storage, cachedElectric, net);
+            }
+            return;
+        }
         // indexed lookups per electric id — scanning the full block map every machine
         // tick is O(all placed blocks in the world) and dominates tick cost once
         // thousands of blocks accumulate (jstack-verified in gametest runs)
@@ -406,6 +418,9 @@ public final class Electric {
             }
         }
 
+        cachedElectric = electric;
+        cachedNets = nets;
+        cachedTopologyVersion = storage.blockVersion();
         for (Net net : nets) {
             tickNet(server, storage, electric, net);
         }

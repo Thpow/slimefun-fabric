@@ -250,6 +250,14 @@ public final class SlimefunStorage extends SavedData {
         return dim + ";" + x + ";" + y + ";" + z;
     }
 
+    private long blockVersion = 0;
+
+    /** Monotonic version of the placed-block index; bumped on any put/remove.
+     *  Topology caches (electric networks) key off this. */
+    public long blockVersion() {
+        return blockVersion;
+    }
+
     public void putBlock(String dim, int x, int y, int z, String sfId) {
         CompoundTag blocks = data.getCompoundOrEmpty("blocks");
         String key = blockKey(dim, x, y, z);
@@ -263,6 +271,7 @@ public final class SlimefunStorage extends SavedData {
             }
             byId.computeIfAbsent(sfId, k -> new HashSet<>()).add(key);
         }
+        blockVersion++;
         setDirty();
     }
 
@@ -387,6 +396,7 @@ public final class SlimefunStorage extends SavedData {
         CompoundTag peds = data.getCompoundOrEmpty("pedestals");
         peds.put(blockKey(dim, x, y, z), ped);
         data.put("pedestals", peds);
+        blockVersion++;
         setDirty();
     }
 
