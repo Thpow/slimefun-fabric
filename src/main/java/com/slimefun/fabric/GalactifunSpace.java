@@ -1135,7 +1135,7 @@ public final class GalactifunSpace {
                 String itemId = SlimefunItems.idOf(fuelItem);
                 if (!fuelItem.isEmpty() && itemId != null
                         && (fuelType.isEmpty() || fuelType.equals(itemId))
-                        && fuelEfficiency(itemId, spec.ion()) > 0) {
+                        && itemId != null && fuelEfficiency(itemId, spec.ion()) > 0) {
                     fuelItem.shrink(1);
                     writePadSlot(padState, 33, fuelItem);
                     state.putInt("fuel", fuel + 1);
@@ -1624,14 +1624,15 @@ public final class GalactifunSpace {
             }
         }
         List<Launch> done = new ArrayList<>();
-        for (Launch launch : LAUNCHES) {
+        for (int i = LAUNCHES.size() - 1; i >= 0; i--) {
+            Launch launch = LAUNCHES.get(i);
             if (--launch.ticks > 0) {
                 continue;
             }
             done.add(launch);
+            LAUNCHES.remove(i);
         }
         for (Launch launch : done) {
-            LAUNCHES.remove(launch);
             executeLaunch(server, launch);
         }
     }

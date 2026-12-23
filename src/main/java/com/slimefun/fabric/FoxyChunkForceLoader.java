@@ -27,7 +27,7 @@ public final class FoxyChunkForceLoader implements ModInitializer {
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
             if (!(level instanceof ServerLevel serverLevel)) return;
             SlimefunStorage storage = SlimefunStorage.get(serverLevel.getServer());
-            if (storage.blockId(serverLevel.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ())
+            if (storage != null && storage.blockId(serverLevel.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ())
                     .equals(ID)) {
                 storage.removeBlock(serverLevel.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
             }
@@ -38,14 +38,20 @@ public final class FoxyChunkForceLoader implements ModInitializer {
 
     /** Called once after initialization and periodically so late block tracking is covered. */
     public static void reconcile(MinecraftServer server) {
-        for (Map.Entry<String, String> entry : SlimefunStorage.get(server).blockMap().entrySet()) {
+        SlimefunStorage storage = SlimefunStorage.get(server);
+            if (storage == null) return;
+            for (Map.Entry<String, String> entry : storage.blockMap().entrySet()) {
             if (!ID.equals(entry.getValue())) continue;
             String[] p = entry.getKey().split(";");
-            if (p.length != 4) continue;
+            if (p.length < 4) continue;
             for (ServerLevel level : server.getAllLevels()) {
                 if (!level.dimension().identifier().toString().equals(p[0])) continue;
                 try {
-                    level.setChunkForced(Integer.parseInt(p[1]) >> 4, Integer.parseInt(p[3]) >> 4, true);
+                    int x = Integer.parseInt(p[1]);
+                    int z = Integer.parseInt(p[3]);
+                    if (x >= 0 && z >= 0 && x < Integer.MAX_VALUE / 16 && z < Integer.MAX_VALUE / 16) {
+                        level.setChunkForced(x >> 4, z >> 4, true);
+                    }
                 } catch (NumberFormatException ignored) { }
                 break;
             }

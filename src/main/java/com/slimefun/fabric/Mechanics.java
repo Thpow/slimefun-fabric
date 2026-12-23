@@ -451,6 +451,12 @@ public final class Mechanics {
         }
         // Plantables may only be placed on valid soil.
         Plant heldPlant = heldId != null ? PLANTS.get(heldId) : null;
+        if (heldPlant != null
+                && !heldPlant.on().contains(level.getBlockState(pos).getBlock())) {
+            sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "This needs to be planted on soil."));
+            return InteractionResult.FAIL;
+        }
         if (heldPlant != null) {
             // Explicit placement: vanilla BlockItem placement refuses sf-valid
             // soils (e.g. sapling-base flora on farmland — farmland is not in
@@ -477,12 +483,6 @@ public final class Mechanics {
                                 + (heldPlant.growSeconds() / 60) + " min."));
                 return InteractionResult.SUCCESS;
             }
-        }
-        if (heldPlant != null
-                && !heldPlant.on().contains(level.getBlockState(pos).getBlock())) {
-            sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                    "This needs to be planted on soil."));
-            return InteractionResult.FAIL;
         }
         String sfId = SlimefunBlocks.idAt(level, pos);
         // Use-crafts: right-click a placed machine block (GCE chambers etc.)

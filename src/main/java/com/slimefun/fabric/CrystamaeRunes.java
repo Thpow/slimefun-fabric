@@ -36,7 +36,8 @@ public final class CrystamaeRunes {
 
     /** Upstream invariant: every Crystamae rune uses CRY_ARCANE_SIGIL in the center. */
     public static boolean usesArcaneSigilCatalyst(SlimefunRecipes.GridRecipe recipe) {
-        return recipe.grid()[4] != null
+        return recipe.grid().length > 4
+                && recipe.grid()[4] != null
                 && "CRY_ARCANE_SIGIL".equals(recipe.grid()[4].sfId());
     }
 
@@ -53,6 +54,9 @@ public final class CrystamaeRunes {
         List<String> errors = new ArrayList<>();
         int count = 0;
         for (JsonElement element : SlimefunData.recipes) {
+            if (!element.isJsonObject()) {
+                continue;
+            }
             JsonObject row = element.getAsJsonObject();
             String output = row.has("out") && row.get("out").isJsonPrimitive()
                     ? row.get("out").getAsString() : "";
@@ -63,8 +67,8 @@ public final class CrystamaeRunes {
             if (!"ANCIENT_ALTAR".equals(row.get("type").getAsString())) {
                 errors.add(output + " is not an ANCIENT_ALTAR recipe");
             }
-            JsonElement center = row.getAsJsonArray("grid").get(4);
-            if (!center.isJsonObject()
+            JsonElement center = row.getAsJsonArray("grid").size() > 4 ? row.getAsJsonArray("grid").get(4) : null;
+            if (center != null && !center.isJsonObject()
                     || !"CRY_ARCANE_SIGIL".equals(center.getAsJsonObject().get("sf").getAsString())) {
                 errors.add(output + " does not use CRY_ARCANE_SIGIL as its center catalyst");
             }
