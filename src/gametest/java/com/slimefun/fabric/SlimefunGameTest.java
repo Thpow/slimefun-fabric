@@ -3236,6 +3236,71 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** EnchantsAndEffectsUtil.buildLoreEffects: tiered armor visibly lists its
+     *  per-piece effects after Soulbound, using upstream names and Roman tiers. */
+    @GameTest(maxTicks = 20)
+    public void supremegearArmorEffectLoreMatchesUpstream(GameTestHelper helper) {
+        ItemStack helmet = SlimefunItems.stack("SUPREME_HELMET_THORNIUM");
+        SupremeGearAbilities.normalizeGear(helmet);
+        List<String> lines = helmet.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                .map(net.minecraft.network.chat.Component::getString).toList();
+        int soulbound = lines.indexOf("Soulbound");
+        helper.assertTrue(soulbound >= 0, "normalized helmet should show Soulbound");
+        helper.assertTrue(lines.size() > soulbound + 3
+                        && lines.get(soulbound + 1).equals("Night vision I")
+                        && lines.get(soulbound + 2).equals("Conduit power I")
+                        && lines.get(soulbound + 3).equals("Water breathing I"),
+                "thornium helmet lore should list upstream helmet effects in order, got " + lines);
+
+        ItemStack chestplate = SlimefunItems.stack("SUPREME_CHESTPLATE_SUPREME");
+        SupremeGearAbilities.normalizeGear(chestplate);
+        List<String> supremeLines = chestplate.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                .map(net.minecraft.network.chat.Component::getString).toList();
+        helper.assertTrue(supremeLines.contains("Damage resistance III")
+                        && supremeLines.contains("Increase damage III")
+                        && supremeLines.contains("Saturation III"),
+                "supreme chestplate lore should use upstream amplifier III, got " + supremeLines);
+
+        ItemStack basic = SlimefunItems.stack("SUPREME_ADAMANTIUM_HELMET");
+        SupremeGearAbilities.normalizeGear(basic);
+        List<String> basicLines = basic.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                .map(net.minecraft.network.chat.Component::getString).toList();
+        helper.assertTrue(!basicLines.contains("Night vision I"),
+                "basic adamantium armor must not gain thornium effect lore");
+        helper.succeed();
+    }
+
+    /** ElytraImpactListener exact edge semantics: the helmet only has to be a
+     *  usable Slimefun armor piece (not necessarily Supreme), protection can be
+     *  supplied by any one Supreme piece, and the glide state is remembered for
+     *  the tick in which gliding is toggled off by the impact. */
+    @GameTest(maxTicks = 40)
+    public void supremegearElytraProtectionUsesSlimefunHelmetAndGlideMemory(GameTestHelper helper) {
+        SupremeGearAbilities.register();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                SlimefunItems.stack("GLOWSTONE_HELMET"));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,
+                SlimefunItems.stack("SUPREME_BOOTS_THORNIUM"));
+
+        player.startFallFlying();
+        SupremeGearAbilities.trackGliding(player);
+        player.stopFallFlying();
+        float before = player.getHealth();
+        clearInvulnerability(player);
+        player.hurtServer(helper.getLevel(), player.damageSources().flyIntoWall(), 4.0f);
+        helper.assertTrue(player.getHealth() >= before,
+                "same-tick glide-stop impact should be cancelled with a Slimefun helmet "
+                        + "and one Supreme armor piece: before=" + before + " after=" + player.getHealth());
+        helper.succeed();
+    }
+
     private static int supremegearEnchantLevel(ItemStack stack, String path) {
         var enchantments = stack.get(net.minecraft.core.component.DataComponents.ENCHANTMENTS);
         if (enchantments == null) {

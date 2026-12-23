@@ -1,7 +1,9 @@
 package com.slimefun.fabric;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -36,6 +38,8 @@ public final class SupremeGearAbilities implements ModInitializer {
     private static final String[] BASIC_MATERIALS = {"ADAMANTIUM", "AURUM", "TITANIUM"};
     private static final String[] BASIC_PIECES = {
             "HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS", "SWORD", "AXE", "PICKAXE", "SHOVEL"};
+    /** Previous-server-tick glide state (ElytraImpactListener's one-tick memory). */
+    private static final Map<java.util.UUID, Boolean> WAS_GLIDING = new HashMap<>();
 
     @Override
     public void onInitialize() {
@@ -55,6 +59,7 @@ public final class SupremeGearAbilities implements ModInitializer {
             // acquired soulbound item could be dropped by death.
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 normalizeInventory(player);
+                trackGliding(player);
             }
         });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
@@ -75,13 +80,16 @@ public final class SupremeGearAbilities implements ModInitializer {
             }
             String helmetId = SlimefunItems.idOf(player.getItemBySlot(EquipmentSlot.HEAD));
             if ((source.is(DamageTypes.FLY_INTO_WALL) || source.is(DamageTypes.FALL))
-                    && player.isFallFlying()
-                    && helmetId != null
+                    && (player.isFallFlying() || wasGlidingLastTick(player))
+                    && isSlimefunArmorPieceId(helmetId)
                     && Researches.isUnlocked(player, helmetId)
                     && hasSupremeArmor(player)) {
-                // ElytraImpactListener: impact/fall damage while gliding is
-                // cancelled and BLOCK_STONE_HIT is played. Supreme armor does
-                // not implement DamageableItem, so the helmet is not damaged.
+                // ElytraImpactListener: impact/fall damage while gliding (or in
+                // the same tick that gliding was toggled off) is cancelled and
+                // BLOCK_STONE_HIT is played. The helmet only has to be a usable
+                // Slimefun armor piece; the protection itself can come from any
+                // one Supreme piece. Supreme armor does not implement
+                // DamageableItem, so the helmet is not damaged.
                 player.level().playSound(null, player.blockPosition(),
                         net.minecraft.sounds.SoundEvents.STONE_HIT,
                         net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
@@ -117,7 +125,23 @@ public final class SupremeGearAbilities implements ModInitializer {
         if (isTieredGear(id) && !stack.has(DataComponents.UNBREAKABLE)) {
             stack.set(DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE);
         }
-        addSoulboundLore(stack);
+        addSupremeLore(stack, id);
+    }
+
+    static void trackGliding(ServerPlayer player) {
+        WAS_GLIDING.put(player.getUUID(), player.isFallFlying());
+    }
+
+    static boolean wasGlidingLastTick(ServerPlayer player) {
+        return WAS_GLIDING.getOrDefault(player.getUUID(), false);
+    }
+
+    /** SlimefunArmorPiece or one of its upstream subclasses. */
+    private static boolean isSlimefunArmorPieceId(String id) {
+        SlimefunItems.SfItem def = id == null ? null : SlimefunItems.get(id);
+        String itemClass = def == null ? null : def.itemClass();
+        return itemClass != null
+                && (itemClass.endsWith("ArmorPiece") || "ElytraCap".equals(itemClass));
     }
 
     /** All Supreme armor/weapons/tools implement upstream {@code Soulbound}. */
@@ -190,15 +214,71 @@ public final class SupremeGearAbilities implements ModInitializer {
         return hasSupremeArmor(player);
     }
 
-    private static void addSoulboundLore(ItemStack stack) {
+    private static void addSupremeLore(ItemStack stack, String id) {
         ItemLore existing = stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
         List<Component> lines = new ArrayList<>(existing.lines());
-        for (Component line : lines) {
-            if ("Soulbound".equals(line.getString())) {
-                return;
+        boolean changed = addLoreLine(lines, "Soulbound", net.minecraft.ChatFormatting.AQUA);
+        if (isTieredArmorId(id)) {
+            String amplifier = tieredLoreAmplifier(id);
+            for (String effect : tieredArmorEffectNames(id)) {
+                changed |= addLoreLine(lines, effect + amplifier, net.minecraft.ChatFormatting.DARK_PURPLE);
             }
         }
-        lines.add(Component.literal("Soulbound").withStyle(net.minecraft.ChatFormatting.AQUA));
-        stack.set(DataComponents.LORE, new ItemLore(lines));
+        if (changed) {
+            stack.set(DataComponents.LORE, new ItemLore(lines));
+        }
+    }
+
+    /** EnchantsAndEffectsUtil.buildLoreEffects: one-piece effect names, with
+     *  upstream's lower-case-after-the-first-letter formatting. */
+    private static String[] tieredArmorEffectNames(String id) {
+        if (id.contains("HELMET")) {
+            return new String[] {"Night vision", "Conduit power", "Water breathing"};
+        }
+        if (id.contains("CHESTPLATE")) {
+            return new String[] {"Damage resistance", "Increase damage", "Saturation"};
+        }
+        if (id.contains("LEGGINGS")) {
+            return new String[] {"Speed", "Fast digging", "Regeneration"};
+        }
+        return new String[] {"Dolphins grace", "Fire resistance"};
+    }
+
+    /** Upstream configured values are one higher than the zero-based potion
+     *  amplifier, then buildLoreAmplifier renders the zero-based value as a
+     *  Roman numeral: thornium/magic I, rare/epic II, legendary/supreme III. */
+    private static String tieredLoreAmplifier(String id) {
+        if (id.endsWith("_LEGENDARY") || id.endsWith("_SUPREME")) {
+            return " III";
+        }
+        if (id.endsWith("_RARE") || id.endsWith("_EPIC")) {
+            return " II";
+        }
+        return " I";
+    }
+
+    private static boolean isTieredArmorId(String id) {
+        if (id == null) {
+            return false;
+        }
+        for (String piece : new String[] {"HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"}) {
+            for (String tier : TIERS) {
+                if (id.equals("SUPREME_" + piece + "_" + tier)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean addLoreLine(List<Component> lines, String text,
+            net.minecraft.ChatFormatting color) {
+        for (Component line : lines) {
+            if (text.equals(line.getString())) {
+                return false;
+            }
+        }
+        lines.add(Component.literal(text).withStyle(color));
+        return true;
     }
 }
