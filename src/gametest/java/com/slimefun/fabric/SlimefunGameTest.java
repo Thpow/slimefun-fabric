@@ -2251,6 +2251,62 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Output-voiding regression: a machine whose outputs cannot fit must jam at
+     *  full progress, NOT void the craft (ore grinder ate lead ore while full of
+     *  mismatched dusts — in-game regression sweep round 3). */
+    @GameTest(maxTicks = 400)
+    public void machineJamsInsteadOfVoidingOutput(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) -> {
+            BlockPos abs = helper.absolutePos(new BlockPos(xz[0], 1, xz[1]));
+            st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+            return dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
+        };
+        place.apply(new int[]{1, 1}, "ENERGY_REGULATOR");
+        place.apply(new int[]{2, 1}, "COAL_GENERATOR");
+        String machine = place.apply(new int[]{3, 1}, "CONVER");
+        var machineContainer = new com.slimefun.fabric.electric.MachineContainer(st, machine);
+        machineContainer.setItem(0, new ItemStack(net.minecraft.world.item.Items.COPPER_INGOT, 1));
+        // occupy all six output slots with mismatched junk stacks (no merge possible)
+        net.minecraft.world.item.Item[] junk = {
+            net.minecraft.world.item.Items.STONE, net.minecraft.world.item.Items.DIRT,
+            net.minecraft.world.item.Items.SAND, net.minecraft.world.item.Items.GRAVEL,
+            net.minecraft.world.item.Items.OAK_LOG, net.minecraft.world.item.Items.NETHERRACK};
+        for (int i = 0; i < 6; i++) {
+            machineContainer.setItem(2 + i, new ItemStack(junk[i], 64));
+        }
+        // run well past craft completion: the output must never appear while full
+        for (int i = 0; i < 80; i++) {
+            st.setCharge(machine, 3845);
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        boolean voidedButProduced = false;
+        for (int slot = 2; slot < 8; slot++) {
+            if ("COPPER_INGOT".equals(SlimefunItems.idOf(machineContainer.getItem(slot)))) {
+                voidedButProduced = true;
+            }
+        }
+        helper.assertTrue(!voidedButProduced, "no output may appear while every output slot is blocked");
+        // input was consumed at craft start (upstream) — the craft is now jammed
+        helper.assertTrue(machineContainer.getItem(0).isEmpty(),
+                "input should have been consumed at craft start");
+        // free one slot: the jammed craft completes with nothing lost
+        machineContainer.setItem(2, ItemStack.EMPTY);
+        boolean completed = false;
+        for (int i = 0; i < 80 && !completed; i++) {
+            st.setCharge(machine, 3845);
+            com.slimefun.fabric.electric.Electric.tick(server);
+            if ("COPPER_INGOT".equals(SlimefunItems.idOf(machineContainer.getItem(2)))) {
+                completed = true;
+            }
+        }
+        helper.assertTrue(completed, "jammed craft should complete once an output slot frees up");
+        helper.succeed();
+    }
+
     /** InfinityExpansion storage units must reject depositing a different item
      *  type — mixing corrupts the stored stock. */
     @GameTest(maxTicks = 40)

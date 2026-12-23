@@ -51,7 +51,7 @@ public final class SlimefunBlocks {
             "BirthdayCake", "GPSMarkerTool", "MagicalZombiePills", "SoulboundItem",
             "BasicCircuitBoard", "RadioactiveItem", "ChristmasPresent", "ExplosiveTool",
             "LumberAxe", "PortableCrafter", "PortableDustbin", "TapeMeasure",
-            "SeismicAxe");
+            "SeismicAxe", "Talisman");
 
     private static final List<Pending> PENDING = new ArrayList<>();
 

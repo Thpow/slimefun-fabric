@@ -832,6 +832,7 @@ public final class Electric {
                 // upstream supreme weighted outputs: exactly one output is chosen
                 // weighted-random per craft when weights are present
                 boolean weighted = recipe.out().stream().anyMatch(o -> o.weight() > 0);
+                List<ItemStack> results = new ArrayList<>();
                 if (weighted) {
                     int total = recipe.out().stream().mapToInt(o -> Math.max(o.weight(), 0)).sum();
                     int roll = total > 0 ? level.getRandom().nextInt(total) : 0;
@@ -839,14 +840,24 @@ public final class Electric {
                     for (Ingredient out : recipe.out()) {
                         acc += Math.max(out.weight(), 0);
                         if (roll < acc) {
-                            pushOutput(state, out.stack());
+                            results.add(out.stack());
                             break;
                         }
                     }
                 } else {
                     for (Ingredient out : recipe.out()) {
-                        pushOutput(state, out.stack());
+                        results.add(out.stack());
                     }
+                }
+                // upstream: a machine whose outputs cannot fit JAMS at full progress
+                // instead of crafting — pushOutput has no overflow behavior, so
+                // producing here voided every output that didn't fit (ore-grinder
+                // eating lead ore while full of other dusts)
+                if (!canFitOutputs(state, results)) {
+                    return true; // stay active at full progress; re-checked next tick
+                }
+                for (ItemStack res : results) {
+                    pushOutput(state, res);
                 }
                 state.putInt("progress", 0);
                 state.putInt("active", -1);
@@ -945,6 +956,39 @@ public final class Electric {
             }
         }
         state.put("in", inv);
+    }
+
+    /** Simulates merging every stack into the output slots; true only if all fit. */
+    private static boolean canFitOutputs(CompoundTag state, List<ItemStack> stacks) {
+        ListTag out = state.getListOrEmpty("out");
+        ItemStack[] slots = new ItemStack[6];
+        for (int i = 0; i < 6; i++) {
+            slots[i] = i < out.size() ? decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
+            if (!slots[i].isEmpty()) {
+                slots[i] = slots[i].copy();
+            }
+        }
+        for (ItemStack stack : stacks) {
+            int remaining = stack.getCount();
+            for (int i = 0; i < 6 && remaining > 0; i++) {
+                if (!slots[i].isEmpty() && ItemStack.isSameItemSameComponents(slots[i], stack)
+                        && slots[i].getCount() < 64) {
+                    int take = Math.min(remaining, 64 - slots[i].getCount());
+                    slots[i].grow(take);
+                    remaining -= take;
+                }
+            }
+            for (int i = 0; i < 6 && remaining > 0; i++) {
+                if (slots[i].isEmpty()) {
+                    slots[i] = stack.copyWithCount(remaining);
+                    remaining = 0;
+                }
+            }
+            if (remaining > 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static void pushOutput(CompoundTag state, ItemStack stack) {
