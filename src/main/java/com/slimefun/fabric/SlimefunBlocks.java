@@ -149,6 +149,16 @@ public final class SlimefunBlocks {
             return InteractionResult.PASS;
         }
         if (def.itemClass() != null && NOT_PLACEABLE.contains(def.itemClass())) {
+            // upstream BackpackListener fires on RIGHT_CLICK_BLOCK as well as air.
+            // This handler runs before Behaviors.onUseBlock, so the open must
+            // happen here — a bare FAIL canceled placement server-side while the
+            // client ghost-placed the head and nothing resynced it (the
+            // backpack-vanishing desync). Opening the menu forces the resync.
+            if (com.slimefun.fabric.SlimefunData.backpacks.has(id)
+                    && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                return com.slimefun.fabric.item.Backpacks.open(sp, stack)
+                        ? InteractionResult.CONSUME : InteractionResult.FAIL;
+            }
             return InteractionResult.FAIL;
         }
         if (!Researches.isUnlocked(player, id)) {

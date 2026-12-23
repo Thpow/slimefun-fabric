@@ -243,6 +243,19 @@ public final class SlimefunMod implements ModInitializer {
                         // slimefun block/machine data once at startup so orphaned machines
                         // from previous runs never tick (physical blocks stay but are inert)
                         SlimefunStorage.get(server).clearBlockData();
+                        // entity accumulation across reused-world runs is the dominant
+                        // gate cost (jstack: arrow/projectile lifecycle churn saturated
+                        // the server thread for the entire run — tens of thousands of
+                        // leftover entities persisting in the reused world). the 600t
+                        // culler can't catch up because processing the pile itself is
+                        // the cost — wipe everything non-player once at startup.
+                        for (net.minecraft.server.level.ServerLevel lvl : server.getAllLevels()) {
+                            for (net.minecraft.world.entity.Entity ent : lvl.getAllEntities()) {
+                                if (!(ent instanceof net.minecraft.world.entity.player.Player)) {
+                                    ent.discard();
+                                }
+                            }
+                        }
                         rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS, false, server);
                         rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MONSTERS, false, server);
                         // accumulated test-structure chunks tick forever across batches;

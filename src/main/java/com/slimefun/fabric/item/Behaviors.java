@@ -151,6 +151,13 @@ public final class Behaviors {
         if (id != null && SlimefunItems.disabledFor(level.getServer(), id)) {
             return InteractionResult.FAIL;
         }
+        // Upstream BackpackListener fires on RIGHT_CLICK_BLOCK too — opening
+        // server-side also resyncs the inventory, curing the client ghost-placement
+        // of the head item (the desync that made backpacks appear to vanish).
+        if (id != null && com.slimefun.fabric.SlimefunData.backpacks.has(id)
+                && player instanceof ServerPlayer sp) {
+            return Backpacks.open(sp, stack) ? InteractionResult.CONSUME : InteractionResult.FAIL;
+        }
         if ("CLIMBING_PICK".equals(id) && player instanceof ServerPlayer sp) {
             return Tools.climbingPick(sp, stack, hitResult)
                     ? InteractionResult.CONSUME : InteractionResult.PASS;

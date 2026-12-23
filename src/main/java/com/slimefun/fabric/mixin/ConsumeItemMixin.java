@@ -13,9 +13,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ItemStack.class)
 public abstract class ConsumeItemMixin {
 
-    @Inject(method = "finishUsingItem", at = @At("TAIL"))
+    @Inject(method = "finishUsingItem", at = @At("HEAD"))
     private void slimefun$consumeEffects(Level level, LivingEntity entity,
             CallbackInfoReturnable<ItemStack> cir) {
-        Consumables.onFinishUsing((ItemStack) (Object) this, level, entity);
+        // HEAD with a count-1 copy: at TAIL vanilla has already shrunk the
+        // stack, so consuming the final item leaves a count-0 (empty) stack
+        // whose sf id no longer resolves — effects silently never applied
+        // (clay coffee night vision lost on the last sip).
+        Consumables.onFinishUsing(
+                ((ItemStack) (Object) this).copyWithCount(1), level, entity);
     }
 }

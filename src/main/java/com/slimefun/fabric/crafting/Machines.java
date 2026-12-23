@@ -267,6 +267,31 @@ public final class Machines {
         }
 
         ItemStack output = recipe.out().stack();
+        // upstream: backpack upgrades keep their contents — the uuid binding IS
+        // the storage, so copy it from the consumed backpack ingredient before
+        // shrinking (a fresh uuid orphaned the old contents in storage).
+        if (com.slimefun.fabric.SlimefunData.backpacks.has(
+                com.slimefun.fabric.SlimefunItems.idOf(output))) {
+            for (int i = 0; i < dispenser.getContainerSize(); i++) {
+                ItemStack slot = dispenser.getItem(i);
+                var data = slot.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+                if (!slot.isEmpty() && data != null
+                        && com.slimefun.fabric.SlimefunData.backpacks.has(
+                                com.slimefun.fabric.SlimefunItems.idOf(slot))) {
+                    String uuid = data.copyTag().getStringOr("backpack_uuid", "");
+                    if (!uuid.isEmpty()) {
+                        var tag = output.getOrDefault(
+                                net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                                net.minecraft.world.item.component.CustomData.EMPTY)
+                                .copyTag();
+                        tag.putString("backpack_uuid", uuid);
+                        output.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                                net.minecraft.world.item.component.CustomData.of(tag));
+                        break;
+                    }
+                }
+            }
+        }
         // upstream MultiBlockMachine.craft: fit is decided against the VIRTUAL
         // post-consumption inventory — a completely full dispenser still crafts
         // because every occupied slot is about to lose one item.
