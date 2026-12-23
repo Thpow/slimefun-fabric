@@ -87,7 +87,8 @@ public final class KitchenMechanics {
         String station = id.substring("CLT_COUNTER_".length());
         if (POWER.containsKey(station) || station.equals("FINISHING")) {
             sp.openMenu(new SimpleMenuProvider((sync, inv, p) -> new CounterMenu(sync, sp, pos, station),
-                    SlimefunItems.get(id).name()));
+                    com.slimefun.fabric.ComputerGui.windowTitle(
+                            com.slimefun.fabric.ComputerGui.prettifyId(id), "furnace", 3)));
             return InteractionResult.SUCCESS;
         }
         if (!PREP.containsKey(station)) return InteractionResult.PASS;

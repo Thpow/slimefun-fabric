@@ -98,7 +98,7 @@ public final class TinkerStationMenu extends AbstractContainerMenu {
         StationContainer container = new StationContainer(kind, posKey, player);
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
                 (syncId, inv, p) -> new TinkerStationMenu(syncId, inv, container),
-                Component.literal(title)));
+                com.slimefun.fabric.ComputerGui.windowTitle(title, "industrial", 3)));
     }
 
     public static void dropContents(net.minecraft.server.level.ServerLevel level,

@@ -268,7 +268,7 @@ public final class NetworksMechanics implements ModInitializer {
             icons.setItem(4, icon(SlimefunItems.stack(id), "Network Capacitor",
                     "Charge: " + storage.charge(key) + " / " + CAPACITY.get(id) + " J"));
             player.openMenu(new SimpleMenuProvider((sync, inv, p) -> new NodeMenu(
-                    MenuType.GENERIC_9x1, sync, inv, icons, 9, Set.of(), null), Component.literal("Network Power")));
+                    MenuType.GENERIC_9x1, sync, inv, icons, 9, Set.of(), null), com.slimefun.fabric.ComputerGui.windowTitle("Network Power", "energy", 1)));
             return InteractionResult.FAIL;
         }
         if ((TX.equals(id) || RX.equals(id)) && "NTW_WIRELESS_CONFIGURATOR".equals(
@@ -1471,7 +1471,7 @@ public final class NetworksMechanics implements ModInitializer {
         CellContainer container = new CellContainer(storage, key);
         player.openMenu(new SimpleMenuProvider(
                 (syncId, inv, p) -> new ChestMenu(MenuType.GENERIC_9x6, syncId, inv, container, 6),
-                Component.literal("Network Cell")));
+                com.slimefun.fabric.ComputerGui.windowTitle("Network Cell", "industrial", 6)));
     }
 
     /** NetworkPowerDisplay's upstream status item exposes the current charge in lore. */
@@ -1488,7 +1488,7 @@ public final class NetworksMechanics implements ModInitializer {
                 "Current Network Charge: " + charge + "j"));
         player.openMenu(new SimpleMenuProvider((sync, inv, p) -> new NodeMenu(
                 MenuType.GENERIC_9x1, sync, inv, icons, 9, Set.of(), null),
-                Component.literal("Network Power")));
+                com.slimefun.fabric.ComputerGui.windowTitle("Network Power", "energy", 1)));
     }
 
     private static void openImporter(Player player, SlimefunStorage storage, String key) {
@@ -1500,7 +1500,7 @@ public final class NetworksMechanics implements ModInitializer {
         player.openMenu(new SimpleMenuProvider(
                 (syncId, inv, p) -> new NodeMenu(MenuType.GENERIC_9x1, syncId, inv,
                         view, IMPORT_SIZE, all, null),
-                Component.literal("Network Importer")));
+                com.slimefun.fabric.ComputerGui.windowTitle("Network Importer", "industrial", 1)));
     }
 
     private static void openExporter(Player player, SlimefunStorage storage, String key) {
@@ -1522,7 +1522,7 @@ public final class NetworksMechanics implements ModInitializer {
         player.openMenu(new SimpleMenuProvider(
                 (syncId, inv, p) -> new NodeMenu(MenuType.GENERIC_9x3, syncId, inv,
                         container, 27, Set.of(11, 15), null),
-                Component.literal("Network Exporter")));
+                com.slimefun.fabric.ComputerGui.windowTitle("Network Exporter", "industrial", 3)));
     }
 
     private static void openPurger(Player player, SlimefunStorage storage, String key) {
@@ -1539,7 +1539,7 @@ public final class NetworksMechanics implements ModInitializer {
         player.openMenu(new SimpleMenuProvider(
                 (syncId, inv, p) -> new NodeMenu(MenuType.GENERIC_9x3, syncId, inv,
                         container, 27, Set.of(13), null),
-                Component.literal("Network Purger")));
+                com.slimefun.fabric.ComputerGui.windowTitle("Network Purger", "industrial", 3)));
     }
 
     private static void openGreedy(Player player, SlimefunStorage storage, String key) {
@@ -1559,7 +1559,7 @@ public final class NetworksMechanics implements ModInitializer {
         player.openMenu(new SimpleMenuProvider(
                 (syncId, inv, p) -> new NodeMenu(MenuType.GENERIC_9x3, syncId, inv,
                         container, 27, Set.of(10, 16), null),
-                Component.literal("Network Greedy Block")));
+                com.slimefun.fabric.ComputerGui.windowTitle("Network Greedy Block", "industrial", 3)));
     }
 
     /**

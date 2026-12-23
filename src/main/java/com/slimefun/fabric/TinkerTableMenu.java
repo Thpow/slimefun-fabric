@@ -136,7 +136,7 @@ public final class TinkerTableMenu extends AbstractContainerMenu {
         TinkerContainer container = new TinkerContainer(posKey, player, kind);
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
                 (syncId, inv, p) -> new TinkerTableMenu(syncId, inv, container, kind),
-                Component.literal(title)));
+                com.slimefun.fabric.ComputerGui.windowTitle(title, "industrial", 6)));
     }
 
     public static void openTool(Player player, String posKey, String title) {

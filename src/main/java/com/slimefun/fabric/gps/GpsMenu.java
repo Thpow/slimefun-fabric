@@ -246,14 +246,14 @@ public final class GpsMenu extends AbstractContainerMenu {
     public static void openPanel(Player player) {
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
                 (syncId, inv, p) -> new GpsMenu(syncId, inv, p, Mode.PANEL, p.getUUID(), null),
-                Component.literal("GPS Control Panel")));
+                com.slimefun.fabric.ComputerGui.windowTitle("GPS Control Panel", "energy")));
     }
 
     /** Teleporter GUI listing {@code waypointOwner}'s waypoints. */
     public static void openTeleporter(Player player, UUID waypointOwner) {
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
                 (syncId, inv, p) -> new GpsMenu(syncId, inv, p, Mode.TELEPORTER, waypointOwner, null),
-                Component.literal("GPS Teleporter")));
+                com.slimefun.fabric.ComputerGui.windowTitle("GPS Teleporter", "energy")));
     }
 
     public static void openElevator(Player player, BlockPos platePos) {

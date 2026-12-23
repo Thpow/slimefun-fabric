@@ -128,7 +128,14 @@ public final class ComputerGui {
         var font = net.minecraft.network.chat.Style.EMPTY.withFont(
                 new net.minecraft.network.chat.FontDescription.Resource(
                         net.minecraft.resources.Identifier.parse("slimefun:gui")));
-        int glyph = (rows == 3 ? 0xE020 : rows == 1 ? 0xE040 : 0xE000) + switch (family) {
+        int glyph = switch (rows) {
+            case 3 -> 0xE020;
+            case 1 -> 0xE040;
+            case 2 -> 0xE060;
+            case 4 -> 0xE080;
+            case 5 -> 0xE0A0;
+            default -> 0xE000;
+        } + switch (family) {
             case "furnace" -> 1;
             case "industrial" -> 2;
             case "crafter" -> 3;

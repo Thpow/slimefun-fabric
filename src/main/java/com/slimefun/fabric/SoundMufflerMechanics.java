@@ -210,9 +210,7 @@ public final class SoundMufflerMechanics implements ModInitializer {
             return InteractionResult.SUCCESS;
         }
         var definition = SlimefunItems.get(ITEM_ID);
-        Component title = definition == null
-                ? Component.literal("Sound Muffler")
-                : definition.name();
+        Component title = com.slimefun.fabric.ComputerGui.windowTitle("Sound Muffler", "machine", 1);
         serverPlayer.openMenu(new SimpleMenuProvider(
                 (syncId, inv, p) -> new MufflerMenu(syncId, inv, storage, key), title));
         return InteractionResult.SUCCESS;
