@@ -53,6 +53,27 @@ tasks.named("deleteGameTestRunDir") {
 	enabled = false
 }
 
+// entity region files load lazily as tests touch chunks, so in-memory startup
+// wipes never reach them — leftover arrows/items from previous runs re-enter
+// the world and their lifecycle churn is the recurring gate killer (jstack:
+// EntityStorage.storeEntities saturating the server thread). Strip entity
+// region files before the server starts; test scaffolding is blocks-only.
+def gameTestWorldDir = layout.buildDirectory.dir("run/gameTest/world")
+tasks.named("runGameTest") {
+	doFirst {
+		// pure-java walk (configuration-cache safe): drop every entity region
+		// file under world/entities and world/dimensions/**/entities
+		def wt = gameTestWorldDir.get().asFile.toPath()
+		if (java.nio.file.Files.isDirectory(wt)) {
+			java.nio.file.Files.walk(wt).withCloseable { stream ->
+				stream.filter { p ->
+					p.toString().contains("entities") && p.toString().endsWith(".mca")
+				}.forEach { p -> java.nio.file.Files.deleteIfExists(p) }
+			}
+		}
+	}
+}
+
 
 
 dependencies {
