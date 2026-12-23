@@ -128,6 +128,44 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Smeltery steel: one craft with iron dust + carbon + iron ingot must produce
+     *  STEEL_INGOT — never STEEL_LIQUID. In-game verification reported molten steel
+     *  output; the cascade theory is that a second craft melts the freshly crafted
+     *  ingot (upstream-parity melting), so the first craft must be exact. */
+    @GameTest(maxTicks = 40)
+    public void smelterySteelProducesIngotNotLiquid(GameTestHelper helper) {
+        Machines.MachineDef smeltery = Machines.get("Smeltery");
+        helper.assertTrue(smeltery != null, "Smeltery machine should be registered");
+        if (smeltery == null) { smeltery = Machines.get("MakeshiftSmeltery"); }
+
+        BlockPos dispPos = new BlockPos(1, 1, 1);
+        helper.setBlock(dispPos.below(), Blocks.FIRE);
+        helper.setBlock(dispPos, Blocks.DISPENSER);
+        helper.setBlock(dispPos.north(), Blocks.NETHER_BRICKS);
+        helper.setBlock(dispPos.south(), Blocks.NETHER_BRICKS);
+        helper.setBlock(dispPos.above(), Blocks.NETHER_BRICK_FENCE);
+
+        DispenserBlockEntity dispenser = helper.getBlockEntity(dispPos, DispenserBlockEntity.class);
+        dispenser.setItem(0, SlimefunItems.stack("IRON_DUST"));
+        dispenser.setItem(1, SlimefunItems.stack("CARBON"));
+        dispenser.setItem(2, new ItemStack(Items.IRON_INGOT));
+
+        BlockPos absFence = helper.absolutePos(dispPos.above());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(smeltery, player, helper.getLevel(), absFence);
+
+        boolean gotIngot = false, gotLiquid = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            String id = SlimefunItems.idOf(dispenser.getItem(i));
+            if ("STEEL_INGOT".equals(id)) gotIngot = true;
+            if ("STEEL_LIQUID".equals(id)) gotLiquid = true;
+        }
+        helper.assertTrue(gotIngot, "first steel craft must produce STEEL_INGOT");
+        helper.assertTrue(!gotLiquid, "first steel craft must NOT produce STEEL_LIQUID");
+        helper.succeed();
+    }
+
     /** A locked research blocks the craft until it is unlocked. */
     @GameTest(maxTicks = 40)
     public void researchGatesCrafting(GameTestHelper helper) {
