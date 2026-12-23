@@ -3,27 +3,35 @@
 priority: high — verified parity gap
 estimated-window: 1-2 focused work windows
 
-Upstream-verified spec (Riley31415/InfinityExpansion, items/storage/):
+UPDATE (slimefun-main, 2026-12-23): item-form contents is DONE on main — breaking
+a unit now drops it with contents in custom_data + visible lore, placement restores
+(see InfinityStorageMechanics.decorateDrop/contentsOf, wired through
+BreakDropCapture.captureState/consumeState and SlimefunBlocks Pending.storageContents).
+STORAGE_FORGE is already removed from the storage-unit id set/capacity map.
 
-1. STORAGE_FORGE is NOT a storage unit — it is an electric CraftingBlock machine
-   (capacity 256, 16 J/t, speed 1 — already correct in machineConfig).
-   Currently mis-registered as a plain storage unit in
-   src/main/java/com/slimefun/fabric/InfinityStorageMechanics.java lines ~31/39 —
-   REMOVE it from both the id set and capacity map there.
-2. Every storage unit tier (BASIC/ADVANCED/REINFORCED/VOID/INFINITY_STORAGE) is
-   crafted IN the forge: upstream StorageUnit constructor passes StorageForge.TYPE
-   as its RecipeType, so each unit's existing 3x3 recipe becomes a forge machine
-   recipe. Retype those recipes in the data from enhanced-crafting-table to
-   STORAGE_FORGE machineRecipes. BASIC_STORAGE keeps a plain crafting recipe too
-   IF upstream has one — verify in Storage.java setup() before deciding.
-3. Content-preserving upgrade: onSuccessfulCraft upstream calls
-   StorageUnit.transferToStack(menu.getItemInSlot(inputSlots[4]), output) — when
-   the center input is a lower-tier unit carrying stored contents, the count
-   transfers onto the output item. This requires contents to persist in ITEM form
-   (check how breaking a unit currently preserves contents — if it doesn't,
-   implement item-form contents first; upstream stores amount in the item's
-   persistent data and displays it in lore — visible lore, not hidden custom_data
-   per AGENTS.md rule 1).
+Upstream-verified facts (Riley31415/InfinityExpansion items/storage/Storage.java):
+- STORAGE_FORGE is crafted in the ENHANCED_CRAFTING_TABLE:
+  MAGSTEEL/ANVIL/MAGSTEEL, MAGSTEEL/CRAFTING_TABLE/MAGSTEEL, MAGSTEEL/BARREL/MAGSTEEL
+  (verify our data matches — fix if not).
+- Storage units have NO enhanced-crafting-table recipe upstream — they are crafted
+  ONLY in the forge. Our data currently has DUPLICATE enhanced-crafting-table
+  entries for all 5 units alongside the correct STORAGE_FORGE-typed ones.
+
+REMAINING work:
+1. Wire the forge machine to consume STORAGE_FORGE-typed grid recipes. The forge
+   is class EnhancedAutoCrafter in machineConfig — upstream it is a CraftingBlock
+   (capacity 256, 16 J/t, speed 1 — config already correct). Check how typed grid
+   recipes route to electric machines and whether the enhanced-auto-crafter path
+   already picks them up; if not, implement a CraftingBlock-style machine behavior
+   (3x3 input arrangement in the machine menu, consumes energy per craft).
+2. Content-preserving upgrade: when the forge craft output is a storage unit and
+   the center input slot holds a lower-tier unit carrying contents (custom_data
+   stored_item/stored_count — see contentsOf), transfer contents onto the output
+   item (upstream StorageUnit.transferToStack).
+3. ONLY AFTER the forge works in-game: delete the duplicate ENHANCED_CRAFTING_TABLE
+   recipes for BASIC/ADVANCED/REINFORCED/VOID/INFINITY_STORAGE from
+   src/main/resources/slimefun/addons/infinityexpansion.json (order matters —
+   removing them first makes units uncraftable).
 
 Constraints: vanilla-client rule, DataLint extended if new data fields, behavioral
 GameTest exercising the real craft path (write the test but DO NOT run full build —
