@@ -111,6 +111,14 @@ public final class AncientAltar {
         Display.ItemDisplay display = new Display.ItemDisplay(type, level);
         display.getSlot(0).set(displayStack);
         display.snapTo(pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5);
+        // upstream uses a dropped-item entity mounted on the pedestal — small,
+        // flat-ish. An untransformed ItemDisplay renders block items a full
+        // block high and occludes the altar; scale to item-entity size.
+        display.setTransformation(new com.mojang.math.Transformation(
+                new org.joml.Vector3f(0f, -0.25f, 0f),
+                new org.joml.Quaternionf(),
+                new org.joml.Vector3f(0.5f, 0.5f, 0.5f),
+                new org.joml.Quaternionf()));
         display.setNoGravity(true);
         level.addFreshEntity(display);
         storage.setPedestal(
