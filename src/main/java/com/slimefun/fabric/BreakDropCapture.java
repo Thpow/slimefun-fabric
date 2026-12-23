@@ -15,6 +15,12 @@ public final class BreakDropCapture {
     private BreakDropCapture() {}
 
     public static void capture(Level level, BlockPos pos, String id) {
+        // entries are consumed by the drop mixin on the same break; creative
+        // breaks and aborted breaks never consume — bound the map so those
+        // stale crumbs cannot accumulate.
+        if (PENDING.size() > 512) {
+            PENDING.clear();
+        }
         PENDING.put(key(level, pos), id);
     }
 
