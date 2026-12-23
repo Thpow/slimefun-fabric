@@ -192,16 +192,21 @@ public final class ChemReactions {
             have.merge(stackKey(stack), stack.getCount(), Integer::sum);
         }
 
+        // subset match: stoichiometric counts must be present, surplus inputs
+        // may sit in the machine. Among all covered recipes pick the one with
+        // the largest total consumption — otherwise small recipes shadow larger
+        // ones (e.g. peroxide over water) since iteration order is arbitrary.
+        Electric.MRecipe best = null;
+        int bestTotal = -1;
         for (Electric.MRecipe recipe : Electric.recipesFor("CHEMICAL_COMBINER")) {
             Map<String, Integer> need = new LinkedHashMap<>();
             for (Ingredient ingredient : recipe.in()) {
                 need.merge(ingredientKey(ingredient), ingredient.count(), Integer::sum);
             }
-            // subset match: the stoichiometric counts must be present, but
-            // surplus inputs may sit in the machine — exact-equality here made
-            // the combiner uncraftable in practice (any extra input blocked it).
             boolean covered = !need.isEmpty();
+            int total = 0;
             for (var en : need.entrySet()) {
+                total += en.getValue();
                 if (have.getOrDefault(en.getKey(), 0) < en.getValue()) {
                     covered = false;
                     break;
@@ -210,11 +215,17 @@ public final class ChemReactions {
             if (!covered || recipe.out().isEmpty()) {
                 continue;
             }
-            ItemStack result = recipe.out().get(0).stack();
+            if (total > bestTotal) {
+                bestTotal = total;
+                best = recipe;
+            }
+        }
+        if (best != null) {
+            ItemStack result = best.out().get(0).stack();
             if (!push(state, result, 1)) {
                 return false;
             }
-            consumeExact(state, recipe.in());
+            consumeExact(state, best.in());
             return true;
         }
         return false;
