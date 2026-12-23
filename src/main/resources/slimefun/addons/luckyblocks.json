@@ -1,7 +1,7 @@
 {
  "id": "luckyblocks",
  "name": "LuckyBlocks",
-  "description": "Lucky Blocks roll their configured weighted item, mob, effect, explosion, and XP outcomes when broken. Configurable chunk-population world generation is not implemented.",
+  "description": "Lucky Blocks roll their configured weighted item, mob, effect, explosion, and XP outcomes when broken. Newly generated chunks use the upstream surface-spawn pass with the default 2% chunk chance, excluding the Nether and End; upstream runtime chance/world-blacklist configuration is fixed to those defaults.",
  "items": {
   "LUCKY_BLOCK": {
    "base": "PLAYER_HEAD",

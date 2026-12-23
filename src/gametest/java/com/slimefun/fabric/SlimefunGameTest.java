@@ -3201,4 +3201,30 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    /** LuckyBlocks world generation: the spawned surface head carries the Lucky
+     *  Block skin and is tracked as LUCKY_BLOCK so breaking it rolls surprises. */
+    @GameTest(maxTicks = 40)
+    public void luckyBlocksWorldgenSpawnUsesTexturedTrackedHead(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 3, 2));
+        level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+
+        helper.assertTrue(LuckyBlocksMechanics.spawnIfSuitable(level, pos),
+                "a non-solid surface position on solid ground should be spawnable");
+        helper.assertTrue(level.getBlockState(pos).is(Blocks.PLAYER_HEAD),
+                "world generation should place a player head");
+        helper.assertTrue("LUCKY_BLOCK".equals(SlimefunBlocks.idAt(level, pos)),
+                "generated head should be tracked as a Slimefun lucky block");
+        helper.assertTrue(level.getBlockEntity(pos)
+                        instanceof net.minecraft.world.level.block.entity.SkullBlockEntity skull
+                        && skull.getOwnerProfile() != null,
+                "generated head should carry the Lucky Block texture profile");
+        helper.assertTrue(level.getBlockState(pos)
+                        .getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.ROTATION_16) % 2 == 0,
+                "rotation should use one of the eight upstream cardinal/intercardinal directions");
+        helper.succeed();
+    }
+
 }

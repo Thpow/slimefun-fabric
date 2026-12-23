@@ -15,10 +15,11 @@
 
 ## Deviations
 - Port uses fixed upstream default values for drop chances and multipliers rather than dynamic runtime configuration reloading.
-- Worldgen spawns for Lucky Blocks are omitted.
+- Lucky Blocks worldgen uses fixed upstream defaults (2% chunk chance; Nether/End blacklist) rather than runtime configuration.
 
 ## Test List
 - Covered by existing SlimefunGameTest suite (`luckyBlockBreakSuppressesSelfDrop`, `dataLintHasNoErrors`, etc.).
 
 ## WIRING
 - ExtraHeadsMechanics registers `ServerLivingEntityEvents.AFTER_DEATH`.
+- LuckyBlocksMechanics must be added to the `main` entrypoints; it registers `ServerChunkEvents.CHUNK_GENERATE`.
