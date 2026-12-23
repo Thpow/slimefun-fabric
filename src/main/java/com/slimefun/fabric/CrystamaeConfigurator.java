@@ -130,7 +130,7 @@ public final class CrystamaeConfigurator {
                         }
                         ItemStack stack = slot.getItem();
                         ItemStack copy = stack.copy();
-                        if (index >= 45) {
+                        if (index >= 45 && index < slots.size()) {
                             String sid = SlimefunItems.idOf(stack);
                             boolean isPlate = "CRY_CHARGED_PLATE_1".equals(sid);
                             boolean isStave = sid != null && sid.matches("CRY_STAVE_[123]") && stack.getCount() == 1;
@@ -182,7 +182,8 @@ public final class CrystamaeConfigurator {
         if (stave.isEmpty() || sid == null || !sid.matches("CRY_STAVE_[123]") || stave.getCount() != 1) {
             return;
         }
-        var lines = new ArrayList<>(stave.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+        var lore = stave.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
+var lines = new ArrayList<>(lore.lines());
         boolean changed = false;
         for (int i = 0; i < SLOT_NAMES.length; i++) {
             String prefix = SLOT_NAMES[i] + " / ";
@@ -232,7 +233,9 @@ public final class CrystamaeConfigurator {
                 anyPlate = true;
             }
         }
-        if (!anyPlate) {
+        if (anyPlate) {
+            // proceed to add plates
+        } else {
             return;
         }
         var lines = new ArrayList<>(stave.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
