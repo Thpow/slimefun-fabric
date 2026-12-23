@@ -652,6 +652,13 @@ public final class Electric {
             com.slimefun.fabric.Holograms.setText(level, blockPos(pos), pos,
                     Component.literal("❄ " + coolant + "%"));
         }
+        // upstream AGenerator.getGeneratedOutput: the fuel operation only
+        // progresses when the generator buffer has room for the output — a
+        // saturated network pauses the burn instead of wasting fuel.
+        int genCharge = storage.charge(pos);
+        if (g.capacity() - genCharge < g.production()) {
+            return 0;
+        }
         state.putInt("fuelLeft", fuelLeft - 1);
         return g.production();
     }
