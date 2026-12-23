@@ -67,14 +67,14 @@ public final class SupremeGearAbilities implements ModInitializer {
                 return true;
             }
             if (source.getEntity() instanceof Bee && hasSupremeArmor(player)) {
-                // BeeListener: all four worn armor pieces lose one durability,
-                // even though one Supreme piece is enough for protection.
+                // BeeListener: all four worn armor pieces are passed through
+                // dough ItemUtils.damageItem(..., false), even though one
+                // Supreme piece is enough for protection. That utility mutates
+                // durability directly instead of using vanilla hurtAndBreak,
+                // so it also affects items carrying the unbreakable flag.
                 for (EquipmentSlot slot : new EquipmentSlot[] {
                         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-                    ItemStack armor = player.getItemBySlot(slot);
-                    if (!armor.isEmpty()) {
-                        armor.hurtAndBreak(1, player, slot);
-                    }
+                    damageArmorLikeUpstream(player, player.getItemBySlot(slot));
                 }
                 return false;
             }
@@ -97,6 +97,31 @@ public final class SupremeGearAbilities implements ModInitializer {
             }
             return true;
         });
+    }
+
+    /** dough ItemUtils.damageItem(item, 1, false), including its direct
+     *  durability mutation of unbreakable items and its vanilla armor-style
+     *  unbreaking chance (60% + 40% / (level + 1) per point). */
+    private static void damageArmorLikeUpstream(ServerPlayer player, ItemStack armor) {
+        if (armor.isEmpty()) {
+            return;
+        }
+        int remove = 1;
+        int unbreaking = Talismans.enchantLevel(armor, "unbreaking");
+        if (unbreaking > 0
+                && player.getRandom().nextDouble() * 100.0
+                        <= 60 + Math.floorDiv(40, unbreaking + 1)) {
+            remove--;
+        }
+        if (remove <= 0) {
+            return;
+        }
+        int damage = armor.getDamageValue() + remove;
+        if (damage > armor.getMaxDamage()) {
+            armor.setCount(0);
+        } else {
+            armor.setDamageValue(damage);
+        }
     }
 
     /** Normalize every Supreme gear stack a player carries. */

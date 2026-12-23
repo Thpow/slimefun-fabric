@@ -2943,8 +2943,12 @@ public final class SlimefunGameTest {
         player.setGameMode(GameType.SURVIVAL);
         forceClientLoaded(player);
         Researches.unlockAll(player);
-        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,
-                SlimefunItems.stack("SUPREME_BOOTS_THORNIUM"));
+        ItemStack boots = SlimefunItems.stack("SUPREME_BOOTS_THORNIUM");
+        // Remove unbreaking for a deterministic durability assertion; the
+        // upstream dough utility would otherwise randomly ignore damage.
+        boots.set(net.minecraft.core.component.DataComponents.ENCHANTMENTS,
+                net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, boots);
         var bee = helper.spawnWithNoFreeWill(
                 net.minecraft.world.entity.EntityTypes.BEE, new BlockPos(2, 2, 2));
         float before = player.getHealth();
@@ -2953,6 +2957,9 @@ public final class SlimefunGameTest {
         helper.assertTrue(player.getHealth() >= before,
                 "one supreme armor piece should cancel bee damage: before=" + before
                         + " after=" + player.getHealth());
+        helper.assertTrue(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET)
+                        .getDamageValue() == 1,
+                "upstream dough durability mutation bypasses the unbreakable flag");
         helper.succeed();
     }
 
@@ -2970,17 +2977,30 @@ public final class SlimefunGameTest {
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
         var zombie = helper.spawnWithNoFreeWill(
                 net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(2, 2, 2));
+        double zombieX = zombie.getX();
+        double zombieY = zombie.getY();
+        double zombieZ = zombie.getZ();
 
         net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT
                 .invoker().interact(player, helper.getLevel(),
                         net.minecraft.world.InteractionHand.MAIN_HAND, zombie, null);
         helper.assertTrue(result.consumesAction(), "collector interaction should be consumed, got " + result);
         helper.assertTrue(zombie.isRemoved(), "captured zombie should be removed");
-        boolean dropped = !helper.getLevel().getEntitiesOfClass(
+        var drops = helper.getLevel().getEntitiesOfClass(
                 net.minecraft.world.entity.item.ItemEntity.class,
                 new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(2, 2, 2))).inflate(3),
-                item -> "SUPREME_SIMPLE_ZOMBIE".equals(SlimefunItems.idOf(item.getItem()))).isEmpty();
-        helper.assertTrue(dropped, "capture should drop SUPREME_SIMPLE_ZOMBIE");
+                item -> "SUPREME_SIMPLE_ZOMBIE".equals(SlimefunItems.idOf(item.getItem())));
+        helper.assertTrue(!drops.isEmpty(), "capture should drop SUPREME_SIMPLE_ZOMBIE");
+        var droppedItem = drops.get(0);
+        helper.assertTrue(droppedItem.hasPickUpDelay(),
+                "dropItemNaturally applies the default pickup delay");
+        helper.assertTrue(Math.abs(droppedItem.getX() - zombieX) <= 0.25
+                        && Math.abs(droppedItem.getZ() - zombieZ) <= 0.25,
+                "dropItemNaturally randomizes horizontal placement within +/-0.25");
+        double halfHeight = net.minecraft.world.entity.EntityTypes.ITEM.getHeight() / 2.0;
+        double dy = droppedItem.getY() - zombieY;
+        helper.assertTrue(dy >= -0.25 - halfHeight && dy <= 0.25 - halfHeight,
+                "dropItemNaturally randomizes vertical placement within +/-0.25 minus half height, dy=" + dy);
         helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(
                         player.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND)) < 1.0f,
                 "capture should consume the upstream 50 J charge");

@@ -200,8 +200,18 @@ public final class SupremeMobTechCards implements ModInitializer {
             return InteractionResult.PASS;
         }
         ItemStack drop = SlimefunItems.stack(simpleId);
-        level.addFreshEntity(new ItemEntity(level, entity.getX(), entity.getY() + 0.25,
-                entity.getZ(), drop));
+        // World#dropItemNaturally only randomizes the spawn position (it does
+        // not add random velocity): +/-0.25 horizontally and +/-0.25 minus
+        // half the item entity height vertically, then applies the default
+        // ten-tick pickup delay.
+        double xs = net.minecraft.util.Mth.nextDouble(level.getRandom(), -0.25, 0.25);
+        double ys = net.minecraft.util.Mth.nextDouble(level.getRandom(), -0.25, 0.25)
+                - net.minecraft.world.entity.EntityTypes.ITEM.getHeight() / 2.0;
+        double zs = net.minecraft.util.Mth.nextDouble(level.getRandom(), -0.25, 0.25);
+        ItemEntity dropped = new ItemEntity(level, entity.getX() + xs, entity.getY() + ys,
+                entity.getZ() + zs, drop);
+        dropped.setDefaultPickUpDelay();
+        level.addFreshEntity(dropped);
         entity.discard();
         // Upstream uses Player#playSound: only the collecting player hears it.
         player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_FALL, 1.0f, 1.0f);
