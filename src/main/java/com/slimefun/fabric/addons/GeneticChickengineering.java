@@ -53,6 +53,8 @@ public final class GeneticChickengineering implements SlimefunAddon {
     private static final String SEQUENCER = "GCE_GENETIC_SEQUENCER";
     private static final String PRIVATE_COOP = "GCE_PRIVATE_COOP";
     private static final String EXCITATION_CHAMBER = "GCE_EXCITATION_CHAMBER";
+    private static final String EXCITATION_CHAMBER_2 = "GCE_EXCITATION_CHAMBER_2";
+    private static final String EXCITATION_CHAMBER_3 = "GCE_EXCITATION_CHAMBER_3";
     private static final String DNA_KEY = "gce_dna";
     private static final String LEARNED_KEY = "gce_learned";
     private static final String BABY_KEY = "gce_baby";
@@ -163,7 +165,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
         boolean pocketChicken = POCKET_CHICKEN.equals(
                 SlimefunItems.idOf(player.getItemInHand(hand)));
         boolean gceMachine = SEQUENCER.equals(machineId) || PRIVATE_COOP.equals(machineId)
-                || EXCITATION_CHAMBER.equals(machineId);
+                || isExcitationChamber(machineId);
         if (!Addons.isEnabled("geneticchickengineering")
                 && (pocketChicken || gceMachine || CHICKEN_NET.equals(
                         SlimefunItems.idOf(player.getItemInHand(hand))))) {
@@ -173,7 +175,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
             return releaseChicken(serverPlayer, serverLevel, pos, hand);
         }
         if (!SEQUENCER.equals(machineId) && !PRIVATE_COOP.equals(machineId)
-                && !EXCITATION_CHAMBER.equals(machineId)) {
+                && !isExcitationChamber(machineId)) {
             return InteractionResult.PASS;
         }
 
@@ -237,7 +239,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
                 return InteractionResult.SUCCESS;
             }
             storeChicken(state, "gce_dna", dna, "gce_learned", learned, "gce_baby", false);
-            state.putLong("gce_due", level.getGameTime() + productionTicks(dna));
+            state.putLong("gce_due", level.getGameTime() + productionTicks(dna, machineSpeed(machineId)));
             state.putString("gce_kind", "excitation");
         }
 
@@ -296,7 +298,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
         giveOrDrop(player, chicken);
     }
 
-    private static void tickMachines(MinecraftServer server) {
+    public static void tickMachines(MinecraftServer server) {
         if (!Addons.isEnabled("geneticchickengineering")) {
             return;
         }
@@ -304,7 +306,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
         for (Map.Entry<String, String> entry : storage.blockMap().entrySet()) {
             String id = entry.getValue();
             if (!SEQUENCER.equals(id) && !PRIVATE_COOP.equals(id)
-                    && !EXCITATION_CHAMBER.equals(id)) {
+                    && !isExcitationChamber(id)) {
                 continue;
             }
             String[] parts = entry.getKey().split(";", -1);
@@ -363,7 +365,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
                     if (!output.isEmpty() && output.getItem() != Items.BARRIER) {
                         pop(level, pos, output);
                     }
-                    state.putLong("gce_due", level.getGameTime() + productionTicks(dna));
+                    state.putLong("gce_due", level.getGameTime() + productionTicks(dna, machineSpeed(id)));
                 } else {
                     clearMachineState(state);
                 }
@@ -523,9 +525,22 @@ public final class GeneticChickengineering implements SlimefunAddon {
         return homozygousDominant;
     }
 
-    private static int productionTicks(String dna) {
-        // Upstream default: 14 seconds + one second per recessive type
-        // locus - two seconds per homozygous-dominant locus; speed multiplier 1.
-        return Math.max(1, 20 * (14 + tier(dna) - 2 * strength(dna)));
+    private static boolean isExcitationChamber(String id) {
+        return EXCITATION_CHAMBER.equals(id) || EXCITATION_CHAMBER_2.equals(id)
+                || EXCITATION_CHAMBER_3.equals(id);
+    }
+
+    private static int machineSpeed(String id) {
+        return EXCITATION_CHAMBER_3.equals(id) ? 10
+                : EXCITATION_CHAMBER_2.equals(id) ? 2 : 1;
+    }
+
+    private static int productionTicks(String dna, int speed) {
+        // Upstream default: (14 seconds + one second per recessive type locus
+        // - two seconds per homozygous-dominant locus) / machine speed.
+        // MachineRecipe seconds use integer division; a zero-length operation
+        // effectively completes on the next machine tick.
+        int seconds = (14 + tier(dna) - 2 * strength(dna)) / speed;
+        return Math.max(1, 20 * seconds);
     }
 }

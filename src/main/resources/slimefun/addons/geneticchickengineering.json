@@ -1,7 +1,7 @@
 {
  "id": "geneticchickengineering",
  "name": "GeneticChickengineering",
- "description": "Capture vanilla chickens with the Chicken Net, sequence Pocket Chicken DNA, breed adult parents in the Private Coop, and passively produce the imported resource recipe output in the Excitation Chamber. Right-click a machine with a Pocket Chicken to load it; sneak-right-click empty-handed to retrieve stored chickens. Genetics, machine timing, and product mapping follow verified upstream defaults. Full machine GUIs, preservation of original chicken health/name/other metadata, configurable pain/failure/growth chambers, and optional Restoration/Growth Chambers are not implemented.",
+ "description": "Capture vanilla chickens with the Chicken Net, sequence Pocket Chicken DNA, breed adult parents in the Private Coop, and passively produce the imported resource recipe output in the Excitation Chamber. Right-click a machine with a Pocket Chicken to load it; sneak-right-click empty-handed to retrieve stored chickens. Genetics, tiered Excitation Chamber speed multipliers (1/2/10), machine timing, and product mapping follow verified upstream defaults. Full machine GUIs and energy consumption, preservation of original chicken health/name/other metadata, configurable pain/failure/growth chambers, and optional Restoration/Growth Chambers are not implemented.",
  "items": {
   "GCE_POCKET_CHICKEN": {
    "base": "PLAYER_HEAD",

@@ -3010,4 +3010,83 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    /** Upstream Excitation Chamber tiers divide the genetics-derived recipe
+     *  time by speed 1/2/10; an all-recessive genome is tier 6 (20 seconds). */
+    @GameTest(maxTicks = 80)
+    public void gceExcitationChamberTiersUseUpstreamSpeeds(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String[] machines = {
+            "GCE_EXCITATION_CHAMBER", "GCE_EXCITATION_CHAMBER_2", "GCE_EXCITATION_CHAMBER_3"
+        };
+        int[] expectedTicks = {400, 200, 40};
+        BlockPos tierThreePos = null;
+
+        for (int i = 0; i < machines.length; i++) {
+            BlockPos relative = new BlockPos(1 + i * 2, 1, 1);
+            helper.setBlock(relative, Blocks.BLAST_FURNACE);
+            BlockPos abs = helper.absolutePos(relative);
+            storage.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), machines[i]);
+            if (i == 2) {
+                tierThreePos = abs;
+            }
+
+            ItemStack chicken = SlimefunItems.stack("GCE_POCKET_CHICKEN");
+            var data = chicken.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            net.minecraft.nbt.CompoundTag tag = data == null
+                    ? new net.minecraft.nbt.CompoundTag() : data.copyTag();
+            tag.putString("gce_dna", "bbccddffssww");
+            tag.putBoolean("gce_learned", true);
+            tag.putBoolean("gce_baby", false);
+            chicken.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                    net.minecraft.world.item.component.CustomData.of(tag));
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, chicken);
+
+            var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                    player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(
+                            net.minecraft.world.phys.Vec3.atCenterOf(abs),
+                            net.minecraft.core.Direction.UP, abs, false));
+            helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
+                    machines[i] + " should accept the pocket chicken");
+            String key = dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
+            long duration = storage.machineState(key).getLongOr("gce_due", 0) - level.getGameTime();
+            helper.assertTrue(duration == expectedTicks[i],
+                    machines[i] + " upstream duration should be " + expectedTicks[i]
+                            + " ticks, got " + duration);
+        }
+
+        helper.assertTrue(tierThreePos != null, "tier three chamber should have been placed");
+        final BlockPos outputPos = tierThreePos;
+        String tierThreeKey = dim + ";" + tierThreePos.getX() + ";"
+                + tierThreePos.getY() + ";" + tierThreePos.getZ();
+        storage.machineState(tierThreeKey).putLong("gce_due", level.getGameTime());
+        storage.touchMachines();
+        com.slimefun.fabric.addons.GeneticChickengineering.tickMachines(level.getServer());
+
+        helper.runAfterDelay(1, () -> {
+            boolean netheriteOutput = false;
+            for (net.minecraft.world.entity.item.ItemEntity drop : level.getEntitiesOfClass(
+                    net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(outputPos).inflate(2.0))) {
+                if (drop.getItem().is(Items.NETHERITE_INGOT)) {
+                    netheriteOutput = true;
+                }
+            }
+            helper.assertTrue(netheriteOutput,
+                    "all-recessive type-0 chicken should produce the mapped netherite ingot");
+            long rescheduled = storage.machineState(tierThreeKey).getLongOr("gce_due", 0)
+                    - level.getGameTime();
+            helper.assertTrue(rescheduled == 39 || rescheduled == 40,
+                    "tier three chamber should reschedule at 40 ticks (39 after one tick), got "
+                            + rescheduled);
+            helper.succeed();
+        });
+    }
+
 }
