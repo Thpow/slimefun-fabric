@@ -999,6 +999,26 @@ public final class GalactifunSpace {
                 return InteractionResult.PASS;
             }
             if ("GF_LAUNCH_PAD_CORE".equals(id)) {
+                // upstream LaunchPadCore: clicking the pad while holding a rocket
+                // places it on top of the core instead of opening the GUI
+                String heldId = SlimefunItems.idOf(player.getItemInHand(hand));
+                BlockPos above = hit.getBlockPos().above();
+                if (heldId != null && ROCKETS.containsKey(heldId)
+                        && level.getBlockState(above).canBeReplaced()
+                        && SlimefunBlocks.idAt(level, above) == null) {
+                    var rocketDef = SlimefunItems.get(heldId);
+                    if (rocketDef != null
+                            && rocketDef.base() instanceof net.minecraft.world.item.BlockItem rbi) {
+                        level.setBlock(above, rbi.getBlock().defaultBlockState(), 3);
+                        SlimefunBlocks.recordPlacement(level, above, heldId, player.getUUID());
+                        if (!player.getAbilities().instabuild) {
+                            player.getItemInHand(hand).shrink(1);
+                        }
+                        serverPlayer.sendSystemMessage(Component.literal(
+                                "Rocket placed. Load fuel into the launch pad."));
+                        return InteractionResult.SUCCESS;
+                    }
+                }
                 openPad(serverPlayer, level, hit.getBlockPos());
                 return InteractionResult.FAIL;
             }
