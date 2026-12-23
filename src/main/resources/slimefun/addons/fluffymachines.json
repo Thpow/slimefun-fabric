@@ -1,7 +1,7 @@
 {
  "id": "fluffymachines",
  "name": "FluffyMachines",
- "description": "Warp pads, seven barrels, crank generator, foundry, ender chest nodes and watering can, scythe/lumber/explosive area tools. Helicopter Hat prevents falls and refreshes short Levitation V while sneaking to avoid lingering flight. Alternate Elevator: step on plates to travel, owner right-click to rename; vanilla chest icons and plain chat instead of colored titles. Generic electric approximations for crafters, sprinkler and disenchanter. Remaining: specialty machines, smart factory, paxel/fireproof rune and exact specialty-machine behavior.",
+ "description": "Warp pads, seven barrels, crank generator, foundry, ender chest nodes and watering can, scythe/lumber/explosive area tools. Helicopter Hat prevents falls and refreshes short Levitation V while sneaking to avoid lingering flight. Alternate Elevator: step on plates to travel, owner right-click to rename; vanilla chest icons and plain chat instead of colored titles. Specialty machines follow upstream behavior: exact positional enhanced/armor/magic/altar auto crafters, key-item compressed vanilla auto crafting table, dynamic table saw, tiered advanced charging bench with upgrade cards, 60-tick advanced auto disenchanter, dust fabricator/recycler, radius-2 water sprinkler. Portable chargers transfer tier-rate charge once per second (creative fills without draining), fluffy wrenches break energy/cargo components instantly, dollies carry chests in visible lore, the fireproof rune ritual makes items fireproof, backpack loaders/unloaders, cargo manipulator, smart factory and paxel round out the pack.",
  "fluffymachines_mechanics": {
   "warp_pad_max_distance": 100,
   "crank_energy": 16,

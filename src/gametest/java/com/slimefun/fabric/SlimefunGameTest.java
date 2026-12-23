@@ -3305,15 +3305,21 @@ public final class SlimefunGameTest {
         target.setNeverPickUp();
         level.addFreshEntity(rune);
         level.addFreshEntity(target);
-        helper.runAtTickTime(38, () -> {
-            var box = new net.minecraft.world.phys.AABB(pos).inflate(2);
-            var runeEntities = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box);
-            boolean fireproof = runeEntities
-                    .stream().anyMatch(e -> e.getItem().is(net.minecraft.world.item.Items.IRON_SWORD)
-                            && FluffyMachinesFireproofRune.isFireproof(e.getItem()));
-            helper.assertTrue(fireproof, "rune ritual should recreate the item with Fireproof lore");
-            helper.succeed();
-        });
+        // The ritual binds once the dropped rune is 20 ticks old and applies
+        // 10 ticks later; entity ticking can start a few ticks late, so poll
+        // over a wide window instead of asserting one exact tick.
+        for (int tick = 30; tick <= 50; tick++) {
+            helper.runAtTickTime(tick, () -> {
+                var box = new net.minecraft.world.phys.AABB(pos).inflate(2);
+                boolean fireproof = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)
+                        .stream().anyMatch(e -> e.getItem().is(net.minecraft.world.item.Items.IRON_SWORD)
+                                && FluffyMachinesFireproofRune.isFireproof(e.getItem()));
+                if (fireproof) {
+                    helper.succeed();
+                }
+            });
+        }
+        helper.runAtTickTime(55, () -> helper.fail("rune ritual should recreate the item with Fireproof lore"));
     }
 
     /** Fluffy auto crafters: keyed vanilla compression, exact enhanced-grid
