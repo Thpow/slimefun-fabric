@@ -208,6 +208,10 @@ public final class MachineMenu extends AbstractContainerMenu {
         private final Player player;
         private final Layout layout;
         private final SimpleContainer border = new SimpleContainer(1);
+        // decorative-slot icon overrides (android Edit Script / Pause buttons):
+        // setItem on a chrome slot records the icon here instead of vanishing,
+        // and getItem prefers it over the computed chrome.
+        private final java.util.Map<Integer, ItemStack> iconOverrides = new java.util.HashMap<>();
 
         MachineContainer(String key, Player player) {
             this.key = key;
@@ -289,7 +293,8 @@ public final class MachineMenu extends AbstractContainerMenu {
             }
             String section = section(slot);
             if (section == null) {
-                return deco(slot);
+                ItemStack override = iconOverrides.get(slot);
+                return override != null ? override : deco(slot);
             }
             int idx = Integer.parseInt(section.substring(section.indexOf(':') + 1));
             ListTag inv = list(section);
@@ -320,6 +325,11 @@ public final class MachineMenu extends AbstractContainerMenu {
         public void setItem(int slot, ItemStack stack) {
             String section = section(slot);
             if (section == null) {
+                if (stack.isEmpty()) {
+                    iconOverrides.remove(slot);
+                } else {
+                    iconOverrides.put(slot, stack);
+                }
                 return;
             }
             int idx = Integer.parseInt(section.substring(section.indexOf(':') + 1));

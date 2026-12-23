@@ -38,6 +38,10 @@ public final class Gps {
 
     private static final List<PendingTeleport> PENDING_TELEPORTS = new ArrayList<>();
     private static final Map<String, Long> PLATE_COOLDOWN = new HashMap<>();
+    // upstream ElevatorPlate.users: a player who just teleported onto a plate must
+    // not retrigger it until they have stepped off — otherwise stepping off the
+    // GUI-less destination reopens the floor menu every second.
+    private static final Map<java.util.UUID, BlockPos> ELEVATOR_SUPPRESS = new java.util.concurrent.ConcurrentHashMap<>();
 
     private Gps() {}
 
@@ -147,6 +151,24 @@ public final class Gps {
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (!ELEVATOR_SUPPRESS.isEmpty() && server.getTickCount() % 4 == 0) {
+                for (var en : new ArrayList<>(ELEVATOR_SUPPRESS.entrySet())) {
+                    ServerPlayer sp = server.getPlayerList().getPlayer(en.getKey());
+                    if (sp == null) {
+                        ELEVATOR_SUPPRESS.remove(en.getKey());
+                        continue;
+                    }
+                    BlockPos plate = en.getValue();
+                    // still standing on/near the landing plate: stay suppressed
+                    boolean onPlate = Math.abs(sp.getBlockX() - plate.getX()) <= 0
+                            && Math.abs(sp.getBlockZ() - plate.getZ()) <= 0
+                            && sp.getBlockY() - plate.getY() >= 0
+                            && sp.getBlockY() - plate.getY() <= 2;
+                    if (!onPlate) {
+                        ELEVATOR_SUPPRESS.remove(en.getKey());
+                    }
+                }
+            }
             if (PENDING_TELEPORTS.isEmpty()) {
                 return;
             }
@@ -189,8 +211,17 @@ public final class Gps {
 
     // ---------------- plates ----------------
 
+    /** Suppresses elevator retriggering for a player who just teleported onto a
+     *  plate until they step off it (upstream ElevatorPlate.users). */
+    public static void suppressElevator(Player player, BlockPos landingPlate) {
+        ELEVATOR_SUPPRESS.put(player.getUUID(), landingPlate);
+    }
+
     /** Called from PressurePlateMixin when a player steps on a slimefun plate. */
     public static void onPlateStep(Player player, Level level, BlockPos platePos, String plateId) {
+        if (ELEVATOR_SUPPRESS.containsKey(player.getUUID())) {
+            return;
+        }
         String cdKey = player.getUUID() + "@" + platePos.asLong();
         long now = level.getGameTime();
         Long last = PLATE_COOLDOWN.get(cdKey);

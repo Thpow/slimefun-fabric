@@ -199,25 +199,25 @@
    "class": "BookBinder"
   },
   "GPS_TRANSMITTER": {
-   "capacity": 0,
+   "capacity": 16,
    "energy": 1,
    "speed": 1,
    "class": "GPSTransmitter"
   },
   "GPS_TRANSMITTER_2": {
-   "capacity": 0,
+   "capacity": 64,
    "energy": 3,
    "speed": 1,
    "class": "GPSTransmitter"
   },
   "GPS_TRANSMITTER_3": {
-   "capacity": 0,
+   "capacity": 256,
    "energy": 11,
    "speed": 1,
    "class": "GPSTransmitter"
   },
   "GPS_TRANSMITTER_4": {
-   "capacity": 0,
+   "capacity": 1024,
    "energy": 43,
    "speed": 1,
    "class": "GPSTransmitter"
@@ -265,13 +265,13 @@
    "class": "FoodComposter"
   },
   "CROP_GROWTH_ACCELERATOR": {
-   "capacity": 0,
+   "capacity": 1024,
    "energy": 25,
    "speed": 1,
    "class": "CropGrowthAccelerator"
   },
   "CROP_GROWTH_ACCELERATOR_2": {
-   "capacity": 0,
+   "capacity": 1024,
    "energy": 30,
    "speed": 1,
    "class": "CropGrowthAccelerator"

@@ -52,7 +52,13 @@ public final class InfinityStorageMechanics implements ModInitializer {
         PlayerBlockBreakEvents.AFTER.register(InfinityStorageMechanics::afterBreak);
     }
 
-    private static InteractionResult onUseBlock(
+    /** package-visible for behavioral tests: any registered storage unit id. */
+    static String anyStorageId() {
+        return STORAGE_IDS.iterator().hasNext() ? STORAGE_IDS.iterator().next() : null;
+    }
+
+    /** package-visible for behavioral tests */
+    static InteractionResult onUseBlock(
             net.minecraft.world.entity.player.Player player, Level level, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
         if (level.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.PASS;

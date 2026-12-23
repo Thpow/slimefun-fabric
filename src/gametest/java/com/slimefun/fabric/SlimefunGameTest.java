@@ -166,6 +166,35 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Empty-grid click must never craft: mangled all-null recipe grids are
+     * rejected by the matcher, so an empty Enhanced Crafting Table produces nothing. */
+    @GameTest(maxTicks = 40)
+    public void emptyGridCraftsNothing(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 2, 1);
+        helper.setBlock(tablePos.below(), Blocks.DISPENSER);
+        helper.setBlock(tablePos, Blocks.CRAFTING_TABLE);
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(tablePos.below(), DispenserBlockEntity.class);
+
+        BlockPos absTable = helper.absolutePos(tablePos);
+        Machines.MachineDef ect = Machines.get("EnhancedCraftingTable");
+        helper.assertTrue(ect != null, "EnhancedCraftingTable should be registered");
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+
+        boolean anything = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if (!dispenser.getItem(i).isEmpty()) {
+                anything = true;
+                break;
+            }
+        }
+        helper.assertTrue(!anything, "empty grid must craft nothing (empty-grid exploit guard)");
+        helper.succeed();
+    }
+
     /** A locked research blocks the craft until it is unlocked. */
     @GameTest(maxTicks = 40)
     public void researchGatesCrafting(GameTestHelper helper) {
@@ -2179,6 +2208,93 @@ public final class SlimefunGameTest {
         helper.assertTrue(capCharge <= 128, "capacitor must never exceed 128, got " + capCharge);
         // overflow energy should accumulate in the capacitor once the machine is full
         helper.assertTrue(capCharge > 0, "capacitor should bank overflow energy, got " + capCharge);
+        helper.succeed();
+    }
+
+    /** LiteXpansion Converter: vanilla copper ingot converts to the slimefun
+     *  copper ingot through the class-keyed electric recipe table. */
+    @GameTest(maxTicks = 80)
+    public void litexConverterConvertsCopper(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) -> {
+            BlockPos abs = helper.absolutePos(new BlockPos(xz[0], 1, xz[1]));
+            st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+            return dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
+        };
+        place.apply(new int[]{1, 1}, "ENERGY_REGULATOR");
+        String gen = place.apply(new int[]{2, 1}, "COAL_GENERATOR");
+        String machine = place.apply(new int[]{3, 1}, "CONVER");
+        var genContainer = new com.slimefun.fabric.electric.MachineContainer(st, gen);
+        genContainer.setItem(0, new ItemStack(net.minecraft.world.item.Items.COAL, 64));
+        var machineContainer = new com.slimefun.fabric.electric.MachineContainer(st, machine);
+        // hopper-view slots: 0-1 inputs, 2-7 outputs
+        machineContainer.setItem(0, new ItemStack(net.minecraft.world.item.Items.COPPER_INGOT, 1));
+        // converter draws 769/tick — more than its 3845 buffer holds across the
+        // 10-tick craft, so keep the buffer topped up each tick (simulates a
+        // strong generator network feeding it)
+        boolean converted = false;
+        for (int i = 0; i < 70 && !converted; i++) {
+            st.setCharge(machine, 3845);
+            com.slimefun.fabric.electric.Electric.tick(server);
+            for (int slot = 2; slot < 8; slot++) {
+                ItemStack s = machineContainer.getItem(slot);
+                if ("COPPER_INGOT".equals(SlimefunItems.idOf(s))) {
+                    converted = true;
+                    break;
+                }
+            }
+        }
+        helper.assertTrue(converted, "converter should turn vanilla copper into slimefun COPPER_INGOT");
+        helper.succeed();
+    }
+
+    /** InfinityExpansion storage units must reject depositing a different item
+     *  type — mixing corrupts the stored stock. */
+    @GameTest(maxTicks = 40)
+    public void storageUnitRejectsMixedTypes(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos rel = new BlockPos(1, 1, 1);
+        BlockPos abs = helper.absolutePos(rel);
+        level.setBlockAndUpdate(abs, Blocks.NOTE_BLOCK.defaultBlockState());
+        String unitId = com.slimefun.fabric.InfinityStorageMechanics.anyStorageId();
+        helper.assertTrue(unitId != null, "a storage unit id should exist");
+        st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), unitId);
+
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(abs),
+                net.minecraft.core.Direction.UP, abs, false);
+
+        // deposit iron ingots
+        player.getInventory().setItem(0, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 32));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 32));
+        com.slimefun.fabric.InfinityStorageMechanics.onUseBlock(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+
+        // attempt to deposit copper — must be rejected, not mixed
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new ItemStack(net.minecraft.world.item.Items.COPPER_INGOT, 16));
+        net.minecraft.world.InteractionResult r = com.slimefun.fabric.InfinityStorageMechanics.onUseBlock(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(r == net.minecraft.world.InteractionResult.FAIL,
+                "mixed-type deposit must be rejected with FAIL, got " + r);
+        helper.assertTrue(player.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND).getCount() == 16,
+                "rejected deposit must not consume the held items");
+
+        // more of the same item must still deposit fine
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 8));
+        net.minecraft.world.InteractionResult r2 = com.slimefun.fabric.InfinityStorageMechanics.onUseBlock(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(r2 == net.minecraft.world.InteractionResult.SUCCESS,
+                "same-type deposit should succeed, got " + r2);
         helper.succeed();
     }
 

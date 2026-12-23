@@ -208,6 +208,9 @@ public final class GpsMenu extends AbstractContainerMenu {
                     BlockPos bp = floors.get(idx);
                     sp.teleportTo(sp.level(), bp.getX() + 0.5, bp.getY() + 1.0, bp.getZ() + 0.5,
                             java.util.Set.of(), sp.getYRot(), sp.getXRot(), true);
+                    // upstream ElevatorPlate.users: landing on the destination plate
+                    // must not reopen the menu until the player steps off
+                    com.slimefun.fabric.gps.Gps.suppressElevator(sp, bp);
                     sp.closeContainer();
                 }
             }
