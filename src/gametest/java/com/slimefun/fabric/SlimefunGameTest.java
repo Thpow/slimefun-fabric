@@ -2835,8 +2835,11 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 40)
     public void galactifunWorldSatellitePlacesRelics(GameTestHelper helper) {
         net.minecraft.server.level.ServerLevel level = helper.getLevel();
-        BlockPos center = helper.absolutePos(new BlockPos(4, 3, 4));
-        net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkAt(center);
+        int baseY = helper.absolutePos(new BlockPos(4, 3, 4)).getY();
+        net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkAt(helper.absolutePos(new BlockPos(4, 3, 4)));
+        // Chunk-centered so the one-block wings can never straddle a chunk boundary;
+        // worldgen positions are random per run and relic writes are chunk-constrained.
+        BlockPos center = new BlockPos(chunk.getPos().getMinBlockX() + 8, baseY, chunk.getPos().getMinBlockZ() + 8);
         GalactifunWorld.satellite(level, chunk, center, true, true, true);
 
         helper.assertTrue("GF_FALLEN_SATELLITE_RELIC".equals(SlimefunBlocks.idAt(level, center)),
@@ -2918,6 +2921,204 @@ public final class SlimefunGameTest {
             storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "GF_STARGATE_RING");
         }
         return controller.immutable();
+    }
+
+    /** FallenSatellitePopulator's second independent wing roll uses the positive direction
+     *  when the first roll failed (an upstream Location/Vector mutation quirk). */
+    @GameTest(maxTicks = 40)
+    public void galactifunWorldSatelliteSecondWingRollIsIndependent(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        int baseY = helper.absolutePos(new BlockPos(4, 3, 4)).getY();
+        net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkAt(helper.absolutePos(new BlockPos(4, 3, 4)));
+        BlockPos center = new BlockPos(chunk.getPos().getMinBlockX() + 8, baseY, chunk.getPos().getMinBlockZ() + 8);
+        GalactifunWorld.satellite(level, chunk, center, true, false, true);
+
+        helper.assertTrue("GF_BROKEN_SOLAR_PANEL_RELIC".equals(SlimefunBlocks.idAt(level, center.east())),
+                "second wing roll alone should place the positive-direction panel");
+        helper.assertTrue(!"GF_BROKEN_SOLAR_PANEL_RELIC".equals(SlimefunBlocks.idAt(level, center.west())),
+                "opposite panel is only used when both upstream wing rolls succeed");
+        helper.succeed();
+    }
+
+    /** AlienWorld block mappings and Titan's biome threshold table are upstream-exact. */
+    @GameTest(maxTicks = 40)
+    public void galactifunWorldMappingsAndTitanBiomeThresholds(GameTestHelper helper) {
+        helper.assertTrue("GF_MOON_CHEESE".equals(GalactifunWorld.mappedDropId("the_moon",
+                Blocks.GOLD_ORE.defaultBlockState())), "moon gold ore maps to moon cheese");
+        helper.assertTrue("GF_MOON_DUST".equals(GalactifunWorld.mappedDropId("the_moon",
+                Blocks.CONCRETE_POWDER.lightGray().defaultBlockState())), "moon dust surface mapping");
+        helper.assertTrue("GF_MARS_ROCK".equals(GalactifunWorld.mappedDropId("mars",
+                Blocks.TERRACOTTA.defaultBlockState())), "mars rock mapping");
+        helper.assertTrue("GF_FALLEN_METEOR".equals(GalactifunWorld.mappedDropId("mars",
+                Blocks.ANCIENT_DEBRIS.defaultBlockState())), "fallen meteor mapping");
+        helper.assertTrue("GF_DRY_ICE".equals(GalactifunWorld.mappedDropId("titan",
+                Blocks.PACKED_ICE.defaultBlockState())), "titan dry ice mapping");
+        helper.assertTrue("GF_METHANE_ICE".equals(GalactifunWorld.mappedDropId("titan",
+                Blocks.BLUE_ICE.defaultBlockState())), "methane ice mapping");
+        helper.assertTrue("GF_LASERITE_ORE".equals(GalactifunWorld.mappedDropId("titan",
+                Blocks.REDSTONE_ORE.defaultBlockState())), "laserite ore mapping");
+        helper.assertTrue("GF_VENTSTONE".equals(GalactifunWorld.mappedDropId("venus",
+                Blocks.MAGMA_BLOCK.defaultBlockState())), "ventstone is venus-only");
+        helper.assertTrue(GalactifunWorld.mappedDropId("io",
+                Blocks.MAGMA_BLOCK.defaultBlockState()) == null, "io does not map ventstone upstream");
+        helper.assertTrue("GF_SULFUR_BLOCK".equals(GalactifunWorld.mappedDropId("io",
+                Blocks.DYED_TERRACOTTA.yellow().defaultBlockState())), "io sulfur mapping");
+
+        helper.assertTrue(GalactifunWorld.titanBiome(0.3, 0.3) == GalactifunWorld.TitanBiome.FOREST,
+                "hot humid Titan biome");
+        helper.assertTrue(GalactifunWorld.titanBiome(0.1, 0.3) == GalactifunWorld.TitanBiome.FROZEN_FOREST,
+                "temperate humid Titan biome");
+        helper.assertTrue(GalactifunWorld.titanBiome(-0.1, 0.3) == GalactifunWorld.TitanBiome.DRY_ICE_FLATS,
+                "cold humid Titan biome");
+        helper.assertTrue(GalactifunWorld.titanBiome(0.3, 0.0) == GalactifunWorld.TitanBiome.CARBON_FOREST,
+                "hot medium-humidity Titan biome");
+        helper.assertTrue(GalactifunWorld.titanBiome(0.0, 0.0) == GalactifunWorld.TitanBiome.FROZEN_CARBON_FOREST,
+                "cold medium-humidity Titan biome");
+        helper.assertTrue(GalactifunWorld.titanBiome(0.9, -0.2) == GalactifunWorld.TitanBiome.WASTELAND,
+                "dry Titan biome");
+        helper.succeed();
+    }
+
+    /** VolcanoPopulator and LakePopulator place the exact liquid/magma shapes. */
+    @GameTest(maxTicks = 40)
+    public void galactifunWorldVolcanoVentAndLakeColumn(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos vent = helper.absolutePos(new BlockPos(2, 20, 2));
+        net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkAt(vent);
+        GalactifunWorld.placeVolcanoVent(chunk, vent);
+
+        helper.assertTrue(level.getBlockState(vent).is(Blocks.LAVA), "volcano vent should be lava");
+        for (int dy = 1; dy <= 7; dy++) {
+            helper.assertTrue(level.getBlockState(vent.below(dy)).is(Blocks.MAGMA_BLOCK),
+                    "seven magma blocks should form below the vent");
+        }
+
+        int lakeX = vent.getX();
+        int lakeZ = vent.getZ() + 1;
+        int airY = vent.getY() - 2;
+        level.setBlockAndUpdate(new BlockPos(lakeX, airY, lakeZ), Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(new BlockPos(lakeX, vent.getY(), lakeZ), Blocks.AIR.defaultBlockState());
+        GalactifunWorld.lakeColumn(level, chunk, lakeX, lakeZ, vent.getY(), Blocks.LAVA);
+        helper.assertTrue(level.getBlockState(new BlockPos(lakeX, airY, lakeZ)).is(Blocks.LAVA),
+                "air below the lake level should be liquid");
+        helper.assertTrue(level.getBlockState(new BlockPos(lakeX, vent.getY(), lakeZ)).isAir(),
+                "the maxY block itself is outside upstream's y < maxY loop");
+        helper.succeed();
+    }
+
+    /** cryovolcano.gs is pasted in upstream order, including its single water cell. */
+    @GameTest(maxTicks = 40)
+    public void galactifunWorldCryovolcanoPastesStructure(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos anchor = helper.absolutePos(new BlockPos(2, 20, 2));
+        net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkAt(anchor);
+        BlockPos origin = new BlockPos(chunk.getPos().getMinBlockX() + 4,
+                anchor.getY() + 15, chunk.getPos().getMinBlockZ() + 4);
+        GalactifunWorld.pasteCryovolcano(chunk, origin);
+
+        helper.assertTrue(level.getBlockState(origin.offset(3, 0, 0)).is(Blocks.ICE),
+                "first upstream cryovolcano cell should be ice");
+        helper.assertTrue(level.getBlockState(origin.offset(3, 0, 1)).is(Blocks.BLUE_ICE),
+                "blue ice cells should retain their material");
+        helper.assertTrue(level.getBlockState(origin.offset(3, 2, 3)).is(Blocks.WATER),
+                "the cryovolcano's center water cell should paste at x+3,y+2,z+3");
+        helper.succeed();
+    }
+
+    /** FlatWorld layer pass and SimpleAlienWorld moon material pass. */
+    @GameTest(maxTicks = 60)
+    public void galactifunWorldFlatLayersAndMoonMaterials(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos flat = helper.absolutePos(new BlockPos(2, 20, 2));
+        net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkAt(flat);
+        GalactifunWorld.flattenIceColumn(level, chunk, flat.getX(), flat.getZ(), Blocks.BLUE_ICE);
+        helper.assertTrue(level.getBlockState(new BlockPos(flat.getX(), 0, flat.getZ())).is(Blocks.BEDROCK),
+                "flat worlds have a solid y=0 bedrock layer");
+        helper.assertTrue(level.getBlockState(new BlockPos(flat.getX(), 30, flat.getZ())).is(Blocks.PACKED_ICE),
+                "y=30 is the inclusive packed-ice layer boundary");
+        helper.assertTrue(level.getBlockState(new BlockPos(flat.getX(), 60, flat.getZ())).is(Blocks.BLUE_ICE),
+                "Enceladus upper layer should be blue ice through y=60");
+        helper.assertTrue(level.getBlockState(new BlockPos(flat.getX(), 61, flat.getZ())).isAir(),
+                "flat worlds end above y=60");
+
+        BlockPos moon = helper.absolutePos(new BlockPos(6, 20, 6));
+        int topY = moon.getY() + 25;
+        for (int y = topY - 7; y <= topY; y++) {
+            level.setBlockAndUpdate(new BlockPos(moon.getX(), y, moon.getZ()), Blocks.END_STONE.defaultBlockState());
+        }
+        net.minecraft.world.level.chunk.LevelChunk moonChunk = level.getChunkAt(moon);
+        GalactifunWorld.refineSimpleColumn(level, moonChunk, moon.getX() & 15, moon.getZ() & 15, 1L,
+                2, Blocks.END_STONE, Blocks.CONCRETE_POWDER.lightGray(), 1);
+        helper.assertTrue(level.getBlockState(new BlockPos(moon.getX(), topY, moon.getZ()))
+                .is(Blocks.CONCRETE_POWDER.lightGray()), "moon surface should be concrete powder, was "
+                + level.getBlockState(new BlockPos(moon.getX(), topY, moon.getZ())));
+        helper.assertTrue(level.getBlockState(new BlockPos(moon.getX(), topY - 1, moon.getZ()))
+                .is(Blocks.CONCRETE_POWDER.lightGray()), "moon top layer is two blocks deep");
+        helper.assertTrue(!level.getBlockState(new BlockPos(moon.getX(), topY - 2, moon.getZ())).is(Blocks.END_STONE),
+                "moon interior end stone should be replaced by andesite or gold ore");
+        helper.assertTrue(level.getBlockState(new BlockPos(moon.getX(), -1, moon.getZ())).isAir(),
+                "upstream alien worlds have no terrain below their y=0 bedrock layer");
+        helper.succeed();
+    }
+
+    /** Titan laserite ore veins replace only stone/coal ore using the upstream walk. */
+    @GameTest(maxTicks = 80)
+    public void galactifunWorldLaseriteOreVein(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos anchor = helper.absolutePos(new BlockPos(2, 20, 2));
+        net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkAt(anchor);
+        int x0 = chunk.getPos().getMinBlockX();
+        int z0 = chunk.getPos().getMinBlockZ();
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y = 1; y < 40; y++) {
+                    chunk.setBlockState(new BlockPos(x0 + x, y, z0 + z), Blocks.STONE.defaultBlockState());
+                }
+            }
+        }
+
+        GalactifunWorld.laseriteOre(chunk, new java.util.Random(2));
+        int oreCount = 0;
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y = 1; y < 40; y++) {
+                    if (chunk.getBlockState(new BlockPos(x0 + x, y, z0 + z)).is(Blocks.REDSTONE_ORE)) oreCount++;
+                }
+            }
+        }
+        helper.assertTrue(oreCount >= 2, "seeded successful vein should contain at least its two minimum blocks");
+        helper.succeed();
+    }
+
+    /** Sphere generation and mapped-block breaking both follow the upstream world-item path. */
+    @GameTest(maxTicks = 60)
+    public void galactifunWorldSphereAndMappedBreak(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos anchor = helper.absolutePos(new BlockPos(2, 20, 2));
+        net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkAt(anchor);
+        BlockPos center = new BlockPos(chunk.getPos().getMinBlockX() + 8,
+                anchor.getY() + 30, chunk.getPos().getMinBlockZ() + 8);
+        GalactifunWorld.sphere(chunk, center, 5, 2, new java.util.Random(0), Blocks.STONE);
+        helper.assertTrue(level.getBlockState(center).is(Blocks.STONE), "sphere center should generate");
+        helper.assertTrue(level.getBlockState(center.east(3)).is(Blocks.STONE), "sphere interior should generate");
+        helper.assertTrue(level.getBlockState(center.east(8)).isAir(), "maximum radius is seven blocks");
+
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        BlockPos ore = helper.absolutePos(new BlockPos(5, 3, 5));
+        level.setBlockAndUpdate(ore, Blocks.REDSTONE_ORE.defaultBlockState());
+        GalactifunWorld.breakMappedBlock(player, level, ore, Blocks.REDSTONE_ORE.defaultBlockState(),
+                null, "GF_LASERITE_ORE");
+        helper.assertTrue(level.getBlockState(ore).isAir(), "mapped block should be removed");
+        boolean found = false;
+        for (net.minecraft.world.entity.item.ItemEntity drop :
+                level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(ore).inflate(3))) {
+            if ("GF_LASERITE_ORE".equals(SlimefunItems.idOf(drop.getItem()))) found = true;
+        }
+        helper.assertTrue(found, "breaking worldgen redstone ore on Titan should drop laserite ore");
+        helper.succeed();
     }
 
 }
