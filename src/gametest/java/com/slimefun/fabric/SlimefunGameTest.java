@@ -3496,6 +3496,58 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Supreme armor potion effects use upstream's hidden presentation flags
+     *  (non-ambient, no particles, no icon) and the Slimefun armor task's
+     *  remove-then-reapply semantics toward externally supplied effects. */
+    @GameTest(maxTicks = 30)
+    public void supremegearArmorEffectsUseUpstreamPresentationAndReplacement(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                SlimefunItems.stack("SUPREME_HELMET_THORNIUM"));
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.NIGHT_VISION, 1000, 3, false, true, true));
+
+        SupremeGearAbilities.applyExactSupremeArmorEffects(player, true);
+        var effect = player.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+        helper.assertTrue(effect != null, "thornium helmet should apply night vision");
+        helper.assertTrue(effect.getDuration() == 600 && effect.getAmplifier() == 0,
+                "thornium night vision should replace the external effect with upstream duration/amplifier, got duration="
+                        + effect.getDuration() + " amplifier=" + effect.getAmplifier());
+        helper.assertTrue(!effect.isAmbient() && !effect.isVisible() && !effect.showIcon(),
+                "Supreme effects are non-ambient and hide both particles and the inventory icon upstream");
+        helper.succeed();
+    }
+
+    /** MobCollectorTools checks Bukkit's broad Golem type rather than only
+     *  IronGolem, so a snow golem is captured as simple golem MobTech too. */
+    @GameTest(maxTicks = 40)
+    public void supremegearCollectorToolCapturesSnowGolem(GameTestHelper helper) {
+        SupremeMobTechCards.register();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        ItemStack tool = SlimefunItems.stack("SUPREME_MOB_COLLECTOR_TOOL_I");
+        helper.assertTrue(com.slimefun.fabric.item.Gadgets.addCharge(tool, 50.0f),
+                "collector tool should accept charge");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+        var golem = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.SNOW_GOLEM, new BlockPos(2, 2, 2));
+
+        net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT
+                .invoker().interact(player, helper.getLevel(),
+                        net.minecraft.world.InteractionHand.MAIN_HAND, golem, null);
+        helper.assertTrue(result.consumesAction(), "snow golem capture should be consumed, got " + result);
+        helper.assertTrue(golem.isRemoved(), "captured snow golem should be removed");
+        boolean dropped = !helper.getLevel().getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(2, 2, 2))).inflate(3),
+                item -> "SUPREME_SIMPLE_GOLEM".equals(SlimefunItems.idOf(item.getItem()))).isEmpty();
+        helper.assertTrue(dropped, "snow golem capture should drop SUPREME_SIMPLE_GOLEM");
+        helper.succeed();
+    }
+
     private static int supremegearEnchantLevel(ItemStack stack, String path) {
         var enchantments = stack.get(net.minecraft.core.component.DataComponents.ENCHANTMENTS);
         if (enchantments == null) {

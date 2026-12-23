@@ -27,6 +27,10 @@ import net.minecraft.world.item.component.ItemLore;
  * {@code AbstractTools}, {@code EnchantsAndEffectsUtil}, and Slimefun4's
  * {@code BeeListener}/{@code ElytraImpactListener}. Every armor piece protects
  * by itself because Supreme sets {@code isFullSetRequired() == false}.
+ *
+ * <p>Integrator wiring: register this after {@code ArmorEffects.register()} so
+ * the exact Supreme effect presentation flags below win over the generic armor
+ * effect task.
  */
 public final class SupremeGearAbilities implements ModInitializer {
 
@@ -57,9 +61,11 @@ public final class SupremeGearAbilities implements ModInitializer {
             // Normalization is cheap because unchanged stacks are not rewritten;
             // running every tick avoids a one-second window in which a newly
             // acquired soulbound item could be dropped by death.
+            boolean replaceEffects = server.getTickCount() % 200 == 0;
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 normalizeInventory(player);
                 trackGliding(player);
+                applyExactSupremeArmorEffects(player, replaceEffects);
             }
         });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
@@ -97,6 +103,43 @@ public final class SupremeGearAbilities implements ModInitializer {
             }
             return true;
         });
+    }
+
+    /**
+     * Applies Supreme armor effects with upstream's exact PotionEffect flags:
+     * non-ambient, no particles and no inventory icon. Slimefun4's armor task
+     * removes and reapplies effects every configured ten seconds (200 ticks),
+     * which also replaces stronger externally applied effects of the same type.
+     * The generic armor task runs every tick in this port, so the exact Supreme
+     * instance is asserted every tick here and the upstream remove/reapply step
+     * is retained on the same 200 tick cadence.
+     */
+    static void applyExactSupremeArmorEffects(ServerPlayer player, boolean replaceEffects) {
+        for (EquipmentSlot slot : new EquipmentSlot[] {
+                EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD}) {
+            ItemStack worn = player.getItemBySlot(slot);
+            String id = SlimefunItems.idOf(worn);
+            if (!isSupremeArmorId(id) || !Researches.isUnlocked(player, id)) {
+                continue;
+            }
+            SlimefunItems.SfItem def = SlimefunItems.get(id);
+            if (def == null) {
+                continue;
+            }
+            for (SlimefunItems.SfItem.Effect eff : def.armorEffects()) {
+                var type = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT
+                        .get(net.minecraft.resources.Identifier.withDefaultNamespace(eff.id()))
+                        .orElse(null);
+                if (type == null) {
+                    continue;
+                }
+                if (replaceEffects) {
+                    player.removeEffect(type);
+                }
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        type, eff.duration(), eff.level() - 1, false, false, false));
+            }
+        }
     }
 
     /** dough ItemUtils.damageItem(item, 1, false), including its direct
