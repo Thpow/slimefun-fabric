@@ -95,54 +95,18 @@ def window(kind, accent, bg, panel, titlebar, rows=6):
             for col in range(9):
                 slot(d, 7 + col * 18, 17 + row * 18)
     else:
-        def well(cx, row_col, tint):
-            x = 7 + row_col[0] * 18
-            y = 17 + row_col[1] * 18
-            slot(d, x, y)
-            # accent pin-light top-left of the well
-            d.point((x + 1, y + 1), fill=tint + (255,))
-        # module backing plates: raised frames grouping input / output / progress
-        def plate(x, y, w2, h2):
-            d.rectangle([x, y, x + w2, y + h2], fill=(20, 24, 33, 255))
-            d.line([x, y, x + w2, y], fill=accent + (200,))
-            d.line([x, y, x, y + h2], fill=(70, 78, 96, 255))
-            d.line([x, y + h2, x + w2, y + h2], fill=(6, 7, 10, 255))
-            d.line([x + w2, y, x + w2, y + h2], fill=(6, 7, 10, 255))
-        plate(22, 50, 41, 23)    # input module (slots 19/20)
-        plate(76, 50, 23, 23)    # progress module (slot 22)
-        plate(112, 50, 41, 59)   # output bank (slots 24/25/33/34/42/43)
-        plate(58, 68, 23, 23)    # coolant module (slot 30)
-        IN_WELLS = [(1, 2), (2, 2)]
-        OUT_WELLS = [(6, 2), (7, 2), (6, 3), (7, 3), (6, 4), (7, 4)]
-        COOL_WELLS = [(3, 3)]
-        in_tint = tuple(min(255, c + 60) for c in accent)
-        out_tint = (120, 220, 120)
-        for c in IN_WELLS: well(c, c, in_tint)
-        for c in OUT_WELLS: well(c, c, out_tint)
-        for c in COOL_WELLS: well(c, c, (110, 180, 255))
-        # etched zone labels: tiny dotted underlines beneath input/output banks
-        for x in range(25, 61):
-            if x % 3: d.point((x, 93), fill=in_tint + (140,))
-        for x in range(115, 151):
-            if x % 3: d.point((x, 111), fill=out_tint + (140,))
-        # progress arrow cavity at slot 22 (col 4 row 2): carved right-pointing
-        # arrow recessed into the panel — the live progress item renders inside
-        ax, ay = 7 + 4 * 18, 17 + 2 * 18
-        d.rectangle([ax - 2, ay - 2, ax + 19, ay + 19], fill=(12, 14, 19, 255))
-        # bold chevron arrow etched in accent, pointing at the output bank
-        for i in range(7):
-            d.line([ax + 3, ay + 5 + i, ax + 9, ay + 8 + i], fill=accent + (220,))
-            d.line([ax + 3, ay + 12 - i, ax + 9, ay + 9 - i], fill=accent + (220,))
-        d.rectangle([ax - 2, ay - 2, ax + 19, ay - 2], fill=(70, 78, 96, 255))
-        # connective conduits: input -> arrow -> output etched traces
-        d.line([63, 61, 74, 61], fill=accent + (120,))
-        d.line([97, 61, 108, 61], fill=accent + (120,))
-        # energy gauge cavity along row 5 (y 107): recessed segmented meter
-        d.rectangle([6, 105, 169, 125], fill=(8, 9, 12, 255))
-        d.rectangle([6, 105, 169, 105], fill=accent + (255,))
-        for col in range(9):
-            x = 7 + col * 18
-            d.rectangle([x + 1, 109, x + 16, 123], outline=(34, 38, 50, 255))
+        # uniform slot grid across the whole chest zone: menu layouts differ per
+        # machine (dissolver/combiner/cyclotron/RTG/picker/smart-port all use
+        # different slots), so decorative control-surface art can never align
+        # generically — every real slot position gets a frame instead.
+        for row in range(rows):
+            for col in range(9):
+                slot(d, 7 + col * 18, 17 + row * 18)
+        # accent scanlines in the 2px gaps between rows — deco without overlap
+        for row in range(1, rows):
+            y = 17 + row * 18 - 1
+            for x in range(8, 169, 6):
+                d.point((x, y), fill=accent + (90,))
     # player inventory 9x3 + hotbar shift up with the short window
     inv_y = 139 - (6 - rows) * 18
     for row in range(3):
