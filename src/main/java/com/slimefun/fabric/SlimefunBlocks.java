@@ -172,7 +172,7 @@ public final class SlimefunBlocks {
                 custom != null ? custom.getString() : null, player.getYRot(),
                 level.getBlockState(posA).is(blockItem.getBlock()),
                 level.getBlockState(posB).is(blockItem.getBlock())));
-        return InteractionResult.CONSUME;
+        return InteractionResult.PASS;
     }
 
     private static void resolve(MinecraftServer server) {

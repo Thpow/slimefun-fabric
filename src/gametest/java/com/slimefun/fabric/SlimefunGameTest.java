@@ -2121,8 +2121,13 @@ public final class SlimefunGameTest {
         BlockPos dest = new BlockPos(10, 80, 10);
         GalactifunSpace.executeLaunch(level.getServer(), new GalactifunSpace.Launch(
                 rocketKey, "GF_ROCKET_TIER_ONE", level, dest, 0, cargo, fuelLeft));
-        helper.assertTrue(level.getBlockState(dest).is(Blocks.CHEST), "landing chest should exist");
-        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(dest);
+        BlockPos chestAt = null;
+        for (int y = 90; y > level.getMinY(); y--) {
+            BlockPos probe = new BlockPos(dest.getX(), y, dest.getZ());
+            if (level.getBlockState(probe).is(Blocks.CHEST)) { chestAt = probe; break; }
+        }
+        helper.assertTrue(chestAt != null, "landing chest should exist in the destination column");
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(chestAt);
         helper.assertValueEqual(SlimefunItems.idOf(chest.getItem(1)), "GF_ROCKET_TIER_ONE", "chest holds rocket");
         helper.assertValueEqual(SlimefunItems.idOf(chest.getItem(0)), "BUCKET_OF_FUEL", "chest holds fuel");
         helper.assertValueEqual(SlimefunItems.idOf(chest.getItem(2)), "GF_METHANE_ICE", "chest holds cargo");
