@@ -172,7 +172,7 @@ public final class SlimefunBlocks {
                 custom != null ? custom.getString() : null, player.getYRot(),
                 level.getBlockState(posA).is(blockItem.getBlock()),
                 level.getBlockState(posB).is(blockItem.getBlock())));
-        return InteractionResult.PASS;
+        return InteractionResult.CONSUME;
     }
 
     private static void resolve(MinecraftServer server) {
@@ -203,7 +203,7 @@ public final class SlimefunBlocks {
                     // polymer-style visual carrier: machines render through unused
                     // note_block states retextured in the resource pack
                     var carrier = Carriers.MAP.get(p.sfId());
-                    if (carrier != null && placed.is(Blocks.NOTE_BLOCK)) {
+                    if (carrier != null && placed != null && placed.is(Blocks.NOTE_BLOCK)) {
                         try {
                             level.setBlock(pos, placed
                                     .setValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT,
@@ -215,9 +215,11 @@ public final class SlimefunBlocks {
                         } catch (IllegalArgumentException ignored) {
                         }
                     }
-                    get(level).putBlock(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(), p.sfId());
-                    get(level).putBlockOwner(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
-                            p.owner().toString());
+                    if (get(level) != null) {
+                        get(level).putBlock(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(), p.sfId());
+                        get(level).putBlockOwner(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
+                                p.owner().toString());
+                    }
                     if ("CT_PLANET_BASE_SIGNER".equals(p.sfId())) {
                         var placer = server.getPlayerList().getPlayer(p.owner());
                         if (placer != null) {
