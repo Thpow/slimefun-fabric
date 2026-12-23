@@ -26,17 +26,18 @@ public final class InfinityStorageMechanics implements ModInitializer {
 
     record Deposit(int stored, int remainingInput) {}
 
+    // STORAGE_FORGE is NOT a unit — upstream it is the CraftingBlock machine the
+    // units are crafted in. It lives in machineConfig (electric) instead.
     private static final Set<String> STORAGE_IDS = Set.of(
             "BASIC_STORAGE", "ADVANCED_STORAGE", "REINFORCED_STORAGE",
-            "VOID_STORAGE", "INFINITY_STORAGE", "STORAGE_FORGE");
+            "VOID_STORAGE", "INFINITY_STORAGE");
 
     private static final Map<String, Integer> STORAGE_CAPACITIES = new java.util.HashMap<>(Map.of(
             "BASIC_STORAGE", 6400,
             "ADVANCED_STORAGE", 25600,
             "REINFORCED_STORAGE", 102400,
             "VOID_STORAGE", 409600,
-            "INFINITY_STORAGE", 1_600_000_000,
-            "STORAGE_FORGE", 1024));
+            "INFINITY_STORAGE", 1_600_000_000));
 
     static {
         // upstream networks NetworkQuantumStorage SIZES ladder, 8 tiers
@@ -171,6 +172,49 @@ public final class InfinityStorageMechanics implements ModInitializer {
         SlimefunStorage storage = SlimefunStorage.get(serverLevel.getServer());
         // Upstream transfers the contents onto the distinctive dropped storage item.
         // Keep the per-block state until the drop transfer hook is wired by the integrator.
+    }
+
+    /** Storage-unit contents ride the dropped item: machine-readable custom_data
+     *  plus visible lore (AGENTS.md rule 1 — never hidden-only). Empty units drop clean. */
+    public static void decorateDrop(net.minecraft.world.item.ItemStack drop, String id, net.minecraft.nbt.CompoundTag state) {
+        if (!isStorageUnit(id) || state == null) {
+            return;
+        }
+        String storedItem = state.getString("stored_item").orElse("");
+        int count = state.getIntOr("stored_count", 0);
+        if (storedItem.isEmpty() || count <= 0) {
+            return;
+        }
+        var custom = new net.minecraft.nbt.CompoundTag();
+        custom.putString("stored_item", storedItem);
+        custom.putInt("stored_count", count);
+        custom.putInt("stored_item_is_sf", state.getIntOr("stored_item_is_sf", 0));
+        drop.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(custom));
+        String pretty = storedItem.contains(":") ? storedItem.substring(storedItem.indexOf(':') + 1) : storedItem;
+        pretty = pretty.replace('_', ' ');
+        drop.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(java.util.List.of(
+                        net.minecraft.network.chat.Component.literal(
+                                "§7Stored: §f" + count + " × " + pretty))));
+    }
+
+    /** Contents carried on a unit item, or null when empty/clean. */
+    public static net.minecraft.nbt.CompoundTag contentsOf(net.minecraft.world.item.ItemStack stack) {
+        var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        if (data == null) {
+            return null;
+        }
+        var tag = data.copyTag();
+        if (tag.getString("stored_item").orElse("").isEmpty()
+                || tag.getIntOr("stored_count", 0) <= 0) {
+            return null;
+        }
+        return tag;
+    }
+
+    public static boolean isStorageUnit(String id) {
+        return id != null && (STORAGE_IDS.contains(id) || id.startsWith("NTW_QUANTUM_STORAGE_"));
     }
 
     private static String storageKey(Level level, BlockPos pos) {

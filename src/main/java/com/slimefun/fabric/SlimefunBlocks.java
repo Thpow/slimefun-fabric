@@ -28,7 +28,8 @@ public final class SlimefunBlocks {
 
     private record Pending(ResourceKey<Level> dim, BlockPos a, BlockPos b, String sfId,
             Block check, String spawnerEntity, java.util.UUID owner, String displayName,
-            float placerYaw, boolean aWasCheck, boolean bWasCheck) {}
+            float placerYaw, boolean aWasCheck, boolean bWasCheck,
+            net.minecraft.nbt.CompoundTag storageContents) {}
 
     /** SF4 NotRotatable ids — placed skulls always face north (rotation 8). */
     private static final java.util.Set<String> NOT_ROTATABLE = java.util.Set.of(
@@ -181,7 +182,8 @@ public final class SlimefunBlocks {
                 id, blockItem.getBlock(), Consumables.spawnerEntity(stack), player.getUUID(),
                 custom != null ? custom.getString() : null, player.getYRot(),
                 level.getBlockState(posA).is(blockItem.getBlock()),
-                level.getBlockState(posB).is(blockItem.getBlock())));
+                level.getBlockState(posB).is(blockItem.getBlock()),
+                com.slimefun.fabric.InfinityStorageMechanics.contentsOf(stack)));
         return InteractionResult.PASS;
     }
 
@@ -235,6 +237,14 @@ public final class SlimefunBlocks {
                         if (placer != null) {
                             com.slimefun.fabric.addons.ClayTechRockets.onSignerPlaced(placer, level, pos);
                         }
+                    }
+                    if (p.storageContents() != null) {
+                        // placed a storage unit item carrying contents — restore them
+                        var ms = get(level).machineState(dimKey(level) + ";" + pos.getX() + ";"
+                                + pos.getY() + ";" + pos.getZ());
+                        ms.putString("stored_item", p.storageContents().getString("stored_item").orElse(""));
+                        ms.putInt("stored_count", p.storageContents().getIntOr("stored_count", 0));
+                        ms.putInt("stored_item_is_sf", p.storageContents().getIntOr("stored_item_is_sf", 0));
                     }
                     if ("ELEVATOR_PLATE".equals(p.sfId()) && p.displayName() != null) {
                         // SF4 names elevator floors from the placed item's custom name

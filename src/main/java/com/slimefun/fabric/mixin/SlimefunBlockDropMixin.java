@@ -45,7 +45,10 @@ public abstract class SlimefunBlockDropMixin {
         }
         if (SlimefunItems.get(id) != null
                 && !com.slimefun.fabric.Mechanics.suppressSelfDrop(id)) {
-            Block.popResource(level, pos, SlimefunItems.stack(id));
+            ItemStack drop = SlimefunItems.stack(id);
+            com.slimefun.fabric.InfinityStorageMechanics.decorateDrop(drop, id,
+                    com.slimefun.fabric.BreakDropCapture.consumeState(level, pos));
+            Block.popResource(level, pos, drop);
         }
         ci.cancel();
     }

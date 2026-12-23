@@ -30,6 +30,11 @@ public abstract class PlayerWillDestroyCaptureMixin {
         String id = SlimefunBlocks.idAt(level, pos);
         if (id != null) {
             com.slimefun.fabric.BreakDropCapture.capture(level, pos, id);
+            if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+                String key = level.dimension().identifier() + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+                com.slimefun.fabric.BreakDropCapture.captureState(level, pos,
+                        com.slimefun.fabric.SlimefunStorage.get(sl.getServer()).machineState(key));
+            }
         }
     }
 }

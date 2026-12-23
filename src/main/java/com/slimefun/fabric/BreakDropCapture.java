@@ -2,6 +2,7 @@ package com.slimefun.fabric;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
@@ -11,6 +12,7 @@ import net.minecraft.world.level.Level;
  */
 public final class BreakDropCapture {
     private static final Map<String, String> PENDING = new ConcurrentHashMap<>();
+    private static final Map<String, CompoundTag> STATES = new ConcurrentHashMap<>();
 
     private BreakDropCapture() {}
 
@@ -27,6 +29,20 @@ public final class BreakDropCapture {
     /** Returns the captured id (consuming it) or null. */
     public static String consume(Level level, BlockPos pos) {
         return PENDING.remove(key(level, pos));
+    }
+
+    /** Snapshot the block's machine state at capture time (storage contents must
+     *  survive onto the dropped item; the AFTER-break handler clears state before
+     *  vanilla drops run). */
+    public static void captureState(Level level, BlockPos pos, CompoundTag state) {
+        if (STATES.size() > 512) {
+            STATES.clear();
+        }
+        STATES.put(key(level, pos), state.copy());
+    }
+
+    public static CompoundTag consumeState(Level level, BlockPos pos) {
+        return STATES.remove(key(level, pos));
     }
 
     private static String key(Level level, BlockPos pos) {
