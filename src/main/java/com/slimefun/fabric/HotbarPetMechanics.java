@@ -290,9 +290,12 @@ public final class HotbarPetMechanics implements ModInitializer {
                     arrow.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 10, 0));
                 }
             }
-            case "explode" -> level.explode(
-                    player, player.getX(), player.getY(), player.getZ(), 4.0F,
-                    Level.ExplosionInteraction.MOB);
+            case "explode" -> {
+                // Upstream CreeperPet spawns an ordinary primed TNT entity at
+                // the player rather than causing an immediate explosion.
+                level.addFreshEntity(new net.minecraft.world.entity.item.PrimedTnt(
+                        level, player.getX(), player.getY(), player.getZ(), null));
+            }
             case "sleep" -> {
                 ServerLevel serverLevel = (ServerLevel) player.level();
                 var clockKey = net.minecraft.world.clock.WorldClocks.OVERWORLD;
@@ -317,10 +320,13 @@ public final class HotbarPetMechanics implements ModInitializer {
                                             net.minecraft.world.inventory.ContainerLevelAccess.NULL),
                             net.minecraft.network.chat.Component.literal("Crafting")));
             case "clear_negative" -> {
-                for (MobEffectInstance active : java.util.List.copyOf(player.getActiveEffects())) {
-                    if (!active.getEffect().value().isBeneficial()) {
-                        player.removeEffect(active.getEffect());
-                    }
+                // Upstream CowPet removes this fixed legacy effect list, not
+                // every effect in the modern harmful category.
+                for (var effect : java.util.List.of(
+                        MobEffects.BLINDNESS, MobEffects.NAUSEA, MobEffects.HUNGER,
+                        MobEffects.POISON, MobEffects.SLOWNESS,
+                        MobEffects.MINING_FATIGUE, MobEffects.WEAKNESS, MobEffects.WITHER)) {
+                    player.removeEffect(effect);
                 }
             }
             case "patriot" -> {
@@ -388,6 +394,12 @@ public final class HotbarPetMechanics implements ModInitializer {
             }
             if (player.getRandom().nextFloat() < behavior.consumeChance()) {
                 consumeFood(player, behavior.food());
+            }
+            if ("wither".equals(cause)) {
+                player.removeEffect(MobEffects.WITHER);
+            }
+            if ("fire".equals(cause)) {
+                player.clearFire();
             }
             return false;
         }

@@ -1,7 +1,7 @@
 {
  "id": "hotbarpets",
  "name": "HotbarPets",
-  "description": "Pets live in inventory slots and provide upstream-verified food-fed use, production, and protection abilities. Pet heads cannot be placed or kept as armor, and block clicks activate right-click abilities rather than placing the head. Upstream visual sounds and cross-plugin TNT/projectile protection integration remain simplified.",
+  "description": "Pets live in inventory slots and provide upstream-verified food-fed use, production, and protection abilities. Pet heads cannot be placed or kept as armor, and block clicks activate right-click abilities rather than placing the head. Upstream pet sounds, arrow cleanup, and cross-plugin TNT/projectile protection hooks remain simplified.",
  "hotbarpet_behaviors": {
   "HOTBAR_PET_COW": {"action": "clear_negative", "food": "wheat"},
   "HOTBAR_PET_RABBIT": {"action": "effect", "food": "carrot", "effect": "luck", "duration": 600, "level": 2},

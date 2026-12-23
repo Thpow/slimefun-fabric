@@ -2915,6 +2915,8 @@ public final class SlimefunGameTest {
                 net.minecraft.world.effect.MobEffects.NAUSEA, 200, 0));
         player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                 net.minecraft.world.effect.MobEffects.REGENERATION, 200, 0));
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.DARKNESS, 200, 0));
 
         var result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(
                 player, helper.getLevel(), net.minecraft.world.InteractionHand.MAIN_HAND);
@@ -2927,6 +2929,8 @@ public final class SlimefunGameTest {
                 "cow pet should clear nausea");
         helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION),
                 "cow pet must preserve beneficial effects");
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS),
+                "cow pet should preserve effects outside the upstream fixed removal list");
         int wheat = 0;
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             if (player.getInventory().getItem(slot).is(Items.WHEAT)) {
@@ -3224,6 +3228,31 @@ public final class SlimefunGameTest {
         helper.assertTrue(level.getBlockState(pos)
                         .getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.ROTATION_16) % 2 == 0,
                 "rotation should use one of the eight upstream cardinal/intercardinal directions");
+        helper.succeed();
+    }
+
+
+    /** Upstream CreeperPet right-click spawns ordinary primed TNT at the player;
+     *  it does not explode immediately. */
+    @GameTest(maxTicks = 40)
+    public void hotbarPetCreeperSpawnsPrimedTnt(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("HOTBAR_PET_CREEPER"));
+        player.getInventory().add(new ItemStack(Items.GUNPOWDER));
+
+        var result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(
+                player, helper.getLevel(), net.minecraft.world.InteractionHand.MAIN_HAND);
+
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
+                "creeper pet use should be handled");
+        var tnt = helper.getLevel().getEntitiesOfClass(
+                net.minecraft.world.entity.item.PrimedTnt.class,
+                player.getBoundingBox().inflate(3.0));
+        helper.assertTrue(!tnt.isEmpty(), "creeper pet should spawn primed TNT");
+        helper.assertTrue(tnt.get(0).getFuse() > 0,
+                "primed TNT should keep its normal fuse rather than exploding immediately");
         helper.succeed();
     }
 
