@@ -589,11 +589,27 @@ public final class GalactifunSpace {
                 pos.getX(), pos.getY(), pos.getZ(), sfId);
     }
     private static final java.util.Set<java.util.UUID> CASTING_KINGS = new java.util.HashSet<>();
-    private static final java.util.Set<String> ALIEN_NAMES = java.util.Set.of(
-            "Firestorm", "Skywhale", "Martian", "The Zerix", "Mutant Creeper", "Leech", "Titan", "Titan King");
+    // cap-count names derive from the species table itself — a hand-maintained list
+    // omitted "Moon Cow" and the cap never engaged (1514 cows in the moon dimension)
+    private static volatile java.util.Set<String> alienNames;
 
     static boolean isAlienName(String name) {
-        return name != null && ALIEN_NAMES.contains(name);
+        if (name == null) {
+            return false;
+        }
+        java.util.Set<String> names = alienNames;
+        if (names == null) {
+            java.util.Set<String> built = new java.util.HashSet<>();
+            built.add("The Zerix");
+            for (List<AlienSpecies> list : SPECIES.values()) {
+                for (AlienSpecies s : list) {
+                    built.add(s.display());
+                }
+            }
+            alienNames = built;
+            names = built;
+        }
+        return names.contains(name);
     }
 
 
@@ -976,8 +992,14 @@ public final class GalactifunSpace {
             GalactifunKnowledge.tick();
             for (ServerLevel level : server.getAllLevels()) {
                 tickPads(level);
-                if (server.getTickCount() % 20 == 0) {
+                // upstream: AlienWorld.tickWorld (gravity + atmospheric effects) runs every
+                // 100 ticks; WorldManager.tickOxygen every 20 — the combined 20-tick cadence
+                // here made cold/heat/radiation 5x too lethal (moon death in ~2s)
+                if (server.getTickCount() % 100 == 0) {
                     tickAtmosphere(level);
+                }
+                if (server.getTickCount() % 100 != 0 && server.getTickCount() % 20 == 0) {
+                    tickOxygenOnly(level);
                 }
                 if (server.getTickCount() % 60 == 0) {
                     tickAliens(level);
@@ -1190,6 +1212,14 @@ public final class GalactifunSpace {
     // ---- atmosphere / gravity / oxygen (upstream tickOxygen + AlienWorld#tickWorld) ----
 
     private static void tickAtmosphere(ServerLevel level) {
+        tickAtmosphere(level, true);
+    }
+
+    private static void tickOxygenOnly(ServerLevel level) {
+        tickAtmosphere(level, false);
+    }
+
+    private static void tickAtmosphere(ServerLevel level, boolean withAtmosphericEffects) {
         Planet planet = BY_DIM.get(level.dimension().identifier().toString());
         if (planet == null || "earth".equals(planet.id())) {
             return;
@@ -1198,7 +1228,7 @@ public final class GalactifunSpace {
             if (!player.isAlive() || player.isCreative() || player.isSpectator()) {
                 continue;
             }
-            tickPlayer(player, planet);
+            tickPlayer(player, planet, withAtmosphericEffects);
         }
     }
 
@@ -1207,6 +1237,10 @@ public final class GalactifunSpace {
      *  so tests exercise this directly (dimension wiring is verified on a real server,
      *  where world/dimensions/slimefun/* generates). */
     static void tickPlayer(ServerPlayer player, Planet planet) {
+        tickPlayer(player, planet, true);
+    }
+
+    static void tickPlayer(ServerPlayer player, Planet planet, boolean withAtmosphericEffects) {
         // gravity: jump boost from log ratio, slow falling for zero gravity
         if (planet.gravityRatio() == 0) {
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, false, false, false));
@@ -1217,12 +1251,16 @@ public final class GalactifunSpace {
 
         // atmospheric effects reduced by matching suit resistance stat and by
         // powered protection blocks in range (upstream ProtectingBlock/protectionManager)
-        int coldProtect = protectionAt(player, "COLD");
-        int heatProtect = protectionAt(player, "HEAT");
-        int radProtect = protectionAt(player, "RADIATION");
-        applyAtmosphericEffect(player, planet.cold() - suitStat(player, "cold_resistance") - coldProtect, EffectKind.COLD);
-        applyAtmosphericEffect(player, planet.heat() - suitStat(player, "heat_resistance") - heatProtect, EffectKind.HEAT);
-        applyAtmosphericEffect(player, planet.radiation() - suitStat(player, "radiation_resistance") - radProtect, EffectKind.RADIATION);
+        if (withAtmosphericEffects) {
+            // protectionAt deducts machine energy per call — must only run on the
+            // 100-tick atmospheric cadence, not the 20-tick oxygen-only pass
+            int coldProtect = protectionAt(player, "COLD");
+            int heatProtect = protectionAt(player, "HEAT");
+            int radProtect = protectionAt(player, "RADIATION");
+            applyAtmosphericEffect(player, planet.cold() - suitStat(player, "cold_resistance") - coldProtect, EffectKind.COLD);
+            applyAtmosphericEffect(player, planet.heat() - suitStat(player, "heat_resistance") - heatProtect, EffectKind.HEAT);
+            applyAtmosphericEffect(player, planet.radiation() - suitStat(player, "radiation_resistance") - radProtect, EffectKind.RADIATION);
+        }
 
         // oxygen: one per second across the suit; doubling damage without.
         // upstream OxygenSealer: charged sealer within 1000 blocks supplies oxygen directly
