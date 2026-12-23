@@ -57,7 +57,7 @@ placement, and broken-spawner unplaceability now match upstream through visible
 | souljars | Slimefun-Addon-Community/SoulJars | **Done** | empty-jar conversion, visible soul progression, filled-jar altar recipes producing typed core broken spawners, and core repair/containment loop all GameTest-covered |
 | soundmuffler | Slimefun-Addon-Community/SoundMuffler | Mostly done | packet-level muffling + volume menu. Gap: energy consumption (352 J cap, 8 J/tick) |
 | supreme | Slimefun-Addon-Community/Supreme | Data mostly | fabricators/tech mutation/mob tech/quarries/card generator approximated with core classes; god-tier gear abilities unimplemented |
-| transcendence | Sfiguz7/TranscEndence | Partial | daxi consume-once + death refund work. Gaps: oscillator/annihilator/cycler/stabilizer/overloader machines |
+| transcendence | Sfiguz7/TranscEndence | Mostly done | daxi consume-once + death refund; oscillator/annihilator/cycler/stabilizer/overloader machines upstream-verified (End-only dimension gating for oscillator/overloader, polarizer spin affinities, visible-lore zot charging 1/16 same/off-spin quirps per point, 1000-point tier-2 conversion). Gaps: quirp scatterer generator, unstable-ingot instability insta-death, daxi armor-stand animation |
 | villagerutil | Slimefun-Addon-Community/VillagerUtil | Mostly done | 4 wands + tokens. Gap: locked-trade confirmation |
 
 ## Cross-cutting gaps (touch many packs)
