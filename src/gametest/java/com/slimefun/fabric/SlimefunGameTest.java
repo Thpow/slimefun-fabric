@@ -2144,6 +2144,79 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** SF4 behavior: breaking a machine drops its stored inventory contents. */
+    @GameTest(maxTicks = 40)
+    public void machineBreakDropsInventoryContents(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(abs, Blocks.NOTE_BLOCK.defaultBlockState());
+        st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), "ELECTRIC_FURNACE");
+        String key = dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
+        var container = new com.slimefun.fabric.electric.MachineContainer(st, key);
+        container.setItem(0, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 17));
+        // simulate the break path the way Electric.register's break handler does
+        com.slimefun.fabric.electric.Electric.dropStateItems(level, abs, st.machineState(key));
+        st.clearMachineState(key);
+        // count iron ingots in dropped item entities nearby
+        int found = 0;
+        for (var ent : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(abs).inflate(3))) {
+            if (ent.getItem().is(net.minecraft.world.item.Items.IRON_INGOT)) {
+                found += ent.getItem().getCount();
+            }
+        }
+        helper.assertTrue(found == 17, "machine break must drop all 17 stored ingots, found " + found);
+        helper.succeed();
+    }
+
+    /** Shift-clicking in a machine GUI must neither dupe nor void items. */
+    @GameTest(maxTicks = 40)
+    public void machineMenuShiftClickConservesItems(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), "ELECTRIC_FURNACE");
+        String key = dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
+        // put 10 iron in player inventory, open the menu, shift-click it in
+        player.getInventory().setItem(0, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 10));
+        com.slimefun.fabric.electric.MachineMenu.open(player, key, "test");
+        var menu = player.containerMenu;
+        int totalSlots = menu.slots.size();
+        // player inventory main slots start at 54+9 in this menu (after 54 machine + 27 main ordering)
+        // find the slot holding iron in the player-inventory region
+        int ironSlot = -1;
+        for (int i = 54; i < totalSlots; i++) {
+            if (menu.getSlot(i).getItem().is(net.minecraft.world.item.Items.IRON_INGOT)) {
+                ironSlot = i;
+                break;
+            }
+        }
+        helper.assertTrue(ironSlot != -1, "iron should be visible in the player inventory region");
+        menu.quickMoveStack(player, ironSlot);
+        // count iron everywhere: player inventory + machine inputs — must total exactly 10
+        int inMachine = 0;
+        var container = new com.slimefun.fabric.electric.MachineContainer(st, key);
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            var s = container.getItem(i);
+            if (s.is(net.minecraft.world.item.Items.IRON_INGOT)) inMachine += s.getCount();
+        }
+        int inPlayer = 0;
+        for (int i = 0; i < 36; i++) {
+            var s = player.getInventory().getItem(i);
+            if (s.is(net.minecraft.world.item.Items.IRON_INGOT)) inPlayer += s.getCount();
+        }
+        helper.assertTrue(inMachine + inPlayer == 10,
+                "shift-click must conserve items: machine=" + inMachine + " player=" + inPlayer);
+        helper.assertTrue(inMachine > 0, "shift-click should move iron into machine inputs");
+        player.closeContainer();
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 100)
     public void galactifunLaunchLandsChestWithRocketAndCargo(GameTestHelper helper) {
         var level = helper.getLevel();
