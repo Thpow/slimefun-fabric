@@ -243,6 +243,11 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 && "GENERATOR_CORE".equals(SlimefunBlocks.idAt(level, pos.below()))) {
             return crank(serverPlayer, serverLevel, pos.below());
         }
+        // Exp Dispenser multiblock: grindstone above a dispenser.
+        if (id == null && level.getBlockState(pos).is(Blocks.GRINDSTONE)
+                && level.getBlockState(pos.below()).is(Blocks.DISPENSER)) {
+            return expDispenser(serverPlayer, serverLevel, pos.below());
+        }
         if (id == null) {
             return InteractionResult.PASS;
         }
@@ -657,6 +662,61 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                     + ";" + (y + offsets[i][1]) + ";" + (z + offsets[i][2]);
         }
         return result;
+    }
+
+    // ---------------- exp dispenser ----------------
+
+    private static final int EXP_PER_BOTTLE = 7; // upstream ExpDispenser average
+
+    /**
+     * Upstream ExpDispenser.onInteract: consume every experience bottle in the
+     * dispenser plus the stored contents of a fluffy barrel the dispenser faces,
+     * paying out 7 XP per bottle.
+     */
+    private static InteractionResult expDispenser(ServerPlayer player, ServerLevel level, BlockPos dispenserPos) {
+        if (!usable(player, "EXP_DISPENSER")) {
+            return InteractionResult.FAIL;
+        }
+        if (!(level.getBlockEntity(dispenserPos)
+                instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity container)) {
+            return InteractionResult.PASS;
+        }
+        int experience = 0;
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack stack = container.getItem(i);
+            if (stack.is(Items.EXPERIENCE_BOTTLE)) {
+                experience += EXP_PER_BOTTLE * stack.getCount();
+                container.setItem(i, ItemStack.EMPTY);
+            }
+        }
+        container.setChanged();
+
+        var facing = level.getBlockState(dispenserPos)
+                .getValue(net.minecraft.world.level.block.DispenserBlock.FACING);
+        BlockPos barrelPos = dispenserPos.relative(facing);
+        String barrelId = SlimefunBlocks.idAt(level, barrelPos);
+        if (barrelId != null && BARREL_CAPACITY.containsKey(barrelId)) {
+            SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+            String key = posKey(level, barrelPos);
+            CompoundTag state = storage.machineState(key);
+            ItemStack template = Electric.decodeStack(state.getCompoundOrEmpty("item"));
+            int stored = state.getIntOr("stored", 0);
+            if (!template.isEmpty() && template.is(Items.EXPERIENCE_BOTTLE) && stored > 0) {
+                experience += stored * EXP_PER_BOTTLE;
+                state.putInt("stored", 0);
+                state.remove("item");
+                storage.touchMachines();
+                updateBarrelDisplay(level, barrelPos, key, state, BARREL_CAPACITY.get(barrelId));
+            }
+        }
+
+        if (experience == 0) {
+            player.sendSystemMessage(Component.literal("There were no experience bottles in the dispenser!"));
+        } else {
+            player.giveExperiencePoints(experience);
+            player.sendSystemMessage(Component.literal("+" + experience + " XP"));
+        }
+        return InteractionResult.FAIL;
     }
 
     // ---------------- foundry ----------------

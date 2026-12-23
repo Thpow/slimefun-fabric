@@ -3301,6 +3301,10 @@ public final class SlimefunGameTest {
                 level, x, y, z, SlimefunItems.stack("FIREPROOF_RUNE"));
         net.minecraft.world.entity.item.ItemEntity target = new net.minecraft.world.entity.item.ItemEntity(
                 level, x, y, z, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        // ItemEntity constructors apply random throw velocity; zero it so the
+        // pair stays inside the upstream 1.5-block ritual range deterministically.
+        rune.setDeltaMovement(0, 0, 0);
+        target.setDeltaMovement(0, 0, 0);
         rune.setNeverPickUp();
         target.setNeverPickUp();
         level.addFreshEntity(rune);
@@ -3505,6 +3509,57 @@ public final class SlimefunGameTest {
     private static ItemStack fluffyOutput(net.minecraft.nbt.CompoundTag state, int slot) {
         var out = state.getListOrEmpty("out");
         return slot < out.size() ? FluffyMachinesSpecialMachines.decodeStack(out.getCompoundOrEmpty(slot)) : ItemStack.EMPTY;
+    }
+
+    /** Exp Dispenser multiblock parity: clicking the grindstone over a dispenser
+     *  consumes every experience bottle inside (7 XP each, upstream average) and
+     *  drains a fluffy barrel of bottles the dispenser faces. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesExpDispenser(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+
+        BlockPos dispenserPos = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(dispenserPos, Blocks.DISPENSER.defaultBlockState());
+        level.setBlockAndUpdate(dispenserPos.above(), Blocks.GRINDSTONE.defaultBlockState());
+        var container = (net.minecraft.world.level.block.entity.DispenserBlockEntity)
+                level.getBlockEntity(dispenserPos);
+        container.setItem(0, new ItemStack(Items.EXPERIENCE_BOTTLE, 3));
+        int before = player.totalExperience;
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(dispenserPos.above()),
+                net.minecraft.core.Direction.UP, dispenserPos.above(), false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(container.getItem(0).isEmpty(),
+                "exp dispenser should consume the bottles in the dispenser");
+        helper.assertTrue(player.totalExperience - before >= 21,
+                "exp dispenser should pay 7 XP per bottle, gained " + (player.totalExperience - before));
+
+        // A dispenser facing a fluffy barrel of bottles drains the barrel too.
+        BlockPos barrelPos = dispenserPos.east();
+        level.setBlockAndUpdate(dispenserPos, Blocks.DISPENSER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DispenserBlock.FACING, net.minecraft.core.Direction.EAST));
+        String dim = level.dimension().identifier().toString();
+        var storage = SlimefunStorage.get(level.getServer());
+        storage.putBlock(dim, barrelPos.getX(), barrelPos.getY(), barrelPos.getZ(), "SMALL_FLUFFY_BARREL");
+        var barrelState = storage.machineState(
+                com.slimefun.fabric.electric.Electric.posKey(dim, barrelPos));
+        barrelState.put("item", com.slimefun.fabric.electric.Electric.encodeStack(
+                new ItemStack(Items.EXPERIENCE_BOTTLE)));
+        barrelState.putInt("stored", 5);
+        int beforeBarrel = player.totalExperience;
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(barrelState.getIntOr("stored", -1) == 0,
+                "exp dispenser should drain the facing barrel");
+        helper.assertTrue(player.totalExperience - beforeBarrel >= 35,
+                "exp dispenser should pay for the barrel bottles, gained "
+                        + (player.totalExperience - beforeBarrel));
+        storage.removeBlock(dim, barrelPos.getX(), barrelPos.getY(), barrelPos.getZ());
+        helper.succeed();
     }
 
 }
