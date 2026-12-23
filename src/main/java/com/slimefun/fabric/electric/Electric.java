@@ -86,6 +86,11 @@ public final class Electric {
     private static final Map<String, MachineCfg> MACHINES = new HashMap<>();
     private static final Map<String, GenCfg> GENERATORS = new HashMap<>();
     private static final Map<String, Integer> CAPACITORS = new HashMap<>();
+    /** Capacitor capacity lookup for HUD display; null if not a capacitor. */
+    public static Integer capacitorCapacity(String sfId) {
+        return CAPACITORS.get(sfId);
+    }
+
     private static final Map<String, List<MRecipe>> CLASS_RECIPES = new HashMap<>();
     private static final Map<String, List<Fuel>> CLASS_FUELS = new HashMap<>();
     private static final Map<String, String> CLASSES = new HashMap<>();

@@ -2172,6 +2172,36 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** A real survival-mode break of a slimefun machine must drop the slimefun
+     *  machine item — never the bare vanilla base block (note_block). Reproduces
+     *  the release-blocking drop bug found in in-game verification. */
+    @GameTest(maxTicks = 60)
+    public void survivalBreakDropsSlimefunMachineItem(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerPlayer player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        String dim = level.dimension().identifier().toString();
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(abs, Blocks.NOTE_BLOCK.defaultBlockState());
+        st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), "ELECTRIC_FURNACE");
+        // the real survival pipeline: gameMode.destroyBlock
+        player.gameMode.destroyBlock(abs);
+        helper.assertTrue(level.getBlockState(abs).isAir(),
+                "machine block should be broken, got " + level.getBlockState(abs));
+        var box = new net.minecraft.world.phys.AABB(abs).inflate(3);
+        boolean sfDrop = false;
+        boolean vanillaDrop = false;
+        for (var ent : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) {
+            String id = SlimefunItems.idOf(ent.getItem());
+            if ("ELECTRIC_FURNACE".equals(id)) sfDrop = true;
+            if (id == null && ent.getItem().is(Items.NOTE_BLOCK)) vanillaDrop = true;
+        }
+        helper.assertTrue(sfDrop, "breaking a machine must drop the slimefun item");
+        helper.assertTrue(!vanillaDrop, "breaking a machine must NOT drop a bare vanilla note_block");
+        helper.succeed();
+    }
+
     /** Shift-clicking in a machine GUI must neither dupe nor void items. */
     @GameTest(maxTicks = 40)
     public void machineMenuShiftClickConservesItems(GameTestHelper helper) {

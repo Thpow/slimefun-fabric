@@ -37,6 +37,7 @@
     "SeismicGhostMixin",
     "SlimefunArrowMixin",
     "SlimefunBlockDropMixin",
+    "PlayerWillDestroyCaptureMixin",
     "SlimefunExplosionDropMixin",
     "SoundPacketMixin",
     "TalismanBlockDropsMixin",

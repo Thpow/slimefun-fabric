@@ -23,6 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Block.class)
 public abstract class SlimefunBlockDropMixin {
 
+
     @Inject(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;"
             + "Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;"
             + "Lnet/minecraft/world/level/block/entity/BlockEntity;"
@@ -30,7 +31,8 @@ public abstract class SlimefunBlockDropMixin {
             at = @At("HEAD"), cancellable = true)
     private static void slimefun$dropSlimefunItem(BlockState state, Level level, BlockPos pos,
             BlockEntity blockEntity, Entity entity, ItemStack tool, CallbackInfo ci) {
-        String id = SlimefunBlocks.idAt(level, pos);
+        String captured = com.slimefun.fabric.BreakDropCapture.consume(level, pos);
+        String id = captured != null ? captured : SlimefunBlocks.idAt(level, pos);
         if (id == null) {
             return;
         }
