@@ -2987,8 +2987,9 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-    /** MobTech Collector machine: consumes Empty MobTech, removes a nearby zombie,
-     *  and outputs simple zombie MobTech after 15 seconds (30 half-second ticks). */
+    /** MobTech Collector machine: removes nearby zombies and follows the final
+     *  upstream GenericMachine lifecycle exactly, including its second capsule
+     *  consumption on the first powered start tick and powered completion. */
     @GameTest(maxTicks = 50)
     public void supremegearCollectorMachineProcessesNearbyZombie(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -2997,7 +2998,7 @@ public final class SlimefunGameTest {
         String key = com.slimefun.fabric.electric.Electric.posKey(
                 level.dimension().identifier().toString(), machineAbs);
         var state = new net.minecraft.nbt.CompoundTag();
-        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH"));
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH", 2));
         var zombie = helper.spawnWithNoFreeWill(
                 net.minecraft.world.entity.EntityTypes.ZOMBIE, machineRel.offset(1, 0, 0));
         var secondZombie = helper.spawnWithNoFreeWill(
@@ -3009,19 +3010,103 @@ public final class SlimefunGameTest {
         helper.assertTrue(zombie.isRemoved(), "collector should remove the nearby zombie");
         helper.assertTrue(secondZombie.isRemoved(),
                 "upstream scan removes every matching nearby mob, not just the first");
+        helper.assertTrue(SupremeMobTechCards.input(state, 0).getCount() == 1,
+                "setup consumes the first empty MobTech capsule upstream");
+
+        helper.assertTrue(SupremeMobTechCards.tickCollector(level, key,
+                SupremeMobTechCards.COLLECTOR_I, state),
+                "the first powered generic start tick should consume energy");
         helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty(),
-                "empty MobTech input should be consumed");
-        for (int i = 0; i < 30; i++) {
+                "upstream GenericMachine consumes the recipe capsule again when processing starts");
+        for (int i = 1; i < 30; i++) {
             helper.assertTrue(SupremeMobTechCards.tickCollector(level, key,
                     SupremeMobTechCards.COLLECTOR_I, state),
                     "active collector tick " + i + " should consume energy");
         }
-        helper.assertTrue(!SupremeMobTechCards.tickCollector(level, key,
+        helper.assertTrue(SupremeMobTechCards.tickCollector(level, key,
                         SupremeMobTechCards.COLLECTOR_I, state),
-                "collector completion is a separate unpowered tick upstream");
+                "GenericMachine consumes energy on the completion tick before pushing output");
         ItemStack out = SupremeMobTechCards.output(state, 0);
         helper.assertTrue("SUPREME_SIMPLE_ZOMBIE".equals(SlimefunItems.idOf(out)),
                 "collector output should be simple zombie MobTech, got " + out);
+        helper.succeed();
+    }
+
+    /** If only the setup capsule is present, upstream retries input consumption
+     *  for thirty powered ticks and then aborts; the setup capsule is not refunded. */
+    @GameTest(maxTicks = 45)
+    public void supremegearCollectorAbortsAfterThirtyMissingInputRetries(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos machineRel = new BlockPos(2, 2, 2);
+        BlockPos machineAbs = helper.absolutePos(machineRel);
+        String key = com.slimefun.fabric.electric.Electric.posKey(
+                level.dimension().identifier().toString(), machineAbs);
+        var state = new net.minecraft.nbt.CompoundTag();
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH"));
+        helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE,
+                machineRel.offset(1, 0, 0));
+
+        helper.assertTrue(!SupremeMobTechCards.tickCollector(level, key,
+                SupremeMobTechCards.COLLECTOR_I, state), "setup should be unpowered");
+        helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty(),
+                "the setup capsule should already be consumed");
+        for (int i = 1; i <= 30; i++) {
+            helper.assertTrue(SupremeMobTechCards.tickCollector(level, key,
+                    SupremeMobTechCards.COLLECTOR_I, state),
+                    "missing-input retry " + i + " is still a powered upstream tick");
+        }
+        helper.assertTrue(state.getStringOr("supreme_collect_type", "").isEmpty(),
+                "the thirtieth missing-input retry should abort the operation");
+        helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty(),
+                "upstream does not refund the capsule consumed during setup");
+        helper.assertTrue(SupremeMobTechCards.output(state, 0).isEmpty(),
+                "an aborted collection must not produce MobTech");
+        helper.succeed();
+    }
+
+    /** GenericMachine checks output space only after charging the completion
+     *  tick: a full output keeps the powered machine active until space appears. */
+    @GameTest(maxTicks = 55)
+    public void supremegearCollectorWaitsPoweredWhenOutputFull(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos machineRel = new BlockPos(2, 2, 2);
+        BlockPos machineAbs = helper.absolutePos(machineRel);
+        String key = com.slimefun.fabric.electric.Electric.posKey(
+                level.dimension().identifier().toString(), machineAbs);
+        var state = new net.minecraft.nbt.CompoundTag();
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH", 2));
+        helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE,
+                machineRel.offset(1, 0, 0));
+        helper.assertTrue(!SupremeMobTechCards.tickCollector(level, key,
+                SupremeMobTechCards.COLLECTOR_I, state), "setup should be unpowered");
+
+        var outputs = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 36; i++) {
+            outputs.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.STONE, 64)));
+        }
+        state.put("out", outputs);
+
+        for (int i = 0; i < 30; i++) {
+            helper.assertTrue(SupremeMobTechCards.tickCollector(level, key,
+                    SupremeMobTechCards.COLLECTOR_I, state),
+                    "powered countdown tick " + i + " should continue");
+        }
+        helper.assertTrue(SupremeMobTechCards.tickCollector(level, key,
+                SupremeMobTechCards.COLLECTOR_I, state),
+                "the first output-full completion attempt still consumes power");
+        helper.assertTrue(!state.getStringOr("supreme_collect_type", "").isEmpty(),
+                "a full output must leave the completed operation active for retry");
+        helper.assertTrue("SUPREME_SIMPLE_ZOMBIE".equals(state.getStringOr("supreme_collect_type", "")),
+                "the pending output type should be retained while the output is full");
+
+        outputs.set(0, new net.minecraft.nbt.CompoundTag());
+        state.put("out", outputs);
+        helper.assertTrue(SupremeMobTechCards.tickCollector(level, key,
+                SupremeMobTechCards.COLLECTOR_I, state),
+                "the successful retry completion is also a powered upstream tick");
+        helper.assertTrue("SUPREME_SIMPLE_ZOMBIE".equals(
+                        SlimefunItems.idOf(SupremeMobTechCards.output(state, 0))),
+                "the pending MobTech should be pushed once output space appears");
         helper.succeed();
     }
 

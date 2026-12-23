@@ -55,6 +55,7 @@ public final class SupremeMobTechCards implements ModInitializer {
     private static final float TOOL_USE_CHARGE = 50.0f;
     /** MachineRecipe(15) is doubled by upstream to half-second machine ticks. */
     private static final int COLLECTOR_TICKS = 15 * 2;
+    private static final int COLLECTOR_MAX_CONSUME_ATTEMPTS = 30;
     /** supreme.yml base-time-tech-generator: 1800 seconds. */
     private static final int GENERATOR_TICKS = 1800 * 2;
     private static final int GENERATOR_OUTPUT_AMOUNT = 64;
@@ -202,8 +203,8 @@ public final class SupremeMobTechCards implements ModInitializer {
         level.addFreshEntity(new ItemEntity(level, entity.getX(), entity.getY() + 0.25,
                 entity.getZ(), drop));
         entity.discard();
-        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.ANVIL_FALL,
-                net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
+        // Upstream uses Player#playSound: only the collecting player hears it.
+        player.playSound(net.minecraft.sounds.SoundEvents.ANVIL_FALL, 1.0f, 1.0f);
         return InteractionResult.CONSUME;
     }
 
@@ -246,7 +247,20 @@ public final class SupremeMobTechCards implements ModInitializer {
     // ------------------------------------------------------------------
     // MobTechCollector machines
 
-    /** MobTechCollector: Empty MobTech + matching nearby mob, 15 seconds. */
+    /**
+     * MobTechCollector: Empty MobTech + matching nearby mob, 15 seconds.
+     *
+     * <p>This machine inherits Supreme's final GenericMachine behavior rather
+     * than the simpler custom Tickers used by TechRobotic/TechGenerator. Its
+     * overridden findNextRecipe consumes one capsule while starting, then the
+     * generic powered start tick tries to consume the recipe input again. If
+     * that second capsule is absent, upstream consumes power while retrying for
+     * up to machine-max-attempt-consumed (30 by default) and then aborts. The
+     * first capsule is not reverted because it was consumed before the generic
+     * consumed-items map was populated. Completion is also a powered tick and
+     * is retried while the output is full. These are observable upstream
+     * semantics, so they are preserved here.
+     */
     public static boolean tickCollector(ServerLevel level, String pos, String id, CompoundTag state) {
         String active = state.getStringOr("supreme_collect_type", "");
         if (active.isEmpty()) {
@@ -260,7 +274,7 @@ public final class SupremeMobTechCards implements ModInitializer {
             }
             String outputId = simpleIdFor(victim);
             ItemStack output = SlimefunItems.stack(outputId);
-            // Upstream checks output fit before consuming the capsule or mob.
+            // Upstream checks output fit before consuming the first capsule or mob.
             if (output.isEmpty() || !canPushOutput(state, output, 36)) {
                 return false;
             }
@@ -270,19 +284,52 @@ public final class SupremeMobTechCards implements ModInitializer {
             removeMatchingMobs(level, Electric.blockPos(pos), collectorRange(id), victim);
             state.putString("supreme_collect_type", outputId);
             state.putInt("supreme_collect_progress", COLLECTOR_TICKS);
-            return false; // upstream consumes power only once processing starts
+            state.putBoolean("supreme_collect_input_started", false);
+            state.putInt("supreme_collect_attempts", 0);
+            return false; // the unpowered setup tick only creates the GenericMachine operation
         }
 
         int remaining = state.getIntOr("supreme_collect_progress", COLLECTOR_TICKS);
+        ItemStack output = SlimefunItems.stack(active);
         if (remaining <= 0) {
-            // Upstream pushes even if the output filled after the recipe started;
-            // any unfitting remainder follows pushItem's normal loss behavior.
-            pushOutput(state, SlimefunItems.stack(active), 36);
-            state.remove("supreme_collect_type");
-            state.putInt("supreme_collect_progress", 0);
-            state.putInt("progress", 0);
-            return false;
+            // GenericMachine removes energy before endProcessTicks. A full
+            // output therefore consumes powered ticks until space appears.
+            if (!output.isEmpty() && canPushOutput(state, output, 36)) {
+                pushOutput(state, output, 36);
+                state.remove("supreme_collect_type");
+                state.remove("supreme_collect_input_started");
+                state.remove("supreme_collect_attempts");
+                state.putInt("supreme_collect_progress", 0);
+                state.putInt("progress", 0);
+            }
+            return true;
         }
+
+        if (remaining == COLLECTOR_TICKS
+                && !state.getBooleanOr("supreme_collect_input_started", false)) {
+            int inputSlot = findInput(state, EMPTY_MOBTECH);
+            if (inputSlot >= 0) {
+                ItemStack input = input(state, inputSlot);
+                input.shrink(1);
+                input(state, inputSlot, input);
+                state.putBoolean("supreme_collect_input_started", true);
+                state.putInt("supreme_collect_attempts", 0);
+            } else {
+                int attempts = state.getIntOr("supreme_collect_attempts", 0) + 1;
+                state.putInt("supreme_collect_attempts", attempts);
+                if (attempts >= COLLECTOR_MAX_CONSUME_ATTEMPTS) {
+                    // Upstream aborts the operation after the thirtieth powered
+                    // retry. The capsule consumed by findNextRecipe is lost.
+                    state.remove("supreme_collect_type");
+                    state.remove("supreme_collect_input_started");
+                    state.remove("supreme_collect_attempts");
+                    state.putInt("supreme_collect_progress", 0);
+                    state.putInt("progress", 0);
+                }
+                return true;
+            }
+        }
+
         remaining = Math.max(0, remaining - 1);
         state.putInt("supreme_collect_progress", remaining);
         state.putInt("progress", COLLECTOR_TICKS - remaining);
@@ -719,7 +766,8 @@ public final class SupremeMobTechCards implements ModInitializer {
         state.put("in", inv);
     }
 
-    /** TechGenerator has ten output positions upstream; collector/robotic have one. */
+    /** TechGenerator has ten output positions upstream; callers pass the exact
+     *  collector (36) or robotic (1) output count where they differ. */
     private static boolean pushOutput(CompoundTag state, ItemStack stack) {
         return pushOutput(state, stack, 10);
     }
