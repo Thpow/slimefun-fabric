@@ -22,6 +22,11 @@ import net.minecraft.world.level.block.Block;
  */
 public final class DataLint {
 
+    private static final java.util.Set<String> CRAFTING_TYPES = java.util.Set.of(
+            "ENHANCED_CRAFTING_TABLE", "SMELTERY", "GRIND_STONE", "ORE_CRUSHER",
+            "COMPRESSOR", "MAGIC_WORKBENCH", "ARMOR_FORGE", "PRESSURE_CHAMBER",
+            "UU_CRAFTER", "MACERATOR", "TABLE_SAW", "ANCIENT_ALTAR");
+
     private static final List<String> ERRORS = new ArrayList<>();
 
     public static List<String> run() {
@@ -277,8 +282,10 @@ public final class DataLint {
                 }
             }
             if (r.has("grid")) {
+                boolean anyCell = false;
                 for (JsonElement cell : r.getAsJsonArray("grid")) {
                     if (cell.isJsonObject()) {
+                        anyCell = true;
                         JsonObject g = cell.getAsJsonObject();
                         if (g.has("sf")) {
                             checkRef(label, "grid.sf", g.get("sf").getAsString());
@@ -286,6 +293,15 @@ public final class DataLint {
                             checkRef(label, "grid.item", g.get("item").getAsString());
                         }
                     }
+                }
+                // input-less recipe types (geo mining, guide info, mob drops)
+                // legitimately have empty grids; crafting-machine types must not —
+                // an empty crafting grid matches an empty dispenser and conjures
+                // items from nothing.
+                if (!anyCell && CRAFTING_TYPES.contains(type)) {
+                    error(String.valueOf(r.get("out")), group,
+                            "recipe type " + type + " has an all-empty grid"
+                                    + " (would match an empty machine input)");
                 }
             }
             if (r.has("in")) {

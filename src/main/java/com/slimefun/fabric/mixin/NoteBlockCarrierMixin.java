@@ -24,7 +24,7 @@ public abstract class NoteBlockCarrierMixin {
         var server = level.getServer();
         if (server == null) return false;
         String dim = level.dimension().identifier().toString();
-        return SlimefunStorage.get(server).blockId(dim, pos.getX(), pos.getY(), pos.getZ()) != null;
+        return !SlimefunStorage.get(server).blockId(dim, pos.getX(), pos.getY(), pos.getZ()).isEmpty();
     }
 
     @Inject(method = "useWithoutItem", at = @At("HEAD"), cancellable = true)

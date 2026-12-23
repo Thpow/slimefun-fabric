@@ -77228,7 +77228,7 @@
    ]
   },
   {
-   "type": "ANCIENT_ALTAR",
+   "type": "TINKERS_DUMMY",
    "group": "tinkers_dummy",
    "out": "TOOL_SHOVEL_EXP",
    "outCount": 1,
@@ -77245,7 +77245,7 @@
    ]
   },
   {
-   "type": "ANCIENT_ALTAR",
+   "type": "TINKERS_DUMMY",
    "group": "tinkers_dummy",
    "out": "TOOL_PICKAXE_EXP",
    "outCount": 1,
@@ -77262,7 +77262,7 @@
    ]
   },
   {
-   "type": "ANCIENT_ALTAR",
+   "type": "TINKERS_DUMMY",
    "group": "tinkers_dummy",
    "out": "TOOL_AXE_EXP",
    "outCount": 1,
@@ -77279,7 +77279,7 @@
    ]
   },
   {
-   "type": "ANCIENT_ALTAR",
+   "type": "TINKERS_DUMMY",
    "group": "tinkers_dummy",
    "out": "TOOL_HOE_EXP",
    "outCount": 1,
@@ -77296,7 +77296,7 @@
    ]
   },
   {
-   "type": "ANCIENT_ALTAR",
+   "type": "TINKERS_DUMMY",
    "group": "tinkers_dummy",
    "out": "TOOL_SWORD_EXP",
    "outCount": 1,

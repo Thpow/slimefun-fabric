@@ -4691,9 +4691,18 @@
     null,
     null,
     null,
-    null,
-    null,
-    null
+    {
+     "sf": "UU_MATTER",
+     "count": 1
+    },
+    {
+     "sf": "UU_MATTER",
+     "count": 1
+    },
+    {
+     "sf": "UU_MATTER",
+     "count": 1
+    }
    ],
    "out": {
     "item": "SNOWBALL",
@@ -4710,9 +4719,18 @@
     null,
     null,
     null,
-    null,
-    null,
-    null
+    {
+     "sf": "UU_MATTER",
+     "count": 1
+    },
+    {
+     "sf": "UU_MATTER",
+     "count": 1
+    },
+    {
+     "sf": "UU_MATTER",
+     "count": 1
+    }
    ],
    "out": {
     "item": "SNOWBALL",
