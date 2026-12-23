@@ -458,6 +458,7 @@ public final class CultivationMechanics implements ModInitializer {
         java.util.List<Map.Entry<String, String>> plantBlocks = new java.util.ArrayList<>();
         for (String plantId : PLANTS.keySet()) {
             for (String key : storage.keysWithId(plantId)) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 plantBlocks.add(Map.entry(key, plantId));
             }
         }

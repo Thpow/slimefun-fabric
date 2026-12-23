@@ -130,6 +130,7 @@ public final class SoundMufflerMechanics implements ModInitializer {
         SlimefunStorage storage = SlimefunStorage.get(server);
         List<Muffler> found = new ArrayList<>();
         for (String key0 : storage.keysWithId(ITEM_ID)) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key0)) continue;
             Map.Entry<String, String> e = Map.entry(key0, ITEM_ID);
             String[] p = e.getKey().split(";");
             if (p.length != 4) {

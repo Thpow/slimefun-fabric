@@ -424,6 +424,7 @@ public final class TinkerSmeltery {
         }
         SlimefunStorage storage = SlimefunStorage.get(server);
         for (String key : storage.keysWithId("SMELTERY_CONTROLLER")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
             processTick(storage, key);
         }
     }

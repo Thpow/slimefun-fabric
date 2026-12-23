@@ -479,6 +479,7 @@ public final class NetworksMechanics implements ModInitializer {
             keys.addAll(storage.keysWithId(nodeId));
         }
         for (String key : keys) {
+            if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
             String id = blocks.get(key);
             if (id == null) {
                 continue;

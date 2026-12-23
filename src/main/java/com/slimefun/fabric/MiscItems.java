@@ -339,6 +339,7 @@ public final class MiscItems {
             rainbowKeys.addAll(st.keysWithId(rb));
         }
         for (String rk : rainbowKeys) {
+            if (!com.slimefun.fabric.ChunkGate.isLoaded(server, rk)) continue;
             var e = java.util.Map.entry(rk, st.blockMap().get(rk));
             String sfId = e.getValue();
             if (sfId == null || !sfId.startsWith("RAINBOW_")) {

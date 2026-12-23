@@ -535,6 +535,7 @@ public final class CrystamaeMachines implements ModInitializer {
         for (String tid : BASINS.keySet()) tickKeys.addAll(st.keysWithId(tid));
         tickKeys.addAll(st.keysWithId("CRY_PRISMATIC_GILDER"));
         for (String tk : tickKeys) {
+            if (!com.slimefun.fabric.ChunkGate.isLoaded(server, tk)) continue;
             String tv = st.blockMap().get(tk);
             if (tv == null) continue;
             var e = java.util.Map.entry(tk, tv);

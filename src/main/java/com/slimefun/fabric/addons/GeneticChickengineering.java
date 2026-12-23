@@ -210,6 +210,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
         java.util.List<Map.Entry<String, String>> machineBlocks = new java.util.ArrayList<>();
         for (String mid : MACHINE_IDS) {
             for (String key : storage.keysWithId(mid)) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 machineBlocks.add(Map.entry(key, mid));
             }
         }

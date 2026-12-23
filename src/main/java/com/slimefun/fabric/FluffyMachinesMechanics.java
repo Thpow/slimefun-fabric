@@ -507,6 +507,7 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
         for (String key0 : storage.keysWithId("GENERATOR_CORE")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key0)) continue;
             Map.Entry<String, String> entry = Map.entry(key0, "GENERATOR_CORE");
             int buffered = storage.charge(entry.getKey());
             if (buffered <= 0) {
@@ -880,9 +881,11 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         Map<String, String> blocks = storage.blockMap();
         java.util.List<Map.Entry<String, String>> nodeBlocks = new java.util.ArrayList<>();
         for (String key : storage.keysWithId("ENDER_CHEST_EXTRACTION_NODE")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
             nodeBlocks.add(Map.entry(key, "ENDER_CHEST_EXTRACTION_NODE"));
         }
         for (String key : storage.keysWithId("ENDER_CHEST_INSERTION_NODE")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
             nodeBlocks.add(Map.entry(key, "ENDER_CHEST_INSERTION_NODE"));
         }
         for (Map.Entry<String, String> entry : nodeBlocks) {

@@ -28,18 +28,23 @@ public final class DynaTechTickers implements ModInitializer {
             if (server.getTickCount() % 10 != 0) return;
             var storage = SlimefunStorage.get(server);
             for (String key : storage.keysWithId("DYNATECH_WEATHER_CONTROLLER")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 tickWeather(server, storage, key);
             }
             for (String key : storage.keysWithId("DYNATECH_ANTIGRAVITY_BUBBLE")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 tickBubble(server, storage, key);
             }
             for (String key : storage.keysWithId("DYNATECH_BARBED_WIRE")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 tickBarbed(server, storage, key);
             }
             for (String key : storage.keysWithId("DYNATECH_POTION_SPRINKLER")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 tickSprinkler(server, storage, key);
             }
             for (String key : storage.keysWithId("DYNATECH_WIRELESS_CHARGER")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 tickWirelessCharger(server, storage, key);
             }
         });

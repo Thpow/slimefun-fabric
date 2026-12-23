@@ -387,6 +387,7 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
         java.util.Set<String> altarKeys = new java.util.HashSet<>();
         for (String tid : ALTARS.keySet()) altarKeys.addAll(st.keysWithId(tid));
         for (String ak : altarKeys) {
+            if (!com.slimefun.fabric.ChunkGate.isLoaded(server, ak)) continue;
             String av = st.blockMap().get(ak);
             if (av == null) continue;
             var e = java.util.Map.entry(ak, av);

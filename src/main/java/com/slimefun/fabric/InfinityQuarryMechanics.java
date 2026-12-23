@@ -93,6 +93,7 @@ public final class InfinityQuarryMechanics implements ModInitializer {
         java.util.List<Map.Entry<String, String>> quarryBlocks = new java.util.ArrayList<>();
         for (String qid : QUARRIES.keySet()) {
             for (String key : storage.keysWithId(qid)) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 quarryBlocks.add(Map.entry(key, qid));
             }
         }

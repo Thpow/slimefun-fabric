@@ -120,6 +120,7 @@ public final class ExtraToolsMechanics implements ModInitializer {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
         for (String ck : storage.keysWithId("COBBLESTONE_GENERATOR")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, ck)) continue;
             var entry = java.util.Map.entry(ck, "COBBLESTONE_GENERATOR");
             if (Addons.disabled("extratools")
                     || SlimefunItems.disabledFor(server, entry.getValue())

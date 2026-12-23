@@ -273,6 +273,7 @@ public final class TranscendenceMachines implements ModInitializer {
         tickKeys.addAll(storage.keysWithId("QUIRP_OSCILLATOR"));
         tickKeys.addAll(storage.keysWithId("ZOT_OVERLOADER"));
         for (String tickKey : tickKeys) {
+            if (!com.slimefun.fabric.ChunkGate.isLoaded(server, tickKey)) continue;
             Map.Entry<String, String> entry = null;
             String id = null;
             {

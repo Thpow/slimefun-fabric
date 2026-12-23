@@ -81,6 +81,7 @@ public final class FoxyDome implements ModInitializer {
             }
             SlimefunStorage storage = SlimefunStorage.get(server);
             for (String key0 : storage.keysWithId(ITEM_ID)) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key0)) continue;
                 Map.Entry<String, String> entry = Map.entry(key0, ITEM_ID);
                 Position dome = parse(server, entry.getKey());
                 if (dome != null && active(dome.level(), dome.pos())

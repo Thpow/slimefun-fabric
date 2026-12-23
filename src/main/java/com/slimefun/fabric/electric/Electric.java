@@ -363,21 +363,25 @@ public final class Electric {
         Map<String, String> electric = new HashMap<>();
         for (String id : MACHINES.keySet()) {
             for (String key : storage.keysWithId(id)) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 electric.put(key, id);
             }
         }
         for (String id : GENERATORS.keySet()) {
             for (String key : storage.keysWithId(id)) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 electric.put(key, id);
             }
         }
         for (String id : CAPACITORS.keySet()) {
             for (String key : storage.keysWithId(id)) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 electric.put(key, id);
             }
         }
         for (String id : COMPONENTS) {
             for (String key : storage.keysWithId(id)) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 electric.put(key, id);
             }
         }

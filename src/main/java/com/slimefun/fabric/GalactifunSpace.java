@@ -1110,6 +1110,7 @@ public final class GalactifunSpace {
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         String dim = level.dimension().identifier().toString();
         for (String padKey : storage.keysWithId("GF_LAUNCH_PAD_CORE")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(level.getServer(), padKey)) continue;
             if (!padKey.startsWith(dim + ";")) {
                 continue;
             }
@@ -1256,6 +1257,7 @@ public final class GalactifunSpace {
             long rangeSq = (long) range * range;
             int perTickEnergy = tier * ("HEAT".equals(effect) ? 512 : 256);
             for (String key : storage.keysWithId(id)) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(player.level().getServer(), key)) continue;
                 String[] parts = key.split(";");
                 if (parts.length != 4 || !parts[0].equals(dim)) continue;
                 long dx = Long.parseLong(parts[1]) - player.getBlockX();
@@ -1286,6 +1288,7 @@ public final class GalactifunSpace {
         if (storage == null) return false;
         String dim = player.level().dimension().identifier().toString();
         for (String key : storage.keysWithId("GF_OXYGEN_SEALER")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(player.level().getServer(), key)) continue;
             String[] parts = key.split(";");
             if (parts.length != 4 || !parts[0].equals(dim)) continue;
             long dx = Long.parseLong(parts[1]) - player.getBlockX();

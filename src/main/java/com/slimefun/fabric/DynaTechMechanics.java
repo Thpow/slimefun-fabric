@@ -703,6 +703,7 @@ public final class DynaTechMechanics implements ModInitializer {
         java.util.List<Map.Entry<String, String>> tickedBlocks = new java.util.ArrayList<>();
         for (String tid : TICKED) {
             for (String key : storage.keysWithId(tid)) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 tickedBlocks.add(Map.entry(key, tid));
             }
         }

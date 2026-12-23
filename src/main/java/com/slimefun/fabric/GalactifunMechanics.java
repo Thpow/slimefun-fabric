@@ -323,6 +323,7 @@ public final class GalactifunMechanics implements ModInitializer {
             if (server.getTickCount() % 10 != 0) return;
             var storage = com.slimefun.fabric.SlimefunStorage.get(server);
             for (String key : storage.keysWithId("GF_ENVIRONMENTAL_FORCEFIELD_GENERATOR")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 var state = storage.machineState(key);
                 if (!state.getBooleanOr("ff_active", false)) continue;
                 int charge = storage.charge(key);

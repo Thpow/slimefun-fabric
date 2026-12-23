@@ -329,6 +329,7 @@ public final class LitexUUCrafter implements net.fabricmc.api.ModInitializer {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
         for (String key : storage.keysWithId("UU_CRAFTER")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
             String[] parts = key.split(";", 4);
             if (parts.length != 4) {
                 continue;

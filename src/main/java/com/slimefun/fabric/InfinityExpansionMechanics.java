@@ -32,6 +32,7 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
             if (server.getTickCount() % 10 != 0) return;
             var storage = com.slimefun.fabric.SlimefunStorage.get(server);
             for (String key : storage.keysWithId("POWERED_BEDROCK")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 String[] p = key.split(";");
                 if (p.length != 4) continue;
                 var level = server.getLevel(net.minecraft.resources.ResourceKey.create(
