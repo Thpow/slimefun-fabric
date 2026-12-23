@@ -3089,4 +3089,64 @@ public final class SlimefunGameTest {
         });
     }
 
+
+    /** Upstream TradeWand: locked trades require the /resetvillager confirmation;
+     *  confirmation resets XP/level and clears generated offers for one token. */
+    @GameTest(maxTicks = 60)
+    public void villagerUtilLockedTradeResetRequiresConfirmation(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var villager = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.VILLAGER, 1, 1, 1);
+        var professions = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.VILLAGER_PROFESSION);
+        villager.setVillagerData(villager.getVillagerData()
+                .withProfession(professions.getOrThrow(net.minecraft.world.entity.npc.villager.VillagerProfession.FARMER))
+                .withLevel(2));
+        villager.setVillagerXp(3);
+        var offers = new net.minecraft.world.item.trading.MerchantOffers();
+        offers.add(new net.minecraft.world.item.trading.MerchantOffer(
+                new net.minecraft.world.item.trading.ItemCost(Items.EMERALD),
+                new ItemStack(Items.NETHERITE_INGOT), 1, 1, 0.0F));
+        villager.setOffers(offers);
+        player.getInventory().add(SlimefunItems.stack("VU_TOKEN"));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("VU_TRADE_WAND"));
+
+        var first = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, villager, null);
+        helper.assertTrue(first != net.minecraft.world.InteractionResult.PASS,
+                "trade wand interaction should be handled");
+        helper.assertTrue(villager.getVillagerXp() == 3,
+                "locked trades must not reset before confirmation");
+        int tokensBefore = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if ("VU_TOKEN".equals(SlimefunItems.idOf(player.getInventory().getItem(slot)))) {
+                tokensBefore += player.getInventory().getItem(slot).getCount();
+            }
+        }
+        helper.assertTrue(tokensBefore == 1, "confirmation warning must not consume the token");
+
+        level.getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack(),
+                "resetvillager " + VillagerUtilMechanics.commandNumber());
+
+        helper.assertTrue(villager.getVillagerXp() == 0, "confirmation should reset villager XP");
+        helper.assertTrue(villager.getVillagerData().level() == 1,
+                "confirmation should reset villager level to 1");
+        boolean customTradeSurvived = false;
+        for (net.minecraft.world.item.trading.MerchantOffer offer : villager.getOffers()) {
+            customTradeSurvived |= offer.getResult().is(Items.NETHERITE_INGOT);
+        }
+        helper.assertTrue(!customTradeSurvived,
+                "profession reset should clear the old generated offers");
+        int tokensAfter = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if ("VU_TOKEN".equals(SlimefunItems.idOf(player.getInventory().getItem(slot)))) {
+                tokensAfter += player.getInventory().getItem(slot).getCount();
+            }
+        }
+        helper.assertTrue(tokensAfter == 0, "confirmed reset should consume one token");
+        helper.succeed();
+    }
+
 }

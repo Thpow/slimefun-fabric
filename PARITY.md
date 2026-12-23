@@ -58,7 +58,7 @@ placement, and broken-spawner unplaceability now match upstream through visible
 | soundmuffler | Slimefun-Addon-Community/SoundMuffler | Mostly done | packet-level muffling + volume menu. Gap: energy consumption (352 J cap, 8 J/tick) |
 | supreme | Slimefun-Addon-Community/Supreme | Data mostly | fabricators/tech mutation/mob tech/quarries/card generator approximated with core classes; god-tier gear abilities unimplemented |
 | transcendence | Sfiguz7/TranscEndence | Partial | daxi consume-once + death refund work. Gaps: oscillator/annihilator/cycler/stabilizer/overloader machines |
-| villagerutil | Slimefun-Addon-Community/VillagerUtil | Mostly done | 4 wands + tokens. Gap: locked-trade confirmation |
+| villagerutil | Slimefun-Addon-Community/VillagerUtil | **Done** | 4 wands + tokens, including upstream clickable `/resetvillager` confirmation for locked trades (GameTest-covered). Deviation: upstream `use-tokens` config is fixed to its default enabled state |
 
 ## Cross-cutting gaps (touch many packs)
 

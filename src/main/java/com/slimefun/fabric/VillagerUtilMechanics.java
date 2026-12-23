@@ -1,6 +1,8 @@
 package com.slimefun.fabric;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
@@ -46,11 +48,22 @@ public final class VillagerUtilMechanics implements ModInitializer {
     private static final String TRADE_WAND = "VU_TRADE_WAND";
     private static final String CURE_WAND = "VU_CURE_WAND";
     private static final String NITWIT_WAND = "VU_NITWIT_WAND";
+    private static final int COMMAND_NUMBER = java.util.concurrent.ThreadLocalRandom.current()
+            .nextInt(1_000_000);
+    private static final Map<UUID, UUID> PENDING_TRADE_RESETS = new HashMap<>();
 
     @Override
     public void onInitialize() {
         UseEntityCallback.EVENT.register(VillagerUtilMechanics::onUseEntity);
         UseBlockCallback.EVENT.register(VillagerUtilMechanics::onUseBlock);
+        net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register(
+                (dispatcher, context, environment) -> dispatcher.register(
+                        net.minecraft.commands.Commands.literal("resetvillager")
+                                .then(net.minecraft.commands.Commands.argument("number",
+                                                com.mojang.brigadier.arguments.IntegerArgumentType.integer())
+                                        .executes(command -> confirmTradeReset(command.getSource(),
+                                                com.mojang.brigadier.arguments.IntegerArgumentType
+                                                        .getInteger(command, "number"))))));
     }
 
     private static InteractionResult onUseEntity(
@@ -107,18 +120,25 @@ public final class VillagerUtilMechanics implements ModInitializer {
             if (profession.is(VillagerProfession.NONE) || profession.is(VillagerProfession.NITWIT)) {
                 return fail(serverPlayer, "This villager does not have a job.");
             }
-            // Upstream requires level 1 and zero XP for an immediate trade reset;
-            // its confirmation command for locked trades is intentionally omitted.
-            if (villager.getVillagerData().level() != 1 || villager.getVillagerXp() != 0) {
-                return fail(serverPlayer, "This villager's trades are locked; no reset was made.");
-            }
             if (!hasToken(player)) {
                 return fail(serverPlayer, "You need a Villager Token.");
             }
-            var professions = level.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION);
-            var none = professions.getOrThrow(VillagerProfession.NONE);
-            villager.setVillagerData(villager.getVillagerData().withProfession(none));
-            villager.setVillagerData(villager.getVillagerData().withProfession(profession));
+            if (villager.getVillagerData().level() != 1 || villager.getVillagerXp() != 0) {
+                PENDING_TRADE_RESETS.put(serverPlayer.getUUID(), villager.getUUID());
+                serverPlayer.sendSystemMessage(Component.literal("This villager has its trades locked."));
+                serverPlayer.sendSystemMessage(Component.literal("Are you sure you want to reset its trades?"));
+                serverPlayer.sendSystemMessage(Component.literal("Click here to reset this villager's trades")
+                        .withStyle(net.minecraft.network.chat.Style.EMPTY
+                                .withColor(ChatFormatting.GOLD)
+                                .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand(
+                                        "/resetvillager " + COMMAND_NUMBER))));
+                return InteractionResult.FAIL;
+            }
+            resetProfession(level, villager, profession, false);
+            level.playSound(null, villager.blockPosition(), SoundEvents.LODESTONE_COMPASS_LOCK,
+                    SoundSource.NEUTRAL, 1.0f, 1.0f);
+            level.playSound(null, villager.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE,
+                    SoundSource.NEUTRAL, 1.0f, 1.0f);
             consumeToken(player);
             return InteractionResult.SUCCESS_SERVER;
         }
@@ -225,6 +245,58 @@ public final class VillagerUtilMechanics implements ModInitializer {
                 villager.getYRot(), villager.getXRot(), true);
         charm.shrink(1);
         return InteractionResult.SUCCESS_SERVER;
+    }
+
+    private static void resetProfession(net.minecraft.world.level.Level level, Villager villager,
+            net.minecraft.core.Holder<VillagerProfession> profession, boolean resetExperience) {
+        var professions = level.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION);
+        var none = professions.getOrThrow(VillagerProfession.NONE);
+        villager.setVillagerData(villager.getVillagerData().withProfession(none));
+        if (resetExperience) {
+            villager.setVillagerXp(0);
+            villager.setVillagerData(villager.getVillagerData().withLevel(1));
+        }
+        villager.setVillagerData(villager.getVillagerData().withProfession(profession));
+    }
+
+    private static int confirmTradeReset(net.minecraft.commands.CommandSourceStack source, int number) {
+        if (!(source.getEntity() instanceof ServerPlayer player)) {
+            source.sendFailure(Component.literal("Only players are able to execute this command!"));
+            return 0;
+        }
+        if (number != COMMAND_NUMBER) {
+            player.sendSystemMessage(Component.literal("Invalid command!"));
+            return 0;
+        }
+        UUID villagerId = PENDING_TRADE_RESETS.remove(player.getUUID());
+        ServerLevel serverLevel = (ServerLevel) player.level();
+        Entity entity = villagerId == null ? null : serverLevel.getEntity(villagerId);
+        if (!(entity instanceof Villager villager) || !villager.isAlive()) {
+            player.sendSystemMessage(Component.literal("Confirmation took too long!"));
+            player.sendSystemMessage(Component.literal(
+                    "Right click the villager again and click on the chat message."));
+            return 0;
+        }
+        var profession = villager.getVillagerData().profession();
+        if (profession.is(VillagerProfession.NONE) || profession.is(VillagerProfession.NITWIT)) {
+            fail(player, "This villager does not have a job.");
+            return 0;
+        }
+        if (!hasToken(player)) {
+            fail(player, "You need a Villager Token.");
+            return 0;
+        }
+        resetProfession(serverLevel, villager, profession, true);
+        serverLevel.playSound(null, villager.blockPosition(), SoundEvents.BEACON_ACTIVATE,
+                SoundSource.NEUTRAL, 1.0f, 1.0f);
+        serverLevel.playSound(null, villager.blockPosition(), SoundEvents.BEACON_POWER_SELECT,
+                SoundSource.NEUTRAL, 1.0f, 1.0f);
+        consumeToken(player);
+        return 1;
+    }
+
+    static int commandNumber() {
+        return COMMAND_NUMBER;
     }
 
     private static boolean isWand(String id) {

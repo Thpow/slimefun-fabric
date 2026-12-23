@@ -1,7 +1,7 @@
 {
  "id": "villagerutil",
  "name": "VillagerUtil",
- "description": "Wands and charms for transporting villagers safely, cycling unlocked trades, curing zombified villagers and de-nitwit-ifying nitwits. Wand use consumes Villager Tokens except in Creative mode; locked-trade confirmation is not supported.",
+ "description": "Wands and charms for transporting villagers safely, cycling unlocked trades, curing zombified villagers and de-nitwit-ifying nitwits. Wand use consumes Villager Tokens except in Creative mode. Locked trades use the upstream clickable /resetvillager confirmation flow; the upstream use-tokens configuration is fixed to its default enabled state.",
  "items": {
   "VU_ESSENCE": {
    "base": "GLOWSTONE_DUST",
