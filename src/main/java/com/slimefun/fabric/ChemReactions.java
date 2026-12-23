@@ -197,7 +197,17 @@ public final class ChemReactions {
             for (Ingredient ingredient : recipe.in()) {
                 need.merge(ingredientKey(ingredient), ingredient.count(), Integer::sum);
             }
-            if (!need.equals(have) || recipe.out().isEmpty()) {
+            // subset match: the stoichiometric counts must be present, but
+            // surplus inputs may sit in the machine — exact-equality here made
+            // the combiner uncraftable in practice (any extra input blocked it).
+            boolean covered = !need.isEmpty();
+            for (var en : need.entrySet()) {
+                if (have.getOrDefault(en.getKey(), 0) < en.getValue()) {
+                    covered = false;
+                    break;
+                }
+            }
+            if (!covered || recipe.out().isEmpty()) {
                 continue;
             }
             ItemStack result = recipe.out().get(0).stack();
