@@ -28,7 +28,7 @@ public final class SlimefunBlocks {
 
     private record Pending(ResourceKey<Level> dim, BlockPos a, BlockPos b, String sfId,
             Block check, String spawnerEntity, java.util.UUID owner, String displayName,
-            float placerYaw) {}
+            float placerYaw, boolean aWasCheck, boolean bWasCheck) {}
 
     /** SF4 NotRotatable ids — placed skulls always face north (rotation 8). */
     private static final java.util.Set<String> NOT_ROTATABLE = java.util.Set.of(
@@ -164,11 +164,14 @@ public final class SlimefunBlocks {
         }
         // candidate positions: into replaceable block or on the targeted face
         var custom = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+        BlockPos posA = hitResult.getBlockPos();
+        BlockPos posB = hitResult.getBlockPos().relative(hitResult.getDirection());
         PENDING.add(new Pending(
-                level.dimension(), hitResult.getBlockPos(),
-                hitResult.getBlockPos().relative(hitResult.getDirection()),
+                level.dimension(), posA, posB,
                 id, blockItem.getBlock(), Consumables.spawnerEntity(stack), player.getUUID(),
-                custom != null ? custom.getString() : null, player.getYRot()));
+                custom != null ? custom.getString() : null, player.getYRot(),
+                level.getBlockState(posA).is(blockItem.getBlock()),
+                level.getBlockState(posB).is(blockItem.getBlock())));
         return InteractionResult.PASS;
     }
 
@@ -181,9 +184,11 @@ public final class SlimefunBlocks {
             if (level == null) {
                 continue;
             }
-            for (BlockPos pos : List.of(p.a(), p.b())) {
-                if (level.getBlockState(pos).is(p.check())
-                        || (p.check() == Blocks.PLAYER_HEAD && level.getBlockState(pos).is(Blocks.PLAYER_WALL_HEAD))) {
+            for (BlockPos pos : List.of(p.b(), p.a())) {
+                boolean wasCheck = pos.equals(p.b()) ? p.bWasCheck() : p.aWasCheck();
+                boolean head = p.check() == Blocks.PLAYER_HEAD
+                        && level.getBlockState(pos).is(Blocks.PLAYER_WALL_HEAD);
+                if ((level.getBlockState(pos).is(p.check()) && !wasCheck) || head) {
                     var placed = level.getBlockState(pos);
                     if (placed.is(Blocks.PLAYER_HEAD)) {
                         // SF4 BlockListener.optimizePlacement: rotation-limited

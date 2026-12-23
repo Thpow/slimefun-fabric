@@ -125,7 +125,7 @@ public final class GalactifunSpace {
                     species(net.minecraft.world.entity.EntityTypes.ZOMBIE_VILLAGER, "MARTIAN", "Martian", 32, 1, 1)),
             "slimefun:the_moon", List.of(
                     species(net.minecraft.world.entity.EntityTypes.CREEPER, "MUTANT_CREEPER", "Mutant Creeper", 40, 5, 0),
-                    species(net.minecraft.world.entity.EntityTypes.COW, "MOON_COW", "Moon Cow", 20, 4, 1)),
+                    species(net.minecraft.world.entity.EntityTypes.COW, "MOON_COW", "Moon Cow", 20, 1, 1)),
             "slimefun:titan", List.of(
                     species(net.minecraft.world.entity.EntityTypes.SILVERFISH, "LEECH", "Leech", 10, 1, 0),
                     species(net.minecraft.world.entity.EntityTypes.ILLUSIONER, "TITAN", "Titan", 32, 5, 0),
@@ -1543,7 +1543,7 @@ public final class GalactifunSpace {
                     super.clicked(slotId, button, type, clicker);
                 }
             };
-        }, Component.literal("Select Destination"));
+        }, com.slimefun.fabric.ComputerGui.windowTitle("Select Destination", "crafter", 3));
         player.openMenu(menu);
     }
 
