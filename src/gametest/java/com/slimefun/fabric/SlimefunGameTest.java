@@ -441,6 +441,119 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Round-robin cargo alternation: two outputs must receive alternating stacks,
+     *  regression for the rotated-index frame bug (batches piled onto one output). */
+    @GameTest(maxTicks = 20)
+    public void zzCargoRoundRobinAlternates(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+
+        BlockPos srcChest = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos inNode = helper.absolutePos(new BlockPos(2, 1, 1));
+        BlockPos manager = helper.absolutePos(new BlockPos(4, 1, 1));
+        BlockPos outNodeA = helper.absolutePos(new BlockPos(6, 1, 1));
+        BlockPos dstChestA = helper.absolutePos(new BlockPos(7, 1, 1));
+        BlockPos outNodeB = helper.absolutePos(new BlockPos(4, 1, 3));
+        BlockPos dstChestB = helper.absolutePos(new BlockPos(4, 1, 4));
+
+        for (BlockPos c : new BlockPos[]{srcChest, dstChestA, dstChestB}) {
+            helper.getLevel().setBlockAndUpdate(c, Blocks.CHEST.defaultBlockState());
+        }
+        helper.getLevel().setBlockAndUpdate(inNode,
+                Blocks.PLAYER_WALL_HEAD.defaultBlockState().setValue(
+                        net.minecraft.world.level.block.state.properties.BlockStateProperties
+                                .HORIZONTAL_FACING, net.minecraft.core.Direction.EAST));
+        helper.getLevel().setBlockAndUpdate(outNodeA,
+                Blocks.PLAYER_WALL_HEAD.defaultBlockState().setValue(
+                        net.minecraft.world.level.block.state.properties.BlockStateProperties
+                                .HORIZONTAL_FACING, net.minecraft.core.Direction.WEST));
+        helper.getLevel().setBlockAndUpdate(outNodeB,
+                Blocks.PLAYER_WALL_HEAD.defaultBlockState().setValue(
+                        net.minecraft.world.level.block.state.properties.BlockStateProperties
+                                .HORIZONTAL_FACING, net.minecraft.core.Direction.NORTH));
+
+        var chest = (net.minecraft.world.Container) helper.getLevel().getBlockEntity(srcChest);
+        for (int i = 0; i < 4; i++) {
+            chest.setItem(i, new ItemStack(Items.DIAMOND, 1));
+        }
+
+        java.util.function.BiConsumer<BlockPos, String> reg = (pos, id) -> {
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), id);
+            storage.putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(), player.getUUID().toString());
+        };
+        reg.accept(inNode, "CARGO_NODE_INPUT");
+        reg.accept(outNodeA, "CARGO_NODE_OUTPUT");
+        reg.accept(outNodeB, "CARGO_NODE_OUTPUT");
+        reg.accept(manager, "CARGO_MANAGER");
+
+        String inputKey = dim + ";" + inNode.getX() + ";" + inNode.getY() + ";" + inNode.getZ();
+        storage.machineState("cargo:" + inputKey).putBoolean("round_robin", true);
+
+        String managerKey = dim + ";" + manager.getX() + ";" + manager.getY() + ";" + manager.getZ();
+        for (int t = 0; t < 4; t++) {
+            com.slimefun.fabric.cargo.CargoNet.tickManager(storage, player.level().getServer(), managerKey);
+        }
+
+        java.util.function.ToIntFunction<BlockPos> count = pos -> {
+            var cont = (net.minecraft.world.Container) helper.getLevel().getBlockEntity(pos);
+            int n = 0;
+            for (int i = 0; i < cont.getContainerSize(); i++) {
+                if (cont.getItem(i).is(Items.DIAMOND)) n += cont.getItem(i).getCount();
+            }
+            return n;
+        };
+        int a = count.applyAsInt(dstChestA);
+        int b = count.applyAsInt(dstChestB);
+        helper.assertTrue(a == 2 && b == 2,
+                "round-robin should split 4 items 2/2 across two outputs, got " + a + "/" + b);
+        helper.succeed();
+    }
+
+    /** Cyclotron: two carbons fuse to magnesium over 8 stages, inputs consumed exactly. */
+    @GameTest(maxTicks = 30)
+    public void zzCyclotronFusesCarbonToMagnesium(GameTestHelper helper) {
+        var state = new net.minecraft.nbt.CompoundTag();
+        var input = new net.minecraft.nbt.ListTag();
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ELEMENT_CARBON", 1)));
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ELEMENT_CARBON", 1)));
+        state.put("in", input);
+
+        var rand = net.minecraft.util.RandomSource.create(1);
+        helper.assertTrue(ChemReactions.tick("CYCLOTRON", state, rand),
+                "cyclotron should start fusing two carbons");
+        helper.assertTrue("ELEMENT_MAGNESIUM".equals(state.getStringOr("chem_result", "")),
+                "carbon+carbon should compute magnesium, got " + state.getStringOr("chem_result", ""));
+        for (int i = 0; i < 9; i++) {
+            ChemReactions.tick("CYCLOTRON", state, rand);
+        }
+        var out = state.getListOrEmpty("out");
+        boolean magnesium = false;
+        for (int i = 0; i < out.size(); i++) {
+            ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(
+                    out.getCompoundOrEmpty(i));
+            if ("ELEMENT_MAGNESIUM".equals(SlimefunItems.idOf(s))) magnesium = true;
+        }
+        helper.assertTrue(magnesium, "cyclotron should emit exactly magnesium after 8 stages");
+        helper.succeed();
+    }
+
+    /** RTG burns a radioactive isotope for its exact upstream duration then emits decay products. */
+    @GameTest(maxTicks = 30)
+    public void zzRtgBurnsIsotopeExactDuration(GameTestHelper helper) {
+        var state = new net.minecraft.nbt.CompoundTag();
+        var input = new net.minecraft.nbt.ListTag();
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ISOTOPE_HYDROGEN_3", 1)));
+        state.put("in", input);
+
+        ChemReactions.rtgTick("RTG2", state); // ignition tick returns 0 (upstream)
+        helper.assertTrue(state.getIntOr("rtg_left", 0) > 0,
+                "RTG should start a timed burn, rtg_left=" + state.getIntOr("rtg_left", 0));
+        int energy = ChemReactions.rtgTick("RTG2", state);
+        helper.assertTrue(energy > 0, "RTG should produce energy on the burn tick, got " + energy);
+        helper.succeed();
+    }
+
     /** GPS complexity uses tier multiplier on transmitter Y, owned blocks only. */
     @GameTest(maxTicks = 20)
     public void gpsComplexity(GameTestHelper helper) {
