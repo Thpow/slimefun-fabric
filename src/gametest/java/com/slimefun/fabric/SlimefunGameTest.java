@@ -2369,6 +2369,38 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Electric furnace smelts vanilla ores via the furnace special —
+     *  regression probe for the round-4 furnace-never-smelts report. */
+    @GameTest(maxTicks = 200)
+    public void electricFurnaceSmeltsIronOre(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) -> {
+            BlockPos abs = helper.absolutePos(new BlockPos(xz[0], 1, xz[1]));
+            st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+            return dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
+        };
+        place.apply(new int[]{1, 1}, "ENERGY_REGULATOR");
+        place.apply(new int[]{2, 1}, "COAL_GENERATOR");
+        String machine = place.apply(new int[]{3, 1}, "ELECTRIC_FURNACE");
+        var machineContainer = new com.slimefun.fabric.electric.MachineContainer(st, machine);
+        machineContainer.setItem(0, new ItemStack(net.minecraft.world.item.Items.IRON_ORE, 2));
+        boolean smelted = false;
+        for (int i = 0; i < 150 && !smelted; i++) {
+            st.setCharge(machine, 64);
+            com.slimefun.fabric.electric.Electric.tick(server);
+            for (int slot = 2; slot < 8; slot++) {
+                if (machineContainer.getItem(slot).is(net.minecraft.world.item.Items.IRON_INGOT)) {
+                    smelted = true;
+                }
+            }
+        }
+        helper.assertTrue(smelted, "electric furnace should smelt iron ore into iron ingots");
+        helper.succeed();
+    }
+
     /** InfinityExpansion storage units must reject depositing a different item
      *  type — mixing corrupts the stored stock. */
     @GameTest(maxTicks = 40)

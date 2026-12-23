@@ -350,7 +350,20 @@ public final class MachineMenu extends AbstractContainerMenu {
 
         @Override
         public boolean stillValid(Player p) {
-            return true;
+            // vanilla container rule: menus close past 8 blocks — an always-true
+            // stillValid left menus open across teleports, so clicks written
+            // afterward landed in the far-away machine that opened the menu
+            // (the round-4 "furnace eats input" ghost: the ore sat in a void
+            // machine 65 blocks below the player).
+            try {
+                String[] parts = key.substring(key.indexOf(';') + 1).split(";");
+                double dx = Integer.parseInt(parts[0]) + 0.5 - p.getX();
+                double dy = Integer.parseInt(parts[1]) + 0.5 - p.getY();
+                double dz = Integer.parseInt(parts[2]) + 0.5 - p.getZ();
+                return dx * dx + dy * dy + dz * dz <= 64.0;
+            } catch (RuntimeException e) {
+                return false;
+            }
         }
 
         @Override

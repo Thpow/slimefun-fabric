@@ -481,6 +481,10 @@ public final class Electric {
                 storage.machineState(pos).putBoolean("powered", false);
                 continue; // stalled
             }
+            if (storage.machineStateOrNull(pos) != null
+                    && storage.machineStateOrNull(pos).getBooleanOr("powered", true) == false) {
+                storage.machineState(pos).putBoolean("powered", true);
+            }
             // SF4 /sf tick: frozen machines still draw demand but do not tick.
             // Disabled-addon machines also stop ticking.
             if (com.slimefun.fabric.SlimefunCommands.tickSkipped(pos)
