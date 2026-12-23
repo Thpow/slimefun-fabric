@@ -232,7 +232,7 @@ public final class CargoNet {
                 Component.literal(status));
 
         // NetworkVisualizer: blue dust particles at every node when enabled.
-        if (!storage.machineState("cargo:" + managerKey).getBooleanOr("visualizer", false)) {
+        if (storage.machineState("cargo:" + managerKey).getBooleanOr("visualizer", false)) {
             for (String node : net) {
                 BlockPos np = parsePos(node);
                 level.sendParticles(
