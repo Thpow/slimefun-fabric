@@ -412,7 +412,8 @@ public final class Mechanics {
     private static InteractionResult onUseBlock(Player player, Level level,
             net.minecraft.world.InteractionHand hand,
             net.minecraft.world.phys.BlockHitResult hit) {
-        if (level.isClientSide() || !(player instanceof ServerPlayer sp)) {
+        if (level.isClientSide() || !(player instanceof ServerPlayer sp)
+                || hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
         BlockPos pos = hit.getBlockPos();

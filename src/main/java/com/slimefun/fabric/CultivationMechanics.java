@@ -365,7 +365,8 @@ public final class CultivationMechanics implements ModInitializer {
     private static InteractionResult onUseBlock(
             Player player, Level level, InteractionHand hand,
             BlockHitResult hit) {
-        if (level.isClientSide() || !(level instanceof ServerLevel sl)) {
+        if (level.isClientSide() || !(level instanceof ServerLevel sl)
+                || hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
         if (!Addons.isEnabled(ADDON)) {

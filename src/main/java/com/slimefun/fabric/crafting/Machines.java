@@ -133,7 +133,11 @@ public final class Machines {
 
     private static InteractionResult onUse(
             Player player, Level level, net.minecraft.world.InteractionHand hand, BlockHitResult hitResult) {
-        if (level.isClientSide() || player.isShiftKeyDown()) {
+        // one physical click must craft at most once: without the hand guard the
+        // interaction chain can re-fire for the other hand and a single click
+        // double-crafts (steel ingot instantly remelted into liquid in-game).
+        if (level.isClientSide() || player.isShiftKeyDown()
+                || hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
 
