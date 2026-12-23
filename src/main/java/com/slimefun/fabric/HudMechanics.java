@@ -59,6 +59,9 @@ public class HudMechanics implements ModInitializer {
             return;
         }
         var def = SlimefunItems.get(id);
+if (def == null) {
+    return;
+}
         String name = id;
         if (def != null) {
             try {
@@ -73,7 +76,7 @@ public class HudMechanics implements ModInitializer {
         if (cfg != null || gen != null) {
             String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
             int charge = storage.charge(key);
-            int capacity = cfg != null ? cfg.capacity() : gen.capacity();
+            int capacity = cfg != null ? cfg.capacity() : gen != null ? gen.capacity() : 0;
             int pct = capacity > 0 ? Math.min(100, (int) (charge * 100L / capacity)) : 0;
             out.append(Component.literal(BOLT).setStyle(FONT)).append(Component.literal(" "))
                .append(Component.literal(fmt(charge) + " / " + fmt(capacity) + " J")
