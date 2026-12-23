@@ -194,6 +194,9 @@ public final class GpsMenu extends AbstractContainerMenu {
                         String msg = Gps.beginTeleport(sp, waypointOwner, idx,
                                 sp.level().getServer().getTickCount());
                         sp.sendSystemMessage(Component.literal(msg));
+                        if (elevatorPos != null) {
+                            com.slimefun.fabric.gps.Gps.suppressElevator(sp, elevatorPos);
+                        }
                         sp.closeContainer();
                     } else {
                         storage.removeWaypoint(waypointOwner, idx);
@@ -253,9 +256,9 @@ public final class GpsMenu extends AbstractContainerMenu {
     }
 
     /** Teleporter GUI listing {@code waypointOwner}'s waypoints. */
-    public static void openTeleporter(Player player, UUID waypointOwner) {
+    public static void openTeleporter(Player player, UUID waypointOwner, net.minecraft.core.BlockPos platePos) {
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
-                (syncId, inv, p) -> new GpsMenu(syncId, inv, p, Mode.TELEPORTER, waypointOwner, null),
+                (syncId, inv, p) -> new GpsMenu(syncId, inv, p, Mode.TELEPORTER, waypointOwner, platePos),
                 com.slimefun.fabric.ComputerGui.windowTitle("GPS Teleporter", "energy")));
     }
 

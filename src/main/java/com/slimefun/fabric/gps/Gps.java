@@ -75,7 +75,7 @@ public final class Gps {
                     // PortableTeleporter: 50 J capacity, 10 J per use
                     ItemStack held = player.getItemInHand(hand);
                     if (com.slimefun.fabric.item.Gadgets.removeCharge(held, 10f)) {
-                        GpsMenu.openTeleporter(player, player.getUUID());
+                        GpsMenu.openTeleporter(player, player.getUUID(), null);
                     } else {
                         player.sendSystemMessage(Component.literal("Not enough charge (10 J needed)"));
                     }
@@ -264,7 +264,7 @@ public final class Gps {
         }
         String matrixOwner = st.blockOwner(dim, matrixPos.getX(), matrixPos.getY(), matrixPos.getZ());
         UUID owner = matrixOwner.isEmpty() ? player.getUUID() : UUID.fromString(matrixOwner);
-        GpsMenu.openTeleporter(player, owner);
+        GpsMenu.openTeleporter(player, owner, platePos);
     }
 
     /** All 8 horizontal neighbors of the matrix must be pylons. */

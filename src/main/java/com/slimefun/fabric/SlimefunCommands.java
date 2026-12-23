@@ -83,7 +83,7 @@ public final class SlimefunCommands {
                                             ServerPlayer target = net.minecraft.commands.arguments
                                                     .EntityArgument.getPlayer(c, "player");
                                             com.slimefun.fabric.gps.GpsMenu.openTeleporter(
-                                                    viewer, target.getUUID());
+                                                    viewer, target.getUUID(), null);
                                             return 1;
                                         })))
                         .then(Commands.literal("blockdata")
@@ -412,7 +412,7 @@ public final class SlimefunCommands {
         if (player == null) {
             return 0;
         }
-        com.slimefun.fabric.gps.GpsMenu.openTeleporter(player, player.getUUID());
+        com.slimefun.fabric.gps.GpsMenu.openTeleporter(player, player.getUUID(), null);
         return 1;
     }
 
