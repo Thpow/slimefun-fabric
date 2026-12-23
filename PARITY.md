@@ -41,7 +41,7 @@ placement, and broken-spawner unplaceability now match upstream through visible
 | infinityexpansion | Mooy1/InfinityExpansion | Partial | electric path only. Gaps: Infinity Workbench 6x6 crafting, quarries, mob simulation, storage units, infinity forge/reactor |
 | litexpansion | Slimefun-Addon-Community/LitExpansion | Partial | MFE/MFSU capacitors, UU-crafter, mill/smeltery mappings. Gaps: solar/generator tiers as real generators, remaining IC2 machines |
 | luckyblocks | Slimefun-Addon-Community/LuckyBlocks | **Done** | break→weighted roll, no self-drop (GameTest-covered). Gap: worldgen spawns |
-| miniblocks | TheRealEzCoins/MiniBlocks | Partial | block reducer/expander recipes; placement of mini heads is cosmetic |
+| miniblocks | TheRealEzCoins/MiniBlocks | **Done** | electric reducer/expander conversion with upstream energy config and one-second recipes (GameTest-covered); placement of mini heads is cosmetic as upstream. Deviation: shared machine-menu layout rather than upstream custom GUI layout |
 | mobcapturer | Slimefun-Addon-Community/MobCapturer | Mostly done | cannon hitscan + pellet + NBT-faithful eggs. Gaps: upstream protection/claim hooks, ignore-list config |
 | networks | Sefiraat/Networks | Mostly done | controller scan, grid GUIs, cell/import/export/trash/greedy/monitor/vacuum. Gaps: network power/capacitors, grabber/pusher, wireless, control X/V, auto-crafters + blueprints, quantum storage, remotes, probe/crayon/configurator, crafting-grid crafting |
 | potionexpansion | Slimefun-Addon-Community/PotionExpansion | Done | sight potions show ore paths via particles |

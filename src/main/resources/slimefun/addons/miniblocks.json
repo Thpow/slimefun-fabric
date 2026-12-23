@@ -1,7 +1,7 @@
 {
   "id": "miniblocks",
   "name": "MiniBlocks",
-  "description": "MiniBlocks: miniature head-sized versions of vanilla blocks, produced by the Block Reducer and reverted by the Block Expander (community addon by TheRealEzCoins).",
+  "description": "MiniBlocks: miniature head-sized versions of vanilla blocks, produced by the Block Reducer and reverted by the Block Expander (community addon by TheRealEzCoins). The electric machines use the upstream 64 J/tick, 192 J capacity, speed-1 configuration and one-second conversion recipes. Mini head placement is cosmetic, matching the upstream plain player-head items; the shared machine menu layout is used instead of the upstream custom GUI layout.",
   "items": {
     "STONEMINIBLOCK": {
       "base": "PLAYER_HEAD",
@@ -5281,7 +5281,7 @@
         {
           "parts": [
             {
-              "text": "⇒ ⚡ ",
+              "text": "\u00e2\u2021\u2019 \u00e2\u0161\u00a1 ",
               "color": 5592405
             },
             {
@@ -5321,7 +5321,7 @@
         {
           "parts": [
             {
-              "text": "⇒ ⚡ ",
+              "text": "\u00e2\u2021\u2019 \u00e2\u0161\u00a1 ",
               "color": 5592405
             },
             {
@@ -11950,6 +11950,4512 @@
         "speed": 1,
         "class": "BlockExpander"
       }
+    },
+    "machineRecipes": {
+      "BlockReducer": [
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "stone",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "STONEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "granite",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "GRANITEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "polished_granite",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "POLISHED_GRANITEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "diorite",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DIORITEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "polished_diorite",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "POLISHED_DIORITEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "andesite",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "ANDESITEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "polished_andesite",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "POLISHED_ANDESITEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "deepslate",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DEEPSLATEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "cobbled_deepslate",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "COBBLED_DEEPSLATEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "polished_deepslate",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "POLISHED_DEEPSLATEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "calcite",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CALCITEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "tuff",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "TUFFMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "dripstone_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DRIPSTONE_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "grass_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "GRASS_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "dirt",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DIRTMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "coarse_dirt",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "COARSE_DIRTMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "podzol",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "PODZOLMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "rooted_dirt",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "ROOTED_DIRTMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "crimson_nylium",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CRIMSON_NYLIUMMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "warped_nylium",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "WARPED_NYLIUMMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "cobblestone",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "COBBLESTONEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "oak_planks",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "OAK_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "spruce_planks",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SPRUCE_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "birch_planks",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "BIRCH_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "jungle_planks",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "JUNGLE_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "acacia_planks",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "ACACIA_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "dark_oak_planks",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DARK_OAK_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "crimson_planks",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CRIMSON_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "warped_planks",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "WARPED_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "bedrock",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "BEDROCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "sand",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SANDMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "red_sand",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "RED_SANDMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "gravel",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "GRAVELMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "coal_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "COAL_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "deepslate_coal_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DEEPSLATE_COAL_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "iron_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "IRON_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "deepslate_iron_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DEEPSLATE_IRON_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "copper_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "COPPER_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "deepslate_copper_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DEEPSLATE_COPPER_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "gold_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "deepslate_gold_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DEEPSLATE_GOLD_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "redstone_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "REDSTONE_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "deepslate_redstone_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DEEPSLATE_REDSTONE_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "emerald_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "EMERALD_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "deepslate_emerald_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DEEPSLATE_EMERALD_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "lapis_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "LAPIS_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "deepslate_lapis_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DEEPSLATE_LAPIS_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "diamond_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DIAMOND_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "deepslate_diamond_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DEEPSLATE_DIAMOND_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "nether_gold_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "NETHER_GOLD_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "nether_quartz_ore",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "NETHER_QUARTZ_OREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "ancient_debris",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "ANCIENT_DEBRISMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "coal_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "COAL_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "raw_iron_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "RAW_IRON_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "raw_copper_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "RAW_COPPER_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "raw_gold_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "RAW_GOLD_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "amethyst_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "AMETHYST_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "budding_amethyst",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "BUDDING_AMETHYSTMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "iron_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "IRON_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "copper_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "COPPER_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "gold_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "GOLD_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "diamond_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DIAMOND_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "netherite_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "NETHERITE_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "exposed_copper",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "EXPOSED_COPPERMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "weathered_copper",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "WEATHERED_COPPERMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "oxidized_copper",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "OXIDIZED_COPPERMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "cut_copper",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CUT_COPPERMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "exposed_cut_copper",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "EXPOSED_CUT_COPPERMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "weathered_cut_copper",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "WEATHERED_CUT_COPPERMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "oxidized_cut_copper",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "OXIDIZED_CUT_COPPERMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "oak_log",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "OAK_LOGMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "spruce_log",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SPRUCE_LOGMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "birch_log",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "BIRCH_LOGMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "jungle_log",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "JUNGLE_LOGMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "acacia_log",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "ACACIA_LOGMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "dark_oak_log",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DARK_OAK_LOGMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "crimson_stem",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CRIMSON_STEMMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "warped_stem",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "WARPED_STEMMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "beacon",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "BEACONMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "structure_void",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "STRUCTURE_VOIDMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "barrier",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "BARRIERMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "glowstone",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "GLOWSTONEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "soul_sand",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SOUL_SANDMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "soul_soil",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SOUL_SOILMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "honey_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "HONEY_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "bone_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "BONE_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "slime_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SLIME_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "soul_campfire",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SOUL_CAMPFIREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "campfire",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CAMPFIREMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "bee_nest",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "BEE_NESTMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "lodestone",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "LODESTONEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "crying_obsidian",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CRYING_OBSIDIANMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "soul_lantern",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SOUL_LANTERNMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "lantern",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "LANTERNMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "shroomlight",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SHROOMLIGHTMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "redstone_lamp",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "REDSTONE_LAMPMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "jack_o_lantern",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "JACK_O_LANTERNMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "dead_bush",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DEAD_BUSHMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "totem_of_undying",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "TOTEM_OF_UNDYINGMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "sculk_sensor",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SCULK_SENSORMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "scaffolding",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SCAFFOLDINGMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "lava_bucket",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "LAVA_BUCKETMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "water_bucket",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "WATER_BUCKETMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "milk_bucket",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "MILK_BUCKETMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "powder_snow_bucket",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "POWDER_SNOW_BUCKETMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "bucket",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "BUCKETMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "rose_bush",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "ROSE_BUSHMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "chest",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CHESTMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "cocoa_beans",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "COCOA_BEANSMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "spyglass",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SPYGLASSMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "bricks",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "BRICKSMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "jukebox",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "JUKEBOXMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "command_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "COMMAND_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "chain_command_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CHAIN_COMMAND_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "repeating_command_block",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "REPEATING_COMMAND_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "cactus",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CACTUSMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "observer",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "OBSERVERMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "slime_ball",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SLIME_BALLMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "magma_cream",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "MAGMA_CREAMMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "piston",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "PISTONMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "sticky_piston",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "STICKY_PISTONMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "target",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "TARGETMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "crafting_table",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CRAFTING_TABLEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "stonecutter",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "STONECUTTERMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "grindstone",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "GRINDSTONEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "fletching_table",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "FLETCHING_TABLEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "smithing_table",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SMITHING_TABLEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "cartography_table",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CARTOGRAPHY_TABLEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "enchanting_table",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "ENCHANTING_TABLEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "enchanted_book",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "ENCHANTED_BOOKMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "loom",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "LOOMMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "lectern",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "LECTERNMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "cauldron",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CAULDRONMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "furnace",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "FURNACEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "blast_furnace",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "BLAST_FURNACEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "smoker",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SMOKERMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "anvil",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "ANVILMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "chipped_anvil",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CHIPPED_ANVILMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "damaged_anvil",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "DAMAGED_ANVILMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "end_crystal",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "END_CRYSTALMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "sponge",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SPONGEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "wet_sponge",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "WET_SPONGEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "cake",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CAKEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "cookie",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "COOKIEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "pumpkin_pie",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "PUMPKIN_PIEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "sugar_cane",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "SUGAR_CANEMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "pumpkin",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "PUMPKINMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "carved_pumpkin",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "CARVED_PUMPKINMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "melon",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "MELONMINIBLOCK",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "item": "tnt",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "sf": "TNTMINIBLOCK",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "BlockExpander": [
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "STONEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "stone",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "GRANITEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "granite",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "POLISHED_GRANITEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "polished_granite",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DIORITEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "diorite",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "POLISHED_DIORITEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "polished_diorite",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "ANDESITEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "andesite",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "POLISHED_ANDESITEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "polished_andesite",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DEEPSLATEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "deepslate",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "COBBLED_DEEPSLATEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "cobbled_deepslate",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "POLISHED_DEEPSLATEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "polished_deepslate",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CALCITEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "calcite",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "TUFFMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "tuff",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DRIPSTONE_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "dripstone_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "GRASS_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "grass_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DIRTMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "dirt",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "COARSE_DIRTMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "coarse_dirt",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "PODZOLMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "podzol",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "ROOTED_DIRTMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "rooted_dirt",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CRIMSON_NYLIUMMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "crimson_nylium",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "WARPED_NYLIUMMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "warped_nylium",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "COBBLESTONEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "cobblestone",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "OAK_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "oak_planks",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SPRUCE_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "spruce_planks",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "BIRCH_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "birch_planks",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "JUNGLE_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "jungle_planks",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "ACACIA_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "acacia_planks",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DARK_OAK_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "dark_oak_planks",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CRIMSON_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "crimson_planks",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "WARPED_PLANKSMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "warped_planks",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "BEDROCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "bedrock",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SANDMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "sand",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "RED_SANDMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "red_sand",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "GRAVELMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "gravel",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "COAL_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "coal_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DEEPSLATE_COAL_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "deepslate_coal_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "IRON_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "iron_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DEEPSLATE_IRON_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "deepslate_iron_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "COPPER_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "copper_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DEEPSLATE_COPPER_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "deepslate_copper_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "GOLD_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "gold_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DEEPSLATE_GOLD_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "deepslate_gold_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "REDSTONE_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "redstone_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DEEPSLATE_REDSTONE_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "deepslate_redstone_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "EMERALD_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "emerald_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DEEPSLATE_EMERALD_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "deepslate_emerald_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "LAPIS_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "lapis_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DEEPSLATE_LAPIS_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "deepslate_lapis_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DIAMOND_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "diamond_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DEEPSLATE_DIAMOND_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "deepslate_diamond_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "NETHER_GOLD_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "nether_gold_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "NETHER_QUARTZ_OREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "nether_quartz_ore",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "ANCIENT_DEBRISMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "ancient_debris",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "COAL_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "coal_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "RAW_IRON_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "raw_iron_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "RAW_COPPER_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "raw_copper_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "RAW_GOLD_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "raw_gold_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "AMETHYST_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "amethyst_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "BUDDING_AMETHYSTMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "budding_amethyst",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "IRON_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "iron_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "COPPER_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "copper_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "GOLD_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "gold_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DIAMOND_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "diamond_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "NETHERITE_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "netherite_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "EXPOSED_COPPERMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "exposed_copper",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "WEATHERED_COPPERMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "weathered_copper",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "OXIDIZED_COPPERMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "oxidized_copper",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CUT_COPPERMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "cut_copper",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "EXPOSED_CUT_COPPERMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "exposed_cut_copper",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "WEATHERED_CUT_COPPERMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "weathered_cut_copper",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "OXIDIZED_CUT_COPPERMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "oxidized_cut_copper",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "OAK_LOGMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "oak_log",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SPRUCE_LOGMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "spruce_log",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "BIRCH_LOGMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "birch_log",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "JUNGLE_LOGMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "jungle_log",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "ACACIA_LOGMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "acacia_log",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DARK_OAK_LOGMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "dark_oak_log",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CRIMSON_STEMMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "crimson_stem",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "WARPED_STEMMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "warped_stem",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "BEACONMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "beacon",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "STRUCTURE_VOIDMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "structure_void",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "BARRIERMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "barrier",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "GLOWSTONEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "glowstone",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SOUL_SANDMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "soul_sand",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SOUL_SOILMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "soul_soil",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "HONEY_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "honey_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "BONE_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "bone_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SLIME_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "slime_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SOUL_CAMPFIREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "soul_campfire",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CAMPFIREMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "campfire",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "BEE_NESTMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "bee_nest",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "LODESTONEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "lodestone",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CRYING_OBSIDIANMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "crying_obsidian",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SOUL_LANTERNMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "soul_lantern",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "LANTERNMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "lantern",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SHROOMLIGHTMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "shroomlight",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "REDSTONE_LAMPMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "redstone_lamp",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "JACK_O_LANTERNMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "jack_o_lantern",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DEAD_BUSHMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "dead_bush",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "TOTEM_OF_UNDYINGMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "totem_of_undying",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SCULK_SENSORMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "sculk_sensor",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SCAFFOLDINGMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "scaffolding",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "LAVA_BUCKETMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "lava_bucket",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "WATER_BUCKETMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "water_bucket",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "MILK_BUCKETMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "milk_bucket",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "POWDER_SNOW_BUCKETMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "powder_snow_bucket",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "BUCKETMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "bucket",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "ROSE_BUSHMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "rose_bush",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CHESTMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "chest",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "COCOA_BEANSMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "cocoa_beans",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SPYGLASSMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "spyglass",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "BRICKSMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "bricks",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "JUKEBOXMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "jukebox",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "COMMAND_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "command_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CHAIN_COMMAND_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "chain_command_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "REPEATING_COMMAND_BLOCKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "repeating_command_block",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CACTUSMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "cactus",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "OBSERVERMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "observer",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SLIME_BALLMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "slime_ball",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "MAGMA_CREAMMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "magma_cream",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "PISTONMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "piston",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "STICKY_PISTONMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "sticky_piston",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "TARGETMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "target",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CRAFTING_TABLEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "crafting_table",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "STONECUTTERMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "stonecutter",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "GRINDSTONEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "grindstone",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "FLETCHING_TABLEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "fletching_table",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SMITHING_TABLEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "smithing_table",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CARTOGRAPHY_TABLEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "cartography_table",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "ENCHANTING_TABLEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "enchanting_table",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "ENCHANTED_BOOKMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "enchanted_book",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "LOOMMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "loom",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "LECTERNMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "lectern",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CAULDRONMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "cauldron",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "FURNACEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "furnace",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "BLAST_FURNACEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "blast_furnace",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SMOKERMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "smoker",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "ANVILMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "anvil",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CHIPPED_ANVILMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "chipped_anvil",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "DAMAGED_ANVILMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "damaged_anvil",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "END_CRYSTALMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "end_crystal",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SPONGEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "sponge",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "WET_SPONGEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "wet_sponge",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CAKEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "cake",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "COOKIEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "cookie",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "PUMPKIN_PIEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "pumpkin_pie",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "SUGAR_CANEMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "sugar_cane",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "PUMPKINMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "pumpkin",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "CARVED_PUMPKINMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "carved_pumpkin",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "MELONMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "melon",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "seconds": 1,
+          "in": [
+            {
+              "sf": "TNTMINIBLOCK",
+              "count": 1
+            }
+          ],
+          "out": [
+            {
+              "item": "tnt",
+              "count": 1
+            }
+          ]
+        }
+      ]
     }
   }
 }

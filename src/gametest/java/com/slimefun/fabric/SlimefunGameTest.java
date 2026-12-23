@@ -3149,4 +3149,56 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    /** MiniBlocks upstream machines: one stone reduces to its mini head in the
+     *  one-second Block Reducer recipe through the real energy-net machine path. */
+    @GameTest(maxTicks = 60)
+    public void miniBlocksReducerConvertsStoneThroughEnergyNet(GameTestHelper helper) {
+        var level = helper.getLevel();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos regulator = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos capacitor = helper.absolutePos(new BlockPos(2, 1, 1));
+        BlockPos reducer = helper.absolutePos(new BlockPos(3, 1, 1));
+        storage.putBlock(dim, regulator.getX(), regulator.getY(), regulator.getZ(), "ENERGY_REGULATOR");
+        storage.putBlock(dim, capacitor.getX(), capacitor.getY(), capacitor.getZ(), "MEDIUM_CAPACITOR");
+        storage.putBlock(dim, reducer.getX(), reducer.getY(), reducer.getZ(), "BLOCKREDUCER");
+        String capacitorKey = com.slimefun.fabric.electric.Electric.posKey(dim, capacitor);
+        String reducerKey = com.slimefun.fabric.electric.Electric.posKey(dim, reducer);
+        storage.setCharge(capacitorKey, 192);
+
+        var state = storage.machineState(reducerKey);
+        var input = new net.minecraft.nbt.ListTag();
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.STONE)));
+        state.put("in", input);
+        storage.touchMachines();
+
+        var recipes = com.slimefun.fabric.electric.Electric.recipesFor("BLOCKREDUCER");
+        helper.assertTrue(recipes.stream().anyMatch(r -> r.seconds() == 1),
+                "upstream MiniBlocks reducer recipes should take one second");
+        for (int i = 0; i < 3; i++) {
+            com.slimefun.fabric.electric.Electric.tick(level.getServer());
+        }
+
+        boolean reduced = false;
+        for (net.minecraft.nbt.Tag tag : state.getListOrEmpty("out")) {
+            if ("STONEMINIBLOCK".equals(SlimefunItems.idOf(
+                    com.slimefun.fabric.electric.Electric.decodeStack((net.minecraft.nbt.CompoundTag) tag)))) {
+                reduced = true;
+            }
+        }
+        helper.assertTrue(reduced, "stone input should produce a stone MiniBlock");
+        helper.assertTrue(state.getListOrEmpty("in").isEmpty()
+                || com.slimefun.fabric.electric.Electric.decodeStack(
+                        state.getListOrEmpty("in").getCompoundOrEmpty(0)).isEmpty(),
+                "stone input should be consumed");
+
+        storage.removeBlock(dim, regulator.getX(), regulator.getY(), regulator.getZ());
+        storage.removeBlock(dim, capacitor.getX(), capacitor.getY(), capacitor.getZ());
+        storage.removeBlock(dim, reducer.getX(), reducer.getY(), reducer.getZ());
+        storage.clearMachineState(reducerKey);
+        storage.clearCharge(capacitorKey);
+        helper.succeed();
+    }
+
 }
