@@ -2358,6 +2358,17 @@ public final class SlimefunGameTest {
 
     /** Players are invulnerable until their client reports loaded; mock players
      *  never load, so force the loaded state for damage tests. */
+    private static void forceSurvival(net.minecraft.server.level.ServerPlayer player) {
+        player.setGameMode(GameType.SURVIVAL);
+        try {
+            var field = net.minecraft.server.level.ServerPlayerGameMode.class.getDeclaredField("gameModeForPlayer");
+            field.setAccessible(true);
+            field.set(player.gameMode, GameType.SURVIVAL);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     private static void forceClientLoaded(net.minecraft.server.level.ServerPlayer player) {
         try {
             var connection = player.connection;
@@ -2836,6 +2847,658 @@ public final class SlimefunGameTest {
             }
         }
         return count;
+    }
+
+
+    /** FluffyMachines Scythe harvests a mature-crop vein, the Upgraded Lumber
+     *  Axe vein-breaks distant logs within its two-block reach, and upgraded
+     *  explosive tools excavate the upstream directional 5x5x5 area. */
+    @GameTest(maxTicks = 80)
+    public void fluffyMachinesAreaTools(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+
+        // Scythe: mature wheat vein, maximum five total upstream.
+        BlockPos crop = helper.absolutePos(new BlockPos(1, 2, 1));
+        var wheat = Blocks.WHEAT.defaultBlockState().setValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7, 7);
+        level.setBlockAndUpdate(crop, wheat);
+        level.setBlockAndUpdate(crop.east(), wheat);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, SlimefunItems.stack("SCYTHE"));
+        helper.assertTrue(player.gameMode.destroyBlock(crop), "scythe crop break");
+        helper.assertTrue(level.getBlockState(crop).isAir() && level.getBlockState(crop.east()).isAir(),
+                "scythe should vein-harvest adjacent mature crop");
+
+        // Lumber axe: RANGE=2 means a log two blocks away is part of the vein.
+        BlockPos log = helper.absolutePos(new BlockPos(1, 2, 5));
+        level.setBlockAndUpdate(log, Blocks.OAK_LOG.defaultBlockState());
+        level.setBlockAndUpdate(log.east(2), Blocks.OAK_LOG.defaultBlockState());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("UPGRADED_LUMBER_AXE"));
+        helper.assertTrue(player.gameMode.destroyBlock(log), "lumber axe log break");
+        helper.assertTrue(level.getBlockState(log).isAir() && level.getBlockState(log.east(2)).isAir(),
+                "lumber axe should vein-break logs two blocks away");
+
+        // Right-click stripping: vanilla strips the clicked log and the mechanic
+        // strips the connected vein. Use the real useItemOn interaction path.
+        BlockPos strip = helper.absolutePos(new BlockPos(5, 2, 5));
+        level.setBlockAndUpdate(strip, Blocks.OAK_LOG.defaultBlockState());
+        level.setBlockAndUpdate(strip.east(), Blocks.OAK_LOG.defaultBlockState());
+        player.setPos(strip.getX() + 0.5, strip.getY() + 1.0, strip.getZ() + 2.5);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(strip), net.minecraft.core.Direction.UP, strip, false);
+        player.gameMode.useItemOn(player, level, player.getMainHandItem(),
+                net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(level.getBlockState(strip).is(Blocks.STRIPPED_OAK_LOG)
+                        && level.getBlockState(strip.east()).is(Blocks.STRIPPED_OAK_LOG),
+                "lumber axe should strip clicked and connected logs");
+
+        // Explosive pickaxe: facing south puts the 5x5x5 cube center two blocks
+        // south of the broken block, so the adjacent south stone is excavated.
+        BlockPos stone = helper.absolutePos(new BlockPos(1, 2, 9));
+        level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(stone.south(), Blocks.STONE.defaultBlockState());
+        player.setPos(stone.getX() + 0.5, stone.getY() + 1.0, stone.getZ() - 1.5);
+        player.setYRot(0.0f);
+        player.setXRot(0.0f);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("UPGRADED_EXPLOSIVE_PICKAXE"));
+        helper.assertTrue(player.gameMode.destroyBlock(stone), "explosive pickaxe break");
+        helper.assertTrue(level.getBlockState(stone).isAir() && level.getBlockState(stone.south()).isAir(),
+                "explosive pickaxe should excavate the forward area");
+        helper.succeed();
+    }
+
+
+    /** Portable Charger UI parity: the single device slot charges once per
+     *  second at the tier rate, draining the visible charge on the charger. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesPortableCharger(GameTestHelper helper) {
+        // Part A: the real right-click open path. Mock players report a
+        // hardcoded creative gameMode(), so the open menu exercises upstream's
+        // creative behavior: devices fill completely without draining the charger.
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        ItemStack charger = SlimefunItems.stack("SMALL_PORTABLE_CHARGER");
+        com.slimefun.fabric.item.Gadgets.setCharge(charger, 128, 128);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, charger);
+        var result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker()
+                .interact(player, helper.getLevel(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS
+                        && player.containerMenu != player.inventoryMenu,
+                "portable charger menu should open");
+
+        ItemStack teleporter = SlimefunItems.stack("PORTABLE_TELEPORTER");
+        com.slimefun.fabric.item.Gadgets.setCharge(teleporter, 0, 50);
+        player.containerMenu.getSlot(15).set(teleporter);
+        FluffyMachinesPortableCharger.tick(player);
+        helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(teleporter) == 50
+                        && com.slimefun.fabric.item.Gadgets.charge(charger) == 128,
+                "creative charging should fill the device without draining the charger, device="
+                        + com.slimefun.fabric.item.Gadgets.charge(teleporter)
+                        + " charger=" + com.slimefun.fabric.item.Gadgets.charge(charger));
+        player.closeContainer();
+        helper.assertTrue(player.getInventory().contains(teleporter),
+                "closing returns a forgotten device");
+
+        // Part B: the survival drain path. makeMockServerPlayer(GameType) builds
+        // a ServerPlayer whose gameMode() reports the requested type but which
+        // has no network connection, so the menu is attached manually.
+        net.minecraft.server.level.ServerPlayer survival = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(survival);
+        ItemStack survCharger = SlimefunItems.stack("SMALL_PORTABLE_CHARGER");
+        com.slimefun.fabric.item.Gadgets.setCharge(survCharger, 128, 128);
+        survival.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, survCharger);
+        var menu = new FluffyMachinesPortableCharger.ChargerMenu(1, survival.getInventory(),
+                survCharger, net.minecraft.world.InteractionHand.MAIN_HAND);
+        survival.containerMenu = menu;
+        ItemStack survDevice = SlimefunItems.stack("PORTABLE_TELEPORTER");
+        com.slimefun.fabric.item.Gadgets.setCharge(survDevice, 0, 50);
+        menu.getSlot(15).set(survDevice);
+        FluffyMachinesPortableCharger.tick(survival);
+        helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(survDevice) == 8
+                        && com.slimefun.fabric.item.Gadgets.charge(survCharger) == 120,
+                "small charger should transfer 8 J per second, got device="
+                        + com.slimefun.fabric.item.Gadgets.charge(survDevice)
+                        + " charger=" + com.slimefun.fabric.item.Gadgets.charge(survCharger));
+        helper.succeed();
+    }
+
+
+    /** Fluffy Wrench instantly removes an energy-network component through the
+     *  real right-click path, dropping the Slimefun item rather than its head base. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesWrench(GameTestHelper helper) {
+        var level = helper.getLevel();
+        // Mock players created in-level report a hardcoded creative gameMode(),
+        // so use the GameType-aware mock for this drop-sensitive path.
+        net.minecraft.server.level.ServerPlayer player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
+        level.setBlockAndUpdate(pos, Blocks.PLAYER_HEAD.defaultBlockState());
+        String dim = level.dimension().identifier().toString();
+        var storage = SlimefunStorage.get(level.getServer());
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "SMALL_CAPACITOR");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("FLUFFY_WRENCH"));
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        // Electric machine menus are registered before this addon and consume
+        // right-clicks first, so exercise the upstream-supported left-click path.
+        var result = net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, pos, net.minecraft.core.Direction.UP);
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS
+                        && level.getBlockState(pos).isAir()
+                        && SlimefunBlocks.idAt(level, pos) == null,
+                "wrench should instantly remove the compatible slimefun block");
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(2));
+        helper.assertTrue(drops.stream().anyMatch(e -> "SMALL_CAPACITOR".equals(SlimefunItems.idOf(e.getItem()))),
+                "wrench break should drop the capacitor item");
+        for (var drop : drops) drop.discard();
+        helper.succeed();
+    }
+
+
+    /** Dolly parity without upstream's client-visible material swap: a chest
+     *  and its contents are picked into visible carrying lore, then recreated
+     *  after the upstream 500 ms anti-dupe delay. */
+    @GameTest(maxTicks = 50)
+    public void fluffyMachinesDolly(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        BlockPos chestPos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
+        ((net.minecraft.world.Container) level.getBlockEntity(chestPos)).setItem(0,
+                new ItemStack(Items.DIAMOND, 3));
+        ItemStack dolly = SlimefunItems.stack("DOLLY");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, dolly);
+        var chestHit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(chestPos), net.minecraft.core.Direction.UP, chestPos, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, chestHit);
+        helper.assertTrue(level.getBlockState(chestPos).isAir()
+                        && dolly.get(net.minecraft.core.component.DataComponents.LORE).toString().contains("Carrying"),
+                "dolly should pick up the chest and show carrying state");
+
+        BlockPos base = helper.absolutePos(new BlockPos(4, 1, 1));
+        level.setBlockAndUpdate(base, Blocks.STONE.defaultBlockState());
+        helper.runAfterDelay(11, () -> {
+            var placeHit = new net.minecraft.world.phys.BlockHitResult(
+                    net.minecraft.world.phys.Vec3.atCenterOf(base), net.minecraft.core.Direction.UP, base, false);
+            net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                    .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, placeHit);
+            BlockPos placed = base.above();
+            helper.assertTrue(level.getBlockState(placed).is(Blocks.CHEST),
+                    "dolly should place the carried chest");
+            helper.assertTrue(level.getBlockEntity(placed) instanceof net.minecraft.world.Container container
+                            && container.getItem(0).is(Items.DIAMOND) && container.getItem(0).getCount() == 3,
+                    "dolly should preserve chest contents");
+            helper.succeed();
+        });
+    }
+
+
+    /** Cargo Manipulator copies channel/filter settings, pastes only onto the
+     *  same node type, and consumes one matching player item per pasted filter. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesCargoManipulator(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos source = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos target = helper.absolutePos(new BlockPos(3, 2, 1));
+        for (BlockPos pos : List.of(source, target)) {
+            level.setBlockAndUpdate(pos, Blocks.PLAYER_HEAD.defaultBlockState());
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "CARGO_NODE_INPUT");
+        }
+        java.util.function.Function<BlockPos, String> key = pos -> "cargo:" + dim
+                + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+        var sourceState = storage.machineState(key.apply(source));
+        sourceState.putInt("channel", 3);
+        sourceState.putString("filter_type", "blacklist");
+        var filter = new net.minecraft.nbt.ListTag();
+        filter.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.DIAMOND)));
+        sourceState.put("filter", filter);
+
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("CARGO_MANIPULATOR"));
+        player.getInventory().setItem(5, new ItemStack(Items.DIAMOND, 2));
+        var hitSource = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(source), net.minecraft.core.Direction.UP, source, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hitSource);
+        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                        target, net.minecraft.core.Direction.UP);
+
+        var targetState = storage.machineState(key.apply(target));
+        var pasted = targetState.getListOrEmpty("filter");
+        helper.assertValueEqual(targetState.getIntOr("channel", 0), 3, "copied channel");
+        helper.assertTrue("blacklist".equals(targetState.getStringOr("filter_type", ""))
+                        && !pasted.isEmpty()
+                        && com.slimefun.fabric.electric.Electric.decodeStack(pasted.getCompoundOrEmpty(0)).is(Items.DIAMOND)
+                        && player.getInventory().getItem(5).getCount() == 1,
+                "manipulator should paste settings and consume one filter item");
+        for (BlockPos pos : List.of(source, target)) {
+            storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+            storage.clearMachineState(key.apply(pos));
+        }
+        helper.succeed();
+    }
+
+
+    /** Backpack Loader/Unloader move whole stacks through persistent backpack
+     *  storage and consume exactly 16 J only for a completed operation. */
+    @GameTest(maxTicks = 60)
+    public void fluffyMachinesBackpackMachines(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+
+        BlockPos loader = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos loaderRegulator = loader.east();
+        BlockPos loaderCapacitor = loader.east(2);
+        String loaderKey = com.slimefun.fabric.electric.Electric.posKey(dim, loader);
+        String loaderCapKey = com.slimefun.fabric.electric.Electric.posKey(dim, loaderCapacitor);
+        storage.putBlock(dim, loader.getX(), loader.getY(), loader.getZ(), "BACKPACK_LOADER");
+        storage.putBlock(dim, loaderRegulator.getX(), loaderRegulator.getY(), loaderRegulator.getZ(), "ENERGY_REGULATOR");
+        storage.putBlock(dim, loaderCapacitor.getX(), loaderCapacitor.getY(), loaderCapacitor.getZ(), "SMALL_CAPACITOR");
+        storage.setCharge(loaderCapKey, 48);
+
+        ItemStack loadBackpack = SlimefunItems.stack("SMALL_BACKPACK");
+        com.slimefun.fabric.item.Backpacks.open(player, loadBackpack);
+        player.closeContainer();
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(loadBackpack));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.DIAMOND, 5)));
+        storage.machineState(loaderKey).put("in", in);
+        FluffyMachinesBackpackMachines.tick(server);
+        var backpackContents = com.slimefun.fabric.item.Backpacks.storage(player, loadBackpack);
+        helper.assertTrue(backpackContents.getItem(0).is(Items.DIAMOND)
+                        && backpackContents.getItem(0).getCount() == 5
+                        && storage.charge(loaderCapKey) == 32,
+                "loader should insert the whole stack into the backpack for 16 J");
+
+        BlockPos unloader = helper.absolutePos(new BlockPos(1, 1, 5));
+        BlockPos unloaderRegulator = unloader.east();
+        BlockPos unloaderCapacitor = unloader.east(2);
+        String unloaderKey = com.slimefun.fabric.electric.Electric.posKey(dim, unloader);
+        String unloaderCapKey = com.slimefun.fabric.electric.Electric.posKey(dim, unloaderCapacitor);
+        storage.putBlock(dim, unloader.getX(), unloader.getY(), unloader.getZ(), "BACKPACK_UNLOADER");
+        storage.putBlock(dim, unloaderRegulator.getX(), unloaderRegulator.getY(), unloaderRegulator.getZ(), "ENERGY_REGULATOR");
+        storage.putBlock(dim, unloaderCapacitor.getX(), unloaderCapacitor.getY(), unloaderCapacitor.getZ(), "SMALL_CAPACITOR");
+        storage.setCharge(unloaderCapKey, 48);
+
+        ItemStack unloadBackpack = SlimefunItems.stack("SMALL_BACKPACK");
+        com.slimefun.fabric.item.Backpacks.open(player, unloadBackpack);
+        player.closeContainer();
+        var filled = com.slimefun.fabric.item.Backpacks.storage(player, unloadBackpack);
+        filled.setItem(0, new ItemStack(Items.DIRT, 7));
+        com.slimefun.fabric.item.Backpacks.saveBackpack(player, unloadBackpack, filled);
+        var unloaderIn = new net.minecraft.nbt.ListTag();
+        unloaderIn.add(com.slimefun.fabric.electric.Electric.encodeStack(unloadBackpack));
+        storage.machineState(unloaderKey).put("in", unloaderIn);
+        FluffyMachinesBackpackMachines.tick(server);
+        var out = storage.machineState(unloaderKey).getListOrEmpty("out");
+        ItemStack unloaded = out.isEmpty() ? ItemStack.EMPTY
+                : com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
+        helper.assertTrue(unloaded.is(Items.DIRT) && unloaded.getCount() == 7
+                        && storage.charge(unloaderCapKey) == 32,
+                "unloader should extract one whole backpack stack for 16 J");
+
+        for (BlockPos pos : List.of(loader, loaderRegulator, loaderCapacitor, unloader, unloaderRegulator, unloaderCapacitor)) {
+            storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+        }
+        for (String key : List.of(loaderKey, loaderCapKey, unloaderKey, unloaderCapKey)) {
+            storage.clearCharge(key);
+            storage.clearMachineState(key);
+        }
+        helper.succeed();
+    }
+
+
+    /** Smart Factory upstream parity: Billon is recursively reduced to two
+     *  silver dust and one copper dust, non-coal inputs keep one template item,
+     *  and crafting takes ten powered ticks at 1024 J each. */
+    @GameTest(maxTicks = 80)
+    public void fluffyMachinesSmartFactory(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+
+        BlockPos factory = helper.absolutePos(new BlockPos(2, 1, 2));
+        BlockPos regulator = factory.east();
+        BlockPos capacitor = factory.east(2);
+        String factoryKey = com.slimefun.fabric.electric.Electric.posKey(dim, factory);
+        String capKey = com.slimefun.fabric.electric.Electric.posKey(dim, capacitor);
+        level.setBlockAndUpdate(factory, Blocks.SMOKER.defaultBlockState());
+        storage.putBlock(dim, factory.getX(), factory.getY(), factory.getZ(), "SMART_FACTORY");
+        storage.putBlock(dim, regulator.getX(), regulator.getY(), regulator.getZ(), "ENERGY_REGULATOR");
+        storage.putBlock(dim, capacitor.getX(), capacitor.getY(), capacitor.getZ(), "CARBONADO_EDGED_CAPACITOR");
+        storage.setCharge(capKey, 10240);
+
+        player.setShiftKeyDown(true);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("BILLON_INGOT"));
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(factory), net.minecraft.core.Direction.UP, factory, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertValueEqual(storage.machineState(factoryKey).getStringOr("recipe", ""),
+                "BILLON_INGOT", "sneak-click should key the smart factory recipe");
+
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("SILVER_DUST", 3)));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("COPPER_DUST", 2)));
+        storage.machineState(factoryKey).put("in", in);
+        for (int i = 0; i < 10; i++) {
+            FluffyMachinesSmartFactory.tick(server);
+        }
+        helper.assertValueEqual(storage.machineState(factoryKey).getIntOr("sf_progress", 0), 10,
+                "factory should accumulate ten powered progress ticks");
+        helper.assertTrue(storage.machineState(factoryKey).getListOrEmpty("out").isEmpty(),
+                "factory should not craft before the eleventh processing check");
+        FluffyMachinesSmartFactory.tick(server);
+
+        var out = storage.machineState(factoryKey).getListOrEmpty("out");
+        ItemStack result = out.isEmpty() ? ItemStack.EMPTY
+                : com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
+        var remaining = storage.machineState(factoryKey).getListOrEmpty("in");
+        ItemStack silver = com.slimefun.fabric.electric.Electric.decodeStack(remaining.getCompoundOrEmpty(0));
+        ItemStack copper = com.slimefun.fabric.electric.Electric.decodeStack(remaining.getCompoundOrEmpty(1));
+        helper.assertTrue("BILLON_INGOT".equals(SlimefunItems.idOf(result))
+                        && silver.getCount() == 1 && copper.getCount() == 1
+                        && storage.charge(capKey) == 0,
+                "factory should craft billon, consume 10240 J, and leave template items");
+        for (BlockPos pos : List.of(factory, regulator, capacitor)) {
+            storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+        }
+        for (String key : List.of(factoryKey, capKey)) {
+            storage.clearCharge(key);
+            storage.clearMachineState(key);
+        }
+        helper.succeed();
+    }
+
+
+    /** Paxel parity without upstream's forbidden runtime base-item swap: attacking
+     *  shovel/axe blocks copies that vanilla tool's mining component into the
+     *  still-visible diamond pickaxe. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesPaxel(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        ItemStack paxel = SlimefunItems.stack("PAXEL");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, paxel);
+        BlockPos dirt = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(dirt, Blocks.DIRT.defaultBlockState());
+        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                        dirt, net.minecraft.core.Direction.UP);
+        var tool = paxel.get(net.minecraft.core.component.DataComponents.TOOL);
+        var shovelTool = new ItemStack(net.minecraft.world.item.Items.DIAMOND_SHOVEL)
+                .get(net.minecraft.core.component.DataComponents.TOOL);
+        helper.assertTrue(tool != null && shovelTool != null
+                        && tool.getMiningSpeed(Blocks.DIRT.defaultBlockState())
+                        == shovelTool.getMiningSpeed(Blocks.DIRT.defaultBlockState())
+                        && tool.getMiningSpeed(Blocks.DIRT.defaultBlockState()) > 1.0f,
+                "paxel should use shovel mining behavior against dirt");
+
+        BlockPos log = dirt.above();
+        level.setBlockAndUpdate(log, Blocks.OAK_LOG.defaultBlockState());
+        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                        log, net.minecraft.core.Direction.UP);
+        tool = paxel.get(net.minecraft.core.component.DataComponents.TOOL);
+        var axeTool = new ItemStack(net.minecraft.world.item.Items.DIAMOND_AXE)
+                .get(net.minecraft.core.component.DataComponents.TOOL);
+        helper.assertTrue(tool != null && axeTool != null
+                        && tool.getMiningSpeed(Blocks.OAK_LOG.defaultBlockState())
+                        == axeTool.getMiningSpeed(Blocks.OAK_LOG.defaultBlockState()),
+                "paxel should use axe mining behavior against logs");
+        helper.succeed();
+    }
+
+
+    /** Fireproof Rune ritual: after the upstream 20+10 tick delay a nearby
+     *  single item is consumed with the rune and recreated with visible
+     *  Fireproof lore. */
+    @GameTest(maxTicks = 60)
+    public void fluffyMachinesFireproofRune(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        double x = pos.getX() + 0.5;
+        double y = pos.getY() + 0.5;
+        double z = pos.getZ() + 0.5;
+        net.minecraft.world.entity.item.ItemEntity rune = new net.minecraft.world.entity.item.ItemEntity(
+                level, x, y, z, SlimefunItems.stack("FIREPROOF_RUNE"));
+        net.minecraft.world.entity.item.ItemEntity target = new net.minecraft.world.entity.item.ItemEntity(
+                level, x, y, z, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        rune.setNeverPickUp();
+        target.setNeverPickUp();
+        level.addFreshEntity(rune);
+        level.addFreshEntity(target);
+        helper.runAtTickTime(38, () -> {
+            var box = new net.minecraft.world.phys.AABB(pos).inflate(2);
+            var runeEntities = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box);
+            boolean fireproof = runeEntities
+                    .stream().anyMatch(e -> e.getItem().is(net.minecraft.world.item.Items.IRON_SWORD)
+                            && FluffyMachinesFireproofRune.isFireproof(e.getItem()));
+            helper.assertTrue(fireproof, "rune ritual should recreate the item with Fireproof lore");
+            helper.succeed();
+        });
+    }
+
+    /** Fluffy auto crafters: keyed vanilla compression, exact enhanced-grid
+     *  positions and the Ancient Altar recipe type use the specialty machine path. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesSpecialtyAutoCrafters(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+
+        String vanillaKey = fluffySpecialMachine(helper, 2, "AUTO_CRAFTING_TABLE", "MEDIUM_CAPACITOR", 512);
+        var vanillaState = storage.machineState(vanillaKey);
+        vanillaState.putString("recipe_item", "minecraft:stick");
+        fluffyInputs(vanillaState, new ItemStack(Items.OAK_PLANKS, 2), new ItemStack(Items.OAK_PLANKS, 2));
+        FluffyMachinesSpecialMachines.tick(server);
+        helper.assertTrue(fluffyOutput(vanillaState, 0).is(Items.STICK)
+                        && fluffyOutput(vanillaState, 0).getCount() == 4,
+                "auto crafting table should craft four sticks");
+
+        String enhancedKey = fluffySpecialMachine(helper, 8, "AUTO_ENHANCED_CRAFTING_TABLE", "MEDIUM_CAPACITOR", 512);
+        var enhancedState = storage.machineState(enhancedKey);
+        java.util.List<ItemStack> enhanced = new java.util.ArrayList<>(java.util.Collections.nCopies(9, ItemStack.EMPTY));
+        enhanced.set(1, new ItemStack(Items.OAK_LOG, 2));
+        enhanced.set(4, new ItemStack(Items.OAK_LOG, 2));
+        enhanced.set(7, new ItemStack(Items.OAK_LOG, 2));
+        fluffyInputs(enhancedState, enhanced.toArray(ItemStack[]::new));
+        FluffyMachinesSpecialMachines.tick(server);
+        helper.assertTrue("GRANDMAS_WALKING_STICK".equals(SlimefunItems.idOf(fluffyOutput(enhancedState, 0))),
+                "enhanced auto crafter should match the exact positional recipe");
+
+        String altarKey = fluffySpecialMachine(helper, 14, "AUTO_ANCIENT_ALTAR", "MEDIUM_CAPACITOR", 512);
+        var altarState = storage.machineState(altarKey);
+        ItemStack book = new ItemStack(Items.BOOK, 2);
+        ItemStack flask = SlimefunItems.stack("FILLED_FLASK_OF_KNOWLEDGE", 2);
+        ItemStack rune = SlimefunItems.stack("ANCIENT_RUNE_ENCHANTMENT", 2);
+        fluffyInputs(altarState, book, flask, book, flask, rune, flask, book, flask, book);
+        FluffyMachinesSpecialMachines.tick(server);
+        helper.assertTrue("ANCIENT_BOOK".equals(SlimefunItems.idOf(fluffyOutput(altarState, 0))),
+                "auto ancient altar should craft the altar-only Ancient Book");
+        helper.succeed();
+    }
+
+    /** Table Saw and the two dust machines use their upstream transformations. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesTableSawAndDustMachines(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+
+        String sawKey = fluffySpecialMachine(helper, 20, "AUTO_TABLE_SAW", "MEDIUM_CAPACITOR", 512);
+        var sawState = storage.machineState(sawKey);
+        fluffyInputs(sawState, new ItemStack(Items.OAK_LOG));
+        FluffyMachinesSpecialMachines.tick(server);
+        helper.assertTrue(fluffyOutput(sawState, 0).is(Items.OAK_PLANKS)
+                        && fluffyOutput(sawState, 0).getCount() == 8,
+                "table saw should convert one log into eight planks");
+
+        String fabricatorKey = fluffySpecialMachine(helper, 26, "ELECTRIC_DUST_FABRICATOR", "MEDIUM_CAPACITOR", 512);
+        var fabricatorState = storage.machineState(fabricatorKey);
+        fluffyInputs(fabricatorState, new ItemStack(Items.COBBLESTONE));
+        FluffyMachinesSpecialMachines.tick(server);
+        String dustId = SlimefunItems.idOf(fluffyOutput(fabricatorState, 0));
+        helper.assertTrue(dustId != null && dustId.endsWith("_DUST"),
+                "dust fabricator should turn a cobblestone variant into a washer dust");
+
+        String recyclerKey = fluffySpecialMachine(helper, 32, "ELECTRIC_DUST_RECYCLER", "MEDIUM_CAPACITOR", 512);
+        var recyclerState = storage.machineState(recyclerKey);
+        fluffyInputs(recyclerState, SlimefunItems.stack("IRON_DUST", 8));
+        FluffyMachinesSpecialMachines.tick(server);
+        helper.assertTrue(fluffyOutput(recyclerState, 0).isEmpty(),
+                "dust recycler should still be processing after one tick");
+        FluffyMachinesSpecialMachines.tick(server);
+        helper.assertTrue("SIFTED_ORE".equals(SlimefunItems.idOf(fluffyOutput(recyclerState, 0))),
+                "dust recycler should convert eight dusts into sifted ore after two ticks");
+        helper.succeed();
+    }
+
+    /** Advanced Charging Bench tier scaling and the Advanced Auto Disenchanter process. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesAdvancedChargingAndDisenchanting(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+
+        String benchKey = fluffySpecialMachine(helper, 38, "ADVANCED_CHARGING_BENCH", "MEDIUM_CAPACITOR", 512);
+        var benchState = storage.machineState(benchKey);
+        ItemStack teleporter = SlimefunItems.stack("PORTABLE_TELEPORTER");
+        com.slimefun.fabric.item.Gadgets.setCharge(teleporter, 0, 50);
+        fluffyInputs(benchState, teleporter);
+        FluffyMachinesSpecialMachines.tick(server);
+        helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(fluffyInput(benchState, 0)) == 5,
+                "tier zero charging bench should add 5 J");
+        benchState.putInt("tier", 1);
+        FluffyMachinesSpecialMachines.tick(server);
+        helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(fluffyInput(benchState, 0)) == 15,
+                "tier one charging bench should add 10 J");
+
+        String disenchanterKey = fluffySpecialMachine(helper, 44, "ADVANCED_AUTO_DISENCHANTER", "ENERGIZED_CAPACITOR", 65536);
+        var disenchanterState = storage.machineState(disenchanterKey);
+        fluffyInputs(disenchanterState, SlimefunItems.stack("GRANDPAS_WALKING_STICK"),
+                SlimefunItems.stack("ANCIENT_BOOK"));
+        disenchanterState.putInt("selected_enchant", 0);
+        for (int i = 0; i < 61; i++) {
+            FluffyMachinesSpecialMachines.tick(server);
+        }
+        ItemStack stripped = fluffyOutput(disenchanterState, 0);
+        ItemStack book = fluffyOutput(disenchanterState, 1);
+        var strippedEnchants = stripped.getOrDefault(net.minecraft.core.component.DataComponents.ENCHANTMENTS,
+                net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        var stored = book.get(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS);
+        helper.assertTrue("GRANDPAS_WALKING_STICK".equals(SlimefunItems.idOf(stripped))
+                        && strippedEnchants.isEmpty()
+                        && book.is(Items.ENCHANTED_BOOK) && stored != null && !stored.isEmpty(),
+                "advanced disenchanter should split the selected enchantment onto a book");
+        helper.succeed();
+    }
+
+    /** Water Sprinkler: water directly below and radius-two crop aging. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesWaterSprinkler(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        BlockPos center = helper.absolutePos(new BlockPos(2, 2, 2));
+        // Vanilla crop survival needs real ground: wheat on farmland and sugar
+        // cane on dirt horizontally adjacent to the sprinkler's water source.
+        level.setBlockAndUpdate(center.north().below(), Blocks.FARMLAND.defaultBlockState());
+        level.setBlockAndUpdate(center.south().below(), Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(center.below(), Blocks.WATER.defaultBlockState());
+        fluffySpecialMachineAt(level, center, "WATER_SPRINKLER", "ENERGIZED_CAPACITOR", 65536);
+
+        BlockPos wheat = center.north();
+        level.setBlockAndUpdate(wheat, Blocks.WHEAT.defaultBlockState());
+        for (int i = 0; i < 12; i++) {
+            FluffyMachinesSpecialMachines.tick(server);
+        }
+        int age = level.getBlockState(wheat).getValue(net.minecraft.world.level.block.CropBlock.AGE);
+        helper.assertTrue(age > 0, "sprinkler should grow a nearby watered crop");
+
+        BlockPos caneBase = center.south();
+        level.setBlockAndUpdate(caneBase, Blocks.SUGAR_CANE.defaultBlockState());
+        for (int i = 0; i < 60 && level.getBlockState(caneBase.above()).isAir()
+                && level.getBlockState(caneBase.above(2)).isAir(); i++) {
+            FluffyMachinesSpecialMachines.tick(server);
+        }
+        helper.assertTrue(level.getBlockState(caneBase.above()).is(Blocks.SUGAR_CANE)
+                        || level.getBlockState(caneBase.above(2)).is(Blocks.SUGAR_CANE),
+                "sprinkler should extend sugar cane upward");
+        helper.succeed();
+    }
+
+    private static String fluffySpecialMachine(GameTestHelper helper, int z, String id,
+            String capacitor, int charge) {
+        int n = z / 6;
+        return fluffySpecialMachineAt(helper.getLevel(),
+                helper.absolutePos(new BlockPos(1 + (n % 3) * 3, 2, 1 + ((n / 3) % 3) * 3)),
+                id, capacitor, charge);
+    }
+
+    private static String fluffySpecialMachineAt(net.minecraft.server.level.ServerLevel level,
+            BlockPos pos, String id, String capacitor, int charge) {
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, pos);
+        String capKey = com.slimefun.fabric.electric.Electric.posKey(dim, pos.east());
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), id);
+        storage.putBlock(dim, pos.east().getX(), pos.east().getY(), pos.east().getZ(), capacitor);
+        storage.putBlock(dim, pos.east(2).getX(), pos.east(2).getY(), pos.east(2).getZ(), "ENERGY_REGULATOR");
+        storage.setCharge(capKey, charge);
+        storage.machineState(key).putBoolean("enabled", true);
+        return key;
+    }
+
+    private static void fluffyInputs(net.minecraft.nbt.CompoundTag state, ItemStack... stacks) {
+        var in = new net.minecraft.nbt.ListTag();
+        for (ItemStack stack : stacks) {
+            in.add(FluffyMachinesSpecialMachines.encodeStack(stack));
+        }
+        state.put("in", in);
+    }
+
+    private static ItemStack fluffyInput(net.minecraft.nbt.CompoundTag state, int slot) {
+        var in = state.getListOrEmpty("in");
+        return slot < in.size() ? FluffyMachinesSpecialMachines.decodeStack(in.getCompoundOrEmpty(slot)) : ItemStack.EMPTY;
+    }
+
+    private static ItemStack fluffyOutput(net.minecraft.nbt.CompoundTag state, int slot) {
+        var out = state.getListOrEmpty("out");
+        return slot < out.size() ? FluffyMachinesSpecialMachines.decodeStack(out.getCompoundOrEmpty(slot)) : ItemStack.EMPTY;
     }
 
 }

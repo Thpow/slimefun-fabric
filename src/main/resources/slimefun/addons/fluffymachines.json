@@ -1,7 +1,7 @@
 {
  "id": "fluffymachines",
  "name": "FluffyMachines",
- "description": "Warp pads, seven barrels, crank generator, foundry, ender chest nodes and watering can. Helicopter Hat prevents falls and refreshes short Levitation V while sneaking to avoid lingering flight. Alternate Elevator: step on plates to travel, owner right-click to rename; vanilla chest icons and plain chat instead of colored titles. Generic electric approximations for crafters, sprinkler and disenchanter. Remaining: specialty machines, portable chargers, dolly/wrenches, backpack loader/unloader, cargo manipulator and smart factory.",
+ "description": "Warp pads, seven barrels, crank generator, foundry, ender chest nodes and watering can, scythe/lumber/explosive area tools. Helicopter Hat prevents falls and refreshes short Levitation V while sneaking to avoid lingering flight. Alternate Elevator: step on plates to travel, owner right-click to rename; vanilla chest icons and plain chat instead of colored titles. Generic electric approximations for crafters, sprinkler and disenchanter. Remaining: specialty machines, smart factory, paxel/fireproof rune and exact specialty-machine behavior.",
  "fluffymachines_mechanics": {
   "warp_pad_max_distance": 100,
   "crank_energy": 16,
@@ -4403,59 +4403,37 @@
  ],
  "electric": {
   "machineConfig": {
-   "AUTO_CRAFTING_TABLE": {
-    "capacity": 384,
-    "energy": 128,
-    "speed": 1,
-    "class": "VanillaAutoCrafter"
-   },
-   "AUTO_ENHANCED_CRAFTING_TABLE": {
-    "capacity": 384,
-    "energy": 128,
-    "speed": 1,
-    "class": "EnhancedAutoCrafter"
-   },
-   "AUTO_MAGIC_WORKBENCH": {
-    "capacity": 384,
-    "energy": 128,
-    "speed": 1,
-    "class": "EnhancedAutoCrafter"
-   },
-   "AUTO_ARMOR_FORGE": {
-    "capacity": 384,
-    "energy": 128,
-    "speed": 1,
-    "class": "ArmorAutoCrafter"
-   },
-   "AUTO_TABLE_SAW": {
-    "capacity": 384,
-    "energy": 128,
-    "speed": 1,
-    "class": "VanillaAutoCrafter"
-   },
-   "WATER_SPRINKLER": {
-    "capacity": 128,
+   "BACKPACK_LOADER": {
+    "capacity": 48,
     "energy": 16,
     "speed": 1,
-    "class": "CropGrowthAccelerator"
+    "class": "BackpackLoader"
    },
-   "ADVANCED_AUTO_DISENCHANTER": {
-    "capacity": 4096,
-    "energy": 1024,
+   "BACKPACK_UNLOADER": {
+    "capacity": 48,
+    "energy": 16,
     "speed": 1,
-    "class": "AutoDisenchanter"
+    "class": "BackpackUnloader"
+   }
+  },
+  "gadgets": {
+   "SMALL_PORTABLE_CHARGER": {
+    "capacity": 128
    },
-   "ADVANCED_CHARGING_BENCH": {
-    "capacity": 128,
-    "energy": 10,
-    "speed": 1,
-    "class": "ChargingBench"
+   "MEDIUM_PORTABLE_CHARGER": {
+    "capacity": 512
    },
-   "ELECTRIC_DUST_FABRICATOR": {
-    "capacity": 768,
-    "energy": 256,
-    "speed": 10,
-    "class": "ElectricOreGrinder"
+   "BIG_PORTABLE_CHARGER": {
+    "capacity": 1024
+   },
+   "LARGE_PORTABLE_CHARGER": {
+    "capacity": 8192
+   },
+   "CARBONADO_PORTABLE_CHARGER": {
+    "capacity": 65526
+   },
+   "CARBONADO_FLUFFY_WRENCH": {
+    "capacity": 5000
    }
   }
  }

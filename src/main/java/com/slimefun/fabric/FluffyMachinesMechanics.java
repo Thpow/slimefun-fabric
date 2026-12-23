@@ -125,6 +125,32 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                         && source.is(net.minecraft.world.damagesource.DamageTypes.FALL) && wearingHat(p)));
         loadSettings();
         UseBlockCallback.EVENT.register(FluffyMachinesMechanics::onUseBlock);
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
+            if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer
+                    && FluffyMachinesPortableCharger.open(serverPlayer, player.getItemInHand(hand), hand)) {
+                return InteractionResult.FAIL;
+            }
+            return InteractionResult.PASS;
+        });
+        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
+            if (!level.isClientSide() && hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                    && player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel serverLevel) {
+                FluffyMachinesTools.preparePaxel(serverPlayer, level.getBlockState(pos));
+                if (FluffyMachinesCargoManipulator.use(serverPlayer, serverLevel, pos, true)
+                        || FluffyMachinesWrench.use(serverPlayer, serverLevel, pos)) {
+                    return InteractionResult.SUCCESS;
+                }
+            }
+            return InteractionResult.PASS;
+        });
+        net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register(
+                (player, level, hand, entity, hit) -> {
+            if (!level.isClientSide() && hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                    && player instanceof ServerPlayer serverPlayer) {
+                FluffyMachinesTools.preparePaxelForEntity(serverPlayer);
+            }
+            return InteractionResult.PASS;
+        });
         PlayerBlockBreakEvents.BEFORE.register(FluffyMachinesMechanics::onBeforeBreak);
         ServerTickEvents.END_SERVER_TICK.register(FluffyMachinesMechanics::onServerTick);
     }
@@ -186,6 +212,21 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             return InteractionResult.PASS;
         }
 
+        if (FluffyMachinesCargoManipulator.use(serverPlayer, serverLevel, hit.getBlockPos(), false)
+                || FluffyMachinesDolly.use(serverPlayer, serverLevel, hit)) {
+            return InteractionResult.SUCCESS;
+        }
+        if (FluffyMachinesWrench.use(serverPlayer, serverLevel, hit.getBlockPos())) {
+            return InteractionResult.SUCCESS;
+        }
+        if (FluffyMachinesPortableCharger.open(serverPlayer, serverPlayer.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND)) {
+            return InteractionResult.FAIL;
+        }
+
+        // Upgraded Lumber Axe vein-strips connected logs; PASS preserves
+        // vanilla stripping of the clicked log itself.
+        FluffyMachinesTools.stripAdditionalLogs(serverLevel, serverPlayer, hit.getBlockPos());
+
         // Watering Can works on vanilla blocks (water / plants / saplings).
         if ("WATERING_CAN".equals(SlimefunItems.idOf(serverPlayer.getMainHandItem()))) {
             InteractionResult result = wateringCan(serverPlayer, serverLevel, hit);
@@ -206,6 +247,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             return InteractionResult.PASS;
         }
 
+        if (FluffyMachinesSpecialMachines.use(serverPlayer, serverLevel, pos, id)) {
+            return InteractionResult.SUCCESS;
+        }
         if (FluffyMachinesElevator.ID.equals(id)) {
             FluffyMachinesElevator.edit(serverPlayer, pos);
             return InteractionResult.SUCCESS;
@@ -226,6 +270,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         }
         if ("ENDER_CHEST_EXTRACTION_NODE".equals(id) || "ENDER_CHEST_INSERTION_NODE".equals(id)) {
             return enderNodeInfo(serverPlayer, serverLevel, pos, id);
+        }
+        if ("SMART_FACTORY".equals(id) && FluffyMachinesSmartFactory.use(serverPlayer, serverLevel, pos)) {
+            return InteractionResult.FAIL;
         }
         return InteractionResult.PASS;
     }
@@ -531,7 +578,7 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         }
     }
 
-    private static int capacitorCapacity(String id) {
+    static int capacitorCapacity(String id) {
         JsonObject electric = SlimefunData.electric;
         if (electric == null || !electric.has("capacitors")) {
             return 0;
@@ -546,12 +593,13 @@ public final class FluffyMachinesMechanics implements ModInitializer {
      * EnergyNetProvider). Six-directional, bounded to 200 tracked blocks,
      * requires an ENERGY_REGULATOR.
      */
-    private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
+    static List<String> networkCapacitors(Map<String, String> blocks, String start) {
         Set<String> electrical = new HashSet<>();
         for (Map.Entry<String, String> entry : blocks.entrySet()) {
             String id = entry.getValue();
             if (Electric.isElectric(id)
-                    || "GENERATOR_CORE".equals(id) || "CRANK_GENERATOR".equals(id)) {
+                    || "GENERATOR_CORE".equals(id) || "CRANK_GENERATOR".equals(id)
+                    || "SMART_FACTORY".equals(id) || FluffyMachinesSpecialMachines.isSpecial(id)) {
                 electrical.add(entry.getKey());
             }
         }
@@ -1118,6 +1166,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) {
             return true;
         }
+        if (player instanceof ServerPlayer serverPlayer) {
+            FluffyMachinesTools.beforeBreak(serverLevel, serverPlayer, pos, state);
+        }
         String id = SlimefunBlocks.idAt(level, pos);
         if (id == null || !Addons.isEnabled("fluffymachines")) {
             return true;
@@ -1184,9 +1235,13 @@ public final class FluffyMachinesMechanics implements ModInitializer {
 
     private static void onServerTick(MinecraftServer server) {
         int tick = server.getTickCount();
+        FluffyMachinesFireproofRune.tick(server);
         if (tick % Electric.TICK_INTERVAL == 0) {
             drainCrankCores(server);
             tickEnderNodes(server);
+            FluffyMachinesBackpackMachines.tick(server);
+            FluffyMachinesSmartFactory.tick(server);
+            FluffyMachinesSpecialMachines.tick(server);
         }
         Set<UUID> online = new HashSet<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -1194,6 +1249,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             online.add(id);
             tickHat(player);
             FluffyMachinesElevator.step(player);
+            if (tick % 20 == 0) {
+                FluffyMachinesPortableCharger.tick(player);
+            }
             boolean sneaking = player.isShiftKeyDown();
             boolean wasSneaking = SNEAKING.getOrDefault(id, false);
             SNEAKING.put(id, sneaking);
