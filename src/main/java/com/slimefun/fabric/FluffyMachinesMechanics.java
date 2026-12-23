@@ -205,6 +205,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         if (id == null) {
             return InteractionResult.PASS;
         }
+            if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+                return InteractionResult.PASS;
+            }
 
         if (FluffyMachinesElevator.ID.equals(id)) {
             FluffyMachinesElevator.edit(serverPlayer, pos);

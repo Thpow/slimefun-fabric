@@ -385,6 +385,9 @@ public final class CrystamaeMachines implements ModInitializer {
         if (id == null) {
             return InteractionResult.PASS;
         }
+            if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+                return InteractionResult.PASS;
+            }
         if (CHRONICLERS.containsKey(id)) {
             return interactChronicler(player, level, hit.getBlockPos(), CHRONICLERS.get(id));
         }

@@ -43,6 +43,9 @@ public final class MiscItems {
             if (id == null) {
                 return InteractionResult.PASS;
             }
+            if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+                return InteractionResult.PASS;
+            }
             if (SlimefunItems.disabledFor(level.getServer(), id)) {
                 return InteractionResult.FAIL;
             }
