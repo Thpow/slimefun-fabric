@@ -355,7 +355,11 @@ public final class CargoNet {
             net.minecraft.world.level.block.Block.popResource(level, attachedPos.above(), back);
         }
         if (roundRobin && consumedAt >= 0) {
-            state.putInt("rr_index", (consumedAt + 1) % destinations.size());
+            // consumedAt indexes the ROTATED ordering — convert back to the
+            // unrotated frame before advancing, or the index drifts/sticks and
+            // batches pile onto one output instead of alternating
+            int idx = state.getIntOr("rr_index", 0) % destinations.size();
+            state.putInt("rr_index", (idx + consumedAt + 1) % destinations.size());
             storage.touchMachines();
         }
         src.setChanged();
