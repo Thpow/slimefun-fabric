@@ -3478,5 +3478,42 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void coreauditElectricMachineOutputTopsOffPartialStacks(GameTestHelper helper) {
+        // SF4 BlockMenu.pushItem tops off existing partial stacks up to the item's
+        // max stack size before falling back to empty output slots.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        String gen = coreauditPlace(helper, center.west(), "COAL_GENERATOR");
+        String machine = coreauditPlace(helper, center.east(), "FREEZER");
+        storage.machineState(gen).putInt("fuelLeft", 100);
+        storage.setCharge(machine, 256);
+        var state = storage.machineState(machine);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.ICE, 9)));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.ICE, 9)));
+        state.put("in", in);
+        var out = new net.minecraft.nbt.ListTag();
+        out.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.PACKED_ICE, 63)));
+        state.put("out", out);
+
+        for (int i = 0; i < 20; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+
+        var result = state.getListOrEmpty("out");
+        ItemStack first = com.slimefun.fabric.electric.Electric.decodeStack(result.getCompoundOrEmpty(0));
+        ItemStack second = result.size() > 1
+                ? com.slimefun.fabric.electric.Electric.decodeStack(result.getCompoundOrEmpty(1))
+                : ItemStack.EMPTY;
+        helper.assertTrue(first.is(Items.PACKED_ICE) && first.getCount() == 64,
+                "existing partial output stacks are topped off first, got " + first.getCount());
+        helper.assertTrue(second.is(Items.PACKED_ICE) && second.getCount() == 1,
+                "overflow after topping off uses the next empty output slot, got " + second);
+        helper.succeed();
+    }
+
 
 }

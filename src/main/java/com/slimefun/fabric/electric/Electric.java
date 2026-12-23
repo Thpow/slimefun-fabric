@@ -712,21 +712,29 @@ public final class Electric {
     }
 
     private static void pushOutput(CompoundTag state, ItemStack stack) {
+        // SF4 BlockMenu.pushItem: fill existing partial stacks up to the item's
+        // own max stack size before taking empty slots; any final remainder is
+        // voided upstream because the operation completes regardless.
         ListTag out = state.getListOrEmpty("out");
-        for (int i = 0; i < 6; i++) {
+        ItemStack rest = stack.copy();
+        for (int i = 0; i < 6 && !rest.isEmpty(); i++) {
             ItemStack cur = i < out.size() ? decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
-            if (cur.isEmpty()) {
-                writeSlot(out, i, stack);
-                state.put("out", out);
-                return;
-            }
-            if (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= 64) {
-                cur.grow(stack.getCount());
+            if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, rest)
+                    && cur.getCount() < cur.getMaxStackSize()) {
+                int move = Math.min(rest.getCount(), cur.getMaxStackSize() - cur.getCount());
+                cur.grow(move);
+                rest.shrink(move);
                 writeSlot(out, i, cur);
-                state.put("out", out);
-                return;
             }
         }
+        for (int i = 0; i < 6 && !rest.isEmpty(); i++) {
+            ItemStack cur = i < out.size() ? decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
+            if (cur.isEmpty()) {
+                writeSlot(out, i, rest.copy());
+                rest.setCount(0);
+            }
+        }
+        state.put("out", out);
     }
 
     // ---------------- helpers ----------------

@@ -30,6 +30,14 @@ Compared four gameplay paths with local Slimefun4 revision 5374034. Source refer
 - Tests: `coreauditCargoChannelFilter`, `coreauditCargoFurnaceInputSlotRanges`, `coreauditCargoBrewingInputSlotRanges`, `coreauditCargoMachineOutputSlotRanges`, `coreauditCargoInsertStopsAfterFirstPartialMerge`, `coreauditCargoRoundRobinIgnoresPartialInsertion`, `coreauditCargoInsertsIntoElectricMachineInputs`, and `coreauditCargoWithdrawsElectricMachineOutputs`; the pre-existing `cargoRoutesItems` now explicitly configures blacklist mode because upstream's unconfigured default is an empty whitelist.
 - Remaining architectural difference: upstream each machine class can customize its item-transport slot ordering (notably Electric Smeltery/Heated Pressure Chamber balanced input distribution, entity assemblers, growth accelerators, and auto-crafters). Fabric's state-backed machine inventory currently exposes the standard two-input/six-output abstraction to cargo, so those per-machine ordering nuances remain unported. Upstream's incremental network-position cache/max-size accounting and protection-plugin hooks also have no direct equivalent in this worker's scope.
 
+## Machine output merging
+
+`abstractItems/AContainer.java` (tick completion) and `BlockMenu.pushItem`.
+
+- Machine and generator output insertion hardcoded a 64 ceiling and skipped partial stacks that could not absorb the whole output, so items with a lower max stack size (buckets, potions) could over-stack and topping-off never happened. Now matches upstream `pushItem`: existing partial stacks are topped off to the item's own max stack size before empty slots are used; the final remainder is voided because upstream completes the operation regardless of output space.
+- `coreauditElectricMachineOutputTopsOffPartialStacks`: a freezer completing two crafts against a 63/64-filled output slot tops it to 64 and overflows exactly one into the next empty output slot.
+- Upstream `AContainer` otherwise verified: per-tick charge consumption pausing operations, input consumption at operation start, recipe ticks divided by speed at registration (fabric multiplies progress per tick instead — equivalent total duration except for sub-tick rounding on odd tick/speed ratios), and two-slot output overflow voiding all match or are documented here.
+
 ## Ancient runes
 
 `implementation/items/magical/runes/{SoulboundRune,EnchantmentRune,VillagerRune}.java`.
