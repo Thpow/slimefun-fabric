@@ -111,7 +111,7 @@
     "if_true": "minecraft:on_floor",
     "then_run": {
      "type": "minecraft:block",
-     "result_state": "minecraft:end_stone"
+     "result_state": "minecraft:calcite"
     }
    },
    {
@@ -119,7 +119,7 @@
     "if_true": "minecraft:under_ceiling",
     "then_run": {
      "type": "minecraft:block",
-     "result_state": "minecraft:end_stone"
+     "result_state": "minecraft:tuff"
     }
    }
   ]
