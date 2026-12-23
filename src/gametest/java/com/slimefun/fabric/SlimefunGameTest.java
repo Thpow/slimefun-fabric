@@ -195,6 +195,68 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Backpack upgrade carries the uuid storage binding across the craft —
+     *  regression for upgraded backpacks opening empty. */
+    @GameTest(maxTicks = 40)
+    public void backpackUpgradePreservesContents(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 2, 1);
+        helper.setBlock(tablePos.below(), Blocks.DISPENSER);
+        helper.setBlock(tablePos, Blocks.CRAFTING_TABLE);
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(tablePos.below(), DispenserBlockEntity.class);
+
+        ItemStack small = SlimefunItems.stack("SMALL_BACKPACK");
+        java.util.UUID uuid = java.util.UUID.randomUUID();
+        // merge into the existing custom_data — replacing it would wipe the sf
+        // identity (ID_KEY) and the recipe match fails on a non-item
+        var existing = small.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+        existing.putString("backpack_uuid", uuid.toString());
+        small.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(existing));
+
+        dispenser.setItem(0, new ItemStack(Items.LEATHER, 1));
+        dispenser.setItem(2, new ItemStack(Items.LEATHER, 1));
+        dispenser.setItem(3, SlimefunItems.stack("GOLD_10K"));
+        dispenser.setItem(4, small);
+        dispenser.setItem(5, SlimefunItems.stack("GOLD_10K"));
+        dispenser.setItem(6, new ItemStack(Items.LEATHER, 1));
+        dispenser.setItem(7, new ItemStack(Items.LEATHER, 1));
+        dispenser.setItem(8, new ItemStack(Items.LEATHER, 1));
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.MachineDef ect = Machines.get("EnhancedCraftingTable");
+        Machines.interact(ect, player, helper.getLevel(), helper.absolutePos(tablePos));
+
+        boolean found = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            ItemStack s = dispenser.getItem(i);
+            if ("MEDIUM_BACKPACK".equals(SlimefunItems.idOf(s))) {
+                var data = s.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+                found = data != null && uuid.toString().equals(
+                        data.copyTag().getStringOr("backpack_uuid", ""));
+            }
+        }
+        helper.assertTrue(found, "upgraded backpack must carry the original uuid binding");
+        helper.succeed();
+    }
+
+    /** Consume effects fire when eating the FINAL item in a stack — regression
+     *  for the count-zero idOf null (clay coffee night vision). */
+    @GameTest(maxTicks = 40)
+    public void consumeFinalItemAppliesEffect(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack coffee = SlimefunItems.stack("CT_CLAY_COFFEE");
+        helper.assertTrue(!coffee.isEmpty(), "CT_CLAY_COFFEE should exist");
+        coffee.setCount(1);
+        coffee.finishUsingItem(helper.getLevel(), player);
+        helper.assertTrue(
+                player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION),
+                "consuming the final coffee in a stack must apply night vision");
+        helper.succeed();
+    }
+
     /** A locked research blocks the craft until it is unlocked. */
     @GameTest(maxTicks = 40)
     public void researchGatesCrafting(GameTestHelper helper) {
