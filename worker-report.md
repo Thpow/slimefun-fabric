@@ -9,24 +9,45 @@ Compared four gameplay paths with local Slimefun4 revision 5374034. Source refer
 - Removed the pre-consumption capacitor ceiling that discarded generation on capacitor-free networks. Include buffered provider charge and saturate supply/demand instead of wrapping integers.
 - Demand now measures missing consumer capacity rather than one tick of consumption. Partial deliveries persist locally and work draws from that buffer.
 - Store surplus in capacitors first, then providers; exclude destroyed generators. Idle electric furnaces no longer advance or draw charge without a smelting recipe.
+- Network discovery was 6-adjacency flood fill, so generators/machines only joined when physically touching a chain of electric blocks. Rewritten to upstream `Network.discoverNeighbors` semantics: networks root at energy regulators and scan distances 1..RANGE+1 (energy RANGE 6, so 1–7) along all six axes with no line-of-sight requirement; regulators, energy connectors, and capacitors propagate while generators and machines are termini that join but never extend the network.
 - `coreauditEnergyBuffers`: exercises regulator ticks with fuel, an idle furnace, then a nearly full capacitor and stored generator charge.
+- `coreauditEnergyConnectsAcrossGaps` and `coreauditEnergyCapacitorPropagatesTerminusDoesNot`: scan-range connection across air, capacitor connector propagation, and generator terminus non-propagation.
 
 ## Cargo channels and filters
 
-`core/networks/cargo/{CargoNet,CargoNetworkTask,ItemFilter}.java`, `implementation/items/cargo/{AbstractCargoNode,AbstractFilterNode}.java`, `utils/SlimefunUtils.java`.
+`core/networks/cargo/{CargoNet,CargoNetworkTask,CargoUtils,ItemFilter}.java`, `implementation/items/cargo/{AbstractCargoNode,AbstractFilterNode,CargoInputNode}.java`, `utils/SlimefunUtils.java`, `me/mrCookieSlime/Slimefun/Objects/SlimefunItem/interfaces/InventoryBlock.java`, and `resources/tags/cargo_supported_storage_blocks.json`.
 
-- Channels 0–15 and wraparound already agreed. Fixed loose comparisons accepting unrelated vanilla materials via two null IDs or distinct SF items sharing a base. Compare material and identity, then vanilla name and optional lore rather than all components.
-- Basic outputs bypass filters. Explicit empty whitelists now reject everything; empty blacklists pass everything.
-- `coreauditCargoChannelFilter`: real chest transfer, empty whitelist, isolation between 0 and 15, and material selection with lore disabled.
-- Remaining difference: upstream initializes whitelist on placement. Fabric initializes it on first menu open; unconfigured empty nodes retain the existing pass-through behavior exercised by `cargoRoutesItems`. Legacy filters with entries retain whitelist semantics.
+- Channels 0–15 and wraparound already agreed. Fixed loose comparisons accepting unrelated vanilla materials via two null IDs or distinct SF items sharing a base. Compare material and identity first; Slimefun items of the same id match immediately as upstream, while vanilla items compare custom name, optional lore, custom model data, and base potion type (rather than either all components or material only).
+- Filtered input/advanced-output nodes now default to upstream's placement state: whitelist with an empty filter, so unconfigured nodes reject everything instead of acting as pass-through blacklists. Basic outputs bypass filters. Empty blacklists pass everything.
+- Withdrawal now uses upstream's vanilla output ranges instead of scanning whole inventories: furnaces/blast furnaces/smokers expose only result slot 2 and brewing stands expose bottle slots 0–2. Fuel, ingredients, and brew input slots can no longer be stolen by cargo.
+- Insertion now uses upstream's machine-aware vanilla input ranges: non-fuel goes to furnace input slot 0, non-log fuel to fuel slot 1, logs (upstream's lazy smeltable check) may use either input/fuel slot in slot order; potions use brewing slots 0–2, ingredients slot 3, and blaze powder slot 4.
+- Vanilla insertion now reproduces upstream's single-pass slot scan: the first empty slot takes the whole stack; the first matching partial stack is topped off and overflow immediately continues to the next output rather than spreading through later matching stacks in the same inventory. Smart-fill full-stack early exits follow upstream. Shulker boxes cannot be inserted into shulker boxes.
+- Round-robin rotation now advances only when one output accepts the complete moving stack. Partially consumed items that continue or return to the source no longer advance the rotation; skipped outputs still count in upstream's walking index.
+- Overflow restoration now matches `CargoNetworkTask.insertItem`: first restore the exact source slot, then merge anywhere in the source inventory if that slot was occupied, and only drop the final remainder above the input container (`delete-excess-items=false` default).
+- Cargo can now actually use state-backed Slimefun electric machine inventories through the existing `MachineContainer` transport view: inserts are limited to machine input slots and withdrawals to machine output slots, independently of hopper-only `NotHopperable` protection. GPS transmitters are excluded because upstream gives them no inventory.
+- Connector scan distances were 1–5; upstream `discoverNeighbors` scans `getRange()+1` down to 1, so cargo connectors actually reach nodes at distances 1–6 along each axis.
+- Machine insertion previously required a vanilla block entity at the destination, so electric machines (plain stone blocks) never received cargo despite the `MachineContainer` view; insertion now routes through the same `containerAt` resolution used for withdrawal.
+- Tests: `coreauditCargoChannelFilter`, `coreauditCargoFurnaceInputSlotRanges`, `coreauditCargoBrewingInputSlotRanges`, `coreauditCargoMachineOutputSlotRanges`, `coreauditCargoInsertStopsAfterFirstPartialMerge`, `coreauditCargoRoundRobinIgnoresPartialInsertion`, `coreauditCargoInsertsIntoElectricMachineInputs`, and `coreauditCargoWithdrawsElectricMachineOutputs`; the pre-existing `cargoRoutesItems` now explicitly configures blacklist mode because upstream's unconfigured default is an empty whitelist.
+- Remaining architectural difference: upstream each machine class can customize its item-transport slot ordering (notably Electric Smeltery/Heated Pressure Chamber balanced input distribution, entity assemblers, growth accelerators, and auto-crafters). Fabric's state-backed machine inventory currently exposes the standard two-input/six-output abstraction to cargo, so those per-machine ordering nuances remain unported. Upstream's incremental network-position cache/max-size accounting and protection-plugin hooks also have no direct equivalent in this worker's scope.
+
+## GPS transmitters
+
+`api/gps/{GPSNetwork,TeleportationManager}.java`, `implementation/items/gps/GPSTransmitter.java`, `implementation/listeners/TeleporterListener.java`, `implementation/setup/SlimefunItemSetup.java` (1885-1938).
+
+- Complexity tiers (y / 4y+100 / 16y+500 / 64y+2100), per-tier consumption (1/3/11/43 J), teleport time `min(4*distSq/(50000+complexity^2), 40)` in 500ms units with the complexity<100 -> 100-units floor, same-world distance cap 100M, cross-world fixed 150M, owner-gated personal plates, and the 8-pylon horizontal ring around the matrix all already matched upstream.
+- Critical fix: the data table gave every GPS transmitter capacity 0, but upstream capacity is `4 << (2*tier)` (16/64/256/1024). With zero capacity no charge could ever buffer, `charge < energy` permanently stalled the machine tick, and the `powered` flag never turned on — so no transmitter could ever join a GPS network and teleportation was impossible. Capacity is now corrected at load time in `Electric.init` (data correction applied in code because JSON edits are restricted to additive annotations in this slice).
+- `coreauditGpsTransmitterBuffersChargeAndCountsComplexity`: unpowered transmitters contribute zero complexity, a powered tier-2 transmitter contributes 4y+100, and powering consumes its per-tick energy.
+
+WIRING: the capacity correction ideally belongs in `electric.json` itself (capacities 16/64/256/1024); the integrator may move it there and drop the load-time override.
 
 ## Ancient Altar
 
 `implementation/listeners/AncientAltarListener.java` (128–257, 311–359), `implementation/tasks/AncientAltarTask.java`.
 
 - Reject short, oversized or incomplete rings before indexing. Check ingredient counts, retaining clockwise rotation and typed spawner handling.
-- Prevent a second activation and pedestal withdrawals during the ritual by checking active positions in the same dimension.
-- `coreauditAltarLocksRing`: incomplete ring, real catalyst use, duplicate attempt, locked pedestal and timed consumption.
+- Prevent a second activation and pedestal withdrawals during the ritual by checking active positions in the same dimension. Each ritual stage verifies the original locked display/offering is still present; moving or removing one aborts the craft without spawning the result, while unconsumed offerings remain retrievable.
+- Creative-mode players now keep the original item when placing a pedestal copy or supplying the catalyst, matching upstream's non-consumption rules.
+- `coreauditAltarLocksRing`, `coreauditAltarAbortsMissingOffering`, and `coreauditAltarCreativePedestalDoesNotConsume`: incomplete ring, real catalyst use, duplicate attempt, locked pedestal, timed consumption/abort, and creative non-consumption.
 
 
 ## Talismans
@@ -59,8 +80,8 @@ Compared four gameplay paths with local Slimefun4 revision 5374034. Source refer
 
 ## Verification and boundaries
 
-JDK 25.0.2, `./gradlew build --no-daemon`: 90 required tests passed; DataLint 0 issues across 8,904 items. No new JSON fields. This review covers distribution, channel filtering, recipe activation and talisman triggers; network topology, full machine scheduling and ritual interruption/refunds were not exhaustively audited. The Anvil talisman uses the existing pre-break Fabric hook rather than upstream's post-`PlayerItemBreakEvent` restore tick, with the same player-visible durability outcome. `ENDER_<type>_TALISMAN` item entries are absent from the extracted item data entirely, so ender variants cannot currently be obtained even though trigger semantics are implemented.
+JDK 25.0.2, `./gradlew build --no-daemon`: 90 required tests passed; DataLint 0 issues across 8,904 items. No new JSON fields. This review covers distribution, channel filtering, recipe activation and talisman triggers; network topology caching, per-machine cargo slot ordering, and full machine scheduling were not exhaustively audited. The Anvil talisman uses the existing pre-break Fabric hook rather than upstream's post-`PlayerItemBreakEvent` restore tick, with the same player-visible durability outcome. `ENDER_<type>_TALISMAN` item entries are absent from the extracted item data entirely, so ender variants cannot currently be obtained even though trigger semantics are implemented.
 
 ## WIRING
 
-Existing registrations cover the Java behavior changes. No startup or mixin additions. The extracted item table still needs the sixteen `ENDER_<type>_TALISMAN` entries (plus research membership in `ender_talismans`) generated or added by the integrator; adding them inside this worker's JSON-only additive-annotation scope would require inventing full item/model entries. To initialize new filtering nodes at placement, the integrator can add the following after registration in `SlimefunBlocks.resolve`, using its dimension/position key: `if ("CARGO_NODE_INPUT".equals(p.sfId()) || "CARGO_NODE_OUTPUT_ADVANCED".equals(p.sfId())) storage.machineState("cargo:" + key).putString("filter_type", "whitelist");`.
+Existing registrations cover the Java behavior changes. No startup or mixin additions. The extracted item table still needs the sixteen `ENDER_<type>_TALISMAN` entries (plus research membership in `ender_talismans`) generated or added by the integrator; adding them inside this worker's JSON-only additive-annotation scope would require inventing full item/model entries.

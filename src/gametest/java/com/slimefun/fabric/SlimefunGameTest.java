@@ -297,6 +297,8 @@ public final class SlimefunGameTest {
         reg.accept(inNode, "CARGO_NODE_INPUT");
         reg.accept(outNode, "CARGO_NODE_OUTPUT");
         reg.accept(manager, "CARGO_MANAGER");
+        String inputKey = dim + ";" + inNode.getX() + ";" + inNode.getY() + ";" + inNode.getZ();
+        storage.machineState("cargo:" + inputKey).putString("filter_type", "blacklist");
 
         String managerKey = dim + ";" + manager.getX() + ";" + manager.getY() + ";" + manager.getZ();
         com.slimefun.fabric.cargo.CargoNet.tickManager(storage, player.level().getServer(), managerKey);
@@ -3098,5 +3100,349 @@ public final class SlimefunGameTest {
         state.putBoolean("paused", false);
         return key;
     }
+
+
+    private static BlockPos coreauditCargoTerminus(GameTestHelper helper, BlockPos manager,
+            net.minecraft.core.Direction dir, int nodeDistance,
+            net.minecraft.world.level.block.state.BlockState containerState, String nodeId) {
+        var level = helper.getLevel();
+        BlockPos node = manager.relative(dir, nodeDistance);
+        BlockPos container = manager.relative(dir, nodeDistance + 1);
+        level.setBlockAndUpdate(container, containerState);
+        level.setBlockAndUpdate(node, Blocks.PLAYER_WALL_HEAD.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,
+                        dir.getOpposite()));
+        coreauditPlace(helper, node, nodeId);
+        return container;
+    }
+
+    private static net.minecraft.nbt.CompoundTag coreauditCargoState(GameTestHelper helper, BlockPos node) {
+        var level = helper.getLevel();
+        String key = level.dimension().identifier().toString() + ";" + node.getX()
+                + ";" + node.getY() + ";" + node.getZ();
+        return SlimefunStorage.get(level.getServer()).machineState("cargo:" + key);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoFurnaceInputSlotRanges(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos sourcePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos furnacePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.FURNACE.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        var source = (net.minecraft.world.Container) level.getBlockEntity(sourcePos);
+        var furnace = (net.minecraft.world.Container) level.getBlockEntity(furnacePos);
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+
+        source.setItem(0, new ItemStack(Items.COBBLESTONE));
+        route.run();
+        helper.assertTrue(furnace.isEmpty(),
+                "a newly placed filtered input defaults to upstream's empty whitelist");
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        route.run();
+        helper.assertTrue(furnace.getItem(0).is(Items.COBBLESTONE),
+                "non-fuel items enter furnace input slot 0");
+        furnace.clearContent();
+
+        source.setItem(0, new ItemStack(Items.COAL));
+        route.run();
+        helper.assertTrue(furnace.getItem(1).is(Items.COAL),
+                "fuel that is not lazily smeltable enters furnace fuel slot 1");
+        furnace.clearContent();
+
+        source.setItem(0, new ItemStack(Items.OAK_LOG));
+        route.run();
+        helper.assertTrue(furnace.getItem(0).is(Items.OAK_LOG),
+                "logs are upstream's lazy smeltable fuel and prefer furnace input slot 0");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoBrewingInputSlotRanges(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos sourcePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos standPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.BREWING_STAND.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        var source = (net.minecraft.world.Container) level.getBlockEntity(sourcePos);
+        var stand = (net.minecraft.world.Container) level.getBlockEntity(standPos);
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+
+        source.setItem(0, new ItemStack(Items.POTION));
+        route.run();
+        helper.assertTrue(stand.getItem(0).is(Items.POTION), "potions enter bottle slot 0");
+        source.setItem(0, new ItemStack(Items.NETHER_WART));
+        route.run();
+        helper.assertTrue(stand.getItem(3).is(Items.NETHER_WART), "ingredients enter slot 3");
+        source.setItem(0, new ItemStack(Items.BLAZE_POWDER));
+        route.run();
+        helper.assertTrue(stand.getItem(4).is(Items.BLAZE_POWDER), "blaze powder enters fuel slot 4");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoMachineOutputSlotRanges(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos machinePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.FURNACE.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos chestPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        var machine = (net.minecraft.world.Container) level.getBlockEntity(machinePos);
+        var chest = (net.minecraft.world.Container) level.getBlockEntity(chestPos);
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+
+        machine.setItem(0, new ItemStack(Items.IRON_ORE));
+        machine.setItem(1, new ItemStack(Items.COAL));
+        route.run();
+        helper.assertTrue(chest.isEmpty(), "furnace input and fuel slots are not withdrawable");
+        machine.setItem(2, new ItemStack(Items.IRON_INGOT));
+        route.run();
+        helper.assertTrue(chest.getItem(0).is(Items.IRON_INGOT), "furnace result slot 2 is withdrawable");
+
+        level.setBlockAndUpdate(machinePos, Blocks.BREWING_STAND.defaultBlockState());
+        machine = (net.minecraft.world.Container) level.getBlockEntity(machinePos);
+        machine.setItem(3, new ItemStack(Items.NETHER_WART));
+        machine.setItem(4, new ItemStack(Items.BLAZE_POWDER));
+        int before = chest.getItem(0).getCount();
+        route.run();
+        helper.assertTrue(chest.getItem(0).getCount() == before && chest.getItem(1).isEmpty(),
+                "brewing ingredient and fuel slots are not withdrawable");
+        machine.setItem(0, new ItemStack(Items.POTION));
+        route.run();
+        helper.assertTrue(chest.getItem(1).is(Items.POTION), "brewing bottle slots 0-2 are withdrawable");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoInsertStopsAfterFirstPartialMerge(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos sourcePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos chestPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        var source = (net.minecraft.world.Container) level.getBlockEntity(sourcePos);
+        var chest = (net.minecraft.world.Container) level.getBlockEntity(chestPos);
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        chest.setItem(0, new ItemStack(Items.DIAMOND, 63));
+        chest.setItem(1, new ItemStack(Items.DIAMOND, 10));
+        source.setItem(0, new ItemStack(Items.DIAMOND, 2));
+
+        com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        helper.assertTrue(chest.getItem(0).getCount() == 64, "first partial stack is topped off");
+        helper.assertTrue(chest.getItem(1).getCount() == 10,
+                "upstream returns overflow immediately instead of filling later matching stacks");
+        helper.assertTrue(source.getItem(0).getCount() == 1,
+                "unrouted overflow is restored to the original input slot");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoRoundRobinIgnoresPartialInsertion(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos sourcePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos firstPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        BlockPos secondPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 4,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        BlockPos inputNode = center.west(2);
+        String inputKey = level.dimension().identifier().toString() + ";" + inputNode.getX()
+                + ";" + inputNode.getY() + ";" + inputNode.getZ();
+        var inputState = storage.machineState("cargo:" + inputKey);
+        inputState.putString("filter_type", "blacklist");
+        inputState.putBoolean("round_robin", true);
+        inputState.putInt("rr_index", 1);
+        var source = (net.minecraft.world.Container) level.getBlockEntity(sourcePos);
+        var first = (net.minecraft.world.Container) level.getBlockEntity(firstPos);
+        var second = (net.minecraft.world.Container) level.getBlockEntity(secondPos);
+        source.setItem(0, new ItemStack(Items.DIAMOND, 3));
+        first.setItem(0, new ItemStack(Items.DIAMOND, 63));
+        second.setItem(0, new ItemStack(Items.DIAMOND, 63));
+
+        com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        helper.assertTrue(first.getItem(0).getCount() == 64 && second.getItem(0).getCount() == 64,
+                "both partial outputs accept one diamond");
+        helper.assertTrue(source.getItem(0).getCount() == 1, "the final partial remainder returns to the source");
+        helper.assertTrue(inputState.getIntOr("rr_index", -1) == 1,
+                "round-robin must not advance when no output accepted the complete stack");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoInsertsIntoElectricMachineInputs(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos sourcePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos machinePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.STONE.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        String machineKey = coreauditPlace(helper, machinePos, "ELECTRIC_FURNACE");
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        var source = (net.minecraft.world.Container) level.getBlockEntity(sourcePos);
+        source.setItem(0, new ItemStack(Items.COBBLESTONE));
+
+        com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        var in = storage.machineState(machineKey).getListOrEmpty("in");
+        helper.assertTrue(!in.isEmpty() && com.slimefun.fabric.electric.Electric.decodeStack(
+                in.getCompoundOrEmpty(0)).is(Items.COBBLESTONE),
+                "cargo insertion must use the electric machine input slots");
+        helper.assertTrue(storage.machineState(machineKey).getListOrEmpty("out").isEmpty(),
+                "machine output slots must not accept inserted cargo");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoWithdrawsElectricMachineOutputs(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos machinePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.STONE.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos chestPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        String machineKey = coreauditPlace(helper, machinePos, "ELECTRIC_FURNACE");
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        var chest = (net.minecraft.world.Container) level.getBlockEntity(chestPos);
+        var input = new net.minecraft.nbt.ListTag();
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COBBLESTONE)));
+        storage.machineState(machineKey).put("in", input);
+        var output = new net.minecraft.nbt.ListTag();
+        output.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.IRON_INGOT)));
+        storage.machineState(machineKey).put("out", output);
+
+        com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        helper.assertTrue(chest.getItem(0).is(Items.IRON_INGOT),
+                "cargo withdrawal must use the electric machine output slots");
+        helper.assertTrue(com.slimefun.fabric.electric.Electric.decodeStack(
+                storage.machineState(machineKey).getListOrEmpty("in").getCompoundOrEmpty(0)).is(Items.COBBLESTONE),
+                "machine input slots must not be withdrawn");
+        helper.succeed();
+    }
+
+
+
+    @GameTest(maxTicks = 30)
+    public void coreauditAltarCreativePedestalDoesNotConsume(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        Researches.unlockAll(player);
+        BlockPos pedestal = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(pedestal, Blocks.DISPENSER.defaultBlockState());
+        coreauditPlace(helper, pedestal, "ANCIENT_PEDESTAL");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND));
+
+        var interaction = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(player, level,
+                net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(pedestal), net.minecraft.core.Direction.UP,
+                        pedestal, false));
+
+        helper.assertTrue(interaction != net.minecraft.world.InteractionResult.PASS,
+                "pedestal interaction must be handled");
+        helper.assertTrue(player.getMainHandItem().getCount() == 1,
+                "creative placement must leave the original item in hand");
+        String dim = level.dimension().identifier().toString();
+        helper.assertTrue(SlimefunStorage.get(level.getServer())
+                .pedestalItem(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ()).is(Items.DIAMOND),
+                "creative placement still puts a copy onto the pedestal");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditEnergyConnectsAcrossGaps(GameTestHelper helper) {
+        // Upstream Network scan: a terminus within distance 7 along an axis joins
+        // the regulator's network even with air in between.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        String gen = coreauditPlace(helper, center.west(3), "COAL_GENERATOR");
+        String machine = coreauditPlace(helper, center.east(3), "ELECTRIC_FURNACE");
+        storage.machineState(gen).putInt("fuelLeft", 1);
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+
+        helper.assertTrue(storage.charge(machine) == 8,
+                "generator and machine join the network across air gaps within scan range");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditEnergyCapacitorPropagatesTerminusDoesNot(GameTestHelper helper) {
+        // Capacitors are upstream CONNECTORs: the machine chained behind the
+        // capacitor joins the network even though it is out of the regulator's
+        // own scan range. A machine chained behind a generator (a terminus) does not.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        // Off-axis layout: both machines are diagonal from the regulator, so only
+        // propagation through the capacitor (or generator) could ever reach them.
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        String cap = coreauditPlace(helper, center.west(3), "SMALL_CAPACITOR");
+        String machine = coreauditPlace(helper, center.west(3).south(1), "ELECTRIC_FURNACE");
+        storage.setCharge(cap, 64);
+        String gen = coreauditPlace(helper, center.east(3), "COAL_GENERATOR");
+        String stranded = coreauditPlace(helper, center.east(3).south(1), "ELECTRIC_FURNACE_2");
+        storage.machineState(gen).putInt("fuelLeft", 1);
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+
+        helper.assertTrue(storage.charge(machine) > 0,
+                "capacitors propagate the network scan like upstream connectors");
+        helper.assertTrue(storage.charge(stranded) == 0,
+                "generators are upstream termini and must not extend the network");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditGpsTransmitterBuffersChargeAndCountsComplexity(GameTestHelper helper) {
+        // SF4 GPSTransmitter: capacity 4<<(2*tier) lets the transmitter buffer
+        // network charge; powered transmitters count toward network complexity.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        String gen = coreauditPlace(helper, center.west(), "COAL_GENERATOR");
+        BlockPos transmitterPos = center.east();
+        String transmitter = coreauditPlace(helper, transmitterPos, "GPS_TRANSMITTER_2");
+        java.util.UUID owner = java.util.UUID.randomUUID();
+        String dim = helper.getLevel().dimension().identifier().toString();
+        storage.putBlockOwner(dim, transmitterPos.getX(), transmitterPos.getY(), transmitterPos.getZ(),
+                owner.toString());
+        storage.machineState(gen).putInt("fuelLeft", 1);
+
+        helper.assertTrue(com.slimefun.fabric.gps.Gps.complexity(storage, owner) == 0,
+                "unpowered transmitters must not count toward network complexity");
+        com.slimefun.fabric.electric.Electric.tick(server);
+
+        helper.assertTrue(storage.machineState(transmitter).getBooleanOr("powered", false),
+                "a transmitter with sufficient buffered charge powers on");
+        helper.assertTrue(com.slimefun.fabric.gps.Gps.complexity(storage, owner) >= 100,
+                "a powered tier-2 transmitter contributes 4y+100 complexity");
+        helper.assertTrue(storage.charge(transmitter)
+                == 8 - com.slimefun.fabric.electric.Electric.machine("GPS_TRANSMITTER_2").energy(),
+                "powering the transmitter consumes its per-tick energy");
+        helper.succeed();
+    }
+
 
 }

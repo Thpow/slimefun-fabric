@@ -65,8 +65,17 @@ public final class Electric {
         JsonObject e = SlimefunData.electric;
         for (var en : e.getAsJsonObject("machineConfig").entrySet()) {
             JsonObject c = en.getValue().getAsJsonObject();
+            int capacity = c.get("capacity").getAsInt();
+            if ("GPSTransmitter".equals(c.get("class").getAsString()) && capacity == 0) {
+                // SF4 GPSTransmitter: capacity 4 << (2*tier) — 16/64/256/1024. The
+                // data table carries 0, which would leave transmitters permanently
+                // unpowered because no charge can ever buffer.
+                String tail = en.getKey().substring("GPS_TRANSMITTER".length());
+                int tier = tail.isEmpty() ? 1 : Integer.parseInt(tail.substring(1));
+                capacity = 4 << (2 * tier);
+            }
             MACHINES.put(en.getKey(), new MachineCfg(
-                    c.get("capacity").getAsInt(),
+                    capacity,
                     c.get("energy").getAsInt(),
                     c.get("speed").getAsInt(),
                     c.get("class").getAsString()));
@@ -291,7 +300,10 @@ public final class Electric {
             return;
         }
 
-        // Partition positions into networks via 6-adjacency.
+        // SF4 Network.discoverNeighbors: networks are rooted at regulators and
+        // discovered by scanning distances 1..RANGE+1 (energy RANGE=6) along all six
+        // axes. Regulators, connectors, and capacitors propagate; generators and
+        // machines are termini that join the network but do not extend it.
         Map<String, Set<String>> byDim = new HashMap<>();
         for (String key : electric.keySet()) {
             byDim.computeIfAbsent(key.substring(0, key.indexOf(';')), k -> new HashSet<>()).add(key);
@@ -300,10 +312,14 @@ public final class Electric {
         List<Net> nets = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (var dimEntry : byDim.entrySet()) {
-            for (String start : dimEntry.getValue()) {
-                if (!seen.add(start)) {
+            List<String> regulators = dimEntry.getValue().stream()
+                    .filter(k -> "ENERGY_REGULATOR".equals(electric.get(k)))
+                    .sorted().toList();
+            for (String start : regulators) {
+                if (seen.contains(start)) {
                     continue;
                 }
+                seen.add(start);
                 List<String> net = new ArrayList<>();
                 Deque<String> queue = new ArrayDeque<>(List.of(start));
                 while (!queue.isEmpty()) {
@@ -312,18 +328,25 @@ public final class Electric {
                     }
                     String cur = queue.poll();
                     net.add(cur);
-                    for (String adj : neighbors(cur)) {
-                        if (electric.containsKey(adj) && seen.add(adj)) {
-                            queue.add(adj);
+                    String id = electric.get(cur);
+                    boolean propagates = "ENERGY_REGULATOR".equals(id)
+                            || "ENERGY_CONNECTOR".equals(id)
+                            || CAPACITORS.containsKey(id);
+                    if (!propagates) {
+                        continue; // terminus: joins the network but does not extend it
+                    }
+                    for (String scanned : scanAxes(cur)) {
+                        if (electric.containsKey(scanned) && seen.add(scanned)) {
+                            queue.add(scanned);
                         }
                     }
                 }
                 List<String> caps = new ArrayList<>(), gens = new ArrayList<>(), cons = new ArrayList<>();
-                for (String p : net) {
-                    String id = electric.get(p);
-                    if (CAPACITORS.containsKey(id)) caps.add(p);
-                    if (GENERATORS.containsKey(id)) gens.add(p);
-                    if (MACHINES.containsKey(id)) cons.add(p);
+                for (String pos : net) {
+                    String pid = electric.get(pos);
+                    if (CAPACITORS.containsKey(pid)) caps.add(pos);
+                    if (GENERATORS.containsKey(pid)) gens.add(pos);
+                    if (MACHINES.containsKey(pid)) cons.add(pos);
                 }
                 nets.add(new Net(net, caps, gens, cons));
             }
@@ -332,6 +355,22 @@ public final class Electric {
         for (Net net : nets) {
             tickNet(server, storage, electric, net);
         }
+    }
+
+    private static final int ENERGY_SCAN_MAX = 7; // upstream RANGE(6) + 1
+
+    /** Every position at distance 1..7 along the six axes, like upstream's scan. */
+    private static List<String> scanAxes(String key) {
+        String dim = key.substring(0, key.indexOf(';'));
+        BlockPos base = blockPos(key);
+        List<String> out = new ArrayList<>();
+        for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
+            for (int i = 1; i <= ENERGY_SCAN_MAX; i++) {
+                BlockPos np = base.relative(dir, i);
+                out.add(dim + ";" + np.getX() + ";" + np.getY() + ";" + np.getZ());
+            }
+        }
+        return out;
     }
 
     private static void tickNet(MinecraftServer server, SlimefunStorage storage,
@@ -691,19 +730,6 @@ public final class Electric {
     }
 
     // ---------------- helpers ----------------
-
-    private static String[] neighbors(String key) {
-        int s = key.indexOf(';');
-        String dim = key.substring(0, s);
-        String[] p = key.substring(s + 1).split(";");
-        int x = Integer.parseInt(p[0]), y = Integer.parseInt(p[1]), z = Integer.parseInt(p[2]);
-        String[] out = new String[6];
-        int[][] d = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-        for (int i = 0; i < 6; i++) {
-            out[i] = dim + ";" + (x + d[i][0]) + ";" + (y + d[i][1]) + ";" + (z + d[i][2]);
-        }
-        return out;
-    }
 
     public static BlockPos blockPos(String key) {
         String[] p = key.substring(key.indexOf(';') + 1).split(";");
