@@ -1,5 +1,8 @@
 package com.slimefun.fabric.cargo;
 
+import com.slimefun.fabric.SupremeMobTechMenu;
+import com.slimefun.fabric.electric.MachineMenu;
+
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
@@ -305,26 +308,22 @@ public final class CargoNet {
         int srcSlot = -1;
         ItemStack moving = ItemStack.EMPTY;
         CompoundTag machineState = null;
+        var sourceKind = SupremeMobTechMenu.kindOf(attachedMachineId);
         if (srcIsMachine) {
             machineState = storage.machineState(machineKey);
-            for (net.minecraft.nbt.Tag t : machineState.getListOrEmpty("out")) {
-                ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(
-                        t.asCompound().orElse(new CompoundTag()));
+            var outList = machineState.getListOrEmpty("out");
+            int limit = sourceKind == null ? outList.size()
+                    : Math.min(outList.size(), MachineMenu.outputSlotsFor(attachedMachineId));
+            for (int i = 0; i < limit; i++) {
+                ItemStack s = Electric.decodeStack(outList.getCompoundOrEmpty(i));
                 if (!s.isEmpty() && passesFilter(storage, inputKey, s)) {
+                    srcSlot = i;
                     moving = s.copy();
                     break;
                 }
             }
             if (!moving.isEmpty()) {
-                // remove the withdrawn stack from the machine outputs
-                var outList = machineState.getListOrEmpty("out");
-                for (int i = 0; i < outList.size(); i++) {
-                    ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(outList.getCompoundOrEmpty(i));
-                    if (!s.isEmpty() && net.minecraft.world.item.ItemStack.isSameItemSameComponents(s, moving)) {
-                        com.slimefun.fabric.electric.Electric.writeSlot(outList, i, ItemStack.EMPTY);
-                        break;
-                    }
-                }
+                Electric.writeSlot(outList, srcSlot, ItemStack.EMPTY);
                 machineState.put("out", outList);
                 storage.touchMachines();
             }
@@ -390,9 +389,10 @@ public final class CargoNet {
                 String mkey = level.dimension().identifier().toString() + ";" + outPos.getX()
                         + ";" + outPos.getY() + ";" + outPos.getZ();
                 CompoundTag ms = storage.machineState(mkey);
-                int cap = com.slimefun.fabric.electric.MachineMenu.inputSlotsFor(attachedId);
                 int before = moving.getCount();
-                moving = com.slimefun.fabric.electric.Electric.insertIntoMachine(ms, moving, cap);
+                var kind = SupremeMobTechMenu.kindOf(attachedId);
+                moving = kind == null ? Electric.insertIntoMachine(ms, moving, MachineMenu.inputSlotsFor(attachedId))
+                        : SupremeMobTechMenu.insertInput(ms, kind, moving);
                 storage.touchMachines();
                 if (moving.getCount() < before) {
                     consumedAt = i;
@@ -414,7 +414,8 @@ public final class CargoNet {
         // target (ItemSpawnReason.CARGO_OVERFLOW, delete-excess-items=false).
         ItemStack back;
         if (srcIsMachine && machineState != null) {
-            back = com.slimefun.fabric.electric.Electric.insertIntoMachineList(machineState, "out", moving, 6);
+            int limit = sourceKind == null ? 6 : MachineMenu.outputSlotsFor(attachedMachineId);
+            back = Electric.insertIntoMachineList(machineState, "out", moving, limit);
             storage.touchMachines();
         } else {
             back = insert(src, moving, false);

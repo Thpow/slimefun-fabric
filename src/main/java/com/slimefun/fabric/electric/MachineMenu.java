@@ -1,5 +1,7 @@
 package com.slimefun.fabric.electric;
 
+import com.slimefun.fabric.SupremeMobTechMenu;
+
 import com.slimefun.fabric.SlimefunStorage;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -48,7 +50,13 @@ public final class MachineMenu extends AbstractContainerMenu {
     /** Number of input slots the machine's menu layout exposes — cargo insertion
      *  uses it as the capacity bound for machine input inventories. */
     public static int inputSlotsFor(String id) {
-        return layoutFor(id).inputs.length;
+        var kind = SupremeMobTechMenu.kindOf(id);
+        return kind == null ? layoutFor(id).inputs.length : SupremeMobTechMenu.inputCount(kind);
+    }
+
+    public static int outputSlotsFor(String id) {
+        var kind = SupremeMobTechMenu.kindOf(id);
+        return kind == null ? layoutFor(id).outputs.length : SupremeMobTechMenu.outputCount(kind);
     }
 
     private static Layout layoutFor(String id) {

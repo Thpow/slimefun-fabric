@@ -306,6 +306,10 @@ public final class SlimefunItems {
             }
             stack.set(DataComponents.ENCHANTMENTS, mutable.toImmutable());
         }
+        if (id.startsWith("SUPREME_")) {
+            SupremeMobTechCards.normalizeMobTech(stack);
+            SupremeGearAbilities.normalizeGear(stack);
+        }
         return stack;
     }
 

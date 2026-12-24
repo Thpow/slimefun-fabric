@@ -1,5 +1,8 @@
 package com.slimefun.fabric.electric;
 
+import com.slimefun.fabric.SupremeMobTechCards;
+import com.slimefun.fabric.SupremeMobTechMenu;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.slimefun.fabric.SlimefunData;
@@ -292,7 +295,7 @@ public final class Electric {
         ListTag inv = state.getListOrEmpty(listKey);
         ItemStack rest = stack.copy();
         // merge pass
-        for (int i = 0; i < inv.size() && !rest.isEmpty(); i++) {
+        for (int i = 0; i < Math.min(inv.size(), maxSlots) && !rest.isEmpty(); i++) {
             ItemStack cur = decodeStack(inv.getCompoundOrEmpty(i));
             if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, rest)
                     && cur.getCount() < cur.getMaxStackSize()) {
@@ -371,7 +374,7 @@ public final class Electric {
                 } else if (id.equals("UU_CRAFTER")) {
                     com.slimefun.fabric.LitexUUCrafter.open(
                             (net.minecraft.server.level.ServerPlayer) player, level, hit.getBlockPos());
-                } else {
+                } else if (!SupremeMobTechMenu.openForMachine(player, key, id, title)) {
                     MachineMenu.open(player, key, title);
                 }
                 return net.minecraft.world.InteractionResult.FAIL;
@@ -560,7 +563,10 @@ public final class Electric {
             remaining -= transfer;
             charge += transfer;
             if (transfer > 0) storage.setCharge(pos, charge);
-            if (charge < cfg.energy()) {
+            boolean mobTech = SupremeMobTechCards.isSupremeMachine(registered);
+            CompoundTag state = mobTech ? storage.machineState(pos) : null;
+            int energy = mobTech ? SupremeMobTechCards.energyUse(registered, state, cfg.energy()) : cfg.energy();
+            if (charge < energy && (!mobTech || SupremeMobTechCards.requiresPower(registered, state))) {
                 storage.machineState(pos).putBoolean("powered", false);
                 continue; // stalled
             }
@@ -582,7 +588,7 @@ public final class Electric {
             }
             long t0 = System.nanoTime();
             if (tickMachine(storage, level, pos, electric.get(pos), cfg)) {
-                storage.setCharge(pos, charge - cfg.energy());
+                storage.setCharge(pos, charge - energy);
             }
             TICK_TIMINGS.merge(electric.get(pos), System.nanoTime() - t0, Long::sum);
         }
@@ -1039,7 +1045,8 @@ public final class Electric {
         // MaterialGenerator passive recipes in data are guide displays — upstream
         // generates speed items PER SLIMEFUN TICK, not count-1 per recipe cycle,
         // so the recipe engine must not intercept them.
-        if ("ZotOverloader".equals(cls) || cls.startsWith("MaterialGenerator")
+        if (SupremeMobTechCards.isSupremeMachine(id)
+                || "ZotOverloader".equals(cls) || cls.startsWith("MaterialGenerator")
                 // ClayTech water pump: the typed bucket->water_bucket recipe in data
                 // is the guide display of the hardcoded upstream MachineRecipe(5,...) —
                 // the special must run instead (facing check + source drain)

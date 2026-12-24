@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,6 +21,9 @@ import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,9 +35,7 @@ import net.minecraft.world.phys.AABB;
  *
  * <p>Upstream references: {@code MobCollectorTools}, {@code MobTechCollector},
  * {@code TechGenerator}, {@code SetupSimpleCard}, and {@code SetupAdvancedCard}.
- * The machine methods operate on the standard electric-machine {@code in/out}
- * state so they can be called from the shared electric tick when wired by the
- * integrator. Card inputs are catalysts and are never consumed.
+ * Machine inventories use the standard electric-machine {@code in/out} state.
  */
 public final class SupremeMobTechCards implements ModInitializer {
 
@@ -154,6 +156,14 @@ public final class SupremeMobTechCards implements ModInitializer {
         registered = true;
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
                 captureWithTool(player, level, hand, entity));
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % 20 != 0) return;
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                    normalizeMobTech(player.getInventory().getItem(i));
+                }
+            }
+        });
     }
 
     // ------------------------------------------------------------------
@@ -193,11 +203,22 @@ public final class SupremeMobTechCards implements ModInitializer {
             return InteractionResult.PASS;
         }
         ItemStack drop = SlimefunItems.stack(simpleId);
-        level.addFreshEntity(new ItemEntity(level, entity.getX(), entity.getY() + 0.25,
-                entity.getZ(), drop));
+        normalizeMobTech(drop);
+        // World#dropItemNaturally only randomizes the spawn position (it does
+        // not add random velocity): +/-0.25 horizontally and +/-0.25 minus
+        // half the item entity height vertically, then applies the default
+        // ten-tick pickup delay.
+        double xs = net.minecraft.util.Mth.nextDouble(level.getRandom(), -0.25, 0.25);
+        double ys = net.minecraft.util.Mth.nextDouble(level.getRandom(), -0.25, 0.25)
+                - net.minecraft.world.entity.EntityTypes.ITEM.getHeight() / 2.0;
+        double zs = net.minecraft.util.Mth.nextDouble(level.getRandom(), -0.25, 0.25);
+        ItemEntity dropped = new ItemEntity(level, entity.getX() + xs, entity.getY() + ys,
+                entity.getZ() + zs, drop);
+        dropped.setDefaultPickUpDelay();
+        level.addFreshEntity(dropped);
         entity.discard();
-        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.ANVIL_FALL,
-                net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
+        // Upstream uses Player#playSound: only the collecting player hears it.
+        SupremeGearAbilities.playSound((ServerPlayer) player, net.minecraft.sounds.SoundEvents.ANVIL_FALL);
         return InteractionResult.CONSUME;
     }
 
@@ -209,6 +230,19 @@ public final class SupremeMobTechCards implements ModInitializer {
 
     // ------------------------------------------------------------------
     // Machine-special entry point used by the electric-machine integration.
+
+    /** True for every MobTech machine implemented by this slice. */
+    public static boolean isSupremeMachine(String id) {
+        return TECH_GENERATOR.equals(id)
+                || COLLECTOR_I.equals(id) || COLLECTOR_II.equals(id) || COLLECTOR_III.equals(id)
+                || TECH_ROBOTIC_I.equals(id) || TECH_ROBOTIC_II.equals(id) || TECH_ROBOTIC_III.equals(id);
+    }
+
+
+    /** Power draw for integration; only TechGenerator is modifier-dependent. */
+    public static int energyUse(String id, CompoundTag state, int baseConsumption) {
+        return TECH_GENERATOR.equals(id) ? generatorEnergyUse(state, baseConsumption) : baseConsumption;
+    }
 
     /** Returns true while work is being done and this machine tick should draw power. */
     public static boolean tickMachine(ServerLevel level, String pos, String id, CompoundTag state) {
@@ -224,45 +258,78 @@ public final class SupremeMobTechCards implements ModInitializer {
         return false;
     }
 
+    public static boolean requiresPower(String id, CompoundTag state) {
+        return switch (SupremeMobTechMenu.kindOf(id)) {
+            case MOB_COLLECTOR -> !state.getStringOr("supreme_collect_type", "").isEmpty();
+            case TECH_ROBOTIC -> !state.getCompoundOrEmpty("supreme_robotic_output").isEmpty()
+                    && state.getIntOr("supreme_robotic_progress", 120) > 0;
+            case TECH_GENERATOR -> {
+                String active = state.getStringOr("supreme_card_output", "");
+                yield !active.isEmpty() && state.getIntOr("supreme_card_progress", GENERATOR_TICKS) > 0
+                        && active.equals(CARD_OUTPUTS.get(SlimefunItems.idOf(input(state, 0))));
+            }
+        };
+    }
+
     // ------------------------------------------------------------------
     // MobTechCollector machines
 
-    /** MobTechCollector: Empty MobTech + matching nearby mob, 15 seconds. */
+    /** GenericMachine takes a second capsule on its first powered tick. */
     public static boolean tickCollector(ServerLevel level, String pos, String id, CompoundTag state) {
         String active = state.getStringOr("supreme_collect_type", "");
         if (active.isEmpty()) {
-            int inputSlot = findInput(state, EMPTY_MOBTECH);
-            if (inputSlot < 0) {
+            ItemStack capsule = input(state, 0);
+            if (!EMPTY_MOBTECH.equals(SlimefunItems.idOf(capsule))) {
                 return false;
             }
-            Entity victim = findCollectible(level, Electric.blockPos(pos), collectorRange(id));
-            if (victim == null) {
-                return false;
+            BlockPos center = Electric.blockPos(pos);
+            int range = collectorRange(id);
+            AABB scan = new AABB(center.getX() - range, center.getY() - range, center.getZ() - range,
+                    center.getX() + range, center.getY() + range, center.getZ() + range);
+            for (var type : List.of(EntityTypes.BEE, EntityTypes.IRON_GOLEM, EntityTypes.ZOMBIE)) {
+                String outputId = type == EntityTypes.BEE ? "SUPREME_SIMPLE_BEE"
+                        : type == EntityTypes.IRON_GOLEM ? "SUPREME_SIMPLE_GOLEM" : "SUPREME_SIMPLE_ZOMBIE";
+                if (!canPushOutput(state, collectorOutput(outputId), 36)) {
+                    continue;
+                }
+                var mobs = level.getEntitiesOfClass(LivingEntity.class, scan, mob -> matchesCollector(type, mob));
+                if (mobs.isEmpty()) {
+                    continue;
+                }
+                mobs.forEach(Entity::discard);
+                capsule.shrink(1);
+                input(state, 0, capsule);
+                state.putString("supreme_collect_type", outputId);
+                state.putInt("supreme_collect_progress", COLLECTOR_TICKS);
+                break;
             }
-            ItemStack input = input(state, inputSlot);
-            input.shrink(1);
-            input(state, inputSlot, input);
-            victim.discard();
-            state.putString("supreme_collect_type", simpleIdFor(victim));
-            state.putInt("supreme_collect_progress", 0);
-            return false; // upstream consumes power only once processing starts
+            return false;
         }
 
-        int progress = state.getIntOr("supreme_collect_progress", 0) + 1;
-        if (progress < COLLECTOR_TICKS) {
-            state.putInt("supreme_collect_progress", progress);
-            state.putInt("progress", progress);
-            state.putInt("progress_max", COLLECTOR_TICKS);
+        int remaining = state.getIntOr("supreme_collect_progress", COLLECTOR_TICKS);
+        if (remaining <= 0) {
+            ItemStack output = collectorOutput(active);
+            if (canPushOutput(state, output, 36)) {
+                pushOutput(state, output, 36);
+                clearCollector(state);
+            }
             return true;
         }
-        ItemStack output = SlimefunItems.stack(active);
-        if (!pushOutput(state, output)) {
-            state.putInt("supreme_collect_progress", COLLECTOR_TICKS);
-            return true; // output full: upstream keeps the powered process alive
+
+        if (remaining == COLLECTOR_TICKS) {
+            ItemStack capsule = input(state, 0);
+            if (!EMPTY_MOBTECH.equals(SlimefunItems.idOf(capsule))) {
+                clearCollector(state);
+                return true;
+            }
+            capsule.shrink(1);
+            input(state, 0, capsule);
         }
-        state.remove("supreme_collect_type");
-        state.putInt("supreme_collect_progress", 0);
-        state.putInt("progress", 0);
+
+        remaining = Math.max(0, remaining - 1);
+        state.putInt("supreme_collect_progress", remaining);
+        state.putInt("progress", COLLECTOR_TICKS - remaining);
+        state.putInt("progress_max", COLLECTOR_TICKS);
         return true;
     }
 
@@ -270,21 +337,21 @@ public final class SupremeMobTechCards implements ModInitializer {
         return COLLECTOR_III.equals(id) ? 9 : COLLECTOR_II.equals(id) ? 6 : 3;
     }
 
-    private static Entity findCollectible(ServerLevel level, BlockPos center, int range) {
-        AABB box = new AABB(center).inflate(range);
-        List<Entity> entities = level.getEntities((Entity) null, box,
-                e -> e instanceof Bee || e instanceof IronGolem || e instanceof Zombie);
-        return entities.isEmpty() ? null : entities.get(0);
+    private static boolean matchesCollector(EntityType<?> type, LivingEntity mob) {
+        return type == EntityTypes.BEE ? mob instanceof Bee
+                : type == EntityTypes.IRON_GOLEM ? mob instanceof IronGolem : mob instanceof Zombie;
     }
 
-    private static String simpleIdFor(Entity entity) {
-        if (entity instanceof Bee) {
-            return "SUPREME_SIMPLE_BEE";
-        }
-        if (entity instanceof IronGolem) {
-            return "SUPREME_SIMPLE_GOLEM";
-        }
-        return "SUPREME_SIMPLE_ZOMBIE";
+    private static ItemStack collectorOutput(String id) {
+        ItemStack output = SlimefunItems.stack(id);
+        normalizeMobTech(output);
+        return output;
+    }
+
+    private static void clearCollector(CompoundTag state) {
+        state.remove("supreme_collect_type");
+        state.remove("supreme_collect_progress");
+        state.putInt("progress", 0);
     }
 
     // ------------------------------------------------------------------
@@ -316,20 +383,20 @@ public final class SupremeMobTechCards implements ModInitializer {
             return false; // setup tick, matching upstream
         }
 
-        int remaining = state.getIntOr("supreme_robotic_progress", 60 * 2) - 1;
-        if (remaining > 0) {
-            state.putInt("supreme_robotic_progress", remaining);
-            state.putInt("progress", 120 - remaining);
-            state.putInt("progress_max", 120);
-            return true;
+        int remaining = state.getIntOr("supreme_robotic_progress", 60 * 2);
+        if (remaining <= 0) {
+            // Completion is a separate unpowered tick upstream. pushItem is
+            // unconditional at that point; unfitting overflow is not preserved.
+            pushOutput(state, Electric.decodeStack(encodedOutput), 1);
+            state.remove("supreme_robotic_output");
+            state.putInt("supreme_robotic_progress", 0);
+            state.putInt("progress", 0);
+            return false;
         }
-        if (!pushOutput(state, Electric.decodeStack(encodedOutput))) {
-            state.putInt("supreme_robotic_progress", 1);
-            return true;
-        }
-        state.remove("supreme_robotic_output");
-        state.putInt("supreme_robotic_progress", 0);
-        state.putInt("progress", 0);
+        remaining = Math.max(0, remaining - 1);
+        state.putInt("supreme_robotic_progress", remaining);
+        state.putInt("progress", 120 - remaining);
+        state.putInt("progress_max", 120);
         return true;
     }
 
@@ -372,8 +439,14 @@ public final class SupremeMobTechCards implements ModInitializer {
 
     /** Builds an upgraded MobTech whose tier is visible in name and explanatory lore. */
     public static ItemStack buildTieredMobTech(ItemStack input, MobTechInfo info, int newTier) {
-        ItemStack out = input.copy();
-        out.setCount(1);
+        String id = SlimefunItems.idOf(input);
+        int end = id.lastIndexOf('_');
+        String family = parseTier(id.substring(end + 1)) == null ? id : id.substring(0, end);
+        String tierId = family + "_" + roman(newTier);
+        if (SlimefunItems.get(tierId) != null) {
+            return SlimefunItems.stack(tierId);
+        }
+        ItemStack out = input.copyWithCount(1);
         String baseName = out.getHoverName().getString();
         for (int tier = 9; tier >= 1; tier--) {
             String suffix = " " + roman(tier);
@@ -384,26 +457,12 @@ public final class SupremeMobTechCards implements ModInitializer {
         }
         out.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
                 net.minecraft.network.chat.Component.literal(baseName + " " + roman(newTier))
-                        .withStyle(tierColor(newTier)));
+                        .setStyle(net.minecraft.network.chat.Style.EMPTY
+                                .withColor(tierColor(newTier)).withItalic(false)));
 
-        java.util.List<net.minecraft.network.chat.Component> lore = new java.util.ArrayList<>();
-        lore.add(net.minecraft.network.chat.Component.literal(radioactivityLore(info.type()))
-                .withStyle(net.minecraft.ChatFormatting.GRAY));
-        lore.add(net.minecraft.network.chat.Component.literal(typeLore(info.type(), newTier))
-                .withStyle(net.minecraft.ChatFormatting.GRAY));
-        lore.add(net.minecraft.network.chat.Component.literal(amountLore(info.type(), newTier))
-                .withStyle(net.minecraft.ChatFormatting.GRAY));
-        lore.add(net.minecraft.network.chat.Component.literal("Supreme Component")
-                .withStyle(net.minecraft.ChatFormatting.DARK_AQUA));
         out.set(net.minecraft.core.component.DataComponents.LORE,
-                new net.minecraft.world.item.component.ItemLore(lore));
+                new net.minecraft.world.item.component.ItemLore(upstreamLore(info.type(), newTier)));
 
-        var data = out.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
-        data.putInt("mob_tech_tier", newTier);
-        data.putString("mob_tech_type", info.type().name());
-        out.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                net.minecraft.world.item.component.CustomData.of(data));
         return out;
     }
 
@@ -430,32 +489,116 @@ public final class SupremeMobTechCards implements ModInitializer {
         };
     }
 
-    private static String radioactivityLore(MobTechType type) {
+    /**
+     * Applies the intrinsic upstream MobTech display name and lore. Tiered
+     * upstream ids are flattened in this pack, so the tier remains authoritative
+     * in the visible custom name while these lore lines mirror
+     * ItemUtil.buildItemFromMobTechDTO exactly, including blank lore rows and
+     * section colors.
+     */
+    public static void normalizeMobTech(ItemStack stack) {
+        MobTechInfo info = mobTechInfo(stack);
+        if (info == null) {
+            return;
+        }
+        int tier = info.tier();
+        String baseName = stack.getHoverName().getString();
+        for (int t = 9; t >= 1; t--) {
+            String suffix = " " + roman(t);
+            if (baseName.endsWith(suffix)) {
+                baseName = baseName.substring(0, baseName.length() - suffix.length());
+                break;
+            }
+        }
+        String expectedName = info.type() == MobTechType.SIMPLE
+                ? baseName : baseName + " " + roman(tier);
+        net.minecraft.ChatFormatting nameColor = info.type() == MobTechType.SIMPLE
+                ? net.minecraft.ChatFormatting.DARK_GRAY : tierColor(tier);
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal(expectedName)
+                        .setStyle(net.minecraft.network.chat.Style.EMPTY
+                                .withColor(nameColor).withItalic(false)));
+        stack.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(upstreamLore(info.type(), tier)));
+    }
+
+    private static java.util.List<net.minecraft.network.chat.Component> upstreamLore(
+            MobTechType type, int tier) {
+        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+        lines.add(lorePart("", net.minecraft.ChatFormatting.GRAY));
+        lines.add(loreLine(
+                lorePart("☢", net.minecraft.ChatFormatting.GREEN),
+                lorePart(" Radiation level: ", net.minecraft.ChatFormatting.GRAY),
+                lorePart(radioactivityName(type), radioactivityColor(type))));
+        lines.add(typeLore(type, tier));
+        lines.add(amountLore(type, tier));
+        lines.add(lorePart("", net.minecraft.ChatFormatting.GRAY));
+        lines.add(lorePart("Supreme Component", net.minecraft.ChatFormatting.DARK_AQUA));
+        return lines;
+    }
+
+    private static net.minecraft.network.chat.Component lorePart(
+            String text, net.minecraft.ChatFormatting color) {
+        return net.minecraft.network.chat.Component.literal(text)
+                .setStyle(net.minecraft.network.chat.Style.EMPTY.withColor(color).withItalic(false));
+    }
+
+    private static net.minecraft.network.chat.Component loreLine(
+            net.minecraft.network.chat.Component... parts) {
+        var line = net.minecraft.network.chat.Component.empty();
+        for (var part : parts) {
+            line.append(part);
+        }
+        return line;
+    }
+
+    private static String radioactivityName(MobTechType type) {
         return switch (type) {
-            case MUTATION_BERSERK, MUTATION_LUCK -> "Very deadly";
-            case ROBOTIC_CLONING, ROBOTIC_ACCELERATION, ROBOTIC_EFFICIENCY -> "High";
-            default -> "Low";
+            case MUTATION_INTELLIGENCE, MUTATION_BERSERK, MUTATION_LUCK -> "VERY DEADLY";
+            case ROBOTIC_CLONING, ROBOTIC_ACCELERATION, ROBOTIC_EFFICIENCY -> "HIGH";
+            default -> "LOW";
         };
     }
 
-    private static String typeLore(MobTechType type, int tier) {
+    private static net.minecraft.ChatFormatting radioactivityColor(MobTechType type) {
         return switch (type) {
-            case MUTATION_BERSERK, ROBOTIC_ACCELERATION ->
-                    (tier + 1) + "x increase speed " + (tier + 1) + "0% increase energy";
-            case MUTATION_LUCK, ROBOTIC_CLONING ->
-                    "+" + (tier >= 9 ? 4 : tier >= 6 ? 3 : tier >= 4 ? 2 : 1) + " stack clone";
-            case MUTATION_INTELLIGENCE, ROBOTIC_EFFICIENCY -> (tier + 1) + "0% decrease energy";
-            default -> "Increases processing speed";
+            case MUTATION_INTELLIGENCE, MUTATION_BERSERK, MUTATION_LUCK ->
+                    net.minecraft.ChatFormatting.DARK_RED;
+            case ROBOTIC_CLONING, ROBOTIC_ACCELERATION, ROBOTIC_EFFICIENCY ->
+                    net.minecraft.ChatFormatting.GOLD;
+            default -> net.minecraft.ChatFormatting.YELLOW;
         };
     }
 
-    private static String amountLore(MobTechType type, int tier) {
+    private static net.minecraft.network.chat.Component typeLore(MobTechType type, int tier) {
+        String tierString = String.valueOf(tier + 1);
         return switch (type) {
+            case MUTATION_BERSERK, ROBOTIC_ACCELERATION -> loreLine(
+                    lorePart(tierString + "x ", net.minecraft.ChatFormatting.GREEN),
+                    lorePart("increase speed ", net.minecraft.ChatFormatting.GRAY),
+                    lorePart(tierString + "0%", net.minecraft.ChatFormatting.RED),
+                    lorePart(" increase energy", net.minecraft.ChatFormatting.GRAY));
+            case MUTATION_LUCK, ROBOTIC_CLONING -> loreLine(
+                    lorePart("+" + (tier >= 9 ? 4 : tier >= 6 ? 3 : tier >= 4 ? 2 : 1)
+                            + " stack", net.minecraft.ChatFormatting.GREEN),
+                    lorePart(" clone", net.minecraft.ChatFormatting.GRAY));
+            case MUTATION_INTELLIGENCE, ROBOTIC_EFFICIENCY -> loreLine(
+                    lorePart(tierString + "0% ", net.minecraft.ChatFormatting.GREEN),
+                    lorePart(" decrease energy", net.minecraft.ChatFormatting.GRAY));
+            default -> lorePart("Increases processing speed", net.minecraft.ChatFormatting.GRAY);
+        };
+    }
+
+    private static net.minecraft.network.chat.Component amountLore(MobTechType type, int tier) {
+        String value = switch (type) {
             case MUTATION_BERSERK, ROBOTIC_ACCELERATION, MUTATION_INTELLIGENCE, ROBOTIC_EFFICIENCY ->
-                    "Value process (" + (tier + 1) + " * amount stack * 0.15625)";
-            case MUTATION_LUCK, ROBOTIC_CLONING -> "Value process (64x per stack)";
-            default -> "Value process (amount stack * 0.15625)";
+                    "(" + (tier + 1) + " * amount stack * 0.15625)";
+            case MUTATION_LUCK, ROBOTIC_CLONING -> "(64x per stack)";
+            default -> "(amount stack * 0.15625)";
         };
+        return loreLine(
+                lorePart("Value process ", net.minecraft.ChatFormatting.GRAY),
+                lorePart(value, net.minecraft.ChatFormatting.YELLOW));
     }
 
     // ------------------------------------------------------------------
@@ -475,6 +618,17 @@ public final class SupremeMobTechCards implements ModInitializer {
             return false;
         }
 
+        int remaining = state.getIntOr("supreme_card_progress", GENERATOR_TICKS);
+        if (remaining <= 0) {
+            // Completion is a separate unpowered tick upstream. Notably this
+            // happens before revalidating the catalyst card.
+            produceGeneratorOutput(state, active);
+            state.remove("supreme_card_output");
+            state.putInt("supreme_card_progress", 0);
+            state.putInt("progress", 0);
+            return false;
+        }
+
         String card = SlimefunItems.idOf(input(state, 0));
         if (!active.equals(CARD_OUTPUTS.get(card))) {
             // Removing/swapping the card aborts the process upstream.
@@ -484,7 +638,6 @@ public final class SupremeMobTechCards implements ModInitializer {
             return false;
         }
 
-        int remaining = state.getIntOr("supreme_card_progress", GENERATOR_TICKS);
         int step = 1; // speed 1
         for (int slot = 1; slot <= 4; slot++) {
             ItemStack stack = input(state, slot);
@@ -504,14 +657,6 @@ public final class SupremeMobTechCards implements ModInitializer {
         state.putInt("supreme_card_progress", remaining);
         state.putInt("progress", GENERATOR_TICKS - remaining);
         state.putInt("progress_max", GENERATOR_TICKS);
-        if (remaining > 0) {
-            return true;
-        }
-
-        produceGeneratorOutput(state, active);
-        state.remove("supreme_card_output");
-        state.putInt("supreme_card_progress", 0);
-        state.putInt("progress", 0);
         return true;
     }
 
@@ -625,7 +770,11 @@ public final class SupremeMobTechCards implements ModInitializer {
             Integer parsed = parseTier(suffix);
             if (parsed != null) {
                 tier = parsed;
+                rest = rest.substring(0, last);
             }
+        }
+        if (!rest.equals("BEE") && !rest.equals("GOLEM") && !rest.equals("ZOMBIE")) {
+            return null;
         }
         return new MobTechInfo(type, tier);
     }
@@ -649,16 +798,6 @@ public final class SupremeMobTechCards implements ModInitializer {
     // ------------------------------------------------------------------
     // machineState inventory helpers (same encoding as Electric)
 
-    private static int findInput(CompoundTag state, String sfId) {
-        ListTag inv = state.getListOrEmpty("in");
-        for (int i = 0; i < inv.size(); i++) {
-            if (sfId.equals(SlimefunItems.idOf(Electric.decodeStack(inv.getCompoundOrEmpty(i))))) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
     public static ItemStack input(CompoundTag state, int slot) {
         ListTag inv = state.getListOrEmpty("in");
         return slot >= 0 && slot < inv.size()
@@ -674,27 +813,57 @@ public final class SupremeMobTechCards implements ModInitializer {
         state.put("in", inv);
     }
 
-    /** TechGenerator has ten output positions upstream; the stored state is not GUI-limited. */
+    /** TechGenerator has ten output positions upstream; callers pass the exact
+     *  collector (36) or robotic (1) output count where they differ. */
     private static boolean pushOutput(CompoundTag state, ItemStack stack) {
+        return pushOutput(state, stack, 10);
+    }
+
+    /**
+     * DirtyChestMenu.pushItem semantics: scan output positions in order, top
+     * up matching partial stacks as far as possible, and place the remaining
+     * amount in the first empty position. Callers upstream ignore the returned
+     * overflow, so a partially inserted remainder is lost when every position
+     * fills; preserving that partial insertion is important for TechGenerator.
+     */
+    private static boolean pushOutput(CompoundTag state, ItemStack stack, int slots) {
         if (stack.isEmpty()) {
             return false;
         }
         ListTag out = state.getListOrEmpty("out");
-        for (int i = 0; i < 10; i++) {
+        int remaining = stack.getCount();
+        for (int i = 0; i < slots && remaining > 0; i++) {
             ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
+            while (out.size() <= i) {
+                out.add(new CompoundTag());
+            }
             if (cur.isEmpty()) {
-                while (out.size() <= i) {
-                    out.add(new CompoundTag());
-                }
-                out.set(i, Electric.encodeStack(stack));
+                ItemStack inserted = stack.copy();
+                inserted.setCount(remaining);
+                out.set(i, Electric.encodeStack(inserted));
                 state.put("out", out);
                 return true;
             }
-            if (ItemStack.isSameItemSameComponents(cur, stack)
-                    && cur.getCount() + stack.getCount() <= cur.getMaxStackSize()) {
-                cur.grow(stack.getCount());
+            if (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() < cur.getMaxStackSize()) {
+                int moved = Math.min(remaining, cur.getMaxStackSize() - cur.getCount());
+                cur.grow(moved);
+                remaining -= moved;
                 out.set(i, Electric.encodeStack(cur));
                 state.put("out", out);
+            }
+        }
+        return remaining <= 0;
+    }
+
+    private static boolean canPushOutput(CompoundTag state, ItemStack stack, int slots) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        ListTag out = state.getListOrEmpty("out");
+        for (int i = 0; i < slots; i++) {
+            ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
+            if (cur.isEmpty() || (ItemStack.isSameItemSameComponents(cur, stack)
+                    && cur.getCount() + stack.getCount() <= cur.getMaxStackSize())) {
                 return true;
             }
         }

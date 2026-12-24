@@ -4,6 +4,8 @@ import com.slimefun.fabric.crafting.AncientAltar;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.electric.MachineMenu;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -5415,7 +5417,7 @@ public final class SlimefunGameTest {
         Researches.unlockAll(player);
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
                 SlimefunItems.stack("SUPREME_HELMET_THORNIUM"));
-        com.slimefun.fabric.item.ArmorEffects.applyWornEffects(player);
+        SupremeMechanics.applyArmor(player);
         helper.runAtTickTime(20, () -> {
             var night = player.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
             var conduit = player.getEffect(net.minecraft.world.effect.MobEffects.CONDUIT_POWER);
@@ -5441,7 +5443,7 @@ public final class SlimefunGameTest {
         Researches.unlockAll(player);
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
                 SlimefunItems.stack("SUPREME_HELMET_SUPREME"));
-        com.slimefun.fabric.item.ArmorEffects.applyWornEffects(player);
+        SupremeMechanics.applyArmor(player);
         helper.runAtTickTime(20, () -> {
             var night = player.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
             helper.assertTrue(night != null && night.getAmplifier() == 2,
@@ -5461,7 +5463,7 @@ public final class SlimefunGameTest {
         Researches.unlockAll(player);
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,
                 SlimefunItems.stack("SUPREME_BOOTS_THORNIUM"));
-        com.slimefun.fabric.item.ArmorEffects.applyWornEffects(player);
+        SupremeMechanics.applyArmor(player);
         helper.runAtTickTime(20, () -> {
             helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.DOLPHINS_GRACE),
                     "thornium boots dolphin's grace");
@@ -5571,8 +5573,16 @@ public final class SlimefunGameTest {
 
         int run(String machine, int ticks) {
             int charged = 0;
-            for (int i = 0; i < ticks; i++) if (SupremeMechanics.tick(storage, level, key, machine)) charged++;
+            for (int i = 0; i < ticks; i++) {
+                if (SupremeMobTechCards.isSupremeMachine(machine) ? tickMobTech(machine)
+                        : SupremeMechanics.tick(storage, level, key, machine)) charged++;
+            }
             return charged;
+        }
+
+        boolean tickMobTech(String machine) {
+            return com.slimefun.fabric.electric.Electric.tickMachine(storage, level, key, machine,
+                    com.slimefun.fabric.electric.Electric.machine(machine));
         }
 
         void finish(GameTestHelper helper) {
@@ -5600,11 +5610,12 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 40)
     public void supremeMobCollectionAndMutation(GameTestHelper helper) {
         var rig = new SupremeRig(helper);
+        var state = rig.storage.machineState(rig.key);
         var bee = helper.spawn(net.minecraft.world.entity.EntityTypes.BEE, new BlockPos(1, 2, 1));
-        rig.inv.setItem(1, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH"));
-        helper.assertTrue(rig.run("MOB_TECH_COLLECTOR_MACHINE", 16) == 15 && bee.isRemoved()
-                && rig.inv.getItem(1).isEmpty() && "SUPREME_SIMPLE_BEE".equals(SlimefunItems.idOf(rig.inv.getItem(2))),
-                "collector must exchange a nearby bee and empty capsule for simple bee tech");
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH", 2));
+        helper.assertTrue(rig.run("MOB_TECH_COLLECTOR_MACHINE", 32) == 31 && bee.isRemoved()
+                && rig.inv.getItem(0).isEmpty() && "SUPREME_SIMPLE_BEE".equals(SlimefunItems.idOf(rig.inv.getItem(2))),
+                "collector must exchange a nearby bee and two empty capsules for simple bee tech");
         rig.inv.setItem(0, rig.inv.removeItem(2, 1));
         rig.inv.setItem(1, SlimefunItems.stack("SUPREME_GENE_BERSERK"));
         helper.assertTrue(rig.run("SUPREME_TECH_MUTATION_III", 121) == 120 && rig.inv.getItem(0).isEmpty()
@@ -5619,20 +5630,22 @@ public final class SlimefunGameTest {
         rig.inv.setItem(0, SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 16));
         helper.assertTrue(rig.run("SUPREME_TECH_ROBOTIC_II", 1) == 0 && rig.inv.getItem(0).getCount() == 16,
                 "tier II must require 32 inputs");
-        rig.run("SUPREME_TECH_ROBOTIC_III", 121);
+        rig.run("SUPREME_TECH_ROBOTIC_III", 122);
         var tech = rig.inv.removeItem(2, 1);
         helper.assertTrue(SupremeTech.tier(tech) == 2 && rig.inv.getItem(0).isEmpty(), "missing visible tier II upgrade");
         rig.inv.setItem(1, tech.copyWithCount(64));
         rig.inv.setItem(0, SlimefunItems.stack("SUPREME_CARD_STONE"));
-        helper.assertTrue(SupremeTech.energy(rig.inv, 2000) == 2600, "acceleration should increase consumption");
-        rig.run("SUPREME_TECH_GENERATOR", 1);
-        helper.assertTrue(rig.storage.machineState(rig.key).getIntOr("progress", 0) == 4, "wrong acceleration");
-        rig.storage.machineState(rig.key).putInt("progress", 3596);
-        rig.run("SUPREME_TECH_GENERATOR", 1);
+        var state = rig.storage.machineState(rig.key);
+        helper.assertTrue(SupremeMobTechCards.generatorEnergyUse(state, 2000) == 2600,
+                "acceleration should increase consumption");
+        rig.run("SUPREME_TECH_GENERATOR", 2);
+        helper.assertTrue(state.getIntOr("progress", 0) == 4, "wrong acceleration");
+        state.putInt("supreme_card_progress", 4);
+        rig.run("SUPREME_TECH_GENERATOR", 2);
         helper.assertTrue(rig.inv.getItem(2).is(Items.COBBLESTONE) && rig.inv.getItem(2).getCount() == 64
                 && !rig.inv.getItem(0).isEmpty(), "stone card must be reusable and produce cobblestone");
         for (var def : SlimefunItems.all()) if (def.id().startsWith("SUPREME_CARD_"))
-            helper.assertTrue(!SupremeTech.cardOutput(def.id()).isEmpty(), "missing product for " + def.id());
+            helper.assertTrue(!SupremeMobTechCards.outputForCard(def.id(), 1).isEmpty(), "missing product for " + def.id());
         rig.finish(helper);
     }
 
@@ -6944,7 +6957,7 @@ public final class SlimefunGameTest {
         String key = com.slimefun.fabric.electric.Electric.posKey(
                 level.dimension().identifier().toString(), machineAbs);
         var state = new net.minecraft.nbt.CompoundTag();
-        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH"));
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH", 2));
         var zombie = helper.spawnWithNoFreeWill(
                 net.minecraft.world.entity.EntityTypes.ZOMBIE, machineRel.offset(1, 0, 0));
 
@@ -6952,13 +6965,17 @@ public final class SlimefunGameTest {
                 SupremeMobTechCards.COLLECTOR_I, state),
                 "the setup tick only starts processing and does not consume energy");
         helper.assertTrue(zombie.isRemoved(), "collector should remove the nearby zombie");
-        helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty(),
-                "empty MobTech input should be consumed");
+        helper.assertTrue(SupremeMobTechCards.input(state, 0).getCount() == 1,
+                "setup should consume the first empty MobTech input");
         for (int i = 0; i < 30; i++) {
             helper.assertTrue(SupremeMobTechCards.tickCollector(level, key,
                     SupremeMobTechCards.COLLECTOR_I, state),
                     "active collector tick " + i + " should consume energy");
         }
+        helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty(),
+                "first powered tick consumes the second empty MobTech input");
+        helper.assertTrue(SupremeMobTechCards.tickCollector(level, key,
+                SupremeMobTechCards.COLLECTOR_I, state), "collector completion tick charges for output");
         ItemStack out = SupremeMobTechCards.output(state, 0);
         helper.assertTrue("SUPREME_SIMPLE_ZOMBIE".equals(SlimefunItems.idOf(out)),
                 "collector output should be simple zombie MobTech, got " + out);
@@ -6986,7 +7003,9 @@ public final class SlimefunGameTest {
 
         state.putInt("supreme_card_progress", 1);
         helper.assertTrue(SupremeMobTechCards.tickTechGenerator(state),
-                "completion tick should consume energy");
+                "last processing tick should consume energy");
+        helper.assertTrue(!SupremeMobTechCards.tickTechGenerator(state),
+                "completion tick should not consume energy");
         ItemStack out = SupremeMobTechCards.output(state, 0);
         helper.assertTrue(out.is(net.minecraft.world.item.Items.COAL) && out.getCount() == 64,
                 "coal card should produce 64 coal, got " + out);
@@ -7012,14 +7031,288 @@ public final class SlimefunGameTest {
                             SupremeMobTechCards.TECH_ROBOTIC_I, state),
                     "active robotic tick " + i + " should consume energy");
         }
+        helper.assertTrue(!SupremeMobTechCards.tickTechRobotic(SupremeMobTechCards.TECH_ROBOTIC_I, state),
+                "robotic completion should not consume energy");
         ItemStack out = SupremeMobTechCards.output(state, 0);
-        helper.assertTrue("SUPREME_ACCELERATION_BEE".equals(SlimefunItems.idOf(out)),
+        helper.assertTrue("SUPREME_ACCELERATION_BEE_II".equals(SlimefunItems.idOf(out)),
                 "robotic output should keep the same MobTech family, got " + out);
         helper.assertTrue(out.getHoverName().getString().endsWith(" II"),
                 "upgraded tier must be visible in the item name, got " + out.getHoverName().getString());
         var info = SupremeMobTechCards.mobTechInfo(out);
         helper.assertTrue(info != null && info.tier() == 2,
                 "upgraded output should parse as tier II");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeCollectorChecksCornerOutputAndPoweredPhases(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var origin = new BlockPos(2, 2, 2);
+        var pos = helper.absolutePos(origin);
+        String id = SupremeMobTechCards.COLLECTOR_I;
+        String key = coreauditPlace(helper, pos, id);
+        coreauditPlace(helper, pos.below(), "ENERGY_REGULATOR");
+        var state = storage.machineState(key);
+        var bee = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.BEE, origin.offset(1, 0, 0));
+        var second = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.BEE, origin.offset(0, 0, 1));
+        var exterior = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.BEE, origin.offset(3, 0, 0));
+        var out = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 36; i++) out.add(Electric.encodeStack(new ItemStack(Items.DIRT, 64)));
+        state.put("out", out);
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH"));
+        storage.setCharge(key, 0);
+        Electric.tick(level.getServer());
+        helper.assertTrue(!bee.isRemoved() && SupremeMobTechCards.input(state, 0).getCount() == 1,
+                "full output must block collection before destroying mobs or capsules");
+
+        Electric.writeSlot(out, 35, ItemStack.EMPTY);
+        Electric.tick(level.getServer());
+        helper.assertTrue(bee.isRemoved() && second.isRemoved() && !exterior.isRemoved()
+                        && SupremeMobTechCards.input(state, 0).isEmpty(),
+                "unpowered setup should remove all matches within the integer-corner box only");
+        Electric.tick(level.getServer());
+        helper.assertTrue(!state.getStringOr("supreme_collect_type", "").isEmpty(),
+                "insufficient power must preserve the pending second capsule attempt");
+        int power = Electric.machine(id).energy();
+        storage.setCharge(key, power * 2);
+        Electric.tick(level.getServer());
+        helper.assertTrue(storage.charge(key) == power && state.getStringOr("supreme_collect_type", "").isEmpty(),
+                "a missing second capsule costs one powered tick and aborts immediately");
+        Electric.tick(level.getServer());
+        helper.assertTrue(storage.charge(key) == power, "aborted process must not charge for another retry");
+
+        helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.BEE, origin.offset(1, 0, 0));
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH", 2));
+        Electric.tick(level.getServer());
+        Electric.tick(level.getServer());
+        helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty(), "second capsule must be consumed");
+        state.putInt("supreme_collect_progress", 0);
+        Electric.writeSlot(out, 35, new ItemStack(Items.DIRT, 64));
+        storage.setCharge(key, power * 2);
+        Electric.tick(level.getServer());
+        helper.assertTrue(storage.charge(key) == power && !state.getStringOr("supreme_collect_type", "").isEmpty(),
+                "full completion output must remain pending and debit power");
+        Electric.writeSlot(out, 35, ItemStack.EMPTY);
+        Electric.tick(level.getServer());
+        helper.assertTrue(storage.charge(key) == 0
+                        && "SUPREME_SIMPLE_BEE".equals(SlimefunItems.idOf(SupremeMobTechCards.output(state, 35))),
+                "completion retry must charge and reach the last output slot");
+        exterior.discard();
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeGeneratorMenuRoutesItemsAndUsesModifierPower(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        String id = SupremeMobTechCards.TECH_GENERATOR;
+        String key = coreauditPlace(helper, pos, id);
+        coreauditPlace(helper, pos.below(), "ENERGY_REGULATOR");
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),
+                net.minecraft.core.Direction.UP, pos, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.containerMenu instanceof SupremeMobTechMenu, "electric click must open the MobTech menu");
+        var menu = (SupremeMobTechMenu) player.containerMenu;
+        helper.assertTrue(MachineMenu.inputSlotsFor(id) == 5 && MachineMenu.outputSlotsFor(id) == 10
+                        && MachineMenu.inputSlotsFor(SupremeMobTechCards.COLLECTOR_I) == 1
+                        && MachineMenu.outputSlotsFor(SupremeMobTechCards.COLLECTOR_I) == 36
+                        && MachineMenu.inputSlotsFor(SupremeMobTechCards.TECH_ROBOTIC_I) == 1
+                        && MachineMenu.outputSlotsFor(SupremeMobTechCards.TECH_ROBOTIC_I) == 1,
+                "cargo and machine menus must agree on the three layouts");
+        helper.assertTrue(!menu.getSlot(37).mayPickup(player) && !menu.getSlot(53).mayPlace(new ItemStack(Items.COAL)),
+                "progress and generator output must not accept input");
+        menu.getSlot(10).set(SlimefunItems.stack("SUPREME_CARD_COAL"));
+        menu.getSlot(16).set(SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 64));
+        var state = storage.machineState(key);
+        int basePower = Electric.machine(id).energy();
+        storage.setCharge(key, basePower);
+        Electric.tick(level.getServer());
+        Electric.tick(level.getServer());
+        helper.assertTrue(state.getIntOr("progress", 0) == 0 && storage.charge(key) == basePower,
+                "base charge must not run an accelerated process");
+        int modifiedPower = basePower + basePower / 5;
+        storage.setCharge(key, modifiedPower);
+        Electric.tick(level.getServer());
+        helper.assertTrue(state.getIntOr("progress", 0) == 3 && storage.charge(key) == 0,
+                "the fourth modifier must apply its speed and energy change");
+        var out = new net.minecraft.nbt.ListTag();
+        Electric.writeSlot(out, 0, new ItemStack(Items.COAL, 63));
+        Electric.writeSlot(out, 2, new ItemStack(Items.COAL, 63));
+        state.put("out", out);
+        SupremeMobTechCards.input(state, 1, SlimefunItems.stack("SUPREME_CLONING_BEE_II", 2));
+        state.putInt("supreme_card_progress", 0);
+        Electric.tick(level.getServer());
+        helper.assertTrue(menu.getSlot(40).getItem().getCount() == 64
+                        && menu.getSlot(41).getItem().getCount() == 64
+                        && menu.getSlot(42).getItem().getCount() == 64
+                        && menu.getSlot(43).getItem().getCount() == 2,
+                "base and cloning output must fill in upstream slot order, including partial stacks");
+        helper.assertTrue(!menu.getSlot(10).getItem().isEmpty(), "catalyst must remain in the menu");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeRoboticProcessesThroughElectricTick(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        String id = SupremeMobTechCards.TECH_ROBOTIC_I;
+        String key = coreauditPlace(helper, pos, id);
+        coreauditPlace(helper, pos.below(), "ENERGY_REGULATOR");
+        var state = storage.machineState(key);
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 63));
+        Electric.tick(level.getServer());
+        helper.assertTrue(state.getCompoundOrEmpty("supreme_robotic_output").isEmpty()
+                        && SupremeMobTechCards.input(state, 0).getCount() == 63,
+                "insufficient robotic inputs must not start processing");
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 64));
+        Electric.tick(level.getServer());
+        Electric.tick(level.getServer());
+        helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty()
+                        && state.getIntOr("supreme_robotic_progress", -1) == 120,
+                "robotic setup consumes inputs but must wait for power");
+        int energy = Electric.machine(id).energy();
+        storage.setCharge(key, energy);
+        Electric.tick(level.getServer());
+        helper.assertTrue(storage.charge(key) == 0
+                        && state.getIntOr("supreme_robotic_progress", -1) == 119,
+                "robotic processing ticks must debit charge");
+        state.putInt("supreme_robotic_progress", 0);
+        Electric.tick(level.getServer());
+        helper.assertTrue("SUPREME_ACCELERATION_BEE_II".equals(
+                        SlimefunItems.idOf(SupremeMobTechCards.output(state, 0))),
+                "robotic completion produces the next tier without another debit");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeCargoRoutesLastMobTechSlots(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var center = helper.absolutePos(new BlockPos(4, 2, 3));
+        var west = net.minecraft.core.Direction.WEST;
+        var east = net.minecraft.core.Direction.EAST;
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        String collector = coreauditPlace(helper, center.west(3), SupremeMobTechCards.COLLECTOR_I);
+        String generator = coreauditPlace(helper, center.east(3), SupremeMobTechCards.TECH_GENERATOR);
+        coreauditPlace(helper, center.west(2), "CARGO_NODE_INPUT");
+        coreauditPlace(helper, center.east(2), "CARGO_NODE_OUTPUT");
+        level.setBlockAndUpdate(center.west(2), Blocks.PLAYER_WALL_HEAD.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, east));
+        level.setBlockAndUpdate(center.east(2), Blocks.PLAYER_WALL_HEAD.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, west));
+        var source = storage.machineState(collector);
+        var destination = storage.machineState(generator);
+        var outputs = new net.minecraft.nbt.ListTag();
+        Electric.writeSlot(outputs, 36, new ItemStack(Items.DIRT));
+        source.put("out", outputs);
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        route.run();
+        helper.assertTrue(destination.getListOrEmpty("in").isEmpty()
+                        && SupremeMobTechCards.output(source, 36).is(Items.DIRT),
+                "cargo must not withdraw beyond the collector's 36 outputs");
+        Electric.writeSlot(outputs, 35, SlimefunItems.stack("SUPREME_CARD_COAL"));
+        route.run();
+        helper.assertTrue(SupremeMobTechCards.output(source, 35).isEmpty()
+                        && "SUPREME_CARD_COAL".equals(SlimefunItems.idOf(SupremeMobTechCards.input(destination, 0))),
+                "cargo must route the collector's last output to the generator catalyst slot");
+        for (int i = 1; i < 4; i++) {
+            SupremeMobTechCards.input(destination, i, SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 64));
+        }
+        Electric.writeSlot(outputs, 35, SlimefunItems.stack("SUPREME_CLONING_BEE"));
+        route.run();
+        helper.assertTrue("SUPREME_CLONING_BEE".equals(SlimefunItems.idOf(SupremeMobTechCards.input(destination, 4))),
+                "cargo must reach the fourth modifier slot");
+        Electric.writeSlot(outputs, 35, SlimefunItems.stack("SUPREME_LUCK_BEE"));
+        route.run();
+        helper.assertTrue(SupremeMobTechCards.input(destination, 5).isEmpty()
+                        && "SUPREME_LUCK_BEE".equals(SlimefunItems.idOf(SupremeMobTechCards.output(source, 0))),
+                "a full generator must return overflow to the source rather than growing a sixth slot");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeElytraImpactChecksHelmetAndGlideToggle(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var profile = new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "elytra-test");
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false);
+        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level, profile,
+                cookie.clientInformation());
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var head = net.minecraft.world.entity.EquipmentSlot.HEAD;
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, SlimefunItems.stack("SUPREME_BOOTS_THORNIUM"));
+        player.setItemSlot(head, new ItemStack(Items.LEATHER_HELMET));
+        player.startFallFlying();
+        float before = player.getHealth();
+        clearInvulnerability(player);
+        player.hurtServer(helper.getLevel(), player.damageSources().flyIntoWall(), 4.0f);
+        helper.assertTrue(player.getHealth() < before, "Supreme boots must not bypass the usable Slimefun helmet gate");
+        player.setItemSlot(head, SlimefunItems.stack("GLOWSTONE_HELMET"));
+        player.startFallFlying();
+        player.stopFallFlying();
+        before = player.getHealth();
+        clearInvulnerability(player);
+        player.hurtServer(helper.getLevel(), player.damageSources().flyIntoWall(), 4.0f);
+        helper.assertTrue(player.getHealth() == before && player.getItemBySlot(head).getDamageValue() == 0,
+                "impact on the glide-stop tick must be cancelled without damaging a non-DamageableItem helmet");
+        ItemStack cap = SlimefunItems.stack("ELYTRA_CAP");
+        player.setItemSlot(head, cap);
+        clearInvulnerability(player);
+        player.hurtServer(helper.getLevel(), player.damageSources().flyIntoWall(), 4.0f);
+        helper.assertTrue(player.getHealth() == before, "the Elytra Cap must cancel impact damage");
+        var wornCap = player.getItemBySlot(head);
+        helper.assertTrue(wornCap.getDamageValue() == 1,
+                "the equipped Elytra Cap must lose one durability, got " + wornCap.getDamageValue());
+        helper.runAfterDelay(2, () -> {
+            player.setItemSlot(head, SlimefunItems.stack("GLOWSTONE_HELMET"));
+            float later = player.getHealth();
+            clearInvulnerability(player);
+            player.hurtServer(helper.getLevel(), player.damageSources().flyIntoWall(), 4.0f);
+            helper.assertTrue(player.getHealth() < later, "glide protection must not persist in later ticks");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeDisplayPreservesUpstreamLoreAndEnchants(GameTestHelper helper) {
+        var loreKey = net.minecraft.core.component.DataComponents.LORE;
+        var empty = net.minecraft.world.item.component.ItemLore.EMPTY;
+        var mobTech = SlimefunItems.stack("SUPREME_ACCELERATION_BEE_II");
+        var lore = mobTech.getOrDefault(loreKey, empty).lines();
+        helper.assertTrue(mobTech.getHoverName().getString().endsWith(" II")
+                        && lore.size() == 6 && lore.get(1).getString().contains("Radiation level:")
+                        && lore.get(2).getString().equals("3x increase speed 30% increase energy"),
+                "formatted MobTech should expose tier, radiation and modifier values");
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var helmet = SlimefunItems.stack("SUPREME_HELMET_THORNIUM");
+        helper.assertTrue(helmet.getOrDefault(loreKey, empty).lines().stream().anyMatch(l -> l.getString().equals("Night vision I"))
+                        && Talismans.enchantLevel(helmet, "fire_protection") > 0,
+                "Thornium helmet should preserve upstream effect lore and elemental enchants");
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, helmet);
+        var nightVision = net.minecraft.world.effect.MobEffects.NIGHT_VISION;
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(nightVision, 1200, 4));
+        SupremeMechanics.applyArmor(player);
+        var effect = player.getEffect(nightVision);
+        helper.assertTrue(effect != null && effect.getAmplifier() == 0 && !effect.isAmbient()
+                        && !effect.isVisible() && !effect.showIcon(),
+                "Supreme replaces the competing effect with hidden particles and icon");
+        helper.assertTrue("UnplaceableBlock".equals(SlimefunItems.get("SUPREME_ACCELERATION_BEE").itemClass()),
+                "the MobTech base head is non-placeable");
+        helper.assertTrue(Talismans.enchantLevel(SlimefunItems.stack("SUPREME_SHOVEL_THORNIUM"), "silk_touch") == 5,
+                "the base Thornium shovel has upstream Silk Touch V");
         helper.succeed();
     }
 
@@ -7624,11 +7917,15 @@ public final class SlimefunGameTest {
 
 
     @GameTest(maxTicks = 60)
-    public void supremeTechGeneratorMaterializesCards(GameTestHelper helper) throws ReflectiveOperationException {
-        // upstream TechGenerator: CARD_SOLDER_INGOT -> SOLDER_INGOT, 15s base
-        warfareProcess(helper, "SUPREME_TECH_GENERATOR", 18, "SOLDER_INGOT", 1,
-                com.slimefun.fabric.SlimefunItems.stack("SUPREME_CARD_SOLDER"));
-        helper.succeed();
+    public void supremeTechGeneratorMaterializesCards(GameTestHelper helper) {
+        var rig = new SupremeRig(helper);
+        rig.inv.setItem(0, SlimefunItems.stack("SUPREME_CARD_SOLDER"));
+        helper.assertTrue(rig.run(SupremeMobTechCards.TECH_GENERATOR, 3602) == 3600,
+                "Solder card requires 1800 seconds of powered processing");
+        ItemStack output = SupremeMobTechCards.output(rig.storage.machineState(rig.key), 0);
+        helper.assertTrue("SOLDER_INGOT".equals(SlimefunItems.idOf(output)) && output.getCount() == 64,
+                "the live Tech Generator must materialize 64 solder");
+        rig.finish(helper);
     }
 
 
@@ -7706,8 +8003,7 @@ public final class SlimefunGameTest {
 
     @GameTest(maxTicks = 40)
     public void supremeMobTechCollectorHarvestsMob(GameTestHelper helper) throws ReflectiveOperationException {
-        // upstream MobTechCollector: EMPTY_MOBTECH + nearby bee -> tier-0 SIMPLE_BEE card,
-        // mob removed at completion (15s = 30 machine ticks)
+        // Upstream claims the mob during setup; the next powered tick consumes a second capsule.
         var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickMachine",
                 SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class,
                 String.class, com.slimefun.fabric.electric.Electric.MachineCfg.class);
@@ -7720,13 +8016,14 @@ public final class SlimefunGameTest {
         storage.clearMachineState(posKey);
         var state = storage.machineState(posKey);
         var in = new net.minecraft.nbt.ListTag();
-        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("SUPREME_EMPTY_MOBTECH")));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("SUPREME_EMPTY_MOBTECH", 2)));
         state.put("in", in);
         var cfg = com.slimefun.fabric.electric.Electric.machine(id);
         var bee = helper.spawn(net.minecraft.world.entity.EntityTypes.BEE, new BlockPos(2, 2, 3));
-        for (int i = 0; i < 31; i++) {
+        for (int i = 0; i < 32; i++) {
             Boolean r = (boolean) tick.invoke(null, storage, helper.getLevel(), posKey, id, cfg);
-            if (i < 30) helper.assertTrue(r, "collector stalled at i=" + i);
+            helper.assertTrue(r == (i != 0), "incorrect collector power use at i=" + i);
+            if (i == 0) helper.assertTrue(bee.isRemoved(), "setup must remove the bee");
         }
         var out = state.getListOrEmpty("out");
         helper.assertTrue(!out.isEmpty(), "collector produced nothing; progress="
@@ -7734,7 +8031,7 @@ public final class SlimefunGameTest {
         var output = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
         helper.assertTrue("SUPREME_SIMPLE_BEE".equals(SlimefunItems.idOf(output)),
                 "wrong card: " + SlimefunItems.idOf(output));
-        helper.assertTrue(bee.isRemoved() || !bee.isAlive(), "collector should consume the bee at completion");
+        helper.assertTrue(bee.isRemoved() || !bee.isAlive(), "collector should consume the bee");
         helper.succeed();
     }
 
