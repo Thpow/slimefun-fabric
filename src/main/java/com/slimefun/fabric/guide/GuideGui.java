@@ -42,6 +42,7 @@ public final class GuideGui {
             Map.entry("ENHANCED_CRAFTING_TABLE", "ENHANCED_CRAFTING_TABLE"),
             Map.entry("TINKERS_WORKBENCH", "TINKERS_WORKBENCH"),
             Map.entry("ARMOR_FORGE", "ARMOR_FORGE"),
+            Map.entry("METEOR_ATTRACTOR", "METEOR_ATTRACTOR"),
             Map.entry("MAGIC_WORKBENCH", "MAGIC_WORKBENCH"),
             Map.entry("SMELTERY", "SMELTERY"),
             Map.entry("GRIND_STONE", "GRIND_STONE"),

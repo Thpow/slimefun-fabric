@@ -2,6 +2,7 @@ package com.slimefun.fabric.gps;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.slimefun.fabric.Addons;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import java.io.InputStreamReader;
@@ -15,6 +16,7 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -58,6 +60,12 @@ public final class GeoResources {
             } catch (Exception e) {
                 throw new IllegalStateException("Failed to load geo_resources.json", e);
             }
+            // SlimefunWarfare's Arsenic and Monazite have their own supply rules
+            // (see defaultSupply/maxDeviation).
+            resources.put("arsenic", new Resource("arsenic", "Arsenic", "ARSENIC",
+                    1, true, Map.of("*", 1), 0));
+            resources.put("monazite", new Resource("monazite", "Monazite", "MONAZITE",
+                    3, true, Map.of("minecraft:basalt_deltas", 4), 0));
             // Addon-style resources: every GEO_MINER recipe output not already a
             // vanilla resource gets a supply weighted by its duplicate count.
             Map<String, Integer> weights = new LinkedHashMap<>();
@@ -99,9 +107,25 @@ public final class GeoResources {
         return level.dimension().identifier().toString();
     }
 
-    private static int base(Resource res, String biomeId) {
+    public static int defaultSupply(Resource res, ResourceKey<Level> dimension, String biomeId) {
+        if ("arsenic".equals(res.key()) && dimension == Level.END) {
+            return 5;
+        }
+        if ("monazite".equals(res.key()) && !res.biomes().containsKey(biomeId)) {
+            return 0;
+        }
+        if ("monazite".equals(res.key()) && Addons.isEnabled("infinityexpansion")) {
+            return 1;
+        }
         Integer v = res.biomes().get(biomeId);
         return v != null ? v : res.biomes().getOrDefault("*", 0);
+    }
+
+    private static int maxDeviation(Resource res) {
+        if ("monazite".equals(res.key()) && Addons.isEnabled("infinityexpansion")) {
+            return 2;
+        }
+        return res.deviation();
     }
 
     /** Lazily generate the chunk supply for a resource (biome sampled at pos' corner). */
@@ -115,9 +139,9 @@ public final class GeoResources {
         BlockPos corner = new BlockPos(cx << 4, pos.getY(), cz << 4);
         String biomeId = level.getBiome(corner).unwrapKey()
                 .map(k -> k.identifier().toString()).orElse("");
-        int value = Math.max(0, base(res, biomeId));
+        int value = Math.max(0, defaultSupply(res, level.dimension(), biomeId));
         if (value > 0) {
-            value += ThreadLocalRandom.current().nextInt(Math.max(1, res.deviation()));
+            value += ThreadLocalRandom.current().nextInt(Math.max(1, maxDeviation(res)));
         }
         st.setGeoSupply(dimKey(level), cx, cz, res.key(), value);
         return value;

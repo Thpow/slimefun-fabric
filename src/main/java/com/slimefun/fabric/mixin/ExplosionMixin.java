@@ -28,6 +28,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerExplosion.class)
 public abstract class ExplosionMixin {
 
+    /** Upstream config explosions.concrete-explode-chance. */
+    private static final int CONCRETE_EXPLODE_CHANCE = 10;
+
     @Shadow
     @Final
     private ServerLevel level;
@@ -43,6 +46,11 @@ public abstract class ExplosionMixin {
                 continue;
             }
             it.remove();
+            // Upstream ConcreteListener: Reinforced Concrete usually survives.
+            if ("REINFORCED_CONCRETE".equals(id)
+                    && level.getRandom().nextInt(100) > CONCRETE_EXPLODE_CHANCE) {
+                continue;
+            }
             // SF4 BlockBreakHandler(allowExplosions=false): programmable
             // androids, entity assemblers and GPS transmitters are blast-proof.
             if (id.startsWith("PROGRAMMABLE_ANDROID") || id.endsWith("_ASSEMBLER")

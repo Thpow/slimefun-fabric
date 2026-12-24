@@ -123,7 +123,9 @@ public final class AncientAltar {
         level.addFreshEntity(display);
         storage.setPedestal(
                 dim, pos.getX(), pos.getY(), pos.getZ(), displayStack, display.getUUID().toString());
-        hand.shrink(1);
+        if (!player.isCreative()) {
+            hand.shrink(1);
+        }
         return InteractionResult.FAIL;
     }
 
@@ -192,7 +194,9 @@ public final class AncientAltar {
             String entity = Consumables.spawnerEntity(catalyst);
             Consumables.applySpawnerEntity(output, entity != null ? entity : "minecraft:pig");
         }
-        player.getMainHandItem().shrink(1);
+        if (!player.isCreative()) {
+            player.getMainHandItem().shrink(1);
+        }
         level.playSound(null, altarPos, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 0.7f, 1.4f);
         RITUALS.add(new Ritual(level.dimension(), altarPos, pedestals, output, 0));
         return InteractionResult.FAIL;
