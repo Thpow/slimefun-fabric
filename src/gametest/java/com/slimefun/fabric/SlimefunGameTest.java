@@ -8726,6 +8726,16 @@ public final class SlimefunGameTest {
         attack.interact(player, level, InteractionHand.MAIN_HAND, Electric.blockPos(different), Direction.UP);
         helper.assertValueEqual(differentState.getIntOr("channel", 0), 9, "mismatched node remains unchanged");
 
+        player.setGameMode(GameType.SPECTATOR);
+        attack.interact(player, level, InteractionHand.MAIN_HAND, to, Direction.UP);
+        player.setShiftKeyDown(true);
+        use.interact(player, level, InteractionHand.MAIN_HAND, fluffyBlockHit(from));
+        helper.assertTrue(sourceState.getIntOr("channel", -1) == 3
+                        && targetState.getIntOr("channel", -1) == 1,
+                "spectators cannot paste or reset cargo node settings");
+        player.setShiftKeyDown(false);
+        player.setGameMode(GameType.SURVIVAL);
+
         attack.interact(player, level, InteractionHand.MAIN_HAND, to, Direction.UP);
         var pasted = targetState.getListOrEmpty("filter");
         helper.assertTrue(targetState.getIntOr("channel", 0) == 3

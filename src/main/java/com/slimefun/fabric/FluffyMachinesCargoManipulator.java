@@ -30,7 +30,7 @@ final class FluffyMachinesCargoManipulator {
     }
 
     static boolean use(ServerPlayer player, ServerLevel level, BlockPos pos, boolean paste) {
-        if (!ID.equals(SlimefunItems.idOf(player.getMainHandItem()))
+        if (player.isSpectator() || !ID.equals(SlimefunItems.idOf(player.getMainHandItem()))
                 || !Addons.isEnabled("fluffymachines")
                 || SlimefunItems.disabledFor(level.getServer(), ID)
                 || !Researches.isUnlocked(player, ID)) {
