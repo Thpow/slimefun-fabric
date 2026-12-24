@@ -10021,6 +10021,36 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void supremeMenuRecoversLegacySecondInput(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        int x = 2;
+        for (String id : List.of(SupremeMobTechCards.COLLECTOR_I, SupremeMobTechCards.TECH_ROBOTIC_I)) {
+            var pos = helper.absolutePos(new BlockPos(x++, 2, 2));
+            var state = storage.machineState(coreauditPlace(helper, pos, id));
+            SupremeMobTechCards.input(state, 1, new ItemStack(Items.DIAMOND));
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),
+                    net.minecraft.core.Direction.UP, pos, false);
+            net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                    .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(player.containerMenu instanceof SupremeMobTechMenu, "the dedicated menu must open");
+            var menu = (SupremeMobTechMenu) player.containerMenu;
+            var legacy = menu.getSlot(11);
+            helper.assertTrue(legacy.getItem().is(Items.DIAMOND) && legacy.mayPickup(player)
+                            && !legacy.mayPlace(new ItemStack(Items.DIRT)),
+                    "the previous second input is visible and withdrawal-only");
+            helper.assertTrue(menu.quickMoveStack(player, 11).is(Items.DIAMOND)
+                            && SupremeMobTechCards.input(state, 1).isEmpty() && !legacy.mayPickup(player),
+                    "withdrawal clears the old input and makes the slot decorative again");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void supremeCargoRoutesLastMobTechSlots(GameTestHelper helper) {
         var level = helper.getLevel();
         var storage = SlimefunStorage.get(level.getServer());

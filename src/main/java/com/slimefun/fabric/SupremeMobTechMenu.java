@@ -33,6 +33,7 @@ public final class SupremeMobTechMenu extends AbstractContainerMenu {
     // capsule input and thirty-six output positions, not the non-inverted
     // large-input layout used by other Supreme machines.
     private static final int[] COLLECTOR_INPUT = {10};
+    private static final int LEGACY_INPUT = 11;
     private static final int[] COLLECTOR_OUTPUT = {
             3, 4, 5, 6, 7, 8,
             12, 13, 14, 15, 16, 17,
@@ -64,7 +65,7 @@ public final class SupremeMobTechMenu extends AbstractContainerMenu {
     private final Kind kind;
     private final Container machineInv;
 
-    private SupremeMobTechMenu(int syncId, Inventory playerInv, Container machineInv, Kind kind) {
+    private SupremeMobTechMenu(int syncId, Inventory playerInv, StateContainer machineInv, Kind kind) {
         super(MenuType.GENERIC_9x6, syncId);
         this.kind = kind;
         this.machineInv = machineInv;
@@ -74,7 +75,14 @@ public final class SupremeMobTechMenu extends AbstractContainerMenu {
             // into the GUI corner even though the backing slot indices are right.
             int x = 8 + (i % 9) * 18;
             int y = 18 + (i / 9) * 18;
-            if (isDecorative(kind, i)) {
+            if (isLegacyInput(kind, i)) {
+                addSlot(new OutputSlot(machineInv, i, x, y) {
+                    @Override
+                    public boolean mayPickup(Player player) {
+                        return !machineInv.legacyInput().isEmpty();
+                    }
+                });
+            } else if (isDecorative(kind, i)) {
                 addSlot(new DecoSlot(machineInv, i, x, y));
             } else if (isOutput(kind, i)) {
                 addSlot(new OutputSlot(machineInv, i, x, y));
@@ -135,6 +143,10 @@ public final class SupremeMobTechMenu extends AbstractContainerMenu {
         return !contains(inputSlots(kind), slot) && !isOutput(kind, slot);
     }
 
+    private static boolean isLegacyInput(Kind kind, int slot) {
+        return kind != Kind.TECH_GENERATOR && slot == LEGACY_INPUT;
+    }
+
     private static final class DecoSlot extends Slot {
         DecoSlot(Container container, int slot, int x, int y) {
             super(container, slot, x, y);
@@ -151,7 +163,7 @@ public final class SupremeMobTechMenu extends AbstractContainerMenu {
         }
     }
 
-    private static final class OutputSlot extends Slot {
+    private static class OutputSlot extends Slot {
         OutputSlot(Container container, int slot, int x, int y) {
             super(container, slot, x, y);
         }
@@ -277,6 +289,9 @@ public final class SupremeMobTechMenu extends AbstractContainerMenu {
         }
 
         private String section(int slot) {
+            if (isLegacyInput(kind, slot)) {
+                return "in:1";
+            }
             int[] inputs = inputSlots(kind);
             for (int i = 0; i < inputs.length; i++) {
                 if (inputs[i] == slot) {
@@ -308,6 +323,10 @@ public final class SupremeMobTechMenu extends AbstractContainerMenu {
 
         @Override
         public ItemStack getItem(int slot) {
+            if (isLegacyInput(kind, slot)) {
+                ItemStack legacy = legacyInput();
+                return legacy.isEmpty() ? borderItem(slot) : legacy;
+            }
             if (isProgress(kind, slot)) {
                 return progressIcon(state());
             }
@@ -318,6 +337,10 @@ public final class SupremeMobTechMenu extends AbstractContainerMenu {
             int index = Integer.parseInt(section.substring(section.indexOf(':') + 1));
             ListTag inv = list(section);
             return index < inv.size() ? Electric.decodeStack(inv.getCompoundOrEmpty(index)) : ItemStack.EMPTY;
+        }
+
+        private ItemStack legacyInput() {
+            return SupremeMobTechCards.input(state(), 1);
         }
 
         private ItemStack borderItem(int slot) {
