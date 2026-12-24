@@ -1,13 +1,11 @@
 package com.slimefun.fabric;
 
-import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import com.slimefun.fabric.crafting.SlimefunRecipes.GridRecipe;
 import com.slimefun.fabric.electric.Electric;
 import java.util.*;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,9 +16,6 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.DispenserBlockEntity;
-import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 
 public final class KitchenMechanics {
     private static final Map<String, String> PREP = Map.of(
@@ -28,11 +23,10 @@ public final class KitchenMechanics {
             "BOILING", "BOILED", "BLENDER", "BLENDED", "FRYING", "FRIED", "GRILL", "GRILLED");
     private static final Map<String, Integer> POWER = Map.of("OVEN", 200, "FRYING", 100, "GRILL", 150);
     private static final Map<String, List<GridRecipe>> RECIPES = new HashMap<>();
-    private static Machines.MachineDef kitchen;
 
     private KitchenMechanics() {}
 
-    /** Registers the server-side food preparation and Kitchen multiblock handlers. */
+    /** Registers the server-side Cultivation food preparation handler. */
     public static void register() {
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> hand == InteractionHand.MAIN_HAND
                 ? interact(player, level, hit.getBlockPos()) : InteractionResult.PASS);
@@ -46,7 +40,6 @@ public final class KitchenMechanics {
     }
 
     private static String station(GridRecipe r) {
-        if ("exotic_food".equals(r.group()) && r.type().equals("ENHANCED_CRAFTING_TABLE")) return "Kitchen";
         if ("cultivation_by_products".equals(r.group())) {
             for (var entry : PREP.entrySet()) {
                 if (r.out().sfId().startsWith("CLT_" + entry.getValue() + "_")) return entry.getKey();
@@ -66,22 +59,6 @@ public final class KitchenMechanics {
 
     static InteractionResult interact(Player player, Level level, BlockPos pos) {
         if (!(player instanceof ServerPlayer sp) || player.isSpectator() || player.isShiftKeyDown()) return InteractionResult.PASS;
-        if (level.getBlockState(pos).is(Blocks.IRON_TRAPDOOR) && Addons.isEnabled("exoticgarden")) {
-            if (kitchen == null) {
-                var grid = SlimefunData.machines.getAsJsonObject("Kitchen").getAsJsonArray("grid");
-                String[] blocks = new String[9];
-                for (int i = 0; i < 9; i++) blocks[i] = i < grid.size() && !grid.get(i).isJsonNull() ? grid.get(i).getAsString() : null;
-                kitchen = new Machines.MachineDef("Kitchen", blocks, "SELF", Machines.Mode.GRID, "KITCHEN");
-            }
-            if (!Machines.structureMatches(level, pos, kitchen)
-                    || !(level.getBlockEntity(pos.below()) instanceof DispenserBlockEntity dispenser)) return InteractionResult.PASS;
-            for (Direction dir : List.of(Direction.EAST, Direction.WEST, Direction.NORTH, Direction.SOUTH)) {
-                if (level.getBlockEntity(pos.below().relative(dir)) instanceof FurnaceBlockEntity furnace) {
-                    cook(sp, pos, "Kitchen", dispenser, furnace, 2);
-                    return InteractionResult.SUCCESS;
-                }
-            }
-        }
         String id = SlimefunBlocks.idAt(level, pos);
         if (id == null || !id.startsWith("CLT_COUNTER_") || !Addons.isEnabled("cultivation")) return InteractionResult.PASS;
         String station = id.substring("CLT_COUNTER_".length());
@@ -116,9 +93,7 @@ public final class KitchenMechanics {
             for (int i = 0; i < 9; i++) {
                 var ingredient = r.grid()[i];
                 ItemStack stack = grid.getItem(i);
-                // Both Cultivation's complex kitchen and ExoticGarden's Kitchen
-                // compare the recipe's slot item while ignoring stack size. They
-                // consume one item from each occupied slot after a match.
+                // Cultivation's complex kitchen ignores stack size and consumes one item per slot.
                 if (ingredient == null ? !stack.isEmpty() : !ingredient.matchesIgnoreCount(stack)) continue recipe;
             }
             if (!Researches.isUnlocked(player, r.out().sfId())) return;
@@ -135,8 +110,8 @@ public final class KitchenMechanics {
             for (int i = 0; i < 9; i++) {
                 ItemStack stack = grid.getItem(i);
                 if (stack.isEmpty()) continue;
-                boolean bucket = stack.is(Items.MILK_BUCKET) || (!station.equals("Kitchen")
-                        && (stack.is(Items.WATER_BUCKET) || stack.is(Items.LAVA_BUCKET) || stack.is(Items.BUCKET)));
+                boolean bucket = stack.is(Items.MILK_BUCKET) || stack.is(Items.WATER_BUCKET)
+                        || stack.is(Items.LAVA_BUCKET) || stack.is(Items.BUCKET);
                 if (bucket && !(station.equals("OVEN") && SlimefunItems.idOf(stack) != null)) {
                     grid.setItem(i, new ItemStack(Items.BUCKET));
                 } else grid.removeItem(i, 1);

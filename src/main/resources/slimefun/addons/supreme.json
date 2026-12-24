@@ -1,7 +1,7 @@
 {
  "id": "supreme",
  "name": "Supreme",
- "description": "Supreme: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Thornium armor tiers grant their configured slot effects, scaling from amplifier I through III; basic Adamantium, Aurum and Titanium armor has no potion effects. Any unlocked Supreme armor piece protects against bee stings and flying-into-wall damage. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Guide workbench recipes remain available. Quarries use per-block timers and the container directly below. Tech generators accept one upgrade stack; mob-tech tiers use lore. Collectors target exact vanilla species. Uses default settings and core electric menus, without Bukkit sounds or custom status panels. VirtualGarden upstream-verified (43 recipes, 15s base). VirtualAquarium upstream-verified weighted-random outputs (rod/trident/hoe); deviation: input tool is consumed per craft instead of taking +2 durability damage. MagicAltar (19 recipes) and Foundry (7 recipes) upstream-extracted. TechGenerator: card items are consumed per craft (upstream MachineRecipe semantics); mob proximity in lore is flavor only (no entity logic upstream). TechMutation card-tier mutation chains (chance 20/25%) omitted: engine lacks probabilistic outputs. MobTech chain complete: 162 mob tech card items (bee/golem/zombie x simple/mutation/robotic x tiers I-IX), MobTech Collector machines harvest nearby mobs into tier-0 cards (mob consumed at completion, tier ranges 3/6/9), Tech Mutation chance recipes (simple+gene tier-1 at 20/25%, tier upgrades consume 2x previous tier, machine tier luck multiplier x1/x2/x4), Tech Robotic tier upgrades + 9 tier-1 crafting recipes. Deviation: robotic card production-boost effects on mob drops not ported (cards are progression items only).",
+ "description": "Supreme: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Thornium armor tiers grant their configured slot effects, scaling from amplifier I through III; basic Adamantium, Aurum and Titanium armor has no potion effects. Unlocked Supreme armor protects against bee stings and protects against glide impacts only with an eligible Slimefun helmet. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Guide workbench recipes remain available. Quarries use per-block timers and the container directly below. Tech generators have a card slot and four modifier slots; mob-tech tiers use lore. Collectors match bees, iron golems and zombies (including zombie villagers). All 15 power generators are fuel-free: mob tiers use nearby cows (including mooshrooms), sheep or pigs; the other tiers use upstream environmental conditions. Mob scans use synchronous range checks without retaining Bukkit's cached animal selection. Uses default settings and dedicated vanilla MobTech menus. VirtualGarden upstream-verified (43 recipes, 15s base). VirtualAquarium upstream-verified weighted-random outputs (rod/trident/hoe); deviation: input tool is consumed per craft instead of taking +2 durability damage. MagicAltar (19 recipes) and Foundry (7 recipes) upstream-extracted. TechGenerator: cards are catalysts and are not consumed; mob proximity in lore is flavor only (no entity logic upstream). TechMutation card-tier mutation chains (chance 20/25%) omitted: engine lacks probabilistic outputs. MobTech chain complete: 162 mob tech card items (bee/golem/zombie x simple/mutation/robotic x tiers I-IX), MobTech Collectors remove matching mobs at setup after checking output space, charge for the second capsule attempt, and wait for blocked output while powered (tier ranges 3/6/9), Tech Mutation chance recipes (simple+gene tier-1 at 20/25%, tier upgrades consume 2x previous tier, machine tier luck multiplier x1/x2/x4), Tech Robotic tier upgrades + 9 tier-1 crafting recipes. Electric Crafter tiers use the fixed 11-recipe upstream table. Completed Tech Generator and Tech Robotic batches retain uninserted output until space is available. Deviation: robotic card production-boost effects on mob drops not ported (cards are progression items only).",
  "items": {
   "SUPREME_ADAMANTIUM_HELMET": {
    "base": "DIAMOND_HELMET",
@@ -49,6 +49,18 @@
     {
      "id": "mending",
      "lvl": 0
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 2
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 2
     }
    ]
   },
@@ -98,6 +110,18 @@
     {
      "id": "mending",
      "lvl": 1
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 2
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 2
     }
    ]
   },
@@ -147,6 +171,18 @@
     {
      "id": "mending",
      "lvl": 0
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 2
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 2
     }
    ]
   },
@@ -195,6 +231,18 @@
     {
      "id": "mending",
      "lvl": 0
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 2
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 2
     }
    ]
   },
@@ -243,6 +291,18 @@
     {
      "id": "mending",
      "lvl": 1
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 2
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 2
     }
    ]
   },
@@ -291,6 +351,18 @@
     {
      "id": "mending",
      "lvl": 0
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 2
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 2
     }
    ]
   },
@@ -339,6 +411,18 @@
     {
      "id": "mending",
      "lvl": 0
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 2
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 2
     }
    ]
   },
@@ -387,6 +471,18 @@
     {
      "id": "mending",
      "lvl": 1
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 2
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 2
     }
    ]
   },
@@ -435,6 +531,18 @@
     {
      "id": "mending",
      "lvl": 0
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 2
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 2
     }
    ]
   },
@@ -483,6 +591,18 @@
     {
      "id": "mending",
      "lvl": 0
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 2
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 2
     }
    ]
   },
@@ -531,6 +651,18 @@
     {
      "id": "mending",
      "lvl": 1
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 2
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 2
     }
    ]
   },
@@ -579,6 +711,18 @@
     {
      "id": "mending",
      "lvl": 0
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 2
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 2
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 2
     }
    ]
   },
@@ -650,6 +794,18 @@
     {
      "id": "mending",
      "lvl": 7
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 5
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 5
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 5
     }
    ]
   },
@@ -721,6 +877,18 @@
     {
      "id": "mending",
      "lvl": 10
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 7
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 7
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 7
     }
    ]
   },
@@ -791,6 +959,18 @@
     },
     {
      "id": "mending",
+     "lvl": 10
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 10
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 10
+    },
+    {
+     "id": "projectile_protection",
      "lvl": 10
     }
    ]
@@ -863,6 +1043,18 @@
     {
      "id": "mending",
      "lvl": 15
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 20
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 20
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 20
     }
    ]
   },
@@ -934,6 +1126,18 @@
     {
      "id": "mending",
      "lvl": 20
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 25
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 25
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 25
     }
    ]
   },
@@ -1005,6 +1209,18 @@
     {
      "id": "mending",
      "lvl": 20
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 50
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 50
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 50
     }
    ]
   },
@@ -1081,6 +1297,18 @@
     },
     {
      "id": "thorns",
+     "lvl": 5
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 5
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 5
+    },
+    {
+     "id": "projectile_protection",
      "lvl": 5
     }
    ]
@@ -1159,6 +1387,18 @@
     {
      "id": "thorns",
      "lvl": 7
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 7
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 7
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 7
     }
    ]
   },
@@ -1236,6 +1476,18 @@
     {
      "id": "thorns",
      "lvl": 9
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 10
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 10
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 10
     }
    ]
   },
@@ -1313,6 +1565,18 @@
     {
      "id": "thorns",
      "lvl": 11
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 20
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 20
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 20
     }
    ]
   },
@@ -1390,6 +1654,18 @@
     {
      "id": "thorns",
      "lvl": 13
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 25
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 25
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 25
     }
    ]
   },
@@ -1467,6 +1743,18 @@
     {
      "id": "thorns",
      "lvl": 20
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 50
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 50
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 50
     }
    ]
   },
@@ -1551,6 +1839,18 @@
     },
     {
      "id": "aqua_affinity",
+     "lvl": 5
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 5
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 5
+    },
+    {
+     "id": "projectile_protection",
      "lvl": 5
     }
    ]
@@ -1637,6 +1937,18 @@
     {
      "id": "aqua_affinity",
      "lvl": 7
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 7
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 7
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 7
     }
    ]
   },
@@ -1721,6 +2033,18 @@
     },
     {
      "id": "aqua_affinity",
+     "lvl": 10
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 10
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 10
+    },
+    {
+     "id": "projectile_protection",
      "lvl": 10
     }
    ]
@@ -1807,6 +2131,18 @@
     {
      "id": "aqua_affinity",
      "lvl": 20
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 20
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 20
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 20
     }
    ]
   },
@@ -1891,6 +2227,18 @@
     },
     {
      "id": "aqua_affinity",
+     "lvl": 25
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 25
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 25
+    },
+    {
+     "id": "projectile_protection",
      "lvl": 25
     }
    ]
@@ -1977,6 +2325,18 @@
     {
      "id": "aqua_affinity",
      "lvl": 50
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 50
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 50
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 50
     }
    ]
   },
@@ -2053,6 +2413,18 @@
     },
     {
      "id": "thorns",
+     "lvl": 5
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 5
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 5
+    },
+    {
+     "id": "projectile_protection",
      "lvl": 5
     }
    ]
@@ -2131,6 +2503,18 @@
     {
      "id": "thorns",
      "lvl": 7
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 7
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 7
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 7
     }
    ]
   },
@@ -2208,6 +2592,18 @@
     {
      "id": "thorns",
      "lvl": 9
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 10
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 10
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 10
     }
    ]
   },
@@ -2285,6 +2681,18 @@
     {
      "id": "thorns",
      "lvl": 11
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 20
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 20
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 20
     }
    ]
   },
@@ -2362,6 +2770,18 @@
     {
      "id": "thorns",
      "lvl": 13
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 25
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 25
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 25
     }
    ]
   },
@@ -2439,6 +2859,18 @@
     {
      "id": "thorns",
      "lvl": 20
+    },
+    {
+     "id": "fire_protection",
+     "lvl": 50
+    },
+    {
+     "id": "blast_protection",
+     "lvl": 50
+    },
+    {
+     "id": "projectile_protection",
+     "lvl": 50
     }
    ]
   },
@@ -7656,6 +8088,10 @@
     {
      "id": "unbreaking",
      "lvl": 7
+    },
+    {
+     "id": "silk_touch",
+     "lvl": 5
     }
    ]
   },
@@ -7882,7 +8318,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 1
+   "radioactive": 1,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_BERSERK_BEE": {
    "base": "PLAYER_HEAD",
@@ -7896,7 +8333,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 10
+   "radioactive": 10,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_ACCELERATION_BEE": {
    "base": "PLAYER_HEAD",
@@ -7910,7 +8348,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 3
+   "radioactive": 3,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_INTELLIGENCE_BEE": {
    "base": "PLAYER_HEAD",
@@ -7924,7 +8363,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 10
+   "radioactive": 10,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_EFFICIENCY_BEE": {
    "base": "PLAYER_HEAD",
@@ -7938,7 +8378,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 3
+   "radioactive": 3,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_LUCK_BEE": {
    "base": "PLAYER_HEAD",
@@ -7952,7 +8393,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 10
+   "radioactive": 10,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_CLONING_BEE": {
    "base": "PLAYER_HEAD",
@@ -7966,7 +8408,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 3
+   "radioactive": 3,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_SIMPLE_GOLEM": {
    "base": "PLAYER_HEAD",
@@ -7980,7 +8423,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 1
+   "radioactive": 1,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_BERSERK_GOLEM": {
    "base": "PLAYER_HEAD",
@@ -7994,7 +8438,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 10
+   "radioactive": 10,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_ACCELERATION_GOLEM": {
    "base": "PLAYER_HEAD",
@@ -8008,7 +8453,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 3
+   "radioactive": 3,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_INTELLIGENCE_GOLEM": {
    "base": "PLAYER_HEAD",
@@ -8022,7 +8468,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 10
+   "radioactive": 10,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_EFFICIENCY_GOLEM": {
    "base": "PLAYER_HEAD",
@@ -8036,7 +8483,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 3
+   "radioactive": 3,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_LOCK_GOLEM": {
    "base": "PLAYER_HEAD",
@@ -8050,7 +8498,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 10
+   "radioactive": 10,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_CLONING_GOLEM": {
    "base": "PLAYER_HEAD",
@@ -8064,7 +8513,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 3
+   "radioactive": 3,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_SIMPLE_ZOMBIE": {
    "base": "PLAYER_HEAD",
@@ -8078,7 +8528,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 1
+   "radioactive": 1,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_BERSERK_ZOMBIE": {
    "base": "PLAYER_HEAD",
@@ -8092,7 +8543,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 10
+   "radioactive": 10,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_ACCELERATION_ZOMBIE": {
    "base": "PLAYER_HEAD",
@@ -8106,7 +8558,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 3
+   "radioactive": 3,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_INTELLIGENCE_ZOMBIE": {
    "base": "PLAYER_HEAD",
@@ -8120,7 +8573,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 10
+   "radioactive": 10,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_EFFICIENCY_ZOMBIE": {
    "base": "PLAYER_HEAD",
@@ -8134,7 +8588,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 3
+   "radioactive": 3,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_LUCK_ZOMBIE": {
    "base": "PLAYER_HEAD",
@@ -8148,7 +8603,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 10
+   "radioactive": 10,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_CLONING_ZOMBIE": {
    "base": "PLAYER_HEAD",
@@ -8162,7 +8618,8 @@
     "color": 5636090
    },
    "group": "supreme_main",
-   "radioactive": 3
+   "radioactive": 3,
+   "class": "UnplaceableBlock"
   },
   "SUPREME_BERSERK_BEE_I": {
    "base": "PLAYER_HEAD",
@@ -28694,19 +29151,19 @@
     "capacity": 1000,
     "energy": 20,
     "speed": 1,
-    "class": "EnhancedAutoCrafter"
+    "class": "SupremeElectricCrafter"
    },
    "SUPREME_ELECTRIC_CRAFTER_II": {
     "capacity": 5000,
     "energy": 100,
     "speed": 5,
-    "class": "EnhancedAutoCrafter"
+    "class": "SupremeElectricCrafter"
    },
    "SUPREME_ELECTRIC_CRAFTER_III": {
     "capacity": 15000,
     "energy": 300,
     "speed": 15,
-    "class": "EnhancedAutoCrafter"
+    "class": "SupremeElectricCrafter"
    },
    "SUPREME_VIRTUAL_AQUARIUM_I": {
     "capacity": 1000,
@@ -28833,77 +29290,80 @@
    "SUPREME_GENERATOR_MOB_BASIC": {
     "production": 50,
     "capacity": 1000,
-    "kind": "BioGenerator"
+    "kind": "supreme_mob",
+    "mobRange": 3
    },
    "SUPREME_GENERATOR_MOB_MEDIUM": {
     "production": 200,
     "capacity": 4000,
-    "kind": "BioGenerator"
+    "kind": "supreme_mob",
+    "mobRange": 6
    },
    "SUPREME_GENERATOR_MOB_ADVANCED": {
     "production": 800,
     "capacity": 16000,
-    "kind": "BioGenerator"
+    "kind": "supreme_mob",
+    "mobRange": 9
    },
    "SUPREME_BASIC_IGNIS_GENERATOR": {
     "production": 2500,
     "capacity": 5000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_fire"
    },
    "SUPREME_IGNIS_GENERATOR": {
     "production": 25000,
     "capacity": 50000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_fire"
    },
    "SUPREME_BASIC_VENTUS_GENERATOR": {
     "production": 2500,
     "capacity": 5000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_wind"
    },
    "SUPREME_VENTUS_GENERATOR": {
     "production": 25000,
     "capacity": 50000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_wind"
    },
    "SUPREME_BASIC_AQUA_GENERATOR": {
     "production": 2500,
     "capacity": 5000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_water"
    },
    "SUPREME_AQUA_GENERATOR": {
     "production": 25000,
     "capacity": 50000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_water"
    },
    "SUPREME_BASIC_LUX_GENERATOR": {
     "production": 2500,
     "capacity": 5000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_sky"
    },
    "SUPREME_LUX_GENERATOR": {
     "production": 25000,
     "capacity": 50000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_sky"
    },
    "SUPREME_BASIC_LUMIUM_GENERATOR": {
     "production": 5000,
     "capacity": 10000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_dark"
    },
    "SUPREME_LUMIUM_GENERATOR": {
     "production": 75000,
     "capacity": 500000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_dark"
    },
    "SUPREME_THORNIUM_GENERATOR": {
     "production": 1000000,
     "capacity": 6000000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_every"
    },
    "SUPREME_SUPREME_GENERATOR": {
     "production": 2000000,
     "capacity": 12000000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_every"
    }
   },
   "capacitors": {
@@ -28925,6 +29385,221 @@
    }
   },
   "machineRecipes": {
+   "SupremeElectricCrafter": [
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "ZINC_INGOT",
+       "count": 2
+      },
+      {
+       "sf": "SULFATE",
+       "count": 2
+      },
+      {
+       "sf": "COPPER_INGOT",
+       "count": 2
+      },
+      {
+       "item": "REDSTONE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "BATTERY",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "BLAZE_ROD",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "BLAZE_POWDER",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "BLAZE_POWDER",
+       "count": 1
+      },
+      {
+       "item": "ENDER_PEARL",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "ENDER_EYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "GLASS",
+       "count": 3
+      }
+     ],
+     "out": [
+      {
+       "item": "GLASS_BOTTLE",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "STICK",
+       "count": 2
+      },
+      {
+       "item": "STRING",
+       "count": 2
+      }
+     ],
+     "out": [
+      {
+       "item": "FISHING_ROD",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "IRON_INGOT",
+       "count": 1
+      },
+      {
+       "item": "FLINT",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "FLINT_AND_STEEL",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "STICK",
+       "count": 1
+      },
+      {
+       "item": "IRON_INGOT",
+       "count": 2
+      }
+     ],
+     "out": [
+      {
+       "item": "IRON_SWORD",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "IRON_INGOT",
+       "count": 3
+      }
+     ],
+     "out": [
+      {
+       "item": "SHEARS",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "OAK_PLANKS",
+       "count": 6
+      },
+      {
+       "item": "OAK_SLAB",
+       "count": 2
+      }
+     ],
+     "out": [
+      {
+       "item": "BARREL",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SYNTHETIC_SAPPHIRE",
+       "count": 4
+      },
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 4
+      },
+      {
+       "item": "AMETHYST_SHARD",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_SYNTHETIC_AMETHYST",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SYNTHETIC_EMERALD",
+       "count": 4
+      },
+      {
+       "sf": "SYNTHETIC_DIAMOND",
+       "count": 4
+      },
+      {
+       "sf": "SUPREME_SYNTHETIC_AMETHYST",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_SYNTHETIC_RUBY",
+       "count": 1
+      }
+     ]
+    }
+   ],
    "VirtualGarden": [
     {
      "seconds": 15,
@@ -37167,7 +37842,7 @@
      ],
      "out": [
       {
-       "item": "NETHERITE_SCRAP",
+       "item": "NETHERITE_INGOT",
        "count": 1
       }
      ]

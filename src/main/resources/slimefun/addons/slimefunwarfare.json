@@ -1,7 +1,7 @@
 {
  "id": "slimefunwarfare",
  "name": "SlimefunWarfare",
- "description": "Guns, explosives, power suits and exotic materials. Bullet Press, Air Liquefier, Explosive Synthesizer, Boominator 9000, Ion Exchange Separator, Element Forge and Elemental Reactor follow upstream recipes/durations (with existing core crafting alternatives kept); Meteor Attractor drops Osmium/Segganesson Meteors with Silk Touch/Fortune drops; Radio encrypts chat using visible-lore keys; Power Suit modules (all 11 incl. Nanofiber Cushion, Mini Jets, Reaction Wheels) and Module Manipulator work; Dummy and Energy Blade work. Deviations: protection hooks omitted (no Bukkit region plugins); Enderman helmet pacification and Reinforced Concrete blast resistance require mixins not wired in this slice; Pyro Powder dropped-item combustion not wired; Element Forge uses Netherite corners (legacy iron config false); Nuke uses power 4 TNT blast; BORAX is crushed from stone; rare earths also retain Enhanced Crafting Table recipes.",
+ "description": "Guns, explosives, power suits and exotic materials. Bullet Press, Air Liquefier, Explosive Synthesizer, Boominator 9000, Ion Exchange Separator, Element Forge and Elemental Reactor follow upstream recipes/durations (with existing core crafting alternatives kept); Guns fire llama-spit/shulker-bullet projectiles; Arsenic and Monazite follow upstream GEO rules; Reinforced Concrete resists explosions, dropped Pyro Powder explodes in fire or lava and the Power Suit Helmet hides stares from Endermen. Meteor Attractor drops Osmium/Segganesson Meteors with Silk Touch/Fortune drops; Radio encrypts chat using visible-lore keys; Power Suit modules (all 11 incl. Nanofiber Cushion, Mini Jets, Reaction Wheels) and Module Manipulator work; Dummy and Energy Blade work. Deviations: protection hooks omitted (no Bukkit region plugins); Element Forge uses Netherite corners (legacy iron config false); Nuke uses power 4 TNT blast; BORAX is crushed from stone; rare earths also retain Enhanced Crafting Table recipes.",
  "items": {
   "PYRO_POWDER": {
    "base": "REDSTONE",
@@ -936,7 +936,7 @@
    ],
    "bullet": {
     "multiplier": 1.5,
-    "fire_seconds": 4
+    "fire": true
    }
   },
   "GOLD_BULLET": {
@@ -987,7 +987,7 @@
    ],
    "bullet": {
     "multiplier": 2.75,
-    "fire_seconds": 8
+    "fire": true
    }
   },
   "GUN_CASE": {
@@ -4925,7 +4925,7 @@
    ]
   },
   {
-   "type": "GEO_MINER",
+   "type": "METEOR_ATTRACTOR",
    "group": "warfare_resources",
    "out": "OSMIUM_METEOR",
    "outCount": 1,
@@ -4942,7 +4942,7 @@
    ]
   },
   {
-   "type": "GEO_MINER",
+   "type": "METEOR_ATTRACTOR",
    "group": "warfare_resources",
    "out": "SEGGANESSON_METEOR",
    "outCount": 1,
@@ -5657,7 +5657,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "ARMOR_FORGE",
    "group": "warfare_power_suits",
    "out": "POWER_SUIT_HELMET",
    "outCount": 1,
@@ -5701,7 +5701,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "ARMOR_FORGE",
    "group": "warfare_power_suits",
    "out": "POWER_SUIT_CHESTPLATE",
    "outCount": 1,
@@ -5745,7 +5745,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "ARMOR_FORGE",
    "group": "warfare_power_suits",
    "out": "POWER_SUIT_LEGGINGS",
    "outCount": 1,
@@ -5786,7 +5786,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "ARMOR_FORGE",
    "group": "warfare_power_suits",
    "out": "POWER_SUIT_BOOTS",
    "outCount": 1,
@@ -5799,7 +5799,7 @@
      "count": 1
     },
     {
-     "item": "DIAMOND_BOOTS",
+     "sf": "RUBBER_BOOTS",
      "count": 1
     },
     {

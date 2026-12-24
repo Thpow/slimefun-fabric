@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,6 +37,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -110,7 +112,11 @@ public final class CrystamaeMachines implements ModInitializer {
     // ------------------------------------------------------------------
 
     private record StoryEntry(int rarity, int type, boolean unique) {}
-    private record StoryInfo(int max, List<StoryEntry> entries, boolean gilded) {
+    private record StoryInfo(int max, int chronicled, List<StoryEntry> entries, boolean gilded) {
+        boolean hasRemainingSlots() {
+            return chronicled < max;
+        }
+
         int regularCount() {
             int count = 0;
             for (StoryEntry entry : entries) {
@@ -154,10 +160,10 @@ public final class CrystamaeMachines implements ModInitializer {
 
     private static boolean hasCustomMeta(ItemStack stack) {
         return stack.has(DataComponents.CUSTOM_NAME)
-                || stack.has(DataComponents.LORE)
-                || stack.has(DataComponents.ENCHANTMENTS)
-                || stack.has(DataComponents.STORED_ENCHANTMENTS)
-                || stack.has(DataComponents.DAMAGE)
+                || !stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().isEmpty()
+                || !stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty()
+                || !stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty()
+                || stack.getOrDefault(DataComponents.DAMAGE, 0) > 0
                 || stack.has(DataComponents.UNBREAKABLE);
     }
 
@@ -167,7 +173,7 @@ public final class CrystamaeMachines implements ModInitializer {
 
     public static boolean isFullyStoried(ItemStack stack) {
         StoryInfo info = readStoryInfo(stack);
-        return info != null && info.regularCount() >= info.max() && info.hasUnique();
+        return info != null && !info.hasRemainingSlots() && info.hasUnique();
     }
 
     public static boolean isGilded(ItemStack stack) {
@@ -191,12 +197,13 @@ public final class CrystamaeMachines implements ModInitializer {
         int min = CrystamaeMachinesData.TIER_MIN_STORIES[def.tier - 1];
         int max = CrystamaeMachinesData.TIER_MAX_STORIES[def.tier - 1];
         int potential = min + level.getRandom().nextInt(max - min + 1);
-        rewriteStoryStack(stack, new StoryInfo(potential, List.of(), false));
+        rewriteStoryStack(stack, new StoryInfo(potential, 0, List.of(), false));
         return true;
     }
 
     private static StoryInfo readStoryInfo(ItemStack stack) {
         int max = -1;
+        int chronicled = 0;
         boolean gilded = false;
         List<StoryEntry> entries = new ArrayList<>();
         for (Component line : stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines()) {
@@ -204,6 +211,7 @@ public final class CrystamaeMachines implements ModInitializer {
             if (text.startsWith("Chronicled: ")) {
                 try {
                     String[] parts = text.substring("Chronicled: ".length()).split(" / ");
+                    chronicled = Integer.parseInt(parts[0].trim());
                     max = Integer.parseInt(parts[1].trim());
                 } catch (RuntimeException ex) {
                     return null;
@@ -222,7 +230,7 @@ public final class CrystamaeMachines implements ModInitializer {
                 }
             }
         }
-        return max > 0 ? new StoryInfo(max, entries, gilded) : null;
+        return max > 0 && chronicled >= 0 ? new StoryInfo(max, chronicled, entries, gilded) : null;
     }
 
     private static int rarityIndex(String name) {
@@ -247,18 +255,18 @@ public final class CrystamaeMachines implements ModInitializer {
     public static boolean addNextStory(ItemStack stack, Level level) {
         CrystamaeMachinesData.BlockDef def = CrystamaeMachinesData.BLOCKS.get(materialKey(stack));
         StoryInfo info = readStoryInfo(stack);
-        if (def == null || info == null || info.regularCount() >= info.max()) {
+        if (def == null || info == null || !info.hasRemainingSlots()) {
             return false;
         }
         int rarity = rollStoryRarity(def.tier, level);
         int type = def.pools.get(level.getRandom().nextInt(def.pools.size()));
         List<StoryEntry> entries = new ArrayList<>(info.entries());
         entries.add(new StoryEntry(rarity, type, false));
-        boolean finished = entries.stream().filter(e -> !e.unique()).count() >= info.max();
-        if (finished) {
+        int chronicled = info.chronicled() + 1;
+        if (chronicled == info.max()) {
             entries.add(new StoryEntry(5, def.uniqueType, true));
         }
-        rewriteStoryStack(stack, new StoryInfo(info.max(), entries, info.gilded()));
+        rewriteStoryStack(stack, new StoryInfo(info.max(), chronicled, entries, info.gilded()));
         return true;
     }
 
@@ -291,7 +299,7 @@ public final class CrystamaeMachines implements ModInitializer {
                 .setStyle(Style.EMPTY.withBold(true).withColor(0x55FFFF).withItalic(false)));
         List<Component> lore = new ArrayList<>();
         lore.add(Component.literal(""));
-        lore.add(Component.literal("Chronicled: " + info.regularCount() + " / " + info.max())
+        lore.add(Component.literal("Chronicled: " + info.chronicled() + " / " + info.max())
                 .setStyle(Style.EMPTY.withColor(0xAAAAAA).withItalic(false)));
         for (StoryEntry entry : info.entries()) {
             lore.add(Component.literal(""));
@@ -315,7 +323,7 @@ public final class CrystamaeMachines implements ModInitializer {
                     .setStyle(Style.EMPTY.withBold(true).withColor(0xFFAA00).withItalic(false)));
         }
         stack.set(DataComponents.LORE, new ItemLore(lore));
-        if (info.regularCount() >= info.max()) {
+        if (!info.hasRemainingSlots()) {
             stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         } else {
             stack.remove(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
@@ -364,14 +372,14 @@ public final class CrystamaeMachines implements ModInitializer {
         }
         List<StoryEntry> entries = new ArrayList<>(info.entries());
         StoryEntry removed = entries.remove(index);
-        rewriteStoryStack(stack, new StoryInfo(info.max(), entries, info.gilded()));
+        rewriteStoryStack(stack, new StoryInfo(info.max(), info.chronicled(), entries, info.gilded()));
         return removed;
     }
 
     private static void makeGilded(ItemStack stack) {
         StoryInfo info = readStoryInfo(stack);
         if (info != null) {
-            rewriteStoryStack(stack, new StoryInfo(info.max(), info.entries(), true));
+            rewriteStoryStack(stack, new StoryInfo(info.max(), info.chronicled(), info.entries(), true));
         }
     }
 
@@ -572,7 +580,7 @@ public final class CrystamaeMachines implements ModInitializer {
             tell(player, "The Chronicler Panel is already occupied.");
             return InteractionResult.FAIL;
         }
-        if (!canBeStoried(held, panelTier)) {
+        if (!canBeStoried(held, panelTier + 1)) {
             tell(player, "This item cannot be chronicled by a tier " + panelTier + " panel.");
             return InteractionResult.FAIL;
         }
@@ -717,25 +725,35 @@ public final class CrystamaeMachines implements ModInitializer {
         CompoundTag state = machineState(level, pos);
         ItemStack input = Electric.decodeStack(state.getCompoundOrEmpty("input"));
         if (input.isEmpty()) {
-            return;
-        }
-        makeStoried(input, level);
-        CrystamaeMachinesData.BlockDef def = CrystamaeMachinesData.BLOCKS.get(materialKey(input));
-        StoryInfo info = readStoryInfo(input);
-        if (def == null || info == null || info.regularCount() >= info.max()) {
-            if (panelTier >= 5 && info != null && info.regularCount() >= info.max()) {
-                Block.popResource(level, pos.above(), input);
-                state.put("input", new CompoundTag());
-                touch(level);
+            if (panelTier >= 5) {
+                tryPickUpChroniclerItem(level, pos, state);
             }
             return;
         }
-        int chance = CrystamaeMachinesData.TIER_CHRONICLING[def.tier - 1] * panelTier;
+        if (!canBeStoried(input, panelTier + 1)) {
+            ejectChroniclerItem(level, state, Vec3.atCenterOf(pos).offsetRandom(level.getRandom(), 0.5f), input);
+            return;
+        }
+        StoryInfo info = readStoryInfo(input);
+        if (info == null) {
+            makeStoried(input, level);
+            info = readStoryInfo(input);
+            state.put("input", Electric.encodeStack(input));
+            touch(level);
+        }
+        if (!info.hasRemainingSlots()) {
+            if (panelTier >= 5) {
+                ejectChroniclerItem(level, state, Vec3.atCenterOf(pos.below()), input);
+            }
+            return;
+        }
+        CrystamaeMachinesData.BlockDef def = CrystamaeMachinesData.BLOCKS.get(materialKey(input));
+        int chance = CrystamaeMachinesData.TIER_CHRONICLING[def.tier - 1];
         if (level.getRandom().nextInt(10000) < chance) {
             addNextStory(input, level);
             StoryInfo now = readStoryInfo(input);
             state.put("input", Electric.encodeStack(input));
-            if (now != null && now.regularCount() >= info.max()) {
+            if (now != null && !now.hasRemainingSlots()) {
                 String ownerText = SlimefunStorage.get(level.getServer()).blockOwner(
                         dimKey(level), pos.getX(), pos.getY(), pos.getZ());
                 UUID owner = parseUuid(ownerText);
@@ -750,6 +768,36 @@ public final class CrystamaeMachines implements ModInitializer {
             }
             touch(level);
         }
+    }
+
+    private static void ejectChroniclerItem(ServerLevel level, CompoundTag state, Vec3 pos, ItemStack input) {
+        ItemEntity drop = new ItemEntity(level, pos.x, pos.y, pos.z, input);
+        drop.setDefaultPickUpDelay();
+        if (level.addFreshEntity(drop)) {
+            state.remove("input");
+            touch(level);
+        }
+    }
+
+    private static void tryPickUpChroniclerItem(ServerLevel level, BlockPos pos, CompoundTag state) {
+        Vec3 center = Vec3.atCenterOf(pos);
+        double surface = level.getBlockState(pos).getCollisionShape(level, pos).max(Direction.Axis.Y);
+        AABB box = new AABB(center, center).inflate(0.3)
+                .expandTowards(0, Math.max(0, surface - 0.5), 0);
+        List<ItemEntity> entities = level.getEntitiesOfClass(ItemEntity.class, box, ItemEntity::isAlive);
+        if (entities.isEmpty()) {
+            return;
+        }
+        ItemEntity entity = entities.getFirst();
+        ItemStack stack = entity.getItem();
+        state.put("input", Electric.encodeStack(stack.copyWithCount(1)));
+        if (stack.getCount() == 1) {
+            entity.discard();
+        } else {
+            stack.shrink(1);
+            entity.setItem(stack);
+        }
+        touch(level);
     }
 
     /** One Realisation Altar growth/process pass. */

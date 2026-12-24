@@ -31,9 +31,6 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
     private static final int FILTER_LORE_SLOT = 25;
     private static final int ROUND_ROBIN_SLOT = 23;
     private static final int SMART_FILL_SLOT = 24;
-    private static final int CHANNEL_DOWN = 41;
-    private static final int CHANNEL_DISPLAY = 42;
-    private static final int CHANNEL_UP = 43;
 
     private final NodeContainer nc;
 
@@ -41,11 +38,7 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
         super(MenuType.GENERIC_9x6, syncId);
         this.nc = nc;
         for (int i = 0; i < 54; i++) {
-            boolean filter = false;
-            for (int f : FILTER_SLOTS) {
-                if (f == i) filter = true;
-            }
-            addSlot(filter ? new Slot(nc, i, 0, 0) : new DecoSlot(nc, i, 0, 0));
+            addSlot(nc.filterIndex(i) >= 0 ? new Slot(nc, i, 0, 0) : new DecoSlot(nc, i, 0, 0));
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
@@ -61,16 +54,26 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
     @Override
     public void clicked(int slotId, int button, ContainerInput type, Player player) {
         CompoundTag state = nc.state();
+        int channelDown = nc.channelDown();
+        if (slotId == channelDown || slotId == channelDown + 2) {
+            int step = slotId == channelDown ? -1 : 1;
+            state.putInt("channel", Math.floorMod(state.getIntOr("channel", 0) + step, 16));
+            nc.dirty();
+            refresh(player);
+            return;
+        }
         switch (slotId) {
             case FILTER_TYPE_SLOT -> {
-                String cur = state.getStringOr("filter_type", "whitelist");
+                if (!nc.hasFilter) break;
+                String cur = state.getStringOr("filter_type", "blacklist");
                 state.putString("filter_type", "whitelist".equals(cur) ? "blacklist" : "whitelist");
                 nc.dirty();
                 refresh(player);
                 return;
             }
             case FILTER_LORE_SLOT -> {
-                state.putBoolean("filter_lore", !state.getBooleanOr("filter_lore", true));
+                if (!nc.hasFilter) break;
+                state.putBoolean("filter_lore", !state.getBooleanOr("filter_lore", false));
                 nc.dirty();
                 refresh(player);
                 return;
@@ -91,29 +94,13 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
                 }
                 return;
             }
-            case CHANNEL_DOWN -> {
-                int ch = (state.getIntOr("channel", 0) + 15) % 16;
-                state.putInt("channel", ch);
-                nc.dirty();
-                refresh(player);
-                return;
-            }
-            case CHANNEL_UP -> {
-                int ch = (state.getIntOr("channel", 0) + 1) % 16;
-                state.putInt("channel", ch);
-                nc.dirty();
-                refresh(player);
-                return;
-            }
             default -> {
             }
         }
         if (slotId >= 0 && slotId < 54) {
-            for (int f : FILTER_SLOTS) {
-                if (f == slotId) {
-                    super.clicked(slotId, button, type, player);
-                    return;
-                }
+            if (nc.filterIndex(slotId) >= 0) {
+                super.clicked(slotId, button, type, player);
+                return;
             }
             // Decorative slot: swallow the click and resync so the client's
             // predicted pickup doesn't leave a ghost item on the cursor.
@@ -164,7 +151,7 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
         boolean isInput = "CARGO_NODE_INPUT".equals(sfId);
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
                 (syncId, inv, p) -> new CargoNodeMenu(syncId, inv,
-                        new NodeContainer(nodeKey, player, isInput)),
+                        new NodeContainer(nodeKey, player, isInput, !"CARGO_NODE_OUTPUT".equals(sfId))),
                 com.slimefun.fabric.ComputerGui.windowTitle(title, "industrial")));
     }
 
@@ -174,11 +161,13 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
         private final String key;
         private final SlimefunStorage storage;
         private final boolean isInput;
+        private final boolean hasFilter;
         private final SimpleContainer displays = new SimpleContainer(54);
 
-        NodeContainer(String key, Player player, boolean isInput) {
+        NodeContainer(String key, Player player, boolean isInput, boolean hasFilter) {
             this.key = key;
             this.isInput = isInput;
+            this.hasFilter = hasFilter;
             this.storage = SlimefunStorage.get(player.level().getServer());
             rebuildDisplays();
         }
@@ -189,6 +178,10 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
 
         void dirty() {
             storage.touchMachines();
+        }
+
+        int channelDown() {
+            return hasFilter ? 41 : 12;
         }
 
         private static ItemStack named(ItemStack s, String name, String... lore) {
@@ -206,22 +199,23 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
 
         void rebuildDisplays() {
             CompoundTag st = state();
-            if (!st.contains("filter_type")) {
-                st.putString("filter_type", "whitelist");
-                dirty();
-            }
             for (int i = 0; i < 54; i++) {
                 displays.setItem(i, new ItemStack(Items.STAINED_GLASS_PANE.gray()));
             }
-            displays.setItem(2, named(new ItemStack(Items.CHEST), "Filter", "Place up to 9 items to filter"));
-            boolean whitelist = "whitelist".equals(st.getStringOr("filter_type", "whitelist"));
-            displays.setItem(FILTER_TYPE_SLOT, named(
-                    new ItemStack(whitelist ? Items.WOOL.white() : Items.WOOL.black()),
-                    whitelist ? "Mode: Whitelist" : "Mode: Blacklist", "> Click to toggle"));
-            boolean lore = st.getBooleanOr("filter_lore", true);
-            displays.setItem(FILTER_LORE_SLOT, named(
-                    new ItemStack(lore ? Items.MAP : Items.PAPER),
-                    "Include Lore: " + (lore ? "On" : "Off"), "> Click to toggle"));
+            if (hasFilter) {
+                displays.setItem(2, named(new ItemStack(Items.CHEST), "Filter", "Place up to 9 items to filter"));
+                boolean whitelist = "whitelist".equals(st.getStringOr("filter_type", "blacklist"));
+                displays.setItem(FILTER_TYPE_SLOT, named(
+                        new ItemStack(whitelist ? Items.WOOL.white() : Items.WOOL.black()),
+                        whitelist ? "Mode: Whitelist" : "Mode: Blacklist", "> Click to toggle"));
+                boolean lore = st.getBooleanOr("filter_lore", false);
+                displays.setItem(FILTER_LORE_SLOT, named(
+                        new ItemStack(lore ? Items.MAP : Items.PAPER),
+                        "Include Lore: " + (lore ? "On" : "Off"), "> Click to toggle"));
+                for (int f : FILTER_SLOTS) {
+                    displays.setItem(f, ItemStack.EMPTY);
+                }
+            }
             if (isInput) {
                 boolean rr = st.getBooleanOr("round_robin", false);
                 displays.setItem(ROUND_ROBIN_SLOT, named(
@@ -233,18 +227,17 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
                         "Smart-Fill: " + (sf ? "On" : "Off"), "> Click to toggle"));
             }
             int ch = st.getIntOr("channel", 0);
-            displays.setItem(CHANNEL_DOWN, named(new ItemStack(Items.ARROW), "< Previous channel"));
+            int channelDown = channelDown();
+            displays.setItem(channelDown, named(new ItemStack(Items.ARROW), "< Previous channel"));
             ItemStack disp = new ItemStack(Items.PAPER);
             disp.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
                     Component.literal("Channel: " + ch));
-            displays.setItem(CHANNEL_DISPLAY, disp);
-            displays.setItem(CHANNEL_UP, named(new ItemStack(Items.ARROW), "> Next channel"));
-            for (int f : FILTER_SLOTS) {
-                displays.setItem(f, ItemStack.EMPTY);
-            }
+            displays.setItem(channelDown + 1, disp);
+            displays.setItem(channelDown + 2, named(new ItemStack(Items.ARROW), "> Next channel"));
         }
 
         private int filterIndex(int slot) {
+            if (!hasFilter) return -1;
             for (int i = 0; i < FILTER_SLOTS.length; i++) {
                 if (FILTER_SLOTS[i] == slot) return i;
             }

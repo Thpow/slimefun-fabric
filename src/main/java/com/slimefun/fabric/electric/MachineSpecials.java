@@ -1,8 +1,13 @@
 package com.slimefun.fabric.electric;
 
+import com.slimefun.fabric.GalactifunMechanics;
+import com.slimefun.fabric.GalactifunSpace;
 import com.slimefun.fabric.SlimefunItems;
+import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.SupremeMobTechCards;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.gps.GeoResources;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -12,6 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -57,9 +63,12 @@ public final class MachineSpecials {
      * One Slimefun tick of special-machine work. Returns true when work was
      * done this tick and energy should be consumed.
      */
-    public static boolean tick(com.slimefun.fabric.SlimefunStorage storage, ServerLevel level, String pos, String id,
+    public static boolean tick(SlimefunStorage storage, ServerLevel level, String pos, String id,
             Electric.MachineCfg cfg, CompoundTag state) {
         String kind = Electric.classOf(id);
+        if (isCoreTimed(id)) {
+            return tickCoreTimed(storage, level, pos, id, kind, cfg.speed(), state, true);
+        }
         // systemic jam guard for untimed ops: timed ops roll themselves back via
         // runTimedTicks; direct cases (pumps, collectors, assemblers) historically
         // consumed inputs before discovering a full output — voiding the craft.
@@ -68,18 +77,16 @@ public final class MachineSpecials {
         ListTag outBeforeOp = state.getListOrEmpty("out").copy();
         GIVE_FAILED.set(Boolean.FALSE);
         boolean result = switch (kind) {
-            case "ElectricFurnace" -> furnace(level, state, cfg.speed());
-            case "ElectricGoldPan" -> runUpstreamTimed(state, panHasNetherInput(state) ? 4 : 3, cfg.speed(), () -> pan(state));
-            case "ElectricDustWasher" -> runUpstreamTimed(state, 4, cfg.speed(), () -> dustWash(state));
-            case "AutoDrier" -> runUpstreamTimed(state, 6, cfg.speed(), () -> drier(state));
-            case "AutoEnchanter" -> enchantOp(state, true, cfg.speed());
-            case "AutoDisenchanter" -> enchantOp(state, false, cfg.speed());
-            case "BookBinder" -> bookBindOp(state, cfg.speed());
+            case "BackpackLoader" -> BackpackMachines.load(storage, level.getServer(), state);
+            case "BackpackUnloader" -> BackpackMachines.unload(storage, level.getServer(), state);
+            case "ElectricFurnace" -> addonFurnace(level, state, cfg.speed());
+            case "ElectricGoldPan" -> runUpstreamTimed(state,
+                    hasInput(state, s -> s.is(Items.SOUL_SAND)) ? 4 : 3, cfg.speed(), () -> addonPan(state));
+            case "ElectricDustWasher" -> runUpstreamTimed(state, 4, cfg.speed(), () -> dustWash(state, null));
+            case "AutoEnchanter", "AutoDisenchanter" ->
+                    addonEnchant(state, "AutoEnchanter".equals(kind), cfg.speed());
             case "AutoAnvil" -> runUpstreamTimed(state, 30, cfg.speed(), () -> autoAnvil(state, id.endsWith("_2") ? 25 : 10));
-            case "OilPump" -> runUpstreamTimed(state, 26, cfg.speed(), () -> oilPump(level, pos, state));
-            // upstream GEOMiner: PROCESSING_TIME=14 ticks advanced by speed(1) per
-            // slimefun tick — 14 slimefun ticks (7s), not seconds.
-            case "GEOMiner" -> runTimedTicks(state, 14, () -> geoMine(level, pos, state));
+            case "GEOMiner" -> runTimedTicks(state, 14, () -> addonGeoMine(level, pos, state));
             case "AutoCrafter", "VanillaAutoCrafter", "EnhancedAutoCrafter",
                     "ArmorAutoCrafter" -> AutoCrafters.tick(storage, level, pos, id, state);
             case "ProduceCollector" -> produceReady(level, pos, state)
@@ -136,21 +143,13 @@ public final class MachineSpecials {
             // neighbors whose material is registered (stone/netherrack/deepslate) into a
             // weighted-random ore (upstream Orechid.tick). Energy charged per conversion.
             case "Orechid" -> orechid(level, pos, state);
-            // TranscEndence Quirp Oscillator: End-only, one random quirp per 5s
-            // (upstream decrement cycle ~10 slimefun ticks), 25/25/25/25 default;
-            // a polarizer in the input skews spin chances 40/40/10/10 (not consumed —
-            // upstream uses a dedicated slot our menu-less abstraction lacks).
-            case "QuirpOscillator" -> level.dimension() == net.minecraft.world.level.Level.END
-                    && runTimedTicks(state, 10, () -> oscillate(state));
-            // TranscEndence Zot Overloader: End-only, consumes quirps to charge a zot
-            // (1 same-spin / 16 off-spin per point, 1000 points -> tier-2 zot).
-            case "ZotOverloader" -> level.dimension() == net.minecraft.world.level.Level.END
-                    && zotOverload(state);
-            // Supreme MobTech Collector: 15s craft consuming one EMPTY_MOBTECH; requires
-            // a living mob (bee/golem/zombie) within tier range 3/6/9 blocks and REMOVES
-            // the mob at completion, producing the matching tier-0 SIMPLE card
-            // (upstream MobTechCollector.isAnimalNearby -> n.remove()).
-            case "MobTechCollector" -> mobTechCollect(level, pos, id, state);
+            case "MobTechCollector" -> {
+                boolean debit = SupremeMobTechCards.tickMachine(level, pos, id, state);
+                if (!debit && SupremeMobTechCards.requiresPower(id, state)) {
+                    storage.touchMachines();
+                }
+                yield debit;
+            }
             // DynaTech MaterialHive: 64-stack of a whitelisted material + bees ->
             // duplicates the material (1 per craft). Base 1800s minus each bee's speed
             // multiplier x its count; two matching full 64-stacks of one bee type fix the
@@ -178,11 +177,8 @@ public final class MachineSpecials {
             // SpaceSuitUpgrader.findNextRecipe; installUpgrade applies the visible-lore
             // upgrade line, rejects when the suit's upgrade slots are full).
             case "SpaceSuitUpgrader" -> runUpstreamTimed(state, 5, cfg.speed(), () -> suitUpgrade(state));
-            // Galactifun OxygenFiller: refills a suit piece's visible oxygen lore by the
-            // machine speed per tick while charged (upstream OxygenFiller.addOxygen);
-            // full suits are pushed to the output. Upstream tick(): on oxygen-requiring
-            // worlds the filler does not run unless a charged sealer covers it.
-            case "OxygenFiller" -> oxygenFill(level, pos, state);
+            case "AtmosphericHarvester" -> harvestAtmosphere(pos, state, level.getRandom());
+            case "OxygenFiller" -> oxygenFill(storage, level, pos, state, cfg.speed());
             // SlimefunWarfare IonExchangeSeparator: consumes monazite, outputs one
             // weighted-random rare-earth ingot. Upstream Operation.getTotalTicks() = 60*5*2
             // = 600 slimefun ticks (5 minutes); addProgress(1) per tick.
@@ -208,6 +204,216 @@ public final class MachineSpecials {
             GIVE_FAILED.set(Boolean.FALSE);
         }
         return result;
+    }
+
+    static boolean isCoreTimed(String id) {
+        return switch (id) {
+            case "ELECTRIC_FURNACE", "ELECTRIC_FURNACE_2", "ELECTRIC_FURNACE_3",
+                    "ELECTRIC_GOLD_PAN", "ELECTRIC_GOLD_PAN_2", "ELECTRIC_GOLD_PAN_3",
+                    "ELECTRIC_DUST_WASHER", "ELECTRIC_DUST_WASHER_2", "ELECTRIC_DUST_WASHER_3",
+                    "AUTO_DRIER", "AUTO_ENCHANTER", "AUTO_ENCHANTER_2", "AUTO_DISENCHANTER",
+                    "AUTO_DISENCHANTER_2", "BOOK_BINDER", "AUTO_ANVIL", "AUTO_ANVIL_2",
+                    "AUTO_BREWER", "OIL_PUMP", "GEO_MINER", "PRODUCE_COLLECTOR" -> true;
+            default -> false;
+        };
+    }
+
+    static boolean tickCoreTimed(com.slimefun.fabric.SlimefunStorage storage, ServerLevel level, String pos,
+            String id, String kind, int speed, CompoundTag state, boolean powered) {
+        speed = Math.max(1, speed);
+        if (state.contains("special_operation")) {
+            boolean debit = advanceCoreTimed(state, powered, "GEOMiner".equals(kind) ? speed : 1,
+                    !"GEOMiner".equals(kind));
+            if (debit || !state.contains("special_operation")) {
+                storage.touchMachines();
+            }
+            return debit;
+        }
+        if (state.getIntOr("progress", 0) != 0 || state.getIntOr("progress_max", 0) != 0) {
+            state.putInt("progress", 0);
+            state.putInt("progress_max", 0);
+            storage.touchMachines();
+        }
+        CompoundTag staged = new CompoundTag();
+        staged.put("in", state.getListOrEmpty("in").copy());
+        String resource = null;
+        BlockPos at = null;
+        int ticks;
+        switch (kind) {
+            case "ElectricFurnace" -> {
+                smelt(level, staged);
+                ticks = 8 / speed;
+            }
+            case "ElectricGoldPan" -> {
+                if (!hasFreeOutput(state)) {
+                    return false;
+                }
+                ticks = 2 * (pan(staged) / speed);
+            }
+            case "ElectricDustWasher" -> {
+                dustWash(staged, state);
+                ticks = 2 * (4 / speed);
+            }
+            case "AutoDrier" -> {
+                drier(staged);
+                ticks = 12 / speed;
+            }
+            case "AutoAnvil" -> {
+                autoAnvil(staged, id.endsWith("_2") ? 25 : 10);
+                ticks = 60;
+            }
+            case "AutoBrewer" -> {
+                brew(level, staged);
+                ticks = 60;
+            }
+            case "AutoEnchanter", "AutoDisenchanter" ->
+                    ticks = prepareEnchant(staged, "AutoEnchanter".equals(kind), speed);
+            case "BookBinder" -> ticks = prepareBookBind(staged, speed);
+            case "ProduceCollector" -> {
+                collectCoreProduce(level, Electric.blockPos(pos), staged);
+                ticks = 10;
+            }
+            case "OilPump" -> {
+                if (!hasInput(state, s -> s.is(Items.BUCKET)) || SlimefunItems.get("BUCKET_OF_OIL") == null) {
+                    return false;
+                }
+                ItemStack oil = SlimefunItems.stack("BUCKET_OF_OIL");
+                ListTag output = new ListTag();
+                output.add(Electric.encodeStack(oil));
+                if (prepareOutput(state, output) == null) {
+                    return false;
+                }
+                at = Electric.blockPos(pos);
+                if (GeoResources.supply(level, at, "oil") <= 0) {
+                    returnEmptyBucket(storage, state);
+                    return false;
+                }
+                take(staged, s -> s.is(Items.BUCKET), 1);
+                give(staged, oil);
+                resource = "oil";
+                ticks = 52;
+            }
+            case "GEOMiner" -> {
+                at = Electric.blockPos(pos);
+                var result = GeoResources.nextMinable(level, at);
+                if (result == null) {
+                    return false;
+                }
+                resource = result.key();
+                ItemStack output = geoStack(result);
+                if (output.isEmpty()) {
+                    return false;
+                }
+                give(staged, output);
+                ticks = 14;
+            }
+            default -> throw new IllegalArgumentException(kind);
+        }
+        ListTag results = staged.getListOrEmpty("out");
+        if (results.isEmpty() || prepareOutput(state, results) == null
+                || (resource != null && !GeoResources.consume(level, at, resource, 1))) {
+            return false;
+        }
+        CompoundTag operation = new CompoundTag();
+        operation.put("results", results);
+        operation.putInt("ticks", ticks);
+        state.put("in", staged.getListOrEmpty("in"));
+        state.put("special_operation", operation);
+        state.putInt("progress", 0);
+        state.putInt("progress_max", ticks);
+        storage.touchMachines();
+        return false;
+    }
+
+    private static boolean advanceCoreTimed(CompoundTag state, boolean powered, int speed, boolean chargeCompletion) {
+        CompoundTag operation = state.getCompoundOrEmpty("special_operation");
+        int target = operation.getIntOr("ticks", 0);
+        int progress = state.getIntOr("progress", 0);
+        if (progress < target) {
+            if (!powered) {
+                return false;
+            }
+            state.putInt("progress", Math.min(target, progress + speed));
+            return true;
+        }
+        if (chargeCompletion && !powered) {
+            return false;
+        }
+        ListTag output = prepareOutput(state, operation.getListOrEmpty("results"));
+        if (output == null) {
+            return chargeCompletion;
+        }
+        state.put("out", output);
+        state.remove("special_operation");
+        state.putInt("progress", 0);
+        state.putInt("progress_max", 0);
+        return chargeCompletion;
+    }
+
+    private static ListTag prepareOutput(CompoundTag state, ListTag results) {
+        ListTag output = state.getListOrEmpty("out").copy();
+        ItemStack[] slots = new ItemStack[6];
+        for (int slot = 0; slot < slots.length; slot++) {
+            slots[slot] = Electric.decodeStack(output.getCompoundOrEmpty(slot));
+        }
+        for (int i = 0; i < results.size(); i++) {
+            ItemStack remaining = Electric.decodeStack(results.getCompoundOrEmpty(i));
+            if (remaining.isEmpty()) {
+                return null;
+            }
+            for (ItemStack current : slots) {
+                if (remaining.isEmpty()) {
+                    break;
+                }
+                if (!current.isEmpty() && ItemStack.isSameItemSameComponents(current, remaining)) {
+                    int move = Math.min(remaining.getCount(), current.getMaxStackSize() - current.getCount());
+                    if (move > 0) {
+                        current.grow(move);
+                        remaining.shrink(move);
+                    }
+                }
+            }
+            for (int slot = 0; slot < slots.length && !remaining.isEmpty(); slot++) {
+                if (slots[slot].isEmpty()) {
+                    slots[slot] = remaining.split(remaining.getMaxStackSize());
+                }
+            }
+            if (!remaining.isEmpty()) {
+                return null;
+            }
+        }
+        for (int slot = 0; slot < slots.length; slot++) {
+            if (!slots[slot].isEmpty()) {
+                Electric.writeSlot(output, slot, slots[slot]);
+            }
+        }
+        return output;
+    }
+
+    private static boolean hasFreeOutput(CompoundTag state) {
+        ListTag out = state.getListOrEmpty("out");
+        return out.size() < 6 || out.stream().limit(6)
+                .anyMatch(tag -> Electric.decodeStack((CompoundTag) tag).isEmpty());
+    }
+
+    private static void returnEmptyBucket(com.slimefun.fabric.SlimefunStorage storage, CompoundTag state) {
+        ListTag input = state.getListOrEmpty("in");
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack bucket = Electric.decodeStack(input.getCompoundOrEmpty(i));
+            if (!bucket.is(Items.BUCKET)) {
+                continue;
+            }
+            ListTag results = new ListTag();
+            results.add(Electric.encodeStack(bucket));
+            ListTag output = prepareOutput(state, results);
+            if (output != null) {
+                input.set(i, new CompoundTag());
+                state.put("in", input);
+                state.put("out", output);
+                storage.touchMachines();
+            }
+            return;
+        }
     }
 
     // ---------------- action-driven machines ----------------
@@ -620,17 +826,6 @@ public final class MachineSpecials {
         if (aPotion == bPotion) {
             return; // need exactly one potion + one ingredient
         }
-        if (aPotion && bPotion) {
-            // SF4 tryPushingRedundantPotion: the second potion is passed through
-            ListTag inv = state.getListOrEmpty("in");
-            ItemStack moved = Electric.decodeStack(inv.getCompoundOrEmpty(1));
-            if (!moved.isEmpty()) {
-                inv.set(1, new CompoundTag());
-                state.put("in", inv);
-                give(state, moved);
-            }
-            return;
-        }
         ItemStack potion = aPotion ? a : b;
         ItemStack ingredient = aPotion ? b : a;
         if (SlimefunItems.idOf(ingredient) != null
@@ -649,20 +844,6 @@ public final class MachineSpecials {
         ItemStack t2 = take(state, s -> s == ingredient || ItemStack.isSameItemSameComponents(s, ingredient), 1);
         if (!t1.isEmpty() && !t2.isEmpty()) {
             give(state, result);
-        }
-    }
-
-    /** Oil pump: bucket -> BUCKET_OF_OIL, draining 1 unit of the chunk's oil supply. */
-    private static void oilPump(ServerLevel level, String pos, CompoundTag state) {
-        BlockPos p = Electric.blockPos(pos);
-        if (com.slimefun.fabric.gps.GeoResources.supply(level, p, "oil") <= 0
-                || SlimefunItems.get("BUCKET_OF_OIL") == null) {
-            return;
-        }
-        ItemStack taken = take(state, s -> s.is(Items.BUCKET), 1);
-        if (!taken.isEmpty()
-                && com.slimefun.fabric.gps.GeoResources.consume(level, p, "oil", 1)) {
-            give(state, SlimefunItems.stack("BUCKET_OF_OIL"));
         }
     }
 
@@ -710,141 +891,6 @@ public final class MachineSpecials {
             state.putInt("progress", progress);
         }
         return true; // counts as busy; pulls energy each tick like SF4
-    }
-
-    /** upstream: soul sand input uses the nether gold pan timings (4/speed s);
-     *  gravel everything else (3/speed s). */
-    private static boolean panHasNetherInput(CompoundTag state) {
-        for (ItemStack in : inputs(state)) {
-            if (in.is(net.minecraft.world.level.block.Blocks.SOUL_SAND.asItem())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** Quirp ids in spin order: up, down, left, right (upstream quirps array). */
-    private static final String[] QUIRPS = {"QUIRP_UP", "QUIRP_DOWN", "QUIRP_LEFT", "QUIRP_RIGHT"};
-
-    /** Oscillator generation: weighted random quirp into output. */
-    private static void oscillate(CompoundTag state) {
-        int[] chances = {25, 25, 25, 25};
-        for (ItemStack in : inputs(state)) {
-            String inId = SlimefunItems.idOf(in);
-            if ("VERTICAL_POLARIZER".equals(inId)) {
-                chances = new int[] {40, 40, 10, 10};
-                break;
-            }
-            if ("HORIZONTAL_POLARIZER".equals(inId)) {
-                chances = new int[] {10, 10, 40, 40};
-                break;
-            }
-        }
-        int roll = java.util.concurrent.ThreadLocalRandom.current().nextInt(100);
-        int acc = 0;
-        for (int i = 0; i < 4; i++) {
-            acc += chances[i];
-            if (roll < acc) {
-                give(state, SlimefunItems.stack(QUIRPS[i]));
-                return;
-            }
-        }
-    }
-
-    /** Zot charge lives in the visible lore line "Charge: x/1000" (upstream format). */
-    private static final java.util.regex.Pattern ZOT_CHARGE =
-            java.util.regex.Pattern.compile("Charge: (\\d+)/1000");
-    private static final int ZOT_REQUIRED = 1000;
-
-    static int zotCharge(ItemStack zot) {
-        var lore = zot.get(DataComponents.LORE);
-        if (lore == null) {
-            return 0;
-        }
-        for (var line : lore.lines()) {
-            var m = ZOT_CHARGE.matcher(line.getString());
-            if (m.find()) {
-                return Integer.parseInt(m.group(1));
-            }
-        }
-        return 0;
-    }
-
-    static void setZotCharge(ItemStack zot, int charge) {
-        var lore = zot.get(DataComponents.LORE);
-        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
-        if (lore != null) {
-            lines.addAll(lore.lines());
-        }
-        var chargeLine = net.minecraft.network.chat.Component.literal("Charge: " + charge + "/" + ZOT_REQUIRED);
-        boolean replaced = false;
-        for (int i = 0; i < lines.size(); i++) {
-            if (ZOT_CHARGE.matcher(lines.get(i).getString()).find()) {
-                lines.set(i, chargeLine);
-                replaced = true;
-                break;
-            }
-        }
-        if (!replaced) {
-            lines.add(chargeLine);
-        }
-        zot.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(lines));
-    }
-
-    /** One overloader tick: feed one charge point into the first zot found in inputs. */
-    private static boolean zotOverload(CompoundTag state) {
-        ListTag inv = state.getListOrEmpty("in");
-        int zotSlot = -1;
-        ItemStack zot = ItemStack.EMPTY;
-        String zotSpin = null;
-        for (int i = 0; i < inv.size(); i++) {
-            ItemStack st = Electric.decodeStack(inv.getCompoundOrEmpty(i));
-            String sid = st.isEmpty() ? null : SlimefunItems.idOf(st);
-            if (sid != null && st.getCount() == 1
-                    && (sid.equals("ZOT_UP") || sid.equals("ZOT_DOWN") || sid.equals("ZOT_LEFT") || sid.equals("ZOT_RIGHT"))) {
-                zotSlot = i;
-                zot = st;
-                zotSpin = sid.substring(4);
-                break;
-            }
-        }
-        if (zotSlot < 0) {
-            return false;
-        }
-        int charge = zotCharge(zot);
-        if (charge >= ZOT_REQUIRED) {
-            return false;
-        }
-        // find first quirp input (not the zot slot)
-        for (int i = 0; i < inv.size(); i++) {
-            if (i == zotSlot) {
-                continue;
-            }
-            ItemStack st = Electric.decodeStack(inv.getCompoundOrEmpty(i));
-            String sid = st.isEmpty() ? null : SlimefunItems.idOf(st);
-            if (sid == null || !sid.startsWith("QUIRP_")) {
-                continue;
-            }
-            String inpSpin = sid.substring(6);
-            int cost = inpSpin.equals(zotSpin) ? 1 : 16;
-            if (st.getCount() < cost) {
-                return false;
-            }
-            st.shrink(cost);
-            write(inv, i, st, state, "in");
-            charge++;
-            if (charge >= ZOT_REQUIRED) {
-                // transform into tier-2 zot of the same spin
-                ItemStack t2 = SlimefunItems.stack("ZOT_" + zotSpin + "_2");
-                write(inv, zotSlot, t2, state, "in");
-            } else {
-                ItemStack updated = zot.copy();
-                setZotCharge(updated, charge);
-                write(inv, zotSlot, updated, state, "in");
-            }
-            return true;
-        }
-        return false;
     }
 
     private static List<ItemStack> inputs(CompoundTag state) {
@@ -957,10 +1003,27 @@ public final class MachineSpecials {
     // ---------------- machines ----------------
 
     public static boolean furnace(ServerLevel level, CompoundTag state) {
-        return furnace(level, state, 1);
+        return tickCoreTimed(com.slimefun.fabric.SlimefunStorage.get(level.getServer()), level, "",
+                "ELECTRIC_FURNACE", "ElectricFurnace", 1, state, true);
     }
 
-    public static boolean furnace(ServerLevel level, CompoundTag state, int speed) {
+    private static void smelt(ServerLevel level, CompoundTag state) {
+        var smelt = selectSmelt(level, state);
+        if (smelt != null) {
+            smelt.run();
+        }
+    }
+
+    private static boolean addonFurnace(ServerLevel level, CompoundTag state, int speed) {
+        var smelt = selectSmelt(level, state);
+        if (smelt != null) {
+            return runUpstreamTimed(state, 4, speed, smelt);
+        }
+        state.putInt("progress", 0);
+        return false;
+    }
+
+    private static Runnable selectSmelt(ServerLevel level, CompoundTag state) {
         List<ItemStack> ins = inputs(state);
         var rm = level.getServer().getRecipeManager();
         for (ItemStack in : ins) {
@@ -968,43 +1031,57 @@ public final class MachineSpecials {
                     net.minecraft.world.item.crafting.RecipeType.SMELTING,
                     new net.minecraft.world.item.crafting.SingleRecipeInput(in), level);
             if (found.isPresent()) {
-                // upstream ElectricFurnace registerRecipe(4) = 4 seconds
-                return runUpstreamTimed(state, 4, speed, () -> {
+                return () -> {
                     ItemStack result = found.get().value()
                             .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(in));
                     take(state, s -> ItemStack.isSameItemSameComponents(s, in), 1);
                     give(state, result);
-                });
+                };
             }
         }
-        state.putInt("progress", 0);
-        return false;
+        return null;
     }
 
-    private static void pan(CompoundTag state) {
-        var PAN = com.slimefun.fabric.crafting.SpecialMachines.panOutputs();
-        for (var entry : PAN.entrySet()) {
-            ItemStack taken = take(state, s -> s.is(entry.getKey()), 1);
-            if (!taken.isEmpty()) {
+    private static int pan(CompoundTag state) {
+        var outputs = com.slimefun.fabric.crafting.SpecialMachines.panOutputs();
+        for (ItemStack input : inputs(state)) {
+            ItemStack[] table = outputs.get(input.getItem());
+            if (table != null && table.length > 0) {
+                ItemStack result = table[java.util.concurrent.ThreadLocalRandom.current().nextInt(table.length)];
+                if (!result.isEmpty()) {
+                    take(state, s -> s.is(input.getItem()), 1);
+                    give(state, result.copy());
+                    return input.is(Items.GRAVEL) ? 3 : 4;
+                }
+            }
+        }
+        return 0;
+    }
+
+    private static void addonPan(CompoundTag state) {
+        for (var entry : com.slimefun.fabric.crafting.SpecialMachines.panOutputs().entrySet()) {
+            if (!take(state, s -> s.is(entry.getKey()), 1).isEmpty()) {
                 ItemStack[] table = entry.getValue();
-                give(state, table[java.util.concurrent.ThreadLocalRandom.current()
-                                .nextInt(table.length)]
-                        .copy());
+                give(state, table[java.util.concurrent.ThreadLocalRandom.current().nextInt(table.length)].copy());
                 return;
             }
         }
     }
 
-    private static void dustWash(CompoundTag state) {
+    private static void dustWash(CompoundTag state, CompoundTag machine) {
         ItemStack sifted = take(state, s -> "SIFTED_ORE".equals(SlimefunItems.idOf(s)), 1);
         if (!sifted.isEmpty()) {
+            if (machine != null && !hasFreeOutput(machine)) {
+                return;
+            }
             String dust = WASHER_DUSTS[java.util.concurrent.ThreadLocalRandom.current()
                     .nextInt(WASHER_DUSTS.length)];
             give(state, SlimefunItems.get(dust) != null ? SlimefunItems.stack(dust)
                     : new ItemStack(Items.FLINT));
-            give(state, SlimefunItems.get("STONE_CHUNK") != null
-                    ? SlimefunItems.stack("STONE_CHUNK")
-                    : ItemStack.EMPTY);
+            if (machine == null) {
+                give(state, SlimefunItems.get("STONE_CHUNK") != null
+                        ? SlimefunItems.stack("STONE_CHUNK") : ItemStack.EMPTY);
+            }
             return;
         }
         ItemStack pulverized = take(state, s -> "PULVERIZED_ORE".equals(SlimefunItems.idOf(s)), 1);
@@ -1012,7 +1089,7 @@ public final class MachineSpecials {
             give(state, SlimefunItems.stack("PURE_ORE_CLUSTER"));
             return;
         }
-        ItemStack sand = take(state, s -> s.is(Items.SAND) && s.getCount() >= 2, 2);
+        ItemStack sand = take(state, s -> s.is(Items.SAND), machine == null ? 2 : 1);
         if (!sand.isEmpty() && SlimefunItems.get("SALT") != null) {
             give(state, SlimefunItems.stack("SALT"));
         }
@@ -1286,19 +1363,24 @@ public final class MachineSpecials {
      * disenchanter consumes an item + plain book and moves all enchants onto
      * the book. Recipe time is 75/90 ticks per enchantment divided by speed.
      */
-    private static boolean enchantOp(CompoundTag state, boolean onto, int speed) {
+    private static int prepareEnchant(CompoundTag state, boolean onto, int speed) {
+        int count = applicableEnchants(state, onto);
+        if (count <= 0) {
+            return 0;
+        }
+        enchantMerge(state, onto);
+        return 2 * ((onto ? 75 : 90) * count / speed);
+    }
+
+    private static boolean addonEnchant(CompoundTag state, boolean onto, int speed) {
         int count = applicableEnchants(state, onto);
         if (count <= 0) {
             state.putInt("progress", 0);
             return false;
         }
-        // upstream: MachineRecipe(C*n/speed seconds) -> 2x slimefun ticks, progress
-        // advancing speed per tick -> completion in 2*C*n/speed^2 slimefun ticks
-        // (enchanter C=75, disenchanter C=90). Integer division order mirrors upstream.
-        int c = onto ? 75 : 90;
-        int need = Math.max(1, 2 * (c * count / speed) / speed);
+        int target = Math.max(1, 2 * ((onto ? 75 : 90) * count / speed) / speed);
         int progress = state.getIntOr("progress", 0) + 1;
-        if (progress >= need) {
+        if (progress >= target) {
             state.putInt("progress", 0);
             enchantMerge(state, onto);
         } else {
@@ -1415,7 +1497,7 @@ public final class MachineSpecials {
      * above-max enchantments are rejected; the result must differ from both
      * inputs. Time is 25 * (mergedCount / speed) machine ticks.
      */
-    private static boolean bookBindOp(CompoundTag state, int speed) {
+    private static int prepareBookBind(CompoundTag state, int speed) {
         ListTag inv = state.getListOrEmpty("in");
         ItemStack a = inv.size() > 0 ? Electric.decodeStack(inv.getCompoundOrEmpty(0)) : ItemStack.EMPTY;
         ItemStack b = inv.size() > 1 ? Electric.decodeStack(inv.getCompoundOrEmpty(1)) : ItemStack.EMPTY;
@@ -1424,15 +1506,13 @@ public final class MachineSpecials {
         ItemEnchantments eb = b.is(Items.ENCHANTED_BOOK)
                 ? b.get(DataComponents.STORED_ENCHANTMENTS) : null;
         if (ea == null || ea.isEmpty() || eb == null || eb.isEmpty()) {
-            state.putInt("progress", 0);
-            return false;
+            return 0;
         }
         // reject books holding above-vanilla-max enchantments
         for (ItemEnchantments e : List.of(ea, eb)) {
             for (var h : e.keySet()) {
                 if (e.getLevel(h) > h.value().getMaxLevel()) {
-                    state.putInt("progress", 0);
-                    return false;
+                    return 0;
                 }
             }
         }
@@ -1455,17 +1535,8 @@ public final class MachineSpecials {
         }
         if (merged.isEmpty()
                 || merged.equals(toMap(ea)) || merged.equals(toMap(eb))) {
-            state.putInt("progress", 0);
-            return false;
+            return 0;
         }
-        // upstream BookBinder: MachineRecipe(25*(n/speed) seconds) — same x2/speed^2 math
-        int need = Math.max(1, 2 * (25 * (merged.size() / speed)) / speed);
-        int progress = state.getIntOr("progress", 0) + 1;
-        if (progress < need) {
-            state.putInt("progress", progress);
-            return true;
-        }
-        state.putInt("progress", 0);
         ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
         var mutable = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
         merged.forEach(mutable::set);
@@ -1474,7 +1545,7 @@ public final class MachineSpecials {
         consumeOne(inv, 1);
         state.put("in", inv);
         give(state, book);
-        return true;
+        return 50 * (merged.size() / speed);
     }
 
     private static java.util.Map<net.minecraft.core.Holder<
@@ -1485,21 +1556,22 @@ public final class MachineSpecials {
         return map;
     }
 
-    /** GEO miner: pulls from the chunk's resource supplies (first minable, registry order). */
-    private static void geoMine(ServerLevel level, String pos, CompoundTag state) {
-        BlockPos p = Electric.blockPos(pos);
-        var res = com.slimefun.fabric.gps.GeoResources.nextMinable(level, p);
-        if (res == null || !com.slimefun.fabric.gps.GeoResources.consume(level, p, res.key(), 1)) {
-            return;
-        }
-        ItemStack out = SlimefunItems.get(res.itemId()) != null
-                ? SlimefunItems.stack(res.itemId())
-                : new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM
-                        .getValue(net.minecraft.resources.Identifier.parse(res.itemId())));
-        give(state, out);
+    private static ItemStack geoStack(GeoResources.Resource resource) {
+        return SlimefunItems.get(resource.itemId()) != null
+                ? SlimefunItems.stack(resource.itemId())
+                : new ItemStack(BuiltInRegistries.ITEM.getValue(
+                        net.minecraft.resources.Identifier.parse(resource.itemId())));
     }
 
+    private static void addonGeoMine(ServerLevel level, String pos, CompoundTag state) {
+        BlockPos at = Electric.blockPos(pos);
+        var resource = GeoResources.nextMinable(level, at);
+        if (resource != null && GeoResources.consume(level, at, resource.key(), 1)) {
+            give(state, geoStack(resource));
+        }
+    }
 
+    /** GEO miner: pulls from the chunk's resource supplies (first minable, registry order). */
     /** Charging bench: adds its energy-per-tick to every rechargeable item inside. */
     private static boolean chargeItems(CompoundTag state, Electric.MachineCfg cfg) {
         ListTag inv = state.getListOrEmpty("in");
@@ -1747,6 +1819,11 @@ public final class MachineSpecials {
             }
             return;
         }
+        collectCoreProduce(level, p, state);
+    }
+
+    private static void collectCoreProduce(ServerLevel level, BlockPos p, CompoundTag state) {
+        AABB box = new AABB(p).inflate(2);
         if (hasAnimal(level, box, e -> (e instanceof net.minecraft.world.entity.animal.cow.Cow
                 || e instanceof net.minecraft.world.entity.animal.goat.Goat)
                 && !((net.minecraft.world.entity.AgeableMob) e).isBaby())
@@ -1798,55 +1875,6 @@ public final class MachineSpecials {
                         ? bi.getBlock().defaultBlockState()
                         : Blocks.IRON_BLOCK.defaultBlockState()));
         return true;
-    }
-
-    private static boolean mobTechCollect(ServerLevel level, String posKey, String id, CompoundTag state) {
-        int range = id.endsWith("_III") ? 9 : id.endsWith("_II") ? 6 : 3;
-        String[] p = posKey.split(";");
-        if (p.length != 4) return false;
-        BlockPos pos = new BlockPos(Integer.parseInt(p[p.length - 3]), Integer.parseInt(p[p.length - 2]),
-                Integer.parseInt(p[p.length - 1]));
-        int progress = state.getIntOr("progress", 0);
-        String producing = state.getStringOr("mt_producing", "");
-        if (progress > 0) {
-            if (progress + 1 >= 30) { // 15s at 2 machine ticks/s
-                var mob = findCollectorMob(level, pos, range, producing);
-                if (mob != null) {
-                    mob.discard();
-                    give(state, com.slimefun.fabric.SlimefunItems.stack(producing));
-                }
-                state.putInt("progress", 0);
-                state.putString("mt_producing", "");
-            } else {
-                state.putInt("progress", progress + 1);
-            }
-            return true;
-        }
-        // start: scan for a mob in range first (upstream order: mob match drives the
-        // recipe), then consume one EMPTY_MOBTECH from the input inventory
-        for (String card : new String[]{"SUPREME_SIMPLE_BEE", "SUPREME_SIMPLE_GOLEM", "SUPREME_SIMPLE_ZOMBIE"}) {
-            if (findCollectorMob(level, pos, range, card) != null && takeOneOf(state, "SUPREME_EMPTY_MOBTECH")) {
-                state.putString("mt_producing", card);
-                state.putInt("progress", 1);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static net.minecraft.world.entity.LivingEntity findCollectorMob(ServerLevel level, BlockPos pos,
-            int range, String card) {
-        var box = new net.minecraft.world.phys.AABB(pos).inflate(range);
-        if ("SUPREME_SIMPLE_BEE".equals(card)) {
-            var list = level.getEntitiesOfClass(net.minecraft.world.entity.animal.bee.Bee.class, box);
-            return list.isEmpty() ? null : list.get(0);
-        }
-        if ("SUPREME_SIMPLE_GOLEM".equals(card)) {
-            var list = level.getEntitiesOfClass(net.minecraft.world.entity.animal.golem.IronGolem.class, box);
-            return list.isEmpty() ? null : list.get(0);
-        }
-        var list = level.getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, box);
-        return list.isEmpty() ? null : list.get(0);
     }
 
     private static boolean takeOneOf(CompoundTag state, String sfId) {
@@ -2187,37 +2215,64 @@ public final class MachineSpecials {
         return true;
     }
 
-    private static boolean oxygenFill(ServerLevel level, String pos, CompoundTag state) {
-        // upstream OxygenFiller.tick: no operation unsealed on worlds whose
-        // atmosphere requires oxygen tanks
-        String dim = pos.split(";")[0];
-        var planet = com.slimefun.fabric.GalactifunSpace.planetForDim(dim);
-        if (planet != null && planet.oxygenRequired()) {
-            String[] parts = pos.split(";");
-            if (!com.slimefun.fabric.GalactifunSpace.oxygenSealedAt(level.getServer(), dim,
-                    Long.parseLong(parts[1]), Long.parseLong(parts[2]), Long.parseLong(parts[3]))) {
-                return false;
+    private static boolean harvestAtmosphere(String pos, CompoundTag state, RandomSource random) {
+        var planet = GalactifunSpace.planetForDim(pos.split(";", 2)[0]);
+        if (planet == null) return false;
+        var atmosphere = planet.atmosphere();
+        double pressure = atmosphere.pressure();
+        if (pressure < 1 && random.nextDouble() >= pressure) return true;
+        var gases = atmosphere.gases();
+        if (gases.isEmpty()) return false;
+
+        double pick = random.nextDouble() * gases.stream().mapToDouble(GalactifunSpace.AtmosphericGas::weight).sum();
+        var gas = gases.getLast();
+        for (var candidate : gases) {
+            pick -= candidate.weight();
+            if (pick < 0) {
+                gas = candidate;
+                break;
             }
         }
-        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+
+        int count = 1;
+        if (pressure >= 1) {
+            double root = Math.sqrt(pressure);
+            double total = 0;
+            for (int i = 1; i <= pressure; i++) total += harvestWeight(root, i);
+            double amount = random.nextDouble() * total;
+            while (count < (int) pressure && (amount -= harvestWeight(root, count)) >= 0) count++;
+        }
+        Electric.insertIntoMachineList(state, "out", SlimefunItems.stack(gas.itemId(), count), 6);
+        return true;
+    }
+
+    private static double harvestWeight(double rootPressure, int count) {
+        return Math.max(0.5, rootPressure - Math.sqrt(count));
+    }
+
+    private static boolean oxygenFill(SlimefunStorage storage, ServerLevel level, String pos, CompoundTag state, int speed) {
+        String dim = pos.split(";", 2)[0];
+        var planet = GalactifunSpace.planetForDim(dim);
+        if (planet != null && planet.oxygenRequired()
+                && !GalactifunSpace.oxygenSealedAdjacentTo(level.getServer(), dim, Electric.blockPos(pos))) return false;
+
+        ListTag inv = state.getListOrEmpty("in");
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
             if (stack.isEmpty()) continue;
-            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
-            if (sid == null || !sid.startsWith("GF_SPACE_SUIT")) continue;
-            int cur = com.slimefun.fabric.GalactifunMechanics.oxygen(stack);
-            int next = com.slimefun.fabric.GalactifunMechanics.setOxygen(stack, cur + 1);
-            if (next == 0 && cur == 0) continue; // piece carries no oxygen line (non-chest)
-            if (next <= cur && cur > 0) {
-                // already at capacity: move to output
-                Electric.writeSlot(inv, i, ItemStack.EMPTY);
+            int cur = GalactifunMechanics.oxygen(stack);
+            if (cur < GalactifunMechanics.oxygenCapacity(stack)
+                    && GalactifunMechanics.setOxygen(stack, cur + speed) > cur) {
+                Electric.writeSlot(inv, i, stack);
                 state.put("in", inv);
-                give(state, stack);
                 return true;
             }
-            Electric.writeSlot(inv, i, stack);
-            state.put("in", inv);
-            return true;
+            if (fitsInOutputs(state, stack)) {
+                Electric.insertIntoMachineList(state, "out", stack, 6);
+                Electric.writeSlot(inv, i, ItemStack.EMPTY);
+                state.put("in", inv);
+                storage.touchMachines();
+            }
         }
         return false;
     }

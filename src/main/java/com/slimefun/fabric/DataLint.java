@@ -420,6 +420,10 @@ public final class DataLint {
                     error(g.getKey(), "electric", "generator kind '" + go.get("kind").getAsString()
                             + "' is not handled by the runtime — generator is dead");
                 }
+                if (go.has("kind") && "supreme_mob".equals(go.get("kind").getAsString())
+                        && com.slimefun.fabric.electric.Electric.parseGeneratorMobRange(go) == 0) {
+                    error(g.getKey(), "electric", "supreme_mob generator requires a positive integer mobRange");
+                }
             }
         }
         java.util.Set<String> configured = new java.util.HashSet<>(
@@ -436,7 +440,8 @@ public final class DataLint {
                 "REACTOR", "NUCLEAR_REACTOR", "NETHER_STAR_REACTOR", "MULTIBLOCK", "MOB_DROP",
                 "KILLING", "BARTER", "VANILLA_CRAFTING_TABLE", "FURNACE", "BLAST_FURNACE", "SMOKER",
                 "SMITHING_TABLE", "GRINDSTONE", "ANVIL", "BREWING_STAND", "CAULDRON", "COMPOSTER", "STORAGE_FORGE",
-                "PICKAXE_OF_CONTAINMENT", "QUANTUM_WORKBENCH",
+                "PICKAXE_OF_CONTAINMENT", "QUANTUM_WORKBENCH", TinkerWorkbenchMenu.RECIPE_TYPE,
+                "METEOR_ATTRACTOR",
                 // wired through dedicated mechanics classes rather than electric machineConfig:
                 // AlchimiaVitaeMechanics STATIONS (click-activated altars) and slimechem's RTG_1
                 // isotope-decay pseudo-machine (recipes have empty grids by design — decay chains)

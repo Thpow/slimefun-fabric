@@ -23,6 +23,10 @@ public final class BackpackMenu extends ChestMenu {
         this.onClose = onClose;
     }
 
+    UUID backpackId() {
+        return backpackId;
+    }
+
     @Override
     public void clicked(int slot, int button, ContainerInput input, Player player) {
         // Block putting a backpack inside a backpack (nesting/dupe guard).
