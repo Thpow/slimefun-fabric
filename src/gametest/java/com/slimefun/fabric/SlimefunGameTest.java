@@ -7958,4 +7958,43 @@ public final class SlimefunGameTest {
         helper.assertTrue(cobble2 + stone == 4, "exact conservation: cobble+stone=" + (cobble2 + stone));
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 30)
+    public void zzCargoMachineInsertionExact(GameTestHelper helper) {
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String key = "cargo-insert-test";
+        storage.clearMachineState(key);
+        var state = storage.machineState(key);
+
+        // merge pass: existing partial stack grows first
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.IRON_ORE, 40)));
+        state.put("in", in);
+        ItemStack rest = com.slimefun.fabric.electric.Electric.insertIntoMachine(
+                state, new ItemStack(Items.IRON_ORE, 30), 2);
+        helper.assertTrue(rest.isEmpty(), "30 into partial-40 slot must fit fully, rest=" + rest);
+        var readBack = state.getListOrEmpty("in");
+        ItemStack slot0 = com.slimefun.fabric.electric.Electric.decodeStack(readBack.getCompoundOrEmpty(0));
+        ItemStack slot1 = com.slimefun.fabric.electric.Electric.decodeStack(readBack.getCompoundOrEmpty(1));
+        helper.assertTrue(slot0.getCount() == 64, "first stack capped at 64, got " + slot0.getCount());
+        helper.assertTrue(slot1.getCount() == 6, "overflow 6 in second slot, got " + slot1.getCount());
+
+        // capacity bound: a third distinct item type cannot exceed maxSlots
+        ItemStack rest2 = com.slimefun.fabric.electric.Electric.insertIntoMachine(
+                state, new ItemStack(Items.GOLD_ORE, 10), 2);
+        helper.assertTrue(rest2.getCount() == 10, "2-slot machine must reject third item type, rest=" + rest2.getCount());
+
+        // remainder returns exactly when inputs are full
+        ItemStack rest3 = com.slimefun.fabric.electric.Electric.insertIntoMachine(
+                state, new ItemStack(Items.IRON_ORE, 64 + 64), 2);
+        int total = 0;
+        for (var t : state.getListOrEmpty("in")) {
+            ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(
+                    t.asCompound().orElse(new net.minecraft.nbt.CompoundTag()));
+            total += s.getCount();
+        }
+        helper.assertTrue(total == 128, "two slots cap at 128, total=" + total);
+        helper.assertTrue(rest3.getCount() == 70, "remainder exact: 58 of 128 inserted, rest=" + rest3.getCount());
+        helper.succeed();
+    }
 }

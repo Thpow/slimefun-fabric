@@ -289,20 +289,54 @@ public final class CargoNet {
         // A CrafterSmartPort exposes its OUTPUT side (slots 36-47) to withdrawals.
         boolean srcIsPort = attachedPos != null
                 && "CRAFTER_SMART_PORT".equals(SlimefunBlocks.idAt(level, attachedPos));
-        Container src = attachedPos == null ? null : containerAt(storage, level, attachedPos);
-        if (src == null) {
+        // upstream cargo reads machine output slots as withdrawal sources — the
+        // machine<>cargo loop is the factory automation backbone (ore doubling).
+        String attachedMachineId = attachedPos == null ? null : SlimefunBlocks.idAt(level, attachedPos);
+        boolean srcIsMachine = attachedMachineId != null
+                && com.slimefun.fabric.electric.Electric.machine(attachedMachineId) != null;
+        String machineKey = attachedPos == null ? null
+                : level.dimension().identifier().toString() + ";" + attachedPos.getX()
+                        + ";" + attachedPos.getY() + ";" + attachedPos.getZ();
+        Container src = attachedPos == null || srcIsMachine ? null : containerAt(storage, level, attachedPos);
+        if (src == null && !srcIsMachine) {
             return;
         }
         // Withdraw the first filter-passing stack.
         int srcSlot = -1;
         ItemStack moving = ItemStack.EMPTY;
-        int srcFrom = srcIsPort ? 36 : 0;
-        for (int i = srcFrom; i < src.getContainerSize(); i++) {
-            ItemStack s = src.getItem(i);
-            if (!s.isEmpty() && passesFilter(storage, inputKey, s)) {
-                srcSlot = i;
-                moving = s.copy();
-                break;
+        CompoundTag machineState = null;
+        if (srcIsMachine) {
+            machineState = storage.machineState(machineKey);
+            for (net.minecraft.nbt.Tag t : machineState.getListOrEmpty("out")) {
+                ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(
+                        t.asCompound().orElse(new CompoundTag()));
+                if (!s.isEmpty() && passesFilter(storage, inputKey, s)) {
+                    moving = s.copy();
+                    break;
+                }
+            }
+            if (!moving.isEmpty()) {
+                // remove the withdrawn stack from the machine outputs
+                var outList = machineState.getListOrEmpty("out");
+                for (int i = 0; i < outList.size(); i++) {
+                    ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(outList.getCompoundOrEmpty(i));
+                    if (!s.isEmpty() && net.minecraft.world.item.ItemStack.isSameItemSameComponents(s, moving)) {
+                        com.slimefun.fabric.electric.Electric.writeSlot(outList, i, ItemStack.EMPTY);
+                        break;
+                    }
+                }
+                machineState.put("out", outList);
+                storage.touchMachines();
+            }
+        } else {
+            int srcFrom = srcIsPort ? 36 : 0;
+            for (int i = srcFrom; i < src.getContainerSize(); i++) {
+                ItemStack s = src.getItem(i);
+                if (!s.isEmpty() && passesFilter(storage, inputKey, s)) {
+                    srcSlot = i;
+                    moving = s.copy();
+                    break;
+                }
             }
         }
         if (moving.isEmpty()) {
@@ -310,7 +344,9 @@ public final class CargoNet {
         }
         // SF4 CargoUtils.withdraw removes the stack up front; leftovers are
         // re-inserted (or dropped) at the end of the route.
-        src.setItem(srcSlot, ItemStack.EMPTY);
+        if (src != null) {
+            src.setItem(srcSlot, ItemStack.EMPTY);
+        }
 
         CompoundTag state = nodeState(storage, inputKey);
         boolean roundRobin = state.getBooleanOr("round_robin", false);
@@ -349,6 +385,20 @@ public final class CargoNet {
                 }
                 continue;
             }
+            // upstream cargo inserts into machine input slots directly
+            if (attachedId != null && com.slimefun.fabric.electric.Electric.machine(attachedId) != null) {
+                String mkey = level.dimension().identifier().toString() + ";" + outPos.getX()
+                        + ";" + outPos.getY() + ";" + outPos.getZ();
+                CompoundTag ms = storage.machineState(mkey);
+                int cap = com.slimefun.fabric.electric.MachineMenu.inputSlotsFor(attachedId);
+                int before = moving.getCount();
+                moving = com.slimefun.fabric.electric.Electric.insertIntoMachine(ms, moving, cap);
+                storage.touchMachines();
+                if (moving.getCount() < before) {
+                    consumedAt = i;
+                }
+                continue;
+            }
             if (!(level.getBlockEntity(outPos) instanceof Container dst)) {
                 continue;
             }
@@ -362,7 +412,13 @@ public final class CargoNet {
         // Whatever is left goes back into the source container (SF4 insertItem);
         // anything that still won't fit drops on the ground above the input
         // target (ItemSpawnReason.CARGO_OVERFLOW, delete-excess-items=false).
-        ItemStack back = insert(src, moving, false);
+        ItemStack back;
+        if (srcIsMachine && machineState != null) {
+            back = com.slimefun.fabric.electric.Electric.insertIntoMachineList(machineState, "out", moving, 6);
+            storage.touchMachines();
+        } else {
+            back = insert(src, moving, false);
+        }
         if (!back.isEmpty()) {
             net.minecraft.world.level.block.Block.popResource(level, attachedPos.above(), back);
         }
@@ -374,7 +430,9 @@ public final class CargoNet {
             state.putInt("rr_index", (idx + consumedAt + 1) % destinations.size());
             storage.touchMachines();
         }
-        src.setChanged();
+        if (src != null) {
+            src.setChanged();
+        }
     }
 
     /** cargo_supported_storage_blocks.json + shulker boxes + shelves/copper chests. */

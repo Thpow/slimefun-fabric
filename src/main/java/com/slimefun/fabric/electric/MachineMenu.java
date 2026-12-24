@@ -45,6 +45,12 @@ public final class MachineMenu extends AbstractContainerMenu {
     private static final Layout WIDE_INPUT_LAYOUT = new Layout(
             new int[] {10, 11, 12, 19, 20, 21}, new int[] {24, 25, 33, 34, 42, 43});
 
+    /** Number of input slots the machine's menu layout exposes — cargo insertion
+     *  uses it as the capacity bound for machine input inventories. */
+    public static int inputSlotsFor(String id) {
+        return layoutFor(id).inputs.length;
+    }
+
     private static Layout layoutFor(String id) {
         if ("CHEMICAL_DISSOLVER".equals(id)) return DISSOLVER_LAYOUT;
         if ("CHEMICAL_COMBINER".equals(id)) return COMBINER_LAYOUT;

@@ -273,6 +273,43 @@ public final class Electric {
      *  Recipe types are registered once per machine family in SF4, so tiered
      *  variants (FREEZER_2, HEATED_PRESSURE_CHAMBER_2, ...) share the base id's
      *  type recipes in addition to the class recipe table. */
+    /** Cargo insertion into a machine's input inventory: merge into matching
+     *  stacks first, then empty slots up to the layout's input count. Returns
+     *  the remainder that did not fit. */
+    public static ItemStack insertIntoMachine(net.minecraft.nbt.CompoundTag state, ItemStack stack, int maxSlots) {
+        return insertIntoMachineList(state, "in", stack, maxSlots);
+    }
+
+    /** As {@link #insertIntoMachine} but for an arbitrary machine-state item list
+     *  (cargo re-inserts leftovers into the source machine's output list). */
+    public static ItemStack insertIntoMachineList(net.minecraft.nbt.CompoundTag state, String listKey,
+            ItemStack stack, int maxSlots) {
+        ListTag inv = state.getListOrEmpty(listKey);
+        ItemStack rest = stack.copy();
+        // merge pass
+        for (int i = 0; i < inv.size() && !rest.isEmpty(); i++) {
+            ItemStack cur = decodeStack(inv.getCompoundOrEmpty(i));
+            if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, rest)
+                    && cur.getCount() < cur.getMaxStackSize()) {
+                int take = Math.min(rest.getCount(), cur.getMaxStackSize() - cur.getCount());
+                cur.grow(take);
+                rest.shrink(take);
+                writeSlot(inv, i, cur);
+            }
+        }
+        // empty-slot pass
+        for (int i = 0; i < maxSlots && !rest.isEmpty(); i++) {
+            ItemStack cur = i < inv.size() ? decodeStack(inv.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
+            if (cur.isEmpty()) {
+                int take = Math.min(rest.getCount(), rest.getMaxStackSize());
+                writeSlot(inv, i, rest.copyWithCount(take));
+                rest.shrink(take);
+            }
+        }
+        state.put(listKey, inv);
+        return rest;
+    }
+
     /** Largest distinct-ingredient count across the machine's recipes — menu
      *  layouts use it to avoid input starvation (dead-content bug class). */
     public static int maxDistinctInputs(String sfId) {
@@ -1131,7 +1168,7 @@ public final class Electric {
                 .orElse(new CompoundTag());
     }
 
-    static void writeSlot(ListTag list, int i, ItemStack stack) {
+    public static void writeSlot(ListTag list, int i, ItemStack stack) {
         while (list.size() <= i) {
             list.add(new CompoundTag());
         }
