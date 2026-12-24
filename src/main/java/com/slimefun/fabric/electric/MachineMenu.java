@@ -33,6 +33,9 @@ public final class MachineMenu extends AbstractContainerMenu {
             new int[] {10, 11, 12, 19, 20, 21}, new int[] {25});
     private static final Layout CYCLOTRON_LAYOUT = new Layout(
             new int[] {19, 20}, new int[] {24, 25});
+    private static final Layout TECH_GENERATOR_LAYOUT = new Layout(
+            new int[] {10, 13, 14, 15, 16}, new int[] {40, 41, 42, 43, 44, 49, 50, 51, 52, 53});
+    private static final Layout TECH_ROBOTIC_LAYOUT = new Layout(new int[] {10}, new int[] {43});
     private static final Layout RTG_LAYOUT = new Layout(
             new int[] {19, 20}, new int[] {15, 16, 17, 24, 25, 26, 33, 34, 35});
     private static final Layout FABRICATOR_LAYOUT = new Layout(
@@ -52,6 +55,8 @@ public final class MachineMenu extends AbstractContainerMenu {
     }
 
     private static Layout layoutFor(String id) {
+        if ("TechGenerator".equals(Electric.classOf(id))) return TECH_GENERATOR_LAYOUT;
+        if ("TechRobotic".equals(Electric.classOf(id))) return TECH_ROBOTIC_LAYOUT;
         if ("AUTO_ANCIENT_ALTAR".equals(id) || "SMART_FACTORY".equals(id)) return FABRICATOR_LAYOUT;
         if ("CHEMICAL_DISSOLVER".equals(id)) return DISSOLVER_LAYOUT;
         if ("CHEMICAL_COMBINER".equals(id)) return COMBINER_LAYOUT;

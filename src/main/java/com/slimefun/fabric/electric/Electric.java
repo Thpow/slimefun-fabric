@@ -6,6 +6,8 @@ import com.slimefun.fabric.SlimefunData;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunMod;
 import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.SupremeMechanics;
+import com.slimefun.fabric.SupremeMobTechCards;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import java.util.ArrayDeque;
@@ -560,14 +562,17 @@ public final class Electric {
             remaining -= transfer;
             charge += transfer;
             if (transfer > 0) storage.setCharge(pos, charge);
-            if (charge < cfg.energy()) {
-                storage.machineState(pos).putBoolean("powered", false);
-                continue; // stalled
+            boolean supremeTech = isSupremeTech(cfg.cls());
+            int energy = cfg.energy();
+            if (cfg.cls().equals("TechGenerator")) {
+                energy = SupremeMobTechCards.generatorEnergyUse(storage.machineState(pos), energy);
             }
-            if (storage.machineStateOrNull(pos) != null
-                    && storage.machineStateOrNull(pos).getBooleanOr("powered", true) == false) {
-                storage.machineState(pos).putBoolean("powered", true);
+            boolean powered = charge >= energy;
+            if (!powered || storage.machineStateOrNull(pos) != null
+                    && !storage.machineState(pos).getBooleanOr("powered", true)) {
+                storage.machineState(pos).putBoolean("powered", powered);
             }
+            if (!powered && !supremeTech) continue;
             // SF4 /sf tick: frozen machines still draw demand but do not tick.
             // Disabled-addon machines also stop ticking.
             if (com.slimefun.fabric.SlimefunCommands.tickSkipped(pos)
@@ -581,8 +586,8 @@ public final class Electric {
                 continue;
             }
             long t0 = System.nanoTime();
-            if (tickMachine(storage, level, pos, electric.get(pos), cfg)) {
-                storage.setCharge(pos, charge - cfg.energy());
+            if (tickMachine(storage, level, pos, registered, cfg, powered)) {
+                storage.setCharge(pos, charge - energy);
             }
             TICK_TIMINGS.merge(electric.get(pos), System.nanoTime() - t0, Long::sum);
         }
@@ -1028,7 +1033,23 @@ public final class Electric {
 
     public static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
             MachineCfg cfg) {
+        return tickMachine(storage, level, pos, id, cfg, true);
+    }
+
+    private static boolean isSupremeTech(String cls) {
+        return "TechGenerator".equals(cls) || "TechRobotic".equals(cls);
+    }
+
+    private static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
+            MachineCfg cfg, boolean powered) {
         CompoundTag state = storage.machineState(pos);
+        if (SupremeMechanics.isQuarry(id)) {
+            return SupremeMechanics.tick(storage, level, pos, id);
+        }
+        if (isSupremeTech(cfg.cls())) {
+            storage.touchMachines();
+            return SupremeMobTechCards.tickTechMachine(id, state, powered);
+        }
         if (com.slimefun.fabric.ChemReactions.isMachine(id)) {
             return com.slimefun.fabric.ChemReactions.tick(id, state, level.getRandom());
         }

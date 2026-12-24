@@ -1,7 +1,7 @@
 {
  "id": "supreme",
  "name": "Supreme",
- "description": "Supreme: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Thornium armor tiers grant their configured slot effects, scaling from amplifier I through III; basic Adamantium, Aurum and Titanium armor has no potion effects. Any unlocked Supreme armor piece protects against bee stings and flying-into-wall damage. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Guide workbench recipes remain available. Quarries use per-block timers and the container directly below. Tech generators accept one upgrade stack; mob-tech tiers use lore. Collectors target exact vanilla species. Uses default settings and core electric menus, without Bukkit sounds or custom status panels. VirtualGarden upstream-verified (43 recipes, 15s base). VirtualAquarium upstream-verified weighted-random outputs (rod/trident/hoe); deviation: input tool is consumed per craft instead of taking +2 durability damage. MagicAltar (19 recipes) and Foundry (7 recipes) upstream-extracted. TechGenerator: card items are consumed per craft (upstream MachineRecipe semantics); mob proximity in lore is flavor only (no entity logic upstream). TechMutation card-tier mutation chains (chance 20/25%) omitted: engine lacks probabilistic outputs. MobTech chain complete: 162 mob tech card items (bee/golem/zombie x simple/mutation/robotic x tiers I-IX), MobTech Collector machines harvest nearby mobs into tier-0 cards (mob consumed at completion, tier ranges 3/6/9), Tech Mutation chance recipes (simple+gene tier-1 at 20/25%, tier upgrades consume 2x previous tier, machine tier luck multiplier x1/x2/x4), Tech Robotic tier upgrades + 9 tier-1 crafting recipes. Deviation: robotic card production-boost effects on mob drops not ported (cards are progression items only).",
+ "description": "Supreme: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Thornium armor tiers grant their configured slot effects, scaling from amplifier I through III; basic Adamantium, Aurum and Titanium armor has no potion effects. Any unlocked Supreme armor piece protects against bee stings and flying-into-wall damage. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Guide workbench recipes remain available. Quarries use per-block timers and the container directly below. Tech Generator cards are reusable catalysts with up to four MobTech upgrades and ten output slots. Tech Robotic upgrades consume 64/32/16 cards per tier and output the next registered MobTech tier. Electric Crafter tiers use the fixed 11-recipe upstream table. Collectors target exact vanilla species. Uses default settings and core electric menus, without Bukkit sounds or custom status panels. VirtualGarden upstream-verified (43 recipes, 15s base). VirtualAquarium upstream-verified weighted-random outputs (rod/trident/hoe); deviation: input tool is consumed per craft instead of taking +2 durability damage. MagicAltar (19 recipes) and Foundry (7 recipes) upstream-extracted. MobTech chain complete: 162 mob tech card items (bee/golem/zombie x simple/mutation/robotic x tiers I-IX), MobTech Collector machines harvest nearby mobs into tier-0 cards (mob consumed at completion, tier ranges 3/6/9), Tech Mutation chance recipes (simple+gene tier-1 at 20/25%, tier upgrades consume 2x previous tier, machine tier luck multiplier x1/x2/x4), Tech Robotic tier upgrades + 9 tier-1 crafting recipes. Deviation: robotic card production-boost effects on mob drops not ported (cards are progression items only).",
  "items": {
   "SUPREME_ADAMANTIUM_HELMET": {
    "base": "DIAMOND_HELMET",
@@ -28694,19 +28694,19 @@
     "capacity": 1000,
     "energy": 20,
     "speed": 1,
-    "class": "EnhancedAutoCrafter"
+    "class": "SupremeElectricCrafter"
    },
    "SUPREME_ELECTRIC_CRAFTER_II": {
     "capacity": 5000,
     "energy": 100,
     "speed": 5,
-    "class": "EnhancedAutoCrafter"
+    "class": "SupremeElectricCrafter"
    },
    "SUPREME_ELECTRIC_CRAFTER_III": {
     "capacity": 15000,
     "energy": 300,
     "speed": 15,
-    "class": "EnhancedAutoCrafter"
+    "class": "SupremeElectricCrafter"
    },
    "SUPREME_VIRTUAL_AQUARIUM_I": {
     "capacity": 1000,
@@ -28925,6 +28925,221 @@
    }
   },
   "machineRecipes": {
+   "SupremeElectricCrafter": [
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "ZINC_INGOT",
+       "count": 2
+      },
+      {
+       "sf": "SULFATE",
+       "count": 2
+      },
+      {
+       "sf": "COPPER_INGOT",
+       "count": 2
+      },
+      {
+       "item": "REDSTONE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "BATTERY",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "BLAZE_ROD",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "BLAZE_POWDER",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "BLAZE_POWDER",
+       "count": 1
+      },
+      {
+       "item": "ENDER_PEARL",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "ENDER_EYE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "GLASS",
+       "count": 3
+      }
+     ],
+     "out": [
+      {
+       "item": "GLASS_BOTTLE",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "STICK",
+       "count": 2
+      },
+      {
+       "item": "STRING",
+       "count": 2
+      }
+     ],
+     "out": [
+      {
+       "item": "FISHING_ROD",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "IRON_INGOT",
+       "count": 1
+      },
+      {
+       "item": "FLINT",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "item": "FLINT_AND_STEEL",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "STICK",
+       "count": 1
+      },
+      {
+       "item": "IRON_INGOT",
+       "count": 2
+      }
+     ],
+     "out": [
+      {
+       "item": "IRON_SWORD",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "IRON_INGOT",
+       "count": 3
+      }
+     ],
+     "out": [
+      {
+       "item": "SHEARS",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "item": "OAK_PLANKS",
+       "count": 6
+      },
+      {
+       "item": "OAK_SLAB",
+       "count": 2
+      }
+     ],
+     "out": [
+      {
+       "item": "BARREL",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SYNTHETIC_SAPPHIRE",
+       "count": 4
+      },
+      {
+       "sf": "MAGIC_LUMP_3",
+       "count": 4
+      },
+      {
+       "item": "AMETHYST_SHARD",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_SYNTHETIC_AMETHYST",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 15,
+     "in": [
+      {
+       "sf": "SYNTHETIC_EMERALD",
+       "count": 4
+      },
+      {
+       "sf": "SYNTHETIC_DIAMOND",
+       "count": 4
+      },
+      {
+       "sf": "SUPREME_SYNTHETIC_AMETHYST",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "SUPREME_SYNTHETIC_RUBY",
+       "count": 1
+      }
+     ]
+    }
+   ],
    "VirtualGarden": [
     {
      "seconds": 15,
@@ -37167,7 +37382,7 @@
      ],
      "out": [
       {
-       "item": "NETHERITE_SCRAP",
+       "item": "NETHERITE_INGOT",
        "count": 1
       }
      ]
