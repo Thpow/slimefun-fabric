@@ -10138,6 +10138,10 @@ public final class SlimefunGameTest {
         var again = callback.interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, piglin, null);
         helper.assertTrue(again == net.minecraft.world.InteractionResult.FAIL && relic.getCount() == 1,
                 "a trading piglin refuses interaction");
+        player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(Items.GOLD_INGOT));
+        helper.assertTrue(callback.interact(player, level, net.minecraft.world.InteractionHand.OFF_HAND,
+                        piglin, null) == net.minecraft.world.InteractionResult.FAIL,
+                "a trading piglin refuses off-hand gold");
         piglin.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
         helper.runAtTickTime(160, () -> {
             var items = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,

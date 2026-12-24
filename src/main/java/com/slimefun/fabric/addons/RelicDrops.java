@@ -468,13 +468,15 @@ public final class RelicDrops implements SlimefunAddon {
                 || !(level instanceof ServerLevel serverLevel)
                 || !(entity instanceof Piglin piglin)
                 || !piglin.isAdult()
-                || hand != InteractionHand.MAIN_HAND
                 || !Addons.isEnabled("relicsofcthonia")) {
             return InteractionResult.PASS;
         }
         // upstream cancels every interaction with a piglin that is trading a relic
         if (PENDING_TRADES.containsKey(piglin.getUUID())) {
             return InteractionResult.FAIL;
+        }
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
         }
         ItemStack held = player.getItemInHand(hand);
         String relicId = SlimefunItems.idOf(held);
