@@ -4,19 +4,41 @@ import com.slimefun.fabric.crafting.AncientAltar;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import java.io.IOException;
+import java.nio.file.Files;
 import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.MachineContainer;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public final class SlimefunGameTest {
 
@@ -4045,6 +4067,201 @@ public final class SlimefunGameTest {
         player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2, 2, 2)).add(500, 0, 0));
         helper.assertTrue(true, "range check covered by distance comparison in useRemote");
         helper.succeed();
+    }
+
+    @GameTest
+    public void networksControllerScanLimit(GameTestHelper helper) throws IOException {
+        var dir = Files.createTempDirectory("slimefun-networks-config");
+        var file = dir.resolve("networks.json");
+        try {
+            helper.assertTrue(NetworksMechanics.loadMaxNodes(file) == 2_000, "missing config defaults to 2,000");
+            helper.assertTrue(Files.isRegularFile(file), "admins receive a default settings file");
+            helper.assertTrue(NetworksMechanics.loadMaxNodes(file) == 2_000, "default file must load successfully");
+            Files.writeString(file, "{}");
+            helper.assertTrue(NetworksMechanics.loadMaxNodes(file) == 2_000, "missing setting defaults to 2,000");
+            for (int value : new int[]{9, 10, 5_000, 5_001}) {
+                Files.writeString(file, "{\"NTW_CONTROLLER\":{\"max_nodes\":" + value + "}}");
+                int limit = NetworksMechanics.loadMaxNodes(file);
+                helper.assertTrue(limit == (value == 10 || value == 5_000 ? value : 2_000),
+                        "configured bound should be accepted or rejected, not clamped: " + value);
+            }
+            Files.writeString(file, "{\"NTW_CONTROLLER\":{\"max_nodes\":\"10\"}}");
+            helper.assertTrue(NetworksMechanics.loadMaxNodes(file) == 2_000, "noninteger configuration must be rejected");
+            Files.writeString(file, "{\"NTW_CONTROLLER\":{\"max_nodes\":10}}");
+            int configured = NetworksMechanics.loadMaxNodes(file);
+            var blocks = new HashMap<String, String>();
+            for (int x = 0; x < 10; x++) blocks.put("test;" + x + ";0;0", x == 0 ? "NTW_CONTROLLER" : "NTW_BRIDGE");
+            helper.assertTrue(NetworksMechanics.scanNetwork(blocks, "test", BlockPos.ZERO, configured).usable(),
+                    "exactly ten nodes including the controller must fit a ten-node limit");
+            blocks.put("test;10;0;0", "NTW_BRIDGE");
+            var overflow = NetworksMechanics.scanNetwork(blocks, "test", BlockPos.ZERO, configured);
+            helper.assertTrue(overflow.nodes().size() == 10 && overflow.overburdened() && !overflow.usable(),
+                    "the eleventh node must overburden a controller configured for ten");
+            for (int x = 11; x < 2_000; x++) blocks.put("test;" + x + ";0;0", "NTW_BRIDGE");
+            helper.assertTrue(NetworksMechanics.scanNetwork(blocks, "test", BlockPos.ZERO).usable(),
+                    "the active default scan must accept 2,000 nodes, not stop at 200");
+            blocks.put("test;2000;0;0", "NTW_BRIDGE");
+            helper.assertTrue(NetworksMechanics.scanNetwork(blocks, "test", BlockPos.ZERO).overburdened(),
+                    "2,001 nodes must overburden the default controller");
+        } finally {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(dir);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void networksRakesBreakAndSpendUses(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        player.setShiftKeyDown(true);
+        BlockPos controller = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 1, 1, "NTW_CONTROLLER"));
+        String importerKey = networksPlaceForClick(helper, 2, 1, "NTW_IMPORT");
+        BlockPos importer = com.slimefun.fabric.electric.Electric.blockPos(importerKey);
+        BlockPos bridge = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 3, 1, "NTW_BRIDGE"));
+        BlockPos pusher = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 4, 1, "NTW_PUSHER"));
+        NetworksMechanics.writeNodeSlot(storage, importerKey, 0, new ItemStack(Items.DIAMOND, 3));
+        String usesKey = "networks:rake_uses";
+        ItemStack rake = SlimefunItems.stack("NTW_RAKE_1");
+        player.setItemInHand(InteractionHand.MAIN_HAND, rake);
+        helper.assertTrue(networksClick(player, controller) == InteractionResult.FAIL
+                        && "NTW_CONTROLLER".equals(SlimefunBlocks.idAt(level, controller))
+                        && !rake.get(DataComponents.CUSTOM_DATA).copyTag().contains(usesKey),
+                "the rake must consume the interaction without breaking an ineligible controller or spending a use");
+        var adventurePlayer = helper.makeMockServerPlayerInLevel();
+        adventurePlayer.setGameMode(GameType.ADVENTURE);
+        ItemStack deniedRake = SlimefunItems.stack("NTW_RAKE_1");
+        adventurePlayer.setItemInHand(InteractionHand.MAIN_HAND, deniedRake);
+        networksClick(adventurePlayer, importer);
+        helper.assertTrue("NTW_IMPORT".equals(SlimefunBlocks.idAt(level, importer))
+                        && !deniedRake.get(DataComponents.CUSTOM_DATA).copyTag().contains(usesKey),
+                "a denied break must not remove the block or spend a use");
+        helper.assertTrue(networksClick(player, importer) == InteractionResult.FAIL && level.getBlockState(importer).isAir(),
+                "sneak-right-click with a rake must break an importer instead of placing vines");
+        var drops = level.getEntities(net.minecraft.world.entity.EntityTypes.ITEM, new AABB(importer).inflate(1), e -> true);
+        helper.assertTrue(drops.stream().filter(e -> "NTW_IMPORT".equals(SlimefunItems.idOf(e.getItem()))).count() == 1
+                        && drops.stream().anyMatch(e -> e.getItem().is(Items.DIAMOND) && e.getItem().getCount() == 3),
+                "a rake should drop one custom importer and its stored items; found "
+                        + drops.stream().map(e -> e.getItem().toString()).toList());
+        assertNetworksRakeUses(helper, rake, 249);
+
+        ItemStack stacked = SlimefunItems.stack("NTW_RAKE_2").copyWithCount(2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stacked);
+        networksClick(player, bridge);
+        helper.assertTrue(level.getBlockState(bridge).isAir() && stacked.getCount() == 1
+                        && !stacked.get(DataComponents.CUSTOM_DATA).copyTag().contains(usesKey),
+                "using a stack should leave the untouched rake in hand");
+        ItemStack used = ItemStack.EMPTY;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack item = player.getInventory().getItem(i);
+            if (item != stacked && "NTW_RAKE_2".equals(SlimefunItems.idOf(item))) used = item;
+        }
+        helper.assertTrue(!used.isEmpty() && used.getCount() == 1, "return the one used rake to inventory");
+        assertNetworksRakeUses(helper, used, 999);
+
+        ItemStack last = SlimefunItems.stack("NTW_RAKE_3");
+        player.setItemInHand(InteractionHand.MAIN_HAND, last);
+        networksClick(player, pusher);
+        assertNetworksRakeUses(helper, last, 9_998);
+        var data = last.get(DataComponents.CUSTOM_DATA).copyTag();
+        data.putInt(usesKey, 1);
+        last.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+        BlockPos monitor = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 4, 1, "NTW_MONITOR"));
+        player.setPos(Vec3.atCenterOf(monitor));
+        adventurePlayer.setPos(Vec3.atCenterOf(monitor));
+        var originalConnection = adventurePlayer.connection;
+        List<ClientboundSoundPacket> sounds = new ArrayList<>();
+        try {
+            new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), adventurePlayer,
+                    CommonListenerCookie.createInitial(adventurePlayer.getGameProfile(), false)) {
+                @Override
+                public void send(Packet<?> packet) {
+                    if (packet instanceof ClientboundSoundPacket sound) sounds.add(sound);
+                }
+            };
+            networksClick(player, monitor);
+        } finally {
+            adventurePlayer.connection = originalConnection;
+        }
+        helper.assertTrue(last.isEmpty() && level.getBlockState(monitor).isAir()
+                        && sounds.stream().anyMatch(sound -> sound.getSound().equals(SoundEvents.ITEM_BREAK)),
+                "the last use must break both the eligible block and the rake, and play the item break sound");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, rake);
+        int remaining = 249;
+        for (String id : List.of("NTW_EXPORT", "NTW_GRABBER", "NTW_VANILLA_GRABBER", "NTW_VANILLA_PUSHER",
+                "NTW_NETWORK_WIRELESS_TRANSMITTER", "NTW_NETWORK_WIRELESS_RECEIVER")) {
+            BlockPos target = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 4, 1, id));
+            helper.assertTrue(networksClick(player, target) == InteractionResult.FAIL && level.getBlockState(target).isAir(),
+                    "the rake must break " + id);
+            assertNetworksRakeUses(helper, rake, --remaining);
+        }
+        for (String id : List.of("NTW_CELL", "NTW_QUANTUM_STORAGE_1", "NTW_QUANTUM_WORKBENCH", "NTW_VACUUM")) {
+            BlockPos target = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 4, 1, id));
+            helper.assertTrue(networksClick(player, target) == InteractionResult.FAIL
+                            && id.equals(SlimefunBlocks.idAt(level, target)),
+                    "the rake must not break " + id);
+            assertNetworksRakeUses(helper, rake, remaining);
+        }
+        helper.succeed();
+    }
+
+    private static void assertNetworksRakeUses(GameTestHelper helper, ItemStack stack, int uses) {
+        helper.assertTrue(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
+                        .copyTag().getIntOr("networks:rake_uses", -1) == uses
+                        && stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                                .anyMatch(line -> line.getString().equals(uses + " Uses left")),
+                "rake data and visible lore must both record " + uses + " uses");
+    }
+
+    @GameTest
+    public void networksAdminDebuggerRequiresOp(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        String nodeKey = networksPlaceForClick(helper, 1, 1, "NTW_VANILLA_GRABBER");
+        String storageKey = networksPlaceForClick(helper, 2, 1, "NTW_QUANTUM_STORAGE_1");
+        String benchKey = networksPlaceForClick(helper, 3, 1, "NTW_QUANTUM_WORKBENCH");
+        BlockPos node = com.slimefun.fabric.electric.Electric.blockPos(nodeKey);
+        String debugKey = "network_debugging";
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("NTW_DEBUG_STICK"));
+        helper.assertTrue(networksClick(player, node) == InteractionResult.FAIL
+                        && !storage.machineState(nodeKey).contains(debugKey),
+                "a non-op's interaction must be consumed without enabling debug");
+        var players = level.getServer().getPlayerList();
+        var profile = new NameAndId(player.getGameProfile());
+        players.op(profile);
+        try {
+            helper.assertTrue(networksClick(player, node) == InteractionResult.FAIL
+                            && storage.machineState(nodeKey).getBooleanOr(debugKey, false),
+                    "an op can enable debugging on a NetworkObject");
+            helper.assertTrue(networksClick(player, node) == InteractionResult.FAIL
+                            && !storage.machineState(nodeKey).getBooleanOr(debugKey, true),
+                    "a second op click disables debugging");
+            for (String key : List.of(storageKey, benchKey)) {
+                networksClick(player, com.slimefun.fabric.electric.Electric.blockPos(key));
+                helper.assertTrue(!storage.machineState(key).contains(debugKey),
+                        "quantum storage and the quantum workbench are not debuggable");
+            }
+        } finally {
+            players.deop(profile);
+        }
+        helper.succeed();
+    }
+
+    private static String networksPlaceForClick(GameTestHelper helper, int x, int z, String id) {
+        networksPlace(helper, x, z, id);
+        var level = helper.getLevel();
+        return placePhysical(helper, SlimefunStorage.get(level.getServer()), level.dimension().identifier().toString(),
+                x, z, id);
+    }
+
+    private static InteractionResult networksClick(ServerPlayer player, BlockPos pos) {
+        return UseBlockCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
     }
 
     @GameTest(maxTicks = 100)
