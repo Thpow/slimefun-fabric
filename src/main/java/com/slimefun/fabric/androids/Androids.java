@@ -355,8 +355,12 @@ public final class Androids {
         } else {
             return;
         }
-        if (crop.getValue(age) == maxAge
-                && pushOut(state, new ItemStack(produce, 1 + level.getRandom().nextInt(produce == Items.WHEAT ? 2 : 3)))) {
+        if (crop.getValue(age) != maxAge) {
+            return;
+        }
+        ItemStack drop = new ItemStack(produce, 1 + level.getRandom().nextInt(produce == Items.WHEAT ? 2 : 3));
+        if (canFitOut(state, drop)) {
+            pushOut(state, drop);
             level.setBlock(p, crop.setValue(age, 0), 3);
         }
     }
@@ -683,24 +687,35 @@ public final class Androids {
 
     // ---------------- inventory helpers ----------------
 
-    private static boolean pushOut(CompoundTag state, ItemStack stack) {
+    private static boolean canFitOut(CompoundTag state, ItemStack stack) {
         ListTag out = state.getListOrEmpty("out");
         int remaining = stack.getCount();
         for (int i = 0; i < 6 && remaining > 0; i++) {
-            ItemStack cur = i < out.size()
-                    ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
-            if (cur.isEmpty()) {
-                int moved = Math.min(remaining, stack.getMaxStackSize());
-                writeSlot(out, i, stack.copyWithCount(moved), state, "out");
-                remaining -= moved;
-            } else if (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() < cur.getMaxStackSize()) {
-                int moved = Math.min(remaining, cur.getMaxStackSize() - cur.getCount());
-                cur.grow(moved);
-                writeSlot(out, i, cur, state, "out");
+            ItemStack cur = Electric.decodeStack(out.getCompoundOrEmpty(i));
+            remaining -= outputCapacity(cur, stack);
+        }
+        return remaining <= 0;
+    }
+
+    private static int outputCapacity(ItemStack slot, ItemStack stack) {
+        if (slot.isEmpty()) {
+            return stack.getMaxStackSize();
+        }
+        return ItemStack.isSameItemSameComponents(slot, stack)
+                ? Math.max(0, slot.getMaxStackSize() - slot.getCount()) : 0;
+    }
+
+    private static void pushOut(CompoundTag state, ItemStack stack) {
+        ListTag out = state.getListOrEmpty("out");
+        int remaining = stack.getCount();
+        for (int i = 0; i < 6 && remaining > 0; i++) {
+            ItemStack cur = Electric.decodeStack(out.getCompoundOrEmpty(i));
+            int moved = Math.min(remaining, outputCapacity(cur, stack));
+            if (moved > 0) {
+                writeSlot(out, i, stack.copyWithCount(cur.getCount() + moved), state, "out");
                 remaining -= moved;
             }
         }
-        return remaining == 0;
     }
 
     private static void writeSlot(ListTag inv, int i, ItemStack s, CompoundTag state, String key) {

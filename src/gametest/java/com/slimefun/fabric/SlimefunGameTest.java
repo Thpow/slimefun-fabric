@@ -4965,6 +4965,38 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 20)
+    public void androidFarmerRejectsPartialHarvest(GameTestHelper helper) {
+        String id = "PROGRAMMABLE_ANDROID_FARMER";
+        String key = placeParityAndroid(helper, id, "START-FARM_FORWARD-REPEAT", 10);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var state = storage.machineState(key);
+        BlockPos crop = helper.absolutePos(new BlockPos(2, 2, 1));
+        level.setBlockAndUpdate(crop.below(), Blocks.FARMLAND.defaultBlockState());
+        level.setBlockAndUpdate(crop, Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7));
+        var full = new ItemStack(Items.COBBLESTONE, 64);
+        setAndroidSlots(state, "out", new ItemStack(Items.WHEAT, 63), full, full, full, full, full);
+        var output = state.getListOrEmpty("out").copy();
+        for (int i = 0; i < 2; i++) {
+            state.putInt("index", 0);
+            level.getRandom().setSeed(0L);
+            Androids.tick(storage, level.getServer(), key, id);
+            helper.assertTrue(output.equals(state.getListOrEmpty("out")),
+                    "a two-wheat harvest must insert nothing when only one wheat fits");
+            helper.assertTrue(level.getBlockState(crop).getValue(BlockStateProperties.AGE_7) == 7,
+                    "a partial-fit harvest must leave the crop ripe");
+        }
+        setAndroidSlots(state, "out", new ItemStack(Items.WHEAT, 62), full, full, full, full, full);
+        state.putInt("index", 0);
+        level.getRandom().setSeed(0L);
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue(androidSlot(state, "out").getCount() == 64
+                && level.getBlockState(crop).getValue(BlockStateProperties.AGE_7) == 0,
+                "the same two-wheat harvest must succeed once both wheat fit");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
     public void androidFishermanUsesWaterBelowAndOwnLootTable(GameTestHelper helper) {
         String id = "PROGRAMMABLE_ANDROID_3_FISHERMAN";
         String key = placeParityAndroid(helper, id, "START-CATCH_FISH-REPEAT", 150);
