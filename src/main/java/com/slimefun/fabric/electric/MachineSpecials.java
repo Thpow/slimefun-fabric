@@ -115,6 +115,7 @@ public final class MachineSpecials {
             case "AutoBreeder" -> autoBreed(level, pos, state);
             case "KitchenPowered" -> kitchenPowered(state, id);
             case "AutoAncientAltar" -> autoAncientAltar(state);
+            case "SmartFactory" -> smartFactory(state);
             case "KitchenCrafting" -> kitchenCraft(state, id);
             case "AutoBrewer" -> runUpstreamTimed(state, 30, cfg.speed(), () -> brew(level, state));
             // ClayTech cobblestone generator: no input, continuous cobblestone
@@ -300,6 +301,187 @@ public final class MachineSpecials {
     }
 
     /** ExpCollector: absorbs one XP orb per tick, stores exp, produces filled flasks. */
+    // ---- SmartFactory (fluffy upstream) ----
+    private static final java.util.List<String> SMART_FACTORY_ITEMS = java.util.List.of(
+            "BILLON_INGOT", "SOLDER_INGOT", "NICKEL_INGOT", "COBALT_INGOT", "DURALUMIN_INGOT",
+            "BRONZE_INGOT", "BRASS_INGOT", "ALUMINUM_BRASS_INGOT", "STEEL_INGOT", "DAMASCUS_STEEL_INGOT",
+            "ALUMINUM_BRONZE_INGOT", "CORINTHIAN_BRONZE_INGOT", "GILDED_IRON", "REDSTONE_ALLOY",
+            "HARDENED_METAL_INGOT", "REINFORCED_ALLOY_INGOT", "FERROSILICON", "ELECTRO_MAGNET",
+            "ELECTRIC_MOTOR", "HEATING_COIL", "SYNTHETIC_EMERALD", "GOLD_4K", "GOLD_6K", "GOLD_8K",
+            "GOLD_10K", "GOLD_12K", "GOLD_14K", "GOLD_16K", "GOLD_18K", "GOLD_20K", "GOLD_22K", "GOLD_24K");
+    private static final int SMART_FACTORY_TICKS = 10; // upstream PROCESS_TIME_TICKS
+    private static java.util.Map<String, java.util.List<java.util.Map<String, Integer>>> smartRecipes;
+
+    /** Recipe keys are "sf:ID" or "mc:MATERIAL". Reduction follows upstream exactly:
+     *  recursively decompose ingredient recipes until hitting dusts or vanilla items;
+     *  iron ingot becomes iron dust, quartz block 4 quartz, redstone block 9 redstone. */
+    private static java.util.Map<String, java.util.List<java.util.Map<String, Integer>>> smartRecipes() {
+        if (smartRecipes != null) {
+            return smartRecipes;
+        }
+        smartRecipes = new java.util.HashMap<>();
+        for (String item : SMART_FACTORY_ITEMS) {
+            java.util.Map<String, Integer> raw = new java.util.HashMap<>();
+            reduceInto(item, 1, raw, new java.util.HashSet<>());
+            java.util.List<java.util.Map<String, Integer>> variations = new java.util.ArrayList<>();
+            variations.add(raw);
+            // upstream magma alternative: for electro magnet/motor/heating coil,
+            // netherrack x16 collapses to 1 magma block
+            if (item.equals("ELECTRO_MAGNET") || item.equals("ELECTRIC_MOTOR") || item.equals("HEATING_COIL")) {
+                Integer netherrack = raw.get("mc:NETHERRACK");
+                if (netherrack != null && netherrack % 16 == 0) {
+                    java.util.Map<String, Integer> alt = new java.util.HashMap<>(raw);
+                    alt.remove("mc:NETHERRACK");
+                    alt.put("mc:MAGMA_BLOCK", netherrack / 16);
+                    variations.add(alt);
+                }
+            }
+            smartRecipes.put(item, variations);
+        }
+        return smartRecipes;
+    }
+
+    private static void reduceInto(String sfId, int amount, java.util.Map<String, Integer> out,
+            java.util.Set<String> visiting) {
+        if (!visiting.add(sfId)) {
+            out.merge("sf:" + sfId, amount, Integer::sum);
+            return;
+        }
+        var recipe = com.slimefun.fabric.crafting.SlimefunRecipes.firstRecipeOf(sfId);
+        if (recipe == null || sfId.endsWith("_DUST")) {
+            out.merge("sf:" + sfId, amount, Integer::sum);
+            visiting.remove(sfId);
+            return;
+        }
+        for (var ing : recipe) {
+            if (ing == null) {
+                continue;
+            }
+            int amt = ing.count() * amount;
+            if (ing.sfId() != null) {
+                if (ing.sfId().endsWith("_DUST") || com.slimefun.fabric.crafting.SlimefunRecipes.firstRecipeOf(ing.sfId()) == null) {
+                    out.merge("sf:" + ing.sfId(), amt, Integer::sum);
+                } else {
+                    reduceInto(ing.sfId(), amt, out, visiting);
+                }
+            } else if (ing.item() != null) {
+                String mat = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getKey(ing.item()).getPath().toUpperCase();
+                // upstream special cases
+                if ("IRON_INGOT".equals(mat)) {
+                    out.merge("sf:IRON_DUST", amt, Integer::sum);
+                } else if ("QUARTZ_BLOCK".equals(mat)) {
+                    out.merge("mc:QUARTZ", amt * 4, Integer::sum);
+                } else if ("REDSTONE_BLOCK".equals(mat)) {
+                    out.merge("mc:REDSTONE", amt * 9, Integer::sum);
+                } else {
+                    out.merge("mc:" + mat, amt, Integer::sum);
+                }
+            }
+        }
+        visiting.remove(sfId);
+    }
+
+    /** Upstream SmartFactory tick: 10 ticks per craft; misc inputs keep 1 template
+     *  item per slot, coal is fully consumed; recipe id stored in state["recipe"]. */
+    private static boolean smartFactory(CompoundTag state) {
+        String target = state.getStringOr("recipe", "");
+        if (target.isEmpty() || !SMART_FACTORY_ITEMS.contains(target)) {
+            return false;
+        }
+        ItemStack result = com.slimefun.fabric.SlimefunItems.stack(target);
+        if (result.isEmpty() || !canFit(state, result)) {
+            return false;
+        }
+        int progress = state.getIntOr("progress", 0);
+        ListTag inv = state.getListOrEmpty("in");
+        // build slot list of decoded inputs once
+        java.util.List<ItemStack> slots = new java.util.ArrayList<>();
+        for (int i = 0; i < inv.size(); i++) {
+            slots.add(Electric.decodeStack(inv.getCompoundOrEmpty(i)));
+        }
+        // match any variation
+        java.util.Map<Integer, Integer> consumption = null;
+        outer:
+        for (var variation : smartRecipes().get(target)) {
+            java.util.Map<Integer, Integer> consume = new java.util.HashMap<>();
+            boolean[] used = new boolean[slots.size()];
+            for (var e : variation.entrySet()) {
+                boolean found = false;
+                for (int i = 0; i < slots.size(); i++) {
+                    if (used[i]) {
+                        continue;
+                    }
+                    ItemStack st = slots.get(i);
+                    if (st.isEmpty()) {
+                        continue;
+                    }
+                    if (!smartMatches(e.getKey(), st)) {
+                        continue;
+                    }
+                    // upstream: misc slots must keep 1 template item; coal is exempt
+                    boolean coal = st.is(Items.COAL) || st.is(Items.CHARCOAL);
+                    int need = e.getValue();
+                    int available = st.getCount() - (coal ? 0 : 1);
+                    if (available < need) {
+                        continue;
+                    }
+                    consume.put(i, need);
+                    used[i] = true;
+                    found = true;
+                    break;
+                }
+                if (!found) {
+                    consumption = null;
+                    continue outer;
+                }
+            }
+            consumption = consume;
+            break;
+        }
+        if (consumption == null) {
+            if (progress != 0) {
+                state.putInt("progress", 0);
+            }
+            return false;
+        }
+        if (progress + 1 < SMART_FACTORY_TICKS) {
+            state.putInt("progress", progress + 1);
+            return true; // consumes energy while processing (upstream)
+        }
+        // final tick: consume and produce
+        for (var e : consumption.entrySet()) {
+            ItemStack st = slots.get(e.getKey());
+            st.shrink(e.getValue());
+            write(inv, e.getKey(), st, state, "in");
+        }
+        state.putInt("progress", 0);
+        give(state, result);
+        return true;
+    }
+
+    private static boolean smartMatches(String key, ItemStack st) {
+        if (key.startsWith("sf:")) {
+            return key.substring(3).equals(com.slimefun.fabric.SlimefunItems.idOf(st));
+        }
+        return key.substring(3).equals(st.getItem().builtInRegistryHolder().key().identifier().getPath().toUpperCase());
+    }
+
+    /** Recipe-selection click hook (upstream sneak+click with the target item). */
+    public static net.minecraft.world.InteractionResult smartFactorySelect(
+            net.minecraft.world.entity.player.Player player, String pos, CompoundTag state) {
+        ItemStack held = player.getMainHandItem();
+        String heldId = com.slimefun.fabric.SlimefunItems.idOf(held);
+        if (heldId != null && SMART_FACTORY_ITEMS.contains(heldId)) {
+            state.putString("recipe", heldId);
+            state.putInt("progress", 0);
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "Smart Factory recipe: " + heldId));
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        }
+        return net.minecraft.world.InteractionResult.PASS;
+    }
+
     /** FluffyMachines AutoAncientAltar (upstream): 9 inputs — slots 0-7 are the
      *  pedestal ring in order, slot 8 the catalyst; matches ANCIENT_ALTAR recipes
      *  rotationally like the ritual. Upstream refuses to eat the last item of a

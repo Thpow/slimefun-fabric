@@ -339,6 +339,19 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 return result;
             }
         }
+        // Smart Factory (upstream): sneak+click with a supported resource selects it
+        // as the target recipe (upstream stores it in the GUI recipe slot).
+        {
+            BlockPos sfPos = hit.getBlockPos();
+            if ("SMART_FACTORY".equals(SlimefunBlocks.idAt(level, sfPos)) && serverPlayer.isShiftKeyDown()) {
+                String key = posKey(serverLevel, sfPos);
+                CompoundTag sfState = SlimefunStorage.get(serverLevel.getServer()).machineState(key);
+                var r = com.slimefun.fabric.electric.MachineSpecials.smartFactorySelect(serverPlayer, key, sfState);
+                if (r != InteractionResult.PASS) {
+                    return r;
+                }
+            }
+        }
         // Exp Dispenser (upstream multiblock): grindstone on top of a dispenser;
         // click the grindstone to convert every xp bottle in the dispenser and the
         // fluffy barrel it faces into player experience (7 xp per bottle).

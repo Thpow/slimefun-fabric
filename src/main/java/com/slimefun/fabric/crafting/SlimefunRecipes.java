@@ -128,6 +128,22 @@ public final class SlimefunRecipes {
         return SINGLE.computeIfAbsent(type, k -> new ArrayList<>());
     }
 
+    /** First grid recipe producing the given slimefun item id (any machine type),
+     *  flattened to its non-null ingredients — used by SmartFactory decomposition. */
+    public static java.util.List<Ingredient> firstRecipeOf(String sfOutId) {
+        for (GridRecipe recipe : ALL_GRID) {
+            if (recipe.out() != null && sfOutId.equals(recipe.out().sfId())) {
+                java.util.List<Ingredient> ingredients = new ArrayList<>();
+                for (Ingredient ing : recipe.grid()) {
+                    if (ing != null) {
+                        ingredients.add(ing);
+                    }
+                }
+                return ingredients;
+            }
+        }
+        return null;
+    }
     public static List<GridRecipe> allGrid() {
         return ALL_GRID;
     }

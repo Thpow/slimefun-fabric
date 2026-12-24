@@ -8805,4 +8805,44 @@ public final class SlimefunGameTest {
             helper.succeed();
         });
     }
+
+    /** Smart Factory (fluffy upstream): reduced raw recipes, 10 processing ticks,
+     *  template items kept (misc slots keep 1), exact output. */
+    @GameTest(maxTicks = 80)
+    public void zzzzSmartFactoryCraftsBillonFromRawMaterials(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 2, 2, "SMART_FACTORY");
+        var cfg = com.slimefun.fabric.electric.Electric.machine("SMART_FACTORY");
+        helper.assertTrue(cfg != null, "SMART_FACTORY should resolve in machineConfig");
+        var state = storage.machineState(key);
+        state.putString("recipe", "BILLON_INGOT");
+        // upstream billon: silver dust + copper dust + silver ingot; silver ingot
+        // reduces further. Provide generous raw materials: dusts are always base.
+        var inv = new net.minecraft.nbt.ListTag();
+        com.slimefun.fabric.electric.Electric.writeSlot(inv, 0, SlimefunItems.stack("SILVER_DUST").copyWithCount(8));
+        com.slimefun.fabric.electric.Electric.writeSlot(inv, 1, SlimefunItems.stack("COPPER_DUST").copyWithCount(8));
+        com.slimefun.fabric.electric.Electric.writeSlot(inv, 2, SlimefunItems.stack("SILVER_INGOT").copyWithCount(8));
+        com.slimefun.fabric.electric.Electric.writeSlot(inv, 3, new ItemStack(Items.IRON_INGOT, 8));
+        state.put("in", inv);
+        int produced = 0;
+        int workTicks = 0;
+        for (int t = 0; t < 12; t++) {
+            if (com.slimefun.fabric.electric.MachineSpecials.tick(
+                    storage, level, key, "SMART_FACTORY", cfg, state)) {
+                workTicks++;
+            }
+            for (var out0 : state.getListOrEmpty("out")) {
+                ItemStack outStack = com.slimefun.fabric.electric.Electric.decodeStack(
+                        (net.minecraft.nbt.CompoundTag) out0);
+                if ("BILLON_INGOT".equals(SlimefunItems.idOf(outStack))) {
+                    produced = outStack.getCount();
+                }
+            }
+        }
+        helper.assertTrue(workTicks >= 9, "the factory should consume energy while processing, worked " + workTicks);
+        helper.assertTrue(produced == 1, "exactly one billon ingot should be produced, got " + produced);
+        helper.succeed();
+    }
 }

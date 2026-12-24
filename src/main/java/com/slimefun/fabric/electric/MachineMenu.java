@@ -52,7 +52,7 @@ public final class MachineMenu extends AbstractContainerMenu {
     }
 
     private static Layout layoutFor(String id) {
-        if ("AUTO_ANCIENT_ALTAR".equals(id)) return FABRICATOR_LAYOUT;
+        if ("AUTO_ANCIENT_ALTAR".equals(id) || "SMART_FACTORY".equals(id)) return FABRICATOR_LAYOUT;
         if ("CHEMICAL_DISSOLVER".equals(id)) return DISSOLVER_LAYOUT;
         if ("CHEMICAL_COMBINER".equals(id)) return COMBINER_LAYOUT;
         if ("CYCLOTRON".equals(id)) return CYCLOTRON_LAYOUT;
