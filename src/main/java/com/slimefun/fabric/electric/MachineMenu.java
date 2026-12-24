@@ -40,7 +40,20 @@ public final class MachineMenu extends AbstractContainerMenu {
             new int[] {15, 16, 17, 24, 25, 26, 33, 34, 35});
     private static final int PROGRESS_SLOT = 22;
 
-    private record Layout(int[] inputs, int[] outputs) {}
+    private record Layout(int[] inputs, int[] outputs, int progressSlot, int extraSlot,
+            String extraSection) {
+        Layout(int[] inputs, int[] outputs) {
+            this(inputs, outputs, PROGRESS_SLOT, COOLANT_SLOT, "cool");
+        }
+    }
+
+    // FluffyMachines BackpackLoader / BackpackUnloader slot maps
+    private static final Layout LOADER_LAYOUT = new Layout(
+            new int[] {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25},
+            new int[] {53}, -1, 45, "backpack");
+    private static final Layout UNLOADER_LAYOUT = new Layout(
+            new int[] {0},
+            new int[] {28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43}, -1, -1, null);
 
     private static final Layout WIDE_INPUT_LAYOUT = new Layout(
             new int[] {10, 11, 12, 19, 20, 21}, new int[] {24, 25, 33, 34, 42, 43});
@@ -51,7 +64,13 @@ public final class MachineMenu extends AbstractContainerMenu {
         return layoutFor(id).inputs.length;
     }
 
+    public static int outputSlotsFor(String id) {
+        return layoutFor(id).outputs.length;
+    }
+
     private static Layout layoutFor(String id) {
+        if ("BACKPACK_LOADER".equals(id)) return LOADER_LAYOUT;
+        if ("BACKPACK_UNLOADER".equals(id)) return UNLOADER_LAYOUT;
         if ("AUTO_ANCIENT_ALTAR".equals(id) || "SMART_FACTORY".equals(id)) return FABRICATOR_LAYOUT;
         if ("CHEMICAL_DISSOLVER".equals(id)) return DISSOLVER_LAYOUT;
         if ("CHEMICAL_COMBINER".equals(id)) return COMBINER_LAYOUT;
@@ -128,7 +147,7 @@ public final class MachineMenu extends AbstractContainerMenu {
     private static boolean isFunctional(int slot, Layout layout) {
         for (int i : layout.inputs()) if (i == slot) return true;
         for (int i : layout.outputs()) if (i == slot) return true;
-        return slot == COOLANT_SLOT;
+        return slot == layout.extraSlot();
     }
 
     /** A slot the player cannot interact with (borders and progress display). */
@@ -231,9 +250,13 @@ public final class MachineMenu extends AbstractContainerMenu {
                 container.setItem(e.getKey(), e.getValue());
             }
         }
+        // the window textures draw the standard slot wells, which don't fit these layouts
+        Component windowTitle = container.layout == LOADER_LAYOUT || container.layout == UNLOADER_LAYOUT
+                ? Component.literal(title)
+                : com.slimefun.fabric.ComputerGui.windowTitle(title, com.slimefun.fabric.ComputerGui.familyFor(title));
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
                 (syncId, inv, p) -> new MachineMenu(syncId, inv, container, posKey, buttons),
-                com.slimefun.fabric.ComputerGui.windowTitle(title, com.slimefun.fabric.ComputerGui.familyFor(title))));
+                windowTitle));
     }
 
     // ----------------------------------------------------------------
@@ -261,6 +284,9 @@ public final class MachineMenu extends AbstractContainerMenu {
          *  interior dead space = light screen surface, bottom row = energy gauge. */
         private ItemStack deco(int slot) {
             String id = storage.blockMap().get(key);
+            if (layout == LOADER_LAYOUT || layout == UNLOADER_LAYOUT) {
+                return backpackBorder(layout, slot);
+            }
             int charge = storage.charge(key);
             int capacity = 0;
             var cfg = id != null ? Electric.machine(id) : null;
@@ -292,6 +318,27 @@ public final class MachineMenu extends AbstractContainerMenu {
             return ItemStack.EMPTY;
         }
 
+        /** Upstream's pane borders; these two machines have no lamp or energy strip. */
+        private static ItemStack backpackBorder(Layout layout, int slot) {
+            var pane = Items.STAINED_GLASS_PANE.gray();
+            if (layout == LOADER_LAYOUT) {
+                if (slot <= 9 || slot == 17 || slot == 18 || (slot >= 26 && slot <= 35)) {
+                    pane = Items.STAINED_GLASS_PANE.cyan();
+                } else if (slot == 43 || slot == 44 || slot == 52) {
+                    pane = Items.STAINED_GLASS_PANE.orange();
+                } else if (slot == 36 || slot == 37 || slot == 46) {
+                    pane = Items.STAINED_GLASS_PANE.yellow();
+                }
+            } else if (slot == 1 || slot == 9 || slot == 10) {
+                pane = Items.STAINED_GLASS_PANE.cyan();
+            } else if (slot >= 18) {
+                pane = Items.STAINED_GLASS_PANE.orange();
+            }
+            ItemStack stack = new ItemStack(pane);
+            stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal(" "));
+            return stack;
+        }
+
         private CompoundTag state() {
             return storage.machineState(key);
         }
@@ -299,7 +346,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         private String section(int slot) {
             for (int i = 0; i < layout.inputs().length; i++) if (layout.inputs()[i] == slot) return "in:" + i;
             for (int i = 0; i < layout.outputs().length; i++) if (layout.outputs()[i] == slot) return "out:" + i;
-            if (slot == COOLANT_SLOT) return "cool:0";
+            if (slot == layout.extraSlot()) return layout.extraSection() + ":0";
             return null;
         }
 
@@ -319,7 +366,7 @@ public final class MachineMenu extends AbstractContainerMenu {
 
         @Override
         public ItemStack getItem(int slot) {
-            if (slot == PROGRESS_SLOT) {
+            if (slot == layout.progressSlot()) {
                 int progress = state().getIntOr("progress", 0);
                 int max = state().getIntOr("progress_max", 0);
                 if (progress <= 0 || max <= 0) {
