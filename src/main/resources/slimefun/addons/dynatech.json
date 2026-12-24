@@ -6787,6 +6787,20 @@
        "item": "MELON_SEEDS"
       }
      ]
+    },
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "item": "CHORUS_FRUIT",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "CHORUS_FLOWER"
+      }
+     ]
     }
    ]
   }
