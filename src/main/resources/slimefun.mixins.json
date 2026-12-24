@@ -56,7 +56,8 @@
     "ExoticTreesLeavesMixin",
     "ExoticTreesSaplingMixin",
     "NoteBlockCarrierMixin",
-    "BlockItemPlaceMixin"
+    "BlockItemPlaceMixin",
+    "ZombieVillagerInvoker"
   ],
   "injectors": {
     "defaultRequire": 1

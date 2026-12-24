@@ -1,5 +1,6 @@
 package com.slimefun.fabric;
 
+import com.slimefun.fabric.electric.Electric;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -10,14 +11,18 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,7 +37,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * {@link SlimefunMod}.
  *
  * <p>Generator progress is kept in SlimefunStorage's per-position machine state
- * and marked dirty on each tick. The output stacks are ordinary vanilla items:
+ * and advanced once per Slimefun tick. The output stacks are ordinary vanilla items:
  * placed generators retain their vanilla block type and emitted items have no
  * Slimefun-only item data.
  */
@@ -55,6 +60,7 @@ public final class SimpleMaterialGeneratorsMechanics implements ModInitializer {
     private static final Set<String> ACTIVE_GENERATORS = new HashSet<>();
     private static final List<Placed> PENDING_PLACEMENTS = new ArrayList<>();
     private static final Map<String, BlockPos> POSITIONS = new HashMap<>();
+    private static final String MULTIBLOCK_ID = "SMG_GENERATOR_MULTIBLOCK";
     private static final String PROGRESS_KEY = "smg_progress";
     private static MinecraftServer initializedServer;
 
@@ -66,12 +72,23 @@ public final class SimpleMaterialGeneratorsMechanics implements ModInitializer {
             }
 
             String id = SlimefunItems.idOf(player.getItemInHand(hand));
+            if (MULTIBLOCK_ID.equals(id)) {
+                return rejectDummy(player);
+            }
             if (id != null && GENERATORS.containsKey(id)) {
                 PENDING_PLACEMENTS.add(new Placed(
                         level.dimension(),
                         hit.getBlockPos().immutable(),
                         hit.getBlockPos().relative(hit.getDirection()).immutable(),
                         id));
+            }
+            return InteractionResult.PASS;
+        });
+
+        UseItemCallback.EVENT.register((player, level, hand) -> {
+            if (!level.isClientSide()
+                    && MULTIBLOCK_ID.equals(SlimefunItems.idOf(player.getItemInHand(hand)))) {
+                return rejectDummy(player);
             }
             return InteractionResult.PASS;
         });
@@ -87,9 +104,22 @@ public final class SimpleMaterialGeneratorsMechanics implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(SimpleMaterialGeneratorsMechanics::tick);
     }
 
+    private static InteractionResult rejectDummy(Player player) {
+        if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null) {
+            serverPlayer.sendSystemMessage(Component.literal(
+                    "Psst, this Item is just a dummy. You need to place the actual generator down."));
+            // The client has already predicted the placement.
+            serverPlayer.containerMenu.sendAllDataToRemote();
+        }
+        return InteractionResult.FAIL;
+    }
+
     private static void tick(MinecraftServer server) {
         initializeExistingGenerators(server);
         resolvePlacements(server);
+        if (server.getTickCount() % Electric.TICK_INTERVAL != 0) {
+            return;
+        }
 
         for (String key : new ArrayList<>(ACTIVE_GENERATORS)) {
             BlockPos pos = POSITIONS.get(key);
