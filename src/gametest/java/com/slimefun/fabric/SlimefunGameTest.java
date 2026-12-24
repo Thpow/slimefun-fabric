@@ -6898,6 +6898,17 @@ public final class SlimefunGameTest {
             helper.assertTrue(!weather.isRaining() && !weather.isThundering() && storage.charge(controller) == 0,
                     "weather controller must find a catalyst in the right slot");
             helper.assertTrue(secondZombie.hasEffect(MobEffects.SPEED), "sprinkler must find a potion in the right slot");
+            var custom = new ItemStack(Items.POTION);
+            custom.set(DataComponents.POTION_CONTENTS, new net.minecraft.world.item.alchemy.PotionContents(
+                    java.util.Optional.empty(), java.util.Optional.of(0xff00ff),
+                    List.of(new MobEffectInstance(MobEffects.SPEED, 240, 2)), java.util.Optional.empty()));
+            Electric.writeSlot(in, 0, custom);
+            var customTarget = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(5, 2, 4));
+            storage.setCharge(sprinkler, 64);
+            DynaTechMechanics.tickMachines(server);
+            var customEffect = customTarget.getEffect(MobEffects.SPEED);
+            helper.assertTrue(customEffect != null && customEffect.getDuration() == 240 && customEffect.getAmplifier() == 2,
+                    "sprinkler must apply a custom-only potion's stored effect");
         } finally {
             weather.setRaining(raining);
             weather.setThundering(thundering);

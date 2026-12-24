@@ -937,16 +937,12 @@ public final class DynaTechMechanics implements ModInitializer {
         ListTag inv = state.getListOrEmpty("in");
         for (int slot = 0; slot < MachineMenu.inputSlotsFor(POTION_SPRINKLER); slot++) {
             ItemStack potion = Electric.decodeStack(inv.getCompoundOrEmpty(slot));
-            var base = potion.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion();
-            if (!potion.is(Items.POTION) || base.isEmpty() || base.get().value().getEffects().isEmpty()) continue;
-            var type = base.get();
-            var effect = type.value().getEffects().getFirst().getEffect();
-            int amplifier = hasPotionVariant(type, "strong_") ? 0 : 1;
-            int duration = hasPotionVariant(type, "long_") ? 3600 : 9600;
+            MobEffectInstance effect = sprinklerEffect(potion);
+            if (effect == null) continue;
             for (LivingEntity entity : level.getEntitiesOfClass(
                     LivingEntity.class, new AABB(pos).inflate(10))) {
                 if (applied.add(entity.getUUID())) {
-                    entity.addEffect(new MobEffectInstance(effect, duration, amplifier));
+                    entity.addEffect(new MobEffectInstance(effect));
                     sprinklerApplications++;
                 }
             }
@@ -965,6 +961,20 @@ public final class DynaTechMechanics implements ModInitializer {
                 applied.remove(uuid);
             }
         }
+    }
+
+    private static MobEffectInstance sprinklerEffect(ItemStack potion) {
+        if (!potion.is(Items.POTION)) return null;
+        var contents = potion.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+        var base = contents.potion();
+        if (base.isPresent() && !base.get().value().getEffects().isEmpty()) {
+            var type = base.get();
+            var effect = type.value().getEffects().getFirst().getEffect();
+            int duration = hasPotionVariant(type, "long_") ? 3600 : 9600;
+            int amplifier = hasPotionVariant(type, "strong_") ? 0 : 1;
+            return new MobEffectInstance(effect, duration, amplifier);
+        }
+        return contents.customEffects().isEmpty() ? null : contents.customEffects().getFirst();
     }
 
     private static boolean hasPotionVariant(net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> potion,
