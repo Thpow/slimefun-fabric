@@ -3991,6 +3991,12 @@ public final class SlimefunGameTest {
         helper.assertTrue(dirt.is(Items.DIRT) && dirt.getCount() == 2 && SlimefunItems.idOf(dirt) == null,
                 "workbench did not craft a vanilla-output recipe");
         menu.clicked(output, 0, ContainerInput.QUICK_MOVE, player);
+        menu.getSlot(11).set(SlimefunItems.stack("UU_MATTER"));
+        menu.getSlot(19).set(SlimefunItems.stack("UU_MATTER"));
+        menu.clicked(craft, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue("STICKY_RESIN".equals(SlimefunItems.idOf(menu.getSlot(output).getItem())),
+                "Slimefun output must take priority over a matching vanilla output");
+        menu.clicked(output, 0, ContainerInput.QUICK_MOVE, player);
         for (int slot : new int[] {10, 12, 20, 28, 30}) {
             menu.getSlot(slot).set(new ItemStack(Items.STRING));
         }

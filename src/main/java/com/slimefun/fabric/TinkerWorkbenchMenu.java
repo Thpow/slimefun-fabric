@@ -116,6 +116,32 @@ final class TinkerWorkbenchMenu extends AbstractContainerMenu {
             return;
         }
         var inputs = INPUT_SLOTS.stream().map(container::getItem).toList();
+        var recipe = findRecipe(inputs);
+        if (recipe == null) {
+            player.sendSystemMessage(Component.literal("Invalid recipe!"));
+            return;
+        }
+        if (!Researches.isUnlocked(player, recipe.out().sfId())) {
+            player.sendSystemMessage(Component.literal("Unlock this item in the Slimefun Guide first."));
+            return;
+        }
+        ItemStack result = recipe.out().stack();
+        ItemStack output = container.getItem(OUTPUT_SLOT);
+        if ((!output.isEmpty() && !ItemStack.isSameItemSameComponents(output, result))
+                || output.getCount() + result.getCount() > result.getMaxStackSize()) {
+            player.sendSystemMessage(Component.literal("Not enough room!"));
+            return;
+        }
+        for (int i = 0; i < inputs.size(); i++) {
+            if (recipe.grid()[i] != null) {
+                container.removeItem(INPUT_SLOTS.get(i), recipe.grid()[i].count());
+            }
+        }
+        container.setItem(OUTPUT_SLOT, result.copyWithCount(output.getCount() + result.getCount()));
+    }
+
+    private SlimefunRecipes.GridRecipe findRecipe(List<ItemStack> inputs) {
+        SlimefunRecipes.GridRecipe vanillaFallback = null;
         for (String type : List.of("ENHANCED_CRAFTING_TABLE", RECIPE_TYPE)) {
             for (var recipe : SlimefunRecipes.gridRecipes(type)) {
                 String id = recipe.out().sfId();
@@ -124,27 +150,15 @@ final class TinkerWorkbenchMenu extends AbstractContainerMenu {
                         || !matches(recipe.grid(), inputs)) {
                     continue;
                 }
-                if (!Researches.isUnlocked(player, id)) {
-                    player.sendSystemMessage(Component.literal("Unlock this item in the Slimefun Guide first."));
-                    return;
+                if (id != null) {
+                    return recipe;
                 }
-                ItemStack result = recipe.out().stack();
-                ItemStack output = container.getItem(OUTPUT_SLOT);
-                if ((!output.isEmpty() && !ItemStack.isSameItemSameComponents(output, result))
-                        || output.getCount() + result.getCount() > result.getMaxStackSize()) {
-                    player.sendSystemMessage(Component.literal("Not enough room!"));
-                    return;
+                if (vanillaFallback == null) {
+                    vanillaFallback = recipe;
                 }
-                for (int i = 0; i < inputs.size(); i++) {
-                    if (recipe.grid()[i] != null) {
-                        container.removeItem(INPUT_SLOTS.get(i), recipe.grid()[i].count());
-                    }
-                }
-                container.setItem(OUTPUT_SLOT, result.copyWithCount(output.getCount() + result.getCount()));
-                return;
             }
         }
-        player.sendSystemMessage(Component.literal("Invalid recipe!"));
+        return vanillaFallback;
     }
 
     private static boolean matches(Ingredient[] grid, List<ItemStack> inputs) {
