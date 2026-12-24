@@ -84,6 +84,9 @@ HEATED_PRESSURE_CHAMBER, INTERACT, JUICER, MAGIC_WORKBENCH, MOB_DROP,
 NUCLEAR_REACTOR, OIL_PUMP, ORE_CRUSHER, ORE_WASHER, PICKAXE_OF_CONTAINMENT,
 PRESSURE_CHAMBER, REFINERY, SMELTERY.
 
+Relics of Cthonia uses `RELIC_MINING` and `RELIC_MOB_DROP` as guide-only
+types. The addon's Nether drop listeners determine the actual sources and odds.
+
 ## researches
 
 ```json
