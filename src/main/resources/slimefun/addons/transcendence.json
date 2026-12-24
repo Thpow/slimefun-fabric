@@ -1,7 +1,7 @@
 {
  "id": "transcendence",
  "name": "TranscEndence",
- "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). Machine processing, per-unit charge handling, oscillator probabilities, and the Zot Overloader inventory interface are exposed by TranscendenceMachines but require integrator wiring. Overloader/polarizer config values use the upstream defaults; the source plugin's custom dimension is represented by vanilla The End. Port note: quirp oscillator/zot overloader/cycler/annihilator/stabilizer activated upstream-verified (End-only generation, 1:1/16:1 spin costs, 1000-charge zot upgrade); polarizer sits in machine input rather than a dedicated slot (menu-less deviation); oscillator energy averaged per-tick. Daxi effects refresh when effects change and every 15 seconds; four distinct SlimeTinker Daxi plates protect them on death. The activation animation uses non-interactive item displays instead of armor stands.",
+ "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). The Quirp Oscillator and Zot Overloader bank power from EnergyNet and spend it only when they produce a quirp or charge a zot. The oscillator has a dedicated polarizer slot. Overloader and polarizer settings use the upstream defaults; machine processing that requires The End uses the vanilla End dimension. Daxi effects refresh when effects change and every 15 seconds; four distinct SlimeTinker Daxi plates protect them on death. The activation animation uses non-interactive item displays instead of armor stands.",
  "items": {
   "TE_INFO": {
    "base": "WRITTEN_BOOK",
@@ -787,7 +787,7 @@
        "color": 16777045
       },
       {
-       "text": "256 J/s",
+       "text": "128 J per quirp",
        "color": 11184810
       }
      ]
@@ -1056,7 +1056,7 @@
        "color": 16777045
       },
       {
-       "text": "1024 J Capacity",
+       "text": "2048 J Capacity",
        "color": 11184810
       }
      ]
@@ -1072,7 +1072,7 @@
        "color": 16777045
       },
       {
-       "text": "512 J/s",
+       "text": "1024 J per charge point",
        "color": 11184810
       }
      ]
@@ -2280,7 +2280,7 @@
    },
    "QUIRP_OSCILLATOR": {
     "capacity": 512,
-    "energy": 13,
+    "energy": 128,
     "speed": 1,
     "class": "QuirpOscillator"
    },
