@@ -377,7 +377,9 @@ public final class RelicDrops implements SlimefunAddon {
         boolean placed = PLACED_BREAKS.remove(key);
         PLACER_PLACED.remove(key);
         if (placed) {
-            TinkerPlacedBlocks.unmark(level, pos);
+            if (!player.hasCorrectToolForDrops(state)) {
+                TinkerPlacedBlocks.unmark(level, pos);
+            }
             return; // player-placed: no relics, upstream anti-farm
         }
         if (level.dimension() != Level.NETHER || !Addons.isEnabled("relicsofcthonia")) {
