@@ -7914,6 +7914,7 @@ public final class SlimefunGameTest {
                 "sealed player should not suffocate, health " + player.getHealth());
         helper.assertTrue(storage.charge(dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ()) < 10000,
                 "sealer should consume charge");
+        storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
         helper.succeed();
     }
 
@@ -7930,6 +7931,7 @@ public final class SlimefunGameTest {
         storage.setCharge(dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ(), 10000);
         helper.assertTrue(GalactifunSpace.protectionAt(player, "COLD") == 2,
                 "tier1 heater should give 2 cold protection, got " + GalactifunSpace.protectionAt(player, "COLD"));
+        storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
         helper.succeed();
     }
 
