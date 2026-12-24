@@ -153,6 +153,11 @@ public final class FoxyProduction {
         return false;
     }
 
+    public static boolean refineryReady(CompoundTag state) {
+        return state.contains("refineryOutput")
+                && state.getIntOr("progress", 0) >= state.getIntOr("progress_max", 0);
+    }
+
     private static Job mix(ItemStack a, ItemStack b) {
         if (!a.is(b.getItem()) || !(a.is(Items.POTION) || a.is(Items.SPLASH_POTION) || a.is(Items.LINGERING_POTION))
                 || SlimefunItems.idOf(a) != null || SlimefunItems.idOf(b) != null) return null;

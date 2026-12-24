@@ -626,8 +626,11 @@ public final class Electric {
             int energy = mobTech ? SupremeMobTechCards.energyUse(registered, state, cfg.energy()) : cfg.energy();
             boolean powered = charge >= energy;
             if (!powered) {
-                storage.machineState(pos).putBoolean("powered", false);
-                if (!mobTech && !MachineSpecials.isCoreTimed(registered)) {
+                var unpoweredState = storage.machineState(pos);
+                unpoweredState.putBoolean("powered", false);
+                if (!mobTech && !MachineSpecials.isCoreTimed(registered)
+                        && !("ELECTRIC_GOLD_REFINERY".equals(registered)
+                                && com.slimefun.fabric.FoxyProduction.refineryReady(unpoweredState))) {
                     continue; // stalled
                 }
             } else if (storage.machineStateOrNull(pos) != null

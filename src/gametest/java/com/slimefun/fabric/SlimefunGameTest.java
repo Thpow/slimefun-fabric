@@ -8000,6 +8000,31 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void foxyRefineryReleasesOutputAfterSpendingLastCharge(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String key = placePhysical(helper, storage, dim, 2, 1, "ELECTRIC_GOLD_REFINERY");
+        var state = storage.machineState(key);
+        state.putInt("goldTier", 0);
+        var input = new ListTag();
+        input.add(Electric.encodeStack(SlimefunItems.stack("GOLD_DUST")));
+        state.put("in", input);
+        storage.setCharge(key, 6 * Electric.machine("ELECTRIC_GOLD_REFINERY").energy());
+        for (int i = 0; i < 7; i++) Electric.tick(server);
+        helper.assertTrue(storage.charge(key) == 0 && state.contains("refineryOutput"),
+                "the last powered tick must exhaust the buffer with a completed job");
+        Electric.tick(server);
+        helper.assertTrue(storage.charge(key) == 0 && !state.contains("refineryOutput")
+                        && "GOLD_4K".equals(SlimefunItems.idOf(Electric.decodeStack(
+                                state.getListOrEmpty("out").getCompoundOrEmpty(0)))),
+                "a completed job must release the ingot without any charge");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void foxyChunkLoaderPlacementNeedsGpsAndOwnsTicket(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = helper.makeMockServerPlayerInLevel();
