@@ -1,11 +1,11 @@
 {
  "type": "minecraft:overworld",
  "generator": {
-  "type": "minecraft:noise",
+  "type": "slimefun:galactifun",
+  "world": "enceladus",
   "biome_source": {
    "type": "minecraft:fixed",
-   "biome": "minecraft:ice_spikes"
-  },
-  "settings": "slimefun:enceladus"
+   "biome": "minecraft:frozen_ocean"
+  }
  }
 }

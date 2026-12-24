@@ -556,27 +556,19 @@ public final class TinkerTraitTick {
     }
 
     static void plateDaxiAbsorption(TinkerTraits.Friend friend) {
-        daxiProof(friend);
+        friend.daxiPlateMask |= 0b0001;
     }
 
     static void plateDaxiFortitude(TinkerTraits.Friend friend) {
-        daxiProof(friend);
+        friend.daxiPlateMask |= 0b0010;
     }
 
     static void plateDaxiRegeneration(TinkerTraits.Friend friend) {
-        daxiProof(friend);
+        friend.daxiPlateMask |= 0b0100;
     }
 
     static void plateDaxiSaturation(TinkerTraits.Friend friend) {
-        daxiProof(friend);
-    }
-
-    /** Upstream marks the player as daxi-proof for 5s when wearing all four
-     *  daxi plates; the flag bits ride on the friend during the tick. */
-    private static void daxiProof(TinkerTraits.Friend friend) {
-        // The individual plate handlers only flip their bit; protection applies
-        // when all four are present, which the tick dispatcher evaluates below.
-        friend.daxiPlatesSeen++;
+        friend.daxiPlateMask |= 0b1000;
     }
 
     static void plateEarth(TinkerTraits.Friend friend) {
@@ -894,6 +886,9 @@ public final class TinkerTraitTick {
                     TinkerTraits.runArmourEvent("TICK", friend, piece, slot);
                     any = true;
                 }
+            }
+            if (friend.daxiPlateMask == 0b1111 && player.isAlive()) {
+                TranscendenceMechanics.extendTinkerProtection(player);
             }
             // Magnetic trait (nickel/cobalt plate+link accumulation).
             int pos = friend.positivity;

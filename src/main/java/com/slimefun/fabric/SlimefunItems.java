@@ -234,6 +234,9 @@ public final class SlimefunItems {
         }
 
         ItemStack stack = new ItemStack(def.base(), count);
+        if ("PAXEL".equals(id)) {
+            FluffyMachinesTools.configurePaxel(stack);
+        }
         stack.set(DataComponents.CUSTOM_NAME, def.name());
         if (!def.lore().isEmpty()) {
             stack.set(DataComponents.LORE, new ItemLore(def.lore()));
@@ -304,7 +307,8 @@ public final class SlimefunItems {
                                 Identifier.withDefaultNamespace(en.getKey())))
                         .ifPresent(h -> mutable.set(h, en.getValue()));
             }
-            stack.set(DataComponents.ENCHANTMENTS, mutable.toImmutable());
+            stack.set(stack.is(Items.ENCHANTED_BOOK) ? DataComponents.STORED_ENCHANTMENTS
+                    : DataComponents.ENCHANTMENTS, mutable.toImmutable());
         }
         return stack;
     }

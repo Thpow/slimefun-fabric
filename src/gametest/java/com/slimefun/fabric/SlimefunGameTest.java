@@ -4,19 +4,587 @@ import com.slimefun.fabric.crafting.AncientAltar;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.item.ArmorEffects;
+import com.slimefun.fabric.item.Radiation;
+import com.slimefun.fabric.item.Tools;
+import com.slimefun.fabric.electric.Electric;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.io.IOException;
+import java.nio.file.Files;
+import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.electric.MachineContainer;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import java.util.Random;
+import java.util.Set;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.CommandSource;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.Mth;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public final class SlimefunGameTest {
+
+    @GameTest(maxTicks = 40)
+    public void infinityBowAppliesExplosionAndIce(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var shooter = helper.makeMockServerPlayerInLevel();
+        shooter.setGameMode(GameType.SURVIVAL);
+        var target = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, 2, 1, 1);
+        var bystander = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, 2, 1, 3);
+        ItemStack bow = SlimefunItems.stack("INFINITY_BOW");
+        shooter.setItemInHand(InteractionHand.MAIN_HAND, bow);
+        var vanilla = new Arrow(level, shooter, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+        level.addFreshEntity(vanilla);
+        helper.assertFalse(vanilla.entityTags().contains(Tools.TAG_ICY_BOW),
+                "holding Infinity Bow must not tag an arrow fired by a different weapon");
+        vanilla.discard();
+        var arrow = new Arrow(level, shooter, new ItemStack(Items.ARROW), bow);
+        arrow.setNoGravity(true);
+        arrow.setPos(target.getX() - 1.5, target.getY() + 0.8, target.getZ());
+        arrow.shoot(1, 0, 0, 1, 0);
+        level.addFreshEntity(arrow);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(target.hasEffect(MobEffects.SLOWNESS)
+                    && target.getEffect(MobEffects.SLOWNESS).getAmplifier() == 10,
+                    "the struck mob should get Icy Bow slowness");
+            helper.assertTrue(bystander.getHealth() < bystander.getMaxHealth(),
+                    "a nearby mob should take Explosive Bow area damage");
+        });
+    }
+
+    @GameTest(maxTicks = 40)
+    public void infinityBowRespectsShieldBlock(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var shooter = helper.makeMockServerPlayerInLevel();
+        var target = helper.makeMockServerPlayerInLevel();
+        target.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(target);
+        clearInvulnerability(target);
+        Vec3 spot = helper.absoluteVec(new Vec3(2.5, 1, 1.5));
+        target.snapTo(spot.x, spot.y, spot.z, 90, 0);
+        target.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        target.startUsingItem(InteractionHand.OFF_HAND);
+        for (int i = 0; i < 5; i++) {
+            target.doTick();
+        }
+        helper.assertTrue(target.isBlocking(), "the target should be blocking before the shot");
+        var bystander = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, 2, 1, 3);
+        var arrow = new Arrow(level, shooter, new ItemStack(Items.ARROW), SlimefunItems.stack("INFINITY_BOW"));
+        arrow.setNoGravity(true);
+        arrow.setPos(target.getX() - 1.5, target.getY() + 0.8, target.getZ());
+        arrow.shoot(1, 0, 0, 2, 0);
+        level.addFreshEntity(arrow);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(bystander.getHealth() < bystander.getMaxHealth(),
+                    "the blocked hit should still explode");
+            helper.assertTrue(target.getOffhandItem().getDamageValue() > 0, "the shield should absorb the arrow");
+            helper.assertTrue(target.getHealth() == target.getMaxHealth() && target.getTicksFrozen() == 0
+                    && !target.hasEffect(MobEffects.SLOWNESS), "a blocked hit must not apply ice");
+        });
+    }
+
+    @GameTest
+    public void infinityMatrixClaimsTogglesAndReleasesFlight(GameTestHelper helper) {
+        var owner = helper.makeMockServerPlayerInLevel();
+        var stranger = helper.makeMockServerPlayerInLevel();
+        owner.setGameMode(GameType.SURVIVAL);
+        stranger.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(owner);
+        Researches.unlockAll(stranger);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        var use = UseItemCallback.EVENT.invoker();
+        helper.assertTrue(use.interact(owner, helper.getLevel(), InteractionHand.MAIN_HAND) == InteractionResult.PASS,
+                "an empty hand must not be handled as a matrix");
+        ItemStack matrix = SlimefunItems.stack("INFINITY_MATRIX");
+        var originalLore = matrix.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
+        var identity = matrix.get(DataComponents.CUSTOM_DATA);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, matrix);
+        helper.assertTrue(use.interact(owner, helper.getLevel(), InteractionHand.MAIN_HAND).consumesAction()
+                && owner.getAbilities().mayfly, "claiming the matrix should grant flight");
+        helper.assertTrue(matrix.get(DataComponents.LORE).lines().getLast().getString().equals("UUID: " + owner.getUUID())
+                && identity.equals(matrix.get(DataComponents.CUSTOM_DATA)), "ownership belongs in visible lore only");
+        ItemStack borrowed = matrix.copy();
+        stranger.setItemInHand(InteractionHand.MAIN_HAND, borrowed);
+        stranger.setShiftKeyDown(true);
+        use.interact(stranger, helper.getLevel(), InteractionHand.MAIN_HAND);
+        helper.assertFalse(stranger.getAbilities().mayfly, "another player cannot use the matrix");
+        helper.assertTrue(borrowed.get(DataComponents.LORE).equals(matrix.get(DataComponents.LORE)),
+                "another player cannot remove its owner");
+        owner.getAbilities().flying = true;
+        use.interact(owner, helper.getLevel(), InteractionHand.MAIN_HAND);
+        helper.assertFalse(owner.getAbilities().mayfly || owner.getAbilities().flying, "second use should stop flight");
+        use.interact(owner, helper.getLevel(), InteractionHand.MAIN_HAND);
+        helper.assertTrue(owner.getAbilities().mayfly, "owner can re-enable flight");
+        owner.setShiftKeyDown(true);
+        use.interact(owner, helper.getLevel(), InteractionHand.MAIN_HAND);
+        helper.assertFalse(owner.getAbilities().mayfly || owner.getAbilities().flying,
+                "removing ownership should disable flight");
+        helper.assertTrue(originalLore.equals(matrix.get(DataComponents.LORE)), "only ownership lore is removed");
+        helper.succeed();
+    }
+
+    private static ItemEntity dropInfinityRitualItem(GameTestHelper helper, ItemStack stack, Vec3 relativePos) {
+        Vec3 pos = helper.absoluteVec(relativePos);
+        var entity = new ItemEntity(helper.getLevel(), pos.x, pos.y, pos.z, stack);
+        entity.setNeverPickUp();
+        entity.setNoGravity(true);
+        entity.setDeltaMovement(Vec3.ZERO);
+        helper.getLevel().addFreshEntity(entity);
+        return entity;
+    }
+
+    @GameTest(maxTicks = 65)
+    public void infinityVeinMinerRuneUpgradesToolAndMinesConnectedOre(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Vec3 runePos = new Vec3(1.5, 2, 1.5);
+        var rune = dropInfinityRitualItem(helper, SlimefunItems.stack("VEIN_MINER_RUNE"), runePos);
+        var original = dropInfinityRitualItem(helper, new ItemStack(Items.IRON_PICKAXE), runePos.add(0.5, 0, 0));
+        var incompatible = dropInfinityRitualItem(helper, new ItemStack(Items.STICK), runePos.add(0, 0, 0.5));
+        helper.runAtTickTime(15, () -> helper.assertFalse(rune.isRemoved() || original.isRemoved(),
+                "the ritual must not finish before the age threshold"));
+        helper.runAtTickTime(45, () -> {
+            var drops = level.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(helper.absoluteVec(runePos), 3, 4, 3));
+            var upgraded = drops.stream().map(ItemEntity::getItem).filter(stack -> stack.is(Items.IRON_PICKAXE))
+                    .findFirst().orElse(ItemStack.EMPTY);
+            helper.assertTrue(rune.isRemoved() && original.isRemoved() && !incompatible.isRemoved(),
+                    "ritual should consume only the rune and compatible tool");
+            helper.assertTrue(upgraded.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                    .anyMatch(line -> line.getString().equals("Veinminer - Crouch to use")),
+                    "the replacement pickaxe should have visible Vein Miner lore");
+            var player = helper.makeMockServerPlayerInLevel();
+            player.setGameMode(GameType.SURVIVAL);
+            forceClientLoaded(player);
+            player.setItemInHand(InteractionHand.MAIN_HAND, upgraded.copy());
+            var origin = new BlockPos(1, 1, 1);
+            var adjacent = origin.east();
+            var diagonal = origin.west().south();
+            for (var pos : List.of(origin, adjacent, diagonal)) {
+                helper.setBlock(pos, Blocks.IRON_ORE);
+            }
+            helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "normal ore break must work");
+            helper.assertTrue(level.getBlockState(helper.absolutePos(adjacent)).is(Blocks.IRON_ORE),
+                    "without crouching the adjacent ore must remain");
+            helper.setBlock(origin, Blocks.IRON_ORE);
+            player.setShiftKeyDown(true);
+            player.getFoodData().setFoodLevel(0);
+            helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "empty hunger permits normal mining");
+            helper.assertTrue(level.getBlockState(helper.absolutePos(adjacent)).is(Blocks.IRON_ORE),
+                    "empty hunger disables vein mining");
+            helper.setBlock(origin, Blocks.IRON_ORE);
+            player.getFoodData().setFoodLevel(20);
+            helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "crouched ore break must work");
+            helper.assertTrue(level.getBlockState(helper.absolutePos(adjacent)).isAir()
+                    && level.getBlockState(helper.absolutePos(diagonal)).is(Blocks.IRON_ORE),
+                    "vein mining should break face-adjacent ore, not isolated diagonal ore");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void infinityVeinMinerRitualRechecksDroppedItems(GameTestHelper helper) {
+        Vec3 pos = new Vec3(1.5, 2, 1.5);
+        AABB area = AABB.ofSize(helper.absoluteVec(pos), 3, 4, 3);
+        var rune = dropInfinityRitualItem(helper, SlimefunItems.stack("VEIN_MINER_RUNE"), pos);
+        var tool = dropInfinityRitualItem(helper, new ItemStack(Items.IRON_PICKAXE), pos.add(0.5, 0, 0));
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertFalse(helper.getLevel().getEntitiesOfClass(
+                        net.minecraft.world.entity.LightningBolt.class, area).isEmpty(),
+                        "ritual should strike lightning (rune age: " + rune.getAge() + ")"))
+                .thenExecute(() -> {
+                    helper.assertFalse(tool.isRemoved(), "lightning should occur before the tool is removed");
+                    tool.discard();
+                })
+                .thenExecuteAfter(12, () -> {
+                    helper.assertFalse(rune.isRemoved(), "a removed target must not consume the rune");
+                    helper.assertFalse(helper.getLevel().getEntitiesOfClass(ItemEntity.class, area).stream()
+                            .anyMatch(item -> item.getItem().is(Items.IRON_PICKAXE)),
+                            "the vanished target must not be recreated");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest
+    public void infinityVeinMinerRespectsDomeProtection(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var origin = helper.absolutePos(new BlockPos(1, 1, 1));
+        var unprotectedOre = origin.west();
+        var protectedOre = origin.east();
+        var center = origin.west(30);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = dim + ";" + center.getX() + ";" + center.getY() + ";" + center.getZ();
+        String oreKey = dim + ";" + unprotectedOre.getX() + ";" + unprotectedOre.getY() + ";" + unprotectedOre.getZ();
+        storage.putBlock(dim, center.getX(), center.getY(), center.getZ(), "FORCEFIELD_DOME");
+        storage.machineState(key).putBoolean("foxy_active", true);
+        try {
+            for (var pos : List.of(origin, unprotectedOre, protectedOre)) {
+                level.setBlockAndUpdate(pos, Blocks.IRON_ORE.defaultBlockState());
+            }
+            var player = helper.makeMockServerPlayerInLevel();
+            player.setGameMode(GameType.SURVIVAL);
+            forceClientLoaded(player);
+            player.setShiftKeyDown(true);
+            var pickaxe = new ItemStack(Items.IRON_PICKAXE);
+            pickaxe.set(DataComponents.LORE, new ItemLore(List.of(
+                    net.minecraft.network.chat.Component.literal("Veinminer - Crouch to use"))));
+            player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+
+            helper.assertTrue(storage.machineStateOrNull(oreKey) == null, "untracked ore must start without machine state");
+            helper.assertTrue(player.gameMode.destroyBlock(origin), "the ore inside the dome can be broken");
+            helper.assertTrue(level.getBlockState(unprotectedOre).isAir(), "vein mining still breaks unprotected ore");
+            helper.assertTrue(storage.machineStateOrNull(oreKey) == null,
+                    "the after-break event must clear machine state created by the stargate protection check");
+            helper.assertTrue(level.getBlockState(protectedOre).is(Blocks.IRON_ORE),
+                    "vein mining must leave ore protected by the dome intact");
+        } finally {
+            storage.removeBlock(dim, center.getX(), center.getY(), center.getZ());
+            storage.clearMachineState(key);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void infinityVeinMinerRespectsOreHarvestTier(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var origin = helper.absolutePos(new BlockPos(1, 1, 1));
+        var adjacent = origin.east();
+        var ore = Blocks.DIAMOND_ORE.defaultBlockState();
+        level.setBlockAndUpdate(origin, ore);
+        level.setBlockAndUpdate(adjacent, ore);
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.setShiftKeyDown(true);
+        var pickaxe = new ItemStack(Items.STONE_PICKAXE);
+        pickaxe.set(DataComponents.LORE, new ItemLore(List.of(
+                net.minecraft.network.chat.Component.literal("Veinminer - Crouch to use"))));
+        player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+
+        helper.assertFalse(player.hasCorrectToolForDrops(ore), "stone is below diamond ore's harvest tier");
+        helper.assertTrue(player.gameMode.destroyBlock(origin), "the tool should still break the ore");
+        helper.assertTrue(level.getBlockState(adjacent).isAir(), "vein mining should break the adjacent ore");
+        helper.assertFalse(level.getEntitiesOfClass(ItemEntity.class, new AABB(origin).inflate(2)).stream()
+                .anyMatch(item -> item.getItem().is(Items.DIAMOND)),
+                "neither block should drop diamonds with this tool");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void infinityArmorAndGearMatchUpstreamDefaults(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var bee = helper.spawnWithNoFreeWill(EntityTypes.BEE, 2, 1, 2);
+        var wall = player.damageSources().flyIntoWall();
+        var sting = player.damageSources().mobAttack(bee);
+        var damage = ServerLivingEntityEvents.ALLOW_DAMAGE.invoker();
+        helper.assertTrue(damage.allowDamage(player, wall, 4) && damage.allowDamage(player, sting, 4)
+                && !Radiation.hasRadiationProtection(player), "unequipped player has no Infinity protection");
+        var ids = List.of("INFINITY_CROWN", "INFINITY_CHESTPLATE", "INFINITY_LEGGINGS", "INFINITY_BOOTS");
+        var slots = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+        for (int i = 0; i < ids.size(); i++) {
+            ItemStack armor = SlimefunItems.stack(ids.get(i));
+            helper.assertTrue(armor.has(DataComponents.UNBREAKABLE) && SoulboundKeep.isSoulbound(armor),
+                    "Infinity armor should be unbreakable and soulbound");
+            player.setItemSlot(slots.get(i), armor);
+            helper.assertTrue(!damage.allowDamage(player, wall, 4) && !damage.allowDamage(player, sting, 4)
+                    && Radiation.hasRadiationProtection(player), "one piece should grant all three protections");
+            helper.assertTrue(damage.allowDamage(player, player.damageSources().fall(), 4),
+                    "Infinity armor does not protect against ordinary fall damage");
+            ArmorEffects.applyWornEffects(player);
+            player.setItemSlot(slots.get(i), ItemStack.EMPTY);
+        }
+        helper.assertTrue(player.hasEffect(MobEffects.NIGHT_VISION) && player.hasEffect(MobEffects.CONDUIT_POWER)
+                && player.hasEffect(MobEffects.RESISTANCE) && player.hasEffect(MobEffects.FIRE_RESISTANCE)
+                && player.hasEffect(MobEffects.REGENERATION) && player.hasEffect(MobEffects.SATURATION)
+                && player.hasEffect(MobEffects.DOLPHINS_GRACE)
+                && player.getEffect(MobEffects.STRENGTH).getAmplifier() == 1
+                && player.getEffect(MobEffects.HASTE).getAmplifier() == 2
+                && player.getEffect(MobEffects.SPEED).getAmplifier() == 2, "Infinity armor should apply upstream effects");
+        for (String id : List.of("INFINITY_SHIELD", "INFINITY_BLADE", "INFINITY_PICKAXE", "INFINITY_AXE",
+                "INFINITY_SHOVEL", "INFINITY_BOW")) {
+            ItemStack gear = SlimefunItems.stack(id);
+            helper.assertTrue(gear.has(DataComponents.UNBREAKABLE) && SoulboundKeep.isSoulbound(gear),
+                    id + " should be unbreakable and soulbound");
+        }
+        helper.assertTrue(SoulboundKeep.isSoulbound(SlimefunItems.stack("INFINITY_MATRIX")), "matrix should be soulbound");
+        var fireAspect = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(Enchantments.FIRE_ASPECT);
+        var flame = SlimefunItems.stack("ENDER_FLAME").get(DataComponents.STORED_ENCHANTMENTS);
+        helper.assertTrue(flame != null && flame.getLevel(fireAspect) == 10, "Ender Flame should store Fire Aspect X");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void villagerUtilConfirmedResetClearsTradingProgress(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("VU_TRADE_WAND"));
+        var villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+        var librarian = level.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION)
+                .getOrThrow(VillagerProfession.LIBRARIAN);
+        villager.setVillagerData(villager.getVillagerData().withProfession(librarian).withLevel(3));
+        villager.setVillagerXp(80);
+        var oldOffers = villager.getOffers();
+        var commands = level.getServer().getCommands();
+        var source = player.createCommandSourceStack();
+        commands.performPrefixedCommand(source, "resetvillager");
+        helper.assertTrue(villager.getVillagerXp() == 80, "Confirmation without a pending reset must do nothing");
+
+        player.getInventory().setItem(1, SlimefunItems.stack("VU_TOKEN"));
+        var result = UseEntityCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND,
+                villager, new EntityHitResult(villager));
+        helper.assertTrue(result == InteractionResult.SUCCESS_SERVER && villager.getVillagerXp() == 80,
+                "The wand must wait for confirmation before resetting locked trades");
+        commands.performPrefixedCommand(source, "resetvillager");
+        helper.assertTrue(villager.getVillagerXp() == 0, "Confirmed trade reset must clear villager XP");
+        helper.assertTrue(villager.getVillagerData().level() == 1, "Confirmed trade reset must restore level one");
+        helper.assertTrue(villager.getVillagerData().profession().equals(librarian),
+                "Confirmed trade reset must preserve the profession");
+        helper.assertTrue(villager.getOffers() != oldOffers, "Confirmed trade reset must discard the old offers");
+        helper.assertTrue(player.getInventory().getItem(1).isEmpty(), "Confirmed reset must consume one token");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void villagerUtilFailedCharmReturnsTokenAndConsumesCharm(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var wand = SlimefunItems.stack("VU_TRANSPORT_WAND");
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand);
+        player.getInventory().setItem(1, SlimefunItems.stack("VU_TOKEN"));
+        var villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+        var result = UseEntityCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND,
+                villager, new EntityHitResult(villager));
+        helper.assertTrue(result == InteractionResult.SUCCESS_SERVER, "Transport wand must link a charm");
+        var charm = player.getInventory().getItem(2);
+        helper.assertTrue("VU_TRANSPORT_CHARM".equals(SlimefunItems.idOf(charm))
+                && player.getInventory().getItem(1).isEmpty(), "Linking a charm must spend a token");
+        player.getInventory().setItem(2, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.OFF_HAND, charm);
+        villager.discard();
+
+        var floor = helper.absolutePos(new BlockPos(2, 0, 2));
+        var hit = new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false);
+        var inventory = player.getInventory();
+        for (int slot = 1; slot < Inventory.INVENTORY_SIZE; slot++) {
+            inventory.setItem(slot, new ItemStack(Items.STONE, 64));
+        }
+        result = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.OFF_HAND, hit);
+        helper.assertTrue(result == InteractionResult.FAIL && player.getOffhandItem().getCount() == 1,
+                "Keep the charm if there is no room to refund a token");
+
+        inventory.setItem(1, ItemStack.EMPTY);
+        result = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.OFF_HAND, hit);
+        helper.assertTrue(result == InteractionResult.FAIL, "A missing villager must fail transport");
+        helper.assertTrue(player.getOffhandItem().isEmpty(), "A refunded charm must be consumed");
+        helper.assertTrue("VU_TOKEN".equals(SlimefunItems.idOf(player.getInventory().getItem(1)))
+                && player.getInventory().getItem(1).getCount() == 1, "Failed transport must refund exactly one token");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void villagerUtilSuccessfulCharmConsumesCharmWithoutRefund(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("VU_TRANSPORT_WAND"));
+        player.getInventory().setItem(1, SlimefunItems.stack("VU_TOKEN"));
+        var villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+        UseEntityCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND,
+                villager, new EntityHitResult(villager));
+        var charm = player.getInventory().getItem(2);
+        player.getInventory().setItem(2, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.MAIN_HAND, charm);
+        var floor = helper.absolutePos(new BlockPos(3, 0, 3));
+        level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        var destination = Vec3.atBottomCenterOf(floor.above());
+        var hit = new BlockHitResult(destination, Direction.UP, floor, false);
+        var result = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(result == InteractionResult.SUCCESS_SERVER && villager.blockPosition().equals(floor.above()),
+                "The charm must teleport a linked villager to a safe destination");
+        helper.assertTrue(player.getMainHandItem().isEmpty() && player.getInventory().getItem(1).isEmpty(),
+                "Successful transport must consume the charm without refunding the token");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void villagerUtilKeepsCharmAfterRejectedDestination(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var inventory = player.getInventory();
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("VU_TRANSPORT_WAND"));
+        inventory.setItem(1, SlimefunItems.stack("VU_TOKEN"));
+        var villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+        var link = UseEntityCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND,
+                villager, new EntityHitResult(villager));
+        var charm = inventory.getItem(2);
+        helper.assertTrue(link == InteractionResult.SUCCESS_SERVER && "VU_TRANSPORT_CHARM".equals(SlimefunItems.idOf(charm))
+                && inventory.getItem(1).isEmpty(), "The wand must link a charm and spend one token");
+        inventory.setItem(2, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.MAIN_HAND, charm);
+
+        var floor = helper.absolutePos(new BlockPos(3, 0, 3));
+        level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        var side = new BlockHitResult(Vec3.atCenterOf(floor).add(0.5, 0, 0), Direction.EAST, floor, false);
+        var result = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, side);
+        helper.assertTrue(result == InteractionResult.FAIL, "Clicking the side of a block must fail transport");
+        helper.assertTrue(player.getMainHandItem() == charm && charm.getCount() == 1,
+                "A rejected destination must leave the linked charm in hand");
+        helper.assertTrue(inventory.getItem(1).isEmpty(), "A rejected destination must not refund a token");
+
+        var top = new BlockHitResult(Vec3.atBottomCenterOf(floor.above()), Direction.UP, floor, false);
+        result = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, top);
+        helper.assertTrue(result == InteractionResult.SUCCESS_SERVER && villager.blockPosition().equals(floor.above()),
+                "The same charm must still transport the villager to a safe spot");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void villagerUtilCureStartsConversionForPlayer(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("VU_CURE_WAND"));
+        var zombie = helper.spawn(EntityTypes.ZOMBIE_VILLAGER, new BlockPos(1, 1, 1));
+        var hit = new EntityHitResult(zombie);
+        var result = UseEntityCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, zombie, hit);
+        helper.assertTrue(result == InteractionResult.FAIL && !zombie.isConverting(),
+                "The cure wand must not cure without a token");
+
+        player.getInventory().setItem(1, SlimefunItems.stack("VU_TOKEN"));
+        result = UseEntityCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, zombie, hit);
+        helper.assertTrue(result == InteractionResult.SUCCESS_SERVER, "The cure wand must handle zombie villagers");
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        zombie.saveWithoutId(output);
+        var tag = output.buildResult();
+        helper.assertTrue(tag.read("ConversionPlayer", UUIDUtil.CODEC).filter(player.getUUID()::equals).isPresent(),
+                "Conversion must be attributed to the player wielding the wand");
+        helper.assertTrue(zombie.isConverting() && tag.getIntOr("ConversionTime", -1) == 1,
+                "The cure wand must start a one-tick conversion");
+        helper.assertTrue(player.getInventory().getItem(1).isEmpty(), "The cure wand must spend one token");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void villagerUtilIsNotAlsoAFabricEntrypoint(GameTestHelper helper) {
+        helper.assertFalse(FabricLoader.getInstance().getEntrypoints("main", net.fabricmc.api.ModInitializer.class)
+                .stream().anyMatch(VillagerUtilMechanics.class::isInstance),
+                "VillagerUtil is initialized from SlimefunMod and must not also be a Fabric main entrypoint");
+        helper.succeed();
+    }
 
     /** Place the sf item's physical base block AND register it — energy-network
      *  reconciliation drops registrations whose physical block is missing, so
@@ -586,6 +1154,7 @@ public final class SlimefunGameTest {
         reg.accept(inNode, "CARGO_NODE_INPUT");
         reg.accept(outNode, "CARGO_NODE_OUTPUT");
         reg.accept(manager, "CARGO_MANAGER");
+        coreauditCargoState(helper, inNode).putString("filter_type", "blacklist");
 
         String managerKey = dim + ";" + manager.getX() + ";" + manager.getY() + ";" + manager.getZ();
         com.slimefun.fabric.cargo.CargoNet.tickManager(storage, player.level().getServer(), managerKey);
@@ -648,6 +1217,7 @@ public final class SlimefunGameTest {
         reg.accept(manager, "CARGO_MANAGER");
 
         String inputKey = dim + ";" + inNode.getX() + ";" + inNode.getY() + ";" + inNode.getZ();
+        storage.machineState("cargo:" + inputKey).putString("filter_type", "blacklist");
         storage.machineState("cargo:" + inputKey).putBoolean("round_robin", true);
 
         String managerKey = dim + ";" + manager.getX() + ";" + manager.getY() + ";" + manager.getZ();
@@ -706,6 +1276,7 @@ public final class SlimefunGameTest {
         reg.accept(inNode, "CARGO_NODE_INPUT");
         reg.accept(outNodeA, "CARGO_NODE_OUTPUT_ADVANCED");
         reg.accept(manager, "CARGO_MANAGER");
+        coreauditCargoState(helper, inNode).putString("filter_type", "blacklist");
 
         // advanced output whitelist accepts only diamonds — cobblestone is rejected
         String outKey = dim + ";" + outNodeA.getX() + ";" + outNodeA.getY() + ";" + outNodeA.getZ();
@@ -2672,6 +3243,113 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Places a networked block {@code dy} above the test column, clear of other tests' nets. */
+    private static String placeInColumn(GameTestHelper helper, int dx, int dy, String id) {
+        var level = helper.getLevel();
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 40, 1)).offset(dx, dy, 0);
+        var base = (net.minecraft.world.item.BlockItem) SlimefunItems.get(id).base();
+        level.setBlockAndUpdate(abs, base.getBlock().defaultBlockState());
+        String dim = level.dimension().identifier().toString();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, abs);
+        st.clearCharge(key);
+        return key;
+    }
+
+    private static void removeFromColumn(GameTestHelper helper, String... keys) {
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        for (String key : keys) {
+            BlockPos pos = com.slimefun.fabric.electric.Electric.blockPos(key);
+            st.removeBlock(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
+            st.clearCharge(key);
+            st.clearMachineState(key);
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+        }
+    }
+
+    /** Upstream Network.discoverNeighbors: regulators, connectors and capacitors
+     *  reach offsets 1..7 along each axis. */
+    @GameTest(maxTicks = 40)
+    public void energyNetReachesSevenBlocksThroughConnectors(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "ENERGY_REGULATOR");
+        String cap = placeInColumn(helper, 0, 7, "SMALL_CAPACITOR");
+        String connector = placeInColumn(helper, 7, 7, "ENERGY_CONNECTOR");
+        String machine = placeInColumn(helper, 7, 14, "ELECTRIC_FURNACE");
+        String outOfRange = placeInColumn(helper, -8, 0, "ELECTRIC_FURNACE");
+        st.setCharge(cap, 50);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(st.charge(machine) == 50,
+                "machine three range-7 hops away should charge, got " + st.charge(machine));
+        helper.assertTrue(st.charge(outOfRange) == 0, "offset 8 is out of range");
+        removeFromColumn(helper, reg, cap, connector, machine, outOfRange);
+        helper.succeed();
+    }
+
+    /** Upstream EnergyNet.classifyLocation: consumers and generators are TERMINUS
+     *  nodes, so discovery never continues from them. */
+    @GameTest(maxTicks = 40)
+    public void energyNetEndpointsDoNotExtendTheNetwork(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "ENERGY_REGULATOR");
+        String cap = placeInColumn(helper, 1, 0, "SMALL_CAPACITOR");
+        String consumer = placeInColumn(helper, 0, 7, "ELECTRIC_FURNACE");
+        String pastConsumer = placeInColumn(helper, 0, 8, "ELECTRIC_FURNACE");
+        String generator = placeInColumn(helper, 0, -7, "COAL_GENERATOR");
+        String pastGenerator = placeInColumn(helper, 0, -8, "ELECTRIC_FURNACE");
+        st.setCharge(cap, 50);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(st.charge(consumer) == 50, "consumer in range charges, got " + st.charge(consumer));
+        helper.assertTrue(st.charge(pastConsumer) == 0, "a consumer must not extend the network");
+        helper.assertTrue(st.charge(pastGenerator) == 0, "a generator must not extend the network");
+        removeFromColumn(helper, reg, cap, consumer, pastConsumer, generator, pastGenerator);
+        helper.succeed();
+    }
+
+    /** A regulator inside an existing net is rejected without stopping that net;
+     *  nets that only share an endpoint both supply it but it works once per tick. */
+    @GameTest(maxTicks = 40)
+    public void energyNetRegulatorsConflictOnlyWhenInRange(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "ENERGY_REGULATOR");
+        String cap = placeInColumn(helper, -1, 0, "SMALL_CAPACITOR");
+        String machine = placeInColumn(helper, 0, 7, "ELECTRIC_FURNACE");
+        st.setCharge(cap, 40);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        String extra = placeInColumn(helper, 7, 0, "ENERGY_REGULATOR");
+        st.setCharge(cap, 20);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(st.charge(machine) == 60, "first net keeps running, got " + st.charge(machine));
+        String beyond = placeInColumn(helper, 14, 0, "ELECTRIC_FURNACE");
+        st.setCharge(cap, 20);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(st.charge(beyond) == 0, "the rejected regulator builds no network of its own");
+        removeFromColumn(helper, beyond);
+        removeFromColumn(helper, extra);
+
+        // out of the first regulator's sight, but sharing the machine
+        String other = placeInColumn(helper, 7, 7, "ENERGY_REGULATOR");
+        st.setCharge(machine, 0);
+        st.setCharge(cap, 128);
+        var container = new com.slimefun.fabric.electric.MachineContainer(st, machine);
+        container.setItem(0, new ItemStack(Blocks.IRON_ORE));
+        com.slimefun.fabric.electric.Electric.tick(server); // starts the smelt
+        com.slimefun.fabric.electric.Electric.tick(server); // first powered step
+        var cfg = com.slimefun.fabric.electric.Electric.machine("ELECTRIC_FURNACE");
+        int expected = Math.min(128, cfg.capacity()) - cfg.energy();
+        int progress = st.machineState(machine).getIntOr("progress", -1);
+        helper.assertTrue(st.charge(machine) == expected && progress == 1,
+                "shared machine draws one work step per tick: charge " + st.charge(machine)
+                        + ", progress " + progress);
+        removeFromColumn(helper, reg, other, cap, machine);
+        helper.succeed();
+    }
+
     /** LiteXpansion Converter: vanilla copper ingot converts to the slimefun
      *  copper ingot through the class-keyed electric recipe table. */
     @GameTest(maxTicks = 80)
@@ -2788,6 +3466,139 @@ public final class SlimefunGameTest {
             }
         }
         helper.assertTrue(smelted, "electric furnace should smelt iron ore into iron ingots");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void electricDustWasherSelectsBeforeProgress(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String key = placePhysical(helper, storage, dim, 2, 1, "ELECTRIC_DUST_WASHER");
+        var state = storage.machineState(key);
+        var inventory = new MachineContainer(storage, key);
+        int charge = Electric.machine("ELECTRIC_DUST_WASHER").capacity();
+        int energy = Electric.machine("ELECTRIC_DUST_WASHER").energy();
+        storage.setCharge(key, charge);
+        for (int i = 0; i < 10; i++) {
+            Electric.tick(server);
+        }
+        helper.assertTrue(storage.charge(key) == charge && state.getIntOr("progress", 0) == 0,
+                "empty washer must neither progress nor draw energy");
+        inventory.setItem(0, new ItemStack(Items.DIRT));
+        Electric.tick(server);
+        helper.assertTrue(storage.charge(key) == charge && !state.contains("special_operation"),
+                "an invalid input must not start an operation");
+
+        inventory.setItem(0, new ItemStack(Items.SAND));
+        for (int slot = 2; slot < 8; slot++) {
+            inventory.setItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).is(Items.SAND) && !state.contains("special_operation")
+                        && storage.charge(key) == charge && state.getIntOr("progress", 0) == 0,
+                "full outputs must prevent selection, input consumption and energy debit");
+        inventory.setItem(7, ItemStack.EMPTY);
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).isEmpty() && state.contains("special_operation")
+                        && storage.charge(key) == charge && state.getIntOr("progress", -1) == 0,
+                "selection must consume a single sand without progressing or drawing energy");
+        storage.setCharge(key, 0);
+        Electric.tick(server);
+        helper.assertTrue(state.getIntOr("progress", -1) == 0 && state.contains("special_operation"),
+                "loss of charge must pause, not discard, the selected operation");
+        storage.setCharge(key, charge);
+        for (int i = 0; i < 8; i++) {
+            Electric.tick(server);
+        }
+        helper.assertTrue(inventory.getItem(0).isEmpty() && inventory.getItem(7).isEmpty()
+                        && state.getIntOr("progress", -1) == 8 && storage.charge(key) == charge - 8 * energy,
+                "washer must finish eight powered progress ticks with no input and no early output");
+        Electric.tick(server);
+        helper.assertTrue("SALT".equals(SlimefunItems.idOf(inventory.getItem(7)))
+                        && !state.contains("special_operation") && storage.charge(key) == charge - 9 * energy,
+                "completion must emit the selected salt and clear the operation");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void electricDustWasherRetainsSelectedResultWhenJammed(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String key = placePhysical(helper, storage, dim, 2, 1, "ELECTRIC_DUST_WASHER");
+        var state = storage.machineState(key);
+        var inventory = new MachineContainer(storage, key);
+        storage.setCharge(key, Electric.machine("ELECTRIC_DUST_WASHER").capacity());
+        inventory.setItem(0, SlimefunItems.stack("SIFTED_ORE"));
+        Electric.tick(server);
+        var results = state.getCompoundOrEmpty("special_operation").getListOrEmpty("results").copy();
+        helper.assertTrue(inventory.getItem(0).isEmpty() && results.size() == 1,
+                "sifted ore must be consumed at selection and select only one dust");
+        ItemStack dust = Electric.decodeStack(results.getCompoundOrEmpty(0));
+        helper.assertTrue(!dust.isEmpty() && !"STONE_CHUNK".equals(SlimefunItems.idOf(dust)),
+                "electric washing must not select a stone chunk byproduct");
+
+        for (int slot = 2; slot < 8; slot++) {
+            inventory.setItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        for (int i = 0; i < 11; i++) {
+            Electric.tick(server);
+        }
+        helper.assertTrue(state.getIntOr("progress", 0) == 8
+                        && results.equals(state.getCompoundOrEmpty("special_operation").getListOrEmpty("results"))
+                        && inventory.getItem(7).is(Items.DIRT),
+                "blocked completion must retain the exact selected dust at full progress");
+        inventory.setItem(7, ItemStack.EMPTY);
+        Electric.tick(server);
+        ItemStack actual = inventory.getItem(7);
+        helper.assertTrue(ItemStack.isSameItemSameComponents(actual, dust) && actual.getCount() == dust.getCount()
+                        && !state.contains("special_operation"),
+                "unblocking must insert the selected dust exactly once");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void oilPumpReservesSupplyWithoutRunningGuideRecipe(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String key = placePhysical(helper, storage, dim, 2, 1, "OIL_PUMP");
+        BlockPos pos = Electric.blockPos(key);
+        var state = storage.machineState(key);
+        var inventory = new MachineContainer(storage, key);
+        int charge = Electric.machine("OIL_PUMP").capacity();
+        storage.setCharge(key, charge);
+        storage.setGeoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil", 0);
+        inventory.setItem(0, new ItemStack(Items.BUCKET));
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).isEmpty() && inventory.getItem(2).is(Items.BUCKET)
+                        && state.getIntOr("active", -1) == -1 && !state.contains("special_operation")
+                        && storage.charge(key) == charge,
+                "an exhausted pump must only return the bucket and not start the guide recipe");
+
+        inventory.setItem(2, ItemStack.EMPTY);
+        inventory.setItem(0, new ItemStack(Items.BUCKET));
+        storage.setGeoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil", 1);
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).isEmpty() && state.contains("special_operation")
+                        && state.getIntOr("progress_max", 0) == 52
+                        && storage.geoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil") == 0,
+                "selection must reserve the last unit of oil and consume the bucket immediately");
+        for (int i = 0; i < 53; i++) {
+            storage.setCharge(key, charge);
+            Electric.tick(server);
+        }
+        helper.assertTrue("BUCKET_OF_OIL".equals(SlimefunItems.idOf(inventory.getItem(2)))
+                        && !state.contains("special_operation")
+                        && storage.geoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil") == 0,
+                "the pump must complete with the reserved oil even after supply reaches zero");
         helper.succeed();
     }
 
@@ -3414,6 +4225,50 @@ public final class SlimefunGameTest {
                     "extraheads: expected statistical head drops (mean 27 in 300 kills), got " + heads);
             helper.succeed();
         });
+    }
+
+    @GameTest
+    public void relicsDoNotDropFromMiningOutsideNether(GameTestHelper helper) {
+        var level = helper.getLevel();
+        helper.assertTrue(level.dimension() != net.minecraft.world.level.Level.NETHER,
+                "test must run outside the Nether");
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        player.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 1.5);
+        for (int i = 0; i < 1024; i++) {
+            level.setBlockAndUpdate(pos, Blocks.NETHERRACK.defaultBlockState());
+            helper.assertTrue(player.gameMode.destroyBlock(pos), "netherrack break should succeed");
+        }
+        helper.assertTrue(!hasRelicDropsNear(level, pos), "mining outside the Nether dropped a relic");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void relicsDoNotDropFromMobsOutsideNether(GameTestHelper helper) {
+        var level = helper.getLevel();
+        helper.assertTrue(level.dimension() != net.minecraft.world.level.Level.NETHER,
+                "test must run outside the Nether");
+        var player = helper.makeMockServerPlayerInLevel();
+        BlockPos pos = new BlockPos(2, 2, 2);
+        for (int i = 0; i < 12; i++) {
+            var piglin = helper.spawnWithNoFreeWill(
+                    net.minecraft.world.entity.EntityTypes.ZOMBIFIED_PIGLIN, pos);
+            piglin.hurtServer(level, player.damageSources().playerAttack(player), 1000.0f);
+            helper.assertTrue(piglin.isDeadOrDying(), "zombified piglin kill should succeed");
+        }
+        helper.assertTrue(!hasRelicDropsNear(level, helper.absolutePos(pos)),
+                "killing zombified piglins outside the Nether dropped a relic");
+        helper.succeed();
+    }
+
+    private static boolean hasRelicDropsNear(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+        return level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(4),
+                e -> com.slimefun.fabric.addons.RelicDrops.isRelic(SlimefunItems.idOf(e.getItem())))
+                .stream().findAny().isPresent();
     }
 
     /** RelicsOfCthonia mining: rolling the real mining-drop path across all 16 upstream
@@ -4058,6 +4913,201 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void networksControllerScanLimit(GameTestHelper helper) throws IOException {
+        var dir = Files.createTempDirectory("slimefun-networks-config");
+        var file = dir.resolve("networks.json");
+        try {
+            helper.assertTrue(NetworksMechanics.loadMaxNodes(file) == 2_000, "missing config defaults to 2,000");
+            helper.assertTrue(Files.isRegularFile(file), "admins receive a default settings file");
+            helper.assertTrue(NetworksMechanics.loadMaxNodes(file) == 2_000, "default file must load successfully");
+            Files.writeString(file, "{}");
+            helper.assertTrue(NetworksMechanics.loadMaxNodes(file) == 2_000, "missing setting defaults to 2,000");
+            for (int value : new int[]{9, 10, 5_000, 5_001}) {
+                Files.writeString(file, "{\"NTW_CONTROLLER\":{\"max_nodes\":" + value + "}}");
+                int limit = NetworksMechanics.loadMaxNodes(file);
+                helper.assertTrue(limit == (value == 10 || value == 5_000 ? value : 2_000),
+                        "configured bound should be accepted or rejected, not clamped: " + value);
+            }
+            Files.writeString(file, "{\"NTW_CONTROLLER\":{\"max_nodes\":\"10\"}}");
+            helper.assertTrue(NetworksMechanics.loadMaxNodes(file) == 2_000, "noninteger configuration must be rejected");
+            Files.writeString(file, "{\"NTW_CONTROLLER\":{\"max_nodes\":10}}");
+            int configured = NetworksMechanics.loadMaxNodes(file);
+            var blocks = new HashMap<String, String>();
+            for (int x = 0; x < 10; x++) blocks.put("test;" + x + ";0;0", x == 0 ? "NTW_CONTROLLER" : "NTW_BRIDGE");
+            helper.assertTrue(NetworksMechanics.scanNetwork(blocks, "test", BlockPos.ZERO, configured).usable(),
+                    "exactly ten nodes including the controller must fit a ten-node limit");
+            blocks.put("test;10;0;0", "NTW_BRIDGE");
+            var overflow = NetworksMechanics.scanNetwork(blocks, "test", BlockPos.ZERO, configured);
+            helper.assertTrue(overflow.nodes().size() == 10 && overflow.overburdened() && !overflow.usable(),
+                    "the eleventh node must overburden a controller configured for ten");
+            for (int x = 11; x < 2_000; x++) blocks.put("test;" + x + ";0;0", "NTW_BRIDGE");
+            helper.assertTrue(NetworksMechanics.scanNetwork(blocks, "test", BlockPos.ZERO).usable(),
+                    "the active default scan must accept 2,000 nodes, not stop at 200");
+            blocks.put("test;2000;0;0", "NTW_BRIDGE");
+            helper.assertTrue(NetworksMechanics.scanNetwork(blocks, "test", BlockPos.ZERO).overburdened(),
+                    "2,001 nodes must overburden the default controller");
+        } finally {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(dir);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void networksRakesBreakAndSpendUses(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        player.setShiftKeyDown(true);
+        BlockPos controller = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 1, 1, "NTW_CONTROLLER"));
+        String importerKey = networksPlaceForClick(helper, 2, 1, "NTW_IMPORT");
+        BlockPos importer = com.slimefun.fabric.electric.Electric.blockPos(importerKey);
+        BlockPos bridge = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 3, 1, "NTW_BRIDGE"));
+        BlockPos pusher = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 4, 1, "NTW_PUSHER"));
+        NetworksMechanics.writeNodeSlot(storage, importerKey, 0, new ItemStack(Items.DIAMOND, 3));
+        String usesKey = "networks:rake_uses";
+        ItemStack rake = SlimefunItems.stack("NTW_RAKE_1");
+        player.setItemInHand(InteractionHand.MAIN_HAND, rake);
+        helper.assertTrue(networksClick(player, controller) == InteractionResult.FAIL
+                        && "NTW_CONTROLLER".equals(SlimefunBlocks.idAt(level, controller))
+                        && !rake.get(DataComponents.CUSTOM_DATA).copyTag().contains(usesKey),
+                "the rake must consume the interaction without breaking an ineligible controller or spending a use");
+        var adventurePlayer = helper.makeMockServerPlayerInLevel();
+        adventurePlayer.setGameMode(GameType.ADVENTURE);
+        ItemStack deniedRake = SlimefunItems.stack("NTW_RAKE_1");
+        adventurePlayer.setItemInHand(InteractionHand.MAIN_HAND, deniedRake);
+        networksClick(adventurePlayer, importer);
+        helper.assertTrue("NTW_IMPORT".equals(SlimefunBlocks.idAt(level, importer))
+                        && !deniedRake.get(DataComponents.CUSTOM_DATA).copyTag().contains(usesKey),
+                "a denied break must not remove the block or spend a use");
+        helper.assertTrue(networksClick(player, importer) == InteractionResult.FAIL && level.getBlockState(importer).isAir(),
+                "sneak-right-click with a rake must break an importer instead of placing vines");
+        var drops = level.getEntities(net.minecraft.world.entity.EntityTypes.ITEM, new AABB(importer).inflate(1), e -> true);
+        helper.assertTrue(drops.stream().filter(e -> "NTW_IMPORT".equals(SlimefunItems.idOf(e.getItem()))).count() == 1
+                        && drops.stream().anyMatch(e -> e.getItem().is(Items.DIAMOND) && e.getItem().getCount() == 3),
+                "a rake should drop one custom importer and its stored items; found "
+                        + drops.stream().map(e -> e.getItem().toString()).toList());
+        assertNetworksRakeUses(helper, rake, 249);
+
+        ItemStack stacked = SlimefunItems.stack("NTW_RAKE_2").copyWithCount(2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stacked);
+        networksClick(player, bridge);
+        helper.assertTrue(level.getBlockState(bridge).isAir() && stacked.getCount() == 1
+                        && !stacked.get(DataComponents.CUSTOM_DATA).copyTag().contains(usesKey),
+                "using a stack should leave the untouched rake in hand");
+        ItemStack used = ItemStack.EMPTY;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack item = player.getInventory().getItem(i);
+            if (item != stacked && "NTW_RAKE_2".equals(SlimefunItems.idOf(item))) used = item;
+        }
+        helper.assertTrue(!used.isEmpty() && used.getCount() == 1, "return the one used rake to inventory");
+        assertNetworksRakeUses(helper, used, 999);
+
+        ItemStack last = SlimefunItems.stack("NTW_RAKE_3");
+        player.setItemInHand(InteractionHand.MAIN_HAND, last);
+        networksClick(player, pusher);
+        assertNetworksRakeUses(helper, last, 9_998);
+        var data = last.get(DataComponents.CUSTOM_DATA).copyTag();
+        data.putInt(usesKey, 1);
+        last.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+        BlockPos monitor = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 4, 1, "NTW_MONITOR"));
+        player.setPos(Vec3.atCenterOf(monitor));
+        adventurePlayer.setPos(Vec3.atCenterOf(monitor));
+        var originalConnection = adventurePlayer.connection;
+        List<ClientboundSoundPacket> sounds = new ArrayList<>();
+        try {
+            new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), adventurePlayer,
+                    CommonListenerCookie.createInitial(adventurePlayer.getGameProfile(), false)) {
+                @Override
+                public void send(Packet<?> packet) {
+                    if (packet instanceof ClientboundSoundPacket sound) sounds.add(sound);
+                }
+            };
+            networksClick(player, monitor);
+        } finally {
+            adventurePlayer.connection = originalConnection;
+        }
+        helper.assertTrue(last.isEmpty() && level.getBlockState(monitor).isAir()
+                        && sounds.stream().anyMatch(sound -> sound.getSound().equals(SoundEvents.ITEM_BREAK)),
+                "the last use must break both the eligible block and the rake, and play the item break sound");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, rake);
+        int remaining = 249;
+        for (String id : List.of("NTW_EXPORT", "NTW_GRABBER", "NTW_VANILLA_GRABBER", "NTW_VANILLA_PUSHER",
+                "NTW_NETWORK_WIRELESS_TRANSMITTER", "NTW_NETWORK_WIRELESS_RECEIVER")) {
+            BlockPos target = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 4, 1, id));
+            helper.assertTrue(networksClick(player, target) == InteractionResult.FAIL && level.getBlockState(target).isAir(),
+                    "the rake must break " + id);
+            assertNetworksRakeUses(helper, rake, --remaining);
+        }
+        for (String id : List.of("NTW_CELL", "NTW_QUANTUM_STORAGE_1", "NTW_QUANTUM_WORKBENCH", "NTW_VACUUM")) {
+            BlockPos target = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 4, 1, id));
+            helper.assertTrue(networksClick(player, target) == InteractionResult.FAIL
+                            && id.equals(SlimefunBlocks.idAt(level, target)),
+                    "the rake must not break " + id);
+            assertNetworksRakeUses(helper, rake, remaining);
+        }
+        helper.succeed();
+    }
+
+    private static void assertNetworksRakeUses(GameTestHelper helper, ItemStack stack, int uses) {
+        helper.assertTrue(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
+                        .copyTag().getIntOr("networks:rake_uses", -1) == uses
+                        && stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                                .anyMatch(line -> line.getString().equals(uses + " Uses left")),
+                "rake data and visible lore must both record " + uses + " uses");
+    }
+
+    @GameTest
+    public void networksAdminDebuggerRequiresOp(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        String nodeKey = networksPlaceForClick(helper, 1, 1, "NTW_VANILLA_GRABBER");
+        String storageKey = networksPlaceForClick(helper, 2, 1, "NTW_QUANTUM_STORAGE_1");
+        String benchKey = networksPlaceForClick(helper, 3, 1, "NTW_QUANTUM_WORKBENCH");
+        BlockPos node = com.slimefun.fabric.electric.Electric.blockPos(nodeKey);
+        String debugKey = "network_debugging";
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("NTW_DEBUG_STICK"));
+        helper.assertTrue(networksClick(player, node) == InteractionResult.FAIL
+                        && !storage.machineState(nodeKey).contains(debugKey),
+                "a non-op's interaction must be consumed without enabling debug");
+        var players = level.getServer().getPlayerList();
+        var profile = new NameAndId(player.getGameProfile());
+        players.op(profile);
+        try {
+            helper.assertTrue(networksClick(player, node) == InteractionResult.FAIL
+                            && storage.machineState(nodeKey).getBooleanOr(debugKey, false),
+                    "an op can enable debugging on a NetworkObject");
+            helper.assertTrue(networksClick(player, node) == InteractionResult.FAIL
+                            && !storage.machineState(nodeKey).getBooleanOr(debugKey, true),
+                    "a second op click disables debugging");
+            for (String key : List.of(storageKey, benchKey)) {
+                networksClick(player, com.slimefun.fabric.electric.Electric.blockPos(key));
+                helper.assertTrue(!storage.machineState(key).contains(debugKey),
+                        "quantum storage and the quantum workbench are not debuggable");
+            }
+        } finally {
+            players.deop(profile);
+        }
+        helper.succeed();
+    }
+
+    private static String networksPlaceForClick(GameTestHelper helper, int x, int z, String id) {
+        networksPlace(helper, x, z, id);
+        var level = helper.getLevel();
+        return placePhysical(helper, SlimefunStorage.get(level.getServer()), level.dimension().identifier().toString(),
+                x, z, id);
+    }
+
+    private static InteractionResult networksClick(ServerPlayer player, BlockPos pos) {
+        return UseBlockCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+    }
+
     @GameTest(maxTicks = 100)
     public void networksCapacitorAndWireless(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
@@ -4349,8 +5399,8 @@ public final class SlimefunGameTest {
         // tick to 3600, then once more: upstream pushes only once the suit is already full
         com.slimefun.fabric.electric.MachineSpecials.tick(storage, helper.getLevel(),
                 key, "GF_OXYGEN_FILLER", cfg, state);
-        com.slimefun.fabric.electric.MachineSpecials.tick(storage, helper.getLevel(),
-                key, "GF_OXYGEN_FILLER", cfg, state);
+        helper.assertTrue(!com.slimefun.fabric.electric.MachineSpecials.tick(storage, helper.getLevel(),
+                key, "GF_OXYGEN_FILLER", cfg, state), "pushing a full suit must not charge energy");
         var outList = state.getListOrEmpty("out");
         boolean pushed = false;
         for (int i = 0; i < outList.size(); i++) {
@@ -4361,7 +5411,192 @@ public final class SlimefunGameTest {
         helper.assertTrue(com.slimefun.fabric.electric.Electric.decodeStack(
                 state.getListOrEmpty("in").getCompoundOrEmpty(0)).isEmpty(),
                 "input slot should be vacated after push");
+
+        inv = state.getListOrEmpty("in");
+        Electric.writeSlot(inv, 0, new ItemStack(Items.LAPIS_LAZULI));
+        Electric.writeSlot(inv, 1, suit);
+        state.put("in", inv);
+        helper.assertTrue(Electric.tickMachine(storage, helper.getLevel(), key, "GF_OXYGEN_FILLER", cfg),
+                "moving a non-fillable input must not stop the scan");
+        inv = state.getListOrEmpty("in");
+        helper.assertTrue(Electric.decodeStack(inv.getCompoundOrEmpty(0)).isEmpty()
+                        && GalactifunMechanics.oxygen(Electric.decodeStack(inv.getCompoundOrEmpty(1))) == 3599,
+                "the filler should eject the first item and refill the next suit");
+        for (int i = 0; i < 6; i++) Electric.writeSlot(outList, i, new ItemStack(Items.COBBLESTONE, 64));
+        state.put("out", outList);
+        Electric.writeSlot(inv, 0, new ItemStack(Items.LAPIS_LAZULI));
+        helper.assertTrue(Electric.tickMachine(storage, helper.getLevel(), key, "GF_OXYGEN_FILLER", cfg),
+                "a blocked ejection must not prevent the next suit from filling");
+        helper.assertTrue(!Electric.tickMachine(storage, helper.getLevel(), key, "GF_OXYGEN_FILLER", cfg)
+                        && Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(0)).is(Items.LAPIS_LAZULI)
+                        && GalactifunMechanics.oxygen(Electric.decodeStack(
+                                state.getListOrEmpty("in").getCompoundOrEmpty(1))) == 3600,
+                "jammed inputs must be preserved without charging energy");
         storage.clearMachineState(key);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunAtmosphericHarvester(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var pos = helper.absolutePos(BlockPos.ZERO);
+        String id = "GF_ATMOSPHERIC_HARVESTER";
+        var cfg = Electric.machine(id);
+        helper.assertTrue(cfg.capacity() == 128 && cfg.energy() == 32, "incorrect harvester energy settings");
+        helper.assertTrue(Electric.recipesFor(id).isEmpty(), "harvester guide entries must not be machine recipes");
+        String earth = Electric.posKey("minecraft:overworld", pos);
+        var earthState = storage.machineState(earth);
+        helper.assertTrue(Electric.tickMachine(storage, level, earth, id, cfg),
+                "Earth harvest must run with no input");
+        var earthOutput = Electric.decodeStack(earthState.getListOrEmpty("out").getCompoundOrEmpty(0));
+        helper.assertTrue(earthOutput.getCount() == 1 && GalactifunSpace.planetForDim("minecraft:overworld")
+                        .atmosphere().gases().stream().anyMatch(gas -> gas.itemId().equals(SlimefunItems.idOf(earthOutput))),
+                "Earth must yield one of its atmospheric gases");
+        storage.clearMachineState(earth);
+
+        String venus = Electric.posKey("slimefun:venus", pos);
+        var venusState = storage.machineState(venus);
+        var catalyst = new net.minecraft.nbt.ListTag();
+        Electric.writeSlot(catalyst, 0, new ItemStack(Items.COAL));
+        venusState.put("in", catalyst);
+        helper.assertTrue(Electric.tickMachine(storage, level, venus, id, cfg), "Venus must harvest every powered tick");
+        var venusOutputs = venusState.getListOrEmpty("out");
+        int harvested = 0;
+        String selectedGas = SlimefunItems.idOf(Electric.decodeStack(venusOutputs.getCompoundOrEmpty(0)));
+        helper.assertTrue("GF_ATMOSPHERIC_GAS_CARBON_DIOXIDE".equals(selectedGas)
+                        || "GF_ATMOSPHERIC_GAS_NITROGEN".equals(selectedGas), "unexpected Venus gas");
+        for (int i = 0; i < venusOutputs.size(); i++) {
+            ItemStack output = Electric.decodeStack(venusOutputs.getCompoundOrEmpty(i));
+            helper.assertTrue(selectedGas.equals(SlimefunItems.idOf(output)) && output.getCount() <= output.getMaxStackSize(),
+                    "harvesting must produce valid stacks of one gas");
+            harvested += output.getCount();
+        }
+        helper.assertTrue(harvested >= 1 && harvested <= 93, "Venus yield must be between 1 and 93");
+        helper.assertTrue(Electric.decodeStack(catalyst.getCompoundOrEmpty(0)).is(Items.COAL),
+                "old catalyst must not be consumed");
+        storage.clearMachineState(venus);
+
+        for (String dimension : List.of("slimefun:the_moon", "slimefun:io", "minecraft:the_nether")) {
+            String key = Electric.posKey(dimension, pos);
+            boolean bills = Electric.tickMachine(storage, level, key, id, cfg);
+            helper.assertTrue(bills == dimension.equals("slimefun:io") && storage.machineState(key).getListOrEmpty("out").isEmpty(),
+                    "incorrect no-output behavior in " + dimension);
+            storage.clearMachineState(key);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunAtmosphericHarvesterPressureAndStackSplitting(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var pos = helper.absolutePos(BlockPos.ZERO);
+        String id = "GF_ATMOSPHERIC_HARVESTER";
+        var cfg = Electric.machine(id);
+        long venusSeed = 0, marsSeed = 0;
+        while (true) {
+            var draws = new java.util.Random(venusSeed);
+            draws.nextDouble();
+            if (draws.nextDouble() > .999) break;
+            venusSeed++;
+        }
+        while (new java.util.Random(marsSeed).nextDouble() >= .006) marsSeed++;
+        for (String dimension : List.of("venus", "mars", "titan", "the_moon", "io", "europa", "enceladus",
+                "earth_orbit", "unknown")) {
+            String dim = "slimefun:" + dimension;
+            String key = Electric.posKey(dim, pos);
+            var state = storage.machineState(key);
+            if (dimension.equals("mars")) {
+                level.getRandom().setSeed(0);
+                helper.assertTrue(Electric.tickMachine(storage, level, key, id, cfg)
+                                && state.getListOrEmpty("out").isEmpty(),
+                        "a thin-atmosphere miss should bill " + cfg.energy() + " J without output");
+            }
+            level.getRandom().setSeed(dimension.equals("venus") ? venusSeed : marsSeed);
+            boolean bills = Electric.tickMachine(storage, level, key, id, cfg);
+            var out = state.getListOrEmpty("out");
+            switch (dimension) {
+                case "venus" -> {
+                    var first = Electric.decodeStack(out.getCompoundOrEmpty(0));
+                    var second = Electric.decodeStack(out.getCompoundOrEmpty(1));
+                    helper.assertTrue(bills && out.size() == 2 && first.getCount() == 64 && second.getCount() == 29
+                                    && ItemStack.isSameItemSameComponents(first, second),
+                            "the maximum Venus roll must produce one gas in stacks of 64 and 29");
+                }
+                case "mars", "titan" -> {
+                    var stack = Electric.decodeStack(out.getCompoundOrEmpty(0));
+                    helper.assertTrue(bills && out.size() == 1 && stack.getCount() == 1
+                                    && GalactifunSpace.planetForDim(dim).atmosphere().gases().stream()
+                                            .anyMatch(gas -> gas.itemId().equals(SlimefunItems.idOf(stack))),
+                            dimension + " should yield one local gas without input");
+                }
+                case "the_moon", "unknown" -> helper.assertTrue(!bills && out.isEmpty(),
+                        dimension + " should neither bill nor produce gas");
+                default -> helper.assertTrue(bills && out.isEmpty(), dimension + " should bill without gas at zero pressure");
+            }
+            storage.clearMachineState(key);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunOxygenFillerRequiresAdjacentOxygenOnlyOnKnownVacuumWorlds(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        var sealer = helper.absolutePos(new BlockPos(3, 1, 3));
+        var pos = sealer.east(1001);
+        String id = "GF_OXYGEN_FILLER";
+        String moon = "slimefun:the_moon";
+        String moonKey = Electric.posKey(moon, pos);
+        String unknownKey = Electric.posKey("minecraft:the_nether", pos);
+        String currentDim = level.dimension().identifier().toString();
+        String earthKey = Electric.posKey(currentDim, pos);
+        var cfg = Electric.machine(id);
+        helper.assertTrue(cfg.capacity() == 200 && cfg.energy() == 100, "wrong filler energy settings");
+        var full = SlimefunItems.stack("GF_SPACE_SUIT_CHEST");
+        var suit = full.copy();
+        GalactifunMechanics.setOxygen(full, 3600);
+        GalactifunMechanics.setOxygen(suit, 3599);
+        for (String key : List.of(moonKey, unknownKey, earthKey)) {
+            var input = new net.minecraft.nbt.ListTag();
+            Electric.writeSlot(input, 0, full);
+            Electric.writeSlot(input, 1, new ItemStack(Items.LAPIS_LAZULI));
+            Electric.writeSlot(input, 2, suit);
+            storage.machineState(key).put("in", input);
+        }
+        helper.assertTrue(!Electric.tickMachine(storage, level, moonKey, id, cfg)
+                        && storage.machineState(moonKey).getListOrEmpty("out").isEmpty(),
+                "the Moon filler must leave its inputs alone without adjacent sealed oxygen");
+        storage.putBlock(currentDim, sealer.getX(), sealer.getY(), sealer.getZ(), "GF_OXYGEN_SEALER");
+        storage.setCharge(Electric.posKey(currentDim, sealer), 1024);
+        try {
+            helper.assertTrue(!GalactifunSpace.oxygenSealedAt(server, currentDim, pos.getX(), pos.getY(), pos.getZ())
+                            && GalactifunSpace.oxygenSealedAdjacentTo(server, currentDim, pos),
+                    "only the adjacent position should be sealed at the range boundary");
+            for (String key : List.of(earthKey, unknownKey)) {
+                helper.assertTrue(Electric.tickMachine(storage, level, key, id, cfg),
+                        "filling the third slot should bill even after moving two prior inputs: " + key);
+                var state = storage.machineState(key);
+                var input = state.getListOrEmpty("in");
+                var output = state.getListOrEmpty("out");
+                helper.assertTrue(Electric.decodeStack(input.getCompoundOrEmpty(0)).isEmpty()
+                                && Electric.decodeStack(input.getCompoundOrEmpty(1)).isEmpty()
+                                && GalactifunMechanics.oxygen(Electric.decodeStack(input.getCompoundOrEmpty(2))) == 3600
+                                && GalactifunMechanics.oxygen(Electric.decodeStack(output.getCompoundOrEmpty(0))) == 3600
+                                && Electric.decodeStack(output.getCompoundOrEmpty(1)).is(Items.LAPIS_LAZULI),
+                        "expected a one-unit fill after ejecting the full and non-fillable items");
+                helper.assertTrue(!Electric.tickMachine(storage, level, key, id, cfg)
+                                && Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(2)).isEmpty(),
+                        "an ejection-only tick must not bill");
+            }
+        } finally {
+            storage.removeBlock(currentDim, sealer.getX(), sealer.getY(), sealer.getZ());
+            storage.clearMachineState(moonKey);
+            storage.clearMachineState(unknownKey);
+            storage.clearMachineState(earthKey);
+        }
         helper.succeed();
     }
 
@@ -4412,6 +5647,317 @@ public final class SlimefunGameTest {
         storage.machineState(dim + ";3;2;1").putString("wireless-location", dim + ";1;2;1");
         helper.succeed();
     }
+    @GameTest(maxTicks = 40)
+    public void galactifunTerrainDimensionCodecsAndColumns(GameTestHelper helper) throws java.io.IOException {
+        var registries = helper.getLevel().registryAccess();
+        var ops = RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE, registries);
+        var random = galactifunTerrainRandomState(helper);
+        var bounds = LevelHeightAccessor.create(0, 256);
+        String[] biomes = {"the_void", "badlands", "desert", "basalt_deltas", "desert",
+                "frozen_ocean", "frozen_ocean", "forest"};
+        for (var world : GalactifunTerrain.World.values()) {
+            String path = "/data/slimefun/dimension/" + world.getSerializedName() + ".json";
+            try (var input = getClass().getResourceAsStream(path)) {
+                helper.assertTrue(input != null, "missing dimension resource " + path);
+                var json = com.google.gson.JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8));
+                var stem = LevelStem.CODEC.parse(ops, json).getOrThrow();
+                var encoded = ChunkGenerator.CODEC.encodeStart(ops, stem.generator()).getOrThrow();
+                var generator = (GalactifunChunkGenerator) ChunkGenerator.CODEC.parse(ops, encoded).getOrThrow();
+                var terrain = generator.terrain(random.seed());
+                int x = 3, z = 6;
+                var column = terrain.new Column(x, z);
+                var actual = generator.getBaseColumn(x, z, bounds, random);
+                int h = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE, bounds, random);
+                if (world != GalactifunTerrain.World.EARTH_ORBIT) {
+                    helper.assertTrue(h == column.top + 1, "first-air height differs from the column for " + world);
+                }
+                var chunk = new LevelChunk(helper.getLevel(), new ChunkPos(0, 0));
+                generator.buildTerrain(chunk, null, random, null, null, null, Set.of()).join();
+                for (int y = 0; y < 256; y++) {
+                    helper.assertTrue(actual.getBlock(y).equals(chunk.getBlockState(new BlockPos(x, y, z))),
+                            "generated block differs from base column for " + world + " at y=" + y);
+                }
+                String biome = biomes[world.ordinal()];
+                helper.assertTrue(generator.getBiomeSource().possibleBiomes().stream()
+                                .anyMatch(holder -> holder.unwrapKey().orElseThrow().identifier().equals(Identifier.parse(biome))),
+                        "incorrect biome source for " + world);
+                if (world == GalactifunTerrain.World.TITAN) {
+                    var ids = List.of("forest", "snowy_taiga", "desert", "ice_spikes", "dark_forest", "birch_forest");
+                    generator.createState(registries.lookupOrThrow(Registries.STRUCTURE_SET), random, random.seed());
+                    var resolver = generator.getBiomeSource().createUncachedResolver(random);
+                    var seen = java.util.EnumSet.noneOf(GalactifunTerrain.TitanClimate.class);
+                    for (int a = -8192; a <= 8192 && seen.size() < 6; a += 64) {
+                        for (int b = -8192; b <= 8192 && seen.size() < 6; b += 64) {
+                            var climate = terrain.titanClimate(a, b);
+                            if (!seen.add(climate)) continue;
+                            var actualBiome = resolver.getNoiseBiome(a >> 2, 0, b >> 2);
+                            helper.assertTrue(actualBiome.unwrapKey().orElseThrow().identifier()
+                                            .equals(Identifier.parse(ids.get(climate.ordinal()))),
+                                    "incorrect Titan biome mapping for " + climate);
+                        }
+                    }
+                    helper.assertTrue(seen.size() == 6, "all six Titan climate regions should resolve");
+                }
+                if (world != GalactifunTerrain.World.EARTH_ORBIT) {
+                    helper.assertTrue(actual.getBlock(0).is(Blocks.BEDROCK), "missing bedrock for " + world);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    private static RandomState galactifunTerrainRandomState(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        var settings = registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        return RandomState.create(registries.lookupOrThrow(Registries.NOISE), 7194, settings.value());
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunTerrainOrbitBodiesAndFlatIceLayers(GameTestHelper helper) {
+        var orbit = new GalactifunTerrain(GalactifunTerrain.World.EARTH_ORBIT, 7194);
+        boolean empty = false;
+        var seen = new java.util.HashSet<Integer>();
+        for (int i = -32; i < 64; i++) {
+            var body = orbit.orbitBody(i, 0);
+            if (body == null) {
+                empty = true;
+                helper.assertTrue(orbit.orbitBlock(null, i << 4, 64, 0).isAir(), "missing body should leave void");
+                continue;
+            }
+            seen.add(body.type());
+            helper.assertTrue((body.x() & 15) >= 7 && (body.x() & 15) <= 8 && body.z() >= 7 && body.z() <= 8
+                            && body.y() >= 16 && body.y() <= 239, "incorrect orbit body center");
+            int radius = body.radius();
+            var center = orbit.orbitBlock(body, body.x(), body.y(), body.z());
+            helper.assertTrue(switch (body.type()) {
+                case 0 -> Set.of(Blocks.STONE, Blocks.COBBLESTONE, Blocks.ANDESITE).contains(center.getBlock());
+                case 1 -> Set.of(Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE).contains(center.getBlock());
+                default -> radius == 0 && center.is(Blocks.IRON_BLOCK);
+            }, "wrong material for orbit body " + body.type());
+            helper.assertTrue(body.type() == 2 || radius >= 5 && radius <= 7, "incorrect sphere radius");
+            helper.assertTrue(!orbit.orbitBlock(body, body.x() + radius, body.y(), body.z()).isAir()
+                            && orbit.orbitBlock(body, body.x() + radius + 1, body.y(), body.z()).isAir()
+                            && orbit.orbitBlock(body, body.x() + radius, body.y(), body.z() + radius).isAir()
+                                    == (radius > 0), "body must have a spherical boundary");
+        }
+        helper.assertTrue(empty && seen.size() == 3, "expected void chunks and all three bodies in this seeded sample");
+        for (var world : List.of(GalactifunTerrain.World.EUROPA, GalactifunTerrain.World.ENCELADUS)) {
+            var terrain = new GalactifunTerrain(world, 7194);
+            for (int x : List.of(-17, 0, 19)) {
+                var column = terrain.new Column(x, 6);
+                for (int y = 0; y <= 61; y++) {
+                    var block = y == 0 ? Blocks.BEDROCK : y <= 30 ? Blocks.PACKED_ICE : y > 60 ? Blocks.AIR
+                            : world == GalactifunTerrain.World.EUROPA ? Blocks.ICE : Blocks.BLUE_ICE;
+                    helper.assertTrue(column.top == 60 && column.blockAt(y).is(block), "wrong " + world + " layer at y=" + y);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunTerrainMoonCratersMarsCavesAndVolcanicLayers(GameTestHelper helper) {
+        var moon = new GalactifunTerrain(GalactifunTerrain.World.THE_MOON, 7194);
+        var mars = new GalactifunTerrain(GalactifunTerrain.World.MARS, 7194);
+        var venus = new GalactifunTerrain(GalactifunTerrain.World.VENUS, 7194);
+        var io = new GalactifunTerrain(GalactifunTerrain.World.IO, 7194);
+        helper.assertTrue(GalactifunTerrain.moonCraterAdjustment(-.64) == 0
+                        && Math.abs(GalactifunTerrain.moonCraterAdjustment(-.9) + .25) < 1e-9,
+                "only crater noise below -0.65 should lower Moon terrain");
+        boolean gold = false, iron = false, cave = false, variable = false;
+        int firstMars = mars.surfaceY(0, 11);
+        for (int x = -64; x <= 64; x++) {
+            var m = moon.new Column(x, 11);
+            var a = mars.new Column(x, 11);
+            var v = venus.new Column(x, 11);
+            var i = io.new Column(x, 11);
+            variable |= a.top != firstMars;
+            helper.assertTrue(m.blockAt(m.top).is(Blocks.CONCRETE_POWDER.lightGray())
+                            && m.blockAt(m.top - 1).is(Blocks.CONCRETE_POWDER.lightGray())
+                            && (m.blockAt(m.top - 2).is(Blocks.ANDESITE) || m.blockAt(m.top - 2).is(Blocks.GOLD_ORE)),
+                    "Moon must have exactly two surface layers over andesite or gold ore");
+            helper.assertTrue(a.top >= 40 && a.top <= 110 && a.blockAt(a.top - 4).is(Blocks.TERRACOTTA),
+                    "Mars height/body must be below the four-layer cap");
+            for (int y = a.top - 3; y <= a.top; y++) {
+                helper.assertTrue(a.blockAt(y).is(Blocks.RED_SAND), "missing Mars red-sand layer");
+            }
+            helper.assertTrue(v.blockAt(9).is(Blocks.DYED_TERRACOTTA.yellow()) && v.blockAt(10).is(Blocks.BASALT)
+                            && (v.top < 76 || v.blockAt(76).is(Blocks.BLACKSTONE)), "wrong Venus materials");
+            helper.assertTrue(i.blockAt(9).is(Blocks.DYED_TERRACOTTA.yellow())
+                            && (i.top < 76 || i.blockAt(76).is(Blocks.BLACKSTONE)), "wrong Io materials");
+            for (int y = 1; y <= a.top - 4; y++) {
+                if (y < m.top - 1) gold |= m.blockAt(y).is(Blocks.GOLD_ORE);
+                if (a.blockAt(y).is(Blocks.CAVE_AIR)) {
+                    cave = true;
+                    helper.assertTrue(y <= a.top - 20, "Mars cave breached its protected cover");
+                }
+                if (a.blockAt(y).is(Blocks.IRON_ORE)) {
+                    iron = true;
+                    helper.assertTrue(y <= 15, "Mars iron outside depth band");
+                }
+            }
+        }
+        helper.assertTrue(gold && iron && cave && variable, "seeded terrain should include gold, iron, caves and varying heights");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunTerrainTitanSurfacesFungiLaseriteAndWater(GameTestHelper helper) {
+        var terrain = new GalactifunTerrain(GalactifunTerrain.World.TITAN, 7194);
+        var climates = GalactifunTerrain.TitanClimate.values();
+        double[][] samples = {{.21, .21}, {.2, .21}, {.9, -.1}, {0, .21}, {.21, .2}, {.2, .2}};
+        for (int i = 0; i < climates.length; i++) {
+            helper.assertTrue(GalactifunTerrain.titanClimate(samples[i][0], samples[i][1]) == climates[i],
+                    "wrong Titan climate boundary for " + climates[i]);
+        }
+        boolean lowIce = false, stone = false, coal = false, carbonColumn = false;
+        var surfaces = java.util.EnumSet.noneOf(GalactifunTerrain.TitanClimate.class);
+        BlockPos forest = null;
+        BlockPos frozenForest = null;
+        for (int x = -4096; x <= 4096; x += 16) {
+            for (int z = -4096; z <= 4096; z += 32) {
+                var c = terrain.new Column(x, z);
+                helper.assertTrue(c.surface >= 55 && c.surface <= 85, "Titan height outside squared-noise limits");
+                stone |= c.blockAt(15).is(Blocks.STONE);
+                coal |= c.blockAt(15).is(Blocks.COAL_ORE);
+                if (c.surface < 57) {
+                    lowIce |= c.blockAt(c.surface).is(Blocks.BLUE_ICE);
+                    continue;
+                }
+                var block = c.blockAt(c.surface).getBlock();
+                helper.assertTrue(switch (c.climate) {
+                    case FOREST -> block == Blocks.WARPED_NYLIUM || block == Blocks.CRIMSON_NYLIUM;
+                    case FROZEN_FOREST -> block == Blocks.WARPED_NYLIUM;
+                    case WASTELAND -> block == Blocks.SAND;
+                    case DRY_ICE_FLATS -> block == Blocks.PACKED_ICE;
+                    case CARBON_FOREST, FROZEN_CARBON_FOREST -> block == Blocks.COAL_BLOCK;
+                }, "incorrect Titan surface for " + c.climate);
+                surfaces.add(c.climate);
+                if (c.top > c.surface) {
+                    carbonColumn = true;
+                    helper.assertTrue(c.blockAt(c.top).is(Blocks.COAL_BLOCK) || c.blockAt(c.top).is(Blocks.PACKED_ICE),
+                            "carbon column must end in coal or packed ice");
+                }
+                if (c.climate == GalactifunTerrain.TitanClimate.FOREST) forest = new BlockPos(x, c.surface, z);
+                if (c.climate == GalactifunTerrain.TitanClimate.FROZEN_FOREST) frozenForest = new BlockPos(x, c.surface, z);
+                if (surfaces.size() == 6 && lowIce && stone && coal && carbonColumn) break;
+            }
+            if (surfaces.size() == 6 && lowIce && stone && coal && carbonColumn) break;
+        }
+        helper.assertTrue(surfaces.size() == 6 && lowIce && stone && coal && carbonColumn,
+                "seeded Titan must include all surfaces, low ice, both host blocks and carbon columns");
+        if (forest == null) throw new IllegalStateException("No Titan forest");
+        var level = helper.getLevel();
+        var forestChunk = new LevelChunk(level, new ChunkPos(forest.getX() >> 4, forest.getZ() >> 4));
+        forestChunk.setBlockState(forest, terrain.new Column(forest.getX(), forest.getZ()).blockAt(forest.getY()), 0);
+        var rollAtOrigin = new Random(0) {
+            @Override public int nextInt(int bound) { return 0; }
+        };
+        var fungi = GalactifunSpace.titanFungi(forestChunk, terrain, rollAtOrigin);
+        helper.assertTrue(fungi.size() == 1 && fungi.getFirst().pos().equals(forest.above())
+                        && fungi.getFirst().warped() == forestChunk.getBlockState(forest).is(Blocks.WARPED_NYLIUM),
+                "Titan should select the fungus matching the forest's nylium");
+        if (frozenForest == null) throw new IllegalStateException("No Titan frozen forest");
+        var frozenChunk = new LevelChunk(level, new ChunkPos(frozenForest.getX() >> 4, frozenForest.getZ() >> 4));
+        var frozenColumn = terrain.new Column(frozenForest.getX(), frozenForest.getZ());
+        var base = frozenForest.atY(1);
+        frozenChunk.setBlockState(base, frozenColumn.blockAt(1), 0);
+        frozenChunk.setBlockState(frozenForest, frozenColumn.blockAt(frozenForest.getY()), 0);
+        var frozenRoll = new Random(0) {
+            @Override public int nextInt(int bound) { return 0; }
+            @Override public double nextDouble() { return 0; }
+        };
+        var frozenFungi = GalactifunSpace.titanFungi(frozenChunk, terrain, frozenRoll);
+        helper.assertTrue((frozenChunk.getBlockState(base).is(Blocks.STONE) || frozenChunk.getBlockState(base).is(Blocks.COAL_ORE))
+                        && frozenFungi.size() == 1 && frozenFungi.getFirst().pos().equals(frozenForest.above())
+                        && frozenFungi.getFirst().warped(), "Titan frozen fungi should use warped nylium at the surface, not Y=1");
+        frozenChunk.setBlockState(frozenForest, Blocks.CRIMSON_NYLIUM.defaultBlockState(), 0);
+        helper.assertTrue(GalactifunSpace.titanFungi(frozenChunk, terrain, frozenRoll).isEmpty(),
+                "frozen Titan fungi should not grow on crimson nylium");
+        var chunkPos = new ChunkPos(0, 0);
+        var vein = GalactifunSpace.titanVein(chunkPos, new Random(2));
+        helper.assertTrue(vein.size() >= 2 && vein.size() <= 6 && Set.copyOf(vein).size() == vein.size(),
+                "Titan laserite should contain 2–6 distinct positions");
+        for (int i = 0; i < vein.size(); i++) {
+            var p = vein.get(i);
+            helper.assertTrue(p.getY() >= 1 && p.getY() <= 40 && ChunkPos.pack(p) == chunkPos.pack(),
+                    "Titan laserite left its generation bounds");
+            helper.assertTrue(i == 0 || vein.subList(0, i).stream().anyMatch(prior -> prior.distManhattan(p) == 1),
+                    "Titan laserite vein must remain connected");
+        }
+        helper.assertTrue(GalactifunSpace.titanVein(chunkPos, new Random(0)).isEmpty(),
+                "the other half of the rolls should not generate a vein");
+        var water = new LevelChunk(level, chunkPos);
+        water.setBlockState(new BlockPos(0, 56, 0), Blocks.BLUE_ICE.defaultBlockState(), 0);
+        GalactifunSpace.floodBelow(water, 58, Blocks.WATER);
+        helper.assertTrue(water.getBlockState(new BlockPos(0, 56, 0)).is(Blocks.BLUE_ICE)
+                        && water.getBlockState(new BlockPos(0, 57, 0)).is(Blocks.WATER)
+                        && water.getBlockState(new BlockPos(0, 58, 0)).isAir(),
+                "Titan flood must fill air strictly below 58 without replacing solid terrain");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunWorldEnceladusDefersCryovolcanoAndWaterPocket(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var chunk = level.getChunkAt(helper.absolutePos(new BlockPos(4, 3, 4))).getPos();
+        var origin = new BlockPos(chunk.getMinBlockX() + 4, 61, chunk.getMinBlockZ() + 4);
+        var pocket = new BlockPos(chunk.getMinBlockX() + 8, 25, chunk.getMinBlockZ() + 8);
+        var ice = origin.offset(3, 0, 0);
+        var blueIce = origin.offset(3, 0, 1);
+        var vent = origin.offset(3, 2, 3);
+        var before = new java.util.HashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>();
+        var structure = galactifunEnceladusRoll(.01, .1);
+        var water = galactifunEnceladusRoll(.01, .9);
+        for (var rolls : List.of(structure, water)) {
+            GalactifunWorld.enceladus(chunk.x(), chunk.z(), rolls, (pos, block) -> before.put(pos, level.getBlockState(pos)));
+        }
+        helper.assertTrue(before.containsKey(vent) && before.containsKey(pocket)
+                        && !before.containsKey(pocket.east(4)), "wrong schematic or water-pocket shape");
+        try {
+            GalactifunSpace.queueEnceladus(level, chunk, galactifunEnceladusRoll(.03, 0));
+            GalactifunSpace.drainEnceladus(level.getServer());
+            helper.assertTrue(before.entrySet().stream().allMatch(e -> level.getBlockState(e.getKey()).equals(e.getValue())),
+                    "a roll outside the 3% limit must not enqueue writes");
+            GalactifunSpace.queueEnceladus(level, chunk, galactifunEnceladusRoll(.01, .1));
+            GalactifunSpace.queueEnceladus(level, chunk, galactifunEnceladusRoll(.01, .9));
+            helper.assertTrue(before.entrySet().stream().allMatch(e -> level.getBlockState(e.getKey()).equals(e.getValue())),
+                    "Enceladus must not write blocks until the deferred queue drains");
+            GalactifunSpace.drainEnceladus(level.getServer());
+            helper.assertTrue(level.getBlockState(ice).is(Blocks.ICE) && level.getBlockState(blueIce).is(Blocks.BLUE_ICE)
+                            && level.getBlockState(vent).is(Blocks.WATER) && level.getBlockState(pocket).is(Blocks.WATER)
+                            && level.getBlockState(pocket.east(3)).is(Blocks.WATER),
+                    "draining should paste ice, blue ice, vent water and a separate spherical water pocket");
+        } finally {
+            before.forEach((pos, block) -> level.setBlock(pos, block, 3));
+        }
+        helper.succeed();
+    }
+
+    private static Random galactifunEnceladusRoll(double chance, double variant) {
+        return new Random(0) {
+            private int draw;
+            @Override public double nextDouble() { return draw++ == 0 ? chance : variant; }
+            @Override public int nextInt(int bound) { return bound == 40 ? 20 : 0; }
+        };
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunWorldSatelliteSecondWingRollIsIndependent(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var reference = helper.absolutePos(new BlockPos(4, 3, 4));
+        var chunk = level.getChunkAt(reference);
+        var center = new BlockPos(chunk.getPos().getMinBlockX() + 8, reference.getY(), chunk.getPos().getMinBlockZ() + 8);
+        GalactifunWorld.satellite(level, chunk, center, true, false, true);
+        helper.assertTrue("GF_BROKEN_SOLAR_PANEL_RELIC".equals(SlimefunBlocks.idAt(level, center.east()))
+                        && !"GF_BROKEN_SOLAR_PANEL_RELIC".equals(SlimefunBlocks.idAt(level, center.west())),
+                "when only the second wing rolls true it must occupy the positive direction");
+        helper.assertTrue(!GalactifunWorld.hasSatellitePopulator(Identifier.parse("slimefun:earth_orbit"))
+                        && GalactifunWorld.hasSatellitePopulator(Identifier.parse("slimefun:mars")),
+                "Earth Orbit must skip the shared satellite populator");
+        helper.succeed();
+    }
+
     /** Galactifun FallenSatellitePopulator places the source relic and both possible solar wings. */
     @GameTest(maxTicks = 40)
     public void galactifunWorldSatellitePlacesRelics(GameTestHelper helper) {
@@ -4457,6 +6003,43 @@ public final class SlimefunGameTest {
         GalactifunStargate.deactivate(level, controller);
         helper.assertTrue(!GalactifunStargate.active(level, controller), "deactivation should remove the portal cells");
         helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunStargateDestinationReroutesToEastExit(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var source = helper.absolutePos(new BlockPos(7, 3, 4));
+        var destination = helper.absolutePos(new BlockPos(2, 3, 4));
+        for (var controller : List.of(source, destination)) {
+            buildGalactifunStargate(level, controller);
+            GalactifunStargate.activate(level, controller);
+        }
+        var address = GalactifunStargate.address(level, destination);
+        helper.assertTrue(!GalactifunStargate.setDestination(level, source, address + "-invalid"),
+                "an unknown gate address must not program an exit");
+        helper.assertTrue(GalactifunStargate.setDestination(level, source, address),
+                "an active source must accept the destination gate's address");
+        BlockPos portal = source.above();
+        var gateway = (TheEndGatewayBlockEntity) level.getBlockEntity(portal);
+        helper.assertTrue(gateway != null && BlockPos.containing(gateway.getPortalPosition(level, portal)).equals(destination.east()),
+                "the programmed vanilla gateway must deliver to the destination controller's east face");
+        GalactifunStargate.deactivate(level, source);
+        GalactifunStargate.deactivate(level, destination);
+        helper.succeed();
+    }
+
+    private static void buildGalactifunStargate(net.minecraft.server.level.ServerLevel level, BlockPos controller) {
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        level.setBlockAndUpdate(controller, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
+        storage.putBlock(dim, controller.getX(), controller.getY(), controller.getZ(), "GF_STARGATE_CONTROLLER");
+        int[][] ring = {{0, 1}, {0, -1}, {1, -2}, {1, 2}, {5, -2}, {5, 2}, {2, 3}, {3, 3}, {4, 3},
+                {2, -3}, {3, -3}, {4, -3}, {6, -1}, {6, 0}, {6, 1}};
+        for (int[] offset : ring) {
+            var pos = controller.offset(0, offset[0], offset[1]);
+            level.setBlockAndUpdate(pos, Blocks.QUARTZ_BLOCK.defaultBlockState());
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "GF_STARGATE_RING");
+        }
     }
 
     @GameTest(maxTicks = 60)
@@ -4962,6 +6545,356 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void cargoAxialRangeAndConnector(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 3));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        var chest = Blocks.CHEST.defaultBlockState();
+        var source = (Container) level.getBlockEntity(coreauditCargoTerminus(helper, center,
+                Direction.WEST, 2, chest, "CARGO_NODE_INPUT"));
+        var six = (Container) level.getBlockEntity(coreauditCargoTerminus(helper, center,
+                Direction.EAST, 6, chest, "CARGO_NODE_OUTPUT"));
+        var seven = (Container) level.getBlockEntity(coreauditCargoTerminus(helper, center,
+                Direction.SOUTH, 7, chest, "CARGO_NODE_OUTPUT"));
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        source.setItem(0, new ItemStack(Items.DIAMOND));
+        route.run();
+        helper.assertTrue(six.getItem(0).is(Items.DIAMOND), "six axial blocks are in range");
+        coreauditCargoState(helper, center.east(6)).putInt("channel", 1);
+        source.setItem(0, new ItemStack(Items.EMERALD));
+        route.run();
+        helper.assertTrue(seven.isEmpty() && source.getItem(0).is(Items.EMERALD),
+                "seven blocks is out of range without a connector");
+        coreauditPlace(helper, center.south(), "CARGO_NODE");
+        route.run();
+        helper.assertTrue(seven.getItem(0).is(Items.EMERALD), "connector extends range by another axial hop");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void cargoFiltersInitializedOnPlacement(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 3));
+        for (String id : List.of("CARGO_NODE_INPUT", "CARGO_NODE_OUTPUT_ADVANCED")) {
+            coreauditPlace(helper, center, id);
+            SlimefunBlocks.onExactPlacement(level, center, id, java.util.UUID.randomUUID(), null, 0, null, null);
+            var state = coreauditCargoState(helper, center);
+            helper.assertTrue("whitelist".equals(state.getStringOr("filter_type", ""))
+                    && state.getBooleanOr("filter_lore", false), id + " defaults before opening its menu");
+            center = center.east();
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void cargoJudgesFilterMetadata(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 3));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        var chest = Blocks.CHEST.defaultBlockState();
+        var source = (Container) level.getBlockEntity(coreauditCargoTerminus(helper, center,
+                Direction.WEST, 2, chest, "CARGO_NODE_INPUT"));
+        var target = (Container) level.getBlockEntity(coreauditCargoTerminus(helper, center,
+                Direction.EAST, 2, chest, "CARGO_NODE_OUTPUT_ADVANCED"));
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        var filterState = coreauditCargoState(helper, center.east(2));
+        filterState.putString("filter_type", "whitelist");
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        var template = new ItemStack(Items.DIAMOND);
+        var candidate = new ItemStack(Items.DIAMOND, 2);
+        template.set(DataComponents.CUSTOM_NAME, Component.literal("Reference"));
+        candidate.set(DataComponents.CUSTOM_NAME, Component.literal("Other"));
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "custom name");
+
+        candidate.set(DataComponents.CUSTOM_NAME, template.get(DataComponents.CUSTOM_NAME));
+        template.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Reference lore"))));
+        candidate.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Other lore"))));
+        filterState.putBoolean("filter_lore", true);
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "lore on");
+        filterState.remove("filter_lore");
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, true, "missing lore flag");
+        filterState.putBoolean("filter_lore", true);
+        candidate.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Reference lore"),
+                Component.literal("Soulbound").withStyle(net.minecraft.ChatFormatting.GRAY))));
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, true, "ignored soulbound lore");
+
+        template.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(1F), List.of(), List.of(), List.of()));
+        candidate.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(2F), List.of(), List.of(), List.of()));
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "custom model data");
+        candidate.set(DataComponents.CUSTOM_MODEL_DATA, template.get(DataComponents.CUSTOM_MODEL_DATA));
+        filterState.remove("filter_type");
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "missing mode blacklists a match");
+        filterState.putString("filter_type", "whitelist");
+        template = new ItemStack(Items.POTION);
+        candidate = new ItemStack(Items.POTION);
+        template.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.HEALING));
+        candidate.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.SWIFTNESS));
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "different potion base");
+        candidate.set(DataComponents.POTION_CONTENTS, template.get(DataComponents.POTION_CONTENTS));
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, true, "same potion base");
+
+        template = new ItemStack(Items.IRON_SWORD);
+        candidate = new ItemStack(Items.IRON_SWORD);
+        candidate.setDamageValue(1);
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "metadata presence");
+        template.setDamageValue(2);
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, true, "damage value is ignored");
+
+        template = SlimefunItems.stack("SMALL_BACKPACK");
+        candidate = template.copy();
+        candidate.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Different backpack lore"))));
+        filterState.putBoolean("filter_lore", false);
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "distinctive backpack lore");
+        assertCargoFilter(helper, source, target, filterState, route, template, template, true, "matching Slimefun ID and lore");
+
+        template = SlimefunItems.stack("TIN_DUST");
+        candidate = template.copy();
+        SlimefunItems.setId(candidate, "SILVER_DUST");
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false,
+                "distinct Slimefun IDs with matching base item and metadata");
+        candidate.remove(DataComponents.CUSTOM_DATA);
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false,
+                "Slimefun filter does not match a vanilla item");
+        assertCargoFilter(helper, source, target, filterState, route, candidate, template, false,
+                "vanilla filter does not match a Slimefun item");
+
+        helper.succeed();
+    }
+
+    private static void assertCargoFilter(GameTestHelper helper, Container source, Container target,
+            net.minecraft.nbt.CompoundTag state, Runnable route, ItemStack template, ItemStack candidate,
+            boolean accepts, String description) {
+        var entries = new net.minecraft.nbt.ListTag();
+        entries.add(com.slimefun.fabric.electric.Electric.encodeStack(template));
+        state.put("filter", entries);
+        target.clearContent();
+        source.setItem(4, candidate.copy());
+        route.run();
+        helper.assertTrue(accepts
+                ? source.getItem(4).isEmpty() && target.getItem(0).getCount() == candidate.getCount()
+                : target.isEmpty() && source.getItem(4).getCount() == candidate.getCount(),
+                "cargo filter: " + description);
+    }
+
+    @GameTest
+    public void cargoSmartFillAndNestedShulkers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 3));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        var source = (Container) level.getBlockEntity(coreauditCargoTerminus(helper, center, Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT"));
+        BlockPos targetPos = coreauditCargoTerminus(helper, center, Direction.EAST, 2,
+                Blocks.SHULKER_BOX.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        var target = (Container) level.getBlockEntity(targetPos);
+        var input = coreauditCargoState(helper, center.west(2));
+        input.putString("filter_type", "blacklist");
+        input.putBoolean("smart_fill", true);
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        source.setItem(4, new ItemStack(Items.DIAMOND, 2));
+        target.setItem(0, new ItemStack(Items.DIAMOND, 64));
+        route.run();
+        helper.assertTrue(target.getItem(1).isEmpty() && source.getItem(4).getCount() == 2,
+                "smart fill stops at a full matching stack and restores the original source slot");
+        input.putBoolean("smart_fill", false);
+        route.run();
+        helper.assertTrue(target.getItem(1).getCount() == 2 && source.getItem(4).isEmpty(),
+                "normal insertion skips the full stack and uses the next empty slot");
+        source.setItem(4, new ItemStack(Items.SHULKER_BOX));
+        route.run();
+        helper.assertTrue(target.getItem(2).isEmpty() && source.getItem(4).is(Items.SHULKER_BOX),
+                "a shulker box cannot be nested through cargo");
+        helper.succeed();
+    }
+
+    private static BlockPos coreauditCargoTerminus(GameTestHelper helper, BlockPos manager,
+            net.minecraft.core.Direction dir, int nodeDistance,
+            net.minecraft.world.level.block.state.BlockState containerState, String nodeId) {
+        var level = helper.getLevel();
+        BlockPos node = manager.relative(dir, nodeDistance);
+        BlockPos container = manager.relative(dir, nodeDistance + 1);
+        level.setBlockAndUpdate(container, containerState);
+        level.setBlockAndUpdate(node, Blocks.PLAYER_WALL_HEAD.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,
+                        dir.getOpposite()));
+        SlimefunBlocks.onExactPlacement(level, node, nodeId, java.util.UUID.randomUUID(), null, 0, null, null);
+        return container;
+    }
+
+    private static net.minecraft.nbt.CompoundTag coreauditCargoState(GameTestHelper helper, BlockPos node) {
+        var level = helper.getLevel();
+        String key = level.dimension().identifier().toString() + ";" + node.getX()
+                + ";" + node.getY() + ";" + node.getZ();
+        return SlimefunStorage.get(level.getServer()).machineState("cargo:" + key);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoFurnaceInputSlotRanges(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos sourcePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos furnacePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.FURNACE.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        var source = (net.minecraft.world.Container) level.getBlockEntity(sourcePos);
+        var furnace = (net.minecraft.world.Container) level.getBlockEntity(furnacePos);
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+
+        source.setItem(0, new ItemStack(Items.COBBLESTONE));
+        route.run();
+        helper.assertTrue(furnace.isEmpty(),
+                "a newly placed filtered input defaults to upstream's empty whitelist");
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        route.run();
+        helper.assertTrue(furnace.getItem(0).is(Items.COBBLESTONE),
+                "non-fuel items enter furnace input slot 0");
+        furnace.clearContent();
+
+        source.setItem(0, new ItemStack(Items.COAL));
+        route.run();
+        helper.assertTrue(furnace.getItem(1).is(Items.COAL),
+                "fuel that is not lazily smeltable enters furnace fuel slot 1");
+        furnace.clearContent();
+
+        source.setItem(0, new ItemStack(Items.OAK_LOG));
+        route.run();
+        helper.assertTrue(furnace.getItem(0).is(Items.OAK_LOG),
+                "logs are upstream's lazy smeltable fuel and prefer furnace input slot 0");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoBrewingInputSlotRanges(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos sourcePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos standPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.BREWING_STAND.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        var source = (net.minecraft.world.Container) level.getBlockEntity(sourcePos);
+        var stand = (net.minecraft.world.Container) level.getBlockEntity(standPos);
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+
+        source.setItem(0, new ItemStack(Items.POTION));
+        route.run();
+        helper.assertTrue(stand.getItem(0).is(Items.POTION), "potions enter bottle slot 0");
+        source.setItem(0, new ItemStack(Items.NETHER_WART));
+        route.run();
+        helper.assertTrue(stand.getItem(3).is(Items.NETHER_WART), "ingredients enter slot 3");
+        source.setItem(0, new ItemStack(Items.BLAZE_POWDER));
+        route.run();
+        helper.assertTrue(stand.getItem(4).is(Items.BLAZE_POWDER), "blaze powder enters fuel slot 4");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoMachineOutputSlotRanges(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos machinePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.FURNACE.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos chestPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        var machine = (net.minecraft.world.Container) level.getBlockEntity(machinePos);
+        var chest = (net.minecraft.world.Container) level.getBlockEntity(chestPos);
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+
+        machine.setItem(0, new ItemStack(Items.IRON_ORE));
+        machine.setItem(1, new ItemStack(Items.COAL));
+        route.run();
+        helper.assertTrue(chest.isEmpty(), "furnace input and fuel slots are not withdrawable");
+        machine.setItem(2, new ItemStack(Items.IRON_INGOT));
+        route.run();
+        helper.assertTrue(chest.getItem(0).is(Items.IRON_INGOT), "furnace result slot 2 is withdrawable");
+
+        level.setBlockAndUpdate(machinePos, Blocks.BREWING_STAND.defaultBlockState());
+        machine = (net.minecraft.world.Container) level.getBlockEntity(machinePos);
+        machine.setItem(3, new ItemStack(Items.NETHER_WART));
+        machine.setItem(4, new ItemStack(Items.BLAZE_POWDER));
+        int before = chest.getItem(0).getCount();
+        route.run();
+        helper.assertTrue(chest.getItem(0).getCount() == before && chest.getItem(1).isEmpty(),
+                "brewing ingredient and fuel slots are not withdrawable");
+        machine.setItem(0, new ItemStack(Items.POTION));
+        route.run();
+        helper.assertTrue(chest.getItem(1).is(Items.POTION), "brewing bottle slots 0-2 are withdrawable");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoInsertStopsAfterFirstPartialMerge(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos sourcePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos chestPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        var source = (net.minecraft.world.Container) level.getBlockEntity(sourcePos);
+        var chest = (net.minecraft.world.Container) level.getBlockEntity(chestPos);
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        chest.setItem(0, new ItemStack(Items.DIAMOND, 63));
+        chest.setItem(1, new ItemStack(Items.DIAMOND, 10));
+        source.setItem(0, new ItemStack(Items.DIAMOND, 2));
+
+        com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        helper.assertTrue(chest.getItem(0).getCount() == 64, "first partial stack is topped off");
+        helper.assertTrue(chest.getItem(1).getCount() == 10,
+                "upstream returns overflow immediately instead of filling later matching stacks");
+        helper.assertTrue(source.getItem(0).getCount() == 1,
+                "unrouted overflow is restored to the original input slot");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoRoundRobinIgnoresPartialInsertion(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos sourcePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos firstPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        BlockPos secondPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 4,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        BlockPos inputNode = center.west(2);
+        String inputKey = level.dimension().identifier().toString() + ";" + inputNode.getX()
+                + ";" + inputNode.getY() + ";" + inputNode.getZ();
+        var inputState = storage.machineState("cargo:" + inputKey);
+        inputState.putString("filter_type", "blacklist");
+        inputState.putBoolean("round_robin", true);
+        var source = (net.minecraft.world.Container) level.getBlockEntity(sourcePos);
+        var first = (net.minecraft.world.Container) level.getBlockEntity(firstPos);
+        var second = (net.minecraft.world.Container) level.getBlockEntity(secondPos);
+        inputState.putBoolean("smart_fill", true);
+        second.setItem(0, new ItemStack(Items.DIAMOND, 64));
+        for (int start = 0; start < 2; start++) {
+            inputState.putInt("rr_index", start);
+            source.setItem(0, new ItemStack(Items.DIAMOND, 3));
+            first.setItem(0, new ItemStack(Items.DIAMOND, 63));
+            com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+            helper.assertTrue(first.getItem(0).getCount() == 64, "the partial output accepts one diamond");
+            helper.assertTrue(source.getItem(0).getCount() == 2, "partial remainder returns to the source");
+            helper.assertTrue(inputState.getIntOr("rr_index", -1) == start,
+                    "round-robin must not advance when no output accepted the complete stack");
+        }
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 330)
     public void coreauditAltarLocksRing(GameTestHelper helper) {
         coreauditRunAltar(helper, false);
@@ -5050,6 +6983,72 @@ public final class SlimefunGameTest {
                                 net.minecraft.core.Direction.UP, pos, false));
         helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
                 "colored ender chest interact should succeed, got " + result);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coloredEnderChestIndicatorsRefreshAndCleanUp(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dimension = level.dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos neighbor = pos.east();
+        Direction facing = Direction.EAST;
+        var state = Blocks.ENDER_CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        for (BlockPos chest : List.of(pos, neighbor)) {
+            level.setBlock(chest, state, 3);
+            storage.putBlock(dimension, chest.getX(), chest.getY(), chest.getZ(),
+                    "COLORED_ENDER_CHEST_SMALL_0_11_14");
+        }
+        player.setPos(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 2.5);
+        var ordinaryStand = new ArmorStand(EntityTypes.ARMOR_STAND, level);
+        ordinaryStand.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        level.addFreshEntity(ordinaryStand);
+
+        Consumer<BlockPos> open = chest -> UseBlockCallback.EVENT.invoker().interact(
+                player, level, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(chest), facing, chest, false));
+        var area = new AABB(pos).inflate(0.25);
+        Supplier<List<ArmorStand>> indicators = () -> level.getEntitiesOfClass(ArmorStand.class, area,
+                ArmorStand::isMarker).stream().sorted(Comparator.comparingDouble((ArmorStand stand) -> stand.getZ())
+                        .reversed()).toList();
+        helper.assertTrue(indicators.get().isEmpty(), "no indicator entities before the first open");
+        open.accept(neighbor);
+        open.accept(pos);
+        var original = indicators.get();
+        helper.assertTrue(original.size() == 3, "opening should spawn three marker armor stands");
+        helper.assertTrue(original.stream().allMatch(stand -> stand.isInvisible() && stand.isSmall()
+                        && stand.isSilent() && stand.isNoGravity() && stand.showArms() && !stand.showBasePlate()
+                        && Mth.wrapDegrees(stand.getYRot()) == -45F && stand.getRightArmPose().x() == 345F),
+                "indicator stands use the upstream visual flags, arm pose and east-facing yaw");
+        helper.assertTrue(original.get(0).getMainHandItem().is(Items.WOOL.white())
+                        && original.get(1).getMainHandItem().is(Items.WOOL.blue())
+                        && original.get(2).getMainHandItem().is(Items.WOOL.red()),
+                "indicators hold the three wools in chest color order");
+
+        storage.putBlock(dimension, pos.getX(), pos.getY(), pos.getZ(), "COLORED_ENDER_CHEST_SMALL_1_5_15");
+        open.accept(pos);
+        var refreshed = indicators.get();
+        helper.assertTrue(original.stream().allMatch(ArmorStand::isRemoved) && refreshed.size() == 3,
+                "reopening replaces indicators instead of accumulating them");
+        helper.assertTrue(refreshed.get(0).getMainHandItem().is(Items.WOOL.orange())
+                        && refreshed.get(1).getMainHandItem().is(Items.WOOL.lime())
+                        && refreshed.get(2).getMainHandItem().is(Items.WOOL.black()),
+                "refreshed indicators hold the new set of wools");
+
+        var neighborArea = area.move(1, 0, 0);
+        var neighborStands = level.getEntitiesOfClass(ArmorStand.class, neighborArea, ArmorStand::isMarker);
+        helper.assertTrue(neighborStands.size() == 3, "refresh leaves the adjacent chest's indicators intact");
+        helper.assertTrue(player.gameMode.destroyBlock(pos), "breaking the colored chest succeeds");
+        helper.assertTrue(indicators.get().isEmpty(), "breaking the chest removes all its indicators");
+        helper.assertTrue(!ordinaryStand.isRemoved() && neighborStands.stream().noneMatch(ArmorStand::isRemoved),
+                "breaking leaves the ordinary stand and adjacent indicators intact");
+        helper.assertTrue(player.gameMode.destroyBlock(neighbor), "breaking the adjacent chest succeeds");
+        ordinaryStand.discard();
         helper.succeed();
     }
 
@@ -5270,6 +7269,13 @@ public final class SlimefunGameTest {
     public void foxymobChunkLoaderBreakClearsData(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlockAndUpdate(pos, Blocks.GLASS.defaultBlockState());
+        level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
+        var ordinaryBreak = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        ordinaryBreak.gameMode.destroyBlock(pos);
+        helper.assertTrue(level.getBlockState(pos).isAir()
+                        && level.getChunkSource().getForceLoadedChunks().contains(ChunkPos.pack(pos)),
+                "ordinary block breaks must not remove an unrelated forced chunk ticket");
         level.setBlockAndUpdate(pos, Blocks.GLASS.defaultBlockState());
         SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(),
                 pos.getX(), pos.getY(), pos.getZ(), "CHUNK_LOADER");
@@ -5701,6 +7707,403 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(padding = 12)
+    public void fluffyAreaToolsLumberAxeDepthFirstLimit(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_LUMBER_AXE", GameType.SURVIVAL);
+        var origin = helper.absolutePos(new BlockPos(5, 3, 6));
+        var laterBranch = origin.east(2);
+        var oak = Blocks.OAK_LOG.defaultBlockState();
+        var firstBranch = new ArrayList<BlockPos>();
+        for (int x = -4; x <= -1; x++) {
+            for (int y = 0; y < 5; y++) {
+                for (int z = -5; z < 5; z++) {
+                    if (x != -4 || y != 4 || z != 4) {
+                        firstBranch.add(origin.offset(x, y, z));
+                    }
+                }
+            }
+        }
+        level.setBlockAndUpdate(origin, oak);
+        level.setBlockAndUpdate(laterBranch, oak);
+        firstBranch.forEach(pos -> level.setBlockAndUpdate(pos, oak));
+
+        helper.assertTrue(player.gameMode.destroyBlock(origin), "lumber axe origin should break");
+        helper.assertTrue(firstBranch.stream().allMatch(pos -> level.getBlockState(pos).isAir()),
+                "lumber axe must exhaust the first DFS branch (199 extras)");
+        helper.assertTrue(level.getBlockState(laterBranch).is(Blocks.OAK_LOG),
+                "lumber axe's 200-block cap must include the origin");
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsLumberAxeBreakAndStrip(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_LUMBER_AXE", GameType.SURVIVAL);
+        var origin = helper.absolutePos(new BlockPos(1, 3, 1));
+        var diagonal = origin.offset(2, 2, 2);
+        var tracked = diagonal.east(2);
+        var oak = Blocks.OAK_LOG.defaultBlockState();
+        var horizontalBirch = Blocks.BIRCH_LOG.defaultBlockState()
+                .setValue(BlockStateProperties.AXIS, Direction.Axis.X);
+        var storage = SlimefunStorage.get(level.getServer());
+        var dim = level.dimension().identifier().toString();
+        level.setBlockAndUpdate(origin, oak);
+        level.setBlockAndUpdate(diagonal, horizontalBirch);
+        level.setBlockAndUpdate(tracked, oak);
+        storage.putBlock(dim, tracked.getX(), tracked.getY(), tracked.getZ(), "OAK_CRUCIBLE");
+        try {
+            helper.assertTrue(player.gameMode.destroyBlock(origin), "lumber axe origin should break");
+            helper.assertTrue(level.getBlockState(diagonal).isAir(),
+                    "lumber axe must break a log two blocks away on all three axes");
+            helper.assertTrue(level.getBlockState(tracked).is(Blocks.OAK_LOG),
+                    "lumber axe must leave tracked Slimefun logs intact");
+
+            level.setBlockAndUpdate(origin, oak);
+            level.setBlockAndUpdate(diagonal, horizontalBirch);
+            var hit = fluffyToolHit(origin);
+            var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                    player, level, InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(result == InteractionResult.PASS && level.getBlockState(origin).is(Blocks.OAK_LOG),
+                    "lumber axe must leave the clicked log to vanilla stripping");
+            var stripped = level.getBlockState(diagonal);
+            helper.assertTrue(stripped.is(Blocks.STRIPPED_BIRCH_LOG)
+                            && stripped.getValue(BlockStateProperties.AXIS) == Direction.Axis.X,
+                    "lumber axe must strip diagonal logs and preserve their axis");
+            helper.assertTrue(level.getBlockState(tracked).is(Blocks.OAK_LOG),
+                    "lumber axe must not strip tracked Slimefun logs");
+            player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(level.getBlockState(origin).is(Blocks.STRIPPED_OAK_LOG),
+                    "vanilla must still strip the clicked log");
+        } finally {
+            storage.removeBlock(dim, tracked.getX(), tracked.getY(), tracked.getZ());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsScytheVeinOrder(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "SCYTHE", GameType.SURVIVAL);
+        var origin = helper.absolutePos(new BlockPos(3, 3, 5));
+        var mature = Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7);
+        fluffyToolCrop(helper, origin, mature);
+        var north = List.of(origin.north(), origin.north(2), origin.north(3), origin.north(4));
+        for (var pos : north) {
+            fluffyToolCrop(helper, pos, Blocks.CARROTS.defaultBlockState());
+        }
+        fluffyToolCrop(helper, origin.east(), mature);
+        helper.assertTrue(player.gameMode.destroyBlock(origin), "mature scythe origin should break");
+        helper.assertTrue(north.stream().allMatch(pos -> level.getBlockState(pos).isAir()),
+                "scythe must take the first north DFS branch, including immature crops of another species");
+        helper.assertTrue(level.getBlockState(origin.east()).is(Blocks.WHEAT),
+                "scythe must stop at five crops including the origin");
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsScytheCreativeAndImmature(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "SCYTHE", GameType.CREATIVE);
+        var origin = helper.absolutePos(new BlockPos(2, 3, 2));
+        var horizontal = origin.offset(1, 0, 1);
+        var vertical = origin.offset(-1, 1, -1);
+        var mature = Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7);
+        fluffyToolCrop(helper, origin, Blocks.WHEAT.defaultBlockState());
+        fluffyToolCrop(helper, horizontal, mature);
+        fluffyToolCrop(helper, vertical, mature);
+
+        helper.assertTrue(player.gameMode.destroyBlock(origin), "immature scythe origin should break normally");
+        helper.assertTrue(level.getBlockState(horizontal).is(Blocks.WHEAT),
+                "an immature origin must not harvest any neighbors");
+        fluffyToolCrop(helper, origin, mature);
+        helper.assertTrue(player.gameMode.destroyBlock(origin), "mature creative scythe origin should break");
+        helper.assertTrue(level.getBlockState(horizontal).isAir(), "scythe must follow horizontal diagonals");
+        helper.assertTrue(level.getBlockState(vertical).is(Blocks.WHEAT), "scythe must not follow vertical diagonals");
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(horizontal).inflate(1)).isEmpty(),
+                "creative scythe harvest must not drop items");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyAreaToolsScytheDeniesBlockUse(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "SCYTHE", GameType.SURVIVAL);
+        var chest = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+        player.setPos(Vec3.atBottomCenterOf(chest.south()));
+        player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                fluffyToolHit(chest));
+        helper.assertTrue(player.containerMenu == player.inventoryMenu,
+                "scythe right-click must deny chest interaction");
+
+        var storage = SlimefunStorage.get(level.getServer());
+        var dim = level.dimension().identifier().toString();
+        var machine = helper.absolutePos(new BlockPos(2, 1, 1));
+        placePhysical(helper, storage, dim, 2, 1, "ELECTRIC_FURNACE");
+        try {
+            player.setPos(Vec3.atBottomCenterOf(machine.south()));
+            player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                    fluffyToolHit(machine));
+            helper.assertTrue(player.containerMenu == player.inventoryMenu,
+                    "scythe must deny the click before the electric machine opens its menu");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                    fluffyToolHit(machine));
+            helper.assertTrue(player.containerMenu != player.inventoryMenu,
+                    "the same machine must open when not holding a scythe");
+        } finally {
+            player.closeContainer();
+            storage.removeBlock(dim, machine.getX(), machine.getY(), machine.getZ());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosivePickaxe(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.SURVIVAL);
+        var origin = helper.absolutePos(new BlockPos(3, 5, 3));
+        var corner = origin.offset(-2, 2, 4);
+        var behind = origin.north();
+        var outside = origin.offset(3, 0, 2);
+        var water = origin.south();
+        var bedrock = origin.south(2);
+        var tracked = origin.south(3);
+        var stone = Blocks.STONE.defaultBlockState();
+        for (var pos : List.of(origin, corner, behind, outside, tracked)) {
+            level.setBlockAndUpdate(pos, stone);
+        }
+        level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+        level.setBlockAndUpdate(bedrock, Blocks.BEDROCK.defaultBlockState());
+        var storage = SlimefunStorage.get(level.getServer());
+        var dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, tracked.getX(), tracked.getY(), tracked.getZ(), "HEATED_PRESSURE_CHAMBER");
+        try {
+            player.setYRot(0);
+            player.setXRot(0);
+            player.setShiftKeyDown(true);
+            helper.assertTrue(player.gameMode.destroyBlock(origin), "explosive pickaxe origin should break");
+            helper.assertTrue(level.getBlockState(corner).isAir(),
+                    "sneaking must still excavate the far corner of the shifted 5x5x5 cube");
+            helper.assertTrue(level.getBlockState(behind).is(Blocks.STONE)
+                            && level.getBlockState(outside).is(Blocks.STONE),
+                    "explosive pickaxe must leave blocks behind or outside the shifted cube");
+            helper.assertTrue(level.getBlockState(water).is(Blocks.WATER)
+                            && level.getBlockState(bedrock).is(Blocks.BEDROCK)
+                            && level.getBlockState(tracked).is(Blocks.STONE),
+                    "explosive pickaxe must preserve liquid, bedrock and tracked Slimefun blocks");
+            helper.assertTrue(player.getMainHandItem().getDamageValue() == 2,
+                    "explosive pickaxe must cost one extra durability for one secondary block");
+        } finally {
+            storage.removeBlock(dim, tracked.getX(), tracked.getY(), tracked.getZ());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosiveToolPreservesLastUseForOrigin(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.SURVIVAL);
+        var tool = player.getMainHandItem();
+        tool.setDamageValue(tool.getMaxDamage() - 2);
+        var origin = new BlockPos(3, 4, 3);
+        var first = origin.west(2);
+        var later = origin.east(2);
+        for (var pos : List.of(origin, first, later)) {
+            helper.setBlock(pos, Blocks.IRON_ORE);
+        }
+        player.setYRot(0);
+        player.setXRot(0);
+        helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "explosive origin should break");
+        helper.assertBlockPresent(Blocks.AIR, first);
+        helper.assertBlockPresent(Blocks.IRON_ORE, later);
+        helper.assertItemEntityPresent(Items.RAW_IRON, first, 1);
+        helper.assertItemEntityPresent(Items.RAW_IRON, origin, 1);
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "vanilla must consume the last use on the origin");
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosiveCreativeIgnoresLastUse(GameTestHelper helper) {
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.CREATIVE);
+        var tool = player.getMainHandItem();
+        int damage = tool.getMaxDamage() - 1;
+        tool.setDamageValue(damage);
+        var origin = new BlockPos(3, 4, 3);
+        var secondary = origin.south(3);
+        helper.setBlock(origin, Blocks.STONE);
+        helper.setBlock(secondary, Blocks.STONE);
+        player.setYRot(0);
+        player.setXRot(0);
+        helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "explosive origin should break");
+        helper.assertBlockPresent(Blocks.AIR, secondary);
+        helper.assertTrue(!player.getMainHandItem().isEmpty() && player.getMainHandItem().getDamageValue() == damage,
+                "creative explosive mining must not spend durability");
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosiveSecondaryOreDropsNoExperience(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.SURVIVAL);
+        var origin = new BlockPos(3, 4, 3);
+        var ore = origin.south(3);
+        helper.setBlock(origin, Blocks.STONE);
+        helper.setBlock(ore, Blocks.DIAMOND_ORE);
+        player.setYRot(0);
+        player.setXRot(0);
+        helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "explosive origin should break");
+        helper.assertItemEntityPresent(Items.DIAMOND, ore, 1);
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class,
+                        new net.minecraft.world.phys.AABB(helper.absolutePos(ore)).inflate(1)).isEmpty(),
+                "secondary explosive ore must not spawn experience");
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosiveVerticalPitch(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.SURVIVAL);
+        for (int direction : new int[] {1, -1}) {
+            var origin = helper.absolutePos(new BlockPos(direction > 0 ? 2 : 8, 7, 2));
+            var forward = origin.offset(0, direction * 4, 0);
+            var backward = origin.offset(0, -direction, 0);
+            var horizontal = origin.south(4);
+            for (var pos : List.of(origin, forward, backward, horizontal)) {
+                level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            }
+            player.setYRot(0);
+            player.setXRot(-70 * direction);
+            helper.assertTrue(player.gameMode.destroyBlock(origin), "vertical explosive pickaxe origin should break");
+            helper.assertTrue(level.getBlockState(forward).isAir()
+                            && level.getBlockState(backward).is(Blocks.STONE)
+                            && level.getBlockState(horizontal).is(Blocks.STONE),
+                    "explosive pickaxe must excavate vertically beyond 67.5 degrees (direction " + direction + ")");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosiveShovel(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_SHOVEL", GameType.SURVIVAL);
+        var origin = helper.absolutePos(new BlockPos(3, 5, 3));
+        var dirt = origin.offset(-2, 2, 4);
+        var sand = origin.offset(1, 0, 3);
+        var gravel = origin.offset(2, 0, 4);
+        var stone = origin.south();
+        var muddyRoots = origin.south(2);
+        var tracked = origin.south(3);
+        var behind = origin.north();
+        for (var pos : List.of(origin, dirt, tracked, behind)) {
+            level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState());
+        }
+        for (var pos : List.of(stone, sand.below(), gravel.below())) {
+            level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        }
+        level.setBlockAndUpdate(sand, Blocks.SAND.defaultBlockState());
+        level.setBlockAndUpdate(gravel, Blocks.GRAVEL.defaultBlockState());
+        level.setBlockAndUpdate(muddyRoots, Blocks.MUDDY_MANGROVE_ROOTS.defaultBlockState());
+        var storage = SlimefunStorage.get(level.getServer());
+        var dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, tracked.getX(), tracked.getY(), tracked.getZ(), "HEATED_PRESSURE_CHAMBER");
+        try {
+            player.setYRot(0);
+            player.setXRot(0);
+            helper.assertTrue(player.gameMode.destroyBlock(origin), "explosive shovel origin should break");
+            helper.assertTrue(List.of(dirt, sand, gravel).stream().allMatch(pos -> level.getBlockState(pos).isAir()),
+                    "explosive shovel must excavate dirt, sand and gravel in its shifted 5x5x5 cube");
+            helper.assertTrue(level.getBlockState(stone).is(Blocks.STONE)
+                            && level.getBlockState(muddyRoots).is(Blocks.MUDDY_MANGROVE_ROOTS)
+                            && level.getBlockState(tracked).is(Blocks.DIRT)
+                            && level.getBlockState(behind).is(Blocks.DIRT),
+                    "explosive shovel must preserve non-whitelisted, tracked and out-of-area blocks");
+            helper.assertTrue(player.getMainHandItem().getDamageValue() == 4,
+                    "explosive shovel must cost one extra durability per secondary block");
+        } finally {
+            storage.removeBlock(dim, tracked.getX(), tracked.getY(), tracked.getZ());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsPaxel(GameTestHelper helper) {
+        var player = fluffyToolPlayer(helper, "PAXEL", GameType.SURVIVAL);
+        var base = player.getMainHandItem().getItem();
+        record Target(BlockState state, Item reference, Item drop) {}
+        var targets = List.of(
+                new Target(Blocks.STONE.defaultBlockState(), Items.DIAMOND_PICKAXE, Items.COBBLESTONE),
+                new Target(Blocks.IRON_ORE.defaultBlockState(), Items.DIAMOND_PICKAXE, Items.RAW_IRON),
+                new Target(Blocks.DIRT.defaultBlockState(), Items.DIAMOND_SHOVEL, Items.DIRT),
+                new Target(Blocks.OAK_LOG.defaultBlockState(), Items.DIAMOND_AXE, Items.OAK_LOG),
+                new Target(Blocks.OAK_PLANKS.defaultBlockState(), Items.DIAMOND_AXE, Items.OAK_PLANKS));
+        for (int i = 0; i < targets.size(); i++) {
+            var target = targets.get(i);
+            var relative = new BlockPos(1 + i, 2, 1);
+            var pos = helper.absolutePos(relative);
+            helper.getLevel().setBlockAndUpdate(pos, target.state());
+            player.setPos(Vec3.atBottomCenterOf(pos.south(2)));
+            player.gameMode.handleBlockBreakAction(pos,
+                    ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, Direction.SOUTH,
+                    helper.getLevel().getMaxY(), i);
+            var paxel = player.getMainHandItem();
+            helper.assertTrue(paxel.is(base) && "PAXEL".equals(SlimefunItems.idOf(paxel)),
+                    "paxel must retain its base item and Slimefun identity");
+            helper.assertTrue(paxel.getDestroySpeed(target.state())
+                            == new ItemStack(target.reference()).getDestroySpeed(target.state()),
+                    "paxel must have matching mining speed for " + target.state().getBlock());
+            helper.assertTrue(player.gameMode.destroyBlock(pos), "paxel target should break");
+            helper.assertItemEntityPresent(target.drop(), relative, 1);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyAreaToolsBannedPaxelUsesBaseTool(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "PAXEL", GameType.SURVIVAL);
+        var paxel = player.getMainHandItem();
+        var dirt = Blocks.DIRT.defaultBlockState();
+        var pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(pos, dirt);
+        player.setPos(Vec3.atBottomCenterOf(pos.south(2)));
+        float baseSpeed = new ItemStack(paxel.getItem()).getDestroySpeed(dirt);
+        helper.assertTrue(paxel.getDestroySpeed(dirt) > baseSpeed, "Paxel should start with its enhanced tool");
+
+        var storage = SlimefunStorage.get(level.getServer());
+        boolean wasBanned = storage.isBanned("PAXEL");
+        storage.setBanned("PAXEL", true);
+        try {
+            player.gameMode.handleBlockBreakAction(pos, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,
+                    Direction.SOUTH, level.getMaxY(), 0);
+            helper.assertTrue(paxel.getDestroySpeed(dirt) == baseSpeed,
+                    "a banned Paxel must revert to its base tool on attack");
+        } finally {
+            storage.setBanned("PAXEL", wasBanned);
+        }
+        helper.succeed();
+    }
+
+    private static ServerPlayer fluffyToolPlayer(GameTestHelper helper, String id, GameType mode) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(mode);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack(id));
+        return player;
+    }
+
+    private static BlockHitResult fluffyToolHit(BlockPos pos) {
+        return new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+    }
+
+    private static void fluffyToolCrop(GameTestHelper helper, BlockPos pos, BlockState state) {
+        helper.getLevel().setBlockAndUpdate(pos.below(), Blocks.FARMLAND.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(pos, state);
+    }
+
     private static final class SupremeRig {
         final net.minecraft.server.level.ServerLevel level;
         final SlimefunStorage storage;
@@ -5859,18 +8262,100 @@ public final class SlimefunGameTest {
 
     @GameTest
     public void sfcalcRecursivelyExpandsRawMaterials(GameTestHelper helper) {
-        java.util.Map<String, Long> result = SfcalcMechanics.calculate("BEEF_JERKY", 1);
-        // BEEF_JERKY <- 1 SALT + 1 COOKED_BEEF; SALT <- 2 SAND (upstream SFCalc semantics)
-        helper.assertTrue(result.getOrDefault("minecraft:sand", 0L) == 2,
-                "expected 2 sand, got " + result);
+        var result = SfcalcMechanics.calculate("NTW_OPTIC_CABLE", 1);
+        // The cable and its optic glass each need a shard, but one batch makes three.
+        var glassBranch = SfcalcMechanics.calculate("NTW_OPTIC_GLASS", 6);
+        var shardBranch = SfcalcMechanics.calculate("NTW_SYNTHETIC_EMERALD_SHARD", 1);
+        long independent = glassBranch.get("sf:ALUMINUM_DUST") + shardBranch.get("sf:ALUMINUM_DUST");
+        helper.assertTrue(independent == 16 && result.get("sf:ALUMINUM_DUST") == 8,
+                "shared shard batch should halve the independently calculated dust: " + result);
+        helper.assertTrue(result.get("sf:NTW_SYNTHETIC_EMERALD_SHARD") == -1,
+                "one shard should remain in surplus: " + result);
+        var cycle = SfcalcMechanics.calculate("QUIRPCONDENSATE", 1);
+        helper.assertTrue(cycle.getOrDefault("sf:QUIRP_UP", 0L) > 0,
+                "cyclic Quirp dependency should remain terminal: " + cycle);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sfcalcUsesUpstreamRecipeBlacklist(GameTestHelper helper) {
+        var result = SfcalcMechanics.calculate("BEEF_JERKY", 1);
         helper.assertTrue(result.getOrDefault("minecraft:cooked_beef", 0L) == 1,
                 "expected 1 cooked beef, got " + result);
-        helper.assertTrue(result.getOrDefault("sf:SALT", 0L) == 0,
-                "intermediate salt must net out, got " + result);
-        // cycle safety: mutual-recipe inputs must terminate
-        java.util.Map<String, Long> big = SfcalcMechanics.calculate("BEEF_JERKY", 5);
+        helper.assertTrue(result.getOrDefault("sf:SALT", 0L) == 1 && !result.containsKey("minecraft:sand"),
+                "ore washer salt must not expand as a dependency: " + result);
+        var carbon = SfcalcMechanics.calculate("COMPRESSED_CARBON", 1);
+        helper.assertTrue(carbon.getOrDefault("sf:CARBON", 0L) == 4 && !carbon.containsKey("minecraft:coal"),
+                "carbon must be a raw material by default: " + carbon);
+        var big = SfcalcMechanics.calculate("SALT", 5);
         helper.assertTrue(big.getOrDefault("minecraft:sand", 0L) == 10,
                 "scaled craft expected 10 sand, got " + big);
+        var requestedCarbon = SfcalcMechanics.calculate("CARBON", 1);
+        helper.assertTrue(requestedCarbon.getOrDefault("minecraft:coal", 0L) == 8,
+                "a directly requested ID bypasses the blacklist: " + requestedCarbon);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sfcalcTreatsTargetsWithoutGridRecipesAsRawMaterials(GameTestHelper helper) {
+        var fertilizer = SfcalcMechanics.calculate("WHEAT_FERTILIZER", 1);
+        helper.assertTrue(fertilizer.equals(java.util.Map.of("sf:WHEAT_FERTILIZER", 1L)),
+                "an unexpandable ID should remain a raw material: " + fertilizer);
+        var registered = SfcalcMechanics.calculate("FERTILIZER_WHEAT", 1);
+        helper.assertTrue(SlimefunItems.get("FERTILIZER_WHEAT") != null
+                        && registered.equals(java.util.Map.of("sf:FERTILIZER_WHEAT", 1L)),
+                "the registered electric-only item should remain a raw material: " + registered);
+        helper.assertTrue(SfcalcMechanics.calculate("WHEAT_FERTILIZER", 0).isEmpty(),
+                "zero requested quantity should not add raw materials");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sfcalcCommandsUseUpstreamChatAndCompletion(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var commands = server.getCommands();
+        List<Component> messages = new ArrayList<>();
+        var source = server.createCommandSourceStack().withSource(new CommandSource() {
+            @Override public void sendSystemMessage(Component message) { messages.add(message); }
+            @Override public boolean acceptsSuccess() { return true; }
+            @Override public boolean acceptsFailure() { return true; }
+            @Override public boolean shouldInformAdmins() { return false; }
+        });
+        commands.performPrefixedCommand(source, "sfcalc salt 33");
+        var lines = messages.stream().map(Component::getString).toList();
+        helper.assertTrue(lines.equals(List.of("Recipe for 33 Salt:", "66 (1 x64 + 2) of Sand"))
+                        && messages.getFirst().getStyle().isUnderlined(),
+                "unexpected header or stack formatting: " + lines);
+        messages.clear();
+        commands.performPrefixedCommand(source, "sfc SALT 33");
+        helper.assertTrue(messages.stream().map(Component::getString).toList().equals(lines),
+                "/sfc should be a case-insensitive item lookup with the same output: " + messages);
+        messages.clear();
+        commands.performPrefixedCommand(source, "sfc basic_circuit_board");
+        helper.assertTrue(messages.stream().map(Component::getString).toList()
+                        .equals(List.of("Recipe for Basic Circuit Board:")),
+                "an empty recipe should still print its singular header: " + messages);
+        messages.clear();
+        commands.performPrefixedCommand(source, "sfcalc");
+        commands.performPrefixedCommand(source, "sfc salt 1 needed");
+        helper.assertTrue(messages.isEmpty(), "invalid argument counts should be silent: " + messages);
+        commands.performPrefixedCommand(source, "sfcalc salt many");
+        commands.performPrefixedCommand(source, "sfc salt 0");
+        commands.performPrefixedCommand(source, "sfcalc salt 2147483648");
+        commands.performPrefixedCommand(source, "sfc sfcalc_calculator");
+        helper.assertTrue(messages.stream().map(Component::getString).toList().equals(List.of(
+                        "That's not a number!", "Invalid number!", "Invalid number!", "That item was not found!")),
+                "unexpected validation messages: " + messages);
+        var dispatcher = commands.getDispatcher();
+        for (String base : List.of("sfcalc", "sfc")) {
+            var suggestions = dispatcher.getCompletionSuggestions(dispatcher.parse(base + " JerKy", source)).join();
+            helper.assertTrue(suggestions.getList().stream().anyMatch(s -> s.getText().equals("beef_jerky")),
+                    "expected substring completion for " + base + ": " + suggestions);
+            helper.assertTrue(dispatcher.getCompletionSuggestions(dispatcher.parse(base + " salt ", source))
+                    .join().isEmpty(), "should not suggest item IDs for the amount");
+        }
+        helper.assertTrue(SlimefunItems.get("SFCALC_CALCULATOR") == null,
+                "the Fabric-only calculator must not be registered");
         helper.succeed();
     }
 
@@ -5942,6 +8427,156 @@ public final class SlimefunGameTest {
     }
 
 
+    @GameTest(maxTicks = 340)
+    public void daxiActivationAndRefresh(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        Vec3 origin = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        player.teleportTo(origin.x, origin.y, origin.z);
+        AABB orbit = new AABB(origin, origin).inflate(5);
+
+        ItemStack daxis = SlimefunItems.stack("DAXI_ABSORPTION", 2);
+        useDaxi(player, daxis);
+        helper.assertTrue(daxis.getCount() == 1 && player.getAbsorptionAmount() == 20,
+                "first activation must consume one Daxi and grant 20 absorption points");
+        useDaxi(player, daxis);
+        helper.assertTrue(daxis.getCount() == 1, "duplicate activation must not consume another Daxi");
+        var zots = level.getEntitiesOfClass(Display.ItemDisplay.class, orbit,
+                display -> "ZOT_DOWN".equals(SlimefunItems.idOf(display.getSlot(0).get())));
+        helper.assertTrue(zots.size() == 4, "activation must spawn one orbit of four matching Zots");
+        Vec3 start = zots.getFirst().position();
+
+        Items.MILK_BUCKET.getDefaultInstance().finishUsingItem(level, player);
+        helper.assertTrue(!player.hasEffect(MobEffects.ABSORPTION), "milk must clear the current effect first");
+        helper.runAfterDelay(4, () -> {
+            helper.assertTrue(player.getAbsorptionAmount() == 20, "the removed Daxi must be reapplied");
+            helper.assertTrue(zots.getFirst().getY() > start.y
+                    && zots.getFirst().position().subtract(start).horizontalDistance() > 0.1,
+                    "the activation Zots must rise and orbit");
+            player.forceAddEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 0), null);
+        });
+        helper.runAfterDelay(8, () -> {
+            var effect = player.getEffect(MobEffects.ABSORPTION);
+            helper.assertTrue(effect != null && effect.getAmplifier() == 4,
+                    "a changed Daxi effect must return to its configured level");
+            player.setAbsorptionAmount(1);
+            int nextRefresh = 300 - level.getServer().getTickCount() % 300;
+            helper.runAfterDelay(nextRefresh + 2, () -> {
+                helper.assertTrue(player.getAbsorptionAmount() == 20,
+                        "recurring refresh must restore partially depleted absorption");
+            });
+        });
+        helper.runAfterDelay(112, () ->
+                helper.assertTrue(zots.stream().allMatch(Entity::isRemoved),
+                        "the activation Zots must be discarded at the end of the animation"));
+        helper.runAfterDelay(315, () -> {
+            level.getServer().getPlayerList().remove(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 55)
+    public void daxiDeathProtectionRequiresFourDistinctPlates(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var repeated = helper.makeMockServerPlayerInLevel();
+        var distinct = helper.makeMockServerPlayerInLevel();
+        for (var player : List.of(repeated, distinct)) {
+            player.setGameMode(GameType.SURVIVAL);
+            forceClientLoaded(player);
+            Researches.unlockAll(player);
+            Vec3 pos = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+            player.teleportTo(pos.x, pos.y, pos.z);
+            useDaxi(player, SlimefunItems.stack("DAXI_STRENGTH"));
+            helper.assertTrue(player.hasEffect(MobEffects.STRENGTH), "the Daxi must be active before death");
+        }
+
+        var slots = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+        var pieces = List.of("HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS");
+        var plates = List.of("ABSORPTION", "FORTITUDE", "REGENERATION", "SATURATION");
+        for (int i = 0; i < slots.size(); i++) {
+            repeated.setItemSlot(slots.get(i), daxiArmour(pieces.get(i), "ABSORPTION"));
+            distinct.setItemSlot(slots.get(i), daxiArmour(pieces.get(i), plates.get(i)));
+        }
+
+        helper.runAfterDelay(TinkerTraits.TICK_RATE + 1, () -> {
+            distinct.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+            for (var player : List.of(repeated, distinct)) {
+                AABB drops = player.getBoundingBox().inflate(3);
+                int dropsBefore = daxiRefundDrops(helper, drops);
+                player.hurtServer(level, player.damageSources().genericKill(), Float.MAX_VALUE);
+                helper.assertTrue(!player.isAlive(), "the damage must kill the player");
+                boolean protectedByTinker = player == distinct;
+                var players = level.getServer().getPlayerList();
+                var respawned = players.respawn(player, false, Entity.RemovalReason.KILLED);
+                int refund = daxiRefundDrops(helper, drops) - dropsBefore;
+                for (int i = 0; i < respawned.getInventory().getContainerSize(); i++) {
+                    var stack = respawned.getInventory().getItem(i);
+                    if ("STABLEBLOCK".equals(SlimefunItems.idOf(stack))) {
+                        refund += stack.getCount();
+                    }
+                }
+                helper.assertTrue(refund == (protectedByTinker ? 0 : 8),
+                        "only unprotected death may refund the Daxi, got " + refund);
+                helper.assertTrue(respawned.hasEffect(MobEffects.STRENGTH) == protectedByTinker,
+                        "only four distinct Daxi plates may preserve effects through death and respawn");
+                players.remove(respawned);
+            }
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void daxiRegenerationCorrectsHigherAmplifierAndKeepsHealing(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        Vec3 pos = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        player.teleportTo(pos.x, pos.y, pos.z);
+        player.setHealth(10);
+        player.getFoodData().setFoodLevel(1);
+
+        useDaxi(player, SlimefunItems.stack("DAXI_REGENERATION"));
+        player.forceAddEffect(new MobEffectInstance(MobEffects.REGENERATION, Integer.MAX_VALUE, 2), null);
+        player.setItemSlot(EquipmentSlot.LEGS, SlimefunItems.stack("SUPREME_LEGGINGS_MAGIC"));
+        helper.onEachTick(player::doTick);
+        helper.runAfterDelay(4, () -> {
+            var effect = player.getEffect(MobEffects.REGENERATION);
+            helper.assertTrue(effect != null && effect.getAmplifier() == 1,
+                    "Daxi refresh must correct an existing higher amplifier");
+            int duration = effect.getDuration();
+            helper.runAfterDelay(80, () -> {
+                var current = player.getEffect(MobEffects.REGENERATION);
+                helper.assertTrue(current != null && current.getDuration() <= duration - 70,
+                        "weaker Supreme leggings must not restart the Daxi countdown: " + duration + " -> "
+                                + (current == null ? "missing" : current.getDuration()));
+                helper.assertTrue(player.hasEffect(MobEffects.HASTE) && player.getHealth() > 10,
+                        "the leggings must apply effects while Daxi Regeneration still heals");
+                helper.getLevel().getServer().getPlayerList().remove(player);
+                helper.succeed();
+            });
+        });
+    }
+
+    private static int daxiRefundDrops(GameTestHelper helper, AABB area) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, area,
+                entity -> "STABLEBLOCK".equals(SlimefunItems.idOf(entity.getItem())))
+                .stream().mapToInt(entity -> entity.getItem().getCount()).sum();
+    }
+
+    private static ItemStack daxiArmour(String piece, String plate) {
+        return TinkerTools.buildArmour(SlimefunItems.stack("PART_PLATES_" + piece + "DAXI_" + plate),
+                SlimefunItems.stack("PART_GAMBESON_STRING"), SlimefunItems.stack("PART_LINKS_IRON"));
+    }
+
+    private static void useDaxi(ServerPlayer player, ItemStack stack) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        UseItemCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND);
+    }
+
     /** Transcendence container machines: annihilator condenses opposite quirps,
      *  cycler rotates quirp spin, stabilizer upgrades unstable ingots. All 8t upstream. */
     @GameTest
@@ -5960,78 +8595,113 @@ public final class SlimefunGameTest {
 
     /** TranscEndence oscillator: End-only random quirp generation; inert in the overworld. */
     @GameTest(maxTicks = 400)
-    public void transcendenceOscillatorEndOnly(GameTestHelper helper) throws ReflectiveOperationException {
-        var electric = com.slimefun.fabric.electric.Electric.class;
-        var tick = electric.getDeclaredMethod("tickMachine", SlimefunStorage.class,
-                net.minecraft.server.level.ServerLevel.class, String.class, String.class,
-                com.slimefun.fabric.electric.Electric.MachineCfg.class);
-        tick.setAccessible(true);
-        var storage = SlimefunStorage.get(helper.getLevel().getServer());
-        storage.clearMachineState("QUIRP_OSCILLATOR");
-        var state = storage.machineState("QUIRP_OSCILLATOR");
-        var cfg = com.slimefun.fabric.electric.Electric.machine("QUIRP_OSCILLATOR");
-        helper.assertTrue(cfg != null, "oscillator machineConfig missing");
-        // overworld: must stay inert even after many ticks
-        for (int i = 0; i < 12; i++) {
-            tick.invoke(null, storage, helper.getLevel(), "QUIRP_OSCILLATOR", "QUIRP_OSCILLATOR", cfg);
-        }
-        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
-                "oscillator must not generate outside the End");
-        // end: produces a quirp within 6 machine ticks (5s cycle)
+    public void transcendenceOscillatorEndOnly(GameTestHelper helper) {
+        var storage = new SlimefunStorage();
         var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
         helper.assertTrue(end != null, "test server has no end dimension");
-        boolean produced = false;
-        for (int i = 0; i < 12 && !produced; i++) {
-            tick.invoke(null, storage, end, "QUIRP_OSCILLATOR", "QUIRP_OSCILLATOR", cfg);
-            produced = !state.getListOrEmpty("out").isEmpty();
-        }
-        helper.assertTrue(produced, "oscillator must generate quirps in the End");
-        var outStack = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0));
-        String outId = SlimefunItems.idOf(outStack);
-        helper.assertTrue(outId != null && outId.startsWith("QUIRP_"), "oscillator output must be a quirp, got " + outId);
+        String pos = TranscendenceMachines.key(end, helper.absolutePos(new BlockPos(1, 1, 1)));
+        var state = storage.machineState(pos);
+        var cfg = com.slimefun.fabric.electric.Electric.machine("QUIRP_OSCILLATOR");
+        helper.assertTrue(cfg != null, "oscillator machineConfig missing");
+        helper.assertTrue(cfg.energy() == 128, "oscillator must charge 128 J per quirp, got " + cfg.energy());
+
+        storage.setCharge(pos, 127);
+        TranscendenceMachines.tickOscillator(storage, end, pos, 10);
+        helper.assertTrue(storage.charge(pos) == 127 && state.getListOrEmpty("out").isEmpty(),
+                "oscillator must retain a partial buffer and not generate early");
+
+        storage.setCharge(pos, 512);
+        TranscendenceMachines.tickOscillator(storage, helper.getLevel(), pos, 10);
+        TranscendenceMachines.tickOscillator(storage, end, pos, 9);
+        helper.assertTrue(storage.charge(pos) == 512 && state.getListOrEmpty("out").isEmpty(),
+                "oscillator must not generate outside the End or outside its cadence");
+
+        TranscendenceMachines.writeSlot(state, "out", 0, new ItemStack(Items.STONE, 64));
+        TranscendenceMachines.writeSlot(state, "out", 1, new ItemStack(Items.STONE, 64));
+        TranscendenceMachines.tickOscillator(storage, end, pos, 10);
+        helper.assertTrue(storage.charge(pos) == 512, "blocked oscillator must not spend any energy");
+
+        TranscendenceMachines.writeSlot(state, "out", 0, ItemStack.EMPTY);
+        TranscendenceMachines.tickOscillator(storage, end, pos, 10);
+        String outId = SlimefunItems.idOf(TranscendenceMachines.slot(state, "out", 0));
+        helper.assertTrue(outId != null && outId.startsWith("QUIRP_"),
+                "oscillator output must be a quirp, got " + outId);
+        helper.assertTrue(storage.charge(pos) == 384, "oscillator must spend exactly 128 J from its stored buffer");
         helper.succeed();
     }
 
     /** TranscEndence zot overloader: matching-spin quirps cost 1 per charge point,
      *  off-spin cost 16; charge visible in lore; End-only. */
     @GameTest(maxTicks = 200)
-    public void transcendenceZotOverloaderCharges(GameTestHelper helper) throws ReflectiveOperationException {
-        var electric = com.slimefun.fabric.electric.Electric.class;
-        var tick = electric.getDeclaredMethod("tickMachine", SlimefunStorage.class,
-                net.minecraft.server.level.ServerLevel.class, String.class, String.class,
-                com.slimefun.fabric.electric.Electric.MachineCfg.class);
-        tick.setAccessible(true);
-        var storage = SlimefunStorage.get(helper.getLevel().getServer());
-        storage.clearMachineState("ZOT_OVERLOADER");
-        var state = storage.machineState("ZOT_OVERLOADER");
+    public void transcendenceZotOverloaderCharges(GameTestHelper helper) {
+        var storage = new SlimefunStorage();
         var cfg = com.slimefun.fabric.electric.Electric.machine("ZOT_OVERLOADER");
         helper.assertTrue(cfg != null, "zot overloader machineConfig missing");
+        helper.assertTrue(cfg.energy() == 1024, "overloader must charge 1024 J per charge point");
         var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
         helper.assertTrue(end != null, "test server has no end dimension");
-        // load: zot up (single) + 4 matching quirps
-        var in = new net.minecraft.nbt.ListTag();
-        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ZOT_UP")));
-        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("QUIRP_UP", 4)));
-        state.put("in", in);
-        // 2 ticks -> 2 charge points, 2 quirps consumed
-        tick.invoke(null, storage, end, "ZOT_OVERLOADER", "ZOT_OVERLOADER", cfg);
-        tick.invoke(null, storage, end, "ZOT_OVERLOADER", "ZOT_OVERLOADER", cfg);
-        var zotAfter = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(0));
-        int charge = com.slimefun.fabric.electric.MachineSpecialsZotAccess.charge(zotAfter);
-        helper.assertTrue(charge == 2, "zot charge should be 2 after 2 fed ticks, got " + charge);
-        var quirpsAfter = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(1));
-        helper.assertTrue(quirpsAfter.getCount() == 2, "2 quirps should be consumed, left " + quirpsAfter.getCount());
-        // overworld inert
-        storage.clearMachineState("ZOT_OVERLOADER");
-        var state2 = storage.machineState("ZOT_OVERLOADER");
-        var in2 = new net.minecraft.nbt.ListTag();
-        in2.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ZOT_UP")));
-        in2.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("QUIRP_UP", 4)));
-        state2.put("in", in2);
-        tick.invoke(null, storage, helper.getLevel(), "ZOT_OVERLOADER", "ZOT_OVERLOADER", cfg);
-        var zotOw = com.slimefun.fabric.electric.Electric.decodeStack(state2.getListOrEmpty("in").getCompoundOrEmpty(0));
-        helper.assertTrue(com.slimefun.fabric.electric.MachineSpecialsZotAccess.charge(zotOw) == 0,
+        String pos = TranscendenceMachines.key(end, helper.absolutePos(new BlockPos(1, 1, 1)));
+        var state = storage.machineState(pos);
+        TranscendenceMachines.writeSlot(state, "zot", 0, SlimefunItems.stack("ZOT_UP"));
+        TranscendenceMachines.writeSlot(state, "in", 0, SlimefunItems.stack("QUIRP_CYCLER"));
+        TranscendenceMachines.writeSlot(state, "in", 1, SlimefunItems.stack("QUIRP_DOWN", 15));
+        TranscendenceMachines.writeSlot(state, "in", 2, SlimefunItems.stack("QUIRP_UP", 4));
+
+        storage.setCharge(pos, 1023);
+        TranscendenceMachines.tickOverloader(storage, end, pos);
+        helper.assertTrue(storage.charge(pos) == 1023, "overloader must retain a partial buffer");
+        helper.assertTrue(TranscendenceMachines.zotCharge(TranscendenceMachines.slot(state, "zot", 0)) == 0,
+                "an underpowered overloader must not charge its zot");
+
+        storage.setCharge(pos, 2048);
+        TranscendenceMachines.tickOverloader(storage, end, pos);
+        helper.assertTrue(storage.charge(pos) == 2048, "overloader must stop at the first valid quirp stack");
+
+        TranscendenceMachines.writeSlot(state, "in", 1, SlimefunItems.stack("QUIRP_DOWN", 16));
+        TranscendenceMachines.tickOverloader(storage, helper.getLevel(), pos);
+        helper.assertTrue(storage.charge(pos) == 2048, "overloader must not spend energy outside the End");
+        helper.assertTrue(TranscendenceMachines.zotCharge(TranscendenceMachines.slot(state, "zot", 0)) == 0,
                 "overloader must be inert outside the End");
+
+        TranscendenceMachines.tickOverloader(storage, end, pos);
+        helper.assertTrue(TranscendenceMachines.slot(state, "in", 1).isEmpty(),
+                "off-spin quirps must cost 16; non-quirp machine items must be skipped");
+        helper.assertTrue(storage.charge(pos) == 1024, "first zot charge point must spend exactly 1024 J");
+        TranscendenceMachines.tickOverloader(storage, end, pos);
+        helper.assertTrue(storage.charge(pos) == 0, "a second successful operation must spend the remaining 1024 J");
+        helper.assertTrue(TranscendenceMachines.zotCharge(TranscendenceMachines.slot(state, "zot", 0)) == 2,
+                "zot lore must show 2 charge points after 2 fed ticks");
+        helper.assertTrue(TranscendenceMachines.slot(state, "in", 2).getCount() == 3,
+                "a matching-spin charge point must cost one quirp");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void transcendenceConsumersShareEnergyNetworkBuffers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String gen = placePhysical(helper, storage, dim, 2, 1, "COAL_GENERATOR");
+        String cap = placePhysical(helper, storage, dim, 3, 1, "LARGE_CAPACITOR");
+        String oscillator = placePhysical(helper, storage, dim, 4, 1, "QUIRP_OSCILLATOR");
+        String overloader = placePhysical(helper, storage, dim, 5, 1, "ZOT_OVERLOADER");
+
+        var fuel = new com.slimefun.fabric.electric.MachineContainer(storage, gen);
+        fuel.setItem(0, new ItemStack(Items.COAL));
+        com.slimefun.fabric.electric.Electric.tick(server);
+        int generated = com.slimefun.fabric.electric.Electric.generator("COAL_GENERATOR").production();
+        helper.assertTrue(generated > 0 && storage.charge(oscillator) + storage.charge(overloader) == generated,
+                "idle consumers outside the End must bank even partial generator output");
+        helper.assertTrue(storage.charge(cap) == 0, "partial generation should go to consumers before the capacitor");
+
+        storage.setCharge(cap, 3000);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(storage.charge(oscillator) == 512, "oscillator must cap its local buffer at 512 J");
+        helper.assertTrue(storage.charge(overloader) == 2048, "overloader must cap its local buffer at 2048 J");
+        helper.assertTrue(storage.charge(cap) == 3000 + generated * 2 - 512 - 2048,
+                "any power not stored by the two consumers must remain in the shared capacitor");
         helper.succeed();
     }
 
@@ -6163,6 +8833,144 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest(maxTicks = 40)
+    public void supremeGeneratorsUseAnimalsWithinTheirTierRange(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos relative = new BlockPos(2, 2, 2);
+        BlockPos pos = helper.absolutePos(relative);
+        String key = Electric.posKey(level.dimension().identifier().toString(), pos);
+        String[] tiers = {"SUPREME_GENERATOR_MOB_BASIC", "SUPREME_GENERATOR_MOB_MEDIUM",
+                "SUPREME_GENERATOR_MOB_ADVANCED"};
+        int[] production = {50, 200, 800};
+        int[] buffers = {1000, 4000, 16000};
+        var fuel = new net.minecraft.nbt.ListTag();
+        fuel.add(Electric.encodeStack(new ItemStack(Items.LAVA_BUCKET)));
+        storage.machineState(key).put("in", fuel);
+        storage.machineState(key).putInt("fuelLeft", 5);
+        var chicken = helper.spawn(EntityTypes.CHICKEN, relative.east());
+        var cow = helper.spawn(EntityTypes.COW, relative.east());
+        var sheep = helper.spawn(EntityTypes.SHEEP, relative.east());
+        var pig = helper.spawn(EntityTypes.PIG, relative.east());
+        try {
+            for (int i = 0; i < tiers.length; i++) {
+                String id = tiers[i];
+                int range = 3 * (i + 1);
+                storage.setCharge(key, buffers[i]);
+                helper.assertTrue(Electric.generator(id).capacity() == buffers[i], id + " buffer differs");
+                cow.setPos(pos.getX(), pos.getY() - range, pos.getZ() + 1);
+                sheep.setPos(pos.getX(), pos.getY() - range, pos.getZ() + 1);
+                pig.setPos(pos.getX(), pos.getY() - range, pos.getZ() + 1);
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, id) == 0,
+                        id + " must reject chickens and animals outside the spherical range");
+                var animal = switch (i) {
+                    case 0 -> cow;
+                    case 1 -> sheep;
+                    default -> pig;
+                };
+                animal.setPos(pos.getX(), pos.getY() - range, pos.getZ());
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, id) == production[i],
+                        id + " must generate at the inclusive range limit, even with a full buffer");
+            }
+            var mooshroom = helper.spawn(EntityTypes.MOOSHROOM, relative.east());
+            try {
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, tiers[0]) == production[0],
+                        "mooshrooms are cows in the upstream Bukkit API");
+            } finally {
+                mooshroom.discard();
+            }
+            helper.assertTrue(storage.machineState(key).getIntOr("fuelLeft", 0) == 5
+                            && ItemStack.matches(Electric.decodeStack(
+                                    storage.machineState(key).getListOrEmpty("in").getCompoundOrEmpty(0)),
+                                    new ItemStack(Items.LAVA_BUCKET)),
+                    "passive generators must neither run nor consume legacy fuel");
+        } finally {
+            chicken.discard();
+            cow.discard();
+            sheep.discard();
+            pig.discard();
+            storage.clearMachineState(key);
+            storage.clearCharge(key);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void supremeEnvironmentalGeneratorsUseTheirUpstreamConditions(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        String key = Electric.posKey(level.dimension().identifier().toString(), pos);
+        String[] tiers = {"BASIC_", ""};
+        for (String tier : tiers) {
+            var fire = "SUPREME_" + tier + "IGNIS_GENERATOR";
+            var water = "SUPREME_" + tier + "AQUA_GENERATOR";
+            var wind = "SUPREME_" + tier + "VENTUS_GENERATOR";
+            int rate = tier.isEmpty() ? 25000 : 2500;
+            level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, fire) == 0, fire + " needs heat below");
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, water) == 0, water + " needs water below");
+            level.setBlockAndUpdate(pos.below(), (tier.isEmpty() ? Blocks.WATER_CAULDRON : Blocks.WATER)
+                    .defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, water) == rate, water + " should generate");
+            level.setBlockAndUpdate(pos.below(), (tier.isEmpty() ? Blocks.SOUL_CAMPFIRE : Blocks.LAVA)
+                    .defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, fire) == rate, fire + " should generate");
+            level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+            for (int i = 0; i < 600; i++) {
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, fire) == rate,
+                        fire + " must retain a positive check for 600 calls");
+                Electric.tickGenerator(storage, level, key, water);
+            }
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, fire) == 0,
+                    fire + " must recheck after the positive cache expires");
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, water) == 0,
+                    water + " must recheck after the positive cache expires");
+
+            level.setBlockAndUpdate(pos.north(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos.south(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos.west(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos.east(), Blocks.CAVE_AIR.defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, wind) == 0,
+                    wind + " must require normal air at a side");
+            var end = level.getServer().getLevel(Level.END);
+            helper.assertTrue(end != null && Electric.tickGenerator(storage, end, key, wind) == 0,
+                    wind + " cannot generate in the End");
+            level.setBlockAndUpdate(pos.east(), Blocks.AIR.defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, wind) == rate,
+                    wind + " should generate with one open side");
+        }
+
+        helper.assertTrue(Electric.tickGenerator(storage, level, key, "SUPREME_THORNIUM_GENERATOR") == 1_000_000,
+                "Thornium must generate without fuel or an environmental condition");
+        helper.assertTrue(Electric.tickGenerator(storage, level, key, "SUPREME_SUPREME_GENERATOR") == 2_000_000,
+                "Supreme must generate without fuel or an environmental condition");
+
+        BlockPos skyProbe = pos.above();
+        BlockPos darkProbe = pos.west().above();
+        level.setBlockAndUpdate(skyProbe, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(darkProbe, Blocks.STONE.defaultBlockState());
+        helper.succeedWhen(() -> {
+            helper.assertTrue(level.getBrightness(LightLayer.SKY, skyProbe) == 15
+                            && level.getBrightness(LightLayer.SKY, darkProbe) < 15,
+                    "test needs open and blocked raw skylight probes");
+            String darkKey = Electric.posKey(level.dimension().identifier().toString(), pos.west());
+            for (String tier : tiers) {
+                var lux = "SUPREME_" + tier + "LUX_GENERATOR";
+                var lumium = "SUPREME_" + tier + "LUMIUM_GENERATOR";
+                helper.assertTrue(Electric.tickGenerator(storage, level, darkKey, lux) == 0,
+                        lux + " must not generate when skylight is blocked");
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, lumium) == 0,
+                        lumium + " must not generate in open skylight");
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, lux) == (tier.isEmpty() ? 25000 : 2500),
+                        lux + " should generate in full raw skylight");
+                helper.assertTrue(Electric.tickGenerator(storage, level, darkKey, lumium)
+                                == (tier.isEmpty() ? 75000 : 5000),
+                        lumium + " should generate when skylight is blocked");
+            }
+        });
+    }
 
     @GameTest(maxTicks = 60)
     public void privateStorageSafeOwnerLock(GameTestHelper helper) {
@@ -8481,6 +11289,10 @@ public final class SlimefunGameTest {
         helper.assertTrue(com.slimefun.fabric.GalactifunSpace.oxygenSealedAt(server, dim,
                         sealerAbs.getX(), sealerAbs.getY(), sealerAbs.getZ()),
                 "charged sealer in range must seal");
+        BlockPos outside = sealerAbs.offset(1001, 0, 0);
+        helper.assertTrue(!GalactifunSpace.oxygenSealedAt(server, dim, outside.getX(), outside.getY(), outside.getZ())
+                        && GalactifunSpace.oxygenSealedAdjacentTo(server, dim, outside),
+                "a sealed neighbor must count even if the machine itself is outside the sealed region");
         st.removeBlock(dim, sealerAbs.getX(), sealerAbs.getY(), sealerAbs.getZ());
 
         // Part C: filler in a non-oxygen world fills +1 per tick
@@ -9018,6 +11830,7 @@ public final class SlimefunGameTest {
         dispenser.setItem(1, new ItemStack(Items.EGG));
         dispenser.setItem(2, new ItemStack(Items.SUGAR));
         dispenser.setItem(3, new ItemStack(Items.MILK_BUCKET));
+        dispenser.getItem(3).setCount(2);
         dispenser.setItem(4, SlimefunItems.stack("WHEAT_FLOUR"));
 
         BlockPos absTrapdoor = helper.absolutePos(new BlockPos(1, 3, 1));
@@ -9038,8 +11851,112 @@ public final class SlimefunGameTest {
         helper.assertTrue(
                 dispenser.getItem(3).is(Items.BUCKET),
                 "the milk bucket should become an empty bucket, got " + dispenser.getItem(3));
+        helper.assertTrue(dispenser.getItem(3).getCount() == 1, "stacked milk should still leave just one bucket");
         helper.assertTrue(dispenser.getItem(0).isEmpty(), "the grape should be consumed");
         helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void exoticKitchenCooksDrinksWhenSneakingWithMainHand(GameTestHelper helper) {
+        BlockPos trigger = buildExoticKitchenFacingNorth(helper);
+        var dispenser = helper.getBlockEntity(trigger.below(), DispenserBlockEntity.class);
+        var furnace = helper.getBlockEntity(trigger.below().north(),
+                net.minecraft.world.level.block.entity.FurnaceBlockEntity.class);
+        dispenser.setItem(0, SlimefunItems.stack("CHOCOLATE_BAR"));
+        dispenser.setItem(1, SlimefunItems.stack("HEAVY_CREAM"));
+
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setShiftKeyDown(true);
+        useExoticKitchen(helper, player, trigger, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(furnace.getItem(2).isEmpty() && !dispenser.getItem(0).isEmpty(),
+                "Kitchen research should be required even when sneaking");
+        Researches.unlockAll(player);
+        useExoticKitchen(helper, player, trigger, net.minecraft.world.InteractionHand.OFF_HAND);
+        helper.assertTrue(furnace.getItem(2).isEmpty() && !dispenser.getItem(0).isEmpty(),
+                "off-hand activation should not cook the drink");
+        useExoticKitchen(helper, player, trigger, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue("HOT_CHOCOLATE".equals(SlimefunItems.idOf(furnace.getItem(2))),
+                "sneaking main-hand activation should cook hot chocolate into the furnace");
+        helper.assertTrue(dispenser.getItem(0).isEmpty() && dispenser.getItem(1).isEmpty(),
+                "both drink ingredients should be consumed");
+        for (String id : List.of("SWEETENED_TEA", "HOT_CHOCOLATE", "PINACOLADA")) {
+            List<String> types = SlimefunRecipes.allGrid().stream()
+                    .filter(recipe -> id.equals(recipe.out().sfId()))
+                    .map(SlimefunRecipes.GridRecipe::type).toList();
+            helper.assertTrue(types.equals(List.of("KITCHEN")), id + " should be a Kitchen-only recipe");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void exoticKitchenMatchesItemTypeMetadataAndOutputAmount(GameTestHelper helper) {
+        BlockPos trigger = buildExoticKitchenFacingNorth(helper);
+        var dispenser = helper.getBlockEntity(trigger.below(), DispenserBlockEntity.class);
+        var furnace = helper.getBlockEntity(trigger.below().north(),
+                net.minecraft.world.level.block.entity.FurnaceBlockEntity.class);
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+
+        ItemStack namedPorkchop = new ItemStack(Items.COOKED_PORKCHOP);
+        namedPorkchop.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("Named porkchop"));
+        dispenser.setItem(0, namedPorkchop);
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).isEmpty() && !dispenser.getItem(0).isEmpty(),
+                "custom metadata should not match a plain vanilla ingredient");
+
+        dispenser.setItem(0, new ItemStack(Items.COOKED_PORKCHOP, 2));
+        ItemStack bacon = SlimefunItems.stack("BACON");
+        furnace.setItem(2, bacon.copy());
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).getCount() == 1 && dispenser.getItem(0).getCount() == 2,
+                "one bacon should not accept a batch of three");
+
+        ItemStack wrongBase = new ItemStack(Items.STICK, 3);
+        wrongBase.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                bacon.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA));
+        furnace.setItem(2, wrongBase);
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).is(Items.STICK) && furnace.getItem(2).getCount() == 3
+                        && dispenser.getItem(0).getCount() == 2,
+                "an output with the same Slimefun ID but a different base item should not merge");
+
+        ItemStack renamedBacon = bacon.copyWithCount(3);
+        renamedBacon.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("Breakfast"));
+        furnace.setItem(2, renamedBacon);
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).getCount() == 6
+                        && furnace.getItem(2).getHoverName().getString().equals("Breakfast")
+                        && dispenser.getItem(0).getCount() == 1,
+                "three matching bacon should merge with the new batch without losing existing metadata");
+        helper.succeed();
+    }
+
+    private static BlockPos buildExoticKitchenFacingNorth(GameTestHelper helper) {
+        BlockPos trigger = new BlockPos(1, 3, 1);
+        helper.setBlock(trigger.above().north(), Blocks.BRICK_STAIRS);
+        helper.setBlock(trigger.above(), Blocks.BRICK_STAIRS);
+        helper.setBlock(trigger.above().south(), Blocks.BRICKS);
+        helper.setBlock(trigger.north(), Blocks.STONE_PRESSURE_PLATE);
+        helper.setBlock(trigger, Blocks.IRON_TRAPDOOR);
+        helper.setBlock(trigger.south(), Blocks.BOOKSHELF);
+        helper.setBlock(trigger.below().north(), Blocks.FURNACE);
+        helper.setBlock(trigger.below(), Blocks.DISPENSER);
+        helper.setBlock(trigger.below().south(), Blocks.CRAFTING_TABLE);
+        return trigger;
+    }
+
+    private static void useExoticKitchen(GameTestHelper helper, Player player,
+            BlockPos trigger, net.minecraft.world.InteractionHand hand) {
+        BlockPos pos = helper.absolutePos(trigger);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, helper.getLevel(), hand, hit);
     }
 
     /**
@@ -9222,6 +12139,209 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 80)
+    public void crystamaeChroniclerUsesEffectiveTierAndCompletesStories(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(pos, Blocks.COBBLED_DEEPSLATE_SLAB.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, pos, "CRY_CHRONICLER_PANEL_1", player.getUUID());
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        var useBlock = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker();
+
+        ItemStack pickaxe = new ItemStack(Items.STONE_PICKAXE);
+        helper.assertTrue(CrystamaeMachines.canBeStoried(pickaxe, 2),
+                "default durability and enchantment components should not disqualify a vanilla pickaxe");
+        pickaxe.setDamageValue(1);
+        helper.assertTrue(!CrystamaeMachines.canBeStoried(pickaxe, 2),
+                "a damaged pickaxe should be ineligible");
+
+        player.setItemInHand(hand, new ItemStack(Items.DIAMOND_BLOCK));
+        helper.assertTrue(useBlock.interact(player, level, hand, hit)
+                        == net.minecraft.world.InteractionResult.FAIL
+                        && player.getMainHandItem().is(Items.DIAMOND_BLOCK),
+                "a tier-1 panel should reject a tier-4 block without taking it");
+
+        player.setItemInHand(hand, new ItemStack(Items.ARMOR_STAND));
+        helper.assertTrue(useBlock.interact(player, level, hand, hit).consumesAction()
+                        && player.getMainHandItem().isEmpty(),
+                "a tier-1 panel should accept a tier-2 armor stand");
+        for (int i = 0; i < 600; i++) {
+            CrystamaeMachines.processChronicler(level, pos, 1);
+        }
+        useBlock.interact(player, level, hand, hit);
+
+        ItemStack storied = ItemStack.EMPTY;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack candidate = player.getInventory().getItem(slot);
+            if (CrystamaeMachines.isStoried(candidate)) {
+                storied = candidate;
+                break;
+            }
+        }
+        helper.assertTrue(CrystamaeMachines.isFullyStoried(storied),
+                "the panel should return a fully storied armor stand");
+        helper.assertTrue(storied.getHoverName().getString().equals("Storied Armor Stand"),
+                "storied state should be visible in the name");
+        var lore = storied.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                net.minecraft.world.item.component.ItemLore.EMPTY).lines();
+        int chronicled = CrystamaeMachines.visibleStoryCount(storied);
+        helper.assertTrue((chronicled == 2 || chronicled == 3) && lore.stream().anyMatch(line ->
+                        line.getString().equals("Chronicled: " + chronicled + " / " + chronicled)),
+                "the completed count should be visible and exclude the unique story");
+        helper.assertTrue(lore.stream().anyMatch(line -> line.getString().contains("[UNIQUE] Boiling Resentment")),
+                "completion should award the armor stand's unique story");
+        helper.assertTrue(CrystamaeMachines.storiesUnlocked(level, player.getUUID()) > 0,
+                "completion should credit the panel owner");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void crystamaeChroniclerTierFivePicksUpAndEjectsBelow(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var center = net.minecraft.world.phys.Vec3.atCenterOf(pos);
+        var below = new net.minecraft.world.phys.AABB(pos.below());
+        var nearby = new net.minecraft.world.phys.AABB(pos).inflate(1.0);
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, nearby).isEmpty(),
+                "an empty tier-5 panel should not produce an item");
+
+        ItemStack finished = new ItemStack(Items.STONE, 2);
+        CrystamaeMachines.makeStoried(finished, level);
+        while (CrystamaeMachines.addNextStory(finished, level)) {
+        }
+        var drop = new net.minecraft.world.entity.item.ItemEntity(level, center.x, center.y, center.z, finished);
+        level.addFreshEntity(drop);
+        CrystamaeMachines.processChronicler(level, pos, 4);
+        helper.assertTrue(drop.getItem().getCount() == 2, "tier 4 should not pick up dropped items");
+
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        helper.assertTrue(drop.isAlive() && drop.getItem().getCount() == 1,
+                "tier 5 should take exactly one item from a drop");
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        var outputs = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, below);
+        helper.assertTrue(outputs.size() == 1 && outputs.getFirst().getItem().getCount() == 1
+                        && CrystamaeMachines.isFullyStoried(outputs.getFirst().getItem()),
+                "the finished item should be ejected below the panel");
+        drop.discard();
+
+        ItemStack named = new ItemStack(Items.STONE);
+        named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("Not for stories"));
+        var invalid = new net.minecraft.world.entity.item.ItemEntity(level, center.x, center.y, center.z, named);
+        level.addFreshEntity(invalid);
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        helper.assertTrue(!invalid.isAlive(), "the panel should take the drop before checking eligibility");
+        var rules = level.getGameRules();
+        var blockDrops = net.minecraft.world.level.gamerules.GameRules.BLOCK_DROPS;
+        boolean previous = rules.get(blockDrops);
+        try {
+            rules.set(blockDrops, false, level.getServer());
+            CrystamaeMachines.processChronicler(level, pos, 5);
+        } finally {
+            rules.set(blockDrops, previous, level.getServer());
+        }
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, nearby)
+                        .stream().anyMatch(entity -> entity.getItem().getHoverName().getString().equals("Not for stories")
+                                && !CrystamaeMachines.isStoried(entity.getItem())),
+                "an ineligible drop should be returned unchanged even with block drops disabled");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void crystamaeChroniclerPicksUpItemsOnTopSlab(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos support = pos.west();
+        level.setBlockAndUpdate(support, Blocks.STONE.defaultBlockState());
+        ItemStack panel = SlimefunItems.stack("CRY_CHRONICLER_PANEL_5");
+        player.setItemInHand(hand, panel);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                new net.minecraft.world.phys.Vec3(pos.getX(), pos.getY() + 0.75, pos.getZ() + 0.5),
+                net.minecraft.core.Direction.EAST, support, false);
+        var placement = new net.minecraft.world.item.context.BlockPlaceContext(player, hand, panel, hit);
+        helper.assertTrue(((net.minecraft.world.item.BlockItem) panel.getItem()).place(placement).consumesAction(),
+                "the tier-5 panel should place on the upper half of the support");
+        var state = level.getBlockState(pos);
+        var slabType = net.minecraft.world.level.block.SlabBlock.TYPE;
+        helper.assertTrue("CRY_CHRONICLER_PANEL_5".equals(SlimefunBlocks.idAt(level, pos))
+                        && state.hasProperty(slabType)
+                        && state.getValue(slabType) == net.minecraft.world.level.block.state.properties.SlabType.TOP,
+                "the placement should register a top-slab Chronicler Panel");
+
+        var drop = new net.minecraft.world.entity.item.ItemEntity(
+                level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(Items.STONE));
+        level.addFreshEntity(drop);
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        helper.assertTrue(!drop.isAlive(), "tier 5 should pick up an item resting on a top slab");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void crystamaeChroniclingProgressSurvivesStoryExtraction(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var level = helper.getLevel();
+        BlockPos altar = helper.absolutePos(new BlockPos(4, 2, 4));
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = level.dimension().identifier() + ";" + altar.getX() + ";" + altar.getY() + ";" + altar.getZ();
+        for (BlockPos base : BlockPos.betweenClosed(altar.offset(-3, -1, -3), altar.offset(3, -1, 3))) {
+            level.setBlockAndUpdate(base, Blocks.STONE.defaultBlockState());
+        }
+        ItemStack storied = new ItemStack(Items.STONE);
+        CrystamaeMachines.makeStoried(storied, level);
+        while (CrystamaeMachines.addNextStory(storied, level)) {
+        }
+        int chronicled = CrystamaeMachines.visibleStoryCount(storied);
+        player.setItemInHand(hand, storied);
+        helper.assertTrue(CrystamaeMachines.interactAltar(player, level, altar, 1).consumesAction(),
+                "a fully chronicled item should enter the altar");
+
+        boolean extracted = false;
+        for (int i = 0; i < 250 && !extracted; i++) {
+            CrystamaeMachines.processAltar(level, storage, key, altar, 1);
+            for (BlockPos pos : BlockPos.betweenClosed(altar.offset(-3, 0, -3), altar.offset(3, 0, 3))) {
+                if (level.getBlockState(pos).is(Blocks.SMALL_AMETHYST_BUD)) {
+                    extracted = true;
+                    break;
+                }
+            }
+        }
+        helper.assertTrue(extracted, "the altar should extract one regular story into a bud");
+        CrystamaeMachines.interactAltar(player, level, altar, 1);
+        ItemStack remaining = ItemStack.EMPTY;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack candidate = player.getInventory().getItem(slot);
+            if (CrystamaeMachines.isStoried(candidate)) {
+                remaining = candidate;
+                break;
+            }
+        }
+        helper.assertTrue(CrystamaeMachines.visibleStoryCount(remaining) == chronicled - 1
+                        && CrystamaeMachines.hasVisibleUniqueStory(remaining),
+                "only the extracted story should disappear from the item");
+        helper.assertTrue(CrystamaeMachines.isFullyStoried(remaining)
+                        && !CrystamaeMachines.addNextStory(remaining, level),
+                "extracting a story should not reopen a chronicling slot");
+        var lore = remaining.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                net.minecraft.world.item.component.ItemLore.EMPTY).lines();
+        helper.assertTrue(lore.stream().anyMatch(line ->
+                        line.getString().equals("Chronicled: " + chronicled + " / " + chronicled))
+                        && remaining.getOrDefault(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE,
+                                false),
+                "the chronicled count and completion glint should survive extraction");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 40)
     public void zzzzCrystamaeLiquefactionBasinCraftsPolychromaticCrystal(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -9343,6 +12463,257 @@ public final class SlimefunGameTest {
         String key = dim + ";" + finalPos.getX() + ";" + finalPos.getY() + ";" + finalPos.getZ();
         long t = storage.machineState("plant:" + key).getLongOr("t", -1);
         helper.assertTrue(t == 1L, "wild bush must spawn ripe (t=1), got " + t);
+        helper.succeed();
+    }
+
+    /** Regulator, charged capacitor and a backpack machine in a row; returns {capacitor, machine}. */
+    private static String[] backpackMachine(GameTestHelper helper, SlimefunStorage st, String id) {
+        String dim = helper.getLevel().dimension().identifier().toString();
+        placePhysical(helper, st, dim, 1, 1, "ENERGY_REGULATOR");
+        String cap = placePhysical(helper, st, dim, 2, 1, "SMALL_CAPACITOR");
+        String machine = placePhysical(helper, st, dim, 3, 1, id);
+        st.clearMachineState(machine);
+        st.clearCharge(machine);
+        st.setCharge(cap, 128);
+        return new String[] {cap, machine};
+    }
+
+    private static ItemStack machineStack(SlimefunStorage st, String machine, String list, int slot) {
+        var items = st.machineState(machine).getListOrEmpty(list);
+        return slot < items.size()
+                ? com.slimefun.fabric.electric.Electric.decodeStack(items.getCompoundOrEmpty(slot))
+                : ItemStack.EMPTY;
+    }
+
+    private static void setMachineStack(SlimefunStorage st, String machine, String list, int slot,
+            ItemStack stack) {
+        var state = st.machineState(machine);
+        var items = state.getListOrEmpty(list);
+        com.slimefun.fabric.electric.Electric.writeSlot(items, slot, stack);
+        state.put(list, items);
+    }
+
+    private static int backpackEnergy(SlimefunStorage st, String[] net) {
+        return st.charge(net[0]) + st.charge(net[1]);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void backpackLoaderFillsBoundBackpackAndEjectsItWhenFull(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        String[] net = backpackMachine(helper, st, "BACKPACK_LOADER");
+        ItemStack backpack = SlimefunItems.stack("SMALL_BACKPACK");
+        var contents = com.slimefun.fabric.item.Backpacks.storage(player, backpack);
+        for (int i = 2; i < contents.getContainerSize(); i++) {
+            contents.setItem(i, new ItemStack(Items.STONE));
+        }
+        com.slimefun.fabric.item.Backpacks.saveBackpack(player, backpack, contents);
+        setMachineStack(st, net[1], "in", 0, new ItemStack(Items.SHULKER_BOX));
+        setMachineStack(st, net[1], "in", 1, backpack.copy());
+        setMachineStack(st, net[1], "in", 2, new ItemStack(Items.DIRT, 64));
+        setMachineStack(st, net[1], "in", 13, new ItemStack(Items.COBBLESTONE, 5));
+        setMachineStack(st, net[1], "in", 7, new ItemStack(Items.SAND, 3));
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "backpack", 0).is(backpack.getItem()),
+                "loader must move the backpack into its backpack slot");
+        helper.assertTrue(backpackEnergy(st, net) == 128, "moving the backpack is free");
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        var loaded = com.slimefun.fabric.item.Backpacks.storage(player, backpack);
+        helper.assertTrue(loaded.getItem(0).is(Items.DIRT) && loaded.getItem(0).getCount() == 64,
+                "first stack loaded whole, got " + loaded.getItem(0));
+        helper.assertTrue(loaded.getItem(1).is(Items.SAND) && loaded.getItem(1).getCount() == 3,
+                "one stack per tick in slot order, got " + loaded.getItem(1));
+        helper.assertTrue(backpackEnergy(st, net) == 96, "16 J per stack, left " + backpackEnergy(st, net));
+        helper.assertTrue(machineStack(st, net[1], "in", 2).isEmpty(), "loaded input must be consumed");
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 0).is(backpack.getItem())
+                && machineStack(st, net[1], "backpack", 0).isEmpty(), "full backpack must be ejected");
+        helper.assertTrue(machineStack(st, net[1], "in", 13).getCount() == 5, "overflow item stays");
+        helper.assertTrue(machineStack(st, net[1], "in", 0).is(Items.SHULKER_BOX), "shulker boxes stay");
+        helper.assertTrue(backpackEnergy(st, net) == 96, "ejecting is free");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void backpackLoaderRejectsUnboundBackpackAndNeedsEnergy(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String[] net = backpackMachine(helper, st, "BACKPACK_LOADER");
+        setMachineStack(st, net[1], "in", 4, SlimefunItems.stack("SMALL_BACKPACK"));
+        st.setCharge(net[0], 15);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(!machineStack(st, net[1], "in", 4).isEmpty(), "15 J must not operate the loader");
+        st.setCharge(net[0], 128);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue("SMALL_BACKPACK".equals(SlimefunItems.idOf(machineStack(st, net[1], "out", 0))),
+                "a never-opened backpack must be rejected to the output");
+        helper.assertTrue(machineStack(st, net[1], "in", 4).isEmpty(), "rejected backpack leaves the input");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void backpackUnloaderEmptiesBackpackOneStackPerTick(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        String[] net = backpackMachine(helper, st, "BACKPACK_UNLOADER");
+        ItemStack backpack = SlimefunItems.stack("SMALL_BACKPACK");
+        var contents = com.slimefun.fabric.item.Backpacks.storage(player, backpack);
+        contents.setItem(2, new ItemStack(Items.DIRT, 64));
+        contents.setItem(8, new ItemStack(Items.SAND, 3));
+        com.slimefun.fabric.item.Backpacks.saveBackpack(player, backpack, contents);
+        setMachineStack(st, net[1], "in", 0, backpack.copy());
+        for (int i = 0; i < 14; i++) {
+            setMachineStack(st, net[1], "out", i, new ItemStack(Items.STONE, 64));
+        }
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(com.slimefun.fabric.item.Backpacks.storage(player, backpack).getItem(2).getCount() == 64,
+                "unloader must wait while every output is occupied");
+
+        setMachineStack(st, net[1], "out", 12, ItemStack.EMPTY);
+        setMachineStack(st, net[1], "out", 13, ItemStack.EMPTY);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 12).is(Items.DIRT)
+                && machineStack(st, net[1], "out", 13).isEmpty(), "one stack per tick");
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 13).is(Items.SAND), "second stack unloaded");
+        helper.assertTrue(com.slimefun.fabric.item.Backpacks.storage(player, backpack).isEmpty(),
+                "backpack must be empty");
+        helper.assertTrue(backpackEnergy(st, net) == 96, "16 J per stack, left " + backpackEnergy(st, net));
+
+        setMachineStack(st, net[1], "out", 0, ItemStack.EMPTY);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue("SMALL_BACKPACK".equals(SlimefunItems.idOf(machineStack(st, net[1], "out", 0)))
+                && machineStack(st, net[1], "in", 0).isEmpty(), "empty backpack must be ejected");
+
+        setMachineStack(st, net[1], "out", 0, ItemStack.EMPTY);
+        setMachineStack(st, net[1], "in", 0, new ItemStack(Items.APPLE, 2));
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 0).is(Items.APPLE), "non-backpacks are rejected");
+        helper.assertTrue(backpackEnergy(st, net) == 96, "rejections are free");
+        helper.succeed();
+    }
+
+    /** Machine edits would be overwritten when the viewer closes the backpack. */
+    @GameTest(maxTicks = 40)
+    public void backpackMachinesLeaveOpenBackpacksAlone(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        String[] net = backpackMachine(helper, st, "BACKPACK_UNLOADER");
+        ItemStack backpack = SlimefunItems.stack("SMALL_BACKPACK");
+        var contents = com.slimefun.fabric.item.Backpacks.storage(player, backpack);
+        contents.setItem(0, new ItemStack(Items.DIAMOND));
+        com.slimefun.fabric.item.Backpacks.saveBackpack(player, backpack, contents);
+        com.slimefun.fabric.item.Backpacks.open(player, backpack);
+        setMachineStack(st, net[1], "in", 0, backpack.copy());
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 0).isEmpty(), "open backpack must not be unloaded");
+        player.closeContainer();
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 0).is(Items.DIAMOND), "unloads once closed");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void backpackMachineMenusAndAutomationUseUpstreamSlots(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        String[] net = backpackMachine(helper, st, "BACKPACK_LOADER");
+        setMachineStack(st, net[1], "backpack", 0, SlimefunItems.stack("SMALL_BACKPACK"));
+        setMachineStack(st, net[1], "in", 10, new ItemStack(Items.DIRT));
+        com.slimefun.fabric.electric.MachineMenu.open(player, net[1], "Backpack Loader");
+        var menu = player.containerMenu;
+        helper.assertTrue(menu.getSlot(22).getItem().is(Items.DIRT), "slot 22 is a loader input");
+        helper.assertTrue("SMALL_BACKPACK".equals(SlimefunItems.idOf(menu.getSlot(45).getItem())),
+                "slot 45 holds the backpack");
+        helper.assertTrue(menu.getSlot(30).getItem().is(Items.STAINED_GLASS_PANE.cyan())
+                && !menu.getSlot(30).mayPickup(player), "slot 30 is border, not a coolant port");
+        player.closeContainer();
+        var automation = new com.slimefun.fabric.electric.MachineContainer(st, net[1]);
+        helper.assertTrue(automation.getContainerSize() == 15, "14 inputs + 1 output, got "
+                + automation.getContainerSize());
+
+        String[] unloader = backpackMachine(helper, st, "BACKPACK_UNLOADER");
+        setMachineStack(st, unloader[1], "out", 13, new ItemStack(Items.SAND));
+        com.slimefun.fabric.electric.MachineMenu.open(player, unloader[1], "Backpack Unloader");
+        helper.assertTrue(player.containerMenu.getSlot(43).getItem().is(Items.SAND), "slot 43 is an output");
+        player.closeContainer();
+        automation = new com.slimefun.fabric.electric.MachineContainer(st, unloader[1]);
+        helper.assertTrue(automation.getContainerSize() == 15 && automation.getItem(14).is(Items.SAND),
+                "1 input + 14 outputs");
+        helper.succeed();
+    }
+
+    /** SMG generators run on the 10-tick Slimefun ticker, once per tick: a
+     *  cobblestone generator (rate 4) emits every 5 Slimefun ticks. */
+    @GameTest(maxTicks = 220)
+    public void materialGeneratorRunsOnSlimefunTicks(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos floor = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        ItemStack generator = SlimefunItems.stack("SMG_GENERATOR_COBBLESTONE");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, generator);
+        player.setPos(floor.getX() + 0.5, floor.getY() + 1.0, floor.getZ() + 2.5);
+        player.gameMode.useItemOn(player, level, generator, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(floor),
+                        net.minecraft.core.Direction.UP, floor, false));
+        helper.assertTrue("SMG_GENERATOR_COBBLESTONE".equals(SlimefunBlocks.idAt(level, floor.above())),
+                "generator should be placed");
+        level.setBlockAndUpdate(floor.above(2), Blocks.CHEST.defaultBlockState());
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity)
+                level.getBlockEntity(floor.above(2));
+
+        List<Integer> outputs = new ArrayList<>();
+        helper.onEachTick(() -> {
+            if (chest.countItem(Items.COBBLESTONE) > outputs.size()) {
+                outputs.add(level.getServer().getTickCount());
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(outputs.size() >= 3, "waiting for three outputs, got " + outputs.size());
+            int first = outputs.get(1) - outputs.get(0);
+            int second = outputs.get(2) - outputs.get(1);
+            helper.assertTrue(first == 50 && second == 50,
+                    "expected one cobblestone per 50 ticks, got intervals " + first + ", " + second);
+        });
+    }
+
+    /** The multiblock guide entry is a dummy: it can neither be placed nor used. */
+    @GameTest(maxTicks = 20)
+    public void materialGeneratorMultiblockIsADummy(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos floor = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        ItemStack dummy = SlimefunItems.stack("SMG_GENERATOR_MULTIBLOCK");
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        player.setItemInHand(hand, dummy);
+        player.setPos(floor.getX() + 0.5, floor.getY() + 1.0, floor.getZ() + 2.5);
+
+        var onBlock = player.gameMode.useItemOn(player, level, dummy, hand,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(floor),
+                        net.minecraft.core.Direction.UP, floor, false));
+        helper.assertTrue(level.getBlockState(floor.above()).isAir(), "dummy must not be placed");
+        helper.assertTrue(dummy.getCount() == 1, "dummy must not be consumed");
+        helper.assertTrue(onBlock == net.minecraft.world.InteractionResult.FAIL,
+                "block click must be cancelled, got " + onBlock);
+        var inAir = player.gameMode.useItem(player, level, dummy, hand);
+        helper.assertTrue(inAir == net.minecraft.world.InteractionResult.FAIL,
+                "air click must be cancelled, got " + inAir);
         helper.succeed();
     }
 

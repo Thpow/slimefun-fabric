@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -124,6 +125,10 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 (entity, source, damage) -> !(entity instanceof ServerPlayer p
                         && source.is(net.minecraft.world.damagesource.DamageTypes.FALL) && wearingHat(p)));
         loadSettings();
+        FluffyMachinesTools.register();
+        var scythePhase = Identifier.fromNamespaceAndPath("slimefun", "fluffy_scythe");
+        UseBlockCallback.EVENT.addPhaseOrdering(scythePhase, Event.DEFAULT_PHASE);
+        UseBlockCallback.EVENT.register(scythePhase, FluffyMachinesMechanics::onScytheUse);
         UseBlockCallback.EVENT.register(FluffyMachinesMechanics::onUseBlock);
         // upstream wrenches trigger on left-click block too (any *_BLOCK action)
         net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
@@ -132,6 +137,7 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 return InteractionResult.PASS;
             }
             String heldId = SlimefunItems.idOf(sp.getMainHandItem());
+            updatePaxel(sp, heldId);
             if (heldId != null && heldId.endsWith("FLUFFY_WRENCH")) {
                 return wrench(sp, sl, new BlockHitResult(
                         net.minecraft.world.phys.Vec3.atCenterOf(pos), direction, pos, false), heldId);
@@ -321,6 +327,19 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 || com.slimefun.fabric.electric.Electric.capacitorCapacity(id) != null;
     }
 
+    private static InteractionResult onScytheUse(
+            net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.level.Level level,
+            net.minecraft.world.InteractionHand hand,
+            BlockHitResult hit) {
+        if (player instanceof ServerPlayer serverPlayer && hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                && "SCYTHE".equals(SlimefunItems.idOf(serverPlayer.getMainHandItem()))
+                && usable(serverPlayer, "SCYTHE")) {
+            return InteractionResult.FAIL;
+        }
+        return InteractionResult.PASS;
+    }
+
     private static InteractionResult onUseBlock(
             net.minecraft.world.entity.player.Player player,
             net.minecraft.world.level.Level level,
@@ -332,8 +351,12 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             return InteractionResult.PASS;
         }
 
+        String heldId = SlimefunItems.idOf(serverPlayer.getMainHandItem());
+        if ("UPGRADED_LUMBER_AXE".equals(heldId) && usable(serverPlayer, heldId)) {
+            FluffyMachinesTools.stripLogs(serverLevel, serverPlayer, hit.getBlockPos());
+        }
         // Watering Can works on vanilla blocks (water / plants / saplings).
-        if ("WATERING_CAN".equals(SlimefunItems.idOf(serverPlayer.getMainHandItem()))) {
+        if ("WATERING_CAN".equals(heldId)) {
             InteractionResult result = wateringCan(serverPlayer, serverLevel, hit);
             if (result != InteractionResult.PASS) {
                 return result;
@@ -414,10 +437,22 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         return InteractionResult.PASS;
     }
 
-    private static boolean usable(ServerPlayer player, String sfId) {
+    static boolean usable(ServerPlayer player, String sfId) {
         return Addons.isEnabled("fluffymachines")
                 && !SlimefunItems.disabledFor(player.level().getServer(), sfId)
                 && Researches.isUnlocked(player, sfId);
+    }
+
+    private static void updatePaxel(ServerPlayer player, String heldId) {
+        if (!"PAXEL".equals(heldId)) {
+            return;
+        }
+        var stack = player.getMainHandItem();
+        if (usable(player, heldId)) {
+            FluffyMachinesTools.configurePaxel(stack);
+        } else {
+            stack.set(DataComponents.TOOL, stack.getItem().components().get(DataComponents.TOOL));
+        }
     }
 
     // ---------------- warp pads (existing) ----------------
@@ -1352,6 +1387,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             net.minecraft.world.level.block.entity.BlockEntity blockEntity) {
         if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) {
             return true;
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+            updatePaxel(serverPlayer, SlimefunItems.idOf(serverPlayer.getMainHandItem()));
         }
         String id = SlimefunBlocks.idAt(level, pos);
         if (id == null || !Addons.isEnabled("fluffymachines")) {

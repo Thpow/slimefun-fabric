@@ -302,7 +302,7 @@ def casing_top(accent):
     d.point((13, 13), fill=accent + (255,))
     return img
 
-# ---- mass carrier generation: every plain-base electric machine gets a
+# ---- mass carrier generation: every note-block-based electric machine gets a
 # noteblock carrier state + per-family casing texture with tier pips ----
 import json as _json
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -327,14 +327,11 @@ def family_for(mid):
 INSTRUMENTS = ["harp","basedrum","snare","hat","bass","flute","bell","guitar",
                "chime","xylophone","iron_xylophone","cow_bell","didgeridoo","bit",
                "banjo","pling"]
-SKIP_BASES = {"PLAYER_HEAD", "PLAYER_WALL_HEAD"}
-
 machine_ids = []
 for section in ("machineConfig", "generators", "capacitors"):
     for mid in electric.get(section, {}):
         it = items_map.get(mid)
-        if not it: continue
-        if it.get("base") in SKIP_BASES: continue
+        if not it or it.get("base") != "NOTE_BLOCK": continue
         if mid not in machine_ids:
             machine_ids.append(mid)
 machine_ids.sort()
@@ -391,8 +388,8 @@ with open(REPO + "/tools/guitex/out/carrier_map.json", "w") as f:
     json.dump(carrier_map, f, indent=1)
 print("carriers:", len(carrier_map), "machines")
 
-# note_block blockstate override: vanilla catch-all + specific carrier states
-nb = {"variants": {"": {"model": "minecraft:block/note_block"}}}
+# Override only carrier states; all other states use the underlying vanilla pack.
+nb = {"variants": {}}
 for sfid, (accent, kind, inst, note) in BLOCK_SPECS.items():
     key = "instrument=%s,note=%d,powered=false" % (inst, note)
     nb["variants"][key] = {"model": "slimefun:block/%s" % sfid}

@@ -1,11 +1,18 @@
 {
  "type": "minecraft:overworld",
  "generator": {
-  "type": "minecraft:noise",
+  "type": "slimefun:galactifun",
+  "world": "titan",
   "biome_source": {
-   "type": "minecraft:fixed",
-   "biome": "minecraft:desert"
-  },
-  "settings": "slimefun:titan"
+   "type": "slimefun:titan_climate",
+   "biomes": [
+    "minecraft:forest",
+    "minecraft:snowy_taiga",
+    "minecraft:desert",
+    "minecraft:ice_spikes",
+    "minecraft:dark_forest",
+    "minecraft:birch_forest"
+   ]
+  }
  }
 }
