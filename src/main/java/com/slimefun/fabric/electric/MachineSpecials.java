@@ -1,10 +1,12 @@
 package com.slimefun.fabric.electric;
 
+import com.slimefun.fabric.Addons;
 import com.slimefun.fabric.GalactifunMechanics;
 import com.slimefun.fabric.GalactifunSpace;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.SupremeMobTechCards;
+import com.slimefun.fabric.WarfareMachines;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import com.slimefun.fabric.gps.GeoResources;
@@ -187,7 +189,8 @@ public final class MachineSpecials {
             // SlimefunWarfare IonExchangeSeparator: consumes monazite, outputs one
             // weighted-random rare-earth ingot. Upstream Operation.getTotalTicks() = 60*5*2
             // = 600 slimefun ticks (5 minutes); addProgress(1) per tick.
-            case "IonExchangeSeparator" -> runTimedTicks(state, 600, () -> ionSeparate(state));
+            case "IonExchangeSeparator" -> WarfareMachines.tickIonExchangeSeparator(
+                    storage, state, level.getRandom());
             case "SingularityConstructor" -> singularityConstruct(state, id);
             // InfinityExpansion MaterialGenerator.process: every slimefun tick pushes
             // speed items of the material into the output when they fit (energy cost
@@ -2190,14 +2193,6 @@ public final class MachineSpecials {
         return room >= stack.getCount();
     }
 
-    private static boolean ionSeparate(CompoundTag state) {
-        if (!takeOneOf(state, "MONAZITE")) return false;
-        String[] results = {"HOLMIUM_INGOT", "ERBIUM_INGOT", "YTTERBIUM_INGOT"};
-        String pick = results[new java.util.Random().nextInt(results.length)];
-        give(state, com.slimefun.fabric.SlimefunItems.stack(pick));
-        return true;
-    }
-
     // InfinityExpansion SingularityConstructor / InfinityConstructor (upstream-verified):
     // whitelisted input materials accumulate into a progress counter at machine speed
     // (1 item/tick for the constructor, 64/tick for the infinity constructor); at the
@@ -2363,6 +2358,15 @@ public final class MachineSpecials {
                 if (dx == 0 && dz == 0) continue;
                 BlockPos rel = p.offset(dx, 0, dz);
                 BlockState bs = level.getBlockState(rel);
+                if (bs.is(Blocks.CUT_COPPER_STAIRS.waxed().weathered())
+                        && Addons.isEnabled("slimefunwarfare")
+                        && com.slimefun.fabric.SlimefunBlocks.idAt(level, rel) == null) {
+                    String meteor = random.nextInt(100) < WarfareMachines.SEGGANESSON_CHANCE_PERCENT
+                            ? "SEGGANESSON_METEOR" : "OSMIUM_METEOR";
+                    WarfareMachines.placeMeteorBlock(level, rel, meteor);
+                    any = true;
+                    continue;
+                }
                 String blockId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(bs.getBlock()).getPath()
                         .toUpperCase();
                 java.util.List<Object[]> entries = ORECHID_ORES.get(blockId);
