@@ -86,7 +86,8 @@ final class PocketChickens {
             dna = ChickenGenetics.randomState();
         }
 
-        if (ChickenGenetics.learned(dna) && chicken.hasCustomName() && chicken.isCustomNameVisible()) {
+        if (GeneticChickengineering.settings().displayResourceInName()
+                && ChickenGenetics.learned(dna) && chicken.hasCustomName() && chicken.isCustomNameVisible()) {
             String replacement = "(" + ChickenGenetics.displayName(ChickenGenetics.typing(dna)) + ")";
             String stripped = chicken.getCustomName().getString().replace(replacement, "");
             if (stripped.isEmpty()) {
@@ -188,7 +189,7 @@ final class PocketChickens {
             chicken.setCustomNameVisible(snapshot.customNameVisible());
         }
 
-        if (ChickenGenetics.learned(snapshot.dna())) {
+        if (GeneticChickengineering.settings().displayResourceInName() && ChickenGenetics.learned(snapshot.dna())) {
             String base = snapshot.customName();
             if ((base == null || base.isEmpty()) && chicken.getCustomName() != null) {
                 base = chicken.getCustomName().getString();
