@@ -289,7 +289,7 @@ public final class GalactifunMechanics implements ModInitializer {
         return bounded;
     }
 
-    static int oxygenCapacity(ItemStack suit) {
+    public static int oxygenCapacity(ItemStack suit) {
         SuitSpec spec = suitSpec(suit);
         return spec == null ? 0 : spec.oxygenCapacity();
     }

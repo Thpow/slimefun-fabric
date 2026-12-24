@@ -1,11 +1,11 @@
 {
  "type": "minecraft:overworld",
  "generator": {
-  "type": "minecraft:noise",
+  "type": "slimefun:galactifun",
+  "world": "mars",
   "biome_source": {
    "type": "minecraft:fixed",
-   "biome": "minecraft:badlands"
-  },
-  "settings": "slimefun:mars"
+   "biome": "minecraft:desert"
+  }
  }
 }
