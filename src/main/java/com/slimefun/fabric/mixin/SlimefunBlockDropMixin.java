@@ -44,6 +44,7 @@ public abstract class SlimefunBlockDropMixin {
             return;
         }
         if (SlimefunItems.get(id) != null
+                && com.slimefun.fabric.CultivationTrees.treeOfLeaf(id) == null
                 && !com.slimefun.fabric.Mechanics.suppressSelfDrop(id)) {
             // DynaTech degrading mills: an exhausted mill drops its degraded variant
             // (upstream WaterMill/WindMill/EggMill break handlers)

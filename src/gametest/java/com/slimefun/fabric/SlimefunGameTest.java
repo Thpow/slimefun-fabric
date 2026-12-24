@@ -15075,4 +15075,115 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    private static net.minecraft.world.InteractionResult useOnTop(
+            net.minecraft.server.level.ServerPlayer player, GameTestHelper helper, BlockPos abs) {
+        return net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, helper.getLevel(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(abs),
+                        net.minecraft.core.Direction.UP, abs, false));
+    }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void ghostBlockPlacesEntityAndRemoverReturnsIt(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        BlockPos floor = new BlockPos(1, 1, 1);
+        helper.setBlock(floor, Blocks.STONE);
+        BlockPos abs = helper.absolutePos(floor);
+        BlockPos target = abs.above();
+        player.setPos(abs.getX() + 0.5, abs.getY() + 1, abs.getZ() + 2.5);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("GHOST_BLOCK_STONE"));
+        useOnTop(player, helper, abs);
+
+        var box = new net.minecraft.world.phys.AABB(target).inflate(0.01);
+        var parts = helper.getLevel().getEntities((net.minecraft.world.entity.Entity) null, box,
+                e -> e.entityTags().contains("slimefun_ghost_block"));
+        helper.assertTrue(parts.size() == 2, "expected display and hitbox, got " + parts.size());
+        helper.assertTrue(helper.getLevel().getBlockState(target).isAir(),
+                "a ghost block must not place a real block");
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "placing consumes the item");
+
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("GHOST_BLOCK_REMOVER"));
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(
+                player, helper.getLevel(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                parts.get(0), new net.minecraft.world.phys.EntityHitResult(parts.get(0)));
+        helper.assertTrue(parts.stream().allMatch(net.minecraft.world.entity.Entity::isRemoved),
+                "remover should discard both parts");
+        var drops = helper.getLevel().getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class, box.inflate(1));
+        helper.assertTrue(drops.stream().anyMatch(
+                        d -> "GHOST_BLOCK_STONE".equals(SlimefunItems.idOf(d.getItem()))),
+                "remover should drop the ghost block item");
+        helper.succeed();
+    }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void cultivationLeavesNeverDropThemselves(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, Blocks.ACACIA_LEAVES);
+        BlockPos abs = helper.absolutePos(pos);
+        SlimefunStorage.get(helper.getLevel().getServer()).putBlock(
+                helper.getLevel().dimension().identifier().toString(),
+                abs.getX(), abs.getY(), abs.getZ(), "CLT_LEAVES_TREE_LEMON");
+        player.gameMode.destroyBlock(abs);
+        var drops = helper.getLevel().getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(abs).inflate(1));
+        helper.assertTrue(drops.stream().noneMatch(
+                        d -> "CLT_LEAVES_TREE_LEMON".equals(SlimefunItems.idOf(d.getItem()))),
+                "upstream CultivationLeaves never drop themselves");
+        helper.succeed();
+    }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void enderTalismanFiresFromEnderChestOnly(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.getInventory().setItem(0, SlimefunItems.stack("ENDER_LAVA_TALISMAN"));
+        helper.assertTrue(!com.slimefun.fabric.Talismans.trigger(player, "LAVA_TALISMAN"),
+                "ender talisman must not fire from the inventory");
+        player.getInventory().setItem(0, ItemStack.EMPTY);
+        player.getEnderChestInventory().setItem(0, SlimefunItems.stack("ENDER_LAVA_TALISMAN"));
+        helper.assertTrue(com.slimefun.fabric.Talismans.trigger(player, "LAVA_TALISMAN"),
+                "ender talisman should fire from the ender chest");
+        helper.succeed();
+    }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void mineralizedApiaryProducesAndBeesSpeedItUp(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, Blocks.BEEHIVE);
+        BlockPos abs = helper.absolutePos(pos);
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = helper.getLevel().dimension().identifier().toString();
+        String id = "DYNATECH_IRONMINERALIZED_APIARY";
+        storage.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, abs);
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        var state = storage.machineState(key);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key, id, cfg);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key, id, cfg);
+        helper.assertTrue(state.getIntOr("progress_max", 0) == 120,
+                "empty hive takes 60s, got " + state.getIntOr("progress_max", 0));
+
+        var hive = helper.getBlockEntity(pos,
+                net.minecraft.world.level.block.entity.BeehiveBlockEntity.class);
+        hive.storeBee(net.minecraft.world.level.block.entity.BeehiveBlockEntity.Occupant.create(0));
+        state.putInt("progress", 59);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key, id, cfg);
+        helper.assertTrue(state.getIntOr("progress_max", 0) == 60,
+                "one bee takes 30s, got " + state.getIntOr("progress_max", 0));
+        helper.assertTrue(state.toString().contains("minecraft:iron_ingot"),
+                "apiary should have produced its material: " + state);
+        helper.succeed();
+    }
 }

@@ -11301,6 +11301,402 @@
     }
    ],
    "class": "UnplaceableBlock"
+  },
+  "CRY_CRYSTAL_DUMMY_ELEMENTAL_ELEMENTAL": {
+   "base": "PLAYER_HEAD",
+   "texture": "f8368a0d1b95432f14de4473cbbc6314ed9dcf1cc55621510e6339995b176add",
+   "name": {
+    "text": "Elemental Crystal",
+    "color": 12189696
+   },
+   "name_en": {
+    "text": "Elemental Crystal",
+    "color": 12189696
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ]
+  },
+  "CRY_CRYSTAL_DUMMY_MECHANICAL_MECHANICAL": {
+   "base": "PLAYER_HEAD",
+   "texture": "3cc99b4f2ab0dd952b8bb5518fb254401f1479f4d647251381acfed8fc0ca475",
+   "name": {
+    "text": "Mechanical Crystal",
+    "color": 12213504
+   },
+   "name_en": {
+    "text": "Mechanical Crystal",
+    "color": 12213504
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ]
+  },
+  "CRY_CRYSTAL_DUMMY_ALCHEMICAL_ALCHEMICAL": {
+   "base": "PLAYER_HEAD",
+   "texture": "c28c9d7aa926ff2f013c706ce6886b48620fe4a9db732c6f35c2ae5e6e950c27",
+   "name": {
+    "text": "Alchemical Crystal",
+    "color": 15067162
+   },
+   "name_en": {
+    "text": "Alchemical Crystal",
+    "color": 15067162
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ]
+  },
+  "CRY_CRYSTAL_DUMMY_HISTORICAL_HISTORICAL": {
+   "base": "PLAYER_HEAD",
+   "texture": "41806240fa2f4c3c674ae468dd4c78e1f87ab70fdc73b94bd889968375847bca",
+   "name": {
+    "text": "Historical Crystal",
+    "color": 2418714
+   },
+   "name_en": {
+    "text": "Historical Crystal",
+    "color": 2418714
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ]
+  },
+  "CRY_CRYSTAL_DUMMY_HUMAN_HUMAN": {
+   "base": "PLAYER_HEAD",
+   "texture": "8be82c96e659a9f61d32bf8954cbb2079399c6b28040c3f0b23ca97526f56a2d",
+   "name": {
+    "text": "Human Crystal",
+    "color": 2104040
+   },
+   "name_en": {
+    "text": "Human Crystal",
+    "color": 2104040
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ]
+  },
+  "CRY_CRYSTAL_DUMMY_ANIMAL_ANIMAL": {
+   "base": "PLAYER_HEAD",
+   "texture": "9ae52bc1f1733eb6bb47d68401b0064e8a3f1f7fd72b8b96da6c6afb5c744731",
+   "name": {
+    "text": "Animal Crystal",
+    "color": 7346920
+   },
+   "name_en": {
+    "text": "Animal Crystal",
+    "color": 7346920
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ]
+  },
+  "CRY_CRYSTAL_DUMMY_CELESTIAL_CELESTIAL": {
+   "base": "PLAYER_HEAD",
+   "texture": "17e55dd3057ebb1e9c32b5d0cffcf7ea20c7dc3f13667bc35c9de4794533f73d",
+   "name": {
+    "text": "Celestial Crystal",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Celestial Crystal",
+    "color": 16777215
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ]
+  },
+  "CRY_CRYSTAL_DUMMY_VOID_VOID": {
+   "base": "PLAYER_HEAD",
+   "texture": "90576e18ea045943b66e0de9b2ee470eae26165a95b7b60a7bf8d485a7d771d",
+   "name": {
+    "text": "Void Crystal",
+    "color": 2236962
+   },
+   "name_en": {
+    "text": "Void Crystal",
+    "color": 2236962
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ]
+  },
+  "CRY_CRYSTAL_DUMMY_PHILOSOPHICAL_PHILOSOPHICAL": {
+   "base": "PLAYER_HEAD",
+   "texture": "5dc2f9505091b32b80a689469cbe1b15c26d2fb7c6e4537040daff4255a193fc",
+   "name": {
+    "text": "Philosophical Crystal",
+    "color": 5065384
+   },
+   "name_en": {
+    "text": "Philosophical Crystal",
+    "color": 5065384
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Magical Crystamae in it's physical form",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Crystal",
+     "color": 15002930
+    }
+   ]
   }
  },
  "groups": {

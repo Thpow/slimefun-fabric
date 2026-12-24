@@ -1,7 +1,7 @@
 {
  "id": "alchimiavitae",
  "name": "Alchimia Vitae",
- "description": "Apeiros-46B's Alchimia Vitae: soul harvesting, magic plants and essences, EXP crystallization, illumium/darksteel ingots, the Divine Altar (transmutation + crafter), Cosmic Cauldron potions and 9 gear infusions. The Plant Infusion Chamber and EXP Crystallizer are real electric machines (recipes keyed to the machine). Divine Altar, Ornate (Cosmic) Cauldron and Altar of Infusion are working crafter stations upstream-verified against the CraftingBlock model: right-click opens the 27-slot menu (left 3x3 input grid, center-column craft button, right 3x3 output), click to craft; infusions apply to player-supplied center gear with upstream gear-type gating. Deviations: crafting is instant (upstream ritual animation/timing is cosmetic), menu contents return to the player on close instead of persisting in the block, infusion state is visible lore instead of hidden PDC per the vanilla-client rule. Source-implemented mechanics: Soul Collector soul drops and PvP protection, plus Condensed Soul dye protection. Not implemented: 3x EXP on the Soul Collector, plants/essences acquisition loop.",
+ "description": "Apeiros-46B's Alchimia Vitae: soul harvesting, magic plants and essences, EXP crystallization, illumium/darksteel ingots, the Divine Altar (transmutation + crafter), Cosmic Cauldron potions and 9 gear infusions. The Plant Infusion Chamber and EXP Crystallizer are real electric machines (recipes keyed to the machine). Divine Altar, Ornate (Cosmic) Cauldron and Altar of Infusion are working crafter stations upstream-verified against the CraftingBlock model: right-click opens the 27-slot menu (left 3x3 input grid, center-column craft button, right 3x3 output), click to craft; infusions apply to player-supplied center gear with upstream gear-type gating. Deviations: crafting is instant (upstream ritual animation/timing is cosmetic), menu contents return to the player on close instead of persisting in the block, infusion state is visible lore instead of hidden PDC per the vanilla-client rule. Source-implemented mechanics: Soul Collector soul drops and PvP protection, plus Condensed Soul dye protection. Not implemented: 3x EXP on the Soul Collector, plants/essences acquisition loop. The AV_ transmutation entries are guide-only; the Divine Altar yields the Slimefun ingot itself, as upstream does.",
  "items": {
   "AV_SOUL_COLLECTOR": {
    "base": "DIAMOND_SWORD",
@@ -979,6 +979,71 @@
     }
    ],
    "class": "UnplaceableBlock"
+  },
+  "AV_REINFORCED_ALLOY_INGOT": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Reinforced Alloy Ingot",
+    "color": 5636095,
+    "bold": true
+   },
+   "name_en": {
+    "text": "Reinforced Alloy Ingot",
+    "color": 5636095,
+    "bold": true
+   },
+   "group": "av_transmutation"
+  },
+  "AV_HARDENED_METAL_INGOT": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Hardened Metal",
+    "color": 5636095,
+    "bold": true
+   },
+   "name_en": {
+    "text": "Hardened Metal",
+    "color": 5636095,
+    "bold": true
+   },
+   "group": "av_transmutation"
+  },
+  "AV_STEEL_INGOT": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Steel Ingot",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Steel Ingot",
+    "color": 5636095
+   },
+   "group": "av_transmutation"
+  },
+  "AV_DAMASCUS_STEEL_INGOT": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Damascus Steel Ingot",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Damascus Steel Ingot",
+    "color": 5636095
+   },
+   "group": "av_transmutation"
+  },
+  "AV_COMPRESSED_CARBON": {
+   "base": "PLAYER_HEAD",
+   "texture": "321d495165748d3116f99d6b5bd5d42eb8ba592bcdfad37fd95f9b6c04a3b",
+   "name": {
+    "text": "Compressed Carbon",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Compressed Carbon",
+    "color": 16733525
+   },
+   "group": "av_transmutation"
   }
  },
  "groups": {

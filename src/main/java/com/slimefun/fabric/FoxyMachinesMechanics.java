@@ -14,12 +14,14 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -27,6 +29,7 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -82,6 +85,9 @@ public final class FoxyMachinesMechanics implements ModInitializer {
 
     private record FireballCfg(boolean large, float cost, double speed) {}
 
+    private static final String GHOST_PREFIX = "GHOST_BLOCK_";
+    private static final String GHOST_REMOVER = "GHOST_BLOCK_REMOVER";
+    private static final String GHOST_TAG = "slimefun_ghost_block";
     private static double launchSpeed = MAX_LAUNCH_SPEED;
     private static float windCost = 0.75F;
     private static final Map<String, FireballCfg> FIREBALLS = new HashMap<>();
@@ -259,6 +265,11 @@ public final class FoxyMachinesMechanics implements ModInitializer {
     private static InteractionResult onUseBlock(
             Player player, net.minecraft.world.level.Level level,
             net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        String heldId = SlimefunItems.idOf(player.getItemInHand(hand));
+        if (heldId != null && heldId.startsWith(GHOST_PREFIX) && !heldId.equals(GHOST_REMOVER)) {
+            return level.isClientSide() || !(player instanceof ServerPlayer ghostPlayer)
+                    ? InteractionResult.PASS : placeGhostBlock(ghostPlayer, hand, hit, heldId);
+        }
         if (level.isClientSide()
                 || !(player instanceof ServerPlayer serverPlayer)
                 || !level.getBlockState(hit.getBlockPos()).is(Blocks.SWEET_BERRY_BUSH)
@@ -285,6 +296,14 @@ public final class FoxyMachinesMechanics implements ModInitializer {
             Player player, net.minecraft.world.level.Level level,
             net.minecraft.world.InteractionHand hand, Entity entity,
             net.minecraft.world.phys.EntityHitResult hit) {
+        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer
+                && entity.entityTags().contains(GHOST_TAG)
+                && GHOST_REMOVER.equals(SlimefunItems.idOf(player.getItemInHand(hand)))) {
+            if (enabled(serverPlayer, GHOST_REMOVER)) {
+                removeGhostBlock(serverPlayer.level(), entity);
+            }
+            return InteractionResult.SUCCESS;
+        }
         // Upstream BerryBushListener: the trimmer cannot shear sheep.
         if (!level.isClientSide()
                 && Addons.isEnabled("foxymachines")
@@ -293,6 +312,61 @@ public final class FoxyMachinesMechanics implements ModInitializer {
             return InteractionResult.FAIL;
         }
         return InteractionResult.PASS;
+    }
+
+    // ---------------- ghost blocks ----------------
+
+    private static InteractionResult placeGhostBlock(ServerPlayer player,
+            net.minecraft.world.InteractionHand hand, BlockHitResult hit, String id) {
+        ServerLevel level = player.level();
+        ItemStack held = player.getItemInHand(hand);
+        BlockPos target = hit.getBlockPos().relative(hit.getDirection());
+        if (!enabled(player, id)
+                || !level.mayInteract(player, target)
+                || !player.mayUseItemAt(target, hit.getDirection(), held)
+                || !level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(target).deflate(0.49),
+                        e -> true).isEmpty()) {
+            return InteractionResult.FAIL;
+        }
+        net.minecraft.world.level.block.state.BlockState state =
+                ((net.minecraft.world.item.BlockItem) held.getItem()).getBlock().defaultBlockState();
+        net.minecraft.nbt.CompoundTag display = new net.minecraft.nbt.CompoundTag();
+        display.store("block_state", net.minecraft.world.level.block.state.BlockState.CODEC, state);
+        spawnGhostPart(level, id, EntityTypes.BLOCK_DISPLAY, target.getX(), target.getY(), target.getZ(), display);
+        net.minecraft.nbt.CompoundTag hitbox = new net.minecraft.nbt.CompoundTag();
+        hitbox.putFloat("width", 1.0F);
+        hitbox.putFloat("height", 1.0F);
+        spawnGhostPart(level, id, EntityTypes.INTERACTION,
+                target.getX() + 0.5, target.getY(), target.getZ() + 0.5, hitbox);
+        held.shrink(1);
+        return InteractionResult.FAIL;
+    }
+
+    private static void spawnGhostPart(ServerLevel level, String id,
+            net.minecraft.world.entity.EntityType<?> type,
+            double x, double y, double z, net.minecraft.nbt.CompoundTag data) {
+        Entity part = type.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        part.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data));
+        part.setPos(x, y, z);
+        part.addTag(GHOST_TAG);
+        part.addTag(id);
+        level.addFreshEntity(part);
+    }
+
+    /** Both parts carry the item id as a tag, so either one identifies the block. */
+    private static void removeGhostBlock(ServerLevel level, Entity clicked) {
+        String id = clicked.entityTags().stream()
+                .filter(tag -> tag.startsWith(GHOST_PREFIX)).findFirst().orElse(null);
+        if (id == null) {
+            return;
+        }
+        BlockPos pos = clicked.blockPosition();
+        for (Entity part : level.getEntities((Entity) null,
+                new net.minecraft.world.phys.AABB(pos).inflate(0.01),
+                e -> e.entityTags().contains(GHOST_TAG) && e.blockPosition().equals(pos))) {
+            part.discard();
+        }
+        net.minecraft.world.level.block.Block.popResource(level, pos, SlimefunItems.stack(id));
     }
 
     private static void afterBreak(
