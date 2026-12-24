@@ -55,7 +55,10 @@
     "ExoticTreesLeavesMixin",
     "ExoticTreesSaplingMixin",
     "NoteBlockCarrierMixin",
-    "BlockItemPlaceMixin"
+    "BlockItemPlaceMixin",
+    "PyroLavaMixin",
+    "PyroFireMixin",
+    "EndermanHelmetMixin"
   ],
   "injectors": {
     "defaultRequire": 1
