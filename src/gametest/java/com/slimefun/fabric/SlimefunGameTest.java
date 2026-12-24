@@ -17,12 +17,17 @@ import java.nio.charset.StandardCharsets;
 import java.io.IOException;
 import java.nio.file.Files;
 import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.item.Gadgets;
+import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.MachineContainer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -45,6 +50,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.util.Mth;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -88,10 +100,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -11937,6 +11951,313 @@ public final class SlimefunGameTest {
             left += in.getCount();
         }
         helper.assertTrue(left == 0, "both ingredients should be consumed, left " + left);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 120)
+    public void fluffyMachinesFireproofRune(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Vec3 at = Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.snapTo(at);
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Keep this lore"))));
+        ItemEntity target = fluffyRitualItem(helper, at, sword);
+        ItemEntity rune = player.drop(SlimefunItems.stack("FIREPROOF_RUNE"), true, Prediction.SERVER_ONLY);
+        helper.assertTrue(rune != null && rune.getOwner() == player, "player drop should carry its thrower");
+        pinFluffyRitualItem(rune, at.add(0.5, 0, 0));
+        helper.runAtTickTime(25, () -> helper.assertTrue(rune.isAlive() && target.isAlive(),
+                "lightning alone should not consume the drops before the ritual finishes"));
+        helper.runAtTickTime(35, () -> {
+            helper.assertTrue(rune.isRemoved() && target.isRemoved(), "a successful ritual consumes both entities");
+            var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(1.5),
+                    e -> e.getItem().is(Items.IRON_SWORD));
+            helper.assertValueEqual(drops.size(), 1, "one protected output item");
+            ItemEntity output = drops.getFirst();
+            ItemStack stack = output.getItem();
+            helper.assertTrue(FluffyMachinesFireproofRune.isFireproof(stack)
+                            && stack.get(DataComponents.LORE).lines().getFirst().getString().equals("Keep this lore"),
+                    "add visible fireproof lore without losing existing lore");
+            ItemStack saved = Electric.decodeStack(Electric.encodeStack(stack));
+            helper.assertTrue(FluffyMachinesFireproofRune.isFireproof(saved),
+                    "fireproof lore and vanilla damage resistance survive item serialization");
+            var damage = level.damageSources();
+            helper.assertTrue(!output.hurtServer(level, damage.lava(), 10)
+                            && !output.hurtServer(level, damage.inFire(), 10)
+                            && !output.hurtServer(level, damage.lightningBolt(), 10) && output.isAlive(),
+                    "a dropped fireproof item survives fire, lava, and lightning");
+
+            pinFluffyRitualItem(output, at);
+            ItemEntity stackOfTwo = fluffyRitualItem(helper, at.add(0, 0, 0.5), new ItemStack(Items.IRON_INGOT, 2));
+            ItemEntity otherRune = fluffyRitualItem(helper, at.add(0, 0, -0.5), SlimefunItems.stack("FIREPROOF_RUNE"));
+            ItemEntity secondRune = player.drop(SlimefunItems.stack("FIREPROOF_RUNE"), true, Prediction.SERVER_ONLY);
+            pinFluffyRitualItem(secondRune, at.add(0.5, 0, 0));
+            helper.runAfterDelay(35, () -> {
+                helper.assertTrue(secondRune.isAlive() && otherRune.isAlive() && output.isAlive()
+                                && stackOfTwo.isAlive() && stackOfTwo.getItem().getCount() == 2,
+                        "an already protected drop, other runes, and multi-item drops cannot consume a rune");
+                stackOfTwo.discard();
+                ItemEntity single = fluffyRitualItem(helper, at, new ItemStack(Items.IRON_AXE));
+                ItemStack runes = SlimefunItems.stack("FIREPROOF_RUNE");
+                runes.setCount(3);
+                ItemEntity runeStack = player.drop(runes, true, Prediction.SERVER_ONLY);
+                pinFluffyRitualItem(runeStack, at.add(0.5, 0, 0));
+                helper.runAfterDelay(35, () -> {
+                    helper.assertTrue(single.isRemoved() && runeStack.isAlive()
+                                    && runeStack.getItem().getCount() == 2,
+                            "a successful ritual consumes only one rune from the stack");
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    private static ItemEntity fluffyRitualItem(GameTestHelper helper, Vec3 at, ItemStack stack) {
+        ItemEntity item = new ItemEntity(helper.getLevel(), at.x, at.y, at.z, stack);
+        pinFluffyRitualItem(item, at);
+        helper.getLevel().addFreshEntity(item);
+        return item;
+    }
+
+    private static void pinFluffyRitualItem(ItemEntity item, Vec3 at) {
+        item.snapTo(at);
+        item.setNoGravity(true);
+        item.setDeltaMovement(Vec3.ZERO);
+        item.setNeverPickUp();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesCargoManipulator(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String source = placePhysical(helper, storage, dim, 1, 1, "CARGO_NODE_INPUT");
+        String target = placePhysical(helper, storage, dim, 2, 1, "CARGO_NODE_INPUT");
+        String different = placePhysical(helper, storage, dim, 3, 1, "CARGO_NODE_OUTPUT_ADVANCED");
+        var sourceState = storage.machineState("cargo:" + source);
+        var targetState = storage.machineState("cargo:" + target);
+        var differentState = storage.machineState("cargo:" + different);
+        ListTag wanted = new ListTag();
+        wanted.add(Electric.encodeStack(new ItemStack(Items.DIAMOND)));
+        wanted.add(Electric.encodeStack(new ItemStack(Items.EMERALD)));
+        wanted.add(Electric.encodeStack(new ItemStack(Items.IRON_INGOT)));
+        sourceState.put("filter", wanted);
+        sourceState.putInt("channel", 3);
+        sourceState.putString("filter_type", "blacklist");
+        sourceState.putBoolean("round_robin", true);
+        ListTag existing = new ListTag();
+        existing.add(Electric.encodeStack(ItemStack.EMPTY));
+        existing.add(Electric.encodeStack(new ItemStack(Items.GOLD_INGOT)));
+        existing.add(Electric.encodeStack(new ItemStack(Items.IRON_INGOT)));
+        targetState.put("filter", existing);
+        targetState.putInt("channel", 1);
+        differentState.putInt("channel", 9);
+
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("CARGO_MANIPULATOR"));
+        player.getInventory().setItem(5, new ItemStack(Items.DIAMOND, 2));
+        var attack = AttackBlockCallback.EVENT.invoker();
+        var use = UseBlockCallback.EVENT.invoker();
+        BlockPos from = Electric.blockPos(source);
+        BlockPos to = Electric.blockPos(target);
+        helper.assertTrue(attack.interact(player, level, InteractionHand.MAIN_HAND, to, Direction.UP)
+                        != InteractionResult.PASS && targetState.getIntOr("channel", 0) == 1,
+                "pasting without a copy is consumed without changing the node");
+        helper.assertTrue(use.interact(player, level, InteractionHand.MAIN_HAND, fluffyBlockHit(from))
+                        != InteractionResult.PASS && player.containerMenu == player.inventoryMenu,
+                "copying intercepts the node's menu");
+        attack.interact(player, level, InteractionHand.MAIN_HAND, Electric.blockPos(different), Direction.UP);
+        helper.assertValueEqual(differentState.getIntOr("channel", 0), 9, "mismatched node remains unchanged");
+
+        var spectator = (ServerPlayer) helper.makeMockServerPlayer(GameType.SPECTATOR);
+        Researches.unlockAll(spectator);
+        spectator.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("CARGO_MANIPULATOR"));
+        helper.assertTrue(attack.interact(spectator, level, InteractionHand.MAIN_HAND, to, Direction.UP)
+                        == InteractionResult.PASS,
+                "spectators cannot dispatch a cargo paste");
+        spectator.setShiftKeyDown(true);
+        helper.assertTrue(!FluffyMachinesCargoManipulator.use(spectator, level, from, false)
+                        && sourceState.getIntOr("channel", -1) == 3,
+                "spectators cannot paste or reset cargo node settings");
+
+        attack.interact(player, level, InteractionHand.MAIN_HAND, to, Direction.UP);
+        var pasted = targetState.getListOrEmpty("filter");
+        helper.assertTrue(targetState.getIntOr("channel", 0) == 3
+                        && targetState.getBooleanOr("round_robin", false)
+                        && targetState.getStringOr("filter_type", "").equals("blacklist"),
+                "copy the source channel and filter options");
+        helper.assertTrue(Electric.decodeStack(pasted.getCompoundOrEmpty(0)).is(Items.DIAMOND)
+                        && player.getInventory().getItem(5).getCount() == 1,
+                "pasting an affordable filter consumes exactly one matching item");
+        helper.assertTrue(Electric.decodeStack(pasted.getCompoundOrEmpty(1)).isEmpty()
+                        && player.getInventory().contains(new ItemStack(Items.GOLD_INGOT))
+                        && Electric.decodeStack(pasted.getCompoundOrEmpty(2)).is(Items.IRON_INGOT)
+                        && !player.getInventory().contains(new ItemStack(Items.IRON_INGOT)),
+                "skip an unaffordable filter, return what it replaced, and retain already matching filters");
+        sourceState.remove("filter_type");
+        sourceState.remove("filter_lore");
+        targetState.putString("filter_type", "whitelist");
+        targetState.putBoolean("filter_lore", true);
+        use.interact(player, level, InteractionHand.MAIN_HAND, fluffyBlockHit(from));
+        attack.interact(player, level, InteractionHand.MAIN_HAND, to, Direction.UP);
+        helper.assertTrue(targetState.getStringOr("filter_type", "").equals("blacklist")
+                        && !targetState.getBooleanOr("filter_lore", true),
+                "pasting a node with implicit options preserves the cargo network defaults");
+        player.setShiftKeyDown(true);
+        use.interact(player, level, InteractionHand.MAIN_HAND, fluffyBlockHit(to));
+        helper.assertTrue(targetState.getIntOr("channel", -1) == 0
+                        && !targetState.getBooleanOr("round_robin", true)
+                        && targetState.getListOrEmpty("filter").isEmpty()
+                        && targetState.getStringOr("filter_type", "").equals("whitelist")
+                        && player.getInventory().getItem(5).getCount() == 2
+                        && player.getInventory().contains(new ItemStack(Items.IRON_INGOT)),
+                "sneak-right-click resets configuration and returns the actual filters");
+        FluffyMachinesCargoManipulator.forget(player);
+        for (String key : List.of(source, target, different)) {
+            BlockPos pos = Electric.blockPos(key);
+            storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+            storage.clearMachineState("cargo:" + key);
+        }
+        helper.succeed();
+    }
+
+    private static BlockHitResult fluffyBlockHit(BlockPos pos) {
+        return new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesPortableCharger(GameTestHelper helper) {
+        ServerPlayer creative = helper.makeMockServerPlayerInLevel();
+        forceClientLoaded(creative);
+        Researches.unlockAll(creative);
+        ItemStack charger = SlimefunItems.stack("SMALL_PORTABLE_CHARGER");
+        Gadgets.setCharge(charger, 128, Gadgets.capacity(charger));
+        creative.setItemInHand(InteractionHand.MAIN_HAND, charger);
+        charger.setCount(2);
+        UseItemCallback.EVENT.invoker().interact(creative, helper.getLevel(), InteractionHand.MAIN_HAND);
+        helper.assertTrue(creative.containerMenu == creative.inventoryMenu,
+                "a stack of chargers cannot open the charger menu");
+        charger.setCount(1);
+        var result = UseItemCallback.EVENT.invoker().interact(creative, helper.getLevel(), InteractionHand.MAIN_HAND);
+        helper.assertTrue(result != InteractionResult.PASS
+                        && creative.containerMenu instanceof FluffyMachinesPortableCharger.ChargerMenu,
+                "right-click should open the portable charger menu");
+        var menu = creative.containerMenu;
+        helper.assertTrue(menu.getSlot(11).getItem().is(Items.GLOWSTONE) && !menu.getSlot(15).hasItem()
+                        && !menu.getSlot(15).mayPlace(charger)
+                        && !menu.getSlot(15).mayPlace(new ItemStack(Items.STONE)),
+                "the menu shows power and only accepts a rechargeable device");
+
+        creative.getInventory().setItem(9, SlimefunItems.stack("PORTABLE_TELEPORTER"));
+        menu.clicked(27, 0, ContainerInput.QUICK_MOVE, creative);
+        ItemStack device = menu.getSlot(15).getItem();
+        menu.clicked(15, creative.getInventory().getSelectedSlot(), ContainerInput.SWAP, creative);
+        helper.assertTrue(menu.getSlot(15).getItem() == device && creative.getMainHandItem() == charger,
+                "hotbar swapping cannot insert a charger or remove the source");
+        FluffyMachinesPortableCharger.tick(creative);
+        helper.assertTrue(Gadgets.charge(device) == 50 && Gadgets.charge(charger) == 128,
+                "creative mode fills the device without draining the charger");
+        ItemStack charged = device.copy();
+        creative.closeContainer();
+        helper.assertTrue(creative.getInventory().contains(charged), "closing returns the charged device");
+
+        FluffyMachinesPortableCharger.open(creative, InteractionHand.MAIN_HAND);
+        ItemStack uncharged = SlimefunItems.stack("PORTABLE_TELEPORTER");
+        creative.containerMenu.getSlot(15).set(uncharged);
+        charger.setCount(2);
+        FluffyMachinesPortableCharger.tick(creative);
+        helper.assertTrue(creative.containerMenu == creative.inventoryMenu
+                        && Gadgets.charge(uncharged) == 0 && Gadgets.charge(charger) == 128,
+                "a charger stacked after opening closes the menu without transferring charge");
+        charger.setCount(1);
+
+        var level = helper.getLevel();
+        String dim = level.dimension().identifier().toString();
+        String machine = placePhysical(helper, SlimefunStorage.get(level.getServer()), dim, 1, 1, "ELECTRIC_FURNACE");
+        var hit = fluffyBlockHit(Electric.blockPos(machine));
+        UseBlockCallback.EVENT.invoker().interact(creative, helper.getLevel(), InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(creative.containerMenu instanceof FluffyMachinesPortableCharger.ChargerMenu,
+                "right-click opens the charger instead of the clicked machine's inventory");
+        creative.closeContainer();
+        SlimefunStorage.get(level.getServer()).removeBlock(dim,
+                hit.getBlockPos().getX(), hit.getBlockPos().getY(), hit.getBlockPos().getZ());
+
+        ServerPlayer survival = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var ids = List.of("SMALL", "MEDIUM", "BIG", "LARGE", "CARBONADO");
+        int[] capacities = {128, 512, 1024, 8192, 65526};
+        int[] transfers = {8, 32, 64, 150, 150};
+        for (int i = 0; i < ids.size(); i++) {
+            ItemStack source = SlimefunItems.stack(ids.get(i) + "_PORTABLE_CHARGER");
+            helper.assertTrue(Gadgets.capacity(source) == capacities[i], "tier capacity: " + ids.get(i));
+            Gadgets.setCharge(source, capacities[i], capacities[i]);
+            survival.setItemInHand(InteractionHand.MAIN_HAND, source);
+            var survivalMenu = new FluffyMachinesPortableCharger.ChargerMenu(1, survival.getInventory(), source,
+                    InteractionHand.MAIN_HAND);
+            survival.containerMenu = survivalMenu;
+            FluffyMachinesPortableCharger.tick(survival);
+            helper.assertTrue(Gadgets.charge(source) == capacities[i], "an empty slot consumes no charge");
+            ItemStack jetpack = SlimefunItems.stack("CARBONADO_JETPACK");
+            survivalMenu.getSlot(15).set(jetpack);
+            FluffyMachinesPortableCharger.tick(survival);
+            helper.assertTrue(Gadgets.charge(jetpack) == transfers[i]
+                            && Gadgets.charge(source) == capacities[i] - transfers[i],
+                    "survival transfers the tier rate up to the device's remaining capacity: " + ids.get(i));
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesPortableChargerRefillsFoxyRemote(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        BlockPos center = helper.absolutePos(new BlockPos(2, 2, 2));
+        String key = level.dimension().identifier() + ";" + center.getX() + ";" + center.getY() + ";" + center.getZ();
+        var state = storage.machineState(key);
+        state.putBoolean("foxy_active", true);
+        ItemStack remote = SlimefunItems.stack("REMOTE_CONTROLLER");
+        FoxyDome.bindRemote(remote, key);
+        Gadgets.setCharge(remote, 1000, 1000);
+        FoxyDome.useRemote(player, level, remote);
+        helper.assertTrue(!state.getBooleanOr("foxy_active", true) && ItemCharge.getCharge(remote) == 950,
+                "the remote toggles the dome and spends 50 J");
+        storage.clearMachineState(key);
+
+        ItemStack charger = SlimefunItems.stack("SMALL_PORTABLE_CHARGER");
+        Gadgets.setCharge(charger, 128, 128);
+        player.setItemInHand(InteractionHand.MAIN_HAND, charger);
+        player.containerMenu = new FluffyMachinesPortableCharger.ChargerMenu(
+                1, player.getInventory(), charger, InteractionHand.MAIN_HAND);
+        player.containerMenu.getSlot(15).set(remote);
+        FluffyMachinesPortableCharger.tick(player);
+        helper.assertTrue(ItemCharge.getCharge(remote) == 958 && Gadgets.charge(charger) == 120,
+                "the charger refills the remote from its actual remaining charge");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyMachinesChargingBenchIdlesWithFullCharger(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var state = new net.minecraft.nbt.CompoundTag();
+        String id = "CHARGING_BENCH";
+        var cfg = Electric.machine(id);
+        helper.assertTrue(!com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, "", id, cfg, state),
+                "an empty bench reports no work");
+
+        ItemStack charger = SlimefunItems.stack("SMALL_PORTABLE_CHARGER");
+        Gadgets.setCharge(charger, 127, 128);
+        ListTag input = new ListTag();
+        input.add(Electric.encodeStack(charger));
+        state.put("in", input);
+        helper.assertTrue(com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, "", id, cfg, state),
+                "charging a partially charged gadget reports work");
+        helper.assertTrue(Gadgets.charge(Electric.decodeStack(input.getCompoundOrEmpty(0))) == 128,
+                "the bench tops up the charger to its capacity");
+        helper.assertTrue(!com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, "", id, cfg, state),
+                "a full charger reports no work and does not keep the bench drawing power");
         helper.succeed();
     }
 

@@ -19,9 +19,13 @@ public final class ItemCharge {
     private ItemCharge() {}
 
     public static float getCharge(ItemStack stack) {
+        return getCharge(stack, 0);
+    }
+
+    public static float getCharge(ItemStack stack, float fallback) {
         ItemLore lore = stack.get(DataComponents.LORE);
         if (lore == null) {
-            return 0;
+            return fallback;
         }
         for (Component line : lore.lines()) {
             Matcher m = LINE.matcher(line.getString());
@@ -29,7 +33,7 @@ public final class ItemCharge {
                 return Float.parseFloat(m.group(1));
             }
         }
-        return 0;
+        return fallback;
     }
 
     public static float capacityOf(ItemStack stack) {
