@@ -4,6 +4,9 @@ import com.slimefun.fabric.crafting.AncientAltar;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.item.ArmorEffects;
+import com.slimefun.fabric.item.Radiation;
+import com.slimefun.fabric.item.Tools;
 import com.slimefun.fabric.electric.Electric;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -17,6 +20,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import java.util.Random;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -24,6 +30,8 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
@@ -31,6 +39,20 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.Mth;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.network.chat.Component;
@@ -52,8 +74,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.CustomModelData;
@@ -66,6 +91,8 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -78,8 +105,303 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public final class SlimefunGameTest {
+
+    @GameTest(maxTicks = 40)
+    public void infinityBowAppliesExplosionAndIce(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var shooter = helper.makeMockServerPlayerInLevel();
+        shooter.setGameMode(GameType.SURVIVAL);
+        var target = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, 2, 1, 1);
+        var bystander = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, 2, 1, 3);
+        ItemStack bow = SlimefunItems.stack("INFINITY_BOW");
+        shooter.setItemInHand(InteractionHand.MAIN_HAND, bow);
+        var vanilla = new Arrow(level, shooter, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+        level.addFreshEntity(vanilla);
+        helper.assertFalse(vanilla.entityTags().contains(Tools.TAG_ICY_BOW),
+                "holding Infinity Bow must not tag an arrow fired by a different weapon");
+        vanilla.discard();
+        var arrow = new Arrow(level, shooter, new ItemStack(Items.ARROW), bow);
+        arrow.setNoGravity(true);
+        arrow.setPos(target.getX() - 1.5, target.getY() + 0.8, target.getZ());
+        arrow.shoot(1, 0, 0, 1, 0);
+        level.addFreshEntity(arrow);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(target.hasEffect(MobEffects.SLOWNESS)
+                    && target.getEffect(MobEffects.SLOWNESS).getAmplifier() == 10,
+                    "the struck mob should get Icy Bow slowness");
+            helper.assertTrue(bystander.getHealth() < bystander.getMaxHealth(),
+                    "a nearby mob should take Explosive Bow area damage");
+        });
+    }
+
+    @GameTest(maxTicks = 40)
+    public void infinityBowRespectsShieldBlock(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var shooter = helper.makeMockServerPlayerInLevel();
+        var target = helper.makeMockServerPlayerInLevel();
+        target.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(target);
+        clearInvulnerability(target);
+        Vec3 spot = helper.absoluteVec(new Vec3(2.5, 1, 1.5));
+        target.snapTo(spot.x, spot.y, spot.z, 90, 0);
+        target.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        target.startUsingItem(InteractionHand.OFF_HAND);
+        for (int i = 0; i < 5; i++) {
+            target.doTick();
+        }
+        helper.assertTrue(target.isBlocking(), "the target should be blocking before the shot");
+        var bystander = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, 2, 1, 3);
+        var arrow = new Arrow(level, shooter, new ItemStack(Items.ARROW), SlimefunItems.stack("INFINITY_BOW"));
+        arrow.setNoGravity(true);
+        arrow.setPos(target.getX() - 1.5, target.getY() + 0.8, target.getZ());
+        arrow.shoot(1, 0, 0, 2, 0);
+        level.addFreshEntity(arrow);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(bystander.getHealth() < bystander.getMaxHealth(),
+                    "the blocked hit should still explode");
+            helper.assertTrue(target.getOffhandItem().getDamageValue() > 0, "the shield should absorb the arrow");
+            helper.assertTrue(target.getHealth() == target.getMaxHealth() && target.getTicksFrozen() == 0
+                    && !target.hasEffect(MobEffects.SLOWNESS), "a blocked hit must not apply ice");
+        });
+    }
+
+    @GameTest
+    public void infinityMatrixClaimsTogglesAndReleasesFlight(GameTestHelper helper) {
+        var owner = helper.makeMockServerPlayerInLevel();
+        var stranger = helper.makeMockServerPlayerInLevel();
+        owner.setGameMode(GameType.SURVIVAL);
+        stranger.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(owner);
+        Researches.unlockAll(stranger);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        var use = UseItemCallback.EVENT.invoker();
+        helper.assertTrue(use.interact(owner, helper.getLevel(), InteractionHand.MAIN_HAND) == InteractionResult.PASS,
+                "an empty hand must not be handled as a matrix");
+        ItemStack matrix = SlimefunItems.stack("INFINITY_MATRIX");
+        var originalLore = matrix.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
+        var identity = matrix.get(DataComponents.CUSTOM_DATA);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, matrix);
+        helper.assertTrue(use.interact(owner, helper.getLevel(), InteractionHand.MAIN_HAND).consumesAction()
+                && owner.getAbilities().mayfly, "claiming the matrix should grant flight");
+        helper.assertTrue(matrix.get(DataComponents.LORE).lines().getLast().getString().equals("UUID: " + owner.getUUID())
+                && identity.equals(matrix.get(DataComponents.CUSTOM_DATA)), "ownership belongs in visible lore only");
+        ItemStack borrowed = matrix.copy();
+        stranger.setItemInHand(InteractionHand.MAIN_HAND, borrowed);
+        stranger.setShiftKeyDown(true);
+        use.interact(stranger, helper.getLevel(), InteractionHand.MAIN_HAND);
+        helper.assertFalse(stranger.getAbilities().mayfly, "another player cannot use the matrix");
+        helper.assertTrue(borrowed.get(DataComponents.LORE).equals(matrix.get(DataComponents.LORE)),
+                "another player cannot remove its owner");
+        owner.getAbilities().flying = true;
+        use.interact(owner, helper.getLevel(), InteractionHand.MAIN_HAND);
+        helper.assertFalse(owner.getAbilities().mayfly || owner.getAbilities().flying, "second use should stop flight");
+        use.interact(owner, helper.getLevel(), InteractionHand.MAIN_HAND);
+        helper.assertTrue(owner.getAbilities().mayfly, "owner can re-enable flight");
+        owner.setShiftKeyDown(true);
+        use.interact(owner, helper.getLevel(), InteractionHand.MAIN_HAND);
+        helper.assertFalse(owner.getAbilities().mayfly || owner.getAbilities().flying,
+                "removing ownership should disable flight");
+        helper.assertTrue(originalLore.equals(matrix.get(DataComponents.LORE)), "only ownership lore is removed");
+        helper.succeed();
+    }
+
+    private static ItemEntity dropInfinityRitualItem(GameTestHelper helper, ItemStack stack, Vec3 relativePos) {
+        Vec3 pos = helper.absoluteVec(relativePos);
+        var entity = new ItemEntity(helper.getLevel(), pos.x, pos.y, pos.z, stack);
+        entity.setNeverPickUp();
+        entity.setNoGravity(true);
+        entity.setDeltaMovement(Vec3.ZERO);
+        helper.getLevel().addFreshEntity(entity);
+        return entity;
+    }
+
+    @GameTest(maxTicks = 65)
+    public void infinityVeinMinerRuneUpgradesToolAndMinesConnectedOre(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Vec3 runePos = new Vec3(1.5, 2, 1.5);
+        var rune = dropInfinityRitualItem(helper, SlimefunItems.stack("VEIN_MINER_RUNE"), runePos);
+        var original = dropInfinityRitualItem(helper, new ItemStack(Items.IRON_PICKAXE), runePos.add(0.5, 0, 0));
+        var incompatible = dropInfinityRitualItem(helper, new ItemStack(Items.STICK), runePos.add(0, 0, 0.5));
+        helper.runAtTickTime(15, () -> helper.assertFalse(rune.isRemoved() || original.isRemoved(),
+                "the ritual must not finish before the age threshold"));
+        helper.runAtTickTime(45, () -> {
+            var drops = level.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(helper.absoluteVec(runePos), 3, 4, 3));
+            var upgraded = drops.stream().map(ItemEntity::getItem).filter(stack -> stack.is(Items.IRON_PICKAXE))
+                    .findFirst().orElse(ItemStack.EMPTY);
+            helper.assertTrue(rune.isRemoved() && original.isRemoved() && !incompatible.isRemoved(),
+                    "ritual should consume only the rune and compatible tool");
+            helper.assertTrue(upgraded.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                    .anyMatch(line -> line.getString().equals("Veinminer - Crouch to use")),
+                    "the replacement pickaxe should have visible Vein Miner lore");
+            var player = helper.makeMockServerPlayerInLevel();
+            player.setGameMode(GameType.SURVIVAL);
+            forceClientLoaded(player);
+            player.setItemInHand(InteractionHand.MAIN_HAND, upgraded.copy());
+            var origin = new BlockPos(1, 1, 1);
+            var adjacent = origin.east();
+            var diagonal = origin.west().south();
+            for (var pos : List.of(origin, adjacent, diagonal)) {
+                helper.setBlock(pos, Blocks.IRON_ORE);
+            }
+            helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "normal ore break must work");
+            helper.assertTrue(level.getBlockState(helper.absolutePos(adjacent)).is(Blocks.IRON_ORE),
+                    "without crouching the adjacent ore must remain");
+            helper.setBlock(origin, Blocks.IRON_ORE);
+            player.setShiftKeyDown(true);
+            player.getFoodData().setFoodLevel(0);
+            helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "empty hunger permits normal mining");
+            helper.assertTrue(level.getBlockState(helper.absolutePos(adjacent)).is(Blocks.IRON_ORE),
+                    "empty hunger disables vein mining");
+            helper.setBlock(origin, Blocks.IRON_ORE);
+            player.getFoodData().setFoodLevel(20);
+            helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "crouched ore break must work");
+            helper.assertTrue(level.getBlockState(helper.absolutePos(adjacent)).isAir()
+                    && level.getBlockState(helper.absolutePos(diagonal)).is(Blocks.IRON_ORE),
+                    "vein mining should break face-adjacent ore, not isolated diagonal ore");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void infinityVeinMinerRitualRechecksDroppedItems(GameTestHelper helper) {
+        Vec3 pos = new Vec3(1.5, 2, 1.5);
+        AABB area = AABB.ofSize(helper.absoluteVec(pos), 3, 4, 3);
+        var rune = dropInfinityRitualItem(helper, SlimefunItems.stack("VEIN_MINER_RUNE"), pos);
+        var tool = dropInfinityRitualItem(helper, new ItemStack(Items.IRON_PICKAXE), pos.add(0.5, 0, 0));
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertFalse(helper.getLevel().getEntitiesOfClass(
+                        net.minecraft.world.entity.LightningBolt.class, area).isEmpty(),
+                        "ritual should strike lightning (rune age: " + rune.getAge() + ")"))
+                .thenExecute(() -> {
+                    helper.assertFalse(tool.isRemoved(), "lightning should occur before the tool is removed");
+                    tool.discard();
+                })
+                .thenExecuteAfter(12, () -> {
+                    helper.assertFalse(rune.isRemoved(), "a removed target must not consume the rune");
+                    helper.assertFalse(helper.getLevel().getEntitiesOfClass(ItemEntity.class, area).stream()
+                            .anyMatch(item -> item.getItem().is(Items.IRON_PICKAXE)),
+                            "the vanished target must not be recreated");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest
+    public void infinityVeinMinerRespectsDomeProtection(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var origin = helper.absolutePos(new BlockPos(1, 1, 1));
+        var unprotectedOre = origin.west();
+        var protectedOre = origin.east();
+        var center = origin.west(30);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = dim + ";" + center.getX() + ";" + center.getY() + ";" + center.getZ();
+        String oreKey = dim + ";" + unprotectedOre.getX() + ";" + unprotectedOre.getY() + ";" + unprotectedOre.getZ();
+        storage.putBlock(dim, center.getX(), center.getY(), center.getZ(), "FORCEFIELD_DOME");
+        storage.machineState(key).putBoolean("foxy_active", true);
+        try {
+            for (var pos : List.of(origin, unprotectedOre, protectedOre)) {
+                level.setBlockAndUpdate(pos, Blocks.IRON_ORE.defaultBlockState());
+            }
+            var player = helper.makeMockServerPlayerInLevel();
+            player.setGameMode(GameType.SURVIVAL);
+            forceClientLoaded(player);
+            player.setShiftKeyDown(true);
+            var pickaxe = new ItemStack(Items.IRON_PICKAXE);
+            pickaxe.set(DataComponents.LORE, new ItemLore(List.of(
+                    net.minecraft.network.chat.Component.literal("Veinminer - Crouch to use"))));
+            player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+
+            helper.assertTrue(storage.machineStateOrNull(oreKey) == null, "untracked ore must start without machine state");
+            helper.assertTrue(player.gameMode.destroyBlock(origin), "the ore inside the dome can be broken");
+            helper.assertTrue(level.getBlockState(unprotectedOre).isAir(), "vein mining still breaks unprotected ore");
+            helper.assertTrue(storage.machineStateOrNull(oreKey) == null,
+                    "the after-break event must clear machine state created by the stargate protection check");
+            helper.assertTrue(level.getBlockState(protectedOre).is(Blocks.IRON_ORE),
+                    "vein mining must leave ore protected by the dome intact");
+        } finally {
+            storage.removeBlock(dim, center.getX(), center.getY(), center.getZ());
+            storage.clearMachineState(key);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void infinityVeinMinerRespectsOreHarvestTier(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var origin = helper.absolutePos(new BlockPos(1, 1, 1));
+        var adjacent = origin.east();
+        var ore = Blocks.DIAMOND_ORE.defaultBlockState();
+        level.setBlockAndUpdate(origin, ore);
+        level.setBlockAndUpdate(adjacent, ore);
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.setShiftKeyDown(true);
+        var pickaxe = new ItemStack(Items.STONE_PICKAXE);
+        pickaxe.set(DataComponents.LORE, new ItemLore(List.of(
+                net.minecraft.network.chat.Component.literal("Veinminer - Crouch to use"))));
+        player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+
+        helper.assertFalse(player.hasCorrectToolForDrops(ore), "stone is below diamond ore's harvest tier");
+        helper.assertTrue(player.gameMode.destroyBlock(origin), "the tool should still break the ore");
+        helper.assertTrue(level.getBlockState(adjacent).isAir(), "vein mining should break the adjacent ore");
+        helper.assertFalse(level.getEntitiesOfClass(ItemEntity.class, new AABB(origin).inflate(2)).stream()
+                .anyMatch(item -> item.getItem().is(Items.DIAMOND)),
+                "neither block should drop diamonds with this tool");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void infinityArmorAndGearMatchUpstreamDefaults(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var bee = helper.spawnWithNoFreeWill(EntityTypes.BEE, 2, 1, 2);
+        var wall = player.damageSources().flyIntoWall();
+        var sting = player.damageSources().mobAttack(bee);
+        var damage = ServerLivingEntityEvents.ALLOW_DAMAGE.invoker();
+        helper.assertTrue(damage.allowDamage(player, wall, 4) && damage.allowDamage(player, sting, 4)
+                && !Radiation.hasRadiationProtection(player), "unequipped player has no Infinity protection");
+        var ids = List.of("INFINITY_CROWN", "INFINITY_CHESTPLATE", "INFINITY_LEGGINGS", "INFINITY_BOOTS");
+        var slots = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+        for (int i = 0; i < ids.size(); i++) {
+            ItemStack armor = SlimefunItems.stack(ids.get(i));
+            helper.assertTrue(armor.has(DataComponents.UNBREAKABLE) && SoulboundKeep.isSoulbound(armor),
+                    "Infinity armor should be unbreakable and soulbound");
+            player.setItemSlot(slots.get(i), armor);
+            helper.assertTrue(!damage.allowDamage(player, wall, 4) && !damage.allowDamage(player, sting, 4)
+                    && Radiation.hasRadiationProtection(player), "one piece should grant all three protections");
+            helper.assertTrue(damage.allowDamage(player, player.damageSources().fall(), 4),
+                    "Infinity armor does not protect against ordinary fall damage");
+            ArmorEffects.applyWornEffects(player);
+            player.setItemSlot(slots.get(i), ItemStack.EMPTY);
+        }
+        helper.assertTrue(player.hasEffect(MobEffects.NIGHT_VISION) && player.hasEffect(MobEffects.CONDUIT_POWER)
+                && player.hasEffect(MobEffects.RESISTANCE) && player.hasEffect(MobEffects.FIRE_RESISTANCE)
+                && player.hasEffect(MobEffects.REGENERATION) && player.hasEffect(MobEffects.SATURATION)
+                && player.hasEffect(MobEffects.DOLPHINS_GRACE)
+                && player.getEffect(MobEffects.STRENGTH).getAmplifier() == 1
+                && player.getEffect(MobEffects.HASTE).getAmplifier() == 2
+                && player.getEffect(MobEffects.SPEED).getAmplifier() == 2, "Infinity armor should apply upstream effects");
+        for (String id : List.of("INFINITY_SHIELD", "INFINITY_BLADE", "INFINITY_PICKAXE", "INFINITY_AXE",
+                "INFINITY_SHOVEL", "INFINITY_BOW")) {
+            ItemStack gear = SlimefunItems.stack(id);
+            helper.assertTrue(gear.has(DataComponents.UNBREAKABLE) && SoulboundKeep.isSoulbound(gear),
+                    id + " should be unbreakable and soulbound");
+        }
+        helper.assertTrue(SoulboundKeep.isSoulbound(SlimefunItems.stack("INFINITY_MATRIX")), "matrix should be soulbound");
+        var fireAspect = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(Enchantments.FIRE_ASPECT);
+        var flame = SlimefunItems.stack("ENDER_FLAME").get(DataComponents.STORED_ENCHANTMENTS);
+        helper.assertTrue(flame != null && flame.getLevel(fireAspect) == 10, "Ender Flame should store Fire Aspect X");
+        helper.succeed();
+    }
 
     @GameTest(maxTicks = 40)
     public void villagerUtilConfirmedResetClearsTradingProgress(GameTestHelper helper) {
@@ -7463,6 +7785,156 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest(maxTicks = 340)
+    public void daxiActivationAndRefresh(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        Vec3 origin = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        player.teleportTo(origin.x, origin.y, origin.z);
+        AABB orbit = new AABB(origin, origin).inflate(5);
+
+        ItemStack daxis = SlimefunItems.stack("DAXI_ABSORPTION", 2);
+        useDaxi(player, daxis);
+        helper.assertTrue(daxis.getCount() == 1 && player.getAbsorptionAmount() == 20,
+                "first activation must consume one Daxi and grant 20 absorption points");
+        useDaxi(player, daxis);
+        helper.assertTrue(daxis.getCount() == 1, "duplicate activation must not consume another Daxi");
+        var zots = level.getEntitiesOfClass(Display.ItemDisplay.class, orbit,
+                display -> "ZOT_DOWN".equals(SlimefunItems.idOf(display.getSlot(0).get())));
+        helper.assertTrue(zots.size() == 4, "activation must spawn one orbit of four matching Zots");
+        Vec3 start = zots.getFirst().position();
+
+        Items.MILK_BUCKET.getDefaultInstance().finishUsingItem(level, player);
+        helper.assertTrue(!player.hasEffect(MobEffects.ABSORPTION), "milk must clear the current effect first");
+        helper.runAfterDelay(4, () -> {
+            helper.assertTrue(player.getAbsorptionAmount() == 20, "the removed Daxi must be reapplied");
+            helper.assertTrue(zots.getFirst().getY() > start.y
+                    && zots.getFirst().position().subtract(start).horizontalDistance() > 0.1,
+                    "the activation Zots must rise and orbit");
+            player.forceAddEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 0), null);
+        });
+        helper.runAfterDelay(8, () -> {
+            var effect = player.getEffect(MobEffects.ABSORPTION);
+            helper.assertTrue(effect != null && effect.getAmplifier() == 4,
+                    "a changed Daxi effect must return to its configured level");
+            player.setAbsorptionAmount(1);
+            int nextRefresh = 300 - level.getServer().getTickCount() % 300;
+            helper.runAfterDelay(nextRefresh + 2, () -> {
+                helper.assertTrue(player.getAbsorptionAmount() == 20,
+                        "recurring refresh must restore partially depleted absorption");
+            });
+        });
+        helper.runAfterDelay(112, () ->
+                helper.assertTrue(zots.stream().allMatch(Entity::isRemoved),
+                        "the activation Zots must be discarded at the end of the animation"));
+        helper.runAfterDelay(315, () -> {
+            level.getServer().getPlayerList().remove(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 55)
+    public void daxiDeathProtectionRequiresFourDistinctPlates(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var repeated = helper.makeMockServerPlayerInLevel();
+        var distinct = helper.makeMockServerPlayerInLevel();
+        for (var player : List.of(repeated, distinct)) {
+            player.setGameMode(GameType.SURVIVAL);
+            forceClientLoaded(player);
+            Researches.unlockAll(player);
+            Vec3 pos = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+            player.teleportTo(pos.x, pos.y, pos.z);
+            useDaxi(player, SlimefunItems.stack("DAXI_STRENGTH"));
+            helper.assertTrue(player.hasEffect(MobEffects.STRENGTH), "the Daxi must be active before death");
+        }
+
+        var slots = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+        var pieces = List.of("HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS");
+        var plates = List.of("ABSORPTION", "FORTITUDE", "REGENERATION", "SATURATION");
+        for (int i = 0; i < slots.size(); i++) {
+            repeated.setItemSlot(slots.get(i), daxiArmour(pieces.get(i), "ABSORPTION"));
+            distinct.setItemSlot(slots.get(i), daxiArmour(pieces.get(i), plates.get(i)));
+        }
+
+        helper.runAfterDelay(TinkerTraits.TICK_RATE + 1, () -> {
+            distinct.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+            for (var player : List.of(repeated, distinct)) {
+                AABB drops = player.getBoundingBox().inflate(3);
+                int dropsBefore = daxiRefundDrops(helper, drops);
+                player.hurtServer(level, player.damageSources().genericKill(), Float.MAX_VALUE);
+                helper.assertTrue(!player.isAlive(), "the damage must kill the player");
+                boolean protectedByTinker = player == distinct;
+                var players = level.getServer().getPlayerList();
+                var respawned = players.respawn(player, false, Entity.RemovalReason.KILLED);
+                int refund = daxiRefundDrops(helper, drops) - dropsBefore;
+                for (int i = 0; i < respawned.getInventory().getContainerSize(); i++) {
+                    var stack = respawned.getInventory().getItem(i);
+                    if ("STABLEBLOCK".equals(SlimefunItems.idOf(stack))) {
+                        refund += stack.getCount();
+                    }
+                }
+                helper.assertTrue(refund == (protectedByTinker ? 0 : 8),
+                        "only unprotected death may refund the Daxi, got " + refund);
+                helper.assertTrue(respawned.hasEffect(MobEffects.STRENGTH) == protectedByTinker,
+                        "only four distinct Daxi plates may preserve effects through death and respawn");
+                players.remove(respawned);
+            }
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void daxiRegenerationCorrectsHigherAmplifierAndKeepsHealing(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        Vec3 pos = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        player.teleportTo(pos.x, pos.y, pos.z);
+        player.setHealth(10);
+        player.getFoodData().setFoodLevel(1);
+
+        useDaxi(player, SlimefunItems.stack("DAXI_REGENERATION"));
+        player.forceAddEffect(new MobEffectInstance(MobEffects.REGENERATION, Integer.MAX_VALUE, 2), null);
+        player.setItemSlot(EquipmentSlot.LEGS, SlimefunItems.stack("SUPREME_LEGGINGS_MAGIC"));
+        helper.onEachTick(player::doTick);
+        helper.runAfterDelay(4, () -> {
+            var effect = player.getEffect(MobEffects.REGENERATION);
+            helper.assertTrue(effect != null && effect.getAmplifier() == 1,
+                    "Daxi refresh must correct an existing higher amplifier");
+            int duration = effect.getDuration();
+            helper.runAfterDelay(80, () -> {
+                var current = player.getEffect(MobEffects.REGENERATION);
+                helper.assertTrue(current != null && current.getDuration() <= duration - 70,
+                        "weaker Supreme leggings must not restart the Daxi countdown: " + duration + " -> "
+                                + (current == null ? "missing" : current.getDuration()));
+                helper.assertTrue(player.hasEffect(MobEffects.HASTE) && player.getHealth() > 10,
+                        "the leggings must apply effects while Daxi Regeneration still heals");
+                helper.getLevel().getServer().getPlayerList().remove(player);
+                helper.succeed();
+            });
+        });
+    }
+
+    private static int daxiRefundDrops(GameTestHelper helper, AABB area) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, area,
+                entity -> "STABLEBLOCK".equals(SlimefunItems.idOf(entity.getItem())))
+                .stream().mapToInt(entity -> entity.getItem().getCount()).sum();
+    }
+
+    private static ItemStack daxiArmour(String piece, String plate) {
+        return TinkerTools.buildArmour(SlimefunItems.stack("PART_PLATES_" + piece + "DAXI_" + plate),
+                SlimefunItems.stack("PART_GAMBESON_STRING"), SlimefunItems.stack("PART_LINKS_IRON"));
+    }
+
+    private static void useDaxi(ServerPlayer player, ItemStack stack) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        UseItemCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND);
+    }
 
     /** Transcendence container machines: annihilator condenses opposite quirps,
      *  cycler rotates quirp spin, stabilizer upgrades unstable ingots. All 8t upstream. */
