@@ -6878,6 +6878,10 @@ public final class SlimefunGameTest {
                     "the airlock must not overwrite a placed block");
             helper.assertTrue(SlimefunBlocks.idAt(level, panel) == null,
                     "the placed block must not inherit the stale panel ID");
+            int droppedPanels = level.getEntitiesOfClass(ItemEntity.class, new AABB(panel).inflate(1),
+                    item -> "CT_CLAY_AIR_LOCK_BLOCK".equals(SlimefunItems.idOf(item.getItem())))
+                    .stream().mapToInt(item -> item.getItem().getCount()).sum();
+            helper.assertTrue(droppedPanels == 1, "the obstructed panel must drop exactly one ClayTech panel item");
             helper.assertTrue(level.getBlockState(panel.west()).is(Blocks.IRON_BLOCK),
                     "unobstructed panels must still restore");
             helper.succeed();

@@ -1,6 +1,7 @@
 package com.slimefun.fabric.addons;
 
 import com.slimefun.fabric.SlimefunBlocks;
+import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.electric.Electric;
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -173,6 +175,7 @@ public final class ClayTechAirlocks {
                 } else {
                     storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
                     storage.removeBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ());
+                    Block.popResource(level, pos, SlimefunItems.stack(PANEL));
                 }
             }
             return true;
