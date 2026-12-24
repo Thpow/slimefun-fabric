@@ -234,7 +234,7 @@ public final class ExoticKitchen implements ModInitializer {
             int left = task.ticksLeft() - 1;
             if (left <= 0) {
                 task.level().playSound(null, task.pos(), task.sound(),
-                        SoundSource.BLOCKS, task.volume(), 1.0f);
+                        SoundSource.MASTER, task.volume(), 1.0f);
                 SOUND_TASKS.remove(i);
             } else {
                 SOUND_TASKS.set(i, new SoundTask(task.level(), task.pos(), left,
