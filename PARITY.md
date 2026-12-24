@@ -88,3 +88,24 @@ placement, and broken-spawner unplaceability now match upstream through visible
   with exact item counts. Deviation: multiset matching replaces the 3x3 positional grid (the port's
   machine inventory is a flat input list; positional placement is not player-controllable). Oven
   power 200/craft, capacity 2500 upstream-exact.
+
+## v0.2.30/0.2.31 additions and documented micro-gaps
+
+- Supreme manual multiblock fabricators (magical + gear): 51 recipes extracted from upstream
+  nested constants incl. getter-resolution and bare-constant array elements. Count-aware
+  consumption applies (64-per-slot vanilla + single supreme cores).
+- Crystamae liquefaction basin item crafting: upstream LiquefactionBasinCache.processOtherItem
+  semantics — dominant liquid trio must cover the recipe cost, consume 1 input, empty the
+  whole basin, output drops at the basin. Deviation: click-to-craft replaces item-throw
+  (consistent with the port's existing basin interaction model).
+- DynaTech degrading mills: wind (y-scaled 16-64/64-256), water (waterlogged wall), egg
+  (dragon egg above) implemented with per-block durability 2500/5000 upstream-exact;
+  exhausted mills generate 0 and drop the DEGRADED variant when broken. Egg mills decrement
+  durability even without an egg present — upstream quirk preserved.
+- MiniBlocks BlockReducer (150 recipes) + BlockExpander (150 inverse recipes) wired as
+  electric machineRecipes.
+- Deferred micro-content (documented gaps, all 1-3 recipe niche mechanics):
+  NETHER_DRAINING portal-transform (needs entity-portal hook), REALISATION_ALTAR_SIGIL
+  (empty-grid extraction artifact), claytech CLEANING/PLUCKING/HARVEST right-click
+  micro-mechanics, claytech electric copier book-content copying (machine crafts but does
+  not clone written-book NBT).

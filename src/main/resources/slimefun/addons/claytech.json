@@ -6788,6 +6788,44 @@
       }
      ]
     }
+   ],
+   "ClayElectricCopier": [
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "CT_INK_MODULE"
+      },
+      {
+       "item": "WRITTEN_BOOK"
+      }
+     ],
+     "out": [
+      {
+       "item": "WRITABLE_BOOK",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "ClayOxygenInjector": [
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "CT_OXYGEN_TANK"
+      },
+      {
+       "sf": "CT_ELEMENT_OXYGEN"
+      }
+     ],
+     "out": [
+      {
+       "sf": "CT_SPACESUIT_OXYGEN_TANK",
+       "count": 1
+      }
+     ]
+    }
    ]
   }
  }

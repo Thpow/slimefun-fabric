@@ -9075,4 +9075,81 @@ public final class SlimefunGameTest {
                 "all 576 cobblestone should be consumed upstream-exact, " + cobbleLeft + " left");
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 40)
+    public void zzzzCrystamaeLiquefactionBasinCraftsPolychromaticCrystal(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.setGameMode(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        BlockPos basin = helper.absolutePos(new BlockPos(1, 1, 1)).immutable();
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, basin.getX(), basin.getY(), basin.getZ(), "CRY_LIQUEFACTION_BASIN_1");
+
+        String key = "cry_basin:" + level.dimension().identifier() + ";" + basin.asLong();
+        var contents = storage.machineState(key);
+        contents.putInt("ELEMENTAL", 10);
+        contents.putInt("MECHANICAL", 10);
+        contents.putInt("ALCHEMICAL", 10);
+        storage.touchMachines();
+
+        ItemStack input = SlimefunItems.stack("CRY_CRYSTAL_BLANK");
+        helper.assertTrue(!input.isEmpty(), "CRY_CRYSTAL_BLANK must exist");
+        input.setCount(3);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, input);
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(basin),
+                        net.minecraft.core.Direction.UP, basin, false));
+        helper.assertTrue(result.consumesAction(), "basin crafting interaction should consume, got " + result);
+        helper.assertTrue(player.getMainHandItem().getCount() == 2,
+                "exactly one blank crystal consumed, left " + player.getMainHandItem().getCount());
+        helper.assertTrue(storage.machineState(key).isEmpty(),
+                "upstream empties the whole basin after a craft");
+
+        var box = new net.minecraft.world.phys.AABB(basin).inflate(2.0);
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box);
+        boolean found = drops.stream().anyMatch(e ->
+                "CRY_CRYSTAL_POLYCHROMATIC".equals(SlimefunItems.idOf(e.getItem())));
+        helper.assertTrue(found, "polychromatic crystal should drop at the basin");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 30)
+    public void zzzzDynatechWindMillDegradesToZero(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos mill = helper.absolutePos(new BlockPos(1, 2, 1)).immutable();
+        level.setBlockAndUpdate(mill, Blocks.IRON_BLOCK.defaultBlockState());
+        String dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, mill.getX(), mill.getY(), mill.getZ(), "DYNATECH_WIND_MILL");
+        String posKey = dim + ";" + mill.getX() + ";" + mill.getY() + ";" + mill.getZ();
+
+        // first tick: durability initializes to upstream default 2500 and decrements
+        int first = com.slimefun.fabric.electric.Electric.tickGenerator(storage, level, posKey, "DYNATECH_WIND_MILL");
+        int dura = storage.machineState(posKey).getIntOr("durability", -1);
+        helper.assertTrue(dura >= 2490 && dura < 2500, "durability should initialize at 2500 and decrement, got " + dura);
+        // upstream y-scaling: higher mills generate more; at gametest height energy is small but positive
+        helper.assertTrue(first >= 0, "windmill generation non-negative, got " + first);
+
+        // exhaust durability: generation stops and the break-drop becomes the degraded variant
+        storage.machineState(posKey).putInt("durability", 1);
+        com.slimefun.fabric.electric.Electric.tickGenerator(storage, level, posKey, "DYNATECH_WIND_MILL");
+        helper.assertTrue(storage.machineState(posKey).getIntOr("durability", -1) == 0,
+                "durability should floor at 0");
+        int dead = com.slimefun.fabric.electric.Electric.tickGenerator(storage, level, posKey, "DYNATECH_WIND_MILL");
+        helper.assertTrue(dead == 0, "exhausted mill must generate 0, got " + dead);
+        String degraded = com.slimefun.fabric.electric.Electric.degradedDropFor(storage, posKey, "DYNATECH_WIND_MILL");
+        helper.assertTrue("DYNATECH_DEGRADED_WIND_MILL".equals(degraded),
+                "exhausted mill drops the degraded variant, got " + degraded);
+
+        // fresh mill does not degrade-drop
+        storage.clearMachineState(posKey);
+        String normal = com.slimefun.fabric.electric.Electric.degradedDropFor(storage, posKey, "DYNATECH_WIND_MILL");
+        helper.assertTrue(normal == null, "fresh mill drops the normal item, got " + normal);
+        helper.succeed();
+    }
 }

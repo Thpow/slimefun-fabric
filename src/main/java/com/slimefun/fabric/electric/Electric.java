@@ -58,13 +58,15 @@ public final class Electric {
         }
         return switch (kind) {
             case "solar", "hydro", "geothermal", "lunar", "infinity", "InfinityReactor",
+            "windmill", "watermill", "eggmill",
                     "BioGenerator", "CoalGenerator", "CombustionGenerator", "LavaGenerator",
                     "MagnesiumGenerator", "NetherStarReactor", "NuclearReactor" -> true;
             default -> false;
         };
     }
 
-    public record GenCfg(int production, int capacity, String kind, int day, int night, boolean litexDims) {}
+    public record GenCfg(int production, int capacity, String kind, int day, int night, boolean litexDims,
+        int minRate, int durability) {}
 
     /** Upstream TechMutation upgradeLuck: tier I x1, II x2, III x4 (from machine lore). */
     private static int luckOf(String id) {
@@ -118,7 +120,9 @@ public final class Electric {
                     g.get("kind").getAsString(),
                     g.has("day") ? g.get("day").getAsInt() : 0,
                     g.has("night") ? g.get("night").getAsInt() : 0,
-                    "litex".equals(g.has("dims") ? g.get("dims").getAsString() : "")));
+                    "litex".equals(g.has("dims") ? g.get("dims").getAsString() : ""),
+                    g.has("min") ? g.get("min").getAsInt() : 0,
+                    g.has("durability") ? g.get("durability").getAsInt() : 0));
         }
         for (var en : e.getAsJsonObject("capacitors").entrySet()) {
             CAPACITORS.put(en.getKey(), en.getValue().getAsInt());
@@ -651,10 +655,106 @@ public final class Electric {
         storage.clearCharge(pos);
     }
 
+    /**
+     * DynaTech degrading mills (upstream WindMill/WaterMill/EggMill). Each generation
+     * tick decrements a per-block durability initialized at placement-time default;
+     * at zero the mill generates nothing and drops its DEGRADED variant when broken.
+     * Wind mills scale output linearly with height (y/maxY), water mills require a
+     * waterlogged wall block, egg mills require a dragon egg directly above and
+     * decrement durability even when no egg is present (upstream quirk).
+     */
+    private static int dynatechMill(SlimefunStorage storage, ServerLevel level, String pos, GenCfg g) {
+        CompoundTag state = storage.machineState(pos);
+        int durability = state.getIntOr("durability", -1);
+        if (durability < 0) {
+            durability = g.durability();
+            state.putInt("durability", durability);
+        }
+        int energy = 0;
+        BlockPos bp = blockPos(pos);
+        if (durability > 0) {
+            switch (g.kind()) {
+                case "windmill" -> {
+                    // upstream: round((1 - y/maxY) * min + (y/maxY) * max)
+                    int y = Math.max(bp.getY(), 1);
+                    float percent = (float) y / (float) level.getMaxY();
+                    energy = Math.round((1 - percent) * g.minRate() + percent * g.production());
+                }
+                case "watermill" -> {
+                    // upstream: cobblestone/prismarine wall that is waterlogged
+                    var bs = level.getBlockState(bp);
+                    boolean wall = bs.is(Blocks.COBBLESTONE_WALL) || bs.is(Blocks.PRISMARINE_WALL)
+                            || bs.is(net.minecraft.tags.BlockTags.WALLS);
+                    boolean waterlogged = bs.hasProperty(
+                            net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)
+                            && bs.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED);
+                    if (wall && waterlogged) {
+                        energy = g.production();
+                    }
+                }
+                case "eggmill" -> {
+                    if (level.getBlockState(bp.above()).is(Blocks.DRAGON_EGG)) {
+                        energy = g.production();
+                    }
+                }
+                default -> { }
+            }
+        }
+        // upstream decrements unconditionally on every generation tick — even when
+        // the mill produces nothing because the condition (egg/water) is missing
+        state.putInt("durability", Math.max(durability - 1, 0));
+        return energy;
+    }
+
+    /** Degraded-drop lookup for broken mills: id + "_DEGRADED" when the placed mill
+     *  exhausted its durability (upstream WaterMill/WindMill/EggMill break handlers). */
+    public static String degradedDropFor(SlimefunStorage storage, String pos, String id) {
+        GenCfg g = GENERATORS.get(id);
+        if (g == null || g.durability() <= 0) {
+            return null;
+        }
+        CompoundTag state = storage.machineState(pos);
+        if (state.getIntOr("durability", g.durability()) > 0) {
+            return null;
+        }
+        if (DEGRADED_DROPS == null) {
+            DEGRADED_DROPS = loadDegradedDrops();
+        }
+        String degraded = DEGRADED_DROPS.get(id);
+        if (degraded == null) {
+            degraded = id + "_DEGRADED";
+        }
+        return com.slimefun.fabric.SlimefunItems.get(degraded) != null ? degraded : null;
+    }
+
+    /** BLOCK_DROP recipe mappings (mill id -> degraded id) loaded from addon data.
+     *  Lazily initialized — SlimefunData.recipes is empty at class-load time. */
+    private static volatile Map<String, String> DEGRADED_DROPS;
+
+    private static Map<String, String> loadDegradedDrops() {
+        Map<String, String> map = new HashMap<>();
+        for (var el : com.slimefun.fabric.SlimefunData.recipes) {
+            if (!el.isJsonObject()) continue;
+            var obj = el.getAsJsonObject();
+            if (!obj.has("type") || !"BLOCK_DROP".equals(obj.get("type").getAsString())) continue;
+            if (!obj.has("out") || !obj.has("grid") || !obj.get("grid").isJsonArray()) continue;
+            for (var g2 : obj.getAsJsonArray("grid")) {
+                if (g2.isJsonObject() && g2.getAsJsonObject().has("sf")) {
+                    map.put(g2.getAsJsonObject().get("sf").getAsString(), obj.get("out").getAsString());
+                    break;
+                }
+            }
+        }
+        return map;
+    }
+
     public static int tickGenerator(SlimefunStorage storage, ServerLevel level, String pos, String id) {
         GenCfg g = GENERATORS.get(id);
         if (g == null) {
             return 0;
+        }
+        if ("windmill".equals(g.kind()) || "watermill".equals(g.kind()) || "eggmill".equals(g.kind())) {
+            return dynatechMill(storage, level, pos, g);
         }
         if ("solar".equals(g.kind())) {
             BlockPos p = blockPos(pos);
