@@ -1,11 +1,11 @@
 {
  "type": "slimefun:space",
  "generator": {
-  "type": "minecraft:noise",
+  "type": "slimefun:galactifun",
+  "world": "earth_orbit",
   "biome_source": {
    "type": "minecraft:fixed",
    "biome": "minecraft:the_void"
-  },
-  "settings": "slimefun:earth_orbit"
+  }
  }
 }
