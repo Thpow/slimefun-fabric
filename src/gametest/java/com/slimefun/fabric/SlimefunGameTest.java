@@ -10477,6 +10477,191 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Regulator, charged capacitor and a backpack machine in a row; returns {capacitor, machine}. */
+    private static String[] backpackMachine(GameTestHelper helper, SlimefunStorage st, String id) {
+        String dim = helper.getLevel().dimension().identifier().toString();
+        placePhysical(helper, st, dim, 1, 1, "ENERGY_REGULATOR");
+        String cap = placePhysical(helper, st, dim, 2, 1, "SMALL_CAPACITOR");
+        String machine = placePhysical(helper, st, dim, 3, 1, id);
+        st.clearMachineState(machine);
+        st.clearCharge(machine);
+        st.setCharge(cap, 128);
+        return new String[] {cap, machine};
+    }
+
+    private static ItemStack machineStack(SlimefunStorage st, String machine, String list, int slot) {
+        var items = st.machineState(machine).getListOrEmpty(list);
+        return slot < items.size()
+                ? com.slimefun.fabric.electric.Electric.decodeStack(items.getCompoundOrEmpty(slot))
+                : ItemStack.EMPTY;
+    }
+
+    private static void setMachineStack(SlimefunStorage st, String machine, String list, int slot,
+            ItemStack stack) {
+        var state = st.machineState(machine);
+        var items = state.getListOrEmpty(list);
+        com.slimefun.fabric.electric.Electric.writeSlot(items, slot, stack);
+        state.put(list, items);
+    }
+
+    private static int backpackEnergy(SlimefunStorage st, String[] net) {
+        return st.charge(net[0]) + st.charge(net[1]);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void backpackLoaderFillsBoundBackpackAndEjectsItWhenFull(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        String[] net = backpackMachine(helper, st, "BACKPACK_LOADER");
+        ItemStack backpack = SlimefunItems.stack("SMALL_BACKPACK");
+        var contents = com.slimefun.fabric.item.Backpacks.storage(player, backpack);
+        for (int i = 2; i < contents.getContainerSize(); i++) {
+            contents.setItem(i, new ItemStack(Items.STONE));
+        }
+        com.slimefun.fabric.item.Backpacks.saveBackpack(player, backpack, contents);
+        setMachineStack(st, net[1], "in", 0, new ItemStack(Items.SHULKER_BOX));
+        setMachineStack(st, net[1], "in", 1, backpack.copy());
+        setMachineStack(st, net[1], "in", 2, new ItemStack(Items.DIRT, 64));
+        setMachineStack(st, net[1], "in", 13, new ItemStack(Items.COBBLESTONE, 5));
+        setMachineStack(st, net[1], "in", 7, new ItemStack(Items.SAND, 3));
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "backpack", 0).is(backpack.getItem()),
+                "loader must move the backpack into its backpack slot");
+        helper.assertTrue(backpackEnergy(st, net) == 128, "moving the backpack is free");
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        var loaded = com.slimefun.fabric.item.Backpacks.storage(player, backpack);
+        helper.assertTrue(loaded.getItem(0).is(Items.DIRT) && loaded.getItem(0).getCount() == 64,
+                "first stack loaded whole, got " + loaded.getItem(0));
+        helper.assertTrue(loaded.getItem(1).is(Items.SAND) && loaded.getItem(1).getCount() == 3,
+                "one stack per tick in slot order, got " + loaded.getItem(1));
+        helper.assertTrue(backpackEnergy(st, net) == 96, "16 J per stack, left " + backpackEnergy(st, net));
+        helper.assertTrue(machineStack(st, net[1], "in", 2).isEmpty(), "loaded input must be consumed");
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 0).is(backpack.getItem())
+                && machineStack(st, net[1], "backpack", 0).isEmpty(), "full backpack must be ejected");
+        helper.assertTrue(machineStack(st, net[1], "in", 13).getCount() == 5, "overflow item stays");
+        helper.assertTrue(machineStack(st, net[1], "in", 0).is(Items.SHULKER_BOX), "shulker boxes stay");
+        helper.assertTrue(backpackEnergy(st, net) == 96, "ejecting is free");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void backpackLoaderRejectsUnboundBackpackAndNeedsEnergy(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String[] net = backpackMachine(helper, st, "BACKPACK_LOADER");
+        setMachineStack(st, net[1], "in", 4, SlimefunItems.stack("SMALL_BACKPACK"));
+        st.setCharge(net[0], 15);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(!machineStack(st, net[1], "in", 4).isEmpty(), "15 J must not operate the loader");
+        st.setCharge(net[0], 128);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue("SMALL_BACKPACK".equals(SlimefunItems.idOf(machineStack(st, net[1], "out", 0))),
+                "a never-opened backpack must be rejected to the output");
+        helper.assertTrue(machineStack(st, net[1], "in", 4).isEmpty(), "rejected backpack leaves the input");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void backpackUnloaderEmptiesBackpackOneStackPerTick(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        String[] net = backpackMachine(helper, st, "BACKPACK_UNLOADER");
+        ItemStack backpack = SlimefunItems.stack("SMALL_BACKPACK");
+        var contents = com.slimefun.fabric.item.Backpacks.storage(player, backpack);
+        contents.setItem(2, new ItemStack(Items.DIRT, 64));
+        contents.setItem(8, new ItemStack(Items.SAND, 3));
+        com.slimefun.fabric.item.Backpacks.saveBackpack(player, backpack, contents);
+        setMachineStack(st, net[1], "in", 0, backpack.copy());
+        for (int i = 0; i < 14; i++) {
+            setMachineStack(st, net[1], "out", i, new ItemStack(Items.STONE, 64));
+        }
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(com.slimefun.fabric.item.Backpacks.storage(player, backpack).getItem(2).getCount() == 64,
+                "unloader must wait while every output is occupied");
+
+        setMachineStack(st, net[1], "out", 12, ItemStack.EMPTY);
+        setMachineStack(st, net[1], "out", 13, ItemStack.EMPTY);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 12).is(Items.DIRT)
+                && machineStack(st, net[1], "out", 13).isEmpty(), "one stack per tick");
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 13).is(Items.SAND), "second stack unloaded");
+        helper.assertTrue(com.slimefun.fabric.item.Backpacks.storage(player, backpack).isEmpty(),
+                "backpack must be empty");
+        helper.assertTrue(backpackEnergy(st, net) == 96, "16 J per stack, left " + backpackEnergy(st, net));
+
+        setMachineStack(st, net[1], "out", 0, ItemStack.EMPTY);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue("SMALL_BACKPACK".equals(SlimefunItems.idOf(machineStack(st, net[1], "out", 0)))
+                && machineStack(st, net[1], "in", 0).isEmpty(), "empty backpack must be ejected");
+
+        setMachineStack(st, net[1], "out", 0, ItemStack.EMPTY);
+        setMachineStack(st, net[1], "in", 0, new ItemStack(Items.APPLE, 2));
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 0).is(Items.APPLE), "non-backpacks are rejected");
+        helper.assertTrue(backpackEnergy(st, net) == 96, "rejections are free");
+        helper.succeed();
+    }
+
+    /** Machine edits would be overwritten when the viewer closes the backpack. */
+    @GameTest(maxTicks = 40)
+    public void backpackMachinesLeaveOpenBackpacksAlone(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        String[] net = backpackMachine(helper, st, "BACKPACK_UNLOADER");
+        ItemStack backpack = SlimefunItems.stack("SMALL_BACKPACK");
+        var contents = com.slimefun.fabric.item.Backpacks.storage(player, backpack);
+        contents.setItem(0, new ItemStack(Items.DIAMOND));
+        com.slimefun.fabric.item.Backpacks.saveBackpack(player, backpack, contents);
+        com.slimefun.fabric.item.Backpacks.open(player, backpack);
+        setMachineStack(st, net[1], "in", 0, backpack.copy());
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 0).isEmpty(), "open backpack must not be unloaded");
+        player.closeContainer();
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 0).is(Items.DIAMOND), "unloads once closed");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void backpackMachineMenusAndAutomationUseUpstreamSlots(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        String[] net = backpackMachine(helper, st, "BACKPACK_LOADER");
+        setMachineStack(st, net[1], "backpack", 0, SlimefunItems.stack("SMALL_BACKPACK"));
+        setMachineStack(st, net[1], "in", 10, new ItemStack(Items.DIRT));
+        com.slimefun.fabric.electric.MachineMenu.open(player, net[1], "Backpack Loader");
+        var menu = player.containerMenu;
+        helper.assertTrue(menu.getSlot(22).getItem().is(Items.DIRT), "slot 22 is a loader input");
+        helper.assertTrue("SMALL_BACKPACK".equals(SlimefunItems.idOf(menu.getSlot(45).getItem())),
+                "slot 45 holds the backpack");
+        helper.assertTrue(menu.getSlot(30).getItem().is(Items.STAINED_GLASS_PANE.cyan())
+                && !menu.getSlot(30).mayPickup(player), "slot 30 is border, not a coolant port");
+        player.closeContainer();
+        var automation = new com.slimefun.fabric.electric.MachineContainer(st, net[1]);
+        helper.assertTrue(automation.getContainerSize() == 15, "14 inputs + 1 output, got "
+                + automation.getContainerSize());
+
+        String[] unloader = backpackMachine(helper, st, "BACKPACK_UNLOADER");
+        setMachineStack(st, unloader[1], "out", 13, new ItemStack(Items.SAND));
+        com.slimefun.fabric.electric.MachineMenu.open(player, unloader[1], "Backpack Unloader");
+        helper.assertTrue(player.containerMenu.getSlot(43).getItem().is(Items.SAND), "slot 43 is an output");
+        player.closeContainer();
+        automation = new com.slimefun.fabric.electric.MachineContainer(st, unloader[1]);
+        helper.assertTrue(automation.getContainerSize() == 15 && automation.getItem(14).is(Items.SAND),
+                "1 input + 14 outputs");
+        helper.succeed();
+    }
+
     /** SMG generators run on the 10-tick Slimefun ticker, once per tick: a
      *  cobblestone generator (rate 4) emits every 5 Slimefun ticks. */
     @GameTest(maxTicks = 220)

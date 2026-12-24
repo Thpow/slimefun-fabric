@@ -435,7 +435,8 @@ public final class CargoNet {
                     Electric.writeSlot(outList, srcSlot, moving);
                     machineState.put("out", outList);
                 } else {
-                    back = Electric.insertIntoMachineList(machineState, "out", moving, 6);
+                    back = Electric.insertIntoMachineList(machineState, "out", moving, Math.max(6,
+                            com.slimefun.fabric.electric.MachineMenu.outputSlotsFor(attachedMachineId)));
                 }
                 storage.touchMachines();
             } else if (src.getItem(srcSlot).isEmpty()) {
