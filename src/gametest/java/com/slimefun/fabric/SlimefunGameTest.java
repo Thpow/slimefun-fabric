@@ -16204,6 +16204,205 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    private static net.minecraft.server.level.ServerPlayer petPlayer(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        return prepare(helper, player);
+    }
+
+    /** Status effects need a connection, which only the (always creative) in-level mock has. */
+    private static net.minecraft.server.level.ServerPlayer connectedPetPlayer(GameTestHelper helper) {
+        return prepare(helper, helper.makeMockServerPlayerInLevel());
+    }
+
+    private static net.minecraft.server.level.ServerPlayer prepare(
+            GameTestHelper helper, net.minecraft.server.level.ServerPlayer player) {
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
+        player.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        Researches.unlockAll(player);
+        return player;
+    }
+
+    private static net.minecraft.world.InteractionResult clickTop(
+            net.minecraft.server.level.ServerPlayer player,
+            net.minecraft.server.level.ServerLevel level, BlockPos base) {
+        var face = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(base).add(0, 0.5, 0),
+                net.minecraft.core.Direction.UP, base, false);
+        return player.gameMode.useItemOn(player, level, player.getMainHandItem(),
+                net.minecraft.world.InteractionHand.MAIN_HAND, face);
+    }
+
+    private static void hold(Player player, ItemStack stack) {
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void gceResourceEggUsedOnWaterSpawnsNothing(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = petPlayer(helper);
+        BlockPos pool = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(pool, Blocks.WATER.defaultBlockState());
+        player.setXRot(90.0F);
+        for (String egg : List.of("GCE_WATER_EGG", "GCE_LAVA_EGG")) {
+            hold(player, SlimefunItems.stack(egg));
+            var result = player.gameMode.useItem(player, level, player.getMainHandItem(),
+                    net.minecraft.world.InteractionHand.MAIN_HAND);
+            helper.assertTrue(result == net.minecraft.world.InteractionResult.FAIL,
+                    egg + " suppresses the vanilla spawn egg use, got " + result);
+        }
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+                new net.minecraft.world.phys.AABB(pool).inflate(1.0)).isEmpty(), "no mob spawned");
+        level.setBlockAndUpdate(pool, Blocks.AIR.defaultBlockState());
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void hotbarPetBlockClickActivatesOnceWithoutPlacing(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = connectedPetPlayer(helper);
+        BlockPos base = helper.absolutePos(new BlockPos(3, 1, 3));
+        level.setBlockAndUpdate(base, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(base.above(), Blocks.AIR.defaultBlockState());
+        hold(player, SlimefunItems.stack("HOTBAR_PET_SPIDER"));
+        player.getInventory().setItem(10, new ItemStack(Items.ROTTEN_FLESH, 3));
+        clickTop(player, level, base);
+        helper.assertTrue(level.getBlockState(base.above()).isAir(), "pet head is not placed");
+        helper.assertTrue(player.getMainHandItem().getCount() == 1, "pet is kept");
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.JUMP_BOOST),
+                "block click activates the pet");
+        helper.assertTrue(player.getInventory().getItem(10).getCount() == 2,
+                "exactly one food is eaten");
+        hold(player, new ItemStack(Items.PLAYER_HEAD));
+        clickTop(player, level, base);
+        helper.assertTrue(level.getBlockState(base.above()).is(Blocks.PLAYER_HEAD),
+                "ordinary heads still place");
+        level.setBlockAndUpdate(base.above(), Blocks.AIR.defaultBlockState());
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void hotbarPetContainerClickOpensItWithoutEating(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = connectedPetPlayer(helper);
+        BlockPos base = helper.absolutePos(new BlockPos(3, 1, 3));
+        level.setBlockAndUpdate(base.above(), Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(base, Blocks.CHEST.defaultBlockState());
+        ((net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(base))
+                .setItem(0, new ItemStack(Items.DIAMOND));
+        var meals = java.util.Map.of("HOTBAR_PET_ENDER_CHEST", Items.ENDER_PEARL,
+                "HOTBAR_PET_COW", Items.WHEAT);
+        meals.forEach((pet, food) -> {
+            hold(player, SlimefunItems.stack(pet));
+            player.getInventory().setItem(10, new ItemStack(food, 64));
+            player.closeContainer();
+            clickTop(player, level, base);
+            helper.assertTrue(player.containerMenu.getSlot(0).getItem().is(Items.DIAMOND),
+                    pet + ": the clicked chest stays open");
+            helper.assertTrue(player.getInventory().getItem(10).getCount() == 64,
+                    pet + ": no food is eaten");
+            player.closeContainer();
+            player.setShiftKeyDown(true);
+            clickTop(player, level, base);
+            player.setShiftKeyDown(false);
+            helper.assertTrue(player.getInventory().getItem(10).getCount() < 64,
+                    pet + ": a sneaking click uses the pet");
+        });
+        player.closeContainer();
+        level.setBlockAndUpdate(base, Blocks.AIR.defaultBlockState());
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void hotbarPetHeadsCannotBeWorn(GameTestHelper helper) {
+        var player = petPlayer(helper);
+        var helmet = player.inventoryMenu.getSlot(5);
+        for (String pet : List.of("HOTBAR_PET_SPIDER", "HOTBAR_PET_CREEPER", "HOTBAR_PET_DRAGON")) {
+            helper.assertTrue(!helmet.mayPlace(SlimefunItems.stack(pet)), pet + " is not wearable");
+        }
+        helper.assertTrue(helmet.mayPlace(new ItemStack(Items.PLAYER_HEAD)),
+                "ordinary heads stay wearable");
+        // menu slots: 9-35 main inventory, 36-44 hotbar
+        helmet.set(ItemStack.EMPTY);
+        player.getInventory().clearContent();
+        hold(player, SlimefunItems.stack("HOTBAR_PET_SPIDER"));
+        player.getInventory().setSelectedSlot(0);
+        player.inventoryMenu.quickMoveStack(player, 36);
+        helper.assertTrue(HotbarPetMechanics.isPet(player.inventoryMenu.getSlot(9).getItem()),
+                "shift-click moves a pet from the hotbar to the inventory");
+        player.inventoryMenu.quickMoveStack(player, 9);
+        helper.assertTrue(HotbarPetMechanics.isPet(player.inventoryMenu.getSlot(36).getItem()),
+                "shift-click moves a pet from the inventory to the hotbar");
+        helper.assertTrue(!helmet.hasItem(), "the helmet slot stays empty");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void hotbarPetCreeperSpawnsInstantTnt(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = petPlayer(helper);
+        hold(player, SlimefunItems.stack("HOTBAR_PET_CREEPER"));
+        player.getInventory().setItem(10, new ItemStack(Items.GUNPOWDER));
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND);
+        var tnt = level.getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class,
+                player.getBoundingBox().inflate(2.0));
+        int fuse = tnt.isEmpty() ? -1 : tnt.get(0).getFuse();
+        var owner = tnt.isEmpty() ? null : tnt.get(0).getOwner();
+        // removed before it can tick: the blast would wreck neighbouring tests
+        tnt.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.assertTrue(fuse == 0, "creeper pet primes TNT with no fuse, got " + fuse);
+        helper.assertTrue(owner == player, "the blast is attributed to the pet owner");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void hotbarPetShulkerArrowVanishesOnImpact(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = petPlayer(helper);
+        for (int x = 0; x <= 2; x++) {
+            for (int z = 0; z <= 2; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            }
+        }
+        BlockPos at = helper.absolutePos(new BlockPos(1, 3, 1));
+        player.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        player.setXRot(90.0F);
+        hold(player, SlimefunItems.stack("HOTBAR_PET_SHULKER"));
+        player.getInventory().setItem(10, new ItemStack(Items.CHORUS_FRUIT));
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND);
+        java.util.function.IntSupplier arrows = () -> level.getEntitiesOfClass(
+                net.minecraft.world.entity.projectile.arrow.Arrow.class,
+                new net.minecraft.world.phys.AABB(at).inflate(4.0),
+                arrow -> arrow.entityTags().contains(HotbarPetMechanics.PROJECTILE_TAG)).size();
+        helper.assertTrue(arrows.getAsInt() == 1, "shulker pet fires a marked arrow");
+        helper.succeedWhen(() -> helper.assertTrue(arrows.getAsInt() == 0,
+                "marked arrow is removed on impact"));
+    }
+
+    @GameTest(maxTicks = 40)
+    public void hotbarPetWitherAndBlazeClearTheAffliction(GameTestHelper helper) {
+        var player = connectedPetPlayer(helper);
+        var damage = net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE;
+        player.getInventory().setItem(0, SlimefunItems.stack("HOTBAR_PET_WITHER"));
+        player.getInventory().setItem(1, SlimefunItems.stack("HOTBAR_PET_BLAZE"));
+        player.getInventory().setItem(10, new ItemStack(Items.SOUL_SAND));
+        player.getInventory().setItem(11, new ItemStack(Items.QUARTZ));
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.WITHER, 200));
+        helper.assertTrue(!damage.invoker().allowDamage(player, player.damageSources().wither(), 1.0F),
+                "wither damage is cancelled");
+        helper.assertTrue(!player.hasEffect(net.minecraft.world.effect.MobEffects.WITHER),
+                "wither effect is removed");
+        player.setRemainingFireTicks(100);
+        helper.assertTrue(!damage.invoker().allowDamage(player, player.damageSources().onFire(), 1.0F),
+                "fire damage is cancelled");
+        helper.assertTrue(player.getRemainingFireTicks() <= 0,
+                "fire is put out, got " + player.getRemainingFireTicks());
+        helper.succeed();
+    }
+
     /** Arsenic/Monazite follow upstream dimension/biome rules; meteors are not GEO. */
     @GameTest(maxTicks = 40)
     public void warfareGeoRules(GameTestHelper helper) {

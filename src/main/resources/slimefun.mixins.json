@@ -64,7 +64,10 @@
     "PyroLavaMixin",
     "PyroFireMixin",
     "EndermanHelmetMixin",
-    "ZombieVillagerInvoker"
+    "ZombieVillagerInvoker",
+    "HotbarPetArmorSlotMixin",
+    "HotbarPetArrowMixin",
+    "HotbarPetQuickMoveMixin"
   ],
   "injectors": {
     "defaultRequire": 1
