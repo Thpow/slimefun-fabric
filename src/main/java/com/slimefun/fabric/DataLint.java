@@ -385,6 +385,27 @@ public final class DataLint {
         // machineConfig class names must have a matching machineRecipes key when
         // class-driven recipes are the machine's only source (AVExpCrystallizer
         // vs EXPCrystallizer bug class: config class never matches recipe table).
+        // Inverse direction: every machineRecipes key must be referenced by some
+        // machineConfig class or machine id — orphaned recipe tables silently make
+        // machines inert (the Vaporizer/GoldTransmuter/ConcreteFactory/CONVER
+        // class-mismatch bug class, found 2026-12-24).
+        if (SlimefunData.electric.has("machineRecipes")) {
+            java.util.Set<String> referenced = new java.util.HashSet<>();
+            for (Map.Entry<String, JsonElement> e
+                    : SlimefunData.electric.getAsJsonObject("machineConfig").entrySet()) {
+                referenced.add(e.getKey());
+                if (e.getValue().isJsonObject() && e.getValue().getAsJsonObject().has("class")) {
+                    referenced.add(e.getValue().getAsJsonObject().get("class").getAsString());
+                }
+            }
+            for (Map.Entry<String, JsonElement> cls
+                    : SlimefunData.electric.getAsJsonObject("machineRecipes").entrySet()) {
+                if (!referenced.contains(cls.getKey())) {
+                    error(cls.getKey(), "electric", "machineRecipes key is not referenced by any"
+                            + " machineConfig class or id — recipes are orphaned and the machine is inert");
+                }
+            }
+        }
         // Dead-machine detection (bug class): a typed machine recipe whose machine
         // item exists but has no machineConfig entry is INERT — the machine consumes
         // nothing and never runs. Warning-level until burn-down completes; flip to

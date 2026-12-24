@@ -171,6 +171,13 @@ public final class MachineSpecials {
             // = 600 slimefun ticks (5 minutes); addProgress(1) per tick.
             case "IonExchangeSeparator" -> runTimedTicks(state, 600, () -> ionSeparate(state));
             case "SingularityConstructor" -> singularityConstruct(state, id);
+            // InfinityExpansion MaterialGenerator.process: every slimefun tick pushes
+            // speed items of the material into the output when they fit (energy cost
+            // per tick); stalls with no work when full. Speed 1/4/64 by tier.
+            case "MaterialGeneratorCobble1", "MaterialGeneratorCobble4", "MaterialGeneratorCobble64" ->
+                    materialGenerate(state, new ItemStack(net.minecraft.world.level.block.Blocks.COBBLESTONE), cfg.speed());
+            case "MaterialGeneratorObsidian" ->
+                    materialGenerate(state, new ItemStack(net.minecraft.world.level.block.Blocks.OBSIDIAN), cfg.speed());
             // MiniBlocks upstream: reducer full block -> its miniblock head 1s, expander reverse.
             case "BlockReducer" -> runUpstreamTimed(state, 1, cfg.speed(), () -> miniReduce(state));
             case "BlockExpander" -> runUpstreamTimed(state, 1, cfg.speed(), () -> miniExpand(state));
@@ -1707,6 +1714,28 @@ public final class MachineSpecials {
             return true;
         }
         return false;
+    }
+
+    private static boolean materialGenerate(CompoundTag state, ItemStack unit, int speed) {
+        ItemStack out = unit.copy();
+        out.setCount(Math.max(1, speed));
+        if (!fitsInOutputs(state, out)) return false;
+        give(state, out);
+        return true;
+    }
+
+    private static boolean fitsInOutputs(CompoundTag state, ItemStack stack) {
+        net.minecraft.nbt.ListTag out = state.getListOrEmpty("out");
+        int room = 0;
+        for (int i = 0; i < 6; i++) {
+            ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
+            if (cur.isEmpty()) {
+                room += stack.getMaxStackSize();
+            } else if (ItemStack.isSameItemSameComponents(cur, stack)) {
+                room += cur.getMaxStackSize() - cur.getCount();
+            }
+        }
+        return room >= stack.getCount();
     }
 
     private static boolean ionSeparate(CompoundTag state) {

@@ -874,7 +874,11 @@ public final class Electric {
         // Upstream-special-only machines are not recipe-driven; their typed
         // recipes in data are guide displays. Matching them as machine recipes
         // would consume inputs before the special logic (zot charging) runs.
-        if ("ZotOverloader".equals(classOf(id))) {
+        String cls = classOf(id);
+        // MaterialGenerator passive recipes in data are guide displays — upstream
+        // generates speed items PER SLIMEFUN TICK, not count-1 per recipe cycle,
+        // so the recipe engine must not intercept them.
+        if ("ZotOverloader".equals(cls) || cls.startsWith("MaterialGenerator")) {
             return MachineSpecials.tick(storage, level, pos, id, cfg, state);
         }
 

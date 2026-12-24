@@ -4103,6 +4103,30 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    // InfinityExpansion MaterialGenerator.process: speed items pushed per slimefun
+    // tick while outputs fit; stalls when full. Tiers are speed 1/4/64.
+    @GameTest(maxTicks = 100)
+    public void materialGeneratorProducesPerTick(GameTestHelper helper) {
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        for (var tier : new String[][] {
+                {"BASIC_COBBLE_GEN", "1"}, {"ADVANCED_COBBLE_GEN", "4"}, {"INFINITY_COBBLE_GEN", "64"}}) {
+            String key = "matgen:" + tier[0] + helper.absolutePos(BlockPos.ZERO);
+            var state = storage.machineState(key);
+            var cfg = com.slimefun.fabric.electric.Electric.machine(tier[0]);
+            com.slimefun.fabric.electric.MachineSpecials.tick(storage, helper.getLevel(),
+                    key, tier[0], cfg, state);
+            int total = 0;
+            for (var t : state.getListOrEmpty("out")) {
+                total += com.slimefun.fabric.electric.Electric.decodeStack(
+                        (net.minecraft.nbt.CompoundTag) t).getCount();
+            }
+            helper.assertTrue(total == Integer.parseInt(tier[1]),
+                    tier[0] + " should produce " + tier[1] + " cobble in one tick, got " + total);
+            storage.clearMachineState(key);
+        }
+        helper.succeed();
+    }
+
     // upstream OxygenFiller.addOxygen: energy-only — no canister item is consumed;
     // each slimefun tick adds processingSpeed oxygen, full suits push to output.
     // Exercises the LIVE dispatch path (MachineSpecials.oxygenFill).
