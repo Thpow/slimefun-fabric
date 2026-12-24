@@ -3360,9 +3360,9 @@ public final class SlimefunGameTest {
     public void claytechElectricMachines(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream registerRecipe ticks: crusher 2, extracter 10, chalking 8 machine ticks
         warfareProcess(helper, "CT_CLAY_ELECTRIC_STONE_CRUSHER", 5, "GRAVEL", 1, new ItemStack(Items.COBBLESTONE));
-        warfareProcess(helper, "CT_CLAY_ELEMENT_EXTRACTER", 21, "CT_ELEMENT_OXYGEN", 1,
+        warfareProcess(helper, "CT_CLAY_ELEMENT_EXTRACTER", 13, "CT_ELEMENT_OXYGEN", 1,
                 new ItemStack(Items.DIRT, 3));
-        warfareProcess(helper, "CT_CLAY_FOOD_CHALKING_MACHINE", 17, "CT_TEA_POWDER", 1,
+        warfareProcess(helper, "CT_CLAY_FOOD_CHALKING_MACHINE", 11, "CT_TEA_POWDER", 1,
                 SlimefunItems.stack("CT_RAW_TEA"));
         helper.succeed();
     }
@@ -5048,10 +5048,10 @@ public final class SlimefunGameTest {
 
     @GameTest(maxTicks = 40)
     public void warfareElectricMachines(GameTestHelper helper) throws ReflectiveOperationException {
-        warfareProcess(helper, "BULLET_PRESS", 20, "IRON_BULLET", 9, new ItemStack(Items.IRON_INGOT));
-        warfareProcess(helper, "EXPLOSIVE_SYNTHESIZER", 10, "THIOACETONE", 2,
+        warfareProcess(helper, "BULLET_PRESS", 13, "IRON_BULLET", 9, new ItemStack(Items.IRON_INGOT));
+        warfareProcess(helper, "EXPLOSIVE_SYNTHESIZER", 8, "THIOACETONE", 2,
                 SlimefunItems.stack("BUCKET_OF_OIL"), SlimefunItems.stack("SULFATE"));
-        warfareProcess(helper, "BOOMINATOR_9000", 1200, "ENRICHED_URANIUM", 1,
+        warfareProcess(helper, "BOOMINATOR_9000", 603, "ENRICHED_URANIUM", 1,
                 SlimefunItems.stack("BOOSTED_URANIUM"));
         helper.succeed();
     }
@@ -5238,14 +5238,14 @@ public final class SlimefunGameTest {
     public void extratoolsMachinesProcess(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream-exact: Vaporizer 8s water->bucket+4 salt, GoldTransmuter gold ingot
         // -> gold dust 2s + GOLD_4K -> 4 nuggets, ConcreteFactory 8 powder -> 8 concrete 4s
-        warfareProcess(helper, "VAPORIZER", 20, "BUCKET", 1, new ItemStack(Items.WATER_BUCKET));
-        warfareProcess(helper, "VAPORIZER", 20, "BUCKET", 1, new ItemStack(Items.LAVA_BUCKET));
-        warfareProcess(helper, "VAPORIZER", 10, "SULFATE", 1, new ItemStack(Items.MAGMA_BLOCK));
-        warfareProcess(helper, "CONCRETE_FACTORY", 12, "WHITE_CONCRETE", 8,
+        warfareProcess(helper, "VAPORIZER", 12, "BUCKET", 1, new ItemStack(Items.WATER_BUCKET));
+        warfareProcess(helper, "VAPORIZER", 12, "BUCKET", 1, new ItemStack(Items.LAVA_BUCKET));
+        warfareProcess(helper, "VAPORIZER", 7, "SULFATE", 1, new ItemStack(Items.MAGMA_BLOCK));
+        warfareProcess(helper, "CONCRETE_FACTORY", 8, "WHITE_CONCRETE", 8,
                 new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
                         net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", "white_concrete_powder")), 8));
-        warfareProcess(helper, "GOLD_TRANSMUTER", 8, "GOLD_DUST", 1, new ItemStack(Items.GOLD_INGOT));
-        warfareProcess(helper, "GOLD_TRANSMUTER", 8, "GOLD_NUGGET", 4, SlimefunItems.stack("GOLD_4K"));
+        warfareProcess(helper, "GOLD_TRANSMUTER", 6, "GOLD_DUST", 1, new ItemStack(Items.GOLD_INGOT));
+        warfareProcess(helper, "GOLD_TRANSMUTER", 6, "GOLD_NUGGET", 4, SlimefunItems.stack("GOLD_4K"));
         helper.succeed();
     }
 
@@ -5624,8 +5624,8 @@ public final class SlimefunGameTest {
 @GameTest
     public void miniblocksReducerAndExpanderConvertBlocks(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream: registerRecipe(1) stone -> STONEMINIBLOCK and reverse, energy 64 cap 192 speed 1
-        warfareProcess(helper, "BLOCKREDUCER", 2, "STONEMINIBLOCK", 1, new ItemStack(Items.STONE));
-        warfareProcess(helper, "BLOCKEXPANDER", 2, "STONE", 1, SlimefunItems.stack("STONEMINIBLOCK"));
+        warfareProcess(helper, "BLOCKREDUCER", 4, "STONEMINIBLOCK", 1, new ItemStack(Items.STONE));
+        warfareProcess(helper, "BLOCKEXPANDER", 4, "STONE", 1, SlimefunItems.stack("STONEMINIBLOCK"));
         helper.succeed();
     }
 
@@ -5633,7 +5633,7 @@ public final class SlimefunGameTest {
     @GameTest
     public void claytechCobbleGeneratorProducesWithoutInput(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream: no input, 1 tick per cobblestone, energy 50 cap 256
-        warfareProcess(helper, "CT_CLAY_COBBLESTONE_GENERATOR", 3, "COBBLESTONE", 1, ItemStack.EMPTY);
+        warfareProcess(helper, "CT_CLAY_COBBLESTONE_GENERATOR", 4, "COBBLESTONE", 1, ItemStack.EMPTY);
         helper.succeed();
     }
 
@@ -5642,11 +5642,11 @@ public final class SlimefunGameTest {
     public void alchimiaVitaeElectricMachines(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream: crystallizer 10s cap64 e16; infusion chamber 60s cap128 e32 —
         // machine ticks are 0.5s so completion needs seconds*2 ticks
-        warfareProcess(helper, "AV_EXP_CRYSTALLIZER", 20, "AV_EXP_CRYSTAL", 1,
+        warfareProcess(helper, "AV_EXP_CRYSTALLIZER", 13, "AV_EXP_CRYSTAL", 1,
                 SlimefunItems.stack("FILLED_FLASK_OF_KNOWLEDGE", 2));
-        warfareProcess(helper, "AV_PLANT_INFUSION_CHAMBER", 120, "AV_GOOD_MAGIC_PLANT", 1,
+        warfareProcess(helper, "AV_PLANT_INFUSION_CHAMBER", 63, "AV_GOOD_MAGIC_PLANT", 1,
                 new ItemStack(Items.OAK_SAPLING), SlimefunItems.stack("MAGIC_LUMP_3"));
-        warfareProcess(helper, "AV_PLANT_INFUSION_CHAMBER", 120, "AV_EVIL_MAGIC_PLANT", 1,
+        warfareProcess(helper, "AV_PLANT_INFUSION_CHAMBER", 63, "AV_EVIL_MAGIC_PLANT", 1,
                 new ItemStack(Items.OAK_SAPLING), SlimefunItems.stack("AV_CONDENSED_SOUL"));
         helper.succeed();
     }
@@ -5656,9 +5656,9 @@ public final class SlimefunGameTest {
     public void litexpansionMachinesProcess(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream: macerator blaze rod -> 5 powder (5s); converter gold ingot -> GOLD_4K (5s); rubber synth oil -> rubber (13s)
         // machine ticks are 0.5s: completion needs seconds*2 ticks
-        warfareProcess(helper, "MACERATOR", 11, "BLAZE_POWDER", 5, new ItemStack(Items.BLAZE_ROD));
-        warfareProcess(helper, "CONVER", 11, "GOLD_4K", 1, new ItemStack(Items.GOLD_INGOT));
-        warfareProcess(helper, "RUBBER_SYNTHESIZER", 27, "RUBBER", 8, SlimefunItems.stack("BUCKET_OF_OIL"));
+        warfareProcess(helper, "MACERATOR", 7, "BLAZE_POWDER", 5, new ItemStack(Items.BLAZE_ROD));
+        warfareProcess(helper, "CONVER", 7, "GOLD_4K", 1, new ItemStack(Items.GOLD_INGOT));
+        warfareProcess(helper, "RUBBER_SYNTHESIZER", 15, "RUBBER", 8, SlimefunItems.stack("BUCKET_OF_OIL"));
         helper.succeed();
     }
 
@@ -5694,11 +5694,11 @@ public final class SlimefunGameTest {
     public void transcendenceContainerMachines(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream registerRecipe(8, ...) is SECONDS; machine ticks are 0.5s,
         // so a craft completes after 16 processing ticks
-        warfareProcess(helper, "QUIRP_ANNIHILATOR", 16, "QUIRPCONDENSATE", 1,
+        warfareProcess(helper, "QUIRP_ANNIHILATOR", 11, "QUIRPCONDENSATE", 1,
                 SlimefunItems.stack("QUIRP_UP"), SlimefunItems.stack("QUIRP_DOWN"));
-        warfareProcess(helper, "QUIRP_CYCLER", 16, "QUIRP_RIGHT", 1,
+        warfareProcess(helper, "QUIRP_CYCLER", 11, "QUIRP_RIGHT", 1,
                 SlimefunItems.stack("QUIRP_UP"));
-        warfareProcess(helper, "STABILIZER", 16, "UNSTABLEINGOT2", 1,
+        warfareProcess(helper, "STABILIZER", 11, "UNSTABLEINGOT2", 1,
                 SlimefunItems.stack("UNSTABLEINGOT"), SlimefunItems.stack("QUIRPCONDENSATE"));
         helper.succeed();
     }
@@ -7005,7 +7005,7 @@ public final class SlimefunGameTest {
         var recipes = com.slimefun.fabric.electric.Electric.recipesFor("AIR_LIQUEFIER");
         helper.assertTrue(recipes.size() == 1 && recipes.get(0).seconds() == 5,
                 "AIR_LIQUEFIER should have only its single 5s upstream recipe, got " + recipes.size());
-        warfareProcess(helper, "AIR_LIQUEFIER", 10, "LIQUID_AIR", 1, SlimefunItems.stack("CAN"));
+        warfareProcess(helper, "AIR_LIQUEFIER", 8, "LIQUID_AIR", 1, SlimefunItems.stack("CAN"));
         helper.succeed();
     }
 
@@ -7380,7 +7380,7 @@ public final class SlimefunGameTest {
     public void supremeVirtualGardenAndAquariumProcess(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream: VirtualGarden crafts dye/crop recipes deterministically in 15s base (30 machine
         // ticks at speed 1); VirtualAquarium outputs exactly one weighted-random item per craft
-        warfareProcess(helper, "SUPREME_VIRTUAL_GARDEN_I", 30, "WHITE_DYE", 1,
+        warfareProcess(helper, "SUPREME_VIRTUAL_GARDEN_I", 18, "WHITE_DYE", 1,
                 new ItemStack(Items.LILY_OF_THE_VALLEY));
 
         var electric = com.slimefun.fabric.electric.Electric.class;
@@ -7481,7 +7481,7 @@ public final class SlimefunGameTest {
     public void supremeCoreFabricatorCompactsMaterials(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream: ElectricCoreFabricator compacts 3x3 slots of max-stack materials
         // (192x cobblestone for core stone) into one core item in 15s base
-        warfareProcess(helper, "SUPREME_ELECTRIC_CORE_I", 30, "SUPREME_CORE_STONE", 1,
+        warfareProcess(helper, "SUPREME_ELECTRIC_CORE_I", 18, "SUPREME_CORE_STONE", 1,
                 new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COBBLESTONE, 64),
                 new ItemStack(Items.COBBLESTONE, 64));
         helper.succeed();
@@ -7491,7 +7491,7 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 60)
     public void supremeTechMutationTransmutesUranium(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream TechMutation: URANIUM+URANIUM -> NEPTUNIUM, 15s base, chance 100
-        warfareProcess(helper, "SUPREME_TECH_MUTATION_I", 30, "NEPTUNIUM", 1,
+        warfareProcess(helper, "SUPREME_TECH_MUTATION_I", 18, "NEPTUNIUM", 1,
                 com.slimefun.fabric.SlimefunItems.stack("URANIUM"),
                 com.slimefun.fabric.SlimefunItems.stack("URANIUM"));
         helper.succeed();
@@ -7500,7 +7500,7 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 60)
     public void supremeTechMutationFusesGenes(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream SetupTechComponents: DUST_NETHERITE + FIRE_RUNE -> GENE_BERSERK, 15s, chance 100
-        warfareProcess(helper, "SUPREME_TECH_MUTATION_I", 30, "SUPREME_GENE_BERSERK", 1,
+        warfareProcess(helper, "SUPREME_TECH_MUTATION_I", 18, "SUPREME_GENE_BERSERK", 1,
                 com.slimefun.fabric.SlimefunItems.stack("SUPREME_DUST_NETHERITE"),
                 com.slimefun.fabric.SlimefunItems.stack("ANCIENT_RUNE_FIRE"));
         helper.succeed();
@@ -7510,7 +7510,7 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 60)
     public void supremeTechGeneratorMaterializesCards(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream TechGenerator: CARD_SOLDER_INGOT -> SOLDER_INGOT, 15s base
-        warfareProcess(helper, "SUPREME_TECH_GENERATOR", 30, "SOLDER_INGOT", 1,
+        warfareProcess(helper, "SUPREME_TECH_GENERATOR", 18, "SOLDER_INGOT", 1,
                 com.slimefun.fabric.SlimefunItems.stack("SUPREME_CARD_SOLDER"));
         helper.succeed();
     }
@@ -7519,7 +7519,7 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 60)
     public void supremeForgeIngotCompressesDusts(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream ForgeIngot: 32x LEAD_DUST -> 32x LEAD_INGOT, 15s base
-        warfareProcess(helper, "SUPREME_FORGE_INGOT_I", 30, "LEAD_INGOT", 32,
+        warfareProcess(helper, "SUPREME_FORGE_INGOT_I", 18, "LEAD_INGOT", 32,
                 com.slimefun.fabric.SlimefunItems.stack("LEAD_DUST", 32));
         helper.succeed();
     }

@@ -849,9 +849,13 @@ public final class Electric {
                 return false;
             }
             MRecipe recipe = recipes.get(active);
-            state.putInt("progress_max", recipe.seconds() * 2); // 1 machine tick = 0.5s
+            // upstream registerRecipe() times are slimefun-tick counts (1 tick =
+            // 0.5s) — the extraction copies them raw into "seconds". Completing at
+            // seconds*2 ran every machine at half upstream speed (carbon press
+            // 15s instead of 7.5s, electric furnace 4s instead of 2s).
+            state.putInt("progress_max", recipe.seconds());
             int progress = state.getIntOr("progress", 0) + cfg.speed();
-            if (progress >= recipe.seconds() * 2) {
+            if (progress >= recipe.seconds()) {
                 // upstream supreme TechMutation chance recipes: failure consumes inputs,
                 // produces nothing (upgradeLuck tier multiplier handled via cfg.speed-independent luck)
                 if (recipe.chance() < 100) {
