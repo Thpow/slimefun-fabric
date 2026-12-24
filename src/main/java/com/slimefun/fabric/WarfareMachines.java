@@ -303,44 +303,40 @@ public final class WarfareMachines implements ModInitializer {
     public static boolean tickIonExchangeSeparator(
             SlimefunStorage storage, CompoundTag state, RandomSource random) {
         String pendingResult = state.getStringOr(ION_RESULT_KEY, "");
-        if (!pendingResult.isEmpty()) {
-            int progress = state.getIntOr("progress", 0);
-            if (progress >= ION_TOTAL_TICKS) {
-                ItemStack output = SlimefunItems.get(pendingResult) != null
-                        ? SlimefunItems.stack(pendingResult) : ItemStack.EMPTY;
-                if (output.isEmpty() || !pushOutput(state, output)) {
-                    return false;
-                }
-                state.remove(ION_RESULT_KEY);
-                state.putInt("progress", 0);
-                state.putInt("progress_max", 0);
-                storage.touchMachines();
-            } else {
-                state.putInt("progress", progress + 1);
-                state.putInt("progress_max", ION_TOTAL_TICKS);
-                storage.touchMachines();
-            }
-            return true;
-        }
-
         ListTag inv = state.getListOrEmpty("in");
         for (int i = 0; i < inv.size(); i++) {
             ItemStack slot = Electric.decodeStack(inv.getCompoundOrEmpty(i));
             if (!slot.isEmpty() && "MONAZITE".equals(SlimefunItems.idOf(slot))) {
-                List<String> pool = rareEarthPool();
-                if (pool.isEmpty()) {
-                    return false;
+                if (pendingResult.isEmpty()) {
+                    List<String> pool = rareEarthPool();
+                    if (pool.isEmpty()) {
+                        return false;
+                    }
+                    String result = pool.get(random.nextInt(pool.size()));
+                    if (outputSlot(state, SlimefunItems.stack(result)) < 0) {
+                        return false;
+                    }
+                    state.putString(ION_RESULT_KEY, result);
+                    state.putInt("progress", 0);
+                    state.putInt("progress_max", ION_TOTAL_TICKS);
+                } else {
+                    int progress = state.getIntOr("progress", 0);
+                    if (progress < ION_TOTAL_TICKS) {
+                        state.putInt("progress", progress + 1);
+                    } else {
+                        ItemStack output = SlimefunItems.get(pendingResult) != null
+                                ? SlimefunItems.stack(pendingResult) : ItemStack.EMPTY;
+                        if (output.isEmpty() || !pushOutput(state, output)) {
+                            return false;
+                        }
+                        slot.shrink(1);
+                        writeSlot(inv, i, slot);
+                        state.put("in", inv);
+                        state.remove(ION_RESULT_KEY);
+                        state.putInt("progress", 0);
+                        state.putInt("progress_max", 0);
+                    }
                 }
-                String result = pool.get(random.nextInt(pool.size()));
-                if (outputSlot(state, SlimefunItems.stack(result)) < 0) {
-                    return false;
-                }
-                slot.shrink(1);
-                writeSlot(inv, i, slot);
-                state.put("in", inv);
-                state.putString(ION_RESULT_KEY, result);
-                state.putInt("progress", 0);
-                state.putInt("progress_max", ION_TOTAL_TICKS);
                 storage.touchMachines();
                 return true;
             }

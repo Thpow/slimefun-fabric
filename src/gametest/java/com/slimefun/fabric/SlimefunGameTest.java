@@ -11360,7 +11360,9 @@ public final class SlimefunGameTest {
         helper.assertTrue(com.slimefun.fabric.electric.Electric.recipesFor("ION_EXCHANGE_SEPARATOR").isEmpty(),
                 "ION_EXCHANGE_SEPARATOR must not inherit ElectricDustWasher recipes");
 
-        var state = storage.machineState("test_ion_sep");
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        var dim = level.dimension().identifier().toString();
+        var state = storage.machineState(com.slimefun.fabric.electric.Electric.posKey(dim, pos));
         state.remove("ion_result");
         state.remove("out");
         state.putInt("progress", 0);
@@ -11370,9 +11372,14 @@ public final class SlimefunGameTest {
 
         helper.assertTrue(WarfareMachines.tickIonExchangeSeparator(storage, state, level.getRandom()),
                 "Ion Exchange Separator should start on MONAZITE");
-        helper.assertTrue(com.slimefun.fabric.electric.Electric.decodeStack(
+        helper.assertFalse(com.slimefun.fabric.electric.Electric.decodeStack(
                 state.getListOrEmpty("in").getCompoundOrEmpty(0)).isEmpty(),
-                "MONAZITE should be consumed when processing starts");
+                "MONAZITE should stay in the input when processing starts");
+        state.remove("in");
+        helper.assertFalse(WarfareMachines.tickIonExchangeSeparator(storage, state, level.getRandom()),
+                "a running separator should stall without Monazite");
+        helper.assertTrue(state.getIntOr("progress", -1) == 0, "no progress without Monazite");
+        state.put("in", in);
         for (int i = 0; i < WarfareMachines.ION_TOTAL_TICKS; i++) {
             helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
                     "Ion Exchange Separator finished early at tick " + i);
@@ -11400,6 +11407,16 @@ public final class SlimefunGameTest {
                 state.getListOrEmpty("in").getCompoundOrEmpty(0)).isEmpty(), "blocked input should remain");
         helper.assertTrue(WarfareMachines.rareEarthPool().containsAll(WarfareMachines.RARE_EARTH_IDS),
                 "all eight base rare-earth outputs should be available");
+        state.remove("out");
+        helper.assertTrue(WarfareMachines.tickIonExchangeSeparator(storage, state, level.getRandom()),
+                "separator should start another cycle when output space is available");
+        level.setBlockAndUpdate(pos, Blocks.SEA_LANTERN.defaultBlockState());
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "ION_EXCHANGE_SEPARATOR");
+        var player = shooter(helper, "IRON_BULLET");
+        helper.assertTrue(player.gameMode.destroyBlock(pos), "the running separator should break");
+        helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1),
+                item -> "MONAZITE".equals(SlimefunItems.idOf(item.getItem()))).size() == 1,
+                "breaking mid-cycle returns the unprocessed Monazite");
         helper.succeed();
     }
 
