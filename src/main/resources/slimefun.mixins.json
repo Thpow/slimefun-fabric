@@ -57,6 +57,9 @@
     "ExoticTreesSaplingMixin",
     "NoteBlockCarrierMixin",
     "BlockItemPlaceMixin",
+    "PyroLavaMixin",
+    "PyroFireMixin",
+    "EndermanHelmetMixin",
     "ZombieVillagerInvoker"
   ],
   "injectors": {
