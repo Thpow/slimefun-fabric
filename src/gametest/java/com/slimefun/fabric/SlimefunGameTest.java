@@ -5784,6 +5784,24 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosiveSecondaryOreDropsNoExperience(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.SURVIVAL);
+        var origin = new BlockPos(3, 4, 3);
+        var ore = origin.south(3);
+        helper.setBlock(origin, Blocks.STONE);
+        helper.setBlock(ore, Blocks.DIAMOND_ORE);
+        player.setYRot(0);
+        player.setXRot(0);
+        helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "explosive origin should break");
+        helper.assertItemEntityPresent(Items.DIAMOND, ore, 1);
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class,
+                        new net.minecraft.world.phys.AABB(helper.absolutePos(ore)).inflate(1)).isEmpty(),
+                "secondary explosive ore must not spawn experience");
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
     public void fluffyAreaToolsExplosiveVerticalPitch(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.SURVIVAL);

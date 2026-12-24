@@ -205,7 +205,10 @@ final class FluffyMachinesTools {
         }
         BlockEntity entity = level.getBlockEntity(pos);
         if (drops && (!state.requiresCorrectToolForDrops() || tool.isCorrectToolForDrops(state))) {
-            Block.dropResources(state, level, pos, entity, null, tool);
+            for (ItemStack drop : Block.getDrops(state, level, pos, entity, null, tool)) {
+                Block.popResource(level, pos, drop);
+            }
+            state.spawnAfterBreak(level, pos, tool, false);
         }
         if (!level.destroyBlock(pos, false)) {
             return false;
