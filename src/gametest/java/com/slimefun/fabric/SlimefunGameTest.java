@@ -8449,6 +8449,11 @@ public final class SlimefunGameTest {
         String id = SlimefunItems.idOf(document.getResult());
         var menu = new net.minecraft.world.inventory.MerchantMenu(1, player.getInventory(), trader);
         menu.setSelectionHint(offers.indexOf(document));
+        var invalidPayment = new ItemStack(Items.EMERALD, 64);
+        SlimefunItems.setId(invalidPayment, "CLT_RECIPE_UNLOCK");
+        menu.getSlot(0).set(invalidPayment);
+        helper.assertTrue(menu.getSlot(2).getItem().isEmpty(),
+                "A Slimefun-tagged emerald stack must not count as ordinary trade payment");
         menu.getSlot(0).set(new ItemStack(Items.EMERALD, 64));
         helper.assertTrue(ItemStack.isSameItemSameComponents(menu.getSlot(2).getItem(), document.getResult()),
                 "The open menu must have a generated document ready to trade");
@@ -8457,6 +8462,7 @@ public final class SlimefunGameTest {
             storage.setBanned(id, true);
             menu.clicked(2, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
             menu.clicked(2, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+            menu.clicked(2, 0, net.minecraft.world.inventory.ContainerInput.THROW, player);
             helper.assertTrue(menu.getSlot(2).getItem().isEmpty() && menu.getCarried().isEmpty()
                             && menu.getSlot(0).getItem().getCount() == 64 && document.getUses() == 0,
                     "A ban must prevent taking the cached output or consuming its payment");
