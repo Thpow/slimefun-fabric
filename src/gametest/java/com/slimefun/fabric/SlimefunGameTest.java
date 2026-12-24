@@ -3691,6 +3691,36 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
+    public void storageUnitPreservesGeneticSeedsByRejectingTheirDeposit(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(pos, Blocks.NOTE_BLOCK.defaultBlockState());
+        storage.putBlock(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
+                InfinityStorageMechanics.anyStorageId());
+        var player = survivalPlayerInLevel(helper);
+        var hand = InteractionHand.MAIN_HAND;
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        String id = "CLT_PLANT_DIRT";
+        var profile = new CultivationProfile(7, 3, 2, false);
+        var bred = profile.seed(id);
+        player.setItemInHand(hand, bred);
+        helper.assertTrue(InfinityStorageMechanics.onUseBlock(player, level, hand, hit) == InteractionResult.FAIL
+                        && bred.getCount() == 1 && CultivationProfile.fromSeed(bred).equals(profile),
+                "An empty storage unit must reject a bred seed without changing its genetics");
+        var stock = SlimefunItems.stack(id);
+        player.setItemInHand(hand, stock);
+        helper.assertTrue(InfinityStorageMechanics.onUseBlock(player, level, hand, hit).consumesAction()
+                        && stock.isEmpty(), "A stock seed must still be accepted");
+        var explicitDefault = CultivationProfile.DEFAULT.seed(id);
+        player.setItemInHand(hand, explicitDefault);
+        helper.assertTrue(InfinityStorageMechanics.onUseBlock(player, level, hand, hit) == InteractionResult.FAIL
+                        && explicitDefault.getCount() == 1 && CultivationProfile.explicitFromSeed(explicitDefault) != null,
+                "A unit holding stock seeds must reject even an explicit default profile");
+        helper.succeed();
+    }
+
     /** SF4 behavior: breaking a machine drops its stored inventory contents. */
     @GameTest(maxTicks = 40)
     public void machineBreakDropsInventoryContents(GameTestHelper helper) {
