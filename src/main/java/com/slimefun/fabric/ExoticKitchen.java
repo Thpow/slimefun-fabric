@@ -247,8 +247,8 @@ public final class ExoticKitchen implements ModInitializer {
                         + " got " + machine.grid()[i]);
             }
         }
-        if (SlimefunRecipes.gridRecipes("KITCHEN").size() != 105) {
-            errors.add("expected 105 KITCHEN recipes, got "
+        if (SlimefunRecipes.gridRecipes("KITCHEN").size() != 108) {
+            errors.add("expected 108 KITCHEN recipes, got "
                     + SlimefunRecipes.gridRecipes("KITCHEN").size());
         }
         return errors;

@@ -2893,6 +2893,16 @@ public final class SlimefunGameTest {
         helper.assertTrue(dispenser.getItem(3).is(Items.BUCKET)
                 && dispenser.getItem(3).getCount() == 1,
                 "even an overstacked milk bucket should become exactly one empty bucket");
+
+        for (int slot = 0; slot < 9; slot++) {
+            dispenser.setItem(slot, ItemStack.EMPTY);
+        }
+        furnace.setItem(2, ItemStack.EMPTY);
+        dispenser.setItem(0, SlimefunItems.stack("CHOCOLATE_BAR"));
+        dispenser.setItem(1, SlimefunItems.stack("HEAVY_CREAM"));
+        ExoticKitchen.interact(player, helper.getLevel(), absTrapdoor);
+        helper.assertTrue("HOT_CHOCOLATE".equals(SlimefunItems.idOf(furnace.getItem(2))),
+                "upstream drink-category CustomFood recipes are still Kitchen recipes");
         helper.succeed();
     }
 

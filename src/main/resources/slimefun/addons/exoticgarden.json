@@ -13010,7 +13010,7 @@
    "outCount": 1
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "KITCHEN",
    "group": "exotic_drinks",
    "grid": [
     {
@@ -13033,7 +13033,7 @@
    "outCount": 1
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "KITCHEN",
    "group": "exotic_drinks",
    "grid": [
     {
@@ -13056,7 +13056,7 @@
    "outCount": 1
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "KITCHEN",
    "group": "exotic_drinks",
    "grid": [
     {
