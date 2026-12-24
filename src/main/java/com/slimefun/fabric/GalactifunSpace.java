@@ -1,15 +1,21 @@
 package com.slimefun.fabric;
 
 import com.slimefun.fabric.electric.Electric;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
+import java.util.Random;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
@@ -17,6 +23,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -28,8 +35,12 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * Galactifun space-travel core loop, verified against upstream:
@@ -45,8 +56,7 @@ import net.minecraft.world.level.block.Blocks;
  *       order, doubling suffocation damage when breathless.</li>
  *   <li>{@code Gravity}: jump-boost level derived from log(ratio)/log(1.45).</li>
  * </ul>
- * Deviations: planetary terrain uses patched overworld noise with per-planet
- * surface blocks instead of upstream's custom worldgen; distances are static
+ * Deviations: distances are static
  * orbit values instead of live orbital positions; the launch armor-stand
  * animation, knowledge levels and protection hooks are not yet ported; the
  * fuel-type efficiencies and capacities match upstream exactly.
@@ -55,9 +65,28 @@ public final class GalactifunSpace {
 
     private static final double KM_PER_FUEL = 2_000_000;
 
+    public record AtmosphericGas(String itemId, double weight) {}
+
+    public record Atmosphere(double pressure, List<AtmosphericGas> gases) {
+        private static final Atmosphere VACUUM = new Atmosphere(0, List.of());
+
+        boolean requiresOxygen() {
+            return gases.stream().noneMatch(gas -> gas.itemId().equals("GF_ATMOSPHERIC_GAS_OXYGEN")
+                    && gas.weight() >= 16.0);
+        }
+    }
+
+    private static AtmosphericGas gas(String name, double weight) {
+        return new AtmosphericGas("GF_ATMOSPHERIC_GAS_" + name, weight);
+    }
+
     public static record Planet(String id, String dimension, String display, net.minecraft.world.item.Item icon,
-            double gravityRatio, int cold, int heat, int radiation, boolean oxygenRequired, long distKm,
+            double gravityRatio, int cold, int heat, int radiation, Atmosphere atmosphere, long distKm,
             double orbitKm, double orbitDays, String parent) {
+        public boolean oxygenRequired() {
+            return atmosphere.requiresOxygen();
+        }
+
         /** Upstream Orbit#position: angle advances in real time. */
         double orbitAngle(long nowMillis) {
             if (orbitDays == 0) {
@@ -79,23 +108,30 @@ public final class GalactifunSpace {
 
     static {
         register(new Planet("earth", "minecraft:overworld", "Earth", Items.GRASS_BLOCK,
-                1.0, 0, 0, 0, false, 0, 149_600_000, 365.25, "sun"));
+                1.0, 0, 0, 0, new Atmosphere(1.0, List.of(gas("NITROGEN", 77.084), gas("OXYGEN", 20.946),
+                        gas("WATER", 0.95), gas("ARGON", 0.934), gas("CARBON_DIOXIDE", 0.0415))),
+                0, 149_600_000, 365.25, "sun"));
         register(new Planet("earth_orbit", "slimefun:earth_orbit", "Earth Orbit", Items.END_CRYSTAL,
-                0, 0, 0, 3, true, 40_000, 24_000, 1, "earth"));
+                0, 0, 0, 3, Atmosphere.VACUUM, 40_000, 24_000, 1, "earth"));
         register(new Planet("the_moon", "slimefun:the_moon", "The Moon", Items.ANDESITE,
-                1.62 / 9.81, 1, 0, 0, true, 382_500, 382_500, 27, "earth"));
+                1.62 / 9.81, 1, 0, 0, new Atmosphere(1.0, List.of()), 382_500, 382_500, 27, "earth"));
         register(new Planet("mars", "slimefun:mars", "Mars", Items.RED_SAND,
-                3.711 / 9.81, 2, 0, 0, true, 227_943_824, 227_943_824, 687, "sun"));
+                3.711 / 9.81, 2, 0, 0, new Atmosphere(0.006,
+                        List.of(gas("CARBON_DIOXIDE", 94.9), gas("NITROGEN", 2.6), gas("ARGON", 1.9))),
+                227_943_824, 227_943_824, 687, "sun"));
         register(new Planet("venus", "slimefun:venus", "Venus", Items.DYED_TERRACOTTA.black(),
-                8.87 / 9.81, 0, 10, 0, true, 108_860_000, 108_860_000, 225, "sun"));
+                8.87 / 9.81, 0, 10, 0, new Atmosphere(93.0, List.of(gas("CARBON_DIOXIDE", 96.5), gas("NITROGEN", 3.5))),
+                108_860_000, 108_860_000, 225, "sun"));
         register(new Planet("io", "slimefun:io", "Io", Items.LAVA_BUCKET,
-                1.796 / 9.81, 0, 2, 1, true, 778_762_621L, 421_800, 2, "jupiter"));
+                1.796 / 9.81, 0, 2, 1, Atmosphere.VACUUM, 778_762_621L, 421_800, 2, "jupiter"));
         register(new Planet("europa", "slimefun:europa", "Europa", Items.ICE,
-                1.315 / 9.81, 4, 0, 2, true, 778_340_821L + 670_900, 671_100, 3, "jupiter"));
+                1.315 / 9.81, 4, 0, 2, Atmosphere.VACUUM, 778_340_821L + 670_900, 671_100, 3, "jupiter"));
         register(new Planet("titan", "slimefun:titan", "Titan", Items.SAND,
-                1.352 / 9.81, 6, 0, 0, true, 1_428_200_000L, 1_200_000, 16, "saturn"));
+                1.352 / 9.81, 6, 0, 0, new Atmosphere(1.5, List.of(gas("NITROGEN", 97.0), gas("METHANE", 2.7),
+                        gas("HYDROCARBONS", 0.2), gas("HYDROGEN", 0.1))),
+                1_428_200_000L, 1_200_000, 16, "saturn"));
         register(new Planet("enceladus", "slimefun:enceladus", "Enceladus", Items.SNOW_BLOCK,
-                0.0113, 3, 0, 0, true, 1_427_237_948L, 237_948, 1.4, "saturn"));
+                0.0113, 3, 0, 0, Atmosphere.VACUUM, 1_427_237_948L, 237_948, 1.4, "saturn"));
     }
 
     private static void register(Planet planet) {
@@ -418,7 +454,7 @@ public final class GalactifunSpace {
                         x + random.nextInt(3) - 1,
                         Math.max(1, Math.min(100, y + random.nextInt(3) - 1)),
                         z + random.nextInt(3) - 1);
-                if (chunk.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.STONE)) {
+                if (isMoonHost(chunk, pos)) {
                     chunk.setBlockState(pos, oreBlock.defaultBlockState(),
                             0);
                     if (sfId != null) {
@@ -447,7 +483,7 @@ public final class GalactifunSpace {
                         x + random.nextInt(3) - 1,
                         Math.max(1, Math.min(30, y + random.nextInt(3) - 1)),
                         z + random.nextInt(3) - 1);
-                if (chunk.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.STONE)) {
+                if (isMoonHost(chunk, pos)) {
                     chunk.setBlockState(pos, oreBlock.defaultBlockState(),
                             0);
                     if (sfId != null) {
@@ -460,11 +496,16 @@ public final class GalactifunSpace {
         }
     }
 
+    private static boolean isMoonHost(LevelChunk chunk, BlockPos pos) {
+        if (chunk.getPos().pack() != ChunkPos.pack(pos)) return false;
+        BlockState state = chunk.getBlockState(pos);
+        return state.is(Blocks.ANDESITE) || state.is(Blocks.STONE);
+    }
+
     /** upstream LakePopulator: every air block below maxY in the chunk becomes liquid.
      * Writes directly into the generating chunk — level.setBlock here triggers light
      * and neighbor cascades per block, which is minutes per chunk at this volume. */
-    private static void floodBelow(net.minecraft.server.level.ServerLevel level,
-            net.minecraft.world.level.chunk.LevelChunk chunk, int maxY,
+    static void floodBelow(net.minecraft.world.level.chunk.LevelChunk chunk, int maxY,
             net.minecraft.world.level.block.Block liquid) {
         var state = liquid.defaultBlockState();
         var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
@@ -472,7 +513,7 @@ public final class GalactifunSpace {
         int baseZ = chunk.getPos().z() << 4;
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
-                for (int y = level.getMinY(); y < maxY; y++) {
+                for (int y = Math.max(0, chunk.getMinY()); y < maxY; y++) {
                     pos.set(baseX + x, y, baseZ + z);
                     if (chunk.getBlockState(pos).isAir()) {
                         chunk.setBlockState(pos, state, 0);
@@ -484,38 +525,35 @@ public final class GalactifunSpace {
 
     /** upstream VolcanoPopulator: at the highest air column above minY in the chunk,
      * lava at the peak with a 7-deep magma core below. */
-    private static void volcano(net.minecraft.server.level.ServerLevel level,
-            net.minecraft.world.level.chunk.LevelChunk chunk, int minY) {
+    private static void volcano(LevelChunk chunk, int minY) {
+        BlockPos best = volcanoPosition(chunk, minY);
+        if (best == null) return;
+        for (int dy = 7; dy >= 1; dy--) {
+            chunk.setBlockState(best.below(dy), Blocks.MAGMA_BLOCK.defaultBlockState(), 0);
+        }
+        chunk.setBlockState(best, Blocks.LAVA.defaultBlockState(), 0);
+    }
+
+    static BlockPos volcanoPosition(LevelChunk chunk, int minY) {
         int startX = chunk.getPos().x() << 4;
         int startZ = chunk.getPos().z() << 4;
         net.minecraft.core.BlockPos best = null;
-        // chunk-local reads only — level.getBlockState inside CHUNK_GENERATE routes
-        // through getChunk and cascades/deadlocks generation (same class as the
-        // heightmap deadlock); placements write into the chunk directly
         var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
-                for (int y = level.getMaxY() - 1; y >= minY; y--) {
+                if (chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) + 1 < minY) continue;
+                for (int y = 0; y <= chunk.getMaxY(); y++) {
                     pos.set(startX + x, y, startZ + z);
-                    if (!chunk.getBlockState(pos).isAir()) {
-                        if (y + 1 >= minY && (best == null || y + 1 > best.getY())) {
-                            best = new net.minecraft.core.BlockPos(startX + x, y + 1, startZ + z);
+                    if (chunk.getBlockState(pos).isAir()) {
+                        if (y >= minY && (best == null || y > best.getY())) {
+                            best = pos.immutable();
                         }
                         break;
                     }
                 }
             }
         }
-        if (best == null) {
-            return;
-        }
-        chunk.setBlockState(best, net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState(), 0);
-        for (int dy = 1; dy <= 7; dy++) {
-            var below = best.below(dy);
-            if (!chunk.getBlockState(below).isAir()) {
-                chunk.setBlockState(below, net.minecraft.world.level.block.Blocks.MAGMA_BLOCK.defaultBlockState(), 0);
-            }
-        }
+        return best;
     }
 
     /**
@@ -544,14 +582,20 @@ public final class GalactifunSpace {
      * chunk-local reads during generation, queued here, and written with normal
      * level access on a later tick once the chunk is fully in the world.
      */
-    private record PendingFeature(String dim, int x, int y, int z, String sfId, boolean texture) {}
+    private record PendingFeature(String dim, int x, int y, int z, String sfId) {}
 
     /** Deferred lava/water flood+volcano work for alien-world chunks — never run
      *  inside the chunk-generate callback (liquid onPlace reenters generation). */
     private record PendingFlood(String dim, int chunkX, int chunkZ, int maxY, boolean lava, int volcanoMinY) {}
+    private record TerrainBlock(BlockPos pos, BlockState state) {}
+    private record PendingEnceladus(ResourceKey<net.minecraft.world.level.Level> dimension, ChunkPos chunk,
+            List<TerrainBlock> blocks) {}
+    record TitanFungus(BlockPos pos, boolean warped, long seed) {}
 
     private static final java.util.Queue<PendingFlood> PENDING_FLOODS =
             new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private static final Queue<PendingEnceladus> PENDING_ENCELADUS = new ArrayDeque<>();
+    private static final Queue<TitanFungus> PENDING_FUNGI = new ArrayDeque<>();
 
     /** Deferred titan laserite vein placements — see PendingFlood for why. */
     private record PendingVein(String dim, java.util.List<net.minecraft.core.BlockPos> positions) {}
@@ -594,13 +638,109 @@ public final class GalactifunSpace {
             if (level == null) {
                 continue;
             }
-            var chunk = level.getChunk(f.chunkX(), f.chunkZ());
-            floodBelow(level, chunk, f.maxY(),
-                    f.lava() ? net.minecraft.world.level.block.Blocks.LAVA
-                            : net.minecraft.world.level.block.Blocks.WATER);
-            if (f.volcanoMinY() > 0) {
-                volcano(level, chunk, f.volcanoMinY());
+            var chunk = level.getChunkSource().getChunkNow(f.chunkX(), f.chunkZ());
+            if (chunk == null) {
+                PENDING_FLOODS.offer(f);
+                continue;
             }
+            if (f.volcanoMinY() > 0) {
+                volcano(chunk, f.volcanoMinY());
+            }
+            floodBelow(chunk, f.maxY(), f.lava() ? Blocks.LAVA : Blocks.WATER);
+        }
+    }
+
+    static void queueEnceladus(ServerLevel level, ChunkPos chunk, Random random) {
+        List<TerrainBlock> blocks = new ArrayList<>();
+        GalactifunWorld.enceladus(chunk.x(), chunk.z(), random,
+                (pos, state) -> blocks.add(new TerrainBlock(pos, state)));
+        if (!blocks.isEmpty()) PENDING_ENCELADUS.offer(new PendingEnceladus(level.dimension(), chunk, blocks));
+    }
+
+    private static Random terrainRandom(ServerLevel level, LevelChunk chunk) {
+        ChunkPos pos = chunk.getPos();
+        return new Random(GalactifunTerrain.chunkSeed(level.getSeed(), pos.x(), pos.z())
+                ^ level.dimension().identifier().hashCode());
+    }
+
+    static void drainEnceladus(net.minecraft.server.MinecraftServer server) {
+        if (PENDING_ENCELADUS.isEmpty()) return;
+        for (int budget = Math.min(2, PENDING_ENCELADUS.size()); budget > 0; budget--) {
+            PendingEnceladus pending = PENDING_ENCELADUS.remove();
+            ServerLevel level = server.getLevel(pending.dimension());
+            if (level == null) continue;
+            if (level.getChunkSource().getChunkNow(pending.chunk().x(), pending.chunk().z()) == null) {
+                PENDING_ENCELADUS.offer(pending);
+                continue;
+            }
+            for (TerrainBlock block : pending.blocks()) level.setBlockAndUpdate(block.pos(), block.state());
+        }
+    }
+
+    static List<BlockPos> titanVein(ChunkPos chunk, Random random) {
+        if (random.nextInt(100) >= 50) return List.of();
+        int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ();
+        int x = x0 + random.nextInt(16), y = 1 + random.nextInt(40), z = z0 + random.nextInt(16);
+        int size = 2 + random.nextInt(5);
+        List<BlockPos> vein = new ArrayList<>(size);
+        vein.add(new BlockPos(x, y, z));
+        List<Direction> steps = new ArrayList<>(List.of(Direction.values()));
+        while (vein.size() < size) {
+            int previousSize = vein.size();
+            Collections.shuffle(steps, random);
+            for (int i = vein.size() - 1; i >= 0; i--) {
+                for (Direction direction : steps) {
+                    BlockPos next = vein.get(i).relative(direction);
+                    if (next.getY() < 1 || next.getY() > 40 || ChunkPos.pack(next) != chunk.pack()
+                            || vein.contains(next)) continue;
+                    vein.add(next);
+                    break;
+                }
+                if (vein.size() > previousSize) break;
+            }
+        }
+        return vein;
+    }
+
+    static List<TitanFungus> titanFungi(LevelChunk chunk, GalactifunTerrain terrain, Random random) {
+        List<TitanFungus> fungi = new ArrayList<>();
+        int count = 1 + random.nextInt(2);
+        for (int i = 0; i < count; i++) {
+            titanFungus(chunk, terrain, random, false, fungi);
+        }
+        if (random.nextDouble() < .25) titanFungus(chunk, terrain, random, true, fungi);
+        return fungi;
+    }
+
+    private static void titanFungus(LevelChunk chunk, GalactifunTerrain terrain, Random random, boolean frozen,
+            List<TitanFungus> fungi) {
+        int x = chunk.getPos().getMinBlockX() + random.nextInt(16);
+        int z = chunk.getPos().getMinBlockZ() + random.nextInt(16);
+        var climate = terrain.titanClimate(x, z);
+        if (climate != (frozen ? GalactifunTerrain.TitanClimate.FROZEN_FOREST : GalactifunTerrain.TitanClimate.FOREST)) return;
+        BlockPos ground = new BlockPos(x, chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15), z);
+        BlockState state = chunk.getBlockState(ground);
+        if (frozen && !state.is(Blocks.WARPED_NYLIUM)) return;
+        if (state.is(Blocks.WARPED_NYLIUM) || state.is(Blocks.CRIMSON_NYLIUM)) {
+            fungi.add(new TitanFungus(ground.above(), state.is(Blocks.WARPED_NYLIUM), random.nextLong()));
+        }
+    }
+
+    private static void drainTitanFungi(net.minecraft.server.MinecraftServer server) {
+        if (PENDING_FUNGI.isEmpty()) return;
+        ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse("slimefun:titan")));
+        if (level == null) return;
+        for (int budget = Math.min(4, PENDING_FUNGI.size()); budget > 0; budget--) {
+            TitanFungus fungus = PENDING_FUNGI.remove();
+            BlockPos pos = fungus.pos();
+            if (!level.hasChunkAt(pos.offset(-4, 0, -4)) || !level.hasChunkAt(pos.offset(4, 0, 4))
+                    || !level.hasChunkAt(pos.offset(-4, 0, 4)) || !level.hasChunkAt(pos.offset(4, 0, -4))) {
+                PENDING_FUNGI.offer(fungus);
+                continue;
+            }
+            var feature = fungus.warped() ? TreeFeatures.WARPED_FUNGUS : TreeFeatures.CRIMSON_FUNGUS;
+            level.registryAccess().lookupOrThrow(Registries.FEATURE).getOrThrow(feature).value()
+                    .place(level, level.getChunkSource().getGenerator(), RandomSource.create(fungus.seed()), pos);
         }
     }
 
@@ -631,7 +771,7 @@ public final class GalactifunSpace {
                 continue;
             }
             level.setBlock(pos, block.defaultBlockState(), 3);
-            if (f.texture() && level.getBlockEntity(pos) != null) {
+            if (level.getBlockEntity(pos) != null) {
                 level.getBlockEntity(pos).applyComponentsFromItemStack(stack);
                 level.getBlockEntity(pos).setChanged();
                 level.sendBlockUpdated(pos, block.defaultBlockState(), block.defaultBlockState(), 3);
@@ -950,9 +1090,6 @@ public final class GalactifunSpace {
                     world.getServer().getTickCount() + 60, result.copy()));
             return net.minecraft.world.InteractionResult.SUCCESS;
         });
-        // upstream Titan ore populator: 50% of chunks get one laserite vein (y 1-40,
-        // size 2-6) replacing stone/coal ore. Injected at first chunk load; a persistent
-        // marker prevents re-population (deviation: upstream generates during worldgen).
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> {
             String dimId = level.dimension().identifier().toString();
             // upstream LakePopulator: venus floods air below y75 with lava, io below
@@ -967,9 +1104,16 @@ public final class GalactifunSpace {
                 case "slimefun:venus", "slimefun:io" ->
                         PENDING_FLOODS.offer(new PendingFlood(dimId, chunk.getPos().x(), chunk.getPos().z(),
                                 75, true, dimId.equals("slimefun:venus") ? 117 : 115));
-                case "slimefun:titan" ->
-                        PENDING_FLOODS.offer(new PendingFlood(dimId, chunk.getPos().x(), chunk.getPos().z(),
-                                58, false, 0));
+                case "slimefun:enceladus" -> queueEnceladus(level, chunk.getPos(), terrainRandom(level, chunk));
+                case "slimefun:titan" -> {
+                    PENDING_FLOODS.offer(new PendingFlood(dimId, chunk.getPos().x(), chunk.getPos().z(), 58, false, 0));
+                    Random random = terrainRandom(level, chunk);
+                    if (level.getChunkSource().getGenerator() instanceof GalactifunChunkGenerator generator) {
+                        PENDING_FUNGI.addAll(titanFungi(chunk, generator.terrain(level.getSeed()), random));
+                    }
+                    var vein = titanVein(chunk.getPos(), random);
+                    if (!vein.isEmpty()) PENDING_VEINS.offer(new PendingVein(dimId, vein));
+                }
                 default -> { }
             }
             // upstream luckyblocks WorldGenerator: 2% of overworld chunks (config chance: 2,
@@ -984,36 +1128,16 @@ public final class GalactifunSpace {
                 var belowState = chunk.getBlockState(top.below());
                 if (!topState.isSolidRender() && belowState.isSolidRender()) {
                     PENDING_FEATURES.offer(new PendingFeature(dimId, top.getX(), top.getY(), top.getZ(),
-                            "LUCKY_BLOCK", true));
-                }
-            }
-            // upstream FallenSatellitePopulator: 0.5% of chunks on alien worlds get a
-            // fallen satellite relic at the surface plus up to two broken solar panels
-            if (dimId.startsWith("slimefun:") && !"slimefun:dimensionalhome".equals(dimId)
-                    && level.getRandom().nextDouble() * 100 < 0.5) {
-                int sx = (chunk.getPos().x() << 4) + level.getRandom().nextInt(16);
-                int sz = (chunk.getPos().z() << 4) + level.getRandom().nextInt(16);
-                net.minecraft.core.BlockPos surface = chunkSurface(chunk, level, sx, sz);
-                PENDING_FEATURES.offer(new PendingFeature(dimId, surface.getX(), surface.getY(), surface.getZ(),
-                        "GF_FALLEN_SATELLITE_RELIC", false));
-                boolean xAxis = level.getRandom().nextBoolean();
-                int dir = 1;
-                for (int i = 0; i < 2; i++) {
-                    if (level.getRandom().nextBoolean()) {
-                        net.minecraft.core.BlockPos panelPos = surface.offset(xAxis ? dir : 0, 0, xAxis ? 0 : dir);
-                        PENDING_FEATURES.offer(new PendingFeature(dimId, panelPos.getX(), panelPos.getY(), panelPos.getZ(),
-                                "GF_BROKEN_SOLAR_PANEL_RELIC", false));
-                    }
-                    dir = -1;
+                            "LUCKY_BLOCK"));
                 }
             }
             // claytech moon populators (merged-pack deviation: claytech's own moon world
             // is unified with galactifun's the_moon): veins of clay fusion ore (3-4 tries,
             // size 3-6), coal (8-10 tries, 12-18), copper (5-8 tries, 5-8), diamond (2-3
-            // tries, 3-5) replacing stone, y 1-100 — simplified compact veins
+            // tries, 3-5) replacing andesite, y 1-100 — simplified compact veins
             if ("slimefun:the_moon".equals(dimId)) {
                 var server2 = level.getServer();
-                var random = level.getRandom();
+                var random = RandomSource.create(terrainRandom(level, chunk).nextLong());
                 injectVein(level, chunk, random, server2, 3 + random.nextInt(2), 3, 6,
                         net.minecraft.world.level.block.Blocks.IRON_BLOCK, "CT_CLAY_FUSION_ORE");
                 injectVein(level, chunk, random, server2, 8 + random.nextInt(3), 12, 18,
@@ -1025,35 +1149,14 @@ public final class GalactifunSpace {
                 // upstream MoonKreepPopulator: shallow kreep rock veins (y 21-30, size 3-6)
                 injectShallowVein(level, chunk, random, server2, 1, 3, 6,
                         net.minecraft.world.level.block.Blocks.GRANITE, "CT_KREEP_ROCK");
-                return;
             }
-            if (!"slimefun:titan".equals(dimId)) {
-                return;
-            }
-            var server = level.getServer();
-            if (level.getRandom().nextInt(100) >= 50) {
-                return;
-            }
-            // positions are computed now but placed deferred — level.getBlockState
-            // inside CHUNK_GENERATE reenters chunk loading at chunk edges and
-            // deadlocks generation (same class as the venus lava freeze)
-            int x = (chunk.getPos().x() << 4) + level.getRandom().nextInt(16);
-            int z = (chunk.getPos().z() << 4) + level.getRandom().nextInt(16);
-            int y = 1 + level.getRandom().nextInt(40);
-            int size = 2 + level.getRandom().nextInt(5);
-            java.util.List<net.minecraft.core.BlockPos> vein = new java.util.ArrayList<>();
-            for (int i = 0; i < size * 4 && vein.size() < size; i++) {
-                vein.add(new net.minecraft.core.BlockPos(
-                        x + level.getRandom().nextInt(4) - 2,
-                        Math.max(1, Math.min(40, y + level.getRandom().nextInt(4) - 2)),
-                        z + level.getRandom().nextInt(4) - 2));
-            }
-            PENDING_VEINS.offer(new PendingVein(dimId, vein));
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             drainPendingFeatures(server);
             drainPendingFloods(server);
             drainPendingVeins(server);
+            drainEnceladus(server);
+            drainTitanFungi(server);
             tickLaunches(server);
             tickTrades(server);
             tickMoonCheese(server);
@@ -1400,6 +1503,16 @@ public final class GalactifunSpace {
 
     public static Planet planetForDim(String dim) {
         return BY_DIM.get(dim);
+    }
+
+    public static boolean oxygenSealedAdjacentTo(net.minecraft.server.MinecraftServer server, String dim, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            BlockPos neighbor = pos.relative(direction);
+            if (oxygenSealedAt(server, dim, neighbor.getX(), neighbor.getY(), neighbor.getZ())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Position-based variant shared with machine logic (oxygen filler lockout). */

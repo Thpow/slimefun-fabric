@@ -20,10 +20,7 @@ public final class FoxyChunk implements ModInitializer {
             }
             String sfId = SlimefunBlocks.idAt(serverLevel, pos);
             if (CHUNK_LOADER_ID.equals(sfId)) {
-                serverLevel.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, false);
-                SlimefunStorage.get(serverLevel.getServer()).removeBlock(
-                        serverLevel.dimension().identifier().toString(),
-                        pos.getX(), pos.getY(), pos.getZ());
+                FoxyChunkForceLoader.onLoaderBroken(serverLevel, pos);
             }
         });
     }

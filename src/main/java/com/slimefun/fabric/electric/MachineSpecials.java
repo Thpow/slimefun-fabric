@@ -1,9 +1,12 @@
 package com.slimefun.fabric.electric;
 
+import com.slimefun.fabric.GalactifunMechanics;
+import com.slimefun.fabric.GalactifunSpace;
 import com.slimefun.fabric.SlimefunItems;
-import com.slimefun.fabric.gps.GeoResources;
+import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.gps.GeoResources;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -13,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -58,7 +62,7 @@ public final class MachineSpecials {
      * One Slimefun tick of special-machine work. Returns true when work was
      * done this tick and energy should be consumed.
      */
-    public static boolean tick(com.slimefun.fabric.SlimefunStorage storage, ServerLevel level, String pos, String id,
+    public static boolean tick(SlimefunStorage storage, ServerLevel level, String pos, String id,
             Electric.MachineCfg cfg, CompoundTag state) {
         String kind = Electric.classOf(id);
         if (isCoreTimed(id)) {
@@ -72,6 +76,8 @@ public final class MachineSpecials {
         ListTag outBeforeOp = state.getListOrEmpty("out").copy();
         GIVE_FAILED.set(Boolean.FALSE);
         boolean result = switch (kind) {
+            case "BackpackLoader" -> BackpackMachines.load(storage, level.getServer(), state);
+            case "BackpackUnloader" -> BackpackMachines.unload(storage, level.getServer(), state);
             case "ElectricFurnace" -> addonFurnace(level, state, cfg.speed());
             case "ElectricGoldPan" -> runUpstreamTimed(state,
                     hasInput(state, s -> s.is(Items.SOUL_SAND)) ? 4 : 3, cfg.speed(), () -> addonPan(state));
@@ -136,16 +142,6 @@ public final class MachineSpecials {
             // neighbors whose material is registered (stone/netherrack/deepslate) into a
             // weighted-random ore (upstream Orechid.tick). Energy charged per conversion.
             case "Orechid" -> orechid(level, pos, state);
-            // TranscEndence Quirp Oscillator: End-only, one random quirp per 5s
-            // (upstream decrement cycle ~10 slimefun ticks), 25/25/25/25 default;
-            // a polarizer in the input skews spin chances 40/40/10/10 (not consumed —
-            // upstream uses a dedicated slot our menu-less abstraction lacks).
-            case "QuirpOscillator" -> level.dimension() == net.minecraft.world.level.Level.END
-                    && runTimedTicks(state, 10, () -> oscillate(state));
-            // TranscEndence Zot Overloader: End-only, consumes quirps to charge a zot
-            // (1 same-spin / 16 off-spin per point, 1000 points -> tier-2 zot).
-            case "ZotOverloader" -> level.dimension() == net.minecraft.world.level.Level.END
-                    && zotOverload(state);
             // Supreme MobTech Collector: 15s craft consuming one EMPTY_MOBTECH; requires
             // a living mob (bee/golem/zombie) within tier range 3/6/9 blocks and REMOVES
             // the mob at completion, producing the matching tier-0 SIMPLE card
@@ -178,11 +174,8 @@ public final class MachineSpecials {
             // SpaceSuitUpgrader.findNextRecipe; installUpgrade applies the visible-lore
             // upgrade line, rejects when the suit's upgrade slots are full).
             case "SpaceSuitUpgrader" -> runUpstreamTimed(state, 5, cfg.speed(), () -> suitUpgrade(state));
-            // Galactifun OxygenFiller: refills a suit piece's visible oxygen lore by the
-            // machine speed per tick while charged (upstream OxygenFiller.addOxygen);
-            // full suits are pushed to the output. Upstream tick(): on oxygen-requiring
-            // worlds the filler does not run unless a charged sealer covers it.
-            case "OxygenFiller" -> oxygenFill(level, pos, state);
+            case "AtmosphericHarvester" -> harvestAtmosphere(pos, state, level.getRandom());
+            case "OxygenFiller" -> oxygenFill(storage, level, pos, state, cfg.speed());
             // SlimefunWarfare IonExchangeSeparator: consumes monazite, outputs one
             // weighted-random rare-earth ingot. Upstream Operation.getTotalTicks() = 60*5*2
             // = 600 slimefun ticks (5 minutes); addProgress(1) per tick.
@@ -895,130 +888,6 @@ public final class MachineSpecials {
             state.putInt("progress", progress);
         }
         return true; // counts as busy; pulls energy each tick like SF4
-    }
-
-    /** Quirp ids in spin order: up, down, left, right (upstream quirps array). */
-    private static final String[] QUIRPS = {"QUIRP_UP", "QUIRP_DOWN", "QUIRP_LEFT", "QUIRP_RIGHT"};
-
-    /** Oscillator generation: weighted random quirp into output. */
-    private static void oscillate(CompoundTag state) {
-        int[] chances = {25, 25, 25, 25};
-        for (ItemStack in : inputs(state)) {
-            String inId = SlimefunItems.idOf(in);
-            if ("VERTICAL_POLARIZER".equals(inId)) {
-                chances = new int[] {40, 40, 10, 10};
-                break;
-            }
-            if ("HORIZONTAL_POLARIZER".equals(inId)) {
-                chances = new int[] {10, 10, 40, 40};
-                break;
-            }
-        }
-        int roll = java.util.concurrent.ThreadLocalRandom.current().nextInt(100);
-        int acc = 0;
-        for (int i = 0; i < 4; i++) {
-            acc += chances[i];
-            if (roll < acc) {
-                give(state, SlimefunItems.stack(QUIRPS[i]));
-                return;
-            }
-        }
-    }
-
-    /** Zot charge lives in the visible lore line "Charge: x/1000" (upstream format). */
-    private static final java.util.regex.Pattern ZOT_CHARGE =
-            java.util.regex.Pattern.compile("Charge: (\\d+)/1000");
-    private static final int ZOT_REQUIRED = 1000;
-
-    static int zotCharge(ItemStack zot) {
-        var lore = zot.get(DataComponents.LORE);
-        if (lore == null) {
-            return 0;
-        }
-        for (var line : lore.lines()) {
-            var m = ZOT_CHARGE.matcher(line.getString());
-            if (m.find()) {
-                return Integer.parseInt(m.group(1));
-            }
-        }
-        return 0;
-    }
-
-    static void setZotCharge(ItemStack zot, int charge) {
-        var lore = zot.get(DataComponents.LORE);
-        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
-        if (lore != null) {
-            lines.addAll(lore.lines());
-        }
-        var chargeLine = net.minecraft.network.chat.Component.literal("Charge: " + charge + "/" + ZOT_REQUIRED);
-        boolean replaced = false;
-        for (int i = 0; i < lines.size(); i++) {
-            if (ZOT_CHARGE.matcher(lines.get(i).getString()).find()) {
-                lines.set(i, chargeLine);
-                replaced = true;
-                break;
-            }
-        }
-        if (!replaced) {
-            lines.add(chargeLine);
-        }
-        zot.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(lines));
-    }
-
-    /** One overloader tick: feed one charge point into the first zot found in inputs. */
-    private static boolean zotOverload(CompoundTag state) {
-        ListTag inv = state.getListOrEmpty("in");
-        int zotSlot = -1;
-        ItemStack zot = ItemStack.EMPTY;
-        String zotSpin = null;
-        for (int i = 0; i < inv.size(); i++) {
-            ItemStack st = Electric.decodeStack(inv.getCompoundOrEmpty(i));
-            String sid = st.isEmpty() ? null : SlimefunItems.idOf(st);
-            if (sid != null && st.getCount() == 1
-                    && (sid.equals("ZOT_UP") || sid.equals("ZOT_DOWN") || sid.equals("ZOT_LEFT") || sid.equals("ZOT_RIGHT"))) {
-                zotSlot = i;
-                zot = st;
-                zotSpin = sid.substring(4);
-                break;
-            }
-        }
-        if (zotSlot < 0) {
-            return false;
-        }
-        int charge = zotCharge(zot);
-        if (charge >= ZOT_REQUIRED) {
-            return false;
-        }
-        // find first quirp input (not the zot slot)
-        for (int i = 0; i < inv.size(); i++) {
-            if (i == zotSlot) {
-                continue;
-            }
-            ItemStack st = Electric.decodeStack(inv.getCompoundOrEmpty(i));
-            String sid = st.isEmpty() ? null : SlimefunItems.idOf(st);
-            if (sid == null || !sid.startsWith("QUIRP_")) {
-                continue;
-            }
-            String inpSpin = sid.substring(6);
-            int cost = inpSpin.equals(zotSpin) ? 1 : 16;
-            if (st.getCount() < cost) {
-                return false;
-            }
-            st.shrink(cost);
-            write(inv, i, st, state, "in");
-            charge++;
-            if (charge >= ZOT_REQUIRED) {
-                // transform into tier-2 zot of the same spin
-                ItemStack t2 = SlimefunItems.stack("ZOT_" + zotSpin + "_2");
-                write(inv, zotSlot, t2, state, "in");
-            } else {
-                ItemStack updated = zot.copy();
-                setZotCharge(updated, charge);
-                write(inv, zotSlot, updated, state, "in");
-            }
-            return true;
-        }
-        return false;
     }
 
     private static List<ItemStack> inputs(CompoundTag state) {
@@ -2392,37 +2261,64 @@ public final class MachineSpecials {
         return true;
     }
 
-    private static boolean oxygenFill(ServerLevel level, String pos, CompoundTag state) {
-        // upstream OxygenFiller.tick: no operation unsealed on worlds whose
-        // atmosphere requires oxygen tanks
-        String dim = pos.split(";")[0];
-        var planet = com.slimefun.fabric.GalactifunSpace.planetForDim(dim);
-        if (planet != null && planet.oxygenRequired()) {
-            String[] parts = pos.split(";");
-            if (!com.slimefun.fabric.GalactifunSpace.oxygenSealedAt(level.getServer(), dim,
-                    Long.parseLong(parts[1]), Long.parseLong(parts[2]), Long.parseLong(parts[3]))) {
-                return false;
+    private static boolean harvestAtmosphere(String pos, CompoundTag state, RandomSource random) {
+        var planet = GalactifunSpace.planetForDim(pos.split(";", 2)[0]);
+        if (planet == null) return false;
+        var atmosphere = planet.atmosphere();
+        double pressure = atmosphere.pressure();
+        if (pressure < 1 && random.nextDouble() >= pressure) return true;
+        var gases = atmosphere.gases();
+        if (gases.isEmpty()) return false;
+
+        double pick = random.nextDouble() * gases.stream().mapToDouble(GalactifunSpace.AtmosphericGas::weight).sum();
+        var gas = gases.getLast();
+        for (var candidate : gases) {
+            pick -= candidate.weight();
+            if (pick < 0) {
+                gas = candidate;
+                break;
             }
         }
-        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+
+        int count = 1;
+        if (pressure >= 1) {
+            double root = Math.sqrt(pressure);
+            double total = 0;
+            for (int i = 1; i <= pressure; i++) total += harvestWeight(root, i);
+            double amount = random.nextDouble() * total;
+            while (count < (int) pressure && (amount -= harvestWeight(root, count)) >= 0) count++;
+        }
+        Electric.insertIntoMachineList(state, "out", SlimefunItems.stack(gas.itemId(), count), 6);
+        return true;
+    }
+
+    private static double harvestWeight(double rootPressure, int count) {
+        return Math.max(0.5, rootPressure - Math.sqrt(count));
+    }
+
+    private static boolean oxygenFill(SlimefunStorage storage, ServerLevel level, String pos, CompoundTag state, int speed) {
+        String dim = pos.split(";", 2)[0];
+        var planet = GalactifunSpace.planetForDim(dim);
+        if (planet != null && planet.oxygenRequired()
+                && !GalactifunSpace.oxygenSealedAdjacentTo(level.getServer(), dim, Electric.blockPos(pos))) return false;
+
+        ListTag inv = state.getListOrEmpty("in");
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
             if (stack.isEmpty()) continue;
-            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
-            if (sid == null || !sid.startsWith("GF_SPACE_SUIT")) continue;
-            int cur = com.slimefun.fabric.GalactifunMechanics.oxygen(stack);
-            int next = com.slimefun.fabric.GalactifunMechanics.setOxygen(stack, cur + 1);
-            if (next == 0 && cur == 0) continue; // piece carries no oxygen line (non-chest)
-            if (next <= cur && cur > 0) {
-                // already at capacity: move to output
-                Electric.writeSlot(inv, i, ItemStack.EMPTY);
+            int cur = GalactifunMechanics.oxygen(stack);
+            if (cur < GalactifunMechanics.oxygenCapacity(stack)
+                    && GalactifunMechanics.setOxygen(stack, cur + speed) > cur) {
+                Electric.writeSlot(inv, i, stack);
                 state.put("in", inv);
-                give(state, stack);
                 return true;
             }
-            Electric.writeSlot(inv, i, stack);
-            state.put("in", inv);
-            return true;
+            if (fitsInOutputs(state, stack)) {
+                Electric.insertIntoMachineList(state, "out", stack, 6);
+                Electric.writeSlot(inv, i, ItemStack.EMPTY);
+                state.put("in", inv);
+                storage.touchMachines();
+            }
         }
         return false;
     }
