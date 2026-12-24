@@ -95,13 +95,52 @@ def window(kind, accent, bg, panel, titlebar, rows=6):
             for col in range(9):
                 slot(d, 7 + col * 18, 17 + row * 18)
     else:
-        # uniform slot grid across the whole chest zone: menu layouts differ per
-        # machine (dissolver/combiner/cyclotron/RTG/picker/smart-port all use
-        # different slots), so decorative control-surface art can never align
-        # generically — every real slot position gets a frame instead.
+        # uniform slot grid across the whole chest zone as the base layer —
+        # non-standard layouts (dissolver/combiner/cyclotron/RTG/picker/smart-port)
+        # still parse. Then overlay the standard machine control surface aligned
+        # to the real default MachineMenu layout so the majority of machines read
+        # as a purpose-built interface: input wells left, progress arrow center,
+        # output bank right, coolant port below the arrow.
         for row in range(rows):
             for col in range(9):
                 slot(d, 7 + col * 18, 17 + row * 18)
+        if rows == 6 and kind != "guide":
+            sx = lambda col: 7 + col * 18
+            sy = lambda row: 17 + row * 18
+            a = accent + (255,)
+            dim = tuple(max(0, c - 8) for c in panel) + (255,)
+            # -- input group: slots 19/20 (cols 1-2, row 2) — accent-bordered well
+            ix0, iy0 = sx(1) - 3, sy(2) - 3
+            ix1, iy1 = sx(2) + 20, sy(2) + 20
+            d.rectangle([ix0, iy0, ix1, iy1], outline=a, width=1)
+            d.rectangle([ix0 + 1, iy0 + 1, ix1 - 1, iy1 - 1], outline=dim, width=1)
+            # tiny "IN" pip row above the wells
+            for px in range(ix0 + 3, ix0 + 12):
+                d.point((px, iy0 - 2), fill=a)
+            # -- progress cavity: slot 22 (col 4, row 2) — arrow recess pointing right
+            px0, py0 = sx(4) - 2, sy(2) - 2
+            d.rectangle([px0, py0, px0 + 21, py0 + 21], outline=a, width=1)
+            # chevron arrows between input and progress, and progress and output
+            for cx, cy in [(sx(3) + 6, sy(2) + 8), (sx(5) + 6, sy(2) + 8)]:
+                # bold rightward chevron: two stacked '>' shapes
+                for dy in (-1, 0):
+                    for i in range(3):
+                        d.point((cx + i, cy - 2 + i + dy), fill=a)
+                        d.point((cx + i, cy + 2 - i + dy), fill=a)
+            # -- output bank: cols 6-7, rows 2-4 — raised bank with double accent frame
+            ox0, oy0 = sx(6) - 3, sy(2) - 3
+            ox1, oy1 = sx(7) + 20, sy(4) + 20
+            d.rectangle([ox0, oy0, ox1, oy1], outline=a, width=1)
+            d.rectangle([ox0 - 1, oy0 - 1, ox1 + 1, oy1 + 1], outline=dim, width=1)
+            # tiny "OUT" pip row above the bank
+            for px in range(ox0 + 3, ox0 + 15):
+                d.point((px, oy0 - 2), fill=a)
+            # -- coolant port: slot 30 (col 3, row 3) — cool blue-tinted well
+            cx0, cy0 = sx(3) - 1, sy(3) - 1
+            d.rectangle([cx0, cy0, cx0 + 19, cy0 + 19], outline=(80, 170, 255, 255), width=1)
+            # -- energy strip backing: row 5 framed as a gauge deck
+            ey = sy(5) - 2
+            d.line([sx(0) - 3, ey, sx(8) + 20, ey], fill=a, width=1)
         # accent scanlines in the 2px gaps between rows — deco without overlap
         for row in range(1, rows):
             y = 17 + row * 18 - 1

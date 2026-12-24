@@ -21622,2162 +21622,6 @@
    ]
   },
   {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_OAK_LOG",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "OAK_LOG",
-     "count": 64
-    },
-    {
-     "item": "OAK_LOG",
-     "count": 64
-    },
-    {
-     "item": "OAK_LOG",
-     "count": 64
-    },
-    {
-     "item": "OAK_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "OAK_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "OAK_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "OAK_LOG",
-     "count": 64
-    },
-    {
-     "item": "OAK_LOG",
-     "count": 64
-    },
-    {
-     "item": "OAK_LOG",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_SPRUCE_LOG",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "SPRUCE_LOG",
-     "count": 64
-    },
-    {
-     "item": "SPRUCE_LOG",
-     "count": 64
-    },
-    {
-     "item": "SPRUCE_LOG",
-     "count": 64
-    },
-    {
-     "item": "SPRUCE_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "SPRUCE_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "SPRUCE_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "SPRUCE_LOG",
-     "count": 64
-    },
-    {
-     "item": "SPRUCE_LOG",
-     "count": 64
-    },
-    {
-     "item": "SPRUCE_LOG",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_BIRCH_LOG",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "BIRCH_LOG",
-     "count": 64
-    },
-    {
-     "item": "BIRCH_LOG",
-     "count": 64
-    },
-    {
-     "item": "BIRCH_LOG",
-     "count": 64
-    },
-    {
-     "item": "BIRCH_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "BIRCH_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "BIRCH_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "BIRCH_LOG",
-     "count": 64
-    },
-    {
-     "item": "BIRCH_LOG",
-     "count": 64
-    },
-    {
-     "item": "BIRCH_LOG",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_JUNGLE_LOG",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "JUNGLE_LOG",
-     "count": 64
-    },
-    {
-     "item": "JUNGLE_LOG",
-     "count": 64
-    },
-    {
-     "item": "JUNGLE_LOG",
-     "count": 64
-    },
-    {
-     "item": "JUNGLE_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "JUNGLE_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "JUNGLE_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "JUNGLE_LOG",
-     "count": 64
-    },
-    {
-     "item": "JUNGLE_LOG",
-     "count": 64
-    },
-    {
-     "item": "JUNGLE_LOG",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_ACACIA_LOG",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "ACACIA_LOG",
-     "count": 64
-    },
-    {
-     "item": "ACACIA_LOG",
-     "count": 64
-    },
-    {
-     "item": "ACACIA_LOG",
-     "count": 64
-    },
-    {
-     "item": "ACACIA_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "ACACIA_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "ACACIA_LEAVES",
-     "count": 64
-    },
-    {
-     "item": "ACACIA_LOG",
-     "count": 64
-    },
-    {
-     "item": "ACACIA_LOG",
-     "count": 64
-    },
-    {
-     "item": "ACACIA_LOG",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_PORKCHOP",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "PORKCHOP",
-     "count": 64
-    },
-    {
-     "item": "PORKCHOP",
-     "count": 64
-    },
-    {
-     "item": "PORKCHOP",
-     "count": 64
-    },
-    {
-     "item": "BLAZE_ROD",
-     "count": 64
-    },
-    {
-     "item": "BLAZE_ROD",
-     "count": 64
-    },
-    {
-     "item": "BLAZE_ROD",
-     "count": 64
-    },
-    {
-     "item": "PORKCHOP",
-     "count": 64
-    },
-    {
-     "item": "PORKCHOP",
-     "count": 64
-    },
-    {
-     "item": "PORKCHOP",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_BEEF",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "BEEF",
-     "count": 64
-    },
-    {
-     "item": "BEEF",
-     "count": 64
-    },
-    {
-     "item": "BEEF",
-     "count": 64
-    },
-    {
-     "item": "BLAZE_ROD",
-     "count": 64
-    },
-    {
-     "item": "BLAZE_ROD",
-     "count": 64
-    },
-    {
-     "item": "BLAZE_ROD",
-     "count": 64
-    },
-    {
-     "item": "BEEF",
-     "count": 64
-    },
-    {
-     "item": "BEEF",
-     "count": 64
-    },
-    {
-     "item": "BEEF",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_MUTTON",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "MUTTON",
-     "count": 64
-    },
-    {
-     "item": "MUTTON",
-     "count": 64
-    },
-    {
-     "item": "MUTTON",
-     "count": 64
-    },
-    {
-     "item": "BLAZE_ROD",
-     "count": 64
-    },
-    {
-     "item": "BLAZE_ROD",
-     "count": 64
-    },
-    {
-     "item": "BLAZE_ROD",
-     "count": 64
-    },
-    {
-     "item": "MUTTON",
-     "count": 64
-    },
-    {
-     "item": "MUTTON",
-     "count": 64
-    },
-    {
-     "item": "MUTTON",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_CHICKEN",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "CHICKEN",
-     "count": 64
-    },
-    {
-     "item": "CHICKEN",
-     "count": 64
-    },
-    {
-     "item": "CHICKEN",
-     "count": 64
-    },
-    {
-     "item": "BLAZE_ROD",
-     "count": 64
-    },
-    {
-     "item": "BLAZE_ROD",
-     "count": 64
-    },
-    {
-     "item": "BLAZE_ROD",
-     "count": 64
-    },
-    {
-     "item": "CHICKEN",
-     "count": 64
-    },
-    {
-     "item": "CHICKEN",
-     "count": 64
-    },
-    {
-     "item": "CHICKEN",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_SALMON",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "SALMON",
-     "count": 64
-    },
-    {
-     "item": "SALMON",
-     "count": 64
-    },
-    {
-     "item": "SALMON",
-     "count": 64
-    },
-    {
-     "item": "NETHER_STAR",
-     "count": 64
-    },
-    {
-     "item": "NETHER_STAR",
-     "count": 64
-    },
-    {
-     "item": "NETHER_STAR",
-     "count": 64
-    },
-    {
-     "item": "SALMON",
-     "count": 64
-    },
-    {
-     "item": "SALMON",
-     "count": 64
-    },
-    {
-     "item": "SALMON",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_COD",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "COD",
-     "count": 64
-    },
-    {
-     "item": "COD",
-     "count": 64
-    },
-    {
-     "item": "COD",
-     "count": 64
-    },
-    {
-     "item": "NETHER_STAR",
-     "count": 64
-    },
-    {
-     "item": "NETHER_STAR",
-     "count": 64
-    },
-    {
-     "item": "NETHER_STAR",
-     "count": 64
-    },
-    {
-     "item": "COD",
-     "count": 64
-    },
-    {
-     "item": "COD",
-     "count": 64
-    },
-    {
-     "item": "COD",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_STRING",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "STRING",
-     "count": 64
-    },
-    {
-     "item": "STRING",
-     "count": 64
-    },
-    {
-     "item": "STRING",
-     "count": 64
-    },
-    {
-     "item": "ROTTEN_FLESH",
-     "count": 64
-    },
-    {
-     "item": "ROTTEN_FLESH",
-     "count": 64
-    },
-    {
-     "item": "ROTTEN_FLESH",
-     "count": 64
-    },
-    {
-     "item": "STRING",
-     "count": 64
-    },
-    {
-     "item": "STRING",
-     "count": 64
-    },
-    {
-     "item": "STRING",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_SPIDER_EYE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "SPIDER_EYE",
-     "count": 64
-    },
-    {
-     "item": "SPIDER_EYE",
-     "count": 64
-    },
-    {
-     "item": "SPIDER_EYE",
-     "count": 64
-    },
-    {
-     "item": "BONE",
-     "count": 64
-    },
-    {
-     "item": "BONE",
-     "count": 64
-    },
-    {
-     "item": "BONE",
-     "count": 64
-    },
-    {
-     "item": "SPIDER_EYE",
-     "count": 64
-    },
-    {
-     "item": "SPIDER_EYE",
-     "count": 64
-    },
-    {
-     "item": "SPIDER_EYE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_TEAR",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "GHAST_TEAR",
-     "count": 64
-    },
-    {
-     "item": "GHAST_TEAR",
-     "count": 64
-    },
-    {
-     "item": "GHAST_TEAR",
-     "count": 64
-    },
-    {
-     "item": "SLIME_BALL",
-     "count": 64
-    },
-    {
-     "item": "SLIME_BALL",
-     "count": 64
-    },
-    {
-     "item": "SLIME_BALL",
-     "count": 64
-    },
-    {
-     "item": "GHAST_TEAR",
-     "count": 64
-    },
-    {
-     "item": "GHAST_TEAR",
-     "count": 64
-    },
-    {
-     "item": "GHAST_TEAR",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_STONE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "COBBLESTONE",
-     "count": 64
-    },
-    {
-     "item": "COBBLESTONE",
-     "count": 64
-    },
-    {
-     "item": "COBBLESTONE",
-     "count": 64
-    },
-    {
-     "item": "COBBLESTONE",
-     "count": 64
-    },
-    {
-     "item": "COBBLESTONE",
-     "count": 64
-    },
-    {
-     "item": "COBBLESTONE",
-     "count": 64
-    },
-    {
-     "item": "COBBLESTONE",
-     "count": 64
-    },
-    {
-     "item": "COBBLESTONE",
-     "count": 64
-    },
-    {
-     "item": "COBBLESTONE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_GRANITE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "GRANITE",
-     "count": 64
-    },
-    {
-     "item": "GRANITE",
-     "count": 64
-    },
-    {
-     "item": "GRANITE",
-     "count": 64
-    },
-    {
-     "item": "GRANITE",
-     "count": 64
-    },
-    {
-     "item": "GRANITE",
-     "count": 64
-    },
-    {
-     "item": "GRANITE",
-     "count": 64
-    },
-    {
-     "item": "GRANITE",
-     "count": 64
-    },
-    {
-     "item": "GRANITE",
-     "count": 64
-    },
-    {
-     "item": "GRANITE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_DIORITE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "DIORITE",
-     "count": 64
-    },
-    {
-     "item": "DIORITE",
-     "count": 64
-    },
-    {
-     "item": "DIORITE",
-     "count": 64
-    },
-    {
-     "item": "DIORITE",
-     "count": 64
-    },
-    {
-     "item": "DIORITE",
-     "count": 64
-    },
-    {
-     "item": "DIORITE",
-     "count": 64
-    },
-    {
-     "item": "DIORITE",
-     "count": 64
-    },
-    {
-     "item": "DIORITE",
-     "count": 64
-    },
-    {
-     "item": "DIORITE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_ANDESITE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "ANDESITE",
-     "count": 64
-    },
-    {
-     "item": "ANDESITE",
-     "count": 64
-    },
-    {
-     "item": "ANDESITE",
-     "count": 64
-    },
-    {
-     "item": "ANDESITE",
-     "count": 64
-    },
-    {
-     "item": "ANDESITE",
-     "count": 64
-    },
-    {
-     "item": "ANDESITE",
-     "count": 64
-    },
-    {
-     "item": "ANDESITE",
-     "count": 64
-    },
-    {
-     "item": "ANDESITE",
-     "count": 64
-    },
-    {
-     "item": "ANDESITE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_GRAVEL",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "GRAVEL",
-     "count": 64
-    },
-    {
-     "item": "GRAVEL",
-     "count": 64
-    },
-    {
-     "item": "GRAVEL",
-     "count": 64
-    },
-    {
-     "item": "GRAVEL",
-     "count": 64
-    },
-    {
-     "item": "GRAVEL",
-     "count": 64
-    },
-    {
-     "item": "GRAVEL",
-     "count": 64
-    },
-    {
-     "item": "GRAVEL",
-     "count": 64
-    },
-    {
-     "item": "GRAVEL",
-     "count": 64
-    },
-    {
-     "item": "GRAVEL",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_SAND",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "SAND",
-     "count": 64
-    },
-    {
-     "item": "SAND",
-     "count": 64
-    },
-    {
-     "item": "SAND",
-     "count": 64
-    },
-    {
-     "item": "SAND",
-     "count": 64
-    },
-    {
-     "item": "SAND",
-     "count": 64
-    },
-    {
-     "item": "SAND",
-     "count": 64
-    },
-    {
-     "item": "SAND",
-     "count": 64
-    },
-    {
-     "item": "SAND",
-     "count": 64
-    },
-    {
-     "item": "SAND",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_ENDSTONE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "END_STONE",
-     "count": 64
-    },
-    {
-     "item": "END_STONE",
-     "count": 64
-    },
-    {
-     "item": "END_STONE",
-     "count": 64
-    },
-    {
-     "item": "END_STONE",
-     "count": 64
-    },
-    {
-     "item": "END_STONE",
-     "count": 64
-    },
-    {
-     "item": "END_STONE",
-     "count": 64
-    },
-    {
-     "item": "END_STONE",
-     "count": 64
-    },
-    {
-     "item": "END_STONE",
-     "count": 64
-    },
-    {
-     "item": "END_STONE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_CLAY",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "CLAY",
-     "count": 64
-    },
-    {
-     "item": "CLAY",
-     "count": 64
-    },
-    {
-     "item": "CLAY",
-     "count": 64
-    },
-    {
-     "item": "CLAY",
-     "count": 64
-    },
-    {
-     "item": "CLAY",
-     "count": 64
-    },
-    {
-     "item": "CLAY",
-     "count": 64
-    },
-    {
-     "item": "CLAY",
-     "count": 64
-    },
-    {
-     "item": "CLAY",
-     "count": 64
-    },
-    {
-     "item": "CLAY",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_SNOW",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "SNOW_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "SNOW_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "SNOW_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "SNOW_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "SNOW_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "SNOW_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "SNOW_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "SNOW_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "SNOW_BLOCK",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_POTATO",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "POTATO",
-     "count": 64
-    },
-    {
-     "item": "POTATO",
-     "count": 64
-    },
-    {
-     "item": "POTATO",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_APPLE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "APPLE",
-     "count": 64
-    },
-    {
-     "item": "APPLE",
-     "count": 64
-    },
-    {
-     "item": "APPLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_BEETROOT",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "BEETROOT",
-     "count": 64
-    },
-    {
-     "item": "BEETROOT",
-     "count": 64
-    },
-    {
-     "item": "BEETROOT",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_WHEAT",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "WHEAT",
-     "count": 64
-    },
-    {
-     "item": "WHEAT",
-     "count": 64
-    },
-    {
-     "item": "WHEAT",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_SUGAR_CANE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "SUGAR_CANE",
-     "count": 64
-    },
-    {
-     "item": "SUGAR_CANE",
-     "count": 64
-    },
-    {
-     "item": "SUGAR_CANE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_MELON",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "MELON",
-     "count": 64
-    },
-    {
-     "item": "MELON",
-     "count": 64
-    },
-    {
-     "item": "MELON",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_CARROT",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "CARROT",
-     "count": 64
-    },
-    {
-     "item": "CARROT",
-     "count": 64
-    },
-    {
-     "item": "CARROT",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_PUMPKIN",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "PUMPKIN",
-     "count": 64
-    },
-    {
-     "item": "PUMPKIN",
-     "count": 64
-    },
-    {
-     "item": "PUMPKIN",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_COAL",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "COAL",
-     "count": 64
-    },
-    {
-     "item": "COAL",
-     "count": 64
-    },
-    {
-     "item": "COAL",
-     "count": 64
-    },
-    {
-     "item": "COAL",
-     "count": 64
-    },
-    {
-     "item": "COAL",
-     "count": 64
-    },
-    {
-     "item": "COAL",
-     "count": 64
-    },
-    {
-     "item": "COAL",
-     "count": 64
-    },
-    {
-     "item": "COAL",
-     "count": 64
-    },
-    {
-     "item": "COAL",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_IRON",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "IRON_INGOT",
-     "count": 64
-    },
-    {
-     "item": "IRON_INGOT",
-     "count": 64
-    },
-    {
-     "item": "IRON_INGOT",
-     "count": 64
-    },
-    {
-     "item": "IRON_INGOT",
-     "count": 64
-    },
-    {
-     "item": "IRON_INGOT",
-     "count": 64
-    },
-    {
-     "item": "IRON_INGOT",
-     "count": 64
-    },
-    {
-     "item": "IRON_INGOT",
-     "count": 64
-    },
-    {
-     "item": "IRON_INGOT",
-     "count": 64
-    },
-    {
-     "item": "IRON_INGOT",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_GOLD",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "GOLD_INGOT",
-     "count": 64
-    },
-    {
-     "item": "GOLD_INGOT",
-     "count": 64
-    },
-    {
-     "item": "GOLD_INGOT",
-     "count": 64
-    },
-    {
-     "item": "GOLD_INGOT",
-     "count": 64
-    },
-    {
-     "item": "GOLD_INGOT",
-     "count": 64
-    },
-    {
-     "item": "GOLD_INGOT",
-     "count": 64
-    },
-    {
-     "item": "GOLD_INGOT",
-     "count": 64
-    },
-    {
-     "item": "GOLD_INGOT",
-     "count": 64
-    },
-    {
-     "item": "GOLD_INGOT",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_REDSTONE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "REDSTONE",
-     "count": 64
-    },
-    {
-     "item": "REDSTONE",
-     "count": 64
-    },
-    {
-     "item": "REDSTONE",
-     "count": 64
-    },
-    {
-     "item": "REDSTONE",
-     "count": 64
-    },
-    {
-     "item": "REDSTONE",
-     "count": 64
-    },
-    {
-     "item": "REDSTONE",
-     "count": 64
-    },
-    {
-     "item": "REDSTONE",
-     "count": 64
-    },
-    {
-     "item": "REDSTONE",
-     "count": 64
-    },
-    {
-     "item": "REDSTONE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_LAPIS",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "LAPIS_LAZULI",
-     "count": 64
-    },
-    {
-     "item": "LAPIS_LAZULI",
-     "count": 64
-    },
-    {
-     "item": "LAPIS_LAZULI",
-     "count": 64
-    },
-    {
-     "item": "LAPIS_LAZULI",
-     "count": 64
-    },
-    {
-     "item": "LAPIS_LAZULI",
-     "count": 64
-    },
-    {
-     "item": "LAPIS_LAZULI",
-     "count": 64
-    },
-    {
-     "item": "LAPIS_LAZULI",
-     "count": 64
-    },
-    {
-     "item": "LAPIS_LAZULI",
-     "count": 64
-    },
-    {
-     "item": "LAPIS_LAZULI",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_DIAMOND",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "DIAMOND",
-     "count": 64
-    },
-    {
-     "item": "DIAMOND",
-     "count": 64
-    },
-    {
-     "item": "DIAMOND",
-     "count": 64
-    },
-    {
-     "item": "DIAMOND",
-     "count": 64
-    },
-    {
-     "item": "DIAMOND",
-     "count": 64
-    },
-    {
-     "item": "DIAMOND",
-     "count": 64
-    },
-    {
-     "item": "DIAMOND",
-     "count": 64
-    },
-    {
-     "item": "DIAMOND",
-     "count": 64
-    },
-    {
-     "item": "DIAMOND",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_EMERALD",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "EMERALD",
-     "count": 64
-    },
-    {
-     "item": "EMERALD",
-     "count": 64
-    },
-    {
-     "item": "EMERALD",
-     "count": 64
-    },
-    {
-     "item": "EMERALD",
-     "count": 64
-    },
-    {
-     "item": "EMERALD",
-     "count": 64
-    },
-    {
-     "item": "EMERALD",
-     "count": 64
-    },
-    {
-     "item": "EMERALD",
-     "count": 64
-    },
-    {
-     "item": "EMERALD",
-     "count": 64
-    },
-    {
-     "item": "EMERALD",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_QUARTZ",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "QUARTZ_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "QUARTZ_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "QUARTZ_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "QUARTZ_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "QUARTZ_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "QUARTZ_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "QUARTZ_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "QUARTZ_BLOCK",
-     "count": 64
-    },
-    {
-     "item": "QUARTZ_BLOCK",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_NETHERITE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "NETHERITE_INGOT",
-     "count": 64
-    },
-    {
-     "item": "NETHERITE_INGOT",
-     "count": 64
-    },
-    {
-     "item": "NETHERITE_INGOT",
-     "count": 64
-    },
-    {
-     "item": "NETHERITE_INGOT",
-     "count": 64
-    },
-    {
-     "item": "NETHERITE_INGOT",
-     "count": 64
-    },
-    {
-     "item": "NETHERITE_INGOT",
-     "count": 64
-    },
-    {
-     "item": "NETHERITE_INGOT",
-     "count": 64
-    },
-    {
-     "item": "NETHERITE_INGOT",
-     "count": 64
-    },
-    {
-     "item": "NETHERITE_INGOT",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_RED",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "RED_DYE",
-     "count": 64
-    },
-    {
-     "item": "RED_DYE",
-     "count": 64
-    },
-    {
-     "item": "RED_DYE",
-     "count": 64
-    },
-    {
-     "item": "BROWN_DYE",
-     "count": 64
-    },
-    {
-     "item": "BROWN_DYE",
-     "count": 64
-    },
-    {
-     "item": "BROWN_DYE",
-     "count": 64
-    },
-    {
-     "item": "RED_DYE",
-     "count": 64
-    },
-    {
-     "item": "RED_DYE",
-     "count": 64
-    },
-    {
-     "item": "RED_DYE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_YELLOW",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "YELLOW_DYE",
-     "count": 64
-    },
-    {
-     "item": "YELLOW_DYE",
-     "count": 64
-    },
-    {
-     "item": "YELLOW_DYE",
-     "count": 64
-    },
-    {
-     "item": "ORANGE_DYE",
-     "count": 64
-    },
-    {
-     "item": "ORANGE_DYE",
-     "count": 64
-    },
-    {
-     "item": "ORANGE_DYE",
-     "count": 64
-    },
-    {
-     "item": "YELLOW_DYE",
-     "count": 64
-    },
-    {
-     "item": "YELLOW_DYE",
-     "count": 64
-    },
-    {
-     "item": "YELLOW_DYE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_PURPLE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "PURPLE_DYE",
-     "count": 64
-    },
-    {
-     "item": "PURPLE_DYE",
-     "count": 64
-    },
-    {
-     "item": "PURPLE_DYE",
-     "count": 64
-    },
-    {
-     "item": "PURPLE_DYE",
-     "count": 64
-    },
-    {
-     "item": "PURPLE_DYE",
-     "count": 64
-    },
-    {
-     "item": "PURPLE_DYE",
-     "count": 64
-    },
-    {
-     "item": "PURPLE_DYE",
-     "count": 64
-    },
-    {
-     "item": "PURPLE_DYE",
-     "count": 64
-    },
-    {
-     "item": "PURPLE_DYE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_BLUE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "BLUE_DYE",
-     "count": 64
-    },
-    {
-     "item": "BLUE_DYE",
-     "count": 64
-    },
-    {
-     "item": "BLUE_DYE",
-     "count": 64
-    },
-    {
-     "item": "LIGHT_BLUE_DYE",
-     "count": 64
-    },
-    {
-     "item": "LIGHT_BLUE_DYE",
-     "count": 64
-    },
-    {
-     "item": "LIGHT_BLUE_DYE",
-     "count": 64
-    },
-    {
-     "item": "BLUE_DYE",
-     "count": 64
-    },
-    {
-     "item": "BLUE_DYE",
-     "count": 64
-    },
-    {
-     "item": "BLUE_DYE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_BLACK",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "BLACK_DYE",
-     "count": 64
-    },
-    {
-     "item": "BLACK_DYE",
-     "count": 64
-    },
-    {
-     "item": "BLACK_DYE",
-     "count": 64
-    },
-    {
-     "item": "BLACK_DYE",
-     "count": 64
-    },
-    {
-     "item": "BLACK_DYE",
-     "count": 64
-    },
-    {
-     "item": "BLACK_DYE",
-     "count": 64
-    },
-    {
-     "item": "BLACK_DYE",
-     "count": 64
-    },
-    {
-     "item": "BLACK_DYE",
-     "count": 64
-    },
-    {
-     "item": "BLACK_DYE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_GREEN",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "GREEN_DYE",
-     "count": 64
-    },
-    {
-     "item": "GREEN_DYE",
-     "count": 64
-    },
-    {
-     "item": "GREEN_DYE",
-     "count": 64
-    },
-    {
-     "item": "LIME_DYE",
-     "count": 64
-    },
-    {
-     "item": "LIME_DYE",
-     "count": 64
-    },
-    {
-     "item": "LIME_DYE",
-     "count": 64
-    },
-    {
-     "item": "GREEN_DYE",
-     "count": 64
-    },
-    {
-     "item": "GREEN_DYE",
-     "count": 64
-    },
-    {
-     "item": "GREEN_DYE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_PINK",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "PINK_DYE",
-     "count": 64
-    },
-    {
-     "item": "PINK_DYE",
-     "count": 64
-    },
-    {
-     "item": "PINK_DYE",
-     "count": 64
-    },
-    {
-     "item": "MAGENTA_DYE",
-     "count": 64
-    },
-    {
-     "item": "MAGENTA_DYE",
-     "count": 64
-    },
-    {
-     "item": "MAGENTA_DYE",
-     "count": 64
-    },
-    {
-     "item": "PINK_DYE",
-     "count": 64
-    },
-    {
-     "item": "PINK_DYE",
-     "count": 64
-    },
-    {
-     "item": "PINK_DYE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_GRAY",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "GRAY_DYE",
-     "count": 64
-    },
-    {
-     "item": "GRAY_DYE",
-     "count": 64
-    },
-    {
-     "item": "GRAY_DYE",
-     "count": 64
-    },
-    {
-     "item": "LIGHT_GRAY_DYE",
-     "count": 64
-    },
-    {
-     "item": "LIGHT_GRAY_DYE",
-     "count": 64
-    },
-    {
-     "item": "LIGHT_GRAY_DYE",
-     "count": 64
-    },
-    {
-     "item": "GRAY_DYE",
-     "count": 64
-    },
-    {
-     "item": "GRAY_DYE",
-     "count": 64
-    },
-    {
-     "item": "GRAY_DYE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
-   "type": "SUPREME_CORE_FABRICATOR",
-   "out": "SUPREME_CORE_CYAN",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "CYAN_DYE",
-     "count": 64
-    },
-    {
-     "item": "CYAN_DYE",
-     "count": 64
-    },
-    {
-     "item": "CYAN_DYE",
-     "count": 64
-    },
-    {
-     "item": "WHITE_DYE",
-     "count": 64
-    },
-    {
-     "item": "WHITE_DYE",
-     "count": 64
-    },
-    {
-     "item": "WHITE_DYE",
-     "count": 64
-    },
-    {
-     "item": "CYAN_DYE",
-     "count": 64
-    },
-    {
-     "item": "CYAN_DYE",
-     "count": 64
-    },
-    {
-     "item": "CYAN_DYE",
-     "count": 64
-    }
-   ],
-   "group": "supreme_resource"
-  },
-  {
    "type": "SUPREME_GEAR_FABRICATOR",
    "out": "SUPREME_TITANIUM_AXE",
    "outCount": 1,
@@ -25621,6 +23465,4582 @@
     }
    ],
    "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_HELMET_MAGIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_HELMET_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_HELMET_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_HELMET_RARE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_HELMET_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_HELMET_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_HELMET_EPIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_HELMET_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUX",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_HELMET_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_HELMET_LEGENDARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_HELMET_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_HELMET_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_HELMET_SUPREME",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_HELMET_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_HELMET_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_CHESTPLATE_MAGIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CHESTPLATE_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CHESTPLATE_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_CHESTPLATE_RARE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CHESTPLATE_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CHESTPLATE_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_CHESTPLATE_EPIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CHESTPLATE_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUX",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CHESTPLATE_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_CHESTPLATE_LEGENDARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CHESTPLATE_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CHESTPLATE_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_CHESTPLATE_SUPREME",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CHESTPLATE_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CHESTPLATE_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_LEGGINGS_MAGIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_LEGGINGS_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_LEGGINGS_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_LEGGINGS_RARE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_LEGGINGS_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_LEGGINGS_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_LEGGINGS_EPIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_LEGGINGS_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUX",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_LEGGINGS_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_LEGGINGS_LEGENDARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_LEGGINGS_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_LEGGINGS_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_LEGGINGS_SUPREME",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_LEGGINGS_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_LEGGINGS_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_BOOTS_MAGIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOOTS_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOOTS_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_BOOTS_RARE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOOTS_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOOTS_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_BOOTS_EPIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOOTS_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUX",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOOTS_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_BOOTS_LEGENDARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOOTS_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOOTS_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_BOOTS_SUPREME",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOOTS_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOOTS_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SWORD_MAGIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SWORD_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SWORD_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SWORD_RARE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SWORD_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SWORD_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SWORD_EPIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SWORD_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUX",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SWORD_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SWORD_LEGENDARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SWORD_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SWORD_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SWORD_SUPREME",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SWORD_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SWORD_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_AXE_MAGIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AXE_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AXE_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_AXE_RARE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AXE_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AXE_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_AXE_EPIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AXE_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUX",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AXE_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_AXE_LEGENDARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AXE_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AXE_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_AXE_SUPREME",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AXE_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AXE_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_PICKAXE_MAGIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_PICKAXE_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_PICKAXE_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_PICKAXE_RARE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_PICKAXE_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_PICKAXE_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_PICKAXE_EPIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_PICKAXE_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUX",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_PICKAXE_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_PICKAXE_LEGENDARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_PICKAXE_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_PICKAXE_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_PICKAXE_SUPREME",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_PICKAXE_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_PICKAXE_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SHOVEL_MAGIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHOVEL_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHOVEL_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SHOVEL_RARE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHOVEL_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHOVEL_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SHOVEL_EPIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHOVEL_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUX",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHOVEL_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SHOVEL_LEGENDARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHOVEL_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHOVEL_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SHOVEL_SUPREME",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHOVEL_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHOVEL_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_BOW_MAGIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOW_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOW_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_BOW_RARE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOW_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOW_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_BOW_EPIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOW_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUX",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOW_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_BOW_LEGENDARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOW_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOW_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_BOW_SUPREME",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOW_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_BOW_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SHIELD_MAGIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHIELD_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHIELD_THORNIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SHIELD_RARE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHIELD_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHIELD_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SHIELD_EPIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHIELD_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUX",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHIELD_RARE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SHIELD_LEGENDARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHIELD_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHIELD_EPIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CARBONADO",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SHIELD_SUPREME",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHIELD_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SHIELD_LEGENDARY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_ACACIA_LOG",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ACACIA_LOG",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_ANDESITE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_APPLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "APPLE",
+     "count": 64
+    },
+    {
+     "item": "APPLE",
+     "count": 64
+    },
+    {
+     "item": "APPLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_BEEF",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BEEF",
+     "count": 64
+    },
+    {
+     "item": "BEEF",
+     "count": 64
+    },
+    {
+     "item": "BEEF",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BEEF",
+     "count": 64
+    },
+    {
+     "item": "BEEF",
+     "count": 64
+    },
+    {
+     "item": "BEEF",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_BEETROOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "BEETROOT",
+     "count": 64
+    },
+    {
+     "item": "BEETROOT",
+     "count": 64
+    },
+    {
+     "item": "BEETROOT",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_BIRCH_LOG",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BIRCH_LOG",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_BLACK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_BLUE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIGHT_BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIGHT_BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIGHT_BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLUE_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_CARROT",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "CARROT",
+     "count": 64
+    },
+    {
+     "item": "CARROT",
+     "count": 64
+    },
+    {
+     "item": "CARROT",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CHICKEN",
+     "count": 64
+    },
+    {
+     "item": "CHICKEN",
+     "count": 64
+    },
+    {
+     "item": "CHICKEN",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "CHICKEN",
+     "count": 64
+    },
+    {
+     "item": "CHICKEN",
+     "count": 64
+    },
+    {
+     "item": "CHICKEN",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_CLAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_COAL",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_COD",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COD",
+     "count": 64
+    },
+    {
+     "item": "COD",
+     "count": 64
+    },
+    {
+     "item": "COD",
+     "count": 64
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 64
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 64
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 64
+    },
+    {
+     "item": "COD",
+     "count": 64
+    },
+    {
+     "item": "COD",
+     "count": 64
+    },
+    {
+     "item": "COD",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_CRIMSON_STEM",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CRIMSON_STEM",
+     "count": 64
+    },
+    {
+     "item": "CRIMSON_STEM",
+     "count": 64
+    },
+    {
+     "item": "CRIMSON_STEM",
+     "count": 64
+    },
+    {
+     "item": "CRIMSON_STEM",
+     "count": 64
+    },
+    {
+     "item": "CRIMSON_STEM",
+     "count": 64
+    },
+    {
+     "item": "CRIMSON_STEM",
+     "count": 64
+    },
+    {
+     "item": "CRIMSON_STEM",
+     "count": 64
+    },
+    {
+     "item": "CRIMSON_STEM",
+     "count": 64
+    },
+    {
+     "item": "CRIMSON_STEM",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_CYAN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CYAN_DYE",
+     "count": 64
+    },
+    {
+     "item": "CYAN_DYE",
+     "count": 64
+    },
+    {
+     "item": "CYAN_DYE",
+     "count": 64
+    },
+    {
+     "item": "WHITE_DYE",
+     "count": 64
+    },
+    {
+     "item": "WHITE_DYE",
+     "count": 64
+    },
+    {
+     "item": "WHITE_DYE",
+     "count": 64
+    },
+    {
+     "item": "CYAN_DYE",
+     "count": 64
+    },
+    {
+     "item": "CYAN_DYE",
+     "count": 64
+    },
+    {
+     "item": "CYAN_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_DARK_OAK_LOG",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "DARK_OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "DARK_OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "DARK_OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "DARK_OAK_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "DARK_OAK_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "DARK_OAK_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "DARK_OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "DARK_OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "DARK_OAK_LOG",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_DIAMOND",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_DIORITE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_EMERALD",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_ENDSTONE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_GOLD",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_GRANITE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_GRAVEL",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_GRAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIGHT_GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIGHT_GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIGHT_GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "GRAY_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_GREEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GREEN_DYE",
+     "count": 64
+    },
+    {
+     "item": "GREEN_DYE",
+     "count": 64
+    },
+    {
+     "item": "GREEN_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIME_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIME_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIME_DYE",
+     "count": 64
+    },
+    {
+     "item": "GREEN_DYE",
+     "count": 64
+    },
+    {
+     "item": "GREEN_DYE",
+     "count": 64
+    },
+    {
+     "item": "GREEN_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_IRON",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_JUNGLE_LOG",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "JUNGLE_LOG",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_LAPIS",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_MELON",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "MELON",
+     "count": 64
+    },
+    {
+     "item": "MELON",
+     "count": 64
+    },
+    {
+     "item": "MELON",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_MUTTON",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "MUTTON",
+     "count": 64
+    },
+    {
+     "item": "MUTTON",
+     "count": 64
+    },
+    {
+     "item": "MUTTON",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "MUTTON",
+     "count": 64
+    },
+    {
+     "item": "MUTTON",
+     "count": 64
+    },
+    {
+     "item": "MUTTON",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_NETHERITE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_OAK_LOG",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "OAK_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "OAK_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "OAK_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_PINK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PINK_DYE",
+     "count": 64
+    },
+    {
+     "item": "PINK_DYE",
+     "count": 64
+    },
+    {
+     "item": "PINK_DYE",
+     "count": 64
+    },
+    {
+     "item": "MAGENTA_DYE",
+     "count": 64
+    },
+    {
+     "item": "MAGENTA_DYE",
+     "count": 64
+    },
+    {
+     "item": "MAGENTA_DYE",
+     "count": 64
+    },
+    {
+     "item": "PINK_DYE",
+     "count": 64
+    },
+    {
+     "item": "PINK_DYE",
+     "count": 64
+    },
+    {
+     "item": "PINK_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_PORKCHOP",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PORKCHOP",
+     "count": 64
+    },
+    {
+     "item": "PORKCHOP",
+     "count": 64
+    },
+    {
+     "item": "PORKCHOP",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "PORKCHOP",
+     "count": 64
+    },
+    {
+     "item": "PORKCHOP",
+     "count": 64
+    },
+    {
+     "item": "PORKCHOP",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_POTATO",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "POTATO",
+     "count": 64
+    },
+    {
+     "item": "POTATO",
+     "count": 64
+    },
+    {
+     "item": "POTATO",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_PUMPKIN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "PUMPKIN",
+     "count": 64
+    },
+    {
+     "item": "PUMPKIN",
+     "count": 64
+    },
+    {
+     "item": "PUMPKIN",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_PURPLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_QUARTZ",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_RED",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "RED_DYE",
+     "count": 64
+    },
+    {
+     "item": "RED_DYE",
+     "count": 64
+    },
+    {
+     "item": "RED_DYE",
+     "count": 64
+    },
+    {
+     "item": "BROWN_DYE",
+     "count": 64
+    },
+    {
+     "item": "BROWN_DYE",
+     "count": 64
+    },
+    {
+     "item": "BROWN_DYE",
+     "count": 64
+    },
+    {
+     "item": "RED_DYE",
+     "count": 64
+    },
+    {
+     "item": "RED_DYE",
+     "count": 64
+    },
+    {
+     "item": "RED_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_REDSTONE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_SALMON",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SALMON",
+     "count": 64
+    },
+    {
+     "item": "SALMON",
+     "count": 64
+    },
+    {
+     "item": "SALMON",
+     "count": 64
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 64
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 64
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 64
+    },
+    {
+     "item": "SALMON",
+     "count": 64
+    },
+    {
+     "item": "SALMON",
+     "count": 64
+    },
+    {
+     "item": "SALMON",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_SAND",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_SNOW",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_SPIDER_EYE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SPIDER_EYE",
+     "count": 64
+    },
+    {
+     "item": "SPIDER_EYE",
+     "count": 64
+    },
+    {
+     "item": "SPIDER_EYE",
+     "count": 64
+    },
+    {
+     "item": "BONE",
+     "count": 64
+    },
+    {
+     "item": "BONE",
+     "count": 64
+    },
+    {
+     "item": "BONE",
+     "count": 64
+    },
+    {
+     "item": "SPIDER_EYE",
+     "count": 64
+    },
+    {
+     "item": "SPIDER_EYE",
+     "count": 64
+    },
+    {
+     "item": "SPIDER_EYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_SPRUCE_LOG",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SPRUCE_LOG",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_STONE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_STRING",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "STRING",
+     "count": 64
+    },
+    {
+     "item": "STRING",
+     "count": 64
+    },
+    {
+     "item": "STRING",
+     "count": 64
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 64
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 64
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 64
+    },
+    {
+     "item": "STRING",
+     "count": 64
+    },
+    {
+     "item": "STRING",
+     "count": 64
+    },
+    {
+     "item": "STRING",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_SUGAR_CANE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "SUGAR_CANE",
+     "count": 64
+    },
+    {
+     "item": "SUGAR_CANE",
+     "count": 64
+    },
+    {
+     "item": "SUGAR_CANE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_SWEET_BERRIES",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "SWEET_BERRIES",
+     "count": 64
+    },
+    {
+     "item": "SWEET_BERRIES",
+     "count": 64
+    },
+    {
+     "item": "SWEET_BERRIES",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_TEAR",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GHAST_TEAR",
+     "count": 64
+    },
+    {
+     "item": "GHAST_TEAR",
+     "count": 64
+    },
+    {
+     "item": "GHAST_TEAR",
+     "count": 64
+    },
+    {
+     "item": "SLIME_BALL",
+     "count": 64
+    },
+    {
+     "item": "SLIME_BALL",
+     "count": 64
+    },
+    {
+     "item": "SLIME_BALL",
+     "count": 64
+    },
+    {
+     "item": "GHAST_TEAR",
+     "count": 64
+    },
+    {
+     "item": "GHAST_TEAR",
+     "count": 64
+    },
+    {
+     "item": "GHAST_TEAR",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_WARPED_STEM",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "WARPED_STEM",
+     "count": 64
+    },
+    {
+     "item": "WARPED_STEM",
+     "count": 64
+    },
+    {
+     "item": "WARPED_STEM",
+     "count": 64
+    },
+    {
+     "item": "WARPED_STEM",
+     "count": 64
+    },
+    {
+     "item": "WARPED_STEM",
+     "count": 64
+    },
+    {
+     "item": "WARPED_STEM",
+     "count": 64
+    },
+    {
+     "item": "WARPED_STEM",
+     "count": 64
+    },
+    {
+     "item": "WARPED_STEM",
+     "count": 64
+    },
+    {
+     "item": "WARPED_STEM",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_WHEAT",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "WHEAT",
+     "count": 64
+    },
+    {
+     "item": "WHEAT",
+     "count": 64
+    },
+    {
+     "item": "WHEAT",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 16
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_WITHER_ROSE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "WITHER_ROSE",
+     "count": 64
+    },
+    {
+     "item": "WITHER_ROSE",
+     "count": 64
+    },
+    {
+     "item": "WITHER_ROSE",
+     "count": 64
+    },
+    {
+     "item": "WITHER_ROSE",
+     "count": 64
+    },
+    {
+     "item": "WITHER_ROSE",
+     "count": 64
+    },
+    {
+     "item": "WITHER_ROSE",
+     "count": 64
+    },
+    {
+     "item": "WITHER_ROSE",
+     "count": 64
+    },
+    {
+     "item": "WITHER_ROSE",
+     "count": 64
+    },
+    {
+     "item": "WITHER_ROSE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_YELLOW",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "YELLOW_DYE",
+     "count": 64
+    },
+    {
+     "item": "YELLOW_DYE",
+     "count": 64
+    },
+    {
+     "item": "YELLOW_DYE",
+     "count": 64
+    },
+    {
+     "item": "ORANGE_DYE",
+     "count": 64
+    },
+    {
+     "item": "ORANGE_DYE",
+     "count": 64
+    },
+    {
+     "item": "ORANGE_DYE",
+     "count": 64
+    },
+    {
+     "item": "YELLOW_DYE",
+     "count": 64
+    },
+    {
+     "item": "YELLOW_DYE",
+     "count": 64
+    },
+    {
+     "item": "YELLOW_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
   }
  ],
  "researches": [
