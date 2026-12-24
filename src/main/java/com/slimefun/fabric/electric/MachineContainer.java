@@ -1,6 +1,7 @@
 package com.slimefun.fabric.electric;
 
 import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.SupremeMobTechCards;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -28,6 +29,7 @@ public final class MachineContainer implements WorldlyContainer {
     private final SlimefunStorage st;
     private final String key;
     private final boolean insertable;
+    private final boolean techGenerator;
     private final int[] inputs;
     private final int[] outputs;
 
@@ -40,6 +42,7 @@ public final class MachineContainer implements WorldlyContainer {
         this.key = key;
         this.insertable = insertable;
         String cls = Electric.classOf(st.blockMap().get(key));
+        techGenerator = "TechGenerator".equals(cls);
         inputs = switch (cls) {
             case "TechGenerator" -> TECH_GENERATOR_IN;
             case "TechRobotic" -> TECH_ROBOTIC_IN;
@@ -102,7 +105,8 @@ public final class MachineContainer implements WorldlyContainer {
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction dir) {
-        return insertable && slot < inputs.length;
+        return insertable && slot < inputs.length
+                && (!techGenerator || SupremeMobTechCards.canInsertGeneratorInput(slot, stack));
     }
 
     @Override

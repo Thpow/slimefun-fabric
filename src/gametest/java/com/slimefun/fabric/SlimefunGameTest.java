@@ -5682,6 +5682,36 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void supremeTechGeneratorHopperReservesCardSlot(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 1, 1, SupremeMobTechCards.TECH_GENERATOR);
+        var pos = com.slimefun.fabric.electric.Electric.blockPos(key);
+        try {
+            var inv = net.minecraft.world.level.block.entity.HopperBlockEntity.getContainerAt(level, pos);
+            var side = net.minecraft.core.Direction.WEST;
+            ItemStack upgrade = SlimefunItems.stack("SUPREME_ACCELERATION_BEE_II");
+            helper.assertTrue(net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(
+                    null, inv, upgrade, side).isEmpty(), "hopper should accept MobTech");
+            helper.assertTrue(inv.getItem(0).isEmpty() && "SUPREME_ACCELERATION_BEE_II".equals(
+                    SlimefunItems.idOf(inv.getItem(1))), "MobTech must leave the card slot free");
+            ItemStack card = SlimefunItems.stack("SUPREME_CARD_COAL");
+            helper.assertTrue(net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(
+                    null, inv, card, side).isEmpty(), "hopper should accept a production card");
+            ItemStack secondCard = SlimefunItems.stack("SUPREME_CARD_STONE");
+            helper.assertTrue(!net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(
+                    null, inv, secondCard, side).isEmpty(), "a different card must not spill into an upgrade slot");
+            helper.assertTrue("SUPREME_CARD_COAL".equals(SlimefunItems.idOf(inv.getItem(0))) && inv.getItem(2).isEmpty(),
+                    "only the first production card belongs in the machine");
+        } finally {
+            storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+            storage.clearMachineState(key);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void supremeElectricCrafterUsesFixedRecipeTable(GameTestHelper helper) {
         var rig = new SupremeRig(helper);
         for (String tier : List.of("I", "II", "III")) {

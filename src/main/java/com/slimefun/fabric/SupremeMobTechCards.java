@@ -575,6 +575,10 @@ public final class SupremeMobTechCards implements ModInitializer {
         return output == null ? ItemStack.EMPTY : outputStack(output, amount);
     }
 
+    public static boolean canInsertGeneratorInput(int slot, ItemStack stack) {
+        return slot == 0 ? CARD_OUTPUTS.containsKey(SlimefunItems.idOf(stack)) : mobTechInfo(stack) != null;
+    }
+
     private static ItemStack outputStack(String encoded, int amount) {
         if (encoded.startsWith("slimefun:")) {
             String id = encoded.substring("slimefun:".length());
