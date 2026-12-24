@@ -872,8 +872,8 @@ public final class DynaTechMechanics implements ModInitializer {
             weather.setRainTime(1200);
         } else if (catalyst.is(Items.CREEPER_HEAD) && (!weather.isRaining() || !weather.isThundering())) {
             weather.setClearWeatherTime(0);
+            weather.setRainTime(weather.isRaining() ? Math.max(1200, weather.getRainTime()) : 1200);
             weather.setRaining(true);
-            weather.setRainTime(1200);
             weather.setThundering(true);
             weather.setThunderTime(1200);
         } else {

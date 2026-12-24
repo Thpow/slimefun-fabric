@@ -6887,6 +6887,12 @@ public final class SlimefunGameTest {
             helper.assertTrue(weather.isRaining() && weather.isThundering() && weather.getRainTime() == 1200
                     && weather.getThunderTime() == 1200 && storage.charge(controller) == 0,
                     "thunder mode must start both rain and thunder from clear skies");
+            weather.setThundering(false);
+            weather.setRainTime(2400);
+            storage.setCharge(controller, 64);
+            DynaTechMechanics.tickMachines(server);
+            helper.assertTrue(weather.isThundering() && weather.getRainTime() == 2400
+                    && weather.getThunderTime() == 1200, "thunder mode must not shorten existing rain");
             Electric.writeSlot(catalyst, 0, new ItemStack(Items.DIRT));
             Electric.writeSlot(catalyst, 1, new ItemStack(Items.SUNFLOWER));
             Electric.writeSlot(in, 0, new ItemStack(Items.POTION));
