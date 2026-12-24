@@ -47,7 +47,8 @@ public final class SlimefunItems {
             List<Effect> armorEffects,
             String itemClass,
             int radioactive,
-            String edible) {
+            String edible,
+            boolean unbreakable) {
 
         /** A potion-style effect granted when this item is consumed or worn. */
         public record Effect(String id, int duration, int level) {}
@@ -129,6 +130,7 @@ public final class SlimefunItems {
                 }
             }
             String itemClass = def.has("class") ? def.get("class").getAsString() : null;
+            boolean unbreakable = def.has("unbreakable") && def.get("unbreakable").getAsBoolean();
             int radioactive = def.has("radioactive")
                     ? def.get("radioactive").getAsInt() : 0;
             String edible = null;
@@ -139,7 +141,7 @@ public final class SlimefunItems {
             }
             ITEMS.put(id, new SfItem(
                     id, base, name, lore, texture, enchants, effects, armorEffects,
-                    itemClass, radioactive, edible));
+                    itemClass, radioactive, edible, unbreakable));
         }
     }
 
@@ -173,6 +175,10 @@ public final class SlimefunItems {
 
     public static Iterable<SfItem> all() {
         return ITEMS.values();
+    }
+
+    public static java.util.Set<String> ids() {
+        return ITEMS.keySet();
     }
 
     public static SfItem get(String id) {
@@ -210,6 +216,9 @@ public final class SlimefunItems {
 
         if (def.texture() != null && def.base() == Items.PLAYER_HEAD) {
             stack.set(DataComponents.PROFILE, headProfile(def.texture()));
+        }
+        if (def.unbreakable()) {
+            stack.set(DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE);
         }
         Integer modelData = MODEL_DATA.get(id);
         if (modelData != null) {
@@ -302,6 +311,18 @@ public final class SlimefunItems {
 
         String id = data.copyTag().getStringOr(ID_KEY, "");
         return id.isEmpty() ? null : id;
+    }
+
+    /** Merge custom data onto a stack without wiping existing keys. Every write to
+     *  an item that carries a slimefun id MUST go through here — a wholesale
+     *  CustomData.of replace erases slimefun_id and the item permanently turns
+     *  vanilla (the storage-unit placement blocker class). */
+    public static void mergeData(ItemStack stack, java.util.function.Consumer<net.minecraft.nbt.CompoundTag> writer) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        net.minecraft.nbt.CompoundTag tag = data != null
+                ? data.copyTag().copy() : new net.minecraft.nbt.CompoundTag();
+        writer.accept(tag);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
     /** Replace the Slimefun id stored on this stack, preserving any other custom data. */

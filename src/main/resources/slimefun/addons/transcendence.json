@@ -1,7 +1,7 @@
 {
  "id": "transcendence",
  "name": "TranscEndence",
- "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). The oscillator/annihilator/cycler/stabilizer/overloader machines and daxi effects are not implemented.",
+ "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). Machine processing, per-unit charge handling, oscillator probabilities, and the Zot Overloader inventory interface are exposed by TranscendenceMachines but require integrator wiring. Overloader/polarizer config values use the upstream defaults; the source plugin's custom dimension is represented by vanilla The End. Port note: quirp oscillator/zot overloader/cycler/annihilator/stabilizer activated upstream-verified (End-only generation, 1:1/16:1 spin costs, 1000-charge zot upgrade); polarizer sits in machine input rather than a dedicated slot (menu-less deviation); oscillator energy averaged per-tick.",
  "items": {
   "TE_INFO": {
    "base": "WRITTEN_BOOK",
@@ -20,9 +20,6 @@
     {
      "text": "TranscEndence",
      "color": 16777045
-    },
-    {
-     "text": ""
     },
     {
      "parts": [
@@ -766,11 +763,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -782,11 +779,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -822,11 +819,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -838,11 +835,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -878,11 +875,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -894,11 +891,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -934,11 +931,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -950,11 +947,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -990,11 +987,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1006,11 +1003,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1051,11 +1048,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1067,11 +1064,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1114,82 +1111,6 @@
    ]
   },
   {
-   "type": "QUIRP_OSCILLATOR",
-   "group": "te_transcendence",
-   "out": "QUIRP_UP",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "QUIRP_OSCILLATOR"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "QUIRP_OSCILLATOR",
-   "group": "te_transcendence",
-   "out": "QUIRP_DOWN",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "QUIRP_OSCILLATOR"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "QUIRP_OSCILLATOR",
-   "group": "te_transcendence",
-   "out": "QUIRP_LEFT",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "QUIRP_OSCILLATOR"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "QUIRP_OSCILLATOR",
-   "group": "te_transcendence",
-   "out": "QUIRP_RIGHT",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "QUIRP_OSCILLATOR"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
    "type": "QUIRP_ANNIHILATOR",
    "group": "te_transcendence",
    "out": "QUIRPCONDENSATE",
@@ -1208,28 +1129,8 @@
     null,
     null,
     null
-   ]
-  },
-  {
-   "type": "QUIRP_ANNIHILATOR",
-   "group": "te_transcendence",
-   "out": "QUIRPCONDENSATE",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "QUIRP_LEFT"
-    },
-    {
-     "sf": "QUIRP_RIGHT"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
+   ],
+   "seconds": 4
   },
   {
    "type": "NANOBOT_CRAFTER",
@@ -1285,7 +1186,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "seconds": 4
   },
   {
    "type": "STABILIZER",
@@ -1306,7 +1208,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "seconds": 4
   },
   {
    "type": "STABILIZER",
@@ -1327,7 +1230,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "seconds": 4
   },
   {
    "type": "STABILIZER",
@@ -1348,7 +1252,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "seconds": 4
   },
   {
    "type": "NANOBOT_CRAFTER",
@@ -1421,25 +1326,6 @@
    ]
   },
   {
-   "type": "ZOT_OVERLOADER",
-   "group": "te_transcendence",
-   "out": "ZOT_UP_2",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ZOT_UP"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
    "type": "NANOBOT_CRAFTER",
    "group": "te_transcendence",
    "out": "ZOT_DOWN",
@@ -1472,25 +1358,6 @@
     {
      "sf": "QUIRP_DOWN"
     }
-   ]
-  },
-  {
-   "type": "ZOT_OVERLOADER",
-   "group": "te_transcendence",
-   "out": "ZOT_DOWN_2",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ZOT_DOWN"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
    ]
   },
   {
@@ -1529,25 +1396,6 @@
    ]
   },
   {
-   "type": "ZOT_OVERLOADER",
-   "group": "te_transcendence",
-   "out": "ZOT_LEFT_2",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ZOT_LEFT"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
    "type": "NANOBOT_CRAFTER",
    "group": "te_transcendence",
    "out": "ZOT_RIGHT",
@@ -1580,25 +1428,6 @@
     {
      "sf": "QUIRP_RIGHT"
     }
-   ]
-  },
-  {
-   "type": "ZOT_OVERLOADER",
-   "group": "te_transcendence",
-   "out": "ZOT_RIGHT_2",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "ZOT_RIGHT"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
    ]
   },
   {
@@ -2080,6 +1909,238 @@
      "sf": "QUIRPCONDENSATE"
     }
    ]
+  },
+  {
+   "type": "QUIRP_CYCLER",
+   "group": "te_transcendence",
+   "out": "QUIRP_RIGHT",
+   "outCount": 1,
+   "seconds": 4,
+   "grid": [
+    {
+     "sf": "QUIRP_UP"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "QUIRP_CYCLER",
+   "group": "te_transcendence",
+   "out": "QUIRP_DOWN",
+   "outCount": 1,
+   "seconds": 4,
+   "grid": [
+    {
+     "sf": "QUIRP_RIGHT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "QUIRP_CYCLER",
+   "group": "te_transcendence",
+   "out": "QUIRP_LEFT",
+   "outCount": 1,
+   "seconds": 4,
+   "grid": [
+    {
+     "sf": "QUIRP_DOWN"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "QUIRP_CYCLER",
+   "group": "te_transcendence",
+   "out": "QUIRP_UP",
+   "outCount": 1,
+   "seconds": 4,
+   "grid": [
+    {
+     "sf": "QUIRP_LEFT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "QUIRP_OSCILLATOR",
+   "group": "te_transcendence",
+   "out": "QUIRP_UP",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_OSCILLATOR"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "QUIRP_OSCILLATOR",
+   "group": "te_transcendence",
+   "out": "QUIRP_DOWN",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_OSCILLATOR"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "QUIRP_OSCILLATOR",
+   "group": "te_transcendence",
+   "out": "QUIRP_LEFT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_OSCILLATOR"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "QUIRP_OSCILLATOR",
+   "group": "te_transcendence",
+   "out": "QUIRP_RIGHT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "QUIRP_OSCILLATOR"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ZOT_OVERLOADER",
+   "group": "te_transcendence",
+   "out": "ZOT_UP_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ZOT_UP"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ZOT_OVERLOADER",
+   "group": "te_transcendence",
+   "out": "ZOT_DOWN_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ZOT_DOWN"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ZOT_OVERLOADER",
+   "group": "te_transcendence",
+   "out": "ZOT_LEFT_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ZOT_LEFT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ZOT_OVERLOADER",
+   "group": "te_transcendence",
+   "out": "ZOT_RIGHT_2",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ZOT_RIGHT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
   }
  ],
  "researches": [
@@ -2196,5 +2257,237 @@
     "ZOT_OVERLOADER"
    ]
   }
- ]
+ ],
+ "electric": {
+  "machineConfig": {
+   "QUIRP_ANNIHILATOR": {
+    "capacity": 1024,
+    "energy": 256,
+    "speed": 1,
+    "class": "QuirpAnnihilator"
+   },
+   "QUIRP_CYCLER": {
+    "capacity": 1024,
+    "energy": 256,
+    "speed": 1,
+    "class": "QuirpCycler"
+   },
+   "STABILIZER": {
+    "capacity": 1024,
+    "energy": 256,
+    "speed": 1,
+    "class": "Stabilizer"
+   },
+   "QUIRP_OSCILLATOR": {
+    "capacity": 512,
+    "energy": 13,
+    "speed": 1,
+    "class": "QuirpOscillator"
+   },
+   "ZOT_OVERLOADER": {
+    "capacity": 2048,
+    "energy": 1024,
+    "speed": 1,
+    "class": "ZotOverloader"
+   }
+  },
+  "machineRecipes": {
+   "QuirpAnnihilator": [
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_UP",
+       "count": 1
+      },
+      {
+       "sf": "QUIRP_DOWN",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRPCONDENSATE",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_LEFT",
+       "count": 1
+      },
+      {
+       "sf": "QUIRP_RIGHT",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRPCONDENSATE",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "QuirpCycler": [
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_UP",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRP_RIGHT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_RIGHT",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRP_DOWN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_DOWN",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRP_LEFT",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "QUIRP_LEFT",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "QUIRP_UP",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "Stabilizer": [
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "UNSTABLEINGOT",
+       "count": 1
+      },
+      {
+       "sf": "QUIRPCONDENSATE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "UNSTABLEINGOT2",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "UNSTABLEINGOT2",
+       "count": 1
+      },
+      {
+       "sf": "QUIRPCONDENSATE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "UNSTABLEINGOT3",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "UNSTABLEINGOT3",
+       "count": 1
+      },
+      {
+       "sf": "QUIRPCONDENSATE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "UNSTABLEINGOT4",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "UNSTABLEINGOT4",
+       "count": 1
+      },
+      {
+       "sf": "QUIRPCONDENSATE",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "STABLEINGOT",
+       "count": 1
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "machines": {
+  "NanobotCrafter": {
+   "grid": [
+    null,
+    null,
+    null,
+    "END_ROD",
+    null,
+    null,
+    "CHISELED_STONE_BRICKS",
+    "CRAFTING_TABLE",
+    "DISPENSER"
+   ],
+   "trigger": "UP"
+  }
+ }
 }

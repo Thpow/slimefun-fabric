@@ -88,7 +88,9 @@ public final class Machines {
             Map.entry("AutomatedPanningMachine", new String[] {"SPECIAL", "AUTOMATED_PANNING_MACHINE"}),
             Map.entry("TableSaw", new String[] {"SPECIAL", "TABLE_SAW"}),
             Map.entry("IndustrialMiner", new String[] {"SPECIAL", "INDUSTRIAL_MINER"}),
-            Map.entry("AdvancedIndustrialMiner", new String[] {"SPECIAL", "INDUSTRIAL_MINER"}));
+            Map.entry("AdvancedIndustrialMiner", new String[] {"SPECIAL", "INDUSTRIAL_MINER"}),
+            // TranscEndence Nanobot Crafter: dispenser-grid crafting table multiblock
+            Map.entry("NanobotCrafter", new String[] {"GRID", "NANOBOT_CRAFTER"}));
 
     private static final Direction[] AXES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     private static final Direction[] AXES_SYMMETRIC = {Direction.NORTH, Direction.EAST};
@@ -131,7 +133,11 @@ public final class Machines {
 
     private static InteractionResult onUse(
             Player player, Level level, net.minecraft.world.InteractionHand hand, BlockHitResult hitResult) {
-        if (level.isClientSide() || player.isShiftKeyDown()) {
+        // one physical click must craft at most once: without the hand guard the
+        // interaction chain can re-fire for the other hand and a single click
+        // double-crafts (steel ingot instantly remelted into liquid in-game).
+        if (level.isClientSide() || player.isShiftKeyDown()
+                || hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
 
@@ -261,7 +267,35 @@ public final class Machines {
         }
 
         ItemStack output = recipe.out().stack();
-        net.minecraft.world.Container out = findOutputInventory(level, dispenser, output);
+        // upstream: backpack upgrades keep their contents — the uuid binding IS
+        // the storage, so copy it from the consumed backpack ingredient before
+        // shrinking (a fresh uuid orphaned the old contents in storage).
+        if (com.slimefun.fabric.SlimefunData.backpacks.has(
+                com.slimefun.fabric.SlimefunItems.idOf(output))) {
+            for (int i = 0; i < dispenser.getContainerSize(); i++) {
+                ItemStack slot = dispenser.getItem(i);
+                var data = slot.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+                if (!slot.isEmpty() && data != null
+                        && com.slimefun.fabric.SlimefunData.backpacks.has(
+                                com.slimefun.fabric.SlimefunItems.idOf(slot))) {
+                    String uuid = data.copyTag().getStringOr("backpack_uuid", "");
+                    if (!uuid.isEmpty()) {
+                        var tag = output.getOrDefault(
+                                net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                                net.minecraft.world.item.component.CustomData.EMPTY)
+                                .copyTag();
+                        tag.putString("backpack_uuid", uuid);
+                        output.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                                net.minecraft.world.item.component.CustomData.of(tag));
+                        break;
+                    }
+                }
+            }
+        }
+        // upstream MultiBlockMachine.craft: fit is decided against the VIRTUAL
+        // post-consumption inventory — a completely full dispenser still crafts
+        // because every occupied slot is about to lose one item.
+        net.minecraft.world.Container out = findOutputInventoryAfterConsumption(level, dispenser, output);
         if (out == null) {
             player.sendSystemMessage(Component.literal("The machine inventory is full."));
             return InteractionResult.FAIL;
@@ -452,6 +486,35 @@ public final class Machines {
      * Finds the output inventory: an adjacent Slimefun OUTPUT_CHEST if it has
      * room, else the dispenser itself if the product fits, else null.
      */
+    /** Output fit check where the dispenser evaluation simulates the uniform
+     *  1-per-slot craft consumption first (upstream createVirtualInventory). */
+    public static net.minecraft.world.Container findOutputInventoryAfterConsumption(
+            Level level, DispenserBlockEntity dispenser, ItemStack output) {
+        for (Direction face : OUTPUT_FACES) {
+            BlockPos pos = dispenser.getBlockPos().relative(face);
+            if (!"OUTPUT_CHEST".equals(com.slimefun.fabric.SlimefunBlocks.idAt(level, pos))) {
+                continue;
+            }
+            if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container chest
+                    && canFit(chest, output)) {
+                return chest;
+            }
+        }
+        // virtual post-consumption fit on the dispenser itself
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            ItemStack slot = dispenser.getItem(i);
+            int afterCount = slot.isEmpty() ? 0 : slot.getCount() - 1;
+            if (afterCount <= 0) {
+                return dispenser; // slot becomes empty — output fits
+            }
+            if (ItemStack.isSameItemSameComponents(slot, output)
+                    && afterCount + output.getCount() <= output.getMaxStackSize()) {
+                return dispenser; // merges onto the reduced stack
+            }
+        }
+        return null;
+    }
+
     public static net.minecraft.world.Container findOutputInventory(
             Level level, DispenserBlockEntity dispenser, ItemStack output) {
         for (Direction face : OUTPUT_FACES) {

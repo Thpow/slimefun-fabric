@@ -58,11 +58,11 @@ import net.minecraft.world.phys.BlockHitResult;
  *       altar's Y). Buds grow small -> medium (1/10 per pass) -> large
  *       (1/20 per pass), matching {@code RealisationAltarCache#tryGrow}.</li>
  *   <li>Breaking a tracked large bud cancels the vanilla break and drops one
- *       Crystamae crystal; the bud remembers the rarity rolled at
- *       realisation time from the consumed item's upstream per-tier
- *       {@code StoryChances} and a uniformly random element (upstream picks
- *       the element from the story's shard profile, which needs the full
- *       story system).</li>
+     *       Crystamae crystal; the bud remembers the rarity rolled at
+     *       realisation time from the consumed item's upstream per-tier
+     *       {@code StoryChances} and a uniformly random element (upstream picks
+     *       element from the consumed item's upstream block-story shard
+     *       profile.</li>
  *   <li>Per-player realised progress ({@code TIMES_REALISED} per item id and
  *       a distinct-story count, mirroring upstream {@code PlayerStatistics})
  *       is persisted under {@code machines/crystamae_player:<uuid>} and
@@ -89,7 +89,15 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
             "CRY_REALISATION_ALTAR_4", 4,
             "CRY_REALISATION_ALTAR_5", 5);
 
-    /** Upstream StoryType order used for CRY_CRYSTAL_<rarity>_<element> ids. */
+    /** CRY_LIQUEFACTION_BASIN_1..5 -> basin tier. */
+    private static final Map<String, Integer> BASINS = Map.of(
+            "CRY_LIQUEFACTION_BASIN_1", 1,
+            "CRY_LIQUEFACTION_BASIN_2", 2,
+            "CRY_LIQUEFACTION_BASIN_3", 3,
+            "CRY_LIQUEFACTION_BASIN_4", 4,
+            "CRY_LIQUEFACTION_BASIN_5", 5);
+
+    /** Upstream StoryType order used by blocks.yml shard vectors and crystal ids. */
     private static final String[] ELEMENTS = {
         "ELEMENTAL", "MECHANICAL", "ALCHEMICAL", "HISTORICAL", "HUMAN",
         "ANIMAL", "CELESTIAL", "VOID", "PHILOSOPHICAL"
@@ -149,6 +157,8 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
     };
 
     private static final Map<String, Integer> MATERIAL_TIERS = buildMaterialTiers();
+    /** Story shard vectors loaded verbatim from upstream blocks.yml. */
+    private static final Map<String, int[]> BLOCK_SHARDS = loadBlockShardProfiles();
 
     /** SlimefunStorage machine-state keys. */
     private static final String PLAYER_STATE = "crystamae_player:";
@@ -163,6 +173,7 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        new CrystamaeHistoriaMagic().onInitialize();
         UseBlockCallback.EVENT.register(CrystamaeHistoriaMechanics::onUseBlock);
         PlayerBlockBreakEvents.BEFORE.register(CrystamaeHistoriaMechanics::onBeforeBreak);
         PlayerBlockBreakEvents.AFTER.register(CrystamaeHistoriaMechanics::onAfterBreak);
@@ -180,30 +191,34 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
         BlockPos pos = hit.getBlockPos();
         String slimefunId = SlimefunBlocks.idAt(level, pos);
         Integer altarTier = slimefunId != null ? ALTARS.get(slimefunId) : null;
-        if (altarTier == null || player.isShiftKeyDown()) {
-            return InteractionResult.PASS;
-        }
-        ItemStack held = player.getItemInHand(hand);
-        String heldSf = SlimefunItems.idOf(held);
-        // Held placeable sf blocks place normally (upstream had a GUI, so
-        // this conflict never existed there).
-        if (heldSf != null && isPlaceable(heldSf)) {
-            return InteractionResult.PASS;
-        }
-        if (held.isEmpty()) {
-            reportProgress(sp, level, altarTier);
+        Integer basinTier = slimefunId != null ? BASINS.get(slimefunId) : null;
+        if (altarTier != null && !player.isShiftKeyDown()) {
+            ItemStack held = player.getItemInHand(hand);
+            String heldSf = SlimefunItems.idOf(held);
+            // Held placeable sf blocks place normally (upstream had a GUI, so
+            // this conflict never existed there).
+            if (heldSf != null && isPlaceable(heldSf)) {
+                return InteractionResult.PASS;
+            }
+            if (held.isEmpty()) {
+                reportProgress(sp, level, altarTier);
+                return InteractionResult.SUCCESS;
+            }
+            int itemTier = materialTier(held, heldSf);
+            if (itemTier > Math.min(altarTier + 1, 5)) {
+                tell(sp, "This altar cannot realise "
+                        + held.getHoverName().getString() + " (item tier " + itemTier
+                        + " — it needs a tier " + (itemTier - 1) + "+ altar).");
+                return InteractionResult.FAIL;
+            }
+            held.shrink(1);
+            realise(level, pos, altarTier, held, heldSf, itemTier, player.getUUID(), sp);
+            return InteractionResult.SUCCESS;
+        } else if (basinTier != null) {
+            // TODO: implement liquefaction basin logic
             return InteractionResult.SUCCESS;
         }
-        int itemTier = materialTier(held, heldSf);
-        if (itemTier > Math.min(altarTier + 1, 5)) {
-            tell(sp, "This altar cannot realise "
-                    + held.getHoverName().getString() + " (item tier " + itemTier
-                    + " — it needs a tier " + (itemTier - 1) + "+ altar).");
-            return InteractionResult.FAIL;
-        }
-        held.shrink(1);
-        realise(level, pos, altarTier, held, heldSf, itemTier, player.getUUID(), sp);
-        return InteractionResult.SUCCESS;
+        return InteractionResult.PASS;
     }
 
     /**
@@ -245,7 +260,7 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
         if (budPos != null) {
             level.setBlock(budPos, Blocks.SMALL_AMETHYST_BUD.defaultBlockState(), 3);
             int rarity = rollRarity(itemTier, level);
-            int element = level.getRandom().nextInt(ELEMENTS.length);
+            int element = rollShardElement(consumed, level);
             CompoundTag index = st.machineState(BUD_INDEX);
             CompoundTag bud = new CompoundTag();
             bud.putString("a", altarKey);
@@ -279,6 +294,65 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
         }
     }
 
+    /**
+     * Upstream StoryShardProfile drops per-element crystal amounts from the
+     * story's nine-value shard list. The equivalent selectable element is
+     * therefore weighted by the positive shard counts, not uniformly picked.
+     * Items without a block-story definition use the addon input fallback
+     * distribution (all nine equally likely), as no story profile exists.
+     */
+    private static int rollShardElement(ItemStack stack, Level level) {
+        if (SlimefunItems.idOf(stack) == null) {
+            String material = BuiltInRegistries.ITEM.getKey(stack.getItem())
+                    .getPath().toUpperCase(Locale.ROOT);
+            int[] profile = BLOCK_SHARDS.get(material);
+            if (profile != null) {
+                int total = 0;
+                for (int weight : profile) {
+                    total += weight;
+                }
+                if (total > 0) {
+                    int roll = level.getRandom().nextInt(total);
+                    for (int i = 0; i < profile.length; i++) {
+                        roll -= profile[i];
+                        if (roll < 0) {
+                            return i;
+                        }
+                    }
+                }
+            }
+        }
+        return level.getRandom().nextInt(ELEMENTS.length);
+    }
+
+    private static Map<String, int[]> loadBlockShardProfiles() {
+        Map<String, int[]> profiles = new HashMap<>();
+        try (var in = CrystamaeHistoriaMechanics.class.getResourceAsStream(
+                "/slimefun/crystamaehistoria_block_shards.json")) {
+            if (in == null) {
+                throw new IllegalStateException("Missing Crystamae shard profile resource");
+            }
+            var root = com.google.gson.JsonParser.parseReader(
+                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            for (var entry : root.entrySet()) {
+                var values = entry.getValue().getAsJsonArray();
+                if (values.size() != ELEMENTS.length) {
+                    throw new IllegalStateException("Invalid Crystamae shard profile: " + entry.getKey());
+                }
+                int[] profile = new int[values.size()];
+                for (int i = 0; i < profile.length; i++) {
+                    profile[i] = values.get(i).getAsInt();
+                }
+                profiles.put(entry.getKey(), profile);
+            }
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException("Failed to load Crystamae shard profiles", ex);
+        }
+        return Map.copyOf(profiles);
+    }
+
+
     /** Upstream StoryChances cumulative roll for the consumed item's tier. */
     private static int rollRarity(int itemTier, Level level) {
         int[] chances = STORY_CHANCES[Math.min(Math.max(itemTier, 1), 5) - 1];
@@ -310,7 +384,13 @@ public final class CrystamaeHistoriaMechanics implements ModInitializer {
             return;
         }
         SlimefunStorage st = SlimefunStorage.get(server);
-        for (Map.Entry<String, String> e : st.blockMap().entrySet()) {
+        java.util.Set<String> altarKeys = new java.util.HashSet<>();
+        for (String tid : ALTARS.keySet()) altarKeys.addAll(st.keysWithId(tid));
+        for (String ak : altarKeys) {
+            if (!com.slimefun.fabric.ChunkGate.isLoaded(server, ak)) continue;
+            String av = st.blockMap().get(ak);
+            if (av == null) continue;
+            var e = java.util.Map.entry(ak, av);
             Integer altarTier = ALTARS.get(e.getValue());
             if (altarTier == null) {
                 continue;

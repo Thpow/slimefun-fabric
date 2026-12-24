@@ -1,6 +1,11 @@
 package com.slimefun.fabric;
 
 import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.electric.MachineContainer;
+import com.slimefun.fabric.crafting.SlimefunRecipes;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -84,10 +89,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * greedy blocks, then monitor containers — matching upstream
  * {@code NetworkRoot.getItemStack} (cells first, greedy before barrels).
  *
- * <p>Not implemented: network power/capacitors, grabber/pusher/vanilla
- * variants, wireless transmitters/receivers, control X/V, auto crafters,
- * recipe encoder, quantum storages, remotes, crayon/configurator/probe,
- * crafting-grid crafting.
+ * <p>Power is spent on successful wireless transfers, encoding and auto crafts.
  */
 public final class NetworksMechanics implements ModInitializer {
 
@@ -109,6 +111,17 @@ public final class NetworksMechanics implements ModInitializer {
     private static final int GREEDY_STORED = 16;
     private static final int VACUUM_RANGE = 2; // upstream vacuum_range default
     private static final int GRID_REFRESH = 20;
+    private static final String TX = "NTW_NETWORK_WIRELESS_TRANSMITTER";
+    private static final String RX = "NTW_NETWORK_WIRELESS_RECEIVER";
+    private static final int BUFFER = 25, OUTPUT = 16, BLUEPRINT = 10;
+    private static final List<Integer> MATRIX = List.of(2, 3, 4, 11, 12, 13, 20, 21, 22);
+    // upstream NetworkQuantumWorkbench: 45-slot menu, inputs at 10-12/19-21/28-30,
+    // craft button 23, output 25
+    private static final List<Integer> QW_MATRIX = List.of(10, 11, 12, 19, 20, 21, 28, 29, 30);
+    private static final int QW_CRAFT = 23;
+    private static final int QW_OUTPUT = 25;
+    private static final Map<String, Integer> CAPACITY = Map.of("NTW_CAPACITOR_1", 1000,
+            "NTW_CAPACITOR_2", 10000, "NTW_CAPACITOR_3", 100000, "NTW_CAPACITOR_4", 1000000);
 
     /*
      * NodeType values from Sefiraat/Networks' NodeType enum, mapped only to
@@ -144,7 +157,8 @@ public final class NetworksMechanics implements ModInitializer {
             "NTW_POWER_DISPLAY",
             "NTW_RECIPE_ENCODER",
             "NTW_AUTO_CRAFTER",
-            "NTW_AUTO_CRAFTER_WITHHOLDING");
+            "NTW_AUTO_CRAFTER_WITHHOLDING",
+            "NTW_QUANTUM_WORKBENCH");
 
     /** sf id of a block being broken, captured in BEFORE for the AFTER handler. */
     private static final Map<UUID, String> BROKEN_NTW = new HashMap<>();
@@ -158,6 +172,10 @@ public final class NetworksMechanics implements ModInitializer {
     @Override
     public void onInitialize() {
         UseBlockCallback.EVENT.register(NetworksMechanics::onUseBlock);
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
+            InteractionResult r = useRemote(player, level, player.getItemInHand(hand), null);
+            return r == null ? InteractionResult.PASS : r;
+        });
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
             if (!level.isClientSide() && player != null) {
                 String id = SlimefunBlocks.idAt(level, pos);
@@ -191,19 +209,89 @@ public final class NetworksMechanics implements ModInitializer {
                 || !Addons.isEnabled("networks")) {
             return InteractionResult.PASS;
         }
+        if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+            return InteractionResult.PASS;
+        }
         String id = SlimefunBlocks.idAt(level, hit.getBlockPos());
+        // upstream NetworkCrayon: right-click controller toggles crayon visualization
+        ItemStack heldTool = player.getItemInHand(hand);
+        String heldToolId = SlimefunItems.idOf(heldTool);
+        if ("NTW_CONTROLLER".equals(id) && "NTW_CRAYON".equals(heldToolId)) {
+            SlimefunStorage storage0 = SlimefunStorage.get(serverLevel.getServer());
+            String key0 = blockKey(level, hit.getBlockPos());
+            var st = storage0.machineState(key0);
+            boolean had = st.getBooleanOr("crayon", false);
+            st.putBoolean("crayon", !had);
+            storage0.touchMachines();
+            player.sendSystemMessage(Component.literal(had ? "Crayon removed from network." : "Crayon added to network."));
+            return InteractionResult.FAIL;
+        }
+        // upstream NetworkProbe: right-click controller displays per-type node counts
+        if ("NTW_CONTROLLER".equals(id) && "NTW_PROBE".equals(heldToolId)) {
+            SlimefunStorage storage0 = SlimefunStorage.get(serverLevel.getServer());
+            String key0 = blockKey(level, hit.getBlockPos());
+            Scan scan = scanNetwork(storage0.blockMap(), dimensionOf(key0), hit.getBlockPos());
+            java.util.Map<String, Integer> counts = new java.util.HashMap<>();
+            for (String nodeKey : scan.nodes()) {
+                String nodeId = storage0.blockMap().get(nodeKey);
+                if (nodeId != null) {
+                    counts.merge(nodeId, 1, Integer::sum);
+                }
+            }
+            player.sendSystemMessage(Component.literal("Network probe — " + scan.nodes().size() + " nodes:"));
+            counts.entrySet().stream().sorted(java.util.Map.Entry.<String, Integer>comparingByValue().reversed())
+                    .forEach(en -> player.sendSystemMessage(Component.literal(
+                            "  " + en.getKey() + ": " + en.getValue())));
+            return InteractionResult.FAIL;
+        }
+        // Remote binding: sneak-right-click a plain NTW_GRID with a remote in hand.
+        // Upstream NetworkRemote.setGrid stores the grid Location in item PDC; here the
+        // binding lives in a visible lore line per the vanilla-client rule.
+        ItemStack heldRemote = player.getItemInHand(hand);
+        if (player.isShiftKeyDown() && "NTW_GRID".equals(id) && REMOTE_RANGES.containsKey(SlimefunItems.idOf(heldRemote))) {
+            String key0 = blockKey(level, hit.getBlockPos());
+            bindRemote(heldRemote, key0);
+            player.sendSystemMessage(Component.literal("Grid has been bound to the remote."));
+            return InteractionResult.FAIL;
+        }
+        InteractionResult remoteUse = useRemote(player, level, heldRemote, level);
+        if (remoteUse != null) {
+            return remoteUse;
+        }
         if (id == null || !NETWORK_NODES.contains(id)) {
             return InteractionResult.PASS;
         }
         String key = blockKey(level, hit.getBlockPos());
         SlimefunStorage storage = SlimefunStorage.get(serverLevel.getServer());
+        if (CAPACITY.containsKey(id)) {
+            SimpleContainer icons = new SimpleContainer(9);
+            icons.setItem(4, icon(SlimefunItems.stack(id), "Network Capacitor",
+                    "Charge: " + storage.charge(key) + " / " + CAPACITY.get(id) + " J"));
+            player.openMenu(new SimpleMenuProvider((sync, inv, p) -> new NodeMenu(
+                    MenuType.GENERIC_9x1, sync, inv, icons, 9, Set.of(), null), com.slimefun.fabric.ComputerGui.windowTitle("Network Power", "energy", 1)));
+            return InteractionResult.FAIL;
+        }
+        if ((TX.equals(id) || RX.equals(id)) && "NTW_WIRELESS_CONFIGURATOR".equals(
+                SlimefunItems.idOf(player.getItemInHand(hand)))) {
+            configure(player, player.getItemInHand(hand), storage, key, id);
+            return InteractionResult.FAIL;
+        }
         switch (id) {
             case "NTW_GRID" -> {
                 GridMenu.open(player, serverLevel, key, "Network Grid");
                 return InteractionResult.FAIL;
             }
             case "NTW_CRAFTING_GRID" -> {
-                GridMenu.open(player, serverLevel, key, "Network Crafting Grid");
+                if (player.isShiftKeyDown()) openWorkstation(player, serverLevel, storage, key, id);
+                else GridMenu.open(player, serverLevel, key, "Network Crafting Grid (sneak to craft)");
+                return InteractionResult.FAIL;
+            }
+            case "NTW_RECIPE_ENCODER", "NTW_AUTO_CRAFTER", "NTW_AUTO_CRAFTER_WITHHOLDING", TX, RX -> {
+                openWorkstation(player, serverLevel, storage, key, id);
+                return InteractionResult.FAIL;
+            }
+            case "NTW_GRABBER", "NTW_PUSHER", "NTW_VANILLA_GRABBER", "NTW_VANILLA_PUSHER" -> {
+                openMonitor(player, serverLevel, storage, key);
                 return InteractionResult.FAIL;
             }
             case "NTW_CELL" -> {
@@ -224,6 +312,10 @@ public final class NetworksMechanics implements ModInitializer {
                 }
                 return InteractionResult.FAIL;
             }
+            case "NTW_QUANTUM_WORKBENCH" -> {
+                openQuantumWorkbench(player, serverLevel, storage, key);
+                return InteractionResult.FAIL;
+            }
             case "NTW_TRASH" -> {
                 if (player.isShiftKeyDown()) {
                     writeNodeSlot(storage, key, PURGER_TEST, ItemStack.EMPTY);
@@ -235,6 +327,10 @@ public final class NetworksMechanics implements ModInitializer {
             }
             case "NTW_MONITOR" -> {
                 openMonitor(player, serverLevel, storage, key);
+                return InteractionResult.FAIL;
+            }
+            case "NTW_POWER_DISPLAY" -> {
+                openPowerDisplay(player, storage, key);
                 return InteractionResult.FAIL;
             }
             case "NTW_GREEDY_BLOCK" -> {
@@ -269,6 +365,87 @@ public final class NetworksMechanics implements ModInitializer {
             }
         }
         storage.clearMachineState(NODE_STATE_PREFIX + key);
+        if (CAPACITY.containsKey(id)) storage.clearCharge(key);
+    }
+
+    // =====================================================================
+    // Network remotes (upstream NetworkRemote: ranges 150 / 500 / same-dimension / unlimited)
+    // =====================================================================
+
+    private static final Map<String, Integer> REMOTE_RANGES = Map.of(
+            "NTW_REMOTE", 150,
+            "NTW_REMOTE_EMPOWERED", 500,
+            "NTW_REMOTE_PRISTINE", 0,
+            "NTW_REMOTE_ULTIMATE", -1);
+
+    static void bindRemote(ItemStack remote, String key) {
+        var lore = new java.util.ArrayList<Component>();
+        lore.add(Component.literal("Bound: " + key));
+        remote.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lore));
+    }
+
+    private static String remoteBinding(ItemStack remote) {
+        var lore = remote.get(net.minecraft.core.component.DataComponents.LORE);
+        if (lore == null) {
+            return null;
+        }
+        for (Component line : lore.lines()) {
+            String text = line.getString();
+            if (text.startsWith("Bound: ")) {
+                return text.substring("Bound: ".length());
+            }
+        }
+        return null;
+    }
+
+    /** Returns null when the held item is no remote; otherwise the result to use. */
+    static InteractionResult useRemote(Player player, Level level, ItemStack held, Level blockLevel) {
+        String heldId = SlimefunItems.idOf(held);
+        Integer range = heldId == null ? null : REMOTE_RANGES.get(heldId);
+        if (range == null || level.isClientSide() || !(level instanceof ServerLevel serverLevel)) {
+            return null;
+        }
+        if (player.isShiftKeyDown()) {
+            return null; // sneak-clicks are for binding, handled in the block path
+        }
+        String key = remoteBinding(held);
+        if (key == null) {
+            player.sendSystemMessage(Component.literal("Remote is not bound to a grid."));
+            return InteractionResult.FAIL;
+        }
+        BlockPos pos = parseKey(key);
+        if (pos == null) {
+            player.sendSystemMessage(Component.literal("The bound grid can no longer be found."));
+            return InteractionResult.FAIL;
+        }
+        boolean sameDimension = dimensionOf(key).equals(serverLevel.dimension().identifier().toString());
+        if (!sameDimension && range != -1) {
+            player.sendSystemMessage(Component.literal("The bound grid is not within reach."));
+            return InteractionResult.FAIL;
+        }
+        if (range > 0 && sameDimension && player.blockPosition().distSqr(pos) > (double) range * range) {
+            player.sendSystemMessage(Component.literal("The bound grid is not within reach."));
+            return InteractionResult.FAIL;
+        }
+        ServerLevel gridLevel = null;
+        for (ServerLevel l : serverLevel.getServer().getAllLevels()) {
+            if (l.dimension().identifier().toString().equals(dimensionOf(key))) {
+                gridLevel = l;
+                break;
+            }
+        }
+        if (gridLevel == null || !gridLevel.isLoaded(pos)) {
+            player.sendSystemMessage(Component.literal("The bound grid is not loaded."));
+            return InteractionResult.FAIL;
+        }
+        if (!"NTW_GRID".equals(SlimefunStorage.get(serverLevel.getServer()).blockId(
+                dimensionOf(key), pos.getX(), pos.getY(), pos.getZ()))) {
+            player.sendSystemMessage(Component.literal("The bound grid can no longer be found."));
+            return InteractionResult.FAIL;
+        }
+        GridMenu.open(player, gridLevel, key, "Network Grid (remote)");
+        return InteractionResult.FAIL;
     }
 
     // =====================================================================
@@ -280,18 +457,34 @@ public final class NetworksMechanics implements ModInitializer {
                 || !Addons.isEnabled("networks")) {
             return;
         }
+        processNodes(server);
+    }
+
+    private static final java.util.List<String> TICKED_NODE_IDS = java.util.List.of(
+            "NTW_CONTROLLER", "NTW_IMPORT", "NTW_EXPORT", "NTW_VACUUM",
+            "NTW_TRASH", "NTW_GRID", "NTW_CRAFTING_GRID", TX, RX, "NTW_POWER_DISPLAY",
+            "NTW_AUTO_CRAFTER", "NTW_AUTO_CRAFTER_WITHHOLDING", "NTW_GRABBER", "NTW_PUSHER",
+            "NTW_VANILLA_GRABBER", "NTW_VANILLA_PUSHER", "NTW_CAPACITOR_1", "NTW_CAPACITOR_2",
+            "NTW_CONTROL_X", "NTW_CONTROL_V",
+            "NTW_CAPACITOR_3", "NTW_CAPACITOR_4");
+
+    static void processNodes(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
-        for (Map.Entry<String, String> e : blocks.entrySet()) {
-            String id = e.getValue();
-            switch (id) {
-                case "NTW_CONTROLLER", "NTW_IMPORT", "NTW_EXPORT", "NTW_VACUUM",
-                        "NTW_TRASH", "NTW_GRID", "NTW_CRAFTING_GRID" -> {
-                }
-                default -> {
-                    continue;
-                }
+        // indexed per-id scan: iterating the full tracked-block map every slimefun
+        // tick was O(all placed blocks) and dominated the server thread once tests
+        // accumulated thousands of blocks (jstack-verified)
+        java.util.Set<String> keys = new java.util.HashSet<>();
+        for (String nodeId : TICKED_NODE_IDS) {
+            keys.addAll(storage.keysWithId(nodeId));
+        }
+        for (String key : keys) {
+            if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
+            String id = blocks.get(key);
+            if (id == null) {
+                continue;
             }
+            var e = java.util.Map.entry(key, id);
             if (SlimefunItems.disabledFor(server, id)
                     || SlimefunCommands.tickSkipped(e.getKey())) {
                 continue;
@@ -301,8 +494,22 @@ public final class NetworksMechanics implements ModInitializer {
             if (level == null || pos == null || !level.isLoaded(pos)) {
                 continue;
             }
+            if (CAPACITY.containsKey(id)) {
+                charge(storage, level, blocks, pos, e.getKey(), CAPACITY.get(id));
+                continue;
+            }
             Scan scan = scanNetwork(blocks, dimensionOf(e.getKey()), pos);
+            if (!scan.usable() && !id.equals("NTW_CONTROLLER")) continue;
             switch (id) {
+                case "NTW_POWER_DISPLAY" -> Holograms.setText(level, pos, e.getKey(),
+                        Component.literal(power(storage, scan) + " J"));
+                case TX, RX -> wireless(storage, level, scan, e.getKey(), id);
+                case "NTW_GRABBER", "NTW_PUSHER", "NTW_VANILLA_GRABBER", "NTW_VANILLA_PUSHER" ->
+                        transfer(storage, level, scan, e.getKey(), pos, id);
+                case "NTW_CONTROL_X" -> controlX(storage, level, scan, pos);
+                case "NTW_CONTROL_V" -> controlV(storage, level, scan, pos);
+                case "NTW_AUTO_CRAFTER", "NTW_AUTO_CRAFTER_WITHHOLDING" ->
+                        autoCraft(storage, level, scan, e.getKey(), id.endsWith("WITHHOLDING"));
                 case "NTW_CONTROLLER" -> tickController(level, e.getKey(), pos, scan);
                 case "NTW_IMPORT" -> tickImport(storage, level, e.getKey(), scan);
                 case "NTW_EXPORT" -> tickExport(storage, level, e.getKey(), scan);
@@ -313,6 +520,197 @@ public final class NetworksMechanics implements ModInitializer {
                 }
             }
         }
+    }
+
+    // NetworkPowerNode is a consumer, not a shared electric storage block. Draw
+    // from the buffered electric network without making its charge reversible.
+    private static void charge(SlimefunStorage storage, ServerLevel level, Map<String, String> blocks,
+            BlockPos pos, String key, int capacity) {
+        int stored = storage.charge(key);
+        if (stored >= capacity) return;
+        var queue = new ArrayDeque<BlockPos>();
+        var seen = new HashSet<BlockPos>();
+        queue.add(pos);
+        while (!queue.isEmpty() && seen.size() < SCAN_CAP) {
+            BlockPos current = queue.removeFirst();
+            for (Direction face : Direction.values()) {
+                BlockPos next = current.relative(face);
+                String source = blockKey(level, next);
+                String id = blocks.get(source);
+                if (id == null || !Electric.isElectric(id) || !level.isLoaded(next) || !seen.add(next)) continue;
+                queue.add(next);
+                if (!SlimefunData.electric.getAsJsonObject("capacitors").has(id)) continue;
+                int available = storage.charge(source);
+                int take = Math.min(capacity - stored, available);
+                if (take <= 0) continue;
+                storage.setCharge(source, available - take);
+                stored += take;
+                storage.setCharge(key, stored);
+                if (stored == capacity) return;
+            }
+        }
+    }
+
+    private static int power(SlimefunStorage storage, Scan scan) {
+        return scan.capacitors().stream().mapToInt(storage::charge).sum();
+    }
+
+    private static void spend(SlimefunStorage storage, Scan scan, int amount) {
+        for (String cap : scan.capacitors()) {
+            int charge = storage.charge(cap);
+            int take = Math.min(charge, amount);
+            storage.setCharge(cap, charge - take);
+            amount -= take;
+            if (amount == 0) return;
+        }
+    }
+
+    static void configure(Player player, ItemStack tool, SlimefunStorage storage, String key, String id) {
+        String prefix = "Receiver: ";
+        List<Component> lore = new ArrayList<>(tool.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+        if (RX.equals(id) && !player.isShiftKeyDown()) {
+            lore.removeIf(line -> line.getString().startsWith(prefix));
+            lore.add(Component.literal(prefix + key));
+            tool.set(DataComponents.LORE, new ItemLore(lore));
+            player.sendSystemMessage(Component.literal("Wireless Receiver set."));
+        } else if (TX.equals(id) && player.isShiftKeyDown()) {
+            String receiver = lore.stream().map(Component::getString).filter(s -> s.startsWith(prefix))
+                    .map(s -> s.substring(prefix.length())).findFirst().orElse("");
+            if (!dimensionOf(key).equals(dimensionOf(receiver)) || !RX.equals(storage.blockMap().get(receiver))) {
+                player.sendSystemMessage(Component.literal("Select a receiver in this world first."));
+                return;
+            }
+            nodeState(storage, key).putString("receiver", receiver);
+            storage.touchMachines();
+            player.sendSystemMessage(Component.literal("Linked to " + receiver));
+        }
+    }
+
+    private static void wireless(SlimefunStorage storage, ServerLevel level, Scan scan, String key, String id) {
+        ItemStack stack = nodeSlot(storage, key, BUFFER);
+        if (stack.isEmpty()) return;
+        if (RX.equals(id)) {
+            writeNodeSlot(storage, key, BUFFER, networkInsert(storage, level, scan, stack));
+            return;
+        }
+        String target = nodeState(storage, key).getStringOr("receiver", "");
+        BlockPos pos = parseKey(target);
+        if (pos == null || !dimensionOf(key).equals(dimensionOf(target)) || !level.isLoaded(pos)) return;
+        if (!RX.equals(SlimefunBlocks.idAt(level, pos))) {
+            nodeState(storage, key).remove("receiver");
+            storage.touchMachines();
+            return;
+        }
+        if (!nodeSlot(storage, target, BUFFER).isEmpty() || power(storage, scan) < 500) return;
+        ItemStack sent = networkExtract(storage, level, scan, stack, stack.getMaxStackSize());
+        if (sent.isEmpty()) return;
+        writeNodeSlot(storage, target, BUFFER, sent);
+        spend(storage, scan, 500);
+    }
+
+    private static void transfer(SlimefunStorage storage, ServerLevel level, Scan scan, String key,
+            BlockPos pos, String id) {
+        Direction face = Direction.byName(nodeState(storage, key).getStringOr("direction", ""));
+        if (face == null) return;
+        BlockPos target = pos.relative(face);
+        if (!level.isLoaded(target)) return;
+        String targetId = SlimefunBlocks.idAt(level, target);
+        boolean grab = id.endsWith("GRABBER");
+        if (id.startsWith("NTW_VANILLA_")) {
+            if (targetId != null) return;
+            BlockState state = level.getBlockState(target);
+            Container inventory = state.getBlock() instanceof ChestBlock chest
+                    ? ChestBlock.getContainer(chest, state, level, target, true)
+                    : level.getBlockEntity(target) instanceof Container c ? c : null;
+            if (inventory != null) vanillaTransfer(storage, key, inventory, grab);
+            return;
+        }
+        if (targetId == null) return;
+        String targetKey = blockKey(level, target);
+        Container inventory;
+        if (Electric.machine(targetId) != null || (grab && Electric.generator(targetId) != null)) {
+            MachineContainer machine = new MachineContainer(storage, targetKey);
+            inventory = machine;
+            if (grab) {
+                for (int slot : machine.getSlotsForFace(Direction.DOWN)) {
+                    if (grabSlot(storage, level, scan, inventory, slot)) break;
+                }
+                return;
+            }
+        } else if (grab && targetId.equals("NTW_EXPORT")) {
+            inventory = new SlotView(storage, targetKey, EXPORT_OUTPUT, 1);
+        } else if (grab && targetId.equals("NTW_AUTO_CRAFTER_WITHHOLDING")) {
+            inventory = new SlotView(storage, targetKey, OUTPUT, 1);
+        } else if (!grab && targetId.equals("NTW_IMPORT")) {
+            inventory = new SlotView(storage, targetKey, 0, IMPORT_SIZE);
+        } else if (targetId.equals(grab ? "NTW_VANILLA_GRABBER" : "NTW_VANILLA_PUSHER")) {
+            inventory = new SlotView(storage, targetKey, BUFFER, 1);
+        } else return;
+        if (grab) {
+            grabSlot(storage, level, scan, inventory, 0);
+            return;
+        }
+        for (int template : new int[]{25, 34}) {
+            ItemStack filter = nodeSlot(storage, key, template);
+            if (filter.isEmpty()) continue;
+            for (int i = 0; i < inventory.getContainerSize(); i++) {
+                if (inventory instanceof MachineContainer m && !m.canPlaceItemThroughFace(i, filter, face)) continue;
+                ItemStack current = inventory.getItem(i);
+                if (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, filter)) continue;
+                int space = filter.getMaxStackSize() - current.getCount();
+                if (space <= 0) continue;
+                ItemStack fetched = networkExtract(storage, level, scan, filter, space);
+                if (!fetched.isEmpty()) inventory.setItem(i, fetched.copyWithCount(current.getCount() + fetched.getCount()));
+                break;
+            }
+        }
+    }
+
+    private static boolean grabSlot(SlimefunStorage storage, ServerLevel level, Scan scan, Container target, int slot) {
+        ItemStack stack = target.getItem(slot);
+        if (stack.isEmpty()) return false;
+        target.setItem(slot, networkInsert(storage, level, scan, stack));
+        return true;
+    }
+
+    private static void vanillaTransfer(SlimefunStorage storage, String key, Container target, boolean grab) {
+        ItemStack buffer = nodeSlot(storage, key, BUFFER);
+        if (grab != buffer.isEmpty()) return;
+        boolean furnace = target instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+        boolean brewer = target instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
+        if (grab) {
+            for (int i = 0; i < target.getContainerSize(); i++) {
+                ItemStack stack = target.getItem(i);
+                if (stack.isEmpty()) continue;
+                if (furnace && i != 2 && !(i == 1 && stack.is(Items.BUCKET) && target.getItem(2).isEmpty())) continue;
+                if (brewer && (i >= 3 || !stack.is(Items.POTION) || stack.getOrDefault(DataComponents.POTION_CONTENTS,
+                        net.minecraft.world.item.alchemy.PotionContents.EMPTY).is(net.minecraft.world.item.alchemy.Potions.WATER))) continue;
+                writeNodeSlot(storage, key, BUFFER, target.removeItem(i, stack.getCount()));
+                target.setChanged();
+                return;
+            }
+            return;
+        }
+        // Plan the entire insert before touching either inventory (InvUtils.fits).
+        Map<Integer, ItemStack> changes = new HashMap<>();
+        for (int pass = 0; pass < 2; pass++) {
+            for (int i = 0; i < target.getContainerSize() && !buffer.isEmpty(); i++) {
+                ItemStack current = target.getItem(i);
+                if (current.isEmpty() != (pass == 1) || !target.canPlaceItem(i, buffer)) continue;
+                if ((furnace || brewer) && !current.isEmpty()) continue;
+                if (furnace && i != (target.canPlaceItem(1, buffer) ? 1 : 0)) continue;
+                if (brewer && buffer.is(Items.BLAZE_POWDER) && target.getItem(4).isEmpty() && i != 4) continue;
+                if (!current.isEmpty() && !ItemStack.isSameItemSameComponents(buffer, current)) continue;
+                int moved = Math.min(buffer.getCount(), target.getMaxStackSize(buffer) - current.getCount());
+                if (moved <= 0) continue;
+                changes.put(i, buffer.copyWithCount(moved + current.getCount()));
+                buffer.shrink(moved);
+            }
+        }
+        if (!buffer.isEmpty()) return;
+        changes.forEach(target::setItem);
+        target.setChanged();
+        writeNodeSlot(storage, key, BUFFER, ItemStack.EMPTY);
     }
 
     /** Floating status text, mirroring the cargo manager readout. */
@@ -414,7 +812,8 @@ public final class NetworksMechanics implements ModInitializer {
      * upstream deletes extras, here the scan is flagged instead.
      */
     private record Scan(Set<String> nodes, List<String> cells, List<String> monitors,
-            List<String> greedies, int controllers, boolean overburdened) {
+            List<String> greedies, List<String> capacitors, List<String> withholding,
+            int controllers, boolean overburdened) {
         boolean usable() {
             return controllers == 1 && !overburdened;
         }
@@ -426,6 +825,7 @@ public final class NetworksMechanics implements ModInitializer {
         List<String> cells = new ArrayList<>();
         List<String> monitors = new ArrayList<>();
         List<String> greedies = new ArrayList<>();
+        List<String> capacitors = new ArrayList<>(), withholding = new ArrayList<>();
         int controllers = 0;
         boolean overburdened = false;
         String startKey = key(dim, start);
@@ -437,6 +837,8 @@ public final class NetworksMechanics implements ModInitializer {
         while (!queue.isEmpty()) {
             String current = queue.removeFirst();
             String currentId = blocks.get(current);
+            if (CAPACITY.containsKey(currentId)) capacitors.add(current);
+            if ("NTW_AUTO_CRAFTER_WITHHOLDING".equals(currentId)) withholding.add(current);
             if ("NTW_CONTROLLER".equals(currentId)) {
                 controllers++;
             } else if ("NTW_CELL".equals(currentId)) {
@@ -466,7 +868,7 @@ public final class NetworksMechanics implements ModInitializer {
                 queue.addLast(neighborKey);
             }
         }
-        return new Scan(visited, cells, monitors, greedies, controllers, overburdened);
+        return new Scan(visited, cells, monitors, greedies, capacitors, withholding, controllers, overburdened);
     }
 
     /**
@@ -475,6 +877,104 @@ public final class NetworksMechanics implements ModInitializer {
      * containers top up existing stacks (the barrel pass), then cells merge
      * into matching stacks before filling the first empty slot.
      */
+    /**
+     * Upstream NetworkControlX ("cutter"): breaks the block it faces and pulls the
+     * drops into the network, optionally template-filtered. Deviation: the port has
+     * no facing data, so the cutter breaks the block directly below; template
+     * filtering is not yet ported — anything breakable is cut.
+     */
+    private static void controlX(SlimefunStorage storage, ServerLevel level, Scan scan, BlockPos pos) {
+        BlockPos target = pos.below();
+        var state = level.getBlockState(target);
+        if (state.isAir() || state.is(net.minecraft.world.level.block.Blocks.BEDROCK)
+                || state.getDestroySpeed(level, target) < 0) {
+            return;
+        }
+        // upstream: template slot 25 — when non-empty, only blocks matching the
+        // template item type are cut
+        var machineState = storage.machineState(level.dimension().identifier().toString() + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
+        var templateList = machineState.getListOrEmpty("in");
+        if (!templateList.isEmpty()) {
+            ItemStack template = com.slimefun.fabric.electric.Electric.decodeStack(
+                    templateList.getCompoundOrEmpty(0));
+            if (!template.isEmpty() && template.getItem() != state.getBlock().asItem()) {
+                return;
+            }
+        }
+        var drops = net.minecraft.world.level.block.Block.getDrops(state, level, target,
+                level.getBlockEntity(target));
+        if (drops.isEmpty()) {
+            return;
+        }
+        boolean allFit = true;
+        java.util.List<ItemStack> remainders = new java.util.ArrayList<>();
+        for (ItemStack drop : drops) {
+            ItemStack rem = networkInsert(storage, level, scan, drop.copy());
+            if (!rem.isEmpty()) {
+                allFit = false;
+                remainders.add(rem);
+            }
+        }
+        if (!allFit) {
+            return; // network full: leave the world untouched (deviation note)
+        }
+        level.destroyBlock(target, false);
+    }
+
+    /**
+     * Upstream NetworkControlV ("placer"): places blocks from the network in front.
+     * Same facing deviation — places directly below.
+     */
+    private static void controlV(SlimefunStorage storage, ServerLevel level, Scan scan, BlockPos pos) {
+        BlockPos target = pos.below();
+        if (!level.getBlockState(target).isAir()) {
+            return;
+        }
+        // pull one placeable block item out of the network. Deviation: probing is
+        // limited to common building blocks — scanning the full item registry every
+        // tick is too expensive, and upstream's template GUI is not ported.
+        // upstream template slot: when set, place exactly the template block type
+        var machineState = storage.machineState(level.dimension().identifier().toString()
+                + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
+        var templateList = machineState.getListOrEmpty("in");
+        if (!templateList.isEmpty()) {
+            ItemStack template = com.slimefun.fabric.electric.Electric.decodeStack(
+                    templateList.getCompoundOrEmpty(0));
+            if (!template.isEmpty()) {
+                var block = net.minecraft.world.level.block.Block.byItem(template.getItem());
+                if (block != net.minecraft.world.level.block.Blocks.AIR) {
+                    ItemStack fetched = networkExtract(storage, level, scan,
+                            new ItemStack(template.getItem()), 1);
+                    if (!fetched.isEmpty()) {
+                        level.setBlock(target, block.defaultBlockState(), 3);
+                    }
+                }
+                return;
+            }
+        }
+        for (net.minecraft.world.level.block.Block block : PLACER_PROBE) {
+            ItemStack probe = new ItemStack(block.asItem());
+            ItemStack fetched = networkExtract(storage, level, scan, probe, 1);
+            if (!fetched.isEmpty()) {
+                level.setBlock(target, block.defaultBlockState(), 3);
+                return;
+            }
+        }
+    }
+
+    private static final net.minecraft.world.level.block.Block[] PLACER_PROBE = {
+            net.minecraft.world.level.block.Blocks.STONE,
+            net.minecraft.world.level.block.Blocks.COBBLESTONE,
+            net.minecraft.world.level.block.Blocks.DIRT,
+            net.minecraft.world.level.block.Blocks.GRASS_BLOCK,
+            net.minecraft.world.level.block.Blocks.SAND,
+            net.minecraft.world.level.block.Blocks.GRAVEL,
+            net.minecraft.world.level.block.Blocks.OAK_PLANKS,
+            net.minecraft.world.level.block.Blocks.GLASS,
+            net.minecraft.world.level.block.Blocks.BRICKS,
+            net.minecraft.world.level.block.Blocks.STONE_BRICKS,
+    };
+
     private static ItemStack networkInsert(SlimefunStorage storage, ServerLevel level,
             Scan scan, ItemStack offered) {
         if (!scan.usable() || offered.isEmpty()) {
@@ -511,8 +1011,7 @@ public final class NetworksMechanics implements ModInitializer {
     }
 
     /**
-     * Upstream NetworkRoot.getItemStack order: cells, then (auto-crafter
-     * outputs — not ported), then greedy blocks, then monitored containers.
+     * Cells, withholding outputs, greedy blocks, then monitored containers.
      */
     private static ItemStack networkExtract(SlimefunStorage storage, ServerLevel level,
             Scan scan, ItemStack requested, int amount) {
@@ -521,6 +1020,16 @@ public final class NetworksMechanics implements ModInitializer {
         }
         ItemStack extracted = extractCells(storage, scan.cells(), requested, amount);
         int remaining = amount - extracted.getCount();
+        for (String k : scan.withholding()) {
+            if (remaining == 0) break;
+            ItemStack stored = nodeSlot(storage, k, OUTPUT);
+            if (!ItemStack.isSameItemSameComponents(stored, requested)) continue;
+            int moved = Math.min(remaining, stored.getCount());
+            stored.shrink(moved);
+            writeNodeSlot(storage, k, OUTPUT, stored);
+            remaining -= moved;
+            extracted = requested.copyWithCount(amount - remaining);
+        }
         for (String greedyKey : scan.greedies()) {
             if (remaining <= 0) {
                 break;
@@ -533,7 +1042,7 @@ public final class NetworksMechanics implements ModInitializer {
             stored.shrink(moved);
             writeNodeSlot(storage, greedyKey, GREEDY_STORED, stored);
             if (extracted.isEmpty()) {
-                extracted = stored.copyWithCount(moved);
+                extracted = requested.copyWithCount(moved);
             } else {
                 extracted.grow(moved);
             }
@@ -552,7 +1061,7 @@ public final class NetworksMechanics implements ModInitializer {
                 slot.shrink(moved);
                 container.setItem(i, slot);
                 if (extracted.isEmpty()) {
-                    extracted = slot.copyWithCount(moved);
+                    extracted = requested.copyWithCount(moved);
                 } else {
                     extracted.grow(moved);
                 }
@@ -567,6 +1076,7 @@ public final class NetworksMechanics implements ModInitializer {
     private static List<StoredItem> networkContents(SlimefunStorage storage,
             ServerLevel level, Scan scan) {
         Map<String, StoredItem> contents = new HashMap<>();
+        for (String k : scan.withholding()) accumulate(contents, nodeSlot(storage, k, OUTPUT));
         for (String cellKey : scan.cells()) {
             for (ItemStack stack : readCell(storage, cellKey)) {
                 accumulate(contents, stack);
@@ -598,8 +1108,8 @@ public final class NetworksMechanics implements ModInitializer {
                 continue;
             }
             BlockPos target = pos.relative(direction);
-            if (NETWORK_NODES.contains(storage.blockMap()
-                    .get(key(dimensionOf(monitorKey), target)))) {
+            String targetId = SlimefunBlocks.idAt(level, target);
+            if (targetId != null && NETWORK_NODES.contains(targetId)) {
                 continue;
             }
             if (!level.isLoaded(target)) {
@@ -732,14 +1242,14 @@ public final class NetworksMechanics implements ModInitializer {
         return storage.machineState(NODE_STATE_PREFIX + nodeKey);
     }
 
-    private static ItemStack nodeSlot(SlimefunStorage storage, String nodeKey, int index) {
+    static ItemStack nodeSlot(SlimefunStorage storage, String nodeKey, int index) {
         ListTag items = nodeState(storage, nodeKey).getListOrEmpty("items");
         return index < items.size()
                 ? Electric.decodeStack(items.getCompoundOrEmpty(index))
                 : ItemStack.EMPTY;
     }
 
-    private static void writeNodeSlot(SlimefunStorage storage, String nodeKey,
+    static void writeNodeSlot(SlimefunStorage storage, String nodeKey,
             int index, ItemStack stack) {
         CompoundTag state = nodeState(storage, nodeKey);
         ListTag items = state.getListOrEmpty("items");
@@ -783,11 +1293,203 @@ public final class NetworksMechanics implements ModInitializer {
     // Menus
     // =====================================================================
 
+    private static void openQuantumWorkbench(Player player, ServerLevel level, SlimefunStorage storage, String key) {
+        Set<Integer> slots = new HashSet<>(QW_MATRIX);
+        slots.add(QW_OUTPUT);
+        SimpleContainer icons = new SimpleContainer(45);
+        for (int i = 0; i < 45; i++) icons.setItem(i, new ItemStack(Items.STAINED_GLASS_PANE.gray()));
+        for (int slot : slots) icons.setItem(slot, ItemStack.EMPTY);
+        icons.setItem(QW_CRAFT, icon(new ItemStack(Items.CRAFTING_TABLE), "Click to entangle"));
+        IconLayer layer = new IconLayer(new SlotView(storage, key, 0, 45), icons);
+        player.openMenu(new SimpleMenuProvider((sync, inv, p) -> new NodeMenu(MenuType.GENERIC_9x5,
+                sync, inv, layer, 45, slots, (slot, button, type, pl) -> {
+                    if (slot == QW_CRAFT && "NTW_QUANTUM_WORKBENCH".equals(SlimefunBlocks.idAt(level, parseKey(key))))
+                        quantumCraft(storage, key);
+                }), SlimefunItems.stack("NTW_QUANTUM_WORKBENCH").getHoverName()));
+    }
+
+    /**
+     * upstream NetworkQuantumWorkbench.craft: output slot must be empty, inputs
+     * match a recipe positionally, one item consumed per non-empty input slot.
+     */
+    static void quantumCraft(SlimefunStorage storage, String key) {
+        if (!nodeSlot(storage, key, QW_OUTPUT).isEmpty()) return;
+        List<ItemStack> input = QW_MATRIX.stream().map(i -> nodeSlot(storage, key, i).copyWithCount(1)).toList();
+        recipes: for (var recipe : SlimefunRecipes.gridRecipes("QUANTUM_WORKBENCH")) {
+            for (int i = 0; i < 9; i++) {
+                var ingredient = recipe.grid()[i];
+                if (ingredient == null ? !input.get(i).isEmpty() : !ingredient.matches(input.get(i))) continue recipes;
+            }
+            ItemStack made = recipe.out().stack();
+            if (made.isEmpty()) continue;
+            for (int idx : QW_MATRIX) {
+                ItemStack st = nodeSlot(storage, key, idx);
+                if (!st.isEmpty()) {
+                    st.shrink(1);
+                    writeNodeSlot(storage, key, idx, st);
+                }
+            }
+            writeNodeSlot(storage, key, QW_OUTPUT, made);
+            storage.touchMachines();
+            return;
+        }
+    }
+
+    private static void openWorkstation(Player player, ServerLevel level, SlimefunStorage storage,
+            String key, String id) {
+        boolean encoder = id.equals("NTW_RECIPE_ENCODER");
+        boolean matrix = encoder || id.equals("NTW_CRAFTING_GRID");
+        Set<Integer> slots = new HashSet<>();
+        SimpleContainer icons = new SimpleContainer(27);
+        for (int i = 0; i < 27; i++) icons.setItem(i, new ItemStack(Items.STAINED_GLASS_PANE.gray()));
+        if (id.equals(TX) || id.equals(RX)) {
+            slots.add(BUFFER);
+            icons.setItem(24, icon(new ItemStack(Items.PAPER), id.equals(TX) ? "Template →" : "Received →",
+                    nodeState(storage, key).getStringOr("receiver", "")));
+        } else {
+            slots.add(OUTPUT);
+            if (matrix) {
+                slots.addAll(MATRIX);
+                icons.setItem(15, icon(new ItemStack(Items.CRAFTING_TABLE), encoder ? "Encode (20,000 J)" : "Craft"));
+            }
+            if (encoder || !matrix) {
+                slots.add(BLUEPRINT);
+                icons.setItem(9, icon(new ItemStack(Items.PAPER), "Blueprint →"));
+            }
+        }
+        for (int slot : slots) icons.setItem(slot, ItemStack.EMPTY);
+        IconLayer layer = new IconLayer(new SlotView(storage, key, 0, 27), icons);
+        player.openMenu(new SimpleMenuProvider((sync, inv, p) -> new NodeMenu(MenuType.GENERIC_9x3,
+                sync, inv, layer, 27, slots, (slot, button, type, pl) -> {
+                    if (matrix && slot == 15 && id.equals(SlimefunBlocks.idAt(level, parseKey(key))))
+                        craft(storage, level, key, encoder);
+                }), SlimefunItems.stack(id).getHoverName()));
+    }
+
+    private static ItemStack result(ServerLevel level, List<ItemStack> input) {
+        if (input.stream().allMatch(ItemStack::isEmpty)) return ItemStack.EMPTY;
+        recipes: for (var recipe : SlimefunRecipes.gridRecipes("ENHANCED_CRAFTING_TABLE")) {
+            for (int i = 0; i < 9; i++) {
+                var ingredient = recipe.grid()[i];
+                if (ingredient == null ? !input.get(i).isEmpty() : !ingredient.matches(input.get(i))) continue recipes;
+            }
+            String id = recipe.out().sfId();
+            if (id != null && (SlimefunData.backpacks.has(id) || SlimefunItems.disabledFor(level.getServer(), id)))
+                return ItemStack.EMPTY;
+            return recipe.out().stack();
+        }
+        if (input.stream().anyMatch(s -> SlimefunItems.idOf(s) != null)) return ItemStack.EMPTY;
+        CraftingInput grid = CraftingInput.of(3, 3, input);
+        return level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, level)
+                .map(holder -> holder.value().assemble(grid)).orElse(ItemStack.EMPTY);
+    }
+
+    static void craft(SlimefunStorage storage, ServerLevel level, String key, boolean encoder) {
+        Scan scan = scanNetwork(storage.blockMap(), dimensionOf(key), parseKey(key));
+        if (!scan.usable()) return;
+        ItemStack out = nodeSlot(storage, key, OUTPUT);
+        ItemStack blank = nodeSlot(storage, key, BLUEPRINT);
+        if (encoder && (!out.isEmpty() || power(storage, scan) < 20000
+                || !"NTW_CRAFTING_BLUEPRINT".equals(SlimefunItems.idOf(blank)))) return;
+        List<ItemStack> input = MATRIX.stream().map(i -> nodeSlot(storage, key, i).copyWithCount(1)).toList();
+        ItemStack made = result(level, input);
+        if (made.isEmpty()) return;
+        if (encoder) {
+            ItemStack print = blank.split(1);
+            CompoundTag data = print.get(DataComponents.CUSTOM_DATA).copyTag();
+            ListTag pattern = new ListTag();
+            List<Component> lore = new ArrayList<>();
+            lore.add(Component.literal("Makes " + made.getCount() + " × ").append(made.getHoverName()));
+            for (int i = 0; i < 9; i++) {
+                pattern.add(Electric.encodeStack(input.get(i)));
+                if (!input.get(i).isEmpty()) lore.add(Component.literal((i + 1) + ": ").append(input.get(i).getHoverName()));
+            }
+            data.put("networks_pattern", pattern);
+            print.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+            print.set(DataComponents.LORE, new ItemLore(lore));
+            if (Electric.encodeStack(print).isEmpty()) return;
+            writeNodeSlot(storage, key, BLUEPRINT, blank);
+            spend(storage, scan, 20000);
+            made = print;
+        } else if (!out.isEmpty()) {
+            if (!ItemStack.isSameItemSameComponents(out, made) || out.getCount() + made.getCount() > made.getMaxStackSize()) return;
+            made.grow(out.getCount());
+        }
+        for (int i = 0; i < 9; i++) {
+            if (input.get(i).isEmpty()) continue;
+            int slot = MATRIX.get(i);
+            ItemStack stack = nodeSlot(storage, key, slot);
+            stack.shrink(1);
+            if (!encoder && stack.isEmpty()) stack = networkExtract(storage, level, scan, input.get(i), 1);
+            writeNodeSlot(storage, key, slot, stack);
+        }
+        writeNodeSlot(storage, key, OUTPUT, made);
+    }
+
+    private static void autoCraft(SlimefunStorage storage, ServerLevel level, Scan scan, String key, boolean hold) {
+        ItemStack out = nodeSlot(storage, key, OUTPUT);
+        if (!hold && !out.isEmpty()) {
+            out = networkInsert(storage, level, scan, out);
+            writeNodeSlot(storage, key, OUTPUT, out);
+        }
+        int cost = hold ? 128 : 64;
+        if (power(storage, scan) <= cost) return;
+        ItemStack print = nodeSlot(storage, key, BLUEPRINT);
+        if (!"NTW_CRAFTING_BLUEPRINT".equals(SlimefunItems.idOf(print))) return;
+        ListTag pattern = print.get(DataComponents.CUSTOM_DATA).copyTag().getListOrEmpty("networks_pattern");
+        if (pattern.size() != 9) return;
+        List<ItemStack> input = new ArrayList<>();
+        for (int i = 0; i < 9; i++) input.add(Electric.decodeStack(pattern.getCompoundOrEmpty(i)));
+        ItemStack made = result(level, input);
+        if (made.isEmpty() || (!out.isEmpty() && (!ItemStack.isSameItemSameComponents(made, out)
+                || made.getCount() + out.getCount() >= made.getMaxStackSize()))) return;
+        // Reserve from a snapshot first, including duplicate ingredients.
+        List<ItemStack> available = networkContents(storage, level, scan).stream()
+                .map(item -> item.stack().copyWithCount(item.amount())).toList();
+        for (ItemStack ingredient : input) {
+            if (ingredient.isEmpty()) continue;
+            ItemStack match = available.stream().filter(s -> ItemStack.isSameItemSameComponents(s, ingredient))
+                    .findFirst().orElse(ItemStack.EMPTY);
+            if (match.isEmpty()) return;
+            match.shrink(1);
+        }
+        List<ItemStack> taken = new ArrayList<>();
+        for (ItemStack ingredient : input) {
+            if (ingredient.isEmpty()) continue;
+            ItemStack fetched = networkExtract(storage, level, scan, ingredient, 1);
+            if (fetched.isEmpty()) {
+                for (ItemStack stack : taken) Block.popResource(level, parseKey(key), networkInsert(storage, level, scan, stack));
+                return;
+            }
+            taken.add(fetched);
+        }
+        made.grow(nodeSlot(storage, key, OUTPUT).getCount());
+        writeNodeSlot(storage, key, OUTPUT, made);
+        spend(storage, scan, cost);
+    }
+
     private static void openCell(Player player, SlimefunStorage storage, String key) {
         CellContainer container = new CellContainer(storage, key);
         player.openMenu(new SimpleMenuProvider(
                 (syncId, inv, p) -> new ChestMenu(MenuType.GENERIC_9x6, syncId, inv, container, 6),
-                Component.literal("Network Cell")));
+                com.slimefun.fabric.ComputerGui.windowTitle("Network Cell", "industrial", 6)));
+    }
+
+    /** NetworkPowerDisplay's upstream status item exposes the current charge in lore. */
+    private static void openPowerDisplay(Player player, SlimefunStorage storage, String key) {
+        ServerLevel level = levelFor(player.level().getServer(), key);
+        BlockPos pos = parseKey(key);
+        int charge = 0;
+        if (level != null && pos != null) {
+            Scan scan = scanNetwork(storage.blockMap(), dimensionOf(key), pos);
+            if (scan.usable()) charge = power(storage, scan);
+        }
+        SimpleContainer icons = new SimpleContainer(9);
+        icons.setItem(4, icon(new ItemStack(Items.STAINED_GLASS_PANE.green()), "Status",
+                "Current Network Charge: " + charge + "j"));
+        player.openMenu(new SimpleMenuProvider((sync, inv, p) -> new NodeMenu(
+                MenuType.GENERIC_9x1, sync, inv, icons, 9, Set.of(), null),
+                com.slimefun.fabric.ComputerGui.windowTitle("Network Power", "energy", 1)));
     }
 
     private static void openImporter(Player player, SlimefunStorage storage, String key) {
@@ -799,7 +1501,7 @@ public final class NetworksMechanics implements ModInitializer {
         player.openMenu(new SimpleMenuProvider(
                 (syncId, inv, p) -> new NodeMenu(MenuType.GENERIC_9x1, syncId, inv,
                         view, IMPORT_SIZE, all, null),
-                Component.literal("Network Importer")));
+                com.slimefun.fabric.ComputerGui.windowTitle("Network Importer", "industrial", 1)));
     }
 
     private static void openExporter(Player player, SlimefunStorage storage, String key) {
@@ -821,7 +1523,7 @@ public final class NetworksMechanics implements ModInitializer {
         player.openMenu(new SimpleMenuProvider(
                 (syncId, inv, p) -> new NodeMenu(MenuType.GENERIC_9x3, syncId, inv,
                         container, 27, Set.of(11, 15), null),
-                Component.literal("Network Exporter")));
+                com.slimefun.fabric.ComputerGui.windowTitle("Network Exporter", "industrial", 3)));
     }
 
     private static void openPurger(Player player, SlimefunStorage storage, String key) {
@@ -838,7 +1540,7 @@ public final class NetworksMechanics implements ModInitializer {
         player.openMenu(new SimpleMenuProvider(
                 (syncId, inv, p) -> new NodeMenu(MenuType.GENERIC_9x3, syncId, inv,
                         container, 27, Set.of(13), null),
-                Component.literal("Network Purger")));
+                com.slimefun.fabric.ComputerGui.windowTitle("Network Purger", "industrial", 3)));
     }
 
     private static void openGreedy(Player player, SlimefunStorage storage, String key) {
@@ -858,7 +1560,7 @@ public final class NetworksMechanics implements ModInitializer {
         player.openMenu(new SimpleMenuProvider(
                 (syncId, inv, p) -> new NodeMenu(MenuType.GENERIC_9x3, syncId, inv,
                         container, 27, Set.of(10, 16), null),
-                Component.literal("Network Greedy Block")));
+                com.slimefun.fabric.ComputerGui.windowTitle("Network Greedy Block", "industrial", 3)));
     }
 
     /**
@@ -874,11 +1576,14 @@ public final class NetworksMechanics implements ModInitializer {
                 14, Direction.EAST,
                 10, Direction.UP,
                 16, Direction.DOWN);
-        IconLayer container = new IconLayer(new SimpleContainer(27), new SimpleContainer(27));
+        String id = SlimefunBlocks.idAt(level, parseKey(key));
+        Set<Integer> slots = "NTW_PUSHER".equals(id) ? Set.of(25, 34)
+                : id.startsWith("NTW_VANILLA_") ? Set.of(BUFFER) : Set.of();
+        IconLayer container = new IconLayer(new SlotView(storage, key, 0, 36), new SimpleContainer(36));
         buildMonitorIcons(container.icons(), storage, level, key, buttons);
         player.openMenu(new SimpleMenuProvider(
-                (syncId, inv, p) -> new NodeMenu(MenuType.GENERIC_9x3, syncId, inv,
-                        container, 27, Set.of(), (slotId, button, type, pl) -> {
+                (syncId, inv, p) -> new NodeMenu(MenuType.GENERIC_9x4, syncId, inv,
+                        container, 36, slots, (slotId, button, type, pl) -> {
                     Direction dir = buttons.get(slotId);
                     if (dir != null) {
                         nodeState(storage, key).putString("direction", dir.getSerializedName());
@@ -886,7 +1591,7 @@ public final class NetworksMechanics implements ModInitializer {
                         buildMonitorIcons(container.icons(), storage, level, key, buttons);
                     }
                 }),
-                Component.literal("Network Monitor")));
+                SlimefunItems.stack(id).getHoverName()));
     }
 
     private static void buildMonitorIcons(SimpleContainer icons, SlimefunStorage storage,
@@ -918,10 +1623,17 @@ public final class NetworksMechanics implements ModInitializer {
                     "Left Click: Set direction",
                     selected ? "Currently selected" : ""));
         }
+        String id = SlimefunBlocks.idAt(level, pos);
+        for (int i = 27; i < 36; i++) icons.setItem(i, new ItemStack(Items.STAINED_GLASS_PANE.gray()));
+        if ("NTW_PUSHER".equals(id) || id.startsWith("NTW_VANILLA_")) {
+            icons.setItem(24, icon(new ItemStack(Items.PAPER), "NTW_PUSHER".equals(id) ? "Templates →" : "Buffer →"));
+            icons.setItem(25, ItemStack.EMPTY);
+            if ("NTW_PUSHER".equals(id)) icons.setItem(34, ItemStack.EMPTY);
+        }
         icons.setItem(13, icon(new ItemStack(Items.PAPER),
                 "Selected: " + (current == null ? "none"
                         : current.getSerializedName().toUpperCase(Locale.ROOT)),
-                "The container on this face joins", "the network's storage."));
+                "Select the adjacent target."));
     }
 
     // =====================================================================
@@ -999,11 +1711,15 @@ public final class NetworksMechanics implements ModInitializer {
             if (!slot.hasItem()) {
                 return ItemStack.EMPTY;
             }
-            ItemStack copy = slot.getItem().copy();
+            ItemStack moving = slot.getItem();
+            ItemStack copy = moving.copy();
             if (index < size) {
-                if (!moveItemStackTo(slot.getItem(), size, slots.size(), true)) {
+                if (!functional.contains(index) || !moveItemStackTo(moving, size, slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
+                // SlotView decodes on every read, so persist the actual remainder.
+                slot.setByPlayer(moving.isEmpty() ? ItemStack.EMPTY : moving);
+                return copy;
             } else {
                 boolean moved = false;
                 for (int target : functional) {

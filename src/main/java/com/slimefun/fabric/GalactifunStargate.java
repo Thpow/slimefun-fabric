@@ -2,7 +2,6 @@ package com.slimefun.fabric;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -15,6 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
@@ -25,6 +25,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
+import net.minecraft.world.level.storage.TagValueInput;
 
 /**
  * Source-verified Galactifun {@code StargateController}: a 15-block ring in the
@@ -32,9 +33,10 @@ import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
  * persistent hexadecimal addresses and chat-entered destinations.
  *
  * <p>Fabric deviation: Paper's {@code PlayerTeleportEndGatewayEvent} does not
- * exist. Vanilla first performs the gateway's same-dimension self-teleport;
- * the server-tick hook inspects the public {@code PortalProcessor} entry position
- * and immediately reroutes or restores the player before the next tick. Locked
+ * exist. Entities process portal travel at the start of their own tick, one tick
+ * after collision creates the public {@code PortalProcessor}; a start-of-server-tick
+ * hook can therefore inspect that entry position and cancel the pending vanilla
+ * self-teleport before entity ticking begins. Locked
  * state is stored persistently per component, as upstream does with BlockStorage.
  * The controller is locked as well as the ring/portal cells: upstream's own
  * controller break handler checks that key, although upstream only writes it to
@@ -50,6 +52,8 @@ public final class GalactifunStargate {
             {0, 1}, {0, -1}, {1, -2}, {1, 2}, {5, -2}, {5, 2},
             {2, 3}, {3, 3}, {4, 3}, {2, -3}, {3, -3}, {4, -3}, {6, -1}, {6, 0}, {6, 1}};
     private static final int[][] PORTAL = portalPositions();
+    /** Upstream sets every gateway age to 201 so activation does not play the spawn beam. */
+    private static final long GATEWAY_TICKS = 201;
 
     private record Gate(ServerLevel level, BlockPos pos) {}
 
@@ -59,7 +63,7 @@ public final class GalactifunStargate {
     public static void register() {
         UseBlockCallback.EVENT.register(GalactifunStargate::use);
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> !locked(level, pos));
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        ServerTickEvents.START_SERVER_TICK.register(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 reroutePortal(player);
             }
@@ -70,6 +74,9 @@ public final class GalactifunStargate {
             InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
         if (level.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)
                 || !"GF_STARGATE_CONTROLLER".equals(SlimefunBlocks.idAt(level, hit.getBlockPos()))) {
+            return InteractionResult.PASS;
+        }
+        if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
             return InteractionResult.PASS;
         }
         BlockPos controller = hit.getBlockPos().immutable();
@@ -114,6 +121,10 @@ public final class GalactifunStargate {
             BlockPos portal = at(controller, offset);
             level.setBlockAndUpdate(portal, Blocks.END_GATEWAY.defaultBlockState());
             if (level.getBlockEntity(portal) instanceof TheEndGatewayBlockEntity gateway) {
+                CompoundTag age = new CompoundTag();
+                age.putLong("Age", GATEWAY_TICKS);
+                gateway.loadCustomOnly(TagValueInput.create(
+                        ProblemReporter.DISCARDING, level.registryAccess(), age));
                 // Bukkit EndGateway#setExitLocation does not make the target exact.
                 gateway.setExitPosition(controller, false);
                 gateway.setChanged();
@@ -310,7 +321,7 @@ public final class GalactifunStargate {
                 }
                 super.clicked(slotId, button, type, clicker);
             }
-        }, Component.literal("Stargate Controller")));
+        }, com.slimefun.fabric.ComputerGui.windowTitle("Stargate Controller", "energy", 1)));
     }
 
     private static ItemStack named(ItemStack stack, String name, String... lore) {
@@ -348,11 +359,8 @@ public final class GalactifunStargate {
 
     private static List<Gate> allGates(net.minecraft.server.MinecraftServer server) {
         List<Gate> gates = new ArrayList<>();
-        for (Map.Entry<String, String> entry : SlimefunStorage.get(server).blockMap().entrySet()) {
-            if (!"GF_STARGATE_CONTROLLER".equals(entry.getValue())) {
-                continue;
-            }
-            Gate gate = parseGate(server, entry.getKey());
+        for (String key : SlimefunStorage.get(server).keysWithId("GF_STARGATE_CONTROLLER")) {
+            Gate gate = parseGate(server, key);
             if (gate != null) {
                 gates.add(gate);
             }

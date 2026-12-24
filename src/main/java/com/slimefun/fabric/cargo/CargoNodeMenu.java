@@ -136,7 +136,7 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return true;
+        return com.slimefun.fabric.MenuDistance.stillValid(nc.key, player);
     }
 
     private static final class DecoSlot extends Slot {
@@ -165,7 +165,7 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
                 (syncId, inv, p) -> new CargoNodeMenu(syncId, inv,
                         new NodeContainer(nodeKey, player, isInput)),
-                Component.literal(title)));
+                com.slimefun.fabric.ComputerGui.windowTitle(title, "industrial")));
     }
 
     // ----------------------------------------------------------------
@@ -206,6 +206,10 @@ public final class CargoNodeMenu extends AbstractContainerMenu {
 
         void rebuildDisplays() {
             CompoundTag st = state();
+            if (!st.contains("filter_type")) {
+                st.putString("filter_type", "whitelist");
+                dirty();
+            }
             for (int i = 0; i < 54; i++) {
                 displays.setItem(i, new ItemStack(Items.STAINED_GLASS_PANE.gray()));
             }

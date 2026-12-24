@@ -423,10 +423,9 @@ public final class TinkerSmeltery {
             return;
         }
         SlimefunStorage storage = SlimefunStorage.get(server);
-        for (var entry : storage.blockMap().entrySet()) {
-            if ("SMELTERY_CONTROLLER".equals(entry.getValue())) {
-                processTick(storage, entry.getKey());
-            }
+        for (String key : storage.keysWithId("SMELTERY_CONTROLLER")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
+            processTick(storage, key);
         }
     }
 

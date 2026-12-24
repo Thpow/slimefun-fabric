@@ -1,7 +1,7 @@
 {
  "id": "foxymachines",
  "name": "FoxyMachines",
- "description": "Machines, tools, weapons and bosses. Implemented: Electric Wind Staff (charged dash), Electric Fire Staff + II (charged small/large fireballs), Healing Bow (arrow hit heals the entity), Acri Arcum (2x glowing arrows, blindness + armor-bypass share on hit), Berry Bush Trimmer (trim bushes, no contact damage, shear wear). NOTE: ghost blocks (200+ auto-generated variants) are omitted; chunk loading, forcefield dome, improvement forge, potion mixer, gold refinery, custom mobs/bosses, wands (fill/sponge/position selector), remote controller, sword abilities and the sacrificial altar ritual are not implemented in this port - items register and craft but are cosmetic. Mob/altar drops map to MOB_DROP, Poseidon's fishing to GOLD_PAN, altar quests to ANCIENT_ALTAR.",
+ "description": "Machines, tools, and weapons. This server-side port supports the staffs, healing bow, Acri Arcum, berry trimmer, fill/sponge wands, position selector, improvement forge, potion mixer, gold refinery, forcefield dome, remote controller, sword effects, and sacrificial altar drops. Ghost blocks and upstream custom mob/boss AI are omitted. Chunk loaders use vanilla force-loaded chunks. Some custom machine UI controls are simplified; deviations are documented in worker-report.md.",
  "items": {
   "ELECTRIC_WIND_STAFF": {
    "base": "BLAZE_ROD",
@@ -605,7 +605,8 @@
       }
      ]
     }
-   ]
+   ],
+   "charge_capacity": 1000
   },
   "FORCEFIELD_ENGINE": {
    "base": "STRUCTURE_BLOCK",
@@ -2702,7 +2703,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MOB_DROP",
@@ -2722,7 +2724,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MOB_DROP",
@@ -2742,7 +2745,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -2762,7 +2766,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MOB_DROP",
@@ -2782,7 +2787,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MOB_DROP",
@@ -2802,7 +2808,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MOB_DROP",
@@ -2822,7 +2829,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MOB_DROP",
@@ -2842,7 +2850,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "ANCIENT_ALTAR",
@@ -3054,7 +3063,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "MOB_DROP",
@@ -3074,7 +3084,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.1
   },
   {
    "type": "ANCIENT_ALTAR",
@@ -4913,6 +4924,18 @@
  ],
  "electric": {
   "gadgets": {
+   "POSITION_SELECTOR": {
+    "capacity": 200
+   },
+   "FILL_WAND": {
+    "capacity": 1000
+   },
+   "SPONGE_WAND": {
+    "capacity": 2000
+   },
+   "REMOTE_CONTROLLER": {
+    "capacity": 1000
+   },
    "ELECTRIC_WIND_STAFF": {
     "capacity": 100,
     "speed": 4
@@ -4941,7 +4964,7 @@
     "capacity": 512,
     "energy": 36,
     "speed": 1,
-    "class": "ElectricIngotFactory"
+    "class": "ElectricGoldRefinery"
    },
    "FORCEFIELD_DOME": {
     "capacity": 24000,
@@ -4949,6 +4972,164 @@
     "speed": 1,
     "class": "GPSTransmitter"
    }
+  },
+  "machineRecipes": {
+   "ElectricGoldRefinery": [
+    {
+     "seconds": 3,
+     "in": [
+      {
+       "sf": "GOLD_DUST",
+       "count": 1
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_4K"
+      }
+     ]
+    },
+    {
+     "seconds": 3,
+     "in": [
+      {
+       "sf": "GOLD_DUST",
+       "count": 2
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_6K"
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "sf": "GOLD_DUST",
+       "count": 3
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_8K"
+      }
+     ]
+    },
+    {
+     "seconds": 4,
+     "in": [
+      {
+       "sf": "GOLD_DUST",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_10K"
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "in": [
+      {
+       "sf": "GOLD_DUST",
+       "count": 5
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_12K"
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "in": [
+      {
+       "sf": "GOLD_DUST",
+       "count": 6
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_14K"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "sf": "GOLD_DUST",
+       "count": 7
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_16K"
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "sf": "GOLD_DUST",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_18K"
+      }
+     ]
+    },
+    {
+     "seconds": 7,
+     "in": [
+      {
+       "sf": "GOLD_DUST",
+       "count": 9
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_20K"
+      }
+     ]
+    },
+    {
+     "seconds": 7,
+     "in": [
+      {
+       "sf": "GOLD_DUST",
+       "count": 10
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_22K"
+      }
+     ]
+    },
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "GOLD_DUST",
+       "count": 11
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_24K"
+      }
+     ]
+    }
+   ]
   }
  }
 }

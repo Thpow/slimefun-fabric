@@ -1,0 +1,15 @@
+package com.slimefun.fabric.mixin;
+
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
+
+@Mixin(AbstractFurnaceBlockEntity.class)
+public interface FurnaceLitAccessor {
+
+    @Accessor("litTimeRemaining")
+    void slimefun$setLitTimeRemaining(int ticks);
+
+    @Accessor("litTotalTime")
+    void slimefun$setLitTotalTime(int ticks);
+}

@@ -83,7 +83,7 @@ public final class SlimefunCommands {
                                             ServerPlayer target = net.minecraft.commands.arguments
                                                     .EntityArgument.getPlayer(c, "player");
                                             com.slimefun.fabric.gps.GpsMenu.openTeleporter(
-                                                    viewer, target.getUUID());
+                                                    viewer, target.getUUID(), null);
                                             return 1;
                                         })))
                         .then(Commands.literal("blockdata")
@@ -151,7 +151,6 @@ public final class SlimefunCommands {
         if (!player.getInventory().add(book)) {
             player.drop(book, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
-        GuideGui.open(player);
         return 1;
     }
 
@@ -187,6 +186,21 @@ public final class SlimefunCommands {
         return 1;
     }
 
+    private static int editDistance(String a, String b) {
+        int[] prev = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) prev[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            int[] cur = new int[b.length() + 1];
+            cur[0] = i;
+            for (int j = 1; j <= b.length(); j++) {
+                cur[j] = Math.min(Math.min(cur[j - 1] + 1, prev[j] + 1),
+                        prev[j - 1] + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1));
+            }
+            prev = cur;
+        }
+        return prev[b.length()];
+    }
+
     private static int give(CommandSourceStack source, String id) {
         ServerPlayer player = serverPlayer(source);
         if (player == null) {
@@ -195,7 +209,21 @@ public final class SlimefunCommands {
 
         String resolved = id.toUpperCase(Locale.ROOT);
         if (SlimefunItems.get(resolved) == null) {
-            player.sendSystemMessage(Component.literal("Unknown Slimefun item: " + id));
+            // fuzzy help: substring matches first, then closest edit distance
+            String needle = resolved;
+            java.util.List<String> all = new java.util.ArrayList<>(SlimefunItems.ids());
+            java.util.List<String> sub = all.stream()
+                    .filter(s -> s.contains(needle) || needle.contains(s))
+                    .sorted(java.util.Comparator.comparingInt(s -> editDistance(s, needle)))
+                    .limit(8).toList();
+            java.util.List<String> sugg = new java.util.ArrayList<>(sub);
+            if (sugg.isEmpty()) {
+                sugg = all.stream()
+                        .sorted(java.util.Comparator.comparingInt(s -> editDistance(s, needle)))
+                        .limit(8).toList();
+            }
+            player.sendSystemMessage(Component.literal("Unknown Slimefun item: " + id
+                    + (sugg.isEmpty() ? "" : " — did you mean: " + String.join(", ", sugg))));
             return 0;
         }
 
@@ -203,6 +231,7 @@ public final class SlimefunCommands {
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
+        player.sendSystemMessage(Component.literal("Gave " + resolved + "."));
         return 1;
     }
 
@@ -384,7 +413,7 @@ public final class SlimefunCommands {
         if (player == null) {
             return 0;
         }
-        com.slimefun.fabric.gps.GpsMenu.openTeleporter(player, player.getUUID());
+        com.slimefun.fabric.gps.GpsMenu.openTeleporter(player, player.getUUID(), null);
         return 1;
     }
 
@@ -540,6 +569,7 @@ public final class SlimefunCommands {
             return 0;
         }
         com.slimefun.fabric.Addons.setEnabled(id, on);
+        com.slimefun.fabric.guide.GuideGui.invalidateCaches();
         source.sendSystemMessage(Component.literal(
                 "Addon '" + id + "' is now " + (on ? "ENABLED" : "DISABLED")
                         + ". Disabled items stay registered — admins can still /sf give them."));

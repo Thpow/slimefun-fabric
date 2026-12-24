@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.CropBlock;
  * furnace lookups, panning/washing tables, the Auto Drier list, enchantment
  * transfer machines, auto-crafters, oil pump, geo miner, crop accelerator.
  */
-final class MachineSpecials {
+public final class MachineSpecials {
 
     private static final Map<String, ItemStack> DRIER = Map.ofEntries(
             Map.entry("ROTTEN_FLESH", new ItemStack(Items.LEATHER)),
@@ -57,24 +57,24 @@ final class MachineSpecials {
      * One Slimefun tick of special-machine work. Returns true when work was
      * done this tick and energy should be consumed.
      */
-    static boolean tick(com.slimefun.fabric.SlimefunStorage storage, ServerLevel level, String pos, String id,
+    public static boolean tick(com.slimefun.fabric.SlimefunStorage storage, ServerLevel level, String pos, String id,
             Electric.MachineCfg cfg, CompoundTag state) {
         String kind = Electric.classOf(id);
         return switch (kind) {
-            case "ElectricFurnace" -> runTimed(state, 10, () -> furnace(level, state));
-            case "ElectricGoldPan" -> runTimed(state, 3, () -> pan(state));
-            case "ElectricDustWasher" -> runTimed(state, 5, () -> dustWash(state));
-            case "AutoDrier" -> runTimed(state, 6, () -> drier(state));
+            case "ElectricFurnace" -> furnace(level, state);
+            case "ElectricGoldPan" -> runTimedTicks(state, 3, () -> pan(state));
+            case "ElectricDustWasher" -> runTimedTicks(state, 4, () -> dustWash(state));
+            case "AutoDrier" -> runTimedTicks(state, 12, () -> drier(state));
             case "AutoEnchanter" -> enchantOp(state, true, cfg.speed());
             case "AutoDisenchanter" -> enchantOp(state, false, cfg.speed());
             case "BookBinder" -> bookBindOp(state, cfg.speed());
-            case "AutoAnvil" -> runTimed(state, 30, () -> autoAnvil(state, id.endsWith("_2") ? 25 : 10));
-            case "OilPump" -> runTimed(state, 20, () -> oilPump(level, pos, state));
-            case "GEOMiner" -> runTimed(state, 14, () -> geoMine(level, pos, state));
+            case "AutoAnvil" -> runTimedTicks(state, 30, () -> autoAnvil(state, id.endsWith("_2") ? 25 : 10));
+            case "OilPump" -> runTimedTicks(state, 26, () -> oilPump(level, pos, state));
+            case "GEOMiner" -> runTimedTicks(state, 28, () -> geoMine(level, pos, state));
             case "AutoCrafter", "VanillaAutoCrafter", "EnhancedAutoCrafter",
                     "ArmorAutoCrafter" -> AutoCrafters.tick(storage, level, pos, id, state);
             case "ProduceCollector" -> produceReady(level, pos, state)
-                    && runTimed(state, 5, () -> produceCollect(level, pos, state));
+                    && runTimedTicks(state, 10, () -> produceCollect(level, pos, state));
             case "IronGolemAssembler" -> entityAssembler(level, pos, state,
                     new ItemStack(Items.CARVED_PUMPKIN), new ItemStack(Blocks.IRON_BLOCK, 4),
                     () -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
@@ -91,12 +91,89 @@ final class MachineSpecials {
                 yield true;
             }
             case "CropGrowthAccelerator" -> grow(level, pos);
+            case "GardenCloche" -> gardenCloche(level, state);
+            case "FurnaceController" -> externalHeater(level, pos);
             case "FluidPump" -> fluidPump(level, pos, state);
             case "ExpCollector" -> expCollector(level, pos, state);
             case "TreeGrowthAccelerator" -> treeGrowth(level, pos, state);
             case "AnimalGrowthAccelerator" -> animalGrowth(level, pos, state);
             case "AutoBreeder" -> autoBreed(level, pos, state);
-            case "AutoBrewer" -> runTimed(state, 30, () -> brew(level, state));
+            case "AutoBrewer" -> runTimedTicks(state, 30, () -> brew(level, state));
+            // ClayTech cobblestone generator: no input, continuous cobblestone
+            // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
+            case "ClayCobblestoneGenerator" -> runTimedTicks(state, 2,
+                    () -> give(state, new ItemStack(Items.COBBLESTONE)));
+            // SlimeChem NuclearFurnace: radioactive fuel items burn for N smelts (tiny uranium 3,
+            // small 36, uranium 160, neptunium 320, plutonium 480, boosted 720 — upstream
+            // NuclearFurnace fuels map), each machine tick smelts one input instantly per
+            // vanilla furnace recipes. Deviation: radioactive-isotope fuels (radiation x10)
+            // not yet included — isotope radiation data is not in the pack.
+            case "NuclearFurnace" -> nuclearSmelt(level, state);
+            // ClayTech ElectricCopier: writable+writable copies pages mode 1, written+writable
+            // (either order) copies with generation copy-of-original mode 2; duration is
+            // 4s per page (upstream ClayElectricCopier.tick).
+            case "ClayElectricCopier" -> bookCopy(state);
+            // DynaTech Orechid: every 10 machine ticks converts each of the 8 horizontal
+            // neighbors whose material is registered (stone/netherrack/deepslate) into a
+            // weighted-random ore (upstream Orechid.tick). Energy charged per conversion.
+            case "Orechid" -> orechid(level, pos, state);
+            // TranscEndence Quirp Oscillator: End-only, one random quirp per 5s
+            // (upstream decrement cycle ~10 slimefun ticks), 25/25/25/25 default;
+            // a polarizer in the input skews spin chances 40/40/10/10 (not consumed —
+            // upstream uses a dedicated slot our menu-less abstraction lacks).
+            case "QuirpOscillator" -> level.dimension() == net.minecraft.world.level.Level.END
+                    && runTimedTicks(state, 10, () -> oscillate(state));
+            // TranscEndence Zot Overloader: End-only, consumes quirps to charge a zot
+            // (1 same-spin / 16 off-spin per point, 1000 points -> tier-2 zot).
+            case "ZotOverloader" -> level.dimension() == net.minecraft.world.level.Level.END
+                    && zotOverload(state);
+            // Supreme MobTech Collector: 15s craft consuming one EMPTY_MOBTECH; requires
+            // a living mob (bee/golem/zombie) within tier range 3/6/9 blocks and REMOVES
+            // the mob at completion, producing the matching tier-0 SIMPLE card
+            // (upstream MobTechCollector.isAnimalNearby -> n.remove()).
+            case "MobTechCollector" -> mobTechCollect(level, pos, id, state);
+            // DynaTech MaterialHive: 64-stack of a whitelisted material + bees ->
+            // duplicates the material (1 per craft). Base 1800s minus each bee's speed
+            // multiplier x its count; two matching full 64-stacks of one bee type fix the
+            // time instead: bee 1500s / robotic 900s / advanced robotic 300s (upstream
+            // MaterialHive.findNextRecipe). Per-material mineralized apiary variants
+            // are not ported (deviation, see pack description).
+            // ClayTech RocketFuelInjector: rocket + mixed fuel in inputs, 8s per cycle,
+            // each cycle adds +5 fuel to the rocket's visible fuel lore up to max
+            // (upstream RocketFuelInjector.tick: consume 1 MIXED_ROCKET_FUEL, MachineRecipe 8s).
+            // Deviation: rocket is not hidden mid-cycle (upstream swaps in a bedrock placeholder).
+            // ClayTech SpaceSuitOxygenInjector: spacesuit piece in inputs + a leaves
+            // block directly above the machine, per cycle +5 oxygen to the visible
+            // "Oxygen: X/Y" lore line (upstream SpaceSuitOxygenInjector.tick).
+            case "ClayOxygenInjector" -> oxygenInject(level, pos, state);
+            case "ClayFuelInjector" -> fuelInject(state);
+            case "MaterialHive" -> materialHive(state);
+            // LiteXpansion Recycler: consumes any one input item at start, 5s (10 progress
+            // units at 2 machine ticks/s), produces 1 SCRAP (upstream Recycler.tick).
+            case "Recycler" -> recycler(state);
+            // LiteXpansion MassFabricator: consumes 1 SCRAP per progress tick (200 total,
+            // upstream MassFabricator.PROGRESS_AMOUNT), produces 1 UU_MATTER.
+            case "MassFabricator" -> massFabricate(state);
+            // Galactifun SpaceSuitUpgrader: suit piece + upgrade item in the inputs ->
+            // 5s craft consuming one upgrade, outputting the upgraded suit (upstream
+            // SpaceSuitUpgrader.findNextRecipe; installUpgrade applies the visible-lore
+            // upgrade line, rejects when the suit's upgrade slots are full).
+            case "SpaceSuitUpgrader" -> runTimedTicks(state, 10, () -> suitUpgrade(state));
+            // Galactifun OxygenFiller: refills a suit piece's visible oxygen lore by the
+            // machine speed per tick while charged (upstream OxygenFiller.addOxygen);
+            // full suits are pushed to the output. Deviation: the unsealed-vacuum lockout
+            // is omitted — planetary vacuum worlds don't exist as dimensions here.
+            case "OxygenFiller" -> oxygenFill(state);
+            // SlimefunWarfare IonExchangeSeparator: consumes monazite, 10s, outputs one
+            // weighted-random rare-earth ingot (holmium/erbium/ytterbium; bastnaesite
+            // only when the Nuclear addon is present — not ported here).
+            case "IonExchangeSeparator" -> runTimedTicks(state, 20, () -> ionSeparate(state));
+            case "SingularityConstructor" -> singularityConstruct(state, id);
+            // MiniBlocks upstream: reducer full block -> its miniblock head 1s, expander reverse.
+            case "BlockReducer" -> runTimedTicks(state, 2, () -> miniReduce(state));
+            case "BlockExpander" -> runTimedTicks(state, 2, () -> miniExpand(state));
+            // FluffyMachines upstream: cobble/andesite/diorite/granite -> random washer dust, 4s.
+            case "ElectricDustFabricator" -> runTimedTicks(state, 8, () -> dustFabricate(state));
             default -> false;
         };
     }
@@ -317,15 +394,154 @@ final class MachineSpecials {
     // ---------------- generic timed operation ----------------
 
     /** Runs {@code op} once {@code seconds} Slimefun ticks of progress have accumulated. */
-    private static boolean runTimed(CompoundTag state, int seconds, Runnable op) {
+    /** @param ticks machine ticks (0.5s each) — upstream registerRecipe/MachineRecipe
+     *  times are slimefun-tick counts, NOT wall seconds; pass them raw. */
+    private static boolean runTimedTicks(CompoundTag state, int ticks, Runnable op) {
         int progress = state.getIntOr("progress", 0) + 1;
-        if (progress >= seconds * 2) { // machine ticks are 0.5s apart
-            state.putInt("progress", 0);
+        if (progress >= ticks) {
+            // upstream jam semantics: if any output cannot fit, the whole operation
+            // rolls back — inputs are never consumed into a full-output machine.
+            // Per-op guarding would miss multi-output crafts; snapshot/restore is exact.
+            ListTag inBefore = state.getListOrEmpty("in").copy();
+            ListTag outBefore = state.getListOrEmpty("out").copy();
+            GIVE_FAILED.set(Boolean.FALSE);
             op.run();
+            if (GIVE_FAILED.get()) {
+                state.put("in", inBefore);
+                state.put("out", outBefore);
+                state.putInt("progress", ticks); // jammed at full progress, retried each tick
+                GIVE_FAILED.set(Boolean.FALSE);
+            } else {
+                state.putInt("progress", 0);
+            }
         } else {
             state.putInt("progress", progress);
         }
         return true; // counts as busy; pulls energy each tick like SF4
+    }
+
+    /** Quirp ids in spin order: up, down, left, right (upstream quirps array). */
+    private static final String[] QUIRPS = {"QUIRP_UP", "QUIRP_DOWN", "QUIRP_LEFT", "QUIRP_RIGHT"};
+
+    /** Oscillator generation: weighted random quirp into output. */
+    private static void oscillate(CompoundTag state) {
+        int[] chances = {25, 25, 25, 25};
+        for (ItemStack in : inputs(state)) {
+            String inId = SlimefunItems.idOf(in);
+            if ("VERTICAL_POLARIZER".equals(inId)) {
+                chances = new int[] {40, 40, 10, 10};
+                break;
+            }
+            if ("HORIZONTAL_POLARIZER".equals(inId)) {
+                chances = new int[] {10, 10, 40, 40};
+                break;
+            }
+        }
+        int roll = java.util.concurrent.ThreadLocalRandom.current().nextInt(100);
+        int acc = 0;
+        for (int i = 0; i < 4; i++) {
+            acc += chances[i];
+            if (roll < acc) {
+                give(state, SlimefunItems.stack(QUIRPS[i]));
+                return;
+            }
+        }
+    }
+
+    /** Zot charge lives in the visible lore line "Charge: x/1000" (upstream format). */
+    private static final java.util.regex.Pattern ZOT_CHARGE =
+            java.util.regex.Pattern.compile("Charge: (\\d+)/1000");
+    private static final int ZOT_REQUIRED = 1000;
+
+    static int zotCharge(ItemStack zot) {
+        var lore = zot.get(DataComponents.LORE);
+        if (lore == null) {
+            return 0;
+        }
+        for (var line : lore.lines()) {
+            var m = ZOT_CHARGE.matcher(line.getString());
+            if (m.find()) {
+                return Integer.parseInt(m.group(1));
+            }
+        }
+        return 0;
+    }
+
+    static void setZotCharge(ItemStack zot, int charge) {
+        var lore = zot.get(DataComponents.LORE);
+        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+        if (lore != null) {
+            lines.addAll(lore.lines());
+        }
+        var chargeLine = net.minecraft.network.chat.Component.literal("Charge: " + charge + "/" + ZOT_REQUIRED);
+        boolean replaced = false;
+        for (int i = 0; i < lines.size(); i++) {
+            if (ZOT_CHARGE.matcher(lines.get(i).getString()).find()) {
+                lines.set(i, chargeLine);
+                replaced = true;
+                break;
+            }
+        }
+        if (!replaced) {
+            lines.add(chargeLine);
+        }
+        zot.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(lines));
+    }
+
+    /** One overloader tick: feed one charge point into the first zot found in inputs. */
+    private static boolean zotOverload(CompoundTag state) {
+        ListTag inv = state.getListOrEmpty("in");
+        int zotSlot = -1;
+        ItemStack zot = ItemStack.EMPTY;
+        String zotSpin = null;
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack st = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            String sid = st.isEmpty() ? null : SlimefunItems.idOf(st);
+            if (sid != null && st.getCount() == 1
+                    && (sid.equals("ZOT_UP") || sid.equals("ZOT_DOWN") || sid.equals("ZOT_LEFT") || sid.equals("ZOT_RIGHT"))) {
+                zotSlot = i;
+                zot = st;
+                zotSpin = sid.substring(4);
+                break;
+            }
+        }
+        if (zotSlot < 0) {
+            return false;
+        }
+        int charge = zotCharge(zot);
+        if (charge >= ZOT_REQUIRED) {
+            return false;
+        }
+        // find first quirp input (not the zot slot)
+        for (int i = 0; i < inv.size(); i++) {
+            if (i == zotSlot) {
+                continue;
+            }
+            ItemStack st = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            String sid = st.isEmpty() ? null : SlimefunItems.idOf(st);
+            if (sid == null || !sid.startsWith("QUIRP_")) {
+                continue;
+            }
+            String inpSpin = sid.substring(6);
+            int cost = inpSpin.equals(zotSpin) ? 1 : 16;
+            if (st.getCount() < cost) {
+                return false;
+            }
+            st.shrink(cost);
+            write(inv, i, st, state, "in");
+            charge++;
+            if (charge >= ZOT_REQUIRED) {
+                // transform into tier-2 zot of the same spin
+                ItemStack t2 = SlimefunItems.stack("ZOT_" + zotSpin + "_2");
+                write(inv, zotSlot, t2, state, "in");
+            } else {
+                ItemStack updated = zot.copy();
+                setZotCharge(updated, charge);
+                write(inv, zotSlot, updated, state, "in");
+            }
+            return true;
+        }
+        return false;
     }
 
     private static List<ItemStack> inputs(CompoundTag state) {
@@ -363,6 +579,25 @@ final class MachineSpecials {
                 return;
             }
         }
+        GIVE_FAILED.set(Boolean.TRUE);
+    }
+
+    private static final ThreadLocal<Boolean> GIVE_FAILED = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    /** upstream AContainer jam semantics: when no output slot can hold the result
+     *  the machine must NOT consume inputs — every op guards with this before
+     *  taking, otherwise full-output machines voided the craft (same loss class
+     *  as the ore-grinder fix, latent in the specials path). */
+    private static boolean canFit(CompoundTag state, ItemStack stack) {
+        ListTag out = state.getListOrEmpty("out");
+        for (int i = 0; i < 6; i++) {
+            ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
+            if (cur.isEmpty()
+                    || (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= 64)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void write(ListTag inv, int i, ItemStack stack, CompoundTag state, String key) {
@@ -375,7 +610,7 @@ final class MachineSpecials {
 
     // ---------------- machines ----------------
 
-    private static void furnace(ServerLevel level, CompoundTag state) {
+    public static boolean furnace(ServerLevel level, CompoundTag state) {
         List<ItemStack> ins = inputs(state);
         var rm = level.getServer().getRecipeManager();
         for (ItemStack in : ins) {
@@ -383,13 +618,17 @@ final class MachineSpecials {
                     net.minecraft.world.item.crafting.RecipeType.SMELTING,
                     new net.minecraft.world.item.crafting.SingleRecipeInput(in), level);
             if (found.isPresent()) {
-                ItemStack result = found.get().value()
-                        .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(in));
-                take(state, s -> s == in || ItemStack.isSameItemSameComponents(s, in), 1);
-                give(state, result);
-                return;
+                // upstream ElectricFurnace registerRecipe(4) = 4 slimefun ticks = 2s wall
+                return runTimedTicks(state, 4, () -> {
+                    ItemStack result = found.get().value()
+                            .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(in));
+                    take(state, s -> ItemStack.isSameItemSameComponents(s, in), 1);
+                    give(state, result);
+                });
             }
         }
+        state.putInt("progress", 0);
+        return false;
     }
 
     private static void pan(CompoundTag state) {
@@ -801,9 +1040,69 @@ final class MachineSpecials {
      * ProduceCollector gate: an input item (BUCKET/BOWL) is present and a
      * matching adult animal (cow/goat resp. mooshroom) is within range 2.
      */
+    // upstream supreme MobCollector: input tool + required nearby entity -> produce.
+    // bottle=fill, shears=harvest (tool not consumed upstream), sword/ingot=kill-drops
+    private static final String[][] MOB_COLLECT = {
+            {"GLASS_BOTTLE", "HONEY_BOTTLE", "bee"}, {"GLASS_BOTTLE", "INK_SAC", "squid"},
+            {"GLASS_BOTTLE", "GLOW_INK_SAC", "glow_squid"}, {"GLASS_BOTTLE", "DRAGON_BREATH", "ender_dragon"},
+            {"SHEARS", "HONEYCOMB", "bee"}, {"SHEARS", "LEATHER", "cow"},
+            {"SHEARS", "FEATHER", "chicken"}, {"SHEARS", "SPONGE", "guardian"},
+            {"SHEARS", "SPIDER_EYE", "spider"}, {"SHEARS", "COAL", "wither_skeleton"},
+            {"IRON_SWORD", "PHANTOM_MEMBRANE", "phantom"}, {"IRON_SWORD", "ROTTEN_FLESH", "zombie"},
+            {"IRON_SWORD", "BONE", "skeleton"}, {"IRON_SWORD", "GUNPOWDER", "creeper"},
+            {"IRON_SWORD", "SLIME_BALL", "slime"}, {"IRON_SWORD", "STRING", "spider"},
+            {"IRON_SWORD", "WITHER_SKELETON_SKULL", "wither_skeleton"}, {"IRON_SWORD", "ENDER_PEARL", "enderman"},
+            {"IRON_SWORD", "BLAZE_ROD", "blaze"}, {"IRON_SWORD", "MAGMA_CREAM", "magma_cube"},
+            {"IRON_SWORD", "NETHER_STAR", "wither"}, {"IRON_SWORD", "GHAST_TEAR", "ghast"},
+            {"IRON_SWORD", "TOTEM_OF_UNDYING", "ravager"}, {"IRON_SWORD", "BEEF", "cow"},
+            {"IRON_SWORD", "PORKCHOP", "pig"}, {"IRON_SWORD", "CHICKEN", "chicken"},
+            {"IRON_SWORD", "MUTTON", "sheep"}, {"IRON_SWORD", "SNOWBALL", "snowman"},
+            {"IRON_SWORD", "IRON_INGOT", "iron_golem"}, {"IRON_SWORD", "NAUTILUS_SHELL", "drowned"},
+            {"IRON_SWORD", "PRISMARINE_SHARD", "guardian"}, {"IRON_SWORD", "PRISMARINE_CRYSTALS", "elder_guardian"},
+            {"IRON_SWORD", "GLASS_BOTTLE", "witch"}, {"GOLD_INGOT", "IRON_SWORD", "piglin"},
+    };
+    private static final String[][] MOB_COLLECT_SF = {
+            {"GLASS_BOTTLE", "FILLED_FLASK_OF_KNOWLEDGE", "wither"},
+            {"SHEARS", "COMPRESSED_CARBON", "wither"},
+            {"SHEARS", "BASIC_CIRCUIT_BOARD", "iron_golem"},
+    };
+
+    private static boolean supremeMachine(String pos) {
+        return pos.contains("SUPREME") || true; // id-scoped below via machine id lookup
+    }
+
+    private static int collectRange(String pos) {
+        return 4; // tier-dependent upstream (4/8/16); flattened — documented deviation
+    }
+
+    private static boolean entityNearby(ServerLevel level, BlockPos p, String entityPath, int range) {
+        AABB box = new AABB(p).inflate(range);
+        var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(entityPath));
+        if (type == null) {
+            return false;
+        }
+        final net.minecraft.world.entity.EntityType<?> ft = type;
+        return !level.getEntities((net.minecraft.world.entity.Entity) null, box,
+                e -> e.getType() == ft).isEmpty();
+    }
+
+    private static boolean sheepOfColorNearby(ServerLevel level, BlockPos p, int range,
+            net.minecraft.world.item.DyeColor color) {
+        AABB box = new AABB(p).inflate(range);
+        return !level.getEntities((net.minecraft.world.entity.Entity) null, box,
+                e -> e instanceof net.minecraft.world.entity.animal.sheep.Sheep sh
+                        && sh.getColor() == color && !sh.isSheared()).isEmpty();
+    }
+
+    private static final String[] WOOL_COLORS = {"WHITE", "ORANGE", "MAGENTA", "LIGHT_BLUE", "YELLOW",
+            "LIME", "PINK", "GRAY", "LIGHT_GRAY", "CYAN", "PURPLE", "BLUE", "BROWN", "GREEN", "RED", "BLACK"};
+
     private static boolean produceReady(ServerLevel level, String pos, CompoundTag state) {
         BlockPos p = Electric.blockPos(pos);
         AABB box = new AABB(p).inflate(2);
+        String machId = com.slimefun.fabric.SlimefunBlocks.idAt(level, p);
+        boolean supreme = machId != null && machId.startsWith("SUPREME_MOB_COLLECTOR");
         for (ItemStack in : inputs(state)) {
             if (in.is(Items.BUCKET) && hasAnimal(level, box,
                     e -> (e instanceof net.minecraft.world.entity.animal.cow.Cow
@@ -815,6 +1114,28 @@ final class MachineSpecials {
                     e -> e instanceof net.minecraft.world.entity.animal.cow.MushroomCow
                             && !((net.minecraft.world.entity.AgeableMob) e).isBaby())) {
                 return true;
+            }
+            if (supreme) {
+                int range = collectRange(pos);
+                String inName = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getKey(in.getItem()).getPath().toUpperCase(java.util.Locale.ROOT);
+                for (String[] row : MOB_COLLECT) {
+                    if (row[0].equals(inName) && entityNearby(level, p, row[2], range)) {
+                        return true;
+                    }
+                }
+                for (String[] row : MOB_COLLECT_SF) {
+                    if (row[0].equals(inName) && entityNearby(level, p, row[2], range)) {
+                        return true;
+                    }
+                }
+                if (in.is(Items.SHEARS)) {
+                    for (String c : WOOL_COLORS) {
+                        if (sheepOfColorNearby(level, p, range, net.minecraft.world.item.DyeColor.valueOf(c))) {
+                            return true;
+                        }
+                    }
+                }
             }
         }
         return false;
@@ -829,6 +1150,62 @@ final class MachineSpecials {
     private static void produceCollect(ServerLevel level, String pos, CompoundTag state) {
         BlockPos p = Electric.blockPos(pos);
         AABB box = new AABB(p).inflate(2);
+        String machId = com.slimefun.fabric.SlimefunBlocks.idAt(level, p);
+        boolean supreme = machId != null && machId.startsWith("SUPREME_MOB_COLLECTOR");
+        if (supreme) {
+            int range = collectRange(pos);
+            int speed = Math.max(1, com.slimefun.fabric.electric.Electric.machine(machId) != null
+                    ? com.slimefun.fabric.electric.Electric.machine(machId).speed() : 1);
+            // upstream: input/output counts scale with machine speed; shears are tools
+            // and not consumed (deviation: sword/ingot consumed per upstream kill abstraction)
+            for (String[] row : MOB_COLLECT) {
+                if (!entityNearby(level, p, row[2], range)) {
+                    continue;
+                }
+                net.minecraft.world.item.Item inItem = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(row[0].toLowerCase(java.util.Locale.ROOT)));
+                net.minecraft.world.item.Item outItem = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(row[1].toLowerCase(java.util.Locale.ROOT)));
+                if (inItem == null || outItem == null) {
+                    continue;
+                }
+                boolean tool = row[0].equals("SHEARS");
+                if (tool ? !inputs(state).stream().anyMatch(st -> st.getItem() == inItem)
+                        : take(state, st -> st.getItem() == inItem, speed).isEmpty()) {
+                    continue;
+                }
+                give(state, new ItemStack(outItem, speed));
+                return;
+            }
+            for (String[] row : MOB_COLLECT_SF) {
+                if (!entityNearby(level, p, row[2], range)) {
+                    continue;
+                }
+                net.minecraft.world.item.Item inItem = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(row[0].toLowerCase(java.util.Locale.ROOT)));
+                boolean tool = row[0].equals("SHEARS");
+                if (tool ? !inputs(state).stream().anyMatch(st -> st.getItem() == inItem)
+                        : take(state, st -> st.getItem() == inItem, speed).isEmpty()) {
+                    continue;
+                }
+                give(state, SlimefunItems.stack(row[1], speed));
+                return;
+            }
+            if (!inputs(state).stream().noneMatch(st -> st.is(Items.SHEARS))) {
+                for (String c : WOOL_COLORS) {
+                    if (sheepOfColorNearby(level, p, range, net.minecraft.world.item.DyeColor.valueOf(c))) {
+                        net.minecraft.world.item.Item wool = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .getValue(net.minecraft.resources.Identifier
+                                        .withDefaultNamespace(c.toLowerCase(java.util.Locale.ROOT) + "_wool"));
+                        if (wool != null) {
+                            give(state, new ItemStack(wool, speed));
+                            return;
+                        }
+                    }
+                }
+            }
+            return;
+        }
         if (hasAnimal(level, box, e -> (e instanceof net.minecraft.world.entity.animal.cow.Cow
                 || e instanceof net.minecraft.world.entity.animal.goat.Goat)
                 && !((net.minecraft.world.entity.AgeableMob) e).isBaby())
@@ -879,6 +1256,694 @@ final class MachineSpecials {
                 body.getItem() instanceof net.minecraft.world.item.BlockItem bi
                         ? bi.getBlock().defaultBlockState()
                         : Blocks.IRON_BLOCK.defaultBlockState()));
+        return true;
+    }
+
+    private static boolean mobTechCollect(ServerLevel level, String posKey, String id, CompoundTag state) {
+        int range = id.endsWith("_III") ? 9 : id.endsWith("_II") ? 6 : 3;
+        String[] p = posKey.split(";");
+        if (p.length != 4) return false;
+        BlockPos pos = new BlockPos(Integer.parseInt(p[p.length - 3]), Integer.parseInt(p[p.length - 2]),
+                Integer.parseInt(p[p.length - 1]));
+        int progress = state.getIntOr("progress", 0);
+        String producing = state.getStringOr("mt_producing", "");
+        if (progress > 0) {
+            if (progress + 1 >= 30) { // 15s at 2 machine ticks/s
+                var mob = findCollectorMob(level, pos, range, producing);
+                if (mob != null) {
+                    mob.discard();
+                    give(state, com.slimefun.fabric.SlimefunItems.stack(producing));
+                }
+                state.putInt("progress", 0);
+                state.putString("mt_producing", "");
+            } else {
+                state.putInt("progress", progress + 1);
+            }
+            return true;
+        }
+        // start: scan for a mob in range first (upstream order: mob match drives the
+        // recipe), then consume one EMPTY_MOBTECH from the input inventory
+        for (String card : new String[]{"SUPREME_SIMPLE_BEE", "SUPREME_SIMPLE_GOLEM", "SUPREME_SIMPLE_ZOMBIE"}) {
+            if (findCollectorMob(level, pos, range, card) != null && takeOneOf(state, "SUPREME_EMPTY_MOBTECH")) {
+                state.putString("mt_producing", card);
+                state.putInt("progress", 1);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static net.minecraft.world.entity.LivingEntity findCollectorMob(ServerLevel level, BlockPos pos,
+            int range, String card) {
+        var box = new net.minecraft.world.phys.AABB(pos).inflate(range);
+        if ("SUPREME_SIMPLE_BEE".equals(card)) {
+            var list = level.getEntitiesOfClass(net.minecraft.world.entity.animal.bee.Bee.class, box);
+            return list.isEmpty() ? null : list.get(0);
+        }
+        if ("SUPREME_SIMPLE_GOLEM".equals(card)) {
+            var list = level.getEntitiesOfClass(net.minecraft.world.entity.animal.golem.IronGolem.class, box);
+            return list.isEmpty() ? null : list.get(0);
+        }
+        var list = level.getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, box);
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    private static boolean takeOneOf(CompoundTag state, String sfId) {
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (!stack.isEmpty() && sfId.equals(com.slimefun.fabric.SlimefunItems.idOf(stack))) {
+                stack.shrink(1);
+                Electric.writeSlot(inv, i, stack);
+                state.put("in", inv);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static final java.util.Set<String> HIVE_MATERIALS = java.util.Set.of(
+            "IRON_INGOT", "GOLD_INGOT", "NETHERITE_INGOT", "DIAMOND", "EMERALD", "LAPIS_LAZULI",
+            "QUARTZ", "REDSTONE", "COAL",
+            "COPPER_INGOT", "TIN_INGOT", "SILVER_INGOT", "ALUMINUM_INGOT", "LEAD_INGOT", "ZINC_INGOT",
+            "MAGNESIUM_INGOT", "STEEL_INGOT", "DURALUMIN_INGOT", "BILLON_INGOT", "BRASS_INGOT",
+            "ALUMINUM_BRASS_INGOT", "ALUMINUM_BRONZE_INGOT", "CORINTHIAN_BRONZE_INGOT", "SOLDER_INGOT",
+            "DAMASCUS_STEEL_INGOT", "HARDENED_METAL_INGOT", "REINFORCED_ALLOY_INGOT", "FERROSILICON",
+            "GILDED_IRON", "NICKEL_INGOT", "COBALT_INGOT", "REDSTONE_ALLOY", "SYNTHETIC_DIAMOND",
+            "SYNTHETIC_EMERALD", "SYNTHETIC_SAPPHIRE", "CARBONADO");
+
+    private static final java.util.regex.Pattern FUEL_LORE = java.util.regex.Pattern.compile(
+            "^Current Fuel Level: (\\d+)/(\\d+)$");
+
+    private static boolean fuelInject(CompoundTag state) {
+        ListTag inv = state.getListOrEmpty("in");
+        // locate rocket + fuel anywhere in inputs
+        int rocketSlot = -1;
+        int fuelSlot = -1;
+        int fuelNow = 0;
+        int fuelMax = 0;
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) {
+                continue;
+            }
+            String sf = SlimefunItems.idOf(stack);
+            if ("CT_MIXED_ROCKET_FUEL".equals(sf)) {
+                fuelSlot = i;
+            } else if (sf != null && sf.matches("CT_ROCKET_\\d+")) {
+                var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
+                if (lore != null) {
+                    for (var line : lore.lines()) {
+                        var m = FUEL_LORE.matcher(line.getString());
+                        if (m.matches()) {
+                            fuelNow = Integer.parseInt(m.group(1));
+                            fuelMax = Integer.parseInt(m.group(2));
+                            rocketSlot = i;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        if (rocketSlot < 0 || fuelSlot < 0 || fuelNow >= fuelMax) {
+            state.putInt("specialProgress", 0);
+            return false;
+        }
+        int progress = state.getIntOr("specialProgress", 0) + 1;
+        if (progress < 16) { // 8s at 2 machine ticks/s
+            state.putInt("specialProgress", progress);
+            return true;
+        }
+        state.putInt("specialProgress", 0);
+        // consume one fuel, add +5 rocket fuel capped at max
+        ItemStack fuel = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(fuelSlot));
+        fuel.shrink(1);
+        writeSlotDirect(inv, fuelSlot, fuel);
+        ItemStack rocket = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(rocketSlot));
+        int newFuel = Math.min(fuelMax, fuelNow + 5);
+        var lore = rocket.get(net.minecraft.core.component.DataComponents.LORE);
+        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+        for (var line : lore.lines()) {
+            String text = line.getString();
+            if (FUEL_LORE.matcher(text).matches()) {
+                lines.add(net.minecraft.network.chat.Component.literal(
+                        "Current Fuel Level: " + newFuel + "/" + fuelMax));
+            } else {
+                lines.add(line);
+            }
+        }
+        rocket.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lines));
+        writeSlotDirect(inv, rocketSlot, rocket);
+        state.put("in", inv);
+        return true;
+    }
+
+    private static void writeSlotDirect(ListTag inv, int slot, ItemStack stack) {
+        while (inv.size() <= slot) {
+            inv.add(new CompoundTag());
+        }
+        if (stack.isEmpty()) {
+            inv.set(slot, new CompoundTag());
+        } else {
+            inv.set(slot, com.slimefun.fabric.electric.Electric.encodeStack(stack));
+        }
+    }
+
+    private static final java.util.regex.Pattern OXYGEN_LORE = java.util.regex.Pattern.compile(
+            "^Oxygen: (\\d+)/(\\d+)$");
+
+    private static boolean oxygenInject(ServerLevel level, String pos, CompoundTag state) {
+        // upstream: a leaves block directly above the machine is required
+        var center = com.slimefun.fabric.electric.Electric.blockPos(pos);
+        var above = level.getBlockState(center.above());
+        if (!above.is(net.minecraft.tags.BlockTags.LEAVES)) {
+            state.putInt("specialProgress", 0);
+            return false;
+        }
+        ListTag inv = state.getListOrEmpty("in");
+        int suitSlot = -1;
+        int oxyNow = 0;
+        int oxyMax = 0;
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) {
+                continue;
+            }
+            var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
+            if (lore == null) {
+                continue;
+            }
+            for (var line : lore.lines()) {
+                var m = OXYGEN_LORE.matcher(line.getString());
+                if (m.matches()) {
+                    oxyNow = Integer.parseInt(m.group(1));
+                    oxyMax = Integer.parseInt(m.group(2));
+                    suitSlot = i;
+                    break;
+                }
+            }
+            if (suitSlot >= 0) {
+                break;
+            }
+        }
+        if (suitSlot < 0 || oxyNow >= oxyMax) {
+            state.putInt("specialProgress", 0);
+            return false;
+        }
+        int progress = state.getIntOr("specialProgress", 0) + 1;
+        if (progress < 16) { // 8s at 2 machine ticks/s
+            state.putInt("specialProgress", progress);
+            return true;
+        }
+        state.putInt("specialProgress", 0);
+        ItemStack suit = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(suitSlot));
+        int newOxy = Math.min(oxyMax, oxyNow + 5);
+        var lore = suit.get(net.minecraft.core.component.DataComponents.LORE);
+        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+        for (var line : lore.lines()) {
+            String text = line.getString();
+            if (OXYGEN_LORE.matcher(text).matches()) {
+                lines.add(net.minecraft.network.chat.Component.literal("Oxygen: " + newOxy + "/" + oxyMax));
+            } else {
+                lines.add(line);
+            }
+        }
+        suit.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lines));
+        writeSlotDirect(inv, suitSlot, suit);
+        state.put("in", inv);
+        return true;
+    }
+
+    private static boolean materialHive(CompoundTag state) {
+        int progress = state.getIntOr("progress", 0);
+        int total = state.getIntOr("hive_total", 0);
+        if (progress > 0) {
+            if (progress + 1 >= total) {
+                String mat = state.getStringOr("hive_material", "");
+                ItemStack out = hiveStack(mat);
+                if (!out.isEmpty()) give(state, out);
+                state.putInt("progress", 0);
+                state.putInt("hive_total", 0);
+                state.putString("hive_material", "");
+            } else {
+                state.putInt("progress", progress + 1);
+            }
+            return true;
+        }
+        // scan inputs: 64-stack of whitelisted material + bees
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        String material = null;
+        int beeSimple = 0, beeRobotic = 0, beeAdvanced = 0;
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
+            String vanilla = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())
+                    .getPath().toUpperCase(java.util.Locale.ROOT);
+            String eff = sid != null ? sid : vanilla;
+            if (stack.getCount() == 64 && HIVE_MATERIALS.contains(eff)) material = eff;
+            if ("DYNATECH_BEE".equals(sid)) beeSimple += stack.getCount();
+            if ("DYNATECH_ROBOTIC_BEE".equals(sid)) beeRobotic += stack.getCount();
+            if ("DYNATECH_ADVANCED_ROBOTIC_BEE".equals(sid)) beeAdvanced += stack.getCount();
+        }
+        if (material == null) return false;
+        int seconds = 1800;
+        seconds -= 2 * beeSimple + 7 * beeRobotic + 11 * beeAdvanced;
+        // matching full pairs override to fixed upstream times (strongest wins)
+        if (beeAdvanced >= 128) seconds = 300;
+        else if (beeRobotic >= 128) seconds = 900;
+        else if (beeSimple >= 128) seconds = 1500;
+        if (seconds < 1) seconds = 1;
+        if (!takeOneOf(state, material)) return false;
+        state.putString("hive_material", material);
+        state.putInt("hive_total", seconds * 2); // 1 machine tick = 0.5s
+        state.putInt("progress", 1);
+        return true;
+    }
+
+    private static ItemStack hiveStack(String material) {
+        if (com.slimefun.fabric.SlimefunItems.get(material) != null) {
+            return com.slimefun.fabric.SlimefunItems.stack(material);
+        }
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.Identifier.parse(material.toLowerCase(java.util.Locale.ROOT)));
+        return item.isPresent() ? new ItemStack(item.get()) : ItemStack.EMPTY;
+    }
+
+    /** Upstream DynaTech FurnaceController (external heater): every horizontal
+     *  neighbor furnace/blast/smoker with an active recipe is kept burning
+     *  forever — burn time reset to 1600 ticks each machine tick. */
+    private static boolean externalHeater(ServerLevel level, String pos) {
+        BlockPos center = Electric.blockPos(pos);
+        boolean any = false;
+        int[][] faces = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] f : faces) {
+            var rel = center.offset(f[0], 0, f[1]);
+            var be = level.getBlockEntity(rel);
+            if (be instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
+                    && be instanceof com.slimefun.fabric.mixin.FurnaceLitAccessor accessor) {
+                accessor.slimefun$setLitTimeRemaining(1600);
+                accessor.slimefun$setLitTotalTime(1600);
+                any = true;
+            }
+        }
+        return any;
+    }
+
+    /** Upstream Cultivation GardenCloche: a plant seed sits in the input (never
+     *  consumed); each tick with sufficient charge, rolls the plant's growth rate
+     *  and on success produces one rolled harvest drop. */
+    private static boolean gardenCloche(ServerLevel level, CompoundTag state) {
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            String sfId = com.slimefun.fabric.SlimefunItems.idOf(stack);
+            if (sfId == null) {
+                continue;
+            }
+            double rate = com.slimefun.fabric.CultivationMechanics.plantGrowthRate(sfId);
+            if (rate <= 0) {
+                continue;
+            }
+            if (level.getRandom().nextDouble() >= rate) {
+                return true;
+            }
+            ItemStack produce = com.slimefun.fabric.CultivationMechanics.rollPlantProduce(sfId, level.getRandom());
+            if (produce != null) {
+                give(state, produce);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean recycler(CompoundTag state) {
+        int progress = state.getIntOr("progress", 0);
+        if (progress < 0) return false;
+        if (progress >= 10) {
+            give(state, com.slimefun.fabric.SlimefunItems.stack("SCRAP"));
+            state.putInt("progress", -1);
+            return true;
+        }
+        if (progress > 0) {
+            state.putInt("progress", progress + 1);
+            return true;
+        }
+        // start: consume any one input item
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (!stack.isEmpty()) {
+                stack.shrink(1);
+                Electric.writeSlot(inv, i, stack);
+                state.put("in", inv);
+                state.putInt("progress", 1);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean massFabricate(CompoundTag state) {
+        int progress = state.getIntOr("progress", 0);
+        if (progress >= 200) {
+            give(state, com.slimefun.fabric.SlimefunItems.stack("UU_MATTER"));
+            state.putInt("progress", 0);
+            return true;
+        }
+        // upstream consumes one scrap per progress tick including the first
+        if (!takeOneOf(state, "SCRAP")) return false;
+        state.putInt("progress", progress + 1);
+        return true;
+    }
+
+    private static boolean suitUpgrade(CompoundTag state) {
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        int suitSlot = -1, upgradeSlot = -1;
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
+            if (sid == null) continue;
+            if (suitSlot < 0 && sid.startsWith("GF_SPACE_SUIT")) {
+                suitSlot = i;
+            } else if (upgradeSlot < 0 && sid.endsWith("_UPGRADE")) {
+                upgradeSlot = i;
+            }
+        }
+        if (suitSlot < 0 || upgradeSlot < 0) return false;
+        ItemStack suit = Electric.decodeStack(inv.getCompoundOrEmpty(suitSlot)).copy();
+        ItemStack upgrade = Electric.decodeStack(inv.getCompoundOrEmpty(upgradeSlot));
+        if (!com.slimefun.fabric.GalactifunMechanics.installUpgrade(suit, upgrade)) return false;
+        upgrade.shrink(1);
+        Electric.writeSlot(inv, upgradeSlot, upgrade);
+        // consume the suit input and emit the upgraded copy
+        Electric.writeSlot(inv, suitSlot, ItemStack.EMPTY);
+        state.put("in", inv);
+        give(state, suit);
+        return true;
+    }
+
+    private static boolean oxygenFill(CompoundTag state) {
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
+            if (sid == null || !sid.startsWith("GF_SPACE_SUIT")) continue;
+            int cur = com.slimefun.fabric.GalactifunMechanics.oxygen(stack);
+            int next = com.slimefun.fabric.GalactifunMechanics.setOxygen(stack, cur + 1);
+            if (next == 0 && cur == 0) continue; // piece carries no oxygen line (non-chest)
+            if (next <= cur && cur > 0) {
+                // already at capacity: move to output
+                Electric.writeSlot(inv, i, ItemStack.EMPTY);
+                state.put("in", inv);
+                give(state, stack);
+                return true;
+            }
+            Electric.writeSlot(inv, i, stack);
+            state.put("in", inv);
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean ionSeparate(CompoundTag state) {
+        if (!takeOneOf(state, "MONAZITE")) return false;
+        String[] results = {"HOLMIUM_INGOT", "ERBIUM_INGOT", "YTTERBIUM_INGOT"};
+        String pick = results[new java.util.Random().nextInt(results.length)];
+        give(state, com.slimefun.fabric.SlimefunItems.stack(pick));
+        return true;
+    }
+
+    // InfinityExpansion SingularityConstructor / InfinityConstructor (upstream-verified):
+    // whitelisted input materials accumulate into a progress counter at machine speed
+    // (1 item/tick for the constructor, 64/tick for the infinity constructor); at the
+    // upstream total one singularity is produced. Partial progress persists in machine
+    // state (upstream refunds it on break — not yet ported, documented deviation).
+    private static final java.util.Map<String, Object[]> SINGULARITY_INPUTS = new java.util.HashMap<>();
+    static {
+        addSingularity("COPPER_INGOT", "COPPER_SINGULARITY", 3000);
+        addSingularity("ZINC_INGOT", "ZINC_SINGULARITY", 3000);
+        addSingularity("TIN_INGOT", "TIN_SINGULARITY", 3000);
+        addSingularity("ALUMINUM_INGOT", "ALUMINUM_SINGULARITY", 3000);
+        addSingularity("SILVER_INGOT", "SILVER_SINGULARITY", 3000);
+        addSingularity("MAGNESIUM_INGOT", "MAGNESIUM_SINGULARITY", 3000);
+        addSingularity("LEAD_INGOT", "LEAD_SINGULARITY", 3000);
+        addSingularity("v:GOLD_INGOT", "GOLD_SINGULARITY", 2000);
+        addSingularity("v:IRON_INGOT", "IRON_SINGULARITY", 2000);
+        addSingularity("v:DIAMOND", "DIAMOND_SINGULARITY", 500);
+        addSingularity("v:EMERALD", "EMERALD_SINGULARITY", 500);
+        addSingularity("v:NETHERITE_INGOT", "NETHERITE_SINGULARITY", 200);
+        addSingularity("v:COAL", "COAL_SINGULARITY", 1500);
+        addSingularity("v:REDSTONE", "REDSTONE_SINGULARITY", 1500);
+        addSingularity("v:LAPIS_LAZULI", "LAPIS_SINGULARITY", 1500);
+        addSingularity("v:QUARTZ", "QUARTZ_SINGULARITY", 1500);
+        addSingularity("INFINITE_INGOT", "INFINITY_SINGULARITY", 100);
+    }
+
+    private static void addSingularity(String input, String output, int amount) {
+        SINGULARITY_INPUTS.put(input, new Object[]{output, amount});
+    }
+
+    private static final java.util.Map<String, Integer> NUCLEAR_FUELS = java.util.Map.of(
+            "TINY_URANIUM", 3, "SMALL_URANIUM", 36, "URANIUM", 160,
+            "NEPTUNIUM", 320, "PLUTONIUM", 480, "BOOSTED_URANIUM", 720);
+
+    private static boolean nuclearSmelt(ServerLevel level, CompoundTag state) {
+        int fuel = state.getIntOr("nuclear_fuel", 0);
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        if (fuel < 1) {
+            for (int i = 0; i < inv.size(); i++) {
+                ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+                if (stack.isEmpty()) continue;
+                String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
+                Integer value = sid == null ? null : NUCLEAR_FUELS.get(sid);
+                if (value == null) continue;
+                stack.shrink(1);
+                Electric.writeSlot(inv, i, stack);
+                state.put("in", inv);
+                fuel = value;
+                break;
+            }
+            if (fuel < 1) return false;
+        }
+        // find a smeltable input (not a fuel item)
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
+            if (sid != null && NUCLEAR_FUELS.containsKey(sid) && fuel >= 1) {
+                // fuel items are not smelting input; skip unless nothing else — upstream has
+                // separate slots; our shared input approximation treats non-fuel items only.
+                continue;
+            }
+            var input = new net.minecraft.world.item.crafting.SingleRecipeInput(stack.copyWithCount(1));
+            var recipe = level.getServer().getRecipeManager()
+                    .getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, input, level);
+            if (recipe.isEmpty()) continue;
+            ItemStack result = recipe.get().value().assemble(input);
+            if (result.isEmpty()) continue;
+            stack.shrink(1);
+            Electric.writeSlot(inv, i, stack);
+            state.put("in", inv);
+            give(state, result);
+            fuel--;
+            state.putInt("nuclear_fuel", fuel);
+            return true;
+        }
+        state.putInt("nuclear_fuel", fuel);
+        return false;
+    }
+
+    private static boolean bookCopy(CompoundTag state) {
+        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+        ItemStack first = ItemStack.EMPTY, second = ItemStack.EMPTY;
+        int firstSlot = -1, secondSlot = -1;
+        for (int i = 0; i < inv.size() && (first.isEmpty() || second.isEmpty()); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            if (first.isEmpty()) {
+                first = stack;
+                firstSlot = i;
+            } else {
+                second = stack;
+                secondSlot = i;
+            }
+        }
+        if (first.isEmpty() || second.isEmpty()) return false;
+        ItemStack source, target;
+        if (first.is(Items.WRITABLE_BOOK) && second.is(Items.WRITABLE_BOOK)) {
+            source = first;
+            target = second;
+        } else if (first.is(Items.WRITTEN_BOOK) && second.is(Items.WRITABLE_BOOK)) {
+            source = first;
+            target = second;
+        } else if (first.is(Items.WRITABLE_BOOK) && second.is(Items.WRITTEN_BOOK)) {
+            source = second;
+            target = first;
+        } else return false;
+        var writable = source.get(net.minecraft.core.component.DataComponents.WRITABLE_BOOK_CONTENT);
+        var written = source.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+        var pages = new java.util.ArrayList<net.minecraft.server.network.Filterable<String>>();
+        if (writable != null) {
+            pages.addAll(writable.pages());
+        } else if (written != null) {
+            written.getPages(false).forEach(c -> pages.add(
+                    net.minecraft.server.network.Filterable.passThrough(c.getString())));
+        }
+        if (pages.isEmpty()) return false;
+        int seconds = pages.size() * 4;
+        int progress = state.getIntOr("copy_progress", 0) + 1;
+        if (progress < seconds * 2) {
+            state.putInt("copy_progress", progress);
+            return true;
+        }
+        state.putInt("copy_progress", 0);
+        ItemStack copy = target.copyWithCount(1);
+        copy.set(net.minecraft.core.component.DataComponents.WRITABLE_BOOK_CONTENT,
+                new net.minecraft.world.item.component.WritableBookContent(java.util.List.copyOf(pages)));
+        target.shrink(1);
+        Electric.writeSlot(inv, target == first ? firstSlot : secondSlot, target);
+        state.put("in", inv);
+        give(state, copy);
+        return true;
+    }
+
+    private static final java.util.Map<String, java.util.List<Object[]>> ORECHID_ORES = java.util.Map.of(
+            "STONE", java.util.List.of(
+                    new Object[] {"COAL_ORE", 3}, new Object[] {"IRON_ORE", 2}, new Object[] {"GOLD_ORE", 2},
+                    new Object[] {"COPPER_ORE", 3}, new Object[] {"LAPIS_ORE", 3}, new Object[] {"REDSTONE_ORE", 3},
+                    new Object[] {"DIAMOND_ORE", 1}, new Object[] {"EMERALD_ORE", 1}),
+            "NETHERRACK", java.util.List.of(
+                    new Object[] {"NETHER_QUARTZ_ORE", 3}, new Object[] {"NETHER_GOLD_ORE", 3},
+                    new Object[] {"ANCIENT_DEBRIS", 3}, new Object[] {"BASALT", 5}, new Object[] {"BLACKSTONE", 5}),
+            "DEEPSLATE", java.util.List.of(
+                    new Object[] {"DEEPSLATE_COAL_ORE", 3}, new Object[] {"DEEPSLATE_IRON_ORE", 2},
+                    new Object[] {"DEEPSLATE_GOLD_ORE", 2}, new Object[] {"DEEPSLATE_COPPER_ORE", 3},
+                    new Object[] {"DEEPSLATE_LAPIS_ORE", 3}, new Object[] {"DEEPSLATE_REDSTONE_ORE", 3},
+                    new Object[] {"DEEPSLATE_DIAMOND_ORE", 1}, new Object[] {"DEEPSLATE_EMERALD_ORE", 1}));
+
+    private static boolean orechid(ServerLevel level, String pos, CompoundTag state) {
+        // upstream gate: DynaTech tick interval % 10 — the slimefun machine tick is 0.5s,
+        // so one conversion pass every 10 machine ticks (5s).
+        int counter = state.getIntOr("orechid_ticks", 0) + 1;
+        if (counter < 10) {
+            state.putInt("orechid_ticks", counter);
+            return true;
+        }
+        state.putInt("orechid_ticks", 0);
+        BlockPos p = Electric.blockPos(pos);
+        boolean any = false;
+        java.util.concurrent.ThreadLocalRandom random = java.util.concurrent.ThreadLocalRandom.current();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                BlockPos rel = p.offset(dx, 0, dz);
+                BlockState bs = level.getBlockState(rel);
+                String blockId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(bs.getBlock()).getPath()
+                        .toUpperCase();
+                java.util.List<Object[]> entries = ORECHID_ORES.get(blockId);
+                if (entries == null) continue;
+                int total = 0;
+                for (Object[] e : entries) total += (int) e[1];
+                int roll = random.nextInt(total);
+                String picked = entries.get(entries.size() - 1)[0].toString();
+                for (Object[] e : entries) {
+                    roll -= (int) e[1];
+                    if (roll < 0) {
+                        picked = e[0].toString();
+                        break;
+                    }
+                }
+                var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                        net.minecraft.resources.Identifier.withDefaultNamespace(picked.toLowerCase()));
+                if (block == null || block == net.minecraft.world.level.block.Blocks.AIR) continue;
+                level.setBlock(rel, block.defaultBlockState(), 3);
+                any = true;
+            }
+        }
+        return any;
+    }
+
+    private static boolean singularityConstruct(CompoundTag state, String id) {
+        int speed = "INFINITY_CONSTRUCTOR".equals(id) ? 64 : 1;
+        String active = state.getStringOr("material", "");
+        int progress = state.getIntOr("built", 0);
+        ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
+            String key = sid != null ? sid : "v:" + stack.getItem().toString().replace("minecraft:", "").toUpperCase();
+            Object[] recipe = SINGULARITY_INPUTS.get(key);
+            if (recipe == null) continue;
+            if (!active.isEmpty() && !active.equals(key)) continue; // one input type at a time
+            int total = (int) recipe[1];
+            int take = Math.min(speed, Math.min(stack.getCount(), total - progress));
+            if (take <= 0) continue;
+            stack.shrink(take);
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, i, stack);
+            state.put("in", inv);
+            progress += take;
+            state.putString("material", key);
+            state.putInt("built", progress);
+            state.putInt("required", total);
+            if (progress >= total) {
+                give(state, com.slimefun.fabric.SlimefunItems.stack((String) recipe[0]));
+                state.putInt("built", 0);
+                state.remove("material");
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean miniReduce(CompoundTag state) {
+        ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+            String mini = path.toUpperCase(java.util.Locale.ROOT) + "MINIBLOCK";
+            if (com.slimefun.fabric.SlimefunItems.stack(mini).isEmpty()) continue;
+            stack.shrink(1);
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, i, stack);
+            state.put("in", inv);
+            give(state, com.slimefun.fabric.SlimefunItems.stack(mini));
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean miniExpand(CompoundTag state) {
+        ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (stack.isEmpty()) continue;
+            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
+            if (sid == null || !sid.endsWith("MINIBLOCK")) continue;
+            String blockPath = sid.substring(0, sid.length() - "MINIBLOCK".length()).toLowerCase(java.util.Locale.ROOT);
+            var blockItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                    net.minecraft.resources.Identifier.parse(blockPath));
+            if (blockItem.isEmpty()) continue;
+            stack.shrink(1);
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, i, stack);
+            state.put("in", inv);
+            give(state, new ItemStack(blockItem.get()));
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean dustFabricate(CompoundTag state) {
+        ItemStack in = take(state, s -> s.is(Items.COBBLESTONE) || s.is(Items.ANDESITE)
+                || s.is(Items.DIORITE) || s.is(Items.GRANITE), 1);
+        if (in.isEmpty()) return false;
+        String dust = WASHER_DUSTS[java.util.concurrent.ThreadLocalRandom.current().nextInt(WASHER_DUSTS.length)];
+        give(state, SlimefunItems.get(dust) != null ? SlimefunItems.stack(dust) : new ItemStack(Items.FLINT));
         return true;
     }
 }

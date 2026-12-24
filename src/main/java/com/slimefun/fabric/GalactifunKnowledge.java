@@ -63,16 +63,28 @@ public final class GalactifunKnowledge {
         SCANS.put(scanKey, System.currentTimeMillis() + SCAN_MILLIS);
     }
 
-    /** Upstream Observatory: scan a distant world within 0.25 system-distance,
-     *  skipping worlds already ADVANCED. In this port the selector offers every
-     *  planet except the current one (upstream distance units are galaxy-specific;
-     *  documented deviation) — the scan itself matches upstream exactly. */
+    /** Kilometers per light year, matching upstream Util.KM_PER_LY. */
+    private static final double KM_PER_LY = 9.461e12;
+
+    /** Upstream Observatory: the selector skips worlds already at ADVANCED
+     *  knowledge and only offers planetary worlds within 0.25 light-years of the
+     *  current one (upstream Orbit distances are normalized to light-years; our
+     *  orbit chain stores kilometers, converted here). The scan itself matches
+     *  upstream exactly: 30 real minutes to BASIC knowledge. */
     public static void observe(ServerPlayer player, GalactifunSpace.Planet current) {
         net.minecraft.world.SimpleContainer icons = new net.minecraft.world.SimpleContainer(27);
         List<GalactifunSpace.Planet> entries = new ArrayList<>();
         int slot = 0;
+        long now = System.currentTimeMillis();
         for (GalactifunSpace.Planet planet : GalactifunSpace.PLANETS) {
             if (planet.id().equals(current.id()) || planet.id().equals("earth")) {
+                continue;
+            }
+            if ("ADVANCED".equals(levelOf(player.getUUID(), planet.id()))) {
+                continue;
+            }
+            double distanceLy = GalactifunSpace.distanceBetween(current, planet, now) / KM_PER_LY;
+            if (distanceLy > 0.25) {
                 continue;
             }
             entries.add(planet);
@@ -110,7 +122,7 @@ public final class GalactifunKnowledge {
                         }
                         super.clicked(slotId, button, type, clicker);
                     }
-                }, Component.literal("Observe Planet")));
+                }, com.slimefun.fabric.ComputerGui.windowTitle("Observe Planet", "guide", 3)));
     }
 
     /** Server tick: complete due scans. Package-visible for tests. */

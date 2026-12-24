@@ -122,14 +122,14 @@ public final class TinkerSmelteryMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return true;
+        return com.slimefun.fabric.MenuDistance.stillValid(container.key, player);
     }
 
     public static void open(Player player, String posKey, String title) {
         SmelteryContainer container = new SmelteryContainer(posKey, player);
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
                 (syncId, inv, p) -> new TinkerSmelteryMenu(syncId, inv, container),
-                Component.literal(title)));
+                com.slimefun.fabric.ComputerGui.windowTitle(title, "furnace")));
     }
 
     /** Upstream onBreak: input/output/cast/cast-store drop; tank contents are lost. */
@@ -211,6 +211,16 @@ public final class TinkerSmelteryMenu extends AbstractContainerMenu {
         private final SlimefunStorage storage;
         private final ItemStack border;
 
+        private static ItemStack chromeDeco(int slot) {
+            if (slot == 4) {
+                return com.slimefun.fabric.ComputerGui.titleChip("Tinker Smeltery");
+            }
+            int col = slot % 9;
+            boolean edge = slot < 9 || slot >= 45 || col == 0 || col == 8;
+            return edge ? com.slimefun.fabric.ComputerGui.bezel()
+                    : com.slimefun.fabric.ComputerGui.screen();
+        }
+
         SmelteryContainer(String key, Player player) {
             this.key = key;
             this.storage = SlimefunStorage.get(player.level().getServer());
@@ -219,6 +229,24 @@ public final class TinkerSmelteryMenu extends AbstractContainerMenu {
 
         private CompoundTag state() {
             return storage.machineState(key);
+        }
+
+        // broadcastChanges queries every slot every tick per open menu; rebuilding the
+        // info stacks each time was the dominant menu CPU cost (jstack-verified).
+        private int infoFingerprint = Integer.MIN_VALUE;
+        private ItemStack cachedLava = ItemStack.EMPTY;
+        private ItemStack cachedMetal = ItemStack.EMPTY;
+        private ItemStack cachedPurge = ItemStack.EMPTY;
+
+        private int fingerprint() {
+            CompoundTag state = state();
+            int lava = TinkerSmeltery.lava(state);
+            Map<String, Integer> metals = TinkerSmeltery.metals(state);
+            int h = lava * 31 + TinkerSmeltery.metalTotal(metals);
+            for (var e : metals.entrySet()) {
+                h = h * 31 + e.getKey().hashCode() + e.getValue();
+            }
+            return h;
         }
 
         private static ItemStack named(net.minecraft.world.item.Item item, String name) {
@@ -255,15 +283,26 @@ public final class TinkerSmelteryMenu extends AbstractContainerMenu {
             if (slotKey != null) {
                 return Electric.decodeStack(state().getCompoundOrEmpty(slotKey));
             }
+            if (slot == LAVA_INFO || slot == METAL_INFO || slot == PURGE_BUTTON) {
+                int fp = fingerprint();
+                if (fp != infoFingerprint) {
+                    infoFingerprint = fp;
+                    cachedLava = lavaInfo();
+                    cachedMetal = metalInfo();
+                    cachedPurge = named(Items.LAVA_BUCKET, "Purge Tank",
+                            List.of(text("Left click: remove the first metal", 0xaaaaaa),
+                                    text("Right click: clear all metals", 0xaaaaaa)));
+                }
+                return switch (slot) {
+                    case LAVA_INFO -> cachedLava;
+                    case METAL_INFO -> cachedMetal;
+                    default -> cachedPurge;
+                };
+            }
             return switch (slot) {
-                case LAVA_INFO -> lavaInfo();
-                case METAL_INFO -> metalInfo();
-                case PURGE_BUTTON -> named(Items.LAVA_BUCKET, "Purge Tank",
-                        List.of(text("Left click: remove the first metal", 0xaaaaaa),
-                                text("Right click: clear all metals", 0xaaaaaa)));
                 case ALLOY_BUTTON -> named(Items.BLAST_FURNACE, "Mix Alloys");
                 case POUR_BUTTON -> named(Items.BUCKET, "Pour Metal");
-                default -> border.copy();
+                default -> chromeDeco(slot);
             };
         }
 

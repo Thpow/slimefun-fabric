@@ -157,7 +157,10 @@ public final class TinkerModifierEffects {
             return;
         }
 
-        List<ItemStack> base = Block.getDrops(state, level, pos, blockEntity, player, ItemStack.EMPTY);
+        // Upstream block.getDrops() evaluates drops without tool context; passing
+        // ItemStack.EMPTY as a tool fails correct-tool loot conditions and silently
+        // disables the bonus on every ore.
+        List<ItemStack> base = Block.getDrops(state, level, pos, blockEntity);
         if (base.isEmpty()) {
             return;
         }

@@ -1,7 +1,7 @@
 {
  "id": "sfcalc",
  "name": "SFCalc",
- "description": "A calculator that totals raw materials needed to craft any Slimefun item. NOTE: the /sfcalc command itself is not implemented in this port; the Calculator item is a guide entry only.",
+ "description": "A calculator that totals raw materials needed to craft any Slimefun item. /sfcalc <id> [amount] recursively expands recipes with output-count ceiling, matching upstream's calculator algorithm.",
  "items": {
   "SFCALC_CALCULATOR": {
    "base": "COMMAND_BLOCK",

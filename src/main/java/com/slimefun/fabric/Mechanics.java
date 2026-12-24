@@ -61,11 +61,12 @@ import net.minecraft.world.level.block.Blocks;
 public final class Mechanics {
 
     /** Parsed "plant" field. */
-    public record Plant(List<Block> on, int growSeconds, String harvest, int harvestCount) {}
+    public record Plant(List<Block> on, int growSeconds, String harvest, int harvestCount,
+            java.util.List<com.slimefun.fabric.crafting.Ingredient> harvestPool) {}
     /** Parsed "capture" field. {@code into} may contain {@code {mob}} which is
      * replaced by the captured entity's lowercase id (e.g. MOB_EGG_{mob}). */
     public record Capture(String into, java.util.Set<String> entities,
-            String usesItem) {}
+            String usesItem, boolean protectNamed) {}
     /** Parsed "soul_jar" field: the jar item that fills on killing {@code mob}. */
     public record SoulJar(String jarItemId, String filled) {}
 
@@ -85,6 +86,9 @@ public final class Mechanics {
     private static final Map<String, Plant> PLANTS = new HashMap<>();
     private static final Map<String, List<LuckyEntry>> LUCKY = new HashMap<>();
     private static final Map<String, Capture> CAPTURES = new HashMap<>();
+    /** Names that can never be captured (upstream config "options.ignored-mobs").
+        Populated from pack-level "ignored_mobs" arrays in addon json. */
+    static final java.util.List<String> IGNORED_MOB_NAMES = new java.util.ArrayList<>();
     private static final Map<EntityType<?>, List<SoulJar>> SOUL_JARS = new HashMap<>();
     private static final Map<String, String> RELEASES = new HashMap<>();
     private static final Map<String, List<LuckyEntry>> PETS = new HashMap<>();
@@ -104,6 +108,7 @@ public final class Mechanics {
         PLANTS.clear();
         LUCKY.clear();
         CAPTURES.clear();
+        IGNORED_MOB_NAMES.clear();
         SOUL_JARS.clear();
         PETS.clear();
         PET_USES.clear();
@@ -129,8 +134,23 @@ public final class Mechanics {
                 String harvest = p.has("harvest") ? p.get("harvest").getAsString() : null;
                 int grow = p.has("grow_seconds") ? p.get("grow_seconds").getAsInt() : 300;
                 int cnt = p.has("harvest_count") ? p.get("harvest_count").getAsInt() : 1;
-                if (!on.isEmpty() && harvest != null) {
-                    PLANTS.put(id, new Plant(on, grow, harvest, cnt));
+                java.util.List<com.slimefun.fabric.crafting.Ingredient> pool = new ArrayList<>();
+                if (p.has("harvest_pool")) {
+                    for (JsonElement he : p.getAsJsonArray("harvest_pool")) {
+                        JsonObject ho = he.getAsJsonObject();
+                        com.slimefun.fabric.crafting.Ingredient ing = harvestIngredient(
+                                ho.get("id").getAsString(), 1);
+                        if (ing != null) {
+                            int weight = ho.has("weight") ? ho.get("weight").getAsInt() : 1;
+                            for (int w = 0; w < weight; w++) {
+                                pool.add(ing);
+                            }
+                        }
+                    }
+                }
+                if (!on.isEmpty() && (harvest != null || !pool.isEmpty() || p.has("grow_seconds"))) {
+                    // harvest may be absent: cultivation breed-only flora still plant+grow
+                    PLANTS.put(id, new Plant(on, grow, harvest, cnt, pool));
                 }
             }
             if (d.has("lucky")) {
@@ -161,7 +181,16 @@ public final class Mechanics {
                     }
                 }
                 CAPTURES.put(id, new Capture(c.get("into").getAsString(), allowed,
-                        c.has("uses_item") ? c.get("uses_item").getAsString() : null));
+                        c.has("uses_item") ? c.get("uses_item").getAsString() : null,
+                        c.has("protect_named") && c.get("protect_named").getAsBoolean()));
+                if (c.has("ignored_mobs")) {
+                    for (JsonElement im : c.getAsJsonArray("ignored_mobs")) {
+                        String nm = im.getAsString();
+                        if (!IGNORED_MOB_NAMES.contains(nm)) {
+                            IGNORED_MOB_NAMES.add(nm);
+                        }
+                    }
+                }
             }
             if (d.has("release")) {
                 RELEASES.put(id, d.get("release").getAsString().toLowerCase());
@@ -383,12 +412,13 @@ public final class Mechanics {
     private static InteractionResult onUseBlock(Player player, Level level,
             net.minecraft.world.InteractionHand hand,
             net.minecraft.world.phys.BlockHitResult hit) {
-        if (level.isClientSide() || !(player instanceof ServerPlayer sp)) {
+        if (level.isClientSide() || !(player instanceof ServerPlayer sp)
+                || hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
         BlockPos pos = hit.getBlockPos();
         ItemStack held = player.getItemInHand(hand);
-        String heldId = SlimefunItems.idOf(held);
+        String heldId = held.isEmpty() ? null : SlimefunItems.idOf(held);
         if (tryPetUse(player, level, hand)) {
             return InteractionResult.SUCCESS;
         }
@@ -429,10 +459,31 @@ public final class Mechanics {
             return InteractionResult.FAIL;
         }
         if (heldPlant != null) {
+            // Explicit placement: vanilla BlockItem placement refuses sf-valid
+            // soils (e.g. sapling-base flora on farmland — farmland is not in
+            // vanilla's dirt tag), silently swallowing the plant. Place the base
+            // block ourselves, register it and start the grow timer directly.
+            SlimefunItems.SfItem plantDef = SlimefunItems.get(heldId);
             BlockPos candidate = level.getBlockState(pos).canBeReplaced()
                     ? pos : pos.relative(hit.getDirection());
-            PENDING_PLANTS.add(new PendingPlant(level, candidate.immutable(), heldId,
-                    level.getServer().getTickCount() + 2));
+            if (plantDef != null && plantDef.base() instanceof net.minecraft.world.item.BlockItem bi
+                    && level.getBlockState(candidate).canBeReplaced()
+                    && level instanceof ServerLevel) {
+                level.setBlock(candidate, bi.getBlock().defaultBlockState(), 3);
+                SlimefunBlocks.recordPlacement(level, candidate, heldId, player.getUUID());
+                String key = dimKey(level) + ";" + candidate.getX() + ";"
+                        + candidate.getY() + ";" + candidate.getZ();
+                SlimefunStorage st = SlimefunStorage.get(level.getServer());
+                st.machineState("plant:" + key).putLong("t", level.getGameTime());
+                st.touchMachines();
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
+                }
+                sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "Planted. It will be ready to harvest in "
+                                + (heldPlant.growSeconds() / 60) + " min."));
+                return InteractionResult.SUCCESS;
+            }
         }
         String sfId = SlimefunBlocks.idAt(level, pos);
         // Use-crafts: right-click a placed machine block (GCE chambers etc.)
@@ -489,14 +540,47 @@ public final class Mechanics {
         long ready = state.getLongOr("t", now) + plant.growSeconds() * 20L;
         if (now < ready) {
             sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                    "Still growing... (" + (ready - now) / 20 / 60 + " min left)"));
+                    "Still growing... (" + (ready - now) / 20 + "s left)"));
             return InteractionResult.SUCCESS;
         }
-        Block.popResource(level, pos.above(), Ingredient.sf(
-                plant.harvest(), plant.harvestCount()).stack());
-        state.putLong("t", now);
+        // upstream cultivation: harvestless flora are breed-only parents
+        if (plant.harvest() == null && plant.harvestPool().isEmpty()) {
+            sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "Fully grown. This flora is for breeding, not harvesting."));
+            return InteractionResult.SUCCESS;
+        }
+        com.slimefun.fabric.crafting.Ingredient drop;
+        if (!plant.harvestPool().isEmpty()) {
+            // upstream RandomizedSet: weighted random harvest result
+            drop = plant.harvestPool().get(level.getRandom().nextInt(plant.harvestPool().size()));
+        } else {
+            drop = harvestIngredient(plant.harvest(), plant.harvestCount());
+        }
+        if (drop != null) {
+            Block.popResource(level, pos.above(), drop.stack());
+        }
+        // upstream HarvestablePlant.harvest: resets to growth stage 1 (not 0), so
+        // regrowth takes only a fraction of the initial grow time. plants have 2
+        // stages (half time), bushes 3 (two-thirds of the time already credited).
+        long credit = sfId != null && sfId.startsWith("CLT_BUSH_")
+                ? plant.growSeconds() * 20L * 2 / 3
+                : plant.growSeconds() * 20L / 2;
+        state.putLong("t", now - credit);
         st.touchMachines();
         return InteractionResult.SUCCESS;
+    }
+
+    /** Build an ingredient from a harvest id: "mc:xxx" for vanilla, otherwise an sf id. */
+    private static com.slimefun.fabric.crafting.Ingredient harvestIngredient(String id, int count) {
+        if (id != null && id.startsWith("mc:")) {
+            net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                    .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(id.substring(3)));
+            if (item != null && item != net.minecraft.world.item.Items.AIR) {
+                return com.slimefun.fabric.crafting.Ingredient.of(item, count);
+            }
+            return null;
+        }
+        return com.slimefun.fabric.crafting.Ingredient.sf(id, count);
     }
 
     private static void processPendingPlants(net.minecraft.server.MinecraftServer server) {
@@ -546,6 +630,19 @@ public final class Mechanics {
         if (!cap.entities().isEmpty() && !cap.entities().contains(mobId)) {
             return InteractionResult.FAIL;
         }
+        // upstream MobCapturer parity (annotation-driven via "protect_named"):
+        // named mobs are protected from capture (upstream config
+        // "options.capture-named-mobs" defaults false), and names on the
+        // ignored-mobs list can never be captured.
+        if (cap.protectNamed() && entity.hasCustomName() && entity.getCustomName() != null) {
+            String plainName = entity.getCustomName().getString();
+            for (String ignored : IGNORED_MOB_NAMES) {
+                if (ignored.equalsIgnoreCase(plainName)) {
+                    return InteractionResult.FAIL;
+                }
+            }
+            return InteractionResult.FAIL;
+        }
         String intoId = cap.into().replace("{mob}", mobId.toUpperCase());
         ItemStack captured = SlimefunItems.stack(intoId);
         if (captured.isEmpty()) {
@@ -589,7 +686,7 @@ public final class Mechanics {
     private static boolean tryPetUse(Player player, Level level,
             net.minecraft.world.InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
-        String id = SlimefunItems.idOf(held);
+        String id = held.isEmpty() ? null : SlimefunItems.idOf(held);
         PetUse use = id != null ? PET_USES.get(id) : null;
         if (use == null) {
             return false;

@@ -4,6 +4,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractArrowAccessor",
+    "GametestNoPlayerSaveMixin",
+    "GametestNoAdvancementSaveMixin",
+    "FurnaceLitAccessor",
     "BrewingSlotGuardMixin",
     "BrewingStandGuardMixin",
     "CartographyGuardMixin",
@@ -17,6 +20,7 @@
     "FarmBlockMixin",
     "FireworkGuardMixin",
     "FluidFlowMixin",
+    "FloraSurvivalMixin",
     "GrindstoneGuardMixin",
     "HopperContainerMixin",
     "IronGolemMixin",
@@ -33,6 +37,7 @@
     "SeismicGhostMixin",
     "SlimefunArrowMixin",
     "SlimefunBlockDropMixin",
+    "PlayerWillDestroyCaptureMixin",
     "SlimefunExplosionDropMixin",
     "SoundPacketMixin",
     "TalismanBlockDropsMixin",
@@ -46,7 +51,10 @@
     "TinkerPlacedBlockMixin",
     "TinkerReflectMixin",
     "TinkerCannotDropMixin",
-    "TinkerHappyPiglinMixin"
+    "TinkerHappyPiglinMixin",
+    "ExoticTreesLeavesMixin",
+    "ExoticTreesSaplingMixin",
+    "NoteBlockCarrierMixin"
   ],
   "injectors": {
     "defaultRequire": 1

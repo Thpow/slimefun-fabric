@@ -49,6 +49,9 @@ public final class CargoNet {
             if (level.isClientSide()) {
                 return net.minecraft.world.InteractionResult.PASS;
             }
+        if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+            return net.minecraft.world.InteractionResult.PASS;
+        }
             String id = com.slimefun.fabric.SlimefunBlocks.idAt(level, hit.getBlockPos());
             if (id != null && "CARGO_MANAGER".equals(id)) {
                 // SF4 CargoManager BlockUseHandler: toggles the network visualizer.
@@ -90,10 +93,21 @@ public final class CargoNet {
             }
             tickCounter = 0;
             SlimefunStorage storage = SlimefunStorage.get(server);
-            for (Map.Entry<String, String> e : storage.blockMap().entrySet()) {
-                if ("CARGO_MANAGER".equals(e.getValue())
-                        && !com.slimefun.fabric.SlimefunCommands.tickSkipped(e.getKey())) {
-                    tickManager(storage, server, e.getKey());
+            for (String key : storage.keysWithId("CARGO_MANAGER")) {
+                // upstream parity: cargo tickers are chunk-bound — a manager in an
+                // unloaded chunk pauses its network instead of ticking 24/7.
+                net.minecraft.server.level.ServerLevel lvl = null;
+                for (net.minecraft.server.level.ServerLevel l : server.getAllLevels()) {
+                    if (l.dimension().identifier().toString().equals(dimOf(key))) {
+                        lvl = l;
+                        break;
+                    }
+                }
+                if (lvl == null || !lvl.isLoaded(parsePos(key))) {
+                    continue;
+                }
+                if (!com.slimefun.fabric.SlimefunCommands.tickSkipped(key)) {
+                    tickManager(storage, server, key);
                 }
             }
         });
@@ -169,24 +183,26 @@ public final class CargoNet {
         return nodeState(storage, nodeKey).getIntOr("channel", 0);
     }
 
-    /** Item passes the node's filter (empty filter accepts everything). */
+    /** Basic outputs have no filter. Missing mode (legacy nodes) defaults to deny-list. */
     private static boolean passesFilter(SlimefunStorage storage, String nodeKey, ItemStack stack) {
+        if ("CARGO_NODE_OUTPUT".equals(storage.blockMap().get(nodeKey))) return true;
         CompoundTag state = nodeState(storage, nodeKey);
         ListTag filter = state.getListOrEmpty("filter");
-        if (filter.isEmpty()) {
-            return true;
-        }
         boolean strict = state.getBooleanOr("filter_lore", true);
-        String type = state.getStringOr("filter_type", "whitelist");
+        String type = state.getStringOr("filter_type", filter.isEmpty() ? "blacklist" : "whitelist");
         boolean match = false;
         for (Tag t : filter) {
             ItemStack f = Electric.decodeStack(t.asCompound().orElse(new CompoundTag()));
             if (f.isEmpty()) {
                 continue;
             }
-            if (strict ? ItemStack.isSameItemSameComponents(f, stack)
-                    : ItemStack.isSameItem(f, stack)
-                    || java.util.Objects.equals(SlimefunItems.idOf(f), SlimefunItems.idOf(stack))) {
+            if (!ItemStack.isSameItem(f, stack)) continue;
+            String id = SlimefunItems.idOf(f);
+            if (!java.util.Objects.equals(id, SlimefunItems.idOf(stack))) continue;
+            var name = net.minecraft.core.component.DataComponents.CUSTOM_NAME;
+            var lore = net.minecraft.core.component.DataComponents.LORE;
+            if (id != null || (java.util.Objects.equals(f.get(name), stack.get(name))
+                    && (!strict || java.util.Objects.equals(f.get(lore), stack.get(lore))))) {
                 match = true;
                 break;
             }
@@ -206,6 +222,12 @@ public final class CargoNet {
         if (level == null) {
             return;
         }
+        // networks in unloaded chunks must not tick: scanning them forces
+        // synchronous chunk loads which stall the server thread (upstream only
+        // ever sees loaded blocks because block storage populates on chunk load).
+        if (!level.hasChunkAt(parsePos(managerKey))) {
+            return;
+        }
         Set<String> net = discover(storage, managerKey);
         // SF4 HologramOwner on CargoManager: floating status text.
         long managers = net.stream()
@@ -222,7 +244,7 @@ public final class CargoNet {
                 Component.literal(status));
 
         // NetworkVisualizer: blue dust particles at every node when enabled.
-        if (!storage.machineState("cargo:" + managerKey).getBooleanOr("visualizer", false)) {
+        if (storage.machineState("cargo:" + managerKey).getBooleanOr("visualizer", false)) {
             for (String node : net) {
                 BlockPos np = parsePos(node);
                 level.sendParticles(
@@ -260,6 +282,9 @@ public final class CargoNet {
             return;
         }
         BlockPos inPos = parsePos(inputKey);
+        if (!level.hasChunkAt(inPos)) {
+            return;
+        }
         BlockPos attachedPos = attached(level, inPos);
         // A CrafterSmartPort exposes its OUTPUT side (slots 36-47) to withdrawals.
         boolean srcIsPort = attachedPos != null
@@ -342,7 +367,11 @@ public final class CargoNet {
             net.minecraft.world.level.block.Block.popResource(level, attachedPos.above(), back);
         }
         if (roundRobin && consumedAt >= 0) {
-            state.putInt("rr_index", (consumedAt + 1) % destinations.size());
+            // consumedAt indexes the ROTATED ordering — convert back to the
+            // unrotated frame before advancing, or the index drifts/sticks and
+            // batches pile onto one output instead of alternating
+            int idx = state.getIntOr("rr_index", 0) % destinations.size();
+            state.putInt("rr_index", (idx + consumedAt + 1) % destinations.size());
             storage.touchMachines();
         }
         src.setChanged();

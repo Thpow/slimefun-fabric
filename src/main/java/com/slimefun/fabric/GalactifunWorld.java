@@ -39,11 +39,25 @@ public final class GalactifunWorld {
                     + "ICE;WATER;BLUE_ICE;;;;ICE;ICE;BLUE_ICE;BLUE_ICE;ICE;;;;BLUE_ICE;ICE;ICE;;;;;;ICE;;;;;;"
                     + "BLUE_ICE;BLUE_ICE;BLUE_ICE;;;;;;ICE;;;;;;;;;;;;;ICE;;;BLUE_ICE;;;;;;;;;;;;;;;";
 
+    private record PendingRelic(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim,
+            BlockPos pos, Block block, String id, boolean writtenDuringGeneration) {}
+    private record PendingFungus(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim,
+            BlockPos pos, boolean warped, long randomSeed) {}
+    private record PendingFluid(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim,
+            BlockPos pos) {}
+    // CHUNK_GENERATE runs on a worldgen worker thread, so deferred work must use a
+    // thread-safe queue rather than ArrayList or direct SlimefunStorage mutation.
+    private static final java.util.Queue<PendingRelic> PENDING_RELICS = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private static final java.util.Queue<PendingFungus> PENDING_FUNGUS = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private static final java.util.Queue<PendingFluid> PENDING_FLUIDS = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
     private GalactifunWorld() {}
 
     /** Integrator hook: chunk refinement plus alien-world block-mapping player breaks. */
     public static void register() {
         ServerChunkEvents.CHUNK_GENERATE.register(GalactifunWorld::populate);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK
+                .register(GalactifunWorld::tickPendingRelics);
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
             if (!(level instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer serverPlayer)
                     || SlimefunBlocks.idAt(level, pos) != null) {
@@ -113,8 +127,7 @@ public final class GalactifunWorld {
 
         // AlienWorld#getDefaultPopulators adds this after planet-specific populators.
         // EarthOrbit replaces the whole generator upstream, so it is intentionally excluded above.
-        if (!SlimefunItems.disabledFor(level.getServer(), "GF_FALLEN_SATELLITE_RELIC")
-                && rng.nextDouble() * 100 < 0.5) {
+        if (rng.nextDouble() * 100 < 0.5) {
             boolean east = rng.nextBoolean();
             int x = pos.getMinBlockX() + rng.nextInt(16);
             int z = pos.getMinBlockZ() + rng.nextInt(16);
@@ -274,7 +287,7 @@ public final class GalactifunWorld {
             for (int y = 0; y <= chunk.getMaxY(); y++) {
                 BlockPos p = new BlockPos(x, y, z);
                 if (chunk.getBlockState(p).isAir()) {
-                    chunk.setBlockState(p, Blocks.ANCIENT_DEBRIS.defaultBlockState());
+                    set(chunk, x, y, z, Blocks.ANCIENT_DEBRIS);
                     break;
                 }
             }
@@ -283,7 +296,7 @@ public final class GalactifunWorld {
             int x = rng.nextInt(16), z = rng.nextInt(16), y = 1 + rng.nextInt(30), r = 1 + rng.nextInt(4);
             for (int i = Math.max(0, x - r); i <= Math.min(15, x + r); i++) {
                 for (int j = Math.max(0, z - r); j <= Math.min(15, z + r); j++) {
-                    chunk.setBlockState(new BlockPos(x0 + i, y, z0 + j), Blocks.PACKED_ICE.defaultBlockState());
+                    set(chunk, x0 + i, y, z0 + j, Blocks.PACKED_ICE);
                 }
             }
         }
@@ -310,7 +323,12 @@ public final class GalactifunWorld {
                 }
             }
         }
-        if (bestY >= minY) placeVolcanoVent(chunk, new BlockPos(bestX, bestY, bestZ));
+        if (bestY >= minY) {
+            BlockPos vent = new BlockPos(bestX, bestY, bestZ);
+            placeVolcanoVent(chunk, vent);
+            // upstream VolcanoPopulator#scheduleFluidUpdate; the level is unsafe during generation
+            PENDING_FLUIDS.add(new PendingFluid(level.dimension(), vent.immutable()));
+        }
     }
 
     static void placeVolcanoVent(LevelChunk chunk, BlockPos vent) {
@@ -330,7 +348,7 @@ public final class GalactifunWorld {
     static void lakeColumn(ServerLevel level, LevelChunk chunk, int wx, int wz, int maxY, Block liquid) {
         for (int y = 0; y < maxY; y++) {
             BlockPos pos = new BlockPos(wx, y, wz);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, liquid.defaultBlockState());
+            if (chunk.getBlockState(pos).isAir()) set(chunk, wx, y, wz, liquid);
         }
     }
 
@@ -387,7 +405,7 @@ public final class GalactifunWorld {
             BlockState ground = chunk.getBlockState(new BlockPos(wx, surface, wz));
             boolean warped = ground.is(Blocks.WARPED_NYLIUM);
             if (!warped && !ground.is(Blocks.CRIMSON_NYLIUM)) continue;
-            growFungus(level, new BlockPos(wx, surface + 1, wz), warped, rng);
+            queueFungus(level, new BlockPos(wx, surface + 1, wz), warped, rng);
         }
 
         // Upstream's frozen-forest populator tests the block at y=1 rather than the surface. That makes
@@ -400,16 +418,24 @@ public final class GalactifunWorld {
             if (titanBiome(heat, humidity, wx, wz) == TitanBiome.FROZEN_FOREST
                     && chunk.getBlockState(new BlockPos(wx, 1, wz)).is(Blocks.WARPED_NYLIUM)) {
                 int surface = highestSolidY(level, chunk, x, z);
-                growFungus(level, new BlockPos(wx, surface + 1, wz), true, rng);
+                queueFungus(level, new BlockPos(wx, surface + 1, wz), true, rng);
             }
         }
     }
 
+    private static void queueFungus(ServerLevel level, BlockPos pos, boolean warped, Random rng) {
+        PENDING_FUNGUS.add(new PendingFungus(level.dimension(), pos.immutable(), warped, rng.nextLong()));
+    }
+
     static void growFungus(ServerLevel level, BlockPos pos, boolean warped, Random rng) {
+        placeFungus(level, pos, warped, rng.nextLong());
+    }
+
+    private static void placeFungus(ServerLevel level, BlockPos pos, boolean warped, long randomSeed) {
         var key = warped ? TreeFeatures.WARPED_FUNGUS : TreeFeatures.CRIMSON_FUNGUS;
         level.registryAccess().lookupOrThrow(Registries.FEATURE).get(key).ifPresent(feature ->
                 feature.value().place(level, level.getChunkSource().getGenerator(),
-                        RandomSource.create(rng.nextLong()), pos));
+                        RandomSource.create(randomSeed), pos));
     }
 
     /** EarthOrbit populator: 10% chunks, one asteroid/comet sphere or a single iron block. */
@@ -499,11 +525,71 @@ public final class GalactifunWorld {
     }
 
     private static void relic(ServerLevel level, LevelChunk chunk, BlockPos p, Block block, String id) {
-        // Upstream region.setType overwrites unconditionally; only the chunk constraint remains.
-        if (chunk.getPos().pack() != net.minecraft.world.level.ChunkPos.pack(p)) return;
-        chunk.setBlockState(p, block.defaultBlockState());
-        SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(),
-                p.getX(), p.getY(), p.getZ(), id);
+        // Positions inside the chunk being generated are written directly. Border-crossing
+        // pieces cannot be written through the level here: reading or writing a neighbour
+        // position during generation can deadlock while that neighbour is itself generating.
+        // SlimefunStorage is likewise server-thread-only, so identity registration (and the
+        // border spillover write) is always queued for the next server tick.
+        boolean written = chunk.getPos().pack() == net.minecraft.world.level.ChunkPos.pack(p);
+        if (written) {
+            chunk.setBlockState(p, block.defaultBlockState(), 0);
+        }
+        PENDING_RELICS.add(new PendingRelic(level.dimension(), p.immutable(), block, id, written));
+    }
+
+    /** Flush deferred relic placements and fungus features. Also called directly by GameTests. */
+    public static void tickPendingRelics(net.minecraft.server.MinecraftServer server) {
+        int relics = PENDING_RELICS.size();
+        for (int i = 0; i < relics; i++) {
+            PendingRelic r = PENDING_RELICS.poll();
+            if (r == null) break;
+            ServerLevel level = server.getLevel(r.dim());
+            if (level == null) continue;
+            if (!level.isLoaded(r.pos())) {
+                PENDING_RELICS.add(r);
+                continue;
+            }
+            if (SlimefunItems.disabledFor(server, r.id())) {
+                // The item-enabled check is server-thread-only, so it is applied here rather
+                // than during worldgen; remove the just-written vanilla base in that case.
+                if (r.writtenDuringGeneration() && level.getBlockState(r.pos()).is(r.block())) {
+                    level.setBlockAndUpdate(r.pos(), Blocks.AIR.defaultBlockState());
+                }
+                continue;
+            }
+            // upstream region.setType overwrites unconditionally
+            level.setBlockAndUpdate(r.pos(), r.block().defaultBlockState());
+            SlimefunStorage.get(server).putBlock(r.dim().identifier().toString(),
+                    r.pos().getX(), r.pos().getY(), r.pos().getZ(), r.id());
+        }
+
+        int fluids = PENDING_FLUIDS.size();
+        for (int i = 0; i < fluids; i++) {
+            PendingFluid fluid = PENDING_FLUIDS.poll();
+            if (fluid == null) break;
+            ServerLevel level = server.getLevel(fluid.dim());
+            if (level == null) continue;
+            if (!level.isLoaded(fluid.pos())) {
+                PENDING_FLUIDS.add(fluid);
+                continue;
+            }
+            if (level.getBlockState(fluid.pos()).is(Blocks.LAVA)) {
+                level.scheduleTick(fluid.pos(), net.minecraft.world.level.material.Fluids.LAVA, 1);
+            }
+        }
+
+        int fungi = PENDING_FUNGUS.size();
+        for (int i = 0; i < fungi; i++) {
+            PendingFungus fungus = PENDING_FUNGUS.poll();
+            if (fungus == null) break;
+            ServerLevel level = server.getLevel(fungus.dim());
+            if (level == null) continue;
+            if (!level.isLoaded(fungus.pos())) {
+                PENDING_FUNGUS.add(fungus);
+                continue;
+            }
+            placeFungus(level, fungus.pos(), fungus.warped(), fungus.randomSeed());
+        }
     }
 
     // ---------- upstream block mappings ----------
@@ -622,7 +708,9 @@ public final class GalactifunWorld {
     }
 
     private static void set(LevelChunk chunk, int x, int y, int z, Block block) {
-        chunk.setBlockState(new BlockPos(x, y, z), block.defaultBlockState());
+        // flag 0: no neighbour updates or lighting recalculation - this runs inside
+        // chunk generation where propagating updates can touch half-loaded neighbours.
+        chunk.setBlockState(new BlockPos(x, y, z), block.defaultBlockState(), 0);
     }
 
     private static void setIfInChunk(LevelChunk chunk, int x, int y, int z, Block block) {

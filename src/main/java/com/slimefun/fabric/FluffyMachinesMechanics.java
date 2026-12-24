@@ -120,6 +120,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(
+                (entity, source, damage) -> !(entity instanceof ServerPlayer p
+                        && source.is(net.minecraft.world.damagesource.DamageTypes.FALL) && wearingHat(p)));
         loadSettings();
         UseBlockCallback.EVENT.register(FluffyMachinesMechanics::onUseBlock);
         PlayerBlockBreakEvents.BEFORE.register(FluffyMachinesMechanics::onBeforeBreak);
@@ -202,7 +205,14 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         if (id == null) {
             return InteractionResult.PASS;
         }
+            if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+                return InteractionResult.PASS;
+            }
 
+        if (FluffyMachinesElevator.ID.equals(id)) {
+            FluffyMachinesElevator.edit(serverPlayer, pos);
+            return InteractionResult.SUCCESS;
+        }
         if ("WARP_PAD".equals(id)) {
             return warpPadInteract(serverPlayer, level, pos);
         }
@@ -496,10 +506,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
     private static void drainCrankCores(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            if (!"GENERATOR_CORE".equals(entry.getValue())) {
-                continue;
-            }
+        for (String key0 : storage.keysWithId("GENERATOR_CORE")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key0)) continue;
+            Map.Entry<String, String> entry = Map.entry(key0, "GENERATOR_CORE");
             int buffered = storage.charge(entry.getKey());
             if (buffered <= 0) {
                 continue;
@@ -540,14 +549,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
      * requires an ENERGY_REGULATOR.
      */
     private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
-        Set<String> electrical = new HashSet<>();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            String id = entry.getValue();
-            if (Electric.isElectric(id)
-                    || "GENERATOR_CORE".equals(id) || "CRANK_GENERATOR".equals(id)) {
-                electrical.add(entry.getKey());
-            }
-        }
+        // lazy electrical classification during BFS — never prescan the full map
+        java.util.function.Predicate<String> electrical = id -> id != null
+                && (Electric.isElectric(id) || "GENERATOR_CORE".equals(id) || "CRANK_GENERATOR".equals(id));
         Set<String> capacitorIds = capacitorIds();
         Set<String> seen = new HashSet<>();
         ArrayDeque<String> queue = new ArrayDeque<>();
@@ -566,7 +570,7 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 capacitors.add(current);
             }
             for (String neighbor : neighbors(current)) {
-                if (electrical.contains(neighbor) && seen.add(neighbor)) {
+                if (electrical.test(blocks.get(neighbor)) && seen.add(neighbor)) {
                     queue.addLast(neighbor);
                 }
             }
@@ -875,11 +879,17 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         }
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
+        java.util.List<Map.Entry<String, String>> nodeBlocks = new java.util.ArrayList<>();
+        for (String key : storage.keysWithId("ENDER_CHEST_EXTRACTION_NODE")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
+            nodeBlocks.add(Map.entry(key, "ENDER_CHEST_EXTRACTION_NODE"));
+        }
+        for (String key : storage.keysWithId("ENDER_CHEST_INSERTION_NODE")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
+            nodeBlocks.add(Map.entry(key, "ENDER_CHEST_INSERTION_NODE"));
+        }
+        for (Map.Entry<String, String> entry : nodeBlocks) {
             boolean extraction = "ENDER_CHEST_EXTRACTION_NODE".equals(entry.getValue());
-            if (!extraction && !"ENDER_CHEST_INSERTION_NODE".equals(entry.getValue())) {
-                continue;
-            }
             if (SlimefunItems.disabledFor(server, entry.getValue())) {
                 continue;
             }
@@ -1156,6 +1166,25 @@ public final class FluffyMachinesMechanics implements ModInitializer {
 
     // ---------------- ticking ----------------
 
+    private static boolean wearingHat(ServerPlayer player) {
+        return "HELICOPTER_HAT".equals(SlimefunItems.idOf(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD)))
+                && Addons.isEnabled("fluffymachines") && !SlimefunItems.disabledFor(player.level().getServer(), "HELICOPTER_HAT");
+    }
+
+    private static final Map<ServerPlayer, net.minecraft.world.effect.MobEffectInstance> HAT_EFFECTS = new java.util.WeakHashMap<>();
+
+    static void tickHat(ServerPlayer player) {
+        var effect = net.minecraft.world.effect.MobEffects.LEVITATION;
+        var active = player.getEffect(effect);
+        if (wearingHat(player) && player.isShiftKeyDown()) {
+            if ((active == null || active.getAmplifier() < 4 || active == HAT_EFFECTS.get(player) && active.getDuration() < 5)
+                    && player.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect, 20, 4)))
+                HAT_EFFECTS.put(player, player.getEffect(effect));
+        } else if (active != null && HAT_EFFECTS.remove(player) == active && active.getAmplifier() == 4) {
+            player.removeEffect(effect);
+        }
+    }
+
     private static void onServerTick(MinecraftServer server) {
         int tick = server.getTickCount();
         if (tick % Electric.TICK_INTERVAL == 0) {
@@ -1163,9 +1192,16 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             tickEnderNodes(server);
         }
         Set<UUID> online = new HashSet<>();
+        // per-player equipment scans throttled with the rest of the class — every-tick
+        // helmet NBT reads per player were showing up hot in gametest jstack samples
+        boolean slowTick = tick % 10 == 0;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             UUID id = player.getUUID();
             online.add(id);
+            if (slowTick) {
+                tickHat(player);
+            }
+            FluffyMachinesElevator.step(player);
             boolean sneaking = player.isShiftKeyDown();
             boolean wasSneaking = SNEAKING.getOrDefault(id, false);
             SNEAKING.put(id, sneaking);

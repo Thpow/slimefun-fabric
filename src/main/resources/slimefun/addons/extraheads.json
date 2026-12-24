@@ -1,7 +1,7 @@
 {
  "id": "extraheads",
  "name": "ExtraHeads",
- "description": "Extra Heads: collectible mob heads dropped when a player kills the matching mob. The upstream 5% drop chance (and the Sword of Beheading bonus) is not configurable in this port; kills always drop the head.",
+ "description": "Collectible mob heads currently use unconditional player-kill drops. Upstream's 5% per-head chance and 1.8x Sword of Beheading multiplier are not yet integrated because the generic MOB_DROP handler also processes these recipes.",
  "items": {
   "BAT_HEAD": {
    "base": "PLAYER_HEAD",
@@ -1118,7 +1118,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1138,7 +1139,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1158,7 +1160,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1178,7 +1181,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1198,7 +1202,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1218,7 +1223,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1238,7 +1244,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1258,7 +1265,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1278,7 +1286,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1298,7 +1307,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1318,7 +1328,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1338,7 +1349,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1358,7 +1370,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1378,7 +1391,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1398,7 +1412,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1418,7 +1433,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1438,7 +1454,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1458,7 +1475,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1478,7 +1496,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1498,7 +1517,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1518,7 +1538,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1538,7 +1559,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1558,7 +1580,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1578,7 +1601,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1598,7 +1622,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1618,7 +1643,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1638,7 +1664,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1658,7 +1685,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1678,7 +1706,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1698,7 +1727,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1718,7 +1748,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1738,7 +1769,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1758,7 +1790,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1778,7 +1811,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1798,7 +1832,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1818,7 +1853,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1838,7 +1874,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1858,7 +1895,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1878,7 +1916,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1898,7 +1937,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1918,7 +1958,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1938,7 +1979,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1958,7 +2000,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1978,7 +2021,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -1998,7 +2042,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -2018,7 +2063,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -2038,7 +2084,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -2058,7 +2105,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -2078,7 +2126,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -2098,7 +2147,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -2118,7 +2168,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -2138,7 +2189,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -2158,7 +2210,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -2178,7 +2231,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -2198,7 +2252,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -2218,7 +2273,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   },
   {
    "type": "MOB_DROP",
@@ -2238,7 +2294,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "chance": 0.05
   }
  ],
  "researches": [

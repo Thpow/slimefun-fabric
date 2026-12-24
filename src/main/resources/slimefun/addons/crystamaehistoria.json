@@ -1,7 +1,7 @@
 {
  "id": "crystamaehistoria",
  "name": "CrystamaeHistoria",
- "description": "The magic of storytelling crystallized (port of Sefiraat's CrystamaeHistoria). Implemented: the Realisation Altar core loop — right-click a placed altar (tier 1-5) while holding an item to consume and 'realise' it, gated by the item's upstream block tier (blocks.yml: altar accepts tiers <= altar tier + 1); each realisation grows an amethyst bud nearby that matures and drops a Crystamae crystal (rarity rolled from the consumed item's upstream StoryChances, element random) when the large bud is broken; per-player realised-item/story counts are persisted and shown in chat, and tier-5 altars pick up items thrown on top. Simplifications vs upstream: items are consumed directly instead of chronicled 'storied' items (the Chronicler Panel is not implemented), crystal element is random rather than drawn from the story's shard profile, UNIQUE-rarity crystals and Arcane Sigil drops are not obtainable, non-vanilla items count as tier 1, and the altar is click-driven rather than a GUI machine. Not implemented: chronicling/stories, the Liquefaction Basin, staves/charged plates/spell casting (the addon data defines no castable spell items) and runes.",
+ "description": "The magic of storytelling crystallized (port of Sefiraat's CrystamaeHistoria). Implemented: the Realisation Altar core loop \u2014 right-click a placed altar (tier 1-5) while holding an item to consume and 'realise' it, gated by the item's upstream block tier (blocks.yml: altar accepts tiers <= altar tier + 1); each realisation grows an amethyst bud nearby that matures and drops a Crystamae crystal (rarity rolled from the consumed item's upstream StoryChances, element random) when the large bud is broken; per-player realised-item/story counts are persisted and shown in chat, and tier-5 altars pick up items thrown on top. Simplifications vs upstream: items are consumed directly instead of chronicled 'storied' items (the Chronicler Panel is not implemented), crystal element is random rather than drawn from the story's shard profile, UNIQUE-rarity crystals and Arcane Sigil drops are not obtainable, non-vanilla items count as tier 1, and the altar is click-driven rather than a GUI machine. Not implemented: chronicling/stories, the Liquefaction Basin, staves/charged plates/spell casting (the addon data defines no castable spell items) and runes.",
  "items": {
   "CRY_CRYSTAL_COMMON_ELEMENTAL": {
    "base": "PLAYER_HEAD",
@@ -5388,7 +5388,7 @@
        "color": 15002930
       },
       {
-       "text": "3 CrystaPow™",
+       "text": "3 CrystaPow\u2122",
        "color": 11184810
       }
      ]
@@ -5446,7 +5446,7 @@
        "color": 15002930
       },
       {
-       "text": "5 CrystaPow™",
+       "text": "5 CrystaPow\u2122",
        "color": 11184810
       }
      ]
@@ -5504,7 +5504,7 @@
        "color": 15002930
       },
       {
-       "text": "10 CrystaPow™",
+       "text": "10 CrystaPow\u2122",
        "color": 11184810
       }
      ]
@@ -12376,7 +12376,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 10,
+     "MECHANICAL": 10,
+     "ALCHEMICAL": 10
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -12395,7 +12402,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 10,
+     "HUMAN": 10,
+     "ANIMAL": 10
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -12414,7 +12428,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "CELESTIAL": 10,
+     "VOID": 10,
+     "PHILOSOPHICAL": 10
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12797,7 +12818,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 10,
+     "HUMAN": 10,
+     "VOID": 10
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -12816,7 +12844,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "VOID": 25,
+     "CELESTIAL": 25,
+     "ALCHEMICAL": 25
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12870,7 +12905,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 5,
+     "HISTORICAL": 5,
+     "HUMAN": 5
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -12889,7 +12931,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 20,
+     "ALCHEMICAL": 25,
+     "PHILOSOPHICAL": 15
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -12908,7 +12957,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ALCHEMICAL": 25,
+     "HUMAN": 75,
+     "ANIMAL": 50
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -12997,7 +13053,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 150,
+     "CELESTIAL": 200,
+     "VOID": 50
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13016,7 +13079,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 1000,
+     "CELESTIAL": 850,
+     "VOID": 650
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -13124,7 +13194,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 100,
+     "HUMAN": 350,
+     "PHILOSOPHICAL": 150
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13143,7 +13220,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 1100,
+     "HUMAN": 720,
+     "PHILOSOPHICAL": 450
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -13255,7 +13339,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 90,
+     "ALCHEMICAL": 250,
+     "ANIMAL": 185
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13274,7 +13365,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 750,
+     "ALCHEMICAL": 700,
+     "ANIMAL": 600
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -13320,7 +13418,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 300,
+     "MECHANICAL": 200,
+     "ALCHEMICAL": 510
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13339,7 +13444,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 200,
+     "VOID": 200,
+     "CELESTIAL": 200
+    },
+    "requirement": "max_story_rank"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13358,7 +13471,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 10,
+     "HUMAN": 10,
+     "PHILOSOPHICAL": 10
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13582,7 +13702,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HUMAN": 50,
+     "HISTORICAL": 25,
+     "PHILOSOPHICAL": 50
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13601,7 +13728,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HUMAN": 250,
+     "HISTORICAL": 100,
+     "PHILOSOPHICAL": 250
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13620,7 +13754,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "CELESTIAL": 70,
+     "ALCHEMICAL": 20,
+     "HUMAN": 15
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13639,7 +13780,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "CELESTIAL": 140,
+     "ALCHEMICAL": 40,
+     "HUMAN": 30
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13658,7 +13806,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "CELESTIAL": 280,
+     "ALCHEMICAL": 80,
+     "HUMAN": 60
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -13704,7 +13859,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 5,
+     "HISTORICAL": 10,
+     "HUMAN": 5
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13723,7 +13885,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 250,
+     "HUMAN": 250,
+     "CELESTIAL": 250
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -13769,7 +13938,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ALCHEMICAL": 120,
+     "ANIMAL": 70,
+     "HUMAN": 60
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13788,7 +13964,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ALCHEMICAL": 240,
+     "ANIMAL": 140,
+     "HUMAN": 120
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13807,7 +13990,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 45,
+     "ALCHEMICAL": 30,
+     "VOID": 25
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13826,7 +14016,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 90,
+     "ALCHEMICAL": 60,
+     "VOID": 50
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -13872,7 +14069,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 75,
+     "HISTORICAL": 100,
+     "HUMAN": 100
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -13912,7 +14116,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 25,
+     "HUMAN": 25,
+     "PHILOSOPHICAL": 25
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13931,7 +14142,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ALCHEMICAL": 35,
+     "ANIMAL": 35,
+     "VOID": 35
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13950,7 +14168,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 45,
+     "HISTORICAL": 45,
+     "CELESTIAL": 45
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13969,7 +14194,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 55,
+     "HUMAN": 55,
+     "PHILOSOPHICAL": 55
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -13988,7 +14220,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ALCHEMICAL": 65,
+     "ANIMAL": 65,
+     "VOID": 65
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14007,7 +14246,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 75,
+     "HISTORICAL": 75,
+     "CELESTIAL": 75
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14026,7 +14272,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 10,
+     "HUMAN": 10,
+     "VOID": 10
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14045,7 +14298,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 10,
+     "HUMAN": 10,
+     "VOID": 10
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14064,7 +14324,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 10,
+     "HUMAN": 10,
+     "VOID": 10
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14083,7 +14350,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ALCHEMICAL": 50,
+     "HUMAN": 75,
+     "PHILOSOPHICAL": 75
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14102,7 +14376,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ALCHEMICAL": 250,
+     "HUMAN": 150,
+     "PHILOSOPHICAL": 300
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -14148,7 +14429,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 200,
+     "VOID": 200,
+     "PHILOSOPHICAL": 180
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14167,7 +14455,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 400,
+     "VOID": 400,
+     "PHILOSOPHICAL": 360
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -14248,7 +14543,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "VOID": 700,
+     "ANIMAL": 200,
+     "HISTORICAL": 100
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -14294,7 +14596,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ALCHEMICAL": 120,
+     "VOID": 220,
+     "MECHANICAL": 180
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14313,7 +14622,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ALCHEMICAL": 240,
+     "VOID": 440,
+     "MECHANICAL": 360
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14332,7 +14648,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ALCHEMICAL": 480,
+     "VOID": 880,
+     "MECHANICAL": 720
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -14378,7 +14701,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ALCHEMICAL": 400,
+     "CELESTIAL": 100,
+     "MECHANICAL": 50
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14397,7 +14727,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 150,
+     "HUMAN": 200,
+     "ANIMAL": 250
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14416,7 +14753,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 740,
+     "HUMAN": 560,
+     "ANIMAL": 885
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -14532,7 +14876,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 50,
+     "CELESTIAL": 50,
+     "ANIMAL": 50
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14551,7 +14902,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 100,
+     "CELESTIAL": 100,
+     "ANIMAL": 100
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14570,7 +14928,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 200,
+     "CELESTIAL": 200,
+     "ANIMAL": 200
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -14637,7 +15002,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 25,
+     "ALCHEMICAL": 25,
+     "VOID": 25
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14656,7 +15028,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 5,
+     "ALCHEMICAL": 5,
+     "PHILOSOPHICAL": 5
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14675,7 +15054,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 5,
+     "ALCHEMICAL": 5,
+     "PHILOSOPHICAL": 5
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14694,7 +15080,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 5,
+     "ALCHEMICAL": 5,
+     "PHILOSOPHICAL": 5
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14713,7 +15106,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 5,
+     "ALCHEMICAL": 5,
+     "PHILOSOPHICAL": 5
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14732,7 +15132,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 5,
+     "ALCHEMICAL": 5,
+     "PHILOSOPHICAL": 5
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -14786,7 +15193,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ALCHEMICAL": 15,
+     "ANIMAL": 40,
+     "PHILOSOPHICAL": 30
+    }
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -14832,7 +15246,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 10,
+     "HUMAN": 10,
+     "PHILOSOPHICAL": 10
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14851,7 +15272,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 50,
+     "HUMAN": 50,
+     "PHILOSOPHICAL": 50
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -14870,7 +15298,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 50,
+     "HUMAN": 50,
+     "CELESTIAL": 50
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -14992,7 +15427,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "VOID": 120,
+     "MECHANICAL": 100,
+     "CELESTIAL": 80
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -15011,7 +15453,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "VOID": 120,
+     "MECHANICAL": 100,
+     "CELESTIAL": 80
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -15987,7 +16436,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 100,
+     "ALCHEMICAL": 100,
+     "MECHANICAL": 100
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16006,7 +16462,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HISTORICAL": 100,
+     "HUMAN": 100,
+     "ANIMAL": 100
+    }
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16025,7 +16488,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "CELESTIAL": 100,
+     "VOID": 100,
+     "PHILOSOPHICAL": 100
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16079,7 +16549,14 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "MECHANICAL": 5,
+     "HUMAN": 5,
+     "VOID": 5
+    }
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16168,7 +16645,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 250,
+     "HUMAN": 250,
+     "PHILOSOPHICAL": 250
+    },
+    "requirement": "max_story_rank"
+   }
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -16214,7 +16699,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 350,
+     "ANIMAL": 350,
+     "CELESTIAL": 350
+    },
+    "requirement": "max_story_rank"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16260,7 +16753,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 350,
+     "HISTORICAL": 350,
+     "VOID": 350
+    },
+    "requirement": "max_spell_rank"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16306,7 +16807,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 250,
+     "HISTORICAL": 250,
+     "CELESTIAL": 250
+    },
+    "requirement": "day"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16325,7 +16834,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 250,
+     "HISTORICAL": 250,
+     "VOID": 250
+    },
+    "requirement": "night"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16344,7 +16861,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 250,
+     "ALCHEMICAL": 250,
+     "CELESTIAL": 250
+    },
+    "requirement": "clear_weather"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16363,7 +16888,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 250,
+     "ALCHEMICAL": 250,
+     "VOID": 250
+    },
+    "requirement": "storm"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16382,7 +16915,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 125,
+     "ALCHEMICAL": 200,
+     "CELESTIAL": 150
+    },
+    "requirement": "beach_biome"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16401,7 +16942,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 100,
+     "ALCHEMICAL": 100,
+     "VOID": 100
+    },
+    "requirement": "max_spell_rank"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16420,7 +16969,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "ELEMENTAL": 100,
+     "ALCHEMICAL": 100,
+     "CELESTIAL": 100
+    },
+    "requirement": "max_story_rank"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16458,7 +17015,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HUMAN": 250,
+     "PHILOSOPHICAL": 250,
+     "CELESTIAL": 250
+    },
+    "requirement": "christmas"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16477,7 +17042,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HUMAN": 250,
+     "ELEMENTAL": 250,
+     "HISTORICAL": 250
+    },
+    "requirement": "valentines"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16496,7 +17069,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HUMAN": 50,
+     "ELEMENTAL": 50,
+     "HISTORICAL": 50
+    },
+    "requirement": "birthday_cheesy"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16515,7 +17096,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HUMAN": 50,
+     "VOID": 50,
+     "PHILOSOPHICAL": 50
+    },
+    "requirement": "birthday_bwhite"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16534,7 +17123,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HUMAN": 50,
+     "CELESTIAL": 50,
+     "PHILOSOPHICAL": 50
+    },
+    "requirement": "birthday_decoy"
+   }
   },
   {
    "type": "LIQUEFACTION_CRAFTING",
@@ -16572,7 +17169,15 @@
     null,
     null,
     null
-   ]
+   ],
+   "liquefaction": {
+    "liquid": {
+     "HUMAN": 500,
+     "ELEMENTAL": 500,
+     "VOID": 500
+    },
+    "requirement": "tenth_anniversary"
+   }
   },
   {
    "type": "ANCIENT_ALTAR",
@@ -17290,13 +17895,13 @@
      "sf": "ANCIENT_RUNE_LIGHTNING"
     },
     {
-     "item": "CHAIN"
+     "sf": "CHAIN"
     },
     {
      "sf": "CRY_ARCANE_SIGIL"
     },
     {
-     "item": "CHAIN"
+     "sf": "CHAIN"
     },
     {
      "sf": "ANCIENT_RUNE_LIGHTNING"

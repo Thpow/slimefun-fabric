@@ -29,8 +29,13 @@ public final class SmartPortMenu extends AbstractContainerMenu {
             7, 8, 16, 17, 25, 26, 34, 35, 43, 44, 52, 53};
     private static final int COUNT_SLOT = 6;
 
-    private SmartPortMenu(int syncId, Inventory inv, Container view) {
+    private final String posKey;
+    private final SlimefunStorage storage;
+
+    private SmartPortMenu(int syncId, Inventory inv, Container view, String posKey, SlimefunStorage storage) {
         super(MenuType.GENERIC_9x6, syncId);
+        this.posKey = posKey;
+        this.storage = storage;
         for (int i = 0; i < 54; i++) {
             if (outputIndex(i) >= 0) {
                 addSlot(new OutSlot(view, i, 0, 0));
@@ -72,8 +77,16 @@ public final class SmartPortMenu extends AbstractContainerMenu {
         var st = SlimefunStorage.get(player.level().getServer());
         AutoCrafters.PortContainer port = new AutoCrafters.PortContainer(st, posKey);
         player.openMenu(new SimpleMenuProvider(
-                (syncId, inv, p) -> new SmartPortMenu(syncId, inv, new PortView(st, posKey, port)),
-                Component.literal("Crafter Smart Port")));
+                (syncId, inv, p) -> new SmartPortMenu(syncId, inv, new PortView(st, posKey, port), posKey, st),
+                com.slimefun.fabric.ComputerGui.windowTitle("Crafter Smart Port", "crafter")));
+    }
+
+    private int perItemLimit(ItemStack stack) {
+        int count = 1;
+        if (storage != null && posKey != null) {
+            count = Math.max(1, storage.machineState(posKey).getIntOr("ingredient_count", 1));
+        }
+        return INPUT_SLOTS.length / count * stack.getMaxStackSize();
     }
 
     @Override
@@ -89,7 +102,60 @@ public final class SmartPortMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            if (!moveItemStackTo(stack, 0, INPUT_SLOTS.length, false)) {
+            // shift-insert into input slots manually: moveItemStackTo over the
+            // interleaved layout provably dropped inserts — route explicitly.
+            // The per-item limit is INPUT_SLOTS.length/ingredientCount stacks
+            // total per distinct item, so a partial insert is legal when the
+            // remainder would overflow the limit.
+            int perItemLimit = perItemLimit(stack);
+            int existing = 0;
+            for (int menuSlot : INPUT_SLOTS) {
+                ItemStack cur = getSlot(menuSlot).getItem();
+                if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, stack)) {
+                    existing += cur.getCount();
+                }
+            }
+            int room = perItemLimit - existing;
+            if (room <= 0) {
+                return ItemStack.EMPTY;
+            }
+            int movable = Math.min(room, stack.getCount());
+            int toMove = movable;
+            // merge pass into non-empty matching input slots
+            for (int menuSlot : INPUT_SLOTS) {
+                if (toMove <= 0) {
+                    break;
+                }
+                Slot target = getSlot(menuSlot);
+                ItemStack cur = target.getItem();
+                if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, stack)) {
+                    int max = Math.min(target.getMaxStackSize(stack), stack.getMaxStackSize());
+                    int space = max - cur.getCount();
+                    if (space > 0) {
+                        int move = Math.min(space, toMove);
+                        cur.grow(move);
+                        target.setChanged();
+                        stack.shrink(move);
+                        toMove -= move;
+                    }
+                }
+            }
+            // fill pass into empty input slots
+            for (int menuSlot : INPUT_SLOTS) {
+                if (toMove <= 0) {
+                    break;
+                }
+                Slot target = getSlot(menuSlot);
+                if (!target.hasItem() && target.mayPlace(stack)) {
+                    int move = Math.min(Math.min(target.getMaxStackSize(stack), stack.getMaxStackSize()), toMove);
+                    ItemStack placed = stack.copy();
+                    placed.setCount(move);
+                    target.set(placed);
+                    stack.shrink(move);
+                    toMove -= move;
+                }
+            }
+            if (toMove == movable) {
                 return ItemStack.EMPTY;
             }
         }
@@ -103,7 +169,18 @@ public final class SmartPortMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return true;
+        if (posKey == null) {
+            return true;
+        }
+        try {
+            String[] parts = posKey.substring(posKey.indexOf(';') + 1).split(";");
+            double dx = Integer.parseInt(parts[0]) + 0.5 - player.getX();
+            double dy = Integer.parseInt(parts[1]) + 0.5 - player.getY();
+            double dz = Integer.parseInt(parts[2]) + 0.5 - player.getZ();
+            return dx * dx + dy * dy + dz * dz <= 64.0;
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     /**

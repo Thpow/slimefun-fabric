@@ -1,7 +1,7 @@
 {
  "id": "networks",
  "name": "Networks",
- "description": "An item-storage and logistics network for Slimefun (port of Sefiraat's Networks). Implemented: controller-rooted six-face network graph (200-node scan bound); Network Grid/Crafting Grid GUI — aggregated contents with paging, sort toggle and chat filter, left-click take 1, right-click take a stack, shift-click to inventory, input slot and shift-click insert; Network Cell as a 54-slot in-world + network store; Importer (9-slot buffer drained per tick); Exporter (test item -> full stack into output slot per tick; sneak-right-click clears); Purger (voids a stack of the filter item per tick); Greedy Block (template + single store that swallows matching items); Monitor (direction picker — the faced container joins network storage); Vacuum (sucks one item entity in range 2 per tick); controller status hologram. Remaining gaps: network power/capacitors, grabber/pusher + vanilla variants, wireless transmit/receive, control X/V, auto crafters/recipe encoder, quantum storages, remotes, probe/crayon/configurator, crafting-grid crafting.",
+ "description": "An item-storage and logistics network for Slimefun (port of Sefiraat's Networks). Implemented: controller-rooted six-face network graph (200-node scan bound); Network Grid/Crafting Grid GUI \u2014 aggregated contents with paging, sort toggle and chat filter, left-click take 1, right-click take a stack, shift-click to inventory, input slot and shift-click insert, sneak-right-click grid for manual crafting; Network Cell as a 54-slot in-world + network store; Importer (9-slot buffer drained per tick); Exporter (test item -> full stack into output slot per tick; sneak-right-click clears); Purger (voids a stack of the filter item per tick); Greedy Block (template + single store that swallows matching items); Monitor (direction picker \u2014 the faced container joins network storage); Vacuum (sucks one item entity in range 2 per tick); controller status hologram; Capacitors (1k/10k/100k/1M J storage, draw from adjacent electric network); Grabber/Pusher (pull from / push to adjacent Slimefun machines or network blocks, two template slots); Vanilla Grabber/Pusher (single-stack buffer for vanilla containers with special handling for furnaces/brewers); Wireless Transmitter/Receiver (500 J per stack, configurator links receiver to transmitter); Recipe Encoder (20,000 J to encode a crafting blueprint); Auto-Crafter (64 J per craft, drains output to network) + Withholding variant (128 J, output stays in place for grabbers); Power Display (charge lore GUI and hologram). Remaining gaps: control X/V, quantum storages, remotes, probe/crayon, additional configurator functions.",
  "items": {
   "NTW_SYNTHETIC_EMERALD_SHARD": {
    "base": "LIME_DYE",
@@ -1638,11 +1638,11 @@
   "NTW_QUANTUM_STORAGE_8": {
    "base": "RED_TERRACOTTA",
    "name": {
-    "text": "Network Quantum Storage (∞)",
+    "text": "Network Quantum Storage (\u221e)",
     "color": 3315112
    },
    "name_en": {
-    "text": "Network Quantum Storage (∞)",
+    "text": "Network Quantum Storage (\u221e)",
     "color": 3315112
    },
    "lore_en": [
@@ -1650,7 +1650,7 @@
      "text": ""
     },
     {
-     "text": "Stores ∞ items... almost",
+     "text": "Stores \u221e items... almost",
      "color": 11184810
     },
     {
@@ -3953,7 +3953,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "QUANTUM_WORKBENCH",
    "group": "ntw_network_quantums",
    "out": "NTW_QUANTUM_STORAGE_1",
    "outCount": 1,
@@ -3988,7 +3988,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "QUANTUM_WORKBENCH",
    "group": "ntw_network_quantums",
    "out": "NTW_QUANTUM_STORAGE_2",
    "outCount": 1,
@@ -4023,7 +4023,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "QUANTUM_WORKBENCH",
    "group": "ntw_network_quantums",
    "out": "NTW_QUANTUM_STORAGE_3",
    "outCount": 1,
@@ -4058,7 +4058,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "QUANTUM_WORKBENCH",
    "group": "ntw_network_quantums",
    "out": "NTW_QUANTUM_STORAGE_4",
    "outCount": 1,
@@ -4093,7 +4093,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "QUANTUM_WORKBENCH",
    "group": "ntw_network_quantums",
    "out": "NTW_QUANTUM_STORAGE_5",
    "outCount": 1,
@@ -4128,7 +4128,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "QUANTUM_WORKBENCH",
    "group": "ntw_network_quantums",
    "out": "NTW_QUANTUM_STORAGE_6",
    "outCount": 1,
@@ -4163,7 +4163,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "QUANTUM_WORKBENCH",
    "group": "ntw_network_quantums",
    "out": "NTW_QUANTUM_STORAGE_7",
    "outCount": 1,
@@ -4198,7 +4198,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "QUANTUM_WORKBENCH",
    "group": "ntw_network_quantums",
    "out": "NTW_QUANTUM_STORAGE_8",
    "outCount": 1,

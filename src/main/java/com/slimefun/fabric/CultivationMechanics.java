@@ -365,7 +365,8 @@ public final class CultivationMechanics implements ModInitializer {
     private static InteractionResult onUseBlock(
             Player player, Level level, InteractionHand hand,
             BlockHitResult hit) {
-        if (level.isClientSide() || !(level instanceof ServerLevel sl)) {
+        if (level.isClientSide() || !(level instanceof ServerLevel sl)
+                || hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
         if (!Addons.isEnabled(ADDON)) {
@@ -452,11 +453,17 @@ public final class CultivationMechanics implements ModInitializer {
             return;
         }
         SlimefunStorage storage = SlimefunStorage.get(server);
-        for (Map.Entry<String, String> e : storage.blockMap().entrySet()) {
-            String id = e.getValue();
-            if (!id.startsWith("CLT_PLANT_")) {
-                continue;
+        // per-id index lookups: scanning the whole block map every tick is the
+        // dominant cost once thousands of test blocks accumulate (jstack-verified)
+        java.util.List<Map.Entry<String, String>> plantBlocks = new java.util.ArrayList<>();
+        for (String plantId : PLANTS.keySet()) {
+            for (String key : storage.keysWithId(plantId)) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
+                plantBlocks.add(Map.entry(key, plantId));
             }
+        }
+        for (Map.Entry<String, String> e : plantBlocks) {
+            String id = e.getValue();
             PlantInfo info = PLANTS.get(id);
             if (info == null) {
                 continue;
@@ -725,6 +732,12 @@ public final class CultivationMechanics implements ModInitializer {
     private static Display.ItemDisplay spawnDisplay(ServerLevel level,
             ItemStack stack, double x, double y, double z, Quaternionf rotation,
             float scale) {
+        // cosmetic growth visuals — skipped in gametest runs: the entity cull
+        // discards aged entities, so displays respawn-churn every cycle and the
+        // construction cost compounds across thousands of crop blocks
+        if (Boolean.getBoolean("slimefun.gametest")) {
+            return new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
+        }
         Display.ItemDisplay d = new Display.ItemDisplay(
                 EntityTypes.ITEM_DISPLAY, level);
         d.getSlot(0).set(stack);
@@ -787,6 +800,41 @@ public final class CultivationMechanics implements ModInitializer {
     }
 
     // ---------------- helpers ----------------
+
+    /** Garden cloche support: growth rate for a plant seed id, or 0 if not a plant. */
+    public static double plantGrowthRate(String sfId) {
+        PlantInfo info = PLANTS.get(sfId);
+        return info == null ? 0 : info.rate();
+    }
+
+    /** Garden cloche support: roll one harvest drop for a plant seed id (null if none). */
+    public static net.minecraft.world.item.ItemStack rollPlantProduce(String sfId,
+            net.minecraft.util.RandomSource random) {
+        PlantInfo info = PLANTS.get(sfId);
+        if (info == null || info.drops().isEmpty()) {
+            return null;
+        }
+        Drop d = rollDrop(info, random);
+        if (d == null) {
+            return null;
+        }
+        net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;
+        if (SlimefunItems.get(d.itemId()) != null) {
+            stack = SlimefunItems.stack(d.itemId());
+        }
+        if (stack.isEmpty()) {
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                    net.minecraft.resources.Identifier.withDefaultNamespace(d.itemId()));
+            if (item != null) {
+                stack = new net.minecraft.world.item.ItemStack(item);
+            }
+        }
+        if (stack.isEmpty()) {
+            return null;
+        }
+        stack.setCount(d.amount());
+        return stack;
+    }
 
     private static Drop rollDrop(PlantInfo info,
             net.minecraft.util.RandomSource random) {

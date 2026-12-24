@@ -40,6 +40,9 @@ public final class StorageMechanics {
         if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.PASS;
         }
+        if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+            return InteractionResult.PASS;
+        }
         BlockPos pos = hit.getBlockPos();
         String id = SlimefunBlocks.idAt(level, pos);
         int size = sizeOf(id);

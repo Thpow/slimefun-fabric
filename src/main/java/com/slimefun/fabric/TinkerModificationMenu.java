@@ -99,14 +99,14 @@ public final class TinkerModificationMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return true;
+        return com.slimefun.fabric.MenuDistance.stillValid(container.key, player);
     }
 
     public static void open(Player player, String posKey, String title) {
         ModContainer container = new ModContainer(posKey, player);
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
                 (syncId, inv, p) -> new TinkerModificationMenu(syncId, inv, container),
-                Component.literal(title)));
+                com.slimefun.fabric.ComputerGui.windowTitle(title, "industrial", 3)));
     }
 
     /** Upstream ModificationStation#onBreak: inputs and output drop with the block. */

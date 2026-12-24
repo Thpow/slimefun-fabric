@@ -1,928 +1,928 @@
 {
-  "id": "simplematerialgenerators",
-  "name": "SimpleMaterialGenerators",
-  "description": "Simple generators that passively produce cobblestone, stone, gravel, sand, glass, netherrack and soul sand into a chest directly above.",
-  "items": {
-    "SMG_GENERATOR_MULTIBLOCK": {
-      "base": "BEDROCK",
-      "name": {
-        "text": "Generator multiblock",
-        "color": 5592575
-      },
-      "name_en": {
-        "text": "Generator multiblock",
-        "color": 5592575
-      },
-      "lore_en": [
-        {
-          "text": ""
-        },
-        {
-          "text": "Build any of this addon's",
-          "color": 16733695
-        },
-        {
-          "text": "generators like this.",
-          "color": 16733695
-        },
-        {
-          "text": "They will only output to a chest",
-          "color": 5635925
-        },
-        {
-          "text": "directly above it.",
-          "color": 5635925
-        }
-      ],
-      "group": "simplematerialgenerators"
+ "id": "simplematerialgenerators",
+ "name": "SimpleMaterialGenerators",
+ "description": "Simple generators that passively produce cobblestone, stone, gravel, sand, glass, netherrack and soul sand into a chest directly above.",
+ "items": {
+  "SMG_GENERATOR_MULTIBLOCK": {
+   "base": "BEDROCK",
+   "name": {
+    "text": "Generator multiblock",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Generator multiblock",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": ""
     },
-    "SMG_GENERATOR_COBBLESTONE": {
-      "base": "COBBLESTONE",
-      "name": {
-        "text": "Cobblestone generator",
-        "color": 11184810
-      },
-      "name_en": {
-        "text": "Cobblestone generator",
-        "color": 11184810
-      },
-      "lore_en": [
-        {
-          "parts": [
-            {
-              "text": "Rate: ",
-              "color": 16755200
-            },
-            {
-              "text": "4 ticks",
-              "color": 16777045
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "SimpleMaterialGenerators",
-          "color": 5592575,
-          "italic": true
-        }
-      ]
+    {
+     "text": "Build any of this addon's",
+     "color": 16733695
     },
-    "SMG_GENERATOR_STONE_BROKEN": {
-      "base": "STONE",
-      "name": {
-        "parts": [
-          {
-            "text": "Stone generator ",
-            "color": 11184810
-          },
-          {
-            "text": "(Broken)",
-            "color": 5592405
-          }
-        ]
-      },
-      "name_en": {
-        "parts": [
-          {
-            "text": "Stone generator ",
-            "color": 11184810
-          },
-          {
-            "text": "(Broken)",
-            "color": 5592405
-          }
-        ]
-      },
-      "lore_en": [
-        {
-          "text": "Needs to be repaired",
-          "color": 5592405
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "SimpleMaterialGenerators",
-          "color": 5592575,
-          "italic": true
-        }
-      ]
+    {
+     "text": "generators like this.",
+     "color": 16733695
     },
-    "SMG_GENERATOR_STONE": {
-      "base": "STONE",
-      "name": {
-        "text": "Stone generator",
-        "color": 11184810
-      },
-      "name_en": {
-        "text": "Stone generator",
-        "color": 11184810
-      },
-      "lore_en": [
-        {
-          "parts": [
-            {
-              "text": "Rate: ",
-              "color": 16755200
-            },
-            {
-              "text": "8 ticks",
-              "color": 16777045
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "SimpleMaterialGenerators",
-          "color": 5592575,
-          "italic": true
-        }
-      ]
+    {
+     "text": "They will only output to a chest",
+     "color": 5635925
     },
-    "SMG_GENERATOR_SMOOTH_STONE_BROKEN": {
-      "base": "SMOOTH_STONE",
-      "name": {
-        "parts": [
-          {
-            "text": "Smooth stone generator ",
-            "color": 11184810
-          },
-          {
-            "text": "(Broken)",
-            "color": 5592405
-          }
-        ]
-      },
-      "name_en": {
-        "parts": [
-          {
-            "text": "Smooth stone generator ",
-            "color": 11184810
-          },
-          {
-            "text": "(Broken)",
-            "color": 5592405
-          }
-        ]
-      },
-      "lore_en": [
-        {
-          "text": "Needs to be repaired",
-          "color": 5592405
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "SimpleMaterialGenerators",
-          "color": 5592575,
-          "italic": true
-        }
-      ]
-    },
-    "SMG_GENERATOR_SMOOTH_STONE": {
-      "base": "SMOOTH_STONE",
-      "name": {
-        "text": "Smooth stone generator",
-        "color": 11184810
-      },
-      "name_en": {
-        "text": "Smooth stone generator",
-        "color": 11184810
-      },
-      "lore_en": [
-        {
-          "parts": [
-            {
-              "text": "Rate: ",
-              "color": 16755200
-            },
-            {
-              "text": "12 ticks",
-              "color": 16777045
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "SimpleMaterialGenerators",
-          "color": 5592575,
-          "italic": true
-        }
-      ]
-    },
-    "SMG_GENERATOR_GRAVEL_BROKEN": {
-      "base": "GRAVEL",
-      "name": {
-        "parts": [
-          {
-            "text": "Gravel generator ",
-            "color": 11184810
-          },
-          {
-            "text": "(Broken)",
-            "color": 5592405
-          }
-        ]
-      },
-      "name_en": {
-        "parts": [
-          {
-            "text": "Gravel generator ",
-            "color": 11184810
-          },
-          {
-            "text": "(Broken)",
-            "color": 5592405
-          }
-        ]
-      },
-      "lore_en": [
-        {
-          "text": "Needs to be repaired",
-          "color": 5592405
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "SimpleMaterialGenerators",
-          "color": 5592575,
-          "italic": true
-        }
-      ]
-    },
-    "SMG_GENERATOR_GRAVEL": {
-      "base": "ANDESITE",
-      "name": {
-        "text": "Gravel generator",
-        "color": 11184810
-      },
-      "name_en": {
-        "text": "Gravel generator",
-        "color": 11184810
-      },
-      "lore_en": [
-        {
-          "parts": [
-            {
-              "text": "Rate: ",
-              "color": 16755200
-            },
-            {
-              "text": "6 ticks",
-              "color": 16777045
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "SimpleMaterialGenerators",
-          "color": 5592575,
-          "italic": true
-        }
-      ]
-    },
-    "SMG_GENERATOR_SAND_BROKEN": {
-      "base": "SAND",
-      "name": {
-        "parts": [
-          {
-            "text": "Sand generator ",
-            "color": 16777045
-          },
-          {
-            "text": "(Broken)",
-            "color": 5592405
-          }
-        ]
-      },
-      "name_en": {
-        "parts": [
-          {
-            "text": "Sand generator ",
-            "color": 16777045
-          },
-          {
-            "text": "(Broken)",
-            "color": 5592405
-          }
-        ]
-      },
-      "lore_en": [
-        {
-          "text": "Needs to be repaired",
-          "color": 5592405
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "SimpleMaterialGenerators",
-          "color": 5592575,
-          "italic": true
-        }
-      ]
-    },
-    "SMG_GENERATOR_SAND": {
-      "base": "SANDSTONE",
-      "name": {
-        "text": "Sand generator",
-        "color": 16777045
-      },
-      "name_en": {
-        "text": "Sand generator",
-        "color": 16777045
-      },
-      "lore_en": [
-        {
-          "parts": [
-            {
-              "text": "Rate: ",
-              "color": 16755200
-            },
-            {
-              "text": "8 ticks",
-              "color": 16777045
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "SimpleMaterialGenerators",
-          "color": 5592575,
-          "italic": true
-        }
-      ]
-    },
-    "SMG_GENERATOR_GLASS": {
-      "base": "GLASS",
-      "name": {
-        "text": "Glass generator",
-        "color": 16777215
-      },
-      "name_en": {
-        "text": "Glass generator",
-        "color": 16777215
-      },
-      "lore_en": [
-        {
-          "parts": [
-            {
-              "text": "Rate: ",
-              "color": 16755200
-            },
-            {
-              "text": "12 ticks",
-              "color": 16777045
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "SimpleMaterialGenerators",
-          "color": 5592575,
-          "italic": true
-        }
-      ]
-    },
-    "SMG_GENERATOR_NETHERRACK": {
-      "base": "NETHERRACK",
-      "name": {
-        "text": "Netherrack generator",
-        "color": 16733525
-      },
-      "name_en": {
-        "text": "Netherrack generator",
-        "color": 16733525
-      },
-      "lore_en": [
-        {
-          "parts": [
-            {
-              "text": "Rate: ",
-              "color": 16755200
-            },
-            {
-              "text": "6 ticks",
-              "color": 16777045
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "SimpleMaterialGenerators",
-          "color": 5592575,
-          "italic": true
-        }
-      ]
-    },
-    "SMG_GENERATOR_SOUL_SAND": {
-      "base": "SOUL_SAND",
-      "name": {
-        "text": "Soul sand generator",
-        "color": 5592405
-      },
-      "name_en": {
-        "text": "Soul sand generator",
-        "color": 5592405
-      },
-      "lore_en": [
-        {
-          "parts": [
-            {
-              "text": "Rate: ",
-              "color": 16755200
-            },
-            {
-              "text": "8 ticks",
-              "color": 16777045
-            }
-          ]
-        },
-        {
-          "text": ""
-        },
-        {
-          "text": "SimpleMaterialGenerators",
-          "color": 5592575,
-          "italic": true
-        }
-      ]
+    {
+     "text": "directly above it.",
+     "color": 5635925
     }
+   ],
+   "group": "simplematerialgenerators"
   },
-  "groups": {
-    "simplematerialgenerators": {
-      "key": "simplematerialgenerators",
-      "name": {
-        "text": "Simple Material Generators",
-        "color": 5592575
+  "SMG_GENERATOR_COBBLESTONE": {
+   "base": "COBBLESTONE",
+   "name": {
+    "text": "Cobblestone generator",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Cobblestone generator",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Rate: ",
+       "color": 16755200
       },
-      "icon": {
-        "item": "SMOOTH_STONE"
+      {
+       "text": "4 ticks",
+       "color": 16777045
       }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "SimpleMaterialGenerators",
+     "color": 5592575,
+     "italic": true
     }
+   ]
   },
-  "recipes": [
+  "SMG_GENERATOR_STONE_BROKEN": {
+   "base": "STONE",
+   "name": {
+    "parts": [
+     {
+      "text": "Stone generator ",
+      "color": 11184810
+     },
+     {
+      "text": "(Broken)",
+      "color": 5592405
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Stone generator ",
+      "color": 11184810
+     },
+     {
+      "text": "(Broken)",
+      "color": 5592405
+     }
+    ]
+   },
+   "lore_en": [
     {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "simplematerialgenerators",
-      "out": "SMG_GENERATOR_COBBLESTONE",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "SMOOTH_STONE",
-          "count": 1
-        },
-        {
-          "item": "SMOOTH_STONE",
-          "count": 1
-        },
-        {
-          "item": "SMOOTH_STONE",
-          "count": 1
-        },
-        {
-          "item": "LAVA_BUCKET",
-          "count": 1
-        },
-        {
-          "item": "IRON_PICKAXE",
-          "count": 1
-        },
-        {
-          "item": "WATER_BUCKET",
-          "count": 1
-        },
-        {
-          "item": "SMOOTH_STONE",
-          "count": 1
-        },
-        {
-          "item": "SMOOTH_STONE",
-          "count": 1
-        },
-        {
-          "item": "SMOOTH_STONE",
-          "count": 1
-        }
-      ]
+     "text": "Needs to be repaired",
+     "color": 5592405
     },
     {
-      "type": "SMELTERY",
-      "group": "simplematerialgenerators",
-      "out": "SMG_GENERATOR_STONE_BROKEN",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "SMG_GENERATOR_COBBLESTONE",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
+     "text": ""
     },
     {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "simplematerialgenerators",
-      "out": "SMG_GENERATOR_STONE",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "STONE",
-          "count": 1
-        },
-        {
-          "sf": "SOLDER_INGOT",
-          "count": 1
-        },
-        {
-          "item": "STONE",
-          "count": 1
-        },
-        {
-          "sf": "SOLDER_INGOT",
-          "count": 1
-        },
-        {
-          "sf": "SMG_GENERATOR_STONE_BROKEN",
-          "count": 1
-        },
-        {
-          "sf": "SOLDER_INGOT",
-          "count": 1
-        },
-        {
-          "item": "STONE",
-          "count": 1
-        },
-        {
-          "sf": "SOLDER_INGOT",
-          "count": 1
-        },
-        {
-          "item": "STONE",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "SMELTERY",
-      "group": "simplematerialgenerators",
-      "out": "SMG_GENERATOR_SMOOTH_STONE_BROKEN",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "SMG_GENERATOR_STONE",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "SMELTERY",
-      "group": "simplematerialgenerators",
-      "out": "SMG_GENERATOR_SMOOTH_STONE",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "SMOOTH_STONE",
-          "count": 1
-        },
-        {
-          "sf": "STEEL_INGOT",
-          "count": 1
-        },
-        {
-          "item": "SMOOTH_STONE",
-          "count": 1
-        },
-        {
-          "item": "IRON_BARS",
-          "count": 1
-        },
-        {
-          "sf": "SMG_GENERATOR_SMOOTH_STONE_BROKEN",
-          "count": 1
-        },
-        {
-          "item": "IRON_BARS",
-          "count": 1
-        },
-        {
-          "item": "SMOOTH_STONE",
-          "count": 1
-        },
-        {
-          "sf": "STEEL_INGOT",
-          "count": 1
-        },
-        {
-          "item": "SMOOTH_STONE",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "GRIND_STONE",
-      "group": "simplematerialgenerators",
-      "out": "SMG_GENERATOR_GRAVEL_BROKEN",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "SMG_GENERATOR_COBBLESTONE",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "simplematerialgenerators",
-      "out": "SMG_GENERATOR_GRAVEL",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "STONE_BRICKS",
-          "count": 1
-        },
-        {
-          "sf": "BILLON_INGOT",
-          "count": 1
-        },
-        {
-          "item": "STONE_BRICKS",
-          "count": 1
-        },
-        {
-          "sf": "BILLON_INGOT",
-          "count": 1
-        },
-        {
-          "sf": "SMG_GENERATOR_GRAVEL_BROKEN",
-          "count": 1
-        },
-        {
-          "sf": "BILLON_INGOT",
-          "count": 1
-        },
-        {
-          "item": "STONE_BRICKS",
-          "count": 1
-        },
-        {
-          "sf": "BILLON_INGOT",
-          "count": 1
-        },
-        {
-          "item": "STONE_BRICKS",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "ORE_CRUSHER",
-      "group": "simplematerialgenerators",
-      "out": "SMG_GENERATOR_SAND_BROKEN",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "SMG_GENERATOR_GRAVEL",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "simplematerialgenerators",
-      "out": "SMG_GENERATOR_SAND",
-      "outCount": 1,
-      "grid": [
-        {
-          "item": "SANDSTONE",
-          "count": 1
-        },
-        {
-          "sf": "DURALUMIN_INGOT",
-          "count": 1
-        },
-        {
-          "item": "SANDSTONE",
-          "count": 1
-        },
-        {
-          "sf": "DURALUMIN_INGOT",
-          "count": 1
-        },
-        {
-          "sf": "SMG_GENERATOR_SAND_BROKEN",
-          "count": 1
-        },
-        {
-          "sf": "DURALUMIN_INGOT",
-          "count": 1
-        },
-        {
-          "item": "SANDSTONE",
-          "count": 1
-        },
-        {
-          "sf": "DURALUMIN_INGOT",
-          "count": 1
-        },
-        {
-          "item": "SANDSTONE",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "SMELTERY",
-      "group": "simplematerialgenerators",
-      "out": "SMG_GENERATOR_GLASS",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "BRONZE_INGOT",
-          "count": 1
-        },
-        {
-          "sf": "GOLD_8K",
-          "count": 1
-        },
-        {
-          "sf": "BRONZE_INGOT",
-          "count": 1
-        },
-        {
-          "sf": "BRASS_INGOT",
-          "count": 1
-        },
-        {
-          "sf": "SMG_GENERATOR_SAND",
-          "count": 1
-        },
-        {
-          "sf": "BRASS_INGOT",
-          "count": 1
-        },
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "simplematerialgenerators",
-      "out": "SMG_GENERATOR_NETHERRACK",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "SOLDER_INGOT",
-          "count": 1
-        },
-        {
-          "sf": "SOLDER_INGOT",
-          "count": 1
-        },
-        {
-          "sf": "SOLDER_INGOT",
-          "count": 1
-        },
-        {
-          "sf": "SMG_GENERATOR_STONE",
-          "count": 1
-        },
-        {
-          "item": "LAVA_BUCKET",
-          "count": 1
-        },
-        {
-          "sf": "SMG_GENERATOR_STONE",
-          "count": 1
-        },
-        {
-          "sf": "SMG_GENERATOR_STONE",
-          "count": 1
-        },
-        {
-          "sf": "COMPOSTER",
-          "count": 1
-        },
-        {
-          "sf": "SMG_GENERATOR_STONE",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "simplematerialgenerators",
-      "out": "SMG_GENERATOR_SOUL_SAND",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "STEEL_INGOT",
-          "count": 1
-        },
-        {
-          "item": "SPIDER_EYE",
-          "count": 1
-        },
-        {
-          "sf": "STEEL_INGOT",
-          "count": 1
-        },
-        {
-          "item": "ROTTEN_FLESH",
-          "count": 1
-        },
-        {
-          "item": "WATER_BUCKET",
-          "count": 1
-        },
-        {
-          "item": "BONE",
-          "count": 1
-        },
-        {
-          "sf": "SMG_GENERATOR_SAND",
-          "count": 1
-        },
-        {
-          "sf": "COMPOSTER",
-          "count": 1
-        },
-        {
-          "sf": "SMG_GENERATOR_SAND",
-          "count": 1
-        }
-      ]
+     "text": "SimpleMaterialGenerators",
+     "color": 5592575,
+     "italic": true
     }
-  ],
-  "researches": [
+   ]
+  },
+  "SMG_GENERATOR_STONE": {
+   "base": "STONE",
+   "name": {
+    "text": "Stone generator",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Stone generator",
+    "color": 11184810
+   },
+   "lore_en": [
     {
-      "key": "material_generators",
-      "id": 3560,
-      "name": "Simple Material Generators",
-      "cost": 12,
-      "items": [
-        "SMG_GENERATOR_MULTIBLOCK",
-        "SMG_GENERATOR_COBBLESTONE",
-        "SMG_GENERATOR_STONE_BROKEN",
-        "SMG_GENERATOR_STONE",
-        "SMG_GENERATOR_SMOOTH_STONE_BROKEN",
-        "SMG_GENERATOR_SMOOTH_STONE",
-        "SMG_GENERATOR_GRAVEL_BROKEN",
-        "SMG_GENERATOR_GRAVEL",
-        "SMG_GENERATOR_SAND_BROKEN",
-        "SMG_GENERATOR_SAND",
-        "SMG_GENERATOR_GLASS",
-        "SMG_GENERATOR_NETHERRACK",
-        "SMG_GENERATOR_SOUL_SAND"
-      ]
+     "parts": [
+      {
+       "text": "Rate: ",
+       "color": 16755200
+      },
+      {
+       "text": "8 ticks",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "SimpleMaterialGenerators",
+     "color": 5592575,
+     "italic": true
     }
-  ]
+   ]
+  },
+  "SMG_GENERATOR_SMOOTH_STONE_BROKEN": {
+   "base": "SMOOTH_STONE",
+   "name": {
+    "parts": [
+     {
+      "text": "Smooth stone generator ",
+      "color": 11184810
+     },
+     {
+      "text": "(Broken)",
+      "color": 5592405
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Smooth stone generator ",
+      "color": 11184810
+     },
+     {
+      "text": "(Broken)",
+      "color": 5592405
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": "Needs to be repaired",
+     "color": 5592405
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "SimpleMaterialGenerators",
+     "color": 5592575,
+     "italic": true
+    }
+   ]
+  },
+  "SMG_GENERATOR_SMOOTH_STONE": {
+   "base": "SMOOTH_STONE",
+   "name": {
+    "text": "Smooth stone generator",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Smooth stone generator",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Rate: ",
+       "color": 16755200
+      },
+      {
+       "text": "12 ticks",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "SimpleMaterialGenerators",
+     "color": 5592575,
+     "italic": true
+    }
+   ]
+  },
+  "SMG_GENERATOR_GRAVEL_BROKEN": {
+   "base": "GRAVEL",
+   "name": {
+    "parts": [
+     {
+      "text": "Gravel generator ",
+      "color": 11184810
+     },
+     {
+      "text": "(Broken)",
+      "color": 5592405
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Gravel generator ",
+      "color": 11184810
+     },
+     {
+      "text": "(Broken)",
+      "color": 5592405
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": "Needs to be repaired",
+     "color": 5592405
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "SimpleMaterialGenerators",
+     "color": 5592575,
+     "italic": true
+    }
+   ]
+  },
+  "SMG_GENERATOR_GRAVEL": {
+   "base": "ANDESITE",
+   "name": {
+    "text": "Gravel generator",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Gravel generator",
+    "color": 11184810
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Rate: ",
+       "color": 16755200
+      },
+      {
+       "text": "6 ticks",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "SimpleMaterialGenerators",
+     "color": 5592575,
+     "italic": true
+    }
+   ]
+  },
+  "SMG_GENERATOR_SAND_BROKEN": {
+   "base": "SAND",
+   "name": {
+    "parts": [
+     {
+      "text": "Sand generator ",
+      "color": 16777045
+     },
+     {
+      "text": "(Broken)",
+      "color": 5592405
+     }
+    ]
+   },
+   "name_en": {
+    "parts": [
+     {
+      "text": "Sand generator ",
+      "color": 16777045
+     },
+     {
+      "text": "(Broken)",
+      "color": 5592405
+     }
+    ]
+   },
+   "lore_en": [
+    {
+     "text": "Needs to be repaired",
+     "color": 5592405
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "SimpleMaterialGenerators",
+     "color": 5592575,
+     "italic": true
+    }
+   ]
+  },
+  "SMG_GENERATOR_SAND": {
+   "base": "SANDSTONE",
+   "name": {
+    "text": "Sand generator",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Sand generator",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Rate: ",
+       "color": 16755200
+      },
+      {
+       "text": "8 ticks",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "SimpleMaterialGenerators",
+     "color": 5592575,
+     "italic": true
+    }
+   ]
+  },
+  "SMG_GENERATOR_GLASS": {
+   "base": "GLASS",
+   "name": {
+    "text": "Glass generator",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Glass generator",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Rate: ",
+       "color": 16755200
+      },
+      {
+       "text": "12 ticks",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "SimpleMaterialGenerators",
+     "color": 5592575,
+     "italic": true
+    }
+   ]
+  },
+  "SMG_GENERATOR_NETHERRACK": {
+   "base": "NETHERRACK",
+   "name": {
+    "text": "Netherrack generator",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Netherrack generator",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Rate: ",
+       "color": 16755200
+      },
+      {
+       "text": "6 ticks",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "SimpleMaterialGenerators",
+     "color": 5592575,
+     "italic": true
+    }
+   ]
+  },
+  "SMG_GENERATOR_SOUL_SAND": {
+   "base": "SOUL_SAND",
+   "name": {
+    "text": "Soul sand generator",
+    "color": 5592405
+   },
+   "name_en": {
+    "text": "Soul sand generator",
+    "color": 5592405
+   },
+   "lore_en": [
+    {
+     "parts": [
+      {
+       "text": "Rate: ",
+       "color": 16755200
+      },
+      {
+       "text": "8 ticks",
+       "color": 16777045
+      }
+     ]
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "SimpleMaterialGenerators",
+     "color": 5592575,
+     "italic": true
+    }
+   ]
+  }
+ },
+ "groups": {
+  "simplematerialgenerators": {
+   "key": "simplematerialgenerators",
+   "name": {
+    "text": "Simple Material Generators",
+    "color": 5592575
+   },
+   "icon": {
+    "item": "SMOOTH_STONE"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "simplematerialgenerators",
+   "out": "SMG_GENERATOR_COBBLESTONE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SMOOTH_STONE",
+     "count": 1
+    },
+    {
+     "item": "SMOOTH_STONE",
+     "count": 1
+    },
+    {
+     "item": "SMOOTH_STONE",
+     "count": 1
+    },
+    {
+     "item": "LAVA_BUCKET",
+     "count": 1
+    },
+    {
+     "item": "IRON_PICKAXE",
+     "count": 1
+    },
+    {
+     "item": "WATER_BUCKET",
+     "count": 1
+    },
+    {
+     "item": "SMOOTH_STONE",
+     "count": 1
+    },
+    {
+     "item": "SMOOTH_STONE",
+     "count": 1
+    },
+    {
+     "item": "SMOOTH_STONE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "simplematerialgenerators",
+   "out": "SMG_GENERATOR_STONE_BROKEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SMG_GENERATOR_COBBLESTONE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "simplematerialgenerators",
+   "out": "SMG_GENERATOR_STONE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "STONE",
+     "count": 1
+    },
+    {
+     "sf": "SOLDER_INGOT",
+     "count": 1
+    },
+    {
+     "item": "STONE",
+     "count": 1
+    },
+    {
+     "sf": "SOLDER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SMG_GENERATOR_STONE_BROKEN",
+     "count": 1
+    },
+    {
+     "sf": "SOLDER_INGOT",
+     "count": 1
+    },
+    {
+     "item": "STONE",
+     "count": 1
+    },
+    {
+     "sf": "SOLDER_INGOT",
+     "count": 1
+    },
+    {
+     "item": "STONE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "simplematerialgenerators",
+   "out": "SMG_GENERATOR_SMOOTH_STONE_BROKEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SMG_GENERATOR_STONE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "simplematerialgenerators",
+   "out": "SMG_GENERATOR_SMOOTH_STONE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SMOOTH_STONE",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "SMOOTH_STONE",
+     "count": 1
+    },
+    {
+     "item": "IRON_BARS",
+     "count": 1
+    },
+    {
+     "sf": "SMG_GENERATOR_SMOOTH_STONE_BROKEN",
+     "count": 1
+    },
+    {
+     "item": "IRON_BARS",
+     "count": 1
+    },
+    {
+     "item": "SMOOTH_STONE",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "SMOOTH_STONE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "GRIND_STONE",
+   "group": "simplematerialgenerators",
+   "out": "SMG_GENERATOR_GRAVEL_BROKEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SMG_GENERATOR_COBBLESTONE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "simplematerialgenerators",
+   "out": "SMG_GENERATOR_GRAVEL",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "sf": "BILLON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "sf": "BILLON_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SMG_GENERATOR_GRAVEL_BROKEN",
+     "count": 1
+    },
+    {
+     "sf": "BILLON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "sf": "BILLON_INGOT",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ORE_CRUSHER",
+   "group": "simplematerialgenerators",
+   "out": "SMG_GENERATOR_SAND_BROKEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SMG_GENERATOR_GRAVEL",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "simplematerialgenerators",
+   "out": "SMG_GENERATOR_SAND",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SANDSTONE",
+     "count": 1
+    },
+    {
+     "sf": "DURALUMIN_INGOT",
+     "count": 1
+    },
+    {
+     "item": "SANDSTONE",
+     "count": 1
+    },
+    {
+     "sf": "DURALUMIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SMG_GENERATOR_SAND_BROKEN",
+     "count": 1
+    },
+    {
+     "sf": "DURALUMIN_INGOT",
+     "count": 1
+    },
+    {
+     "item": "SANDSTONE",
+     "count": 1
+    },
+    {
+     "sf": "DURALUMIN_INGOT",
+     "count": 1
+    },
+    {
+     "item": "SANDSTONE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "simplematerialgenerators",
+   "out": "SMG_GENERATOR_GLASS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "BRONZE_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "GOLD_8K",
+     "count": 1
+    },
+    {
+     "sf": "BRONZE_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "BRASS_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SMG_GENERATOR_SAND",
+     "count": 1
+    },
+    {
+     "sf": "BRASS_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "simplematerialgenerators",
+   "out": "SMG_GENERATOR_NETHERRACK",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SOLDER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SOLDER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SOLDER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SMG_GENERATOR_STONE",
+     "count": 1
+    },
+    {
+     "item": "LAVA_BUCKET",
+     "count": 1
+    },
+    {
+     "sf": "SMG_GENERATOR_STONE",
+     "count": 1
+    },
+    {
+     "sf": "SMG_GENERATOR_STONE",
+     "count": 1
+    },
+    {
+     "sf": "COMPOSTER",
+     "count": 1
+    },
+    {
+     "sf": "SMG_GENERATOR_STONE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "simplematerialgenerators",
+   "out": "SMG_GENERATOR_SOUL_SAND",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "SPIDER_EYE",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 1
+    },
+    {
+     "item": "WATER_BUCKET",
+     "count": 1
+    },
+    {
+     "item": "BONE",
+     "count": 1
+    },
+    {
+     "sf": "SMG_GENERATOR_SAND",
+     "count": 1
+    },
+    {
+     "sf": "COMPOSTER",
+     "count": 1
+    },
+    {
+     "sf": "SMG_GENERATOR_SAND",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "material_generators",
+   "id": 3560,
+   "name": "Simple Material Generators",
+   "cost": 12,
+   "items": [
+    "SMG_GENERATOR_MULTIBLOCK",
+    "SMG_GENERATOR_COBBLESTONE",
+    "SMG_GENERATOR_STONE_BROKEN",
+    "SMG_GENERATOR_STONE",
+    "SMG_GENERATOR_SMOOTH_STONE_BROKEN",
+    "SMG_GENERATOR_SMOOTH_STONE",
+    "SMG_GENERATOR_GRAVEL_BROKEN",
+    "SMG_GENERATOR_GRAVEL",
+    "SMG_GENERATOR_SAND_BROKEN",
+    "SMG_GENERATOR_SAND",
+    "SMG_GENERATOR_GLASS",
+    "SMG_GENERATOR_NETHERRACK",
+    "SMG_GENERATOR_SOUL_SAND"
+   ]
+  }
+ ]
 }

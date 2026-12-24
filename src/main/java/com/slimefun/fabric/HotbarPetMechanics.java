@@ -69,17 +69,26 @@ public final class HotbarPetMechanics implements ModInitializer {
             return InteractionResult.CONSUME;
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            // throttled: pet inventory scans per player per tick were a measurable
+            // slice of aggregate tick cost with many players
+            if (server.getTickCount() % 10 != 0) return;
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 completeMeal(player);
             }
-            for (ServerLevel level : server.getAllLevels()) {
-                for (Entity entity : level.getAllEntities()) {
-                    if (entity instanceof net.minecraft.world.entity.monster.Phantom phantom
-                            && phantom.getTarget() instanceof ServerPlayer target) {
-                        PetBehavior panda = BEHAVIORS.get("HOTBAR_PET_PANDA");
-                        if (panda != null && "phantom_protection".equals(panda.passive())
-                                && hasPet(target, "HOTBAR_PET_PANDA")
-                                && consumeFood(target, panda.food())) {
+            // per-player box scan: getAllEntities() copies the entire entity index per
+            // level per tick — with hundreds of entities in a loaded world this alone
+            // starves the tick loop (the gametest hang).
+            PetBehavior panda = BEHAVIORS.get("HOTBAR_PET_PANDA");
+            if (panda != null && "phantom_protection".equals(panda.passive())) {
+                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                    if (!hasPet(player, "HOTBAR_PET_PANDA")) {
+                        continue;
+                    }
+                    for (net.minecraft.world.entity.monster.Phantom phantom
+                            : player.level().getEntitiesOfClass(
+                                    net.minecraft.world.entity.monster.Phantom.class,
+                                    player.getBoundingBox().inflate(64.0))) {
+                        if (phantom.getTarget() == player && consumeFood(player, panda.food())) {
                             phantom.discard();
                         }
                     }

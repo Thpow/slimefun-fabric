@@ -76830,324 +76830,6 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_casts",
-   "out": "DIE_SHOVEL_HEAD",
-   "outCount": 1,
-   "grid": [
-    null,
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_casts",
-   "out": "DIE_PICKAXE_HEAD",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_casts",
-   "out": "DIE_AXE_HEAD",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    null,
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_casts",
-   "out": "DIE_HOE_HEAD",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_casts",
-   "out": "DIE_SWORD_BLADE",
-   "outCount": 1,
-   "grid": [
-    null,
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    null,
-    null,
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_casts",
-   "out": "DIE_TOOL_ROD",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "stick",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_casts",
-   "out": "DIE_REPAIR_KIT",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "obsidian",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_casts",
-   "out": "DIE_HELM_PLATE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    null,
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_casts",
-   "out": "DIE_CHEST_PLATE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    null,
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_casts",
-   "out": "DIE_LEG_PLATE",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    null,
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    null,
-    {
-     "item": "cobblestone",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_casts",
-   "out": "DIE_BOOT_PLATE",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    null,
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    {
-     "item": "cobblestone",
-     "count": 1
-    },
-    null,
-    {
-     "item": "cobblestone",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_casts",
-   "out": "DIE_MAIL_LINK",
-   "outCount": 1,
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "chain",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
    "type": "ANCIENT_ALTAR",
    "group": "tinkers_mods",
    "out": "MOD_REDSTONE_DUMMY",
@@ -77546,7 +77228,7 @@
    ]
   },
   {
-   "type": "ANCIENT_ALTAR",
+   "type": "TINKERS_DUMMY",
    "group": "tinkers_dummy",
    "out": "TOOL_SHOVEL_EXP",
    "outCount": 1,
@@ -77563,7 +77245,7 @@
    ]
   },
   {
-   "type": "ANCIENT_ALTAR",
+   "type": "TINKERS_DUMMY",
    "group": "tinkers_dummy",
    "out": "TOOL_PICKAXE_EXP",
    "outCount": 1,
@@ -77580,7 +77262,7 @@
    ]
   },
   {
-   "type": "ANCIENT_ALTAR",
+   "type": "TINKERS_DUMMY",
    "group": "tinkers_dummy",
    "out": "TOOL_AXE_EXP",
    "outCount": 1,
@@ -77597,7 +77279,7 @@
    ]
   },
   {
-   "type": "ANCIENT_ALTAR",
+   "type": "TINKERS_DUMMY",
    "group": "tinkers_dummy",
    "out": "TOOL_HOE_EXP",
    "outCount": 1,
@@ -77614,7 +77296,7 @@
    ]
   },
   {
-   "type": "ANCIENT_ALTAR",
+   "type": "TINKERS_DUMMY",
    "group": "tinkers_dummy",
    "out": "TOOL_SWORD_EXP",
    "outCount": 1,
@@ -77876,50 +77558,6 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_workstations",
-   "out": "TINKERS_WORKBENCH",
-   "outCount": 1,
-   "grid": [
-    {
-     "item": "iron_block",
-     "count": 1
-    },
-    {
-     "item": "iron_block",
-     "count": 1
-    },
-    {
-     "item": "iron_block",
-     "count": 1
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "item": "crafting_table",
-     "count": 1
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "item": "dispenser",
-     "count": 1
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    }
-   ]
-  },
-  {
    "type": "ANCIENT_ALTAR",
    "group": "tinkers_workstations",
    "out": "TINKERS_SMELTERY_CORE",
@@ -77951,201 +77589,6 @@
     },
     {
      "sf": "SEARED_BRICK_BLOCK"
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_workstations",
-   "out": "TINKERS_TABLE",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "BLOCK_CAST_STEEL"
-    },
-    {
-     "sf": "BLOCK_CAST_STEEL"
-    },
-    {
-     "sf": "BLOCK_CAST_STEEL"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "sf": "TINKERS_WORKBENCH"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "sf": "POWER_CRYSTAL"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_workstations",
-   "out": "TINKERS_ARMOUR_TABLE",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "BLOCK_CAST_DAMASCUS_STEEL"
-    },
-    {
-     "sf": "BLOCK_CAST_DAMASCUS_STEEL"
-    },
-    {
-     "sf": "BLOCK_CAST_DAMASCUS_STEEL"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "sf": "TINKERS_WORKBENCH"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "sf": "POWER_CRYSTAL"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_workstations",
-   "out": "TINKERS_REPAIR_BENCH",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "BLOCK_CAST_ALUMINUM"
-    },
-    {
-     "sf": "BLOCK_CAST_ALUMINUM"
-    },
-    {
-     "sf": "BLOCK_CAST_ALUMINUM"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "sf": "TINKERS_WORKBENCH"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "sf": "POWER_CRYSTAL"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_workstations",
-   "out": "TINKERS_SWAPPING_STATION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "BLOCK_CAST_COR_BRONZE"
-    },
-    {
-     "sf": "BLOCK_CAST_COR_BRONZE"
-    },
-    {
-     "sf": "BLOCK_CAST_COR_BRONZE"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "sf": "TINKERS_WORKBENCH"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "sf": "POWER_CRYSTAL"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "tinkers_workstations",
-   "out": "TINKERS_MOD_STATION",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "BLOCK_CAST_REINFORCED"
-    },
-    {
-     "sf": "BLOCK_CAST_REINFORCED"
-    },
-    {
-     "sf": "BLOCK_CAST_REINFORCED"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "sf": "TINKERS_TABLE"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
-    },
-    {
-     "sf": "POWER_CRYSTAL"
-    },
-    {
-     "item": "oak_planks",
-     "count": 1
     }
    ]
   },
@@ -90139,6 +89582,531 @@
     null,
     null,
     null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_casts",
+   "out": "DIE_SHOVEL_HEAD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "item": "COBBLESTONE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_casts",
+   "out": "DIE_PICKAXE_HEAD",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_casts",
+   "out": "DIE_AXE_HEAD",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    null,
+    {
+     "item": "COBBLESTONE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_casts",
+   "out": "DIE_HOE_HEAD",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_casts",
+   "out": "DIE_SWORD_BLADE",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "item": "COBBLESTONE"
+    },
+    null,
+    null,
+    {
+     "item": "COBBLESTONE"
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_casts",
+   "out": "DIE_TOOL_ROD",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "STICK"
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_casts",
+   "out": "DIE_HELM_PLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    null,
+    {
+     "item": "COBBLESTONE"
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_casts",
+   "out": "DIE_CHEST_PLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COBBLESTONE"
+    },
+    null,
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_casts",
+   "out": "DIE_LEG_PLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    null,
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    null,
+    {
+     "item": "COBBLESTONE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_casts",
+   "out": "DIE_BOOT_PLATE",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "item": "COBBLESTONE"
+    },
+    null,
+    {
+     "item": "COBBLESTONE"
+    },
+    {
+     "item": "COBBLESTONE"
+    },
+    null,
+    {
+     "item": "COBBLESTONE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_casts",
+   "out": "DIE_MAIL_LINK",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "sf": "CHAIN"
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_casts",
+   "out": "DIE_REPAIR_KIT",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "OBSIDIAN"
+    },
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_workstations",
+   "out": "TINKERS_SMELTERY_CORE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SEARED_BRICK_BLOCK"
+    },
+    {
+     "sf": "SEARED_BRICK_BLOCK"
+    },
+    {
+     "sf": "SEARED_BRICK_BLOCK"
+    },
+    {
+     "sf": "SEARED_TANK"
+    },
+    {
+     "sf": "SMELTERY_CONTROLLER"
+    },
+    {
+     "sf": "SPOUT"
+    },
+    {
+     "sf": "SEARED_BRICK_BLOCK"
+    },
+    {
+     "sf": "SEARED_BRICK_BLOCK"
+    },
+    {
+     "sf": "SEARED_BRICK_BLOCK"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_workstations",
+   "out": "TINKERS_WORKBENCH",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "iron_block"
+    },
+    {
+     "item": "iron_block"
+    },
+    {
+     "item": "iron_block"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "item": "crafting_table"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "item": "dispenser"
+    },
+    {
+     "item": "oak_planks"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_workstations",
+   "out": "TINKERS_TABLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "BLOCK_CAST_STEEL"
+    },
+    {
+     "sf": "BLOCK_CAST_STEEL"
+    },
+    {
+     "sf": "BLOCK_CAST_STEEL"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "sf": "TINKERS_WORKBENCH"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "sf": "POWER_CRYSTAL"
+    },
+    {
+     "item": "oak_planks"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_workstations",
+   "out": "TINKERS_ARMOUR_TABLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "BLOCK_CAST_DAMASCUS_STEEL"
+    },
+    {
+     "sf": "BLOCK_CAST_DAMASCUS_STEEL"
+    },
+    {
+     "sf": "BLOCK_CAST_DAMASCUS_STEEL"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "sf": "TINKERS_WORKBENCH"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "sf": "POWER_CRYSTAL"
+    },
+    {
+     "item": "oak_planks"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_workstations",
+   "out": "TINKERS_REPAIR_BENCH",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "BLOCK_CAST_ALUMINUM"
+    },
+    {
+     "sf": "BLOCK_CAST_ALUMINUM"
+    },
+    {
+     "sf": "BLOCK_CAST_ALUMINUM"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "sf": "TINKERS_WORKBENCH"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "sf": "POWER_CRYSTAL"
+    },
+    {
+     "item": "oak_planks"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_workstations",
+   "out": "TINKERS_SWAPPING_STATION",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "BLOCK_CAST_COR_BRONZE"
+    },
+    {
+     "sf": "BLOCK_CAST_COR_BRONZE"
+    },
+    {
+     "sf": "BLOCK_CAST_COR_BRONZE"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "sf": "TINKERS_WORKBENCH"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "sf": "POWER_CRYSTAL"
+    },
+    {
+     "item": "oak_planks"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "tinkers_workstations",
+   "out": "TINKERS_MOD_STATION",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "BLOCK_CAST_REINFORCED"
+    },
+    {
+     "sf": "BLOCK_CAST_REINFORCED"
+    },
+    {
+     "sf": "BLOCK_CAST_REINFORCED"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "sf": "TINKERS_TABLE"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "item": "oak_planks"
+    },
+    {
+     "sf": "POWER_CRYSTAL"
+    },
+    {
+     "item": "oak_planks"
+    }
    ]
   }
  ],

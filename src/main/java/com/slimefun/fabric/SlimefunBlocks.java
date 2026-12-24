@@ -28,7 +28,8 @@ public final class SlimefunBlocks {
 
     private record Pending(ResourceKey<Level> dim, BlockPos a, BlockPos b, String sfId,
             Block check, String spawnerEntity, java.util.UUID owner, String displayName,
-            float placerYaw) {}
+            float placerYaw, boolean aWasCheck, boolean bWasCheck,
+            net.minecraft.nbt.CompoundTag storageContents) {}
 
     /** SF4 NotRotatable ids — placed skulls always face north (rotation 8). */
     private static final java.util.Set<String> NOT_ROTATABLE = java.util.Set.of(
@@ -51,7 +52,7 @@ public final class SlimefunBlocks {
             "BirthdayCake", "GPSMarkerTool", "MagicalZombiePills", "SoulboundItem",
             "BasicCircuitBoard", "RadioactiveItem", "ChristmasPresent", "ExplosiveTool",
             "LumberAxe", "PortableCrafter", "PortableDustbin", "TapeMeasure",
-            "SeismicAxe");
+            "SeismicAxe", "Talisman");
 
     private static final List<Pending> PENDING = new ArrayList<>();
 
@@ -148,7 +149,17 @@ public final class SlimefunBlocks {
         if (def == null || !(def.base() instanceof BlockItem blockItem)) {
             return InteractionResult.PASS;
         }
-        if (NOT_PLACEABLE.contains(def.itemClass())) {
+        if (def.itemClass() != null && NOT_PLACEABLE.contains(def.itemClass())) {
+            // upstream BackpackListener fires on RIGHT_CLICK_BLOCK as well as air.
+            // This handler runs before Behaviors.onUseBlock, so the open must
+            // happen here — a bare FAIL canceled placement server-side while the
+            // client ghost-placed the head and nothing resynced it (the
+            // backpack-vanishing desync). Opening the menu forces the resync.
+            if (com.slimefun.fabric.SlimefunData.backpacks.has(id)
+                    && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                return com.slimefun.fabric.item.Backpacks.open(sp, stack)
+                        ? InteractionResult.CONSUME : InteractionResult.FAIL;
+            }
             return InteractionResult.FAIL;
         }
         if (!Researches.isUnlocked(player, id)) {
@@ -164,11 +175,15 @@ public final class SlimefunBlocks {
         }
         // candidate positions: into replaceable block or on the targeted face
         var custom = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+        BlockPos posA = hitResult.getBlockPos();
+        BlockPos posB = hitResult.getBlockPos().relative(hitResult.getDirection());
         PENDING.add(new Pending(
-                level.dimension(), hitResult.getBlockPos(),
-                hitResult.getBlockPos().relative(hitResult.getDirection()),
+                level.dimension(), posA, posB,
                 id, blockItem.getBlock(), Consumables.spawnerEntity(stack), player.getUUID(),
-                custom != null ? custom.getString() : null, player.getYRot()));
+                custom != null ? custom.getString() : null, player.getYRot(),
+                level.getBlockState(posA).is(blockItem.getBlock()),
+                level.getBlockState(posB).is(blockItem.getBlock()),
+                com.slimefun.fabric.InfinityStorageMechanics.contentsOf(stack)));
         return InteractionResult.PASS;
     }
 
@@ -181,9 +196,11 @@ public final class SlimefunBlocks {
             if (level == null) {
                 continue;
             }
-            for (BlockPos pos : List.of(p.a(), p.b())) {
-                if (level.getBlockState(pos).is(p.check())
-                        || (p.check() == Blocks.PLAYER_HEAD && level.getBlockState(pos).is(Blocks.PLAYER_WALL_HEAD))) {
+            for (BlockPos pos : List.of(p.b(), p.a())) {
+                boolean wasCheck = pos.equals(p.b()) ? p.bWasCheck() : p.aWasCheck();
+                boolean head = p.check() == Blocks.PLAYER_HEAD
+                        && level.getBlockState(pos).is(Blocks.PLAYER_WALL_HEAD);
+                if ((level.getBlockState(pos).is(p.check()) && !wasCheck) || head) {
                     var placed = level.getBlockState(pos);
                     if (placed.is(Blocks.PLAYER_HEAD)) {
                         // SF4 BlockListener.optimizePlacement: rotation-limited
@@ -195,9 +212,40 @@ public final class SlimefunBlocks {
                                     BlockStateProperties.ROTATION_16, rot), 3);
                         }
                     }
-                    get(level).putBlock(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(), p.sfId());
-                    get(level).putBlockOwner(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
-                            p.owner().toString());
+                    // polymer-style visual carrier: machines render through unused
+                    // note_block states retextured in the resource pack
+                    var carrier = Carriers.MAP.get(p.sfId());
+                    if (carrier != null && placed != null && placed.is(Blocks.NOTE_BLOCK)) {
+                        try {
+                            level.setBlock(pos, placed
+                                    .setValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT,
+                                            net.minecraft.world.level.block.state.properties.NoteBlockInstrument.valueOf(
+                                                    carrier.instrument().toUpperCase()))
+                                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE,
+                                            carrier.note())
+                                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
+                        } catch (IllegalArgumentException ignored) {
+                        }
+                    }
+                    if (get(level) != null) {
+                        get(level).putBlock(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(), p.sfId());
+                        get(level).putBlockOwner(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
+                                p.owner().toString());
+                    }
+                    if ("CT_PLANET_BASE_SIGNER".equals(p.sfId())) {
+                        var placer = server.getPlayerList().getPlayer(p.owner());
+                        if (placer != null) {
+                            com.slimefun.fabric.addons.ClayTechRockets.onSignerPlaced(placer, level, pos);
+                        }
+                    }
+                    if (p.storageContents() != null) {
+                        // placed a storage unit item carrying contents — restore them
+                        var ms = get(level).machineState(dimKey(level) + ";" + pos.getX() + ";"
+                                + pos.getY() + ";" + pos.getZ());
+                        ms.putString("stored_item", p.storageContents().getString("stored_item").orElse(""));
+                        ms.putInt("stored_count", p.storageContents().getIntOr("stored_count", 0));
+                        ms.putInt("stored_item_is_sf", p.storageContents().getIntOr("stored_item_is_sf", 0));
+                    }
                     if ("ELEVATOR_PLATE".equals(p.sfId()) && p.displayName() != null) {
                         // SF4 names elevator floors from the placed item's custom name
                         get(level).machineState(dimKey(level) + ";" + pos.getX() + ";"
@@ -229,6 +277,26 @@ public final class SlimefunBlocks {
             return (net.minecraft.util.Mth.floor(yaw * 4.0F / 360.0F + 0.5F) & 3) * 4;
         }
         return null;
+    }
+
+    /** Vanilla placement semantics: sneaking with a placeable block item bypasses
+     *  the block's interaction so the item can be placed against it. Machine GUI
+     *  handlers must check this before consuming the click — otherwise nothing
+     *  can ever be placed on machines, launch pads, rockets, etc. */
+    public static boolean bypassesInteraction(net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.InteractionHand hand) {
+        return player.isCrouching()
+                && player.getItemInHand(hand).getItem() instanceof BlockItem;
+    }
+
+    /** Directly record a slimefun block placement (used by mechanics that place
+     *  the base block themselves, e.g. explicit planting where vanilla BlockItem
+     *  placement would refuse valid slimefun soil). */
+    public static void recordPlacement(Level level, BlockPos pos, String sfId, java.util.UUID owner) {
+        get(level).putBlock(dimKey(level), pos.getX(), pos.getY(), pos.getZ(), sfId);
+        if (owner != null) {
+            get(level).putBlockOwner(dimKey(level), pos.getX(), pos.getY(), pos.getZ(), owner.toString());
+        }
     }
 
     private static String dimKey(Level level) {

@@ -47,6 +47,11 @@ public final class SlimefunRecipes {
         for (JsonElement el : SlimefunData.recipes) {
             JsonObject r = el.getAsJsonObject();
             String type = r.get("type").getAsString();
+            if (!r.has("group") || !r.has("grid")) {
+                // structural lint: a missing group/grid used to NPE the entrypoint
+                com.slimefun.fabric.DataLint.error("RECIPE_STRUCTURE", type, "typed grid recipe missing group/grid");
+                continue;
+            }
             String group = r.get("group").getAsString();
             Ingredient[] grid = new Ingredient[9];
             com.google.gson.JsonArray g = r.getAsJsonArray("grid");
@@ -160,6 +165,16 @@ public final class SlimefunRecipes {
     public static GridRecipe matchUnordered(String type, DispenserBlockEntity dispenser) {
         outer:
         for (GridRecipe recipe : gridRecipes(type)) {
+            boolean anyInput = false;
+            for (Ingredient in : recipe.grid()) {
+                if (in != null) {
+                    anyInput = true;
+                    break;
+                }
+            }
+            if (!anyInput) {
+                continue;
+            }
             for (Ingredient in : recipe.grid()) {
                 if (in == null) {
                     continue;
@@ -184,6 +199,18 @@ public final class SlimefunRecipes {
 
     private static boolean matches(DispenserBlockEntity dispenser, GridRecipe recipe) {
         Ingredient[] grid = recipe.grid();
+        boolean anyInput = false;
+        for (Ingredient in : grid) {
+            if (in != null) {
+                anyInput = true;
+                break;
+            }
+        }
+        if (!anyInput) {
+            // mangled all-empty recipe grids must never match an empty dispenser
+            // (the empty-click-creates-snowballs duplication class)
+            return false;
+        }
         for (int i = 0; i < 9; i++) {
             ItemStack slot = dispenser.getItem(i);
             if (grid[i] == null) {

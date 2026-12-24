@@ -22,6 +22,11 @@ import net.minecraft.world.level.block.Block;
  */
 public final class DataLint {
 
+    private static final java.util.Set<String> CRAFTING_TYPES = java.util.Set.of(
+            "ENHANCED_CRAFTING_TABLE", "SMELTERY", "GRIND_STONE", "ORE_CRUSHER",
+            "COMPRESSOR", "MAGIC_WORKBENCH", "ARMOR_FORGE", "PRESSURE_CHAMBER",
+            "UU_CRAFTER", "MACERATOR", "TABLE_SAW", "ANCIENT_ALTAR");
+
     private static final List<String> ERRORS = new ArrayList<>();
 
     public static List<String> run() {
@@ -34,8 +39,13 @@ public final class DataLint {
         lintRecipes();
         lintResearches();
         lintElectric();
+        lintSlimeChem();
         lintTinkerMaterials();
         lintTinkerSmeltery();
+        for (String error : TinkerTraits.validate()) {
+            error("tinker_trait_events", "slimetinker", error);
+        }
+        lintCrystamae();
         SlimefunMod.LOGGER.info("DataLint: {} issue(s) across {} items", ERRORS.size(),
                 SlimefunData.items.size());
         return ERRORS;
@@ -66,6 +76,20 @@ public final class DataLint {
             String id = e.getKey();
             JsonObject d = e.getValue().getAsJsonObject();
             String pack = Addons.addonOfItem(id);
+            if (d.has("assembly6") || id.equals("GF_ASSEMBLY_TABLE")) {
+                try {
+                    GalactifunAssembly.parse(d.getAsJsonObject("assembly6"));
+                } catch (RuntimeException ex) {
+                    error(id, pack, "invalid assembly6: " + ex.getMessage());
+                }
+            }
+            if (d.has("infinityWorkbench") || id.equals("INFINITY_FORGE")) {
+                try {
+                    InfinityExpansionMechanics.validate(id, d.getAsJsonObject("infinityWorkbench"));
+                } catch (RuntimeException ex) {
+                    error(id, pack, "invalid infinityWorkbench: " + ex.getMessage());
+                }
+            }
 
             // base must resolve to a real vanilla item
             if (!d.has("base")) {
@@ -181,6 +205,26 @@ public final class DataLint {
                         }
                     }
                 }
+                if (pl.has("harvest")) {
+                    String h = pl.get("harvest").getAsString();
+                    boolean ok = h.startsWith("mc:")
+                            ? vanillaItem(h.substring(3)) != null
+                            : SlimefunItems.get(h) != null;
+                    if (!ok) {
+                        error(id, pack, "plant.harvest: unknown item '" + h + "'");
+                    }
+                }
+                if (pl.has("harvest_pool")) {
+                    for (JsonElement el : pl.getAsJsonArray("harvest_pool")) {
+                        String h = el.getAsJsonObject().get("id").getAsString();
+                        boolean ok = h.startsWith("mc:")
+                                ? vanillaItem(h.substring(3)) != null
+                                : SlimefunItems.get(h) != null;
+                        if (!ok) {
+                            error(id, pack, "plant.harvest_pool: unknown item '" + h + "'");
+                        }
+                    }
+                }
             }
 
             // lucky table
@@ -238,8 +282,10 @@ public final class DataLint {
                 }
             }
             if (r.has("grid")) {
+                boolean anyCell = false;
                 for (JsonElement cell : r.getAsJsonArray("grid")) {
                     if (cell.isJsonObject()) {
+                        anyCell = true;
                         JsonObject g = cell.getAsJsonObject();
                         if (g.has("sf")) {
                             checkRef(label, "grid.sf", g.get("sf").getAsString());
@@ -247,6 +293,15 @@ public final class DataLint {
                             checkRef(label, "grid.item", g.get("item").getAsString());
                         }
                     }
+                }
+                // input-less recipe types (geo mining, guide info, mob drops)
+                // legitimately have empty grids; crafting-machine types must not —
+                // an empty crafting grid matches an empty dispenser and conjures
+                // items from nothing.
+                if (!anyCell && CRAFTING_TYPES.contains(type)) {
+                    error(String.valueOf(r.get("out")), group,
+                            "recipe type " + type + " has an all-empty grid"
+                                    + " (would match an empty machine input)");
                 }
             }
             if (r.has("in")) {
@@ -273,6 +328,12 @@ public final class DataLint {
         }
     }
 
+    private static void lintSlimeChem() {
+        for (String error : ChemReactions.validate()) {
+            error("slimechem chemistry", "slimechem", error);
+        }
+    }
+
     private static void lintElectric() {
         if (SlimefunData.electric == null || !SlimefunData.electric.has("machineConfig")) {
             return;
@@ -282,6 +343,167 @@ public final class DataLint {
             if (SlimefunItems.get(e.getKey()) == null) {
                 error(e.getKey(), "electric", "machineConfig references unknown item");
             }
+            // Electric.init reads all four fields with no null tolerance — a missing
+            // one crashes server startup (NPE), so this must fail the build.
+            if (e.getValue().isJsonObject()) {
+                for (String field : new String[] {"capacity", "energy", "speed", "class"}) {
+                    if (!e.getValue().getAsJsonObject().has(field)) {
+                        error(e.getKey(), "electric", "machineConfig missing required field '" + field + "'");
+                    }
+                }
+            }
+        }
+        // machineRecipes ingredients: an "item" that is not a vanilla item resolves
+        // to BARRIER at runtime (the vaporizer-salt bug class) — it was almost
+        // certainly meant as an "sf" reference. Likewise dangling "sf" refs.
+        if (SlimefunData.electric.has("machineRecipes")) {
+            for (Map.Entry<String, JsonElement> cls
+                    : SlimefunData.electric.getAsJsonObject("machineRecipes").entrySet()) {
+                if (!cls.getValue().isJsonArray()) continue;
+                for (JsonElement rEl : cls.getValue().getAsJsonArray()) {
+                    if (!rEl.isJsonObject()) continue;
+                    for (String side : new String[] {"in", "out"}) {
+                        if (!rEl.getAsJsonObject().has(side)
+                                || !rEl.getAsJsonObject().get(side).isJsonArray()) continue;
+                        for (JsonElement ing : rEl.getAsJsonObject().getAsJsonArray(side)) {
+                            if (!ing.isJsonObject()) continue;
+                            JsonObject o = ing.getAsJsonObject();
+                            if (o.has("item") && vanillaItem(o.get("item").getAsString()) == null) {
+                                error(cls.getKey(), "electric", "machineRecipes " + side
+                                        + " item '" + o.get("item").getAsString()
+                                        + "' is not a vanilla item (meant as \"sf\"?)");
+                            }
+                            if (o.has("sf") && SlimefunItems.get(o.get("sf").getAsString()) == null) {
+                                error(cls.getKey(), "electric", "machineRecipes " + side
+                                        + " references unknown sf item '" + o.get("sf").getAsString() + "'");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // machineConfig class names must have a matching machineRecipes key when
+        // class-driven recipes are the machine's only source (AVExpCrystallizer
+        // vs EXPCrystallizer bug class: config class never matches recipe table).
+        // Dead-machine detection (bug class): a typed machine recipe whose machine
+        // item exists but has no machineConfig entry is INERT — the machine consumes
+        // nothing and never runs. Warning-level until burn-down completes; flip to
+        // error() once the list is empty.
+        if (SlimefunData.electric.has("generators")) {
+            for (Map.Entry<String, JsonElement> g
+                    : SlimefunData.electric.getAsJsonObject("generators").entrySet()) {
+                if (!g.getValue().isJsonObject()) continue;
+                JsonObject go = g.getValue().getAsJsonObject();
+                if (go.has("kind") && !com.slimefun.fabric.electric.Electric
+                        .isSupportedGeneratorKind(go.get("kind").getAsString())) {
+                    error(g.getKey(), "electric", "generator kind '" + go.get("kind").getAsString()
+                            + "' is not handled by the runtime — generator is dead");
+                }
+            }
+        }
+        java.util.Set<String> configured = new java.util.HashSet<>(
+                SlimefunData.electric.getAsJsonObject("machineConfig").keySet());
+        java.util.Set<String> deadTypes = new java.util.TreeSet<>();
+        // types that are legitimately non-electric: multiblock machine types,
+        // mob-drop/barter pseudo-types etc.
+        java.util.Set<String> nonElectric = java.util.Set.of(
+                "ENHANCED_CRAFTING_TABLE", "MAGIC_WORKBENCH", "ARMOR_FORGE", "ORE_CRUSHER",
+                "COMPRESSOR", "PRESSURE_CHAMBER", "SMELTERY", "GRIND_STONE", "ORE_WASHER",
+                "JUICER", "GOLD_PAN", "GEO_MINER", "OIL_PUMP", "ANCIENT_ALTAR", "FOOD_FABRICATOR",
+                "FREEZER", "REFINERY", "HEATED_PRESSURE_CHAMBER", "FOOD_COMPOSTER", "AUTO_ENCHANTER",
+                "AUTO_DISENCHANTER", "AUTO_ANVIL", "BOOK_BINDER", "XP_COLLECTOR", "PRODUCE_COLLECTOR",
+                "REACTOR", "NUCLEAR_REACTOR", "NETHER_STAR_REACTOR", "MULTIBLOCK", "MOB_DROP",
+                "KILLING", "BARTER", "VANILLA_CRAFTING_TABLE", "FURNACE", "BLAST_FURNACE", "SMOKER",
+                "SMITHING_TABLE", "GRINDSTONE", "ANVIL", "BREWING_STAND", "CAULDRON", "COMPOSTER",
+                "PICKAXE_OF_CONTAINMENT", "QUANTUM_WORKBENCH",
+                // wired through dedicated mechanics classes rather than electric machineConfig:
+                // AlchimiaVitaeMechanics STATIONS (click-activated altars) and slimechem's RTG_1
+                // isotope-decay pseudo-machine (recipes have empty grids by design — decay chains)
+                "AV_ALTAR_OF_INFUSION", "AV_DIVINE_ALTAR", "AV_ORNATE_CAULDRON", "RTG_1");
+        // multiblock machine types are non-electric by design: machines.json keys are
+        // CamelCase (NanobotCrafter) — convert to UPPER_SNAKE for comparison with recipe types
+        java.util.Set<String> multiblockTypes = new java.util.HashSet<>();
+        if (SlimefunData.machines != null) {
+            for (String key : SlimefunData.machines.keySet()) {
+                multiblockTypes.add(key.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toUpperCase(java.util.Locale.ROOT));
+                // multiblock grids are always 3x3 — a short grid crashes every
+                // interact on the trigger block (exoticgarden Kitchen dedup
+                // extraction bug: consecutive duplicate blocks collapsed)
+                com.google.gson.JsonObject def = SlimefunData.machines.getAsJsonObject(key);
+                if (def.has("grid") && def.getAsJsonArray("grid").size() != 9) {
+                    error(key, "machines", "grid must have exactly 9 entries, found "
+                            + def.getAsJsonArray("grid").size());
+                }
+            }
+        }
+        if (SlimefunData.recipes != null) {
+            for (JsonElement el : SlimefunData.recipes) {
+                com.google.gson.JsonObject r = el.getAsJsonObject();
+                if (!r.has("type")) {
+                    continue;
+                }
+                String type = r.get("type").getAsString();
+                if (!configured.contains(type) && !nonElectric.contains(type) && !multiblockTypes.contains(type)
+                        && SlimefunItems.get(type) != null
+                        && type.chars().allMatch(ch -> ch == '_' || Character.isUpperCase(ch) || Character.isDigit(ch))) {
+                    deadTypes.add(type);
+                }
+            }
+        }
+        for (String type : deadTypes) {
+            SlimefunMod.LOGGER.warn("DataLint DEAD_MACHINE {}: typed recipes exist but machineConfig"
+                    + " does not activate it — machine is inert", type);
+        }
+        if (!deadTypes.isEmpty()) {
+            SlimefunMod.LOGGER.warn("DataLint: {} dead machine types (see DEAD_MACHINE warnings)", deadTypes.size());
+        }
+    }
+
+
+    /** CrystamaeHistoria additive annotations: liquefaction liquid tables and rune recipes. */
+    private static void lintCrystamae() {
+        Set<String> types = Set.of("ELEMENTAL", "MECHANICAL", "ALCHEMICAL", "HISTORICAL",
+                "HUMAN", "ANIMAL", "CELESTIAL", "VOID", "PHILOSOPHICAL");
+        Set<String> requirements = Set.of("day", "night", "clear_weather", "storm", "beach_biome",
+                "christmas", "valentines", "birthday_cheesy", "birthday_bwhite", "birthday_decoy",
+                "birthday_oddish", "tenth_anniversary", "max_story_rank", "max_spell_rank",
+                "max_gilding_rank");
+        if (SlimefunData.recipes != null) {
+            for (JsonElement el : SlimefunData.recipes) {
+                JsonObject r = el.getAsJsonObject();
+                if (!r.has("liquefaction")) {
+                    continue;
+                }
+                String out = r.has("out") ? r.get("out").getAsString() : "?";
+                JsonObject liq = r.getAsJsonObject("liquefaction");
+                if (!liq.has("liquid") || !liq.get("liquid").isJsonObject()) {
+                    error(out, "crystamaehistoria", "liquefaction missing liquid object");
+                    continue;
+                }
+                JsonObject liquid = liq.getAsJsonObject("liquid");
+                if (liquid.size() != 3) {
+                    error(out, "crystamaehistoria", "liquefaction must require exactly 3 crysta types");
+                }
+                for (Map.Entry<String, JsonElement> entry : liquid.entrySet()) {
+                    if (!types.contains(entry.getKey())) {
+                        error(out, "crystamaehistoria", "unknown liquefaction crysta type '"
+                                + entry.getKey() + "'");
+                    } else if (entry.getValue().getAsInt() <= 0) {
+                        error(out, "crystamaehistoria", "liquefaction amount must be positive for "
+                                + entry.getKey());
+                    }
+                }
+                if (liq.has("requirement") && !requirements.contains(liq.get("requirement").getAsString())) {
+                    error(out, "crystamaehistoria", "unknown liquefaction requirement '"
+                            + liq.get("requirement").getAsString() + "'");
+                }
+                if (!r.has("grid") || !r.getAsJsonArray("grid").get(4).isJsonObject()) {
+                    error(out, "crystamaehistoria", "liquefaction recipe has no center input");
+                }
+            }
+        }
+        for (String detail : CrystamaeRunes.validateRawData()) {
+            error("crystamae_runes", "crystamaehistoria", detail);
         }
     }
 
@@ -318,7 +540,7 @@ public final class DataLint {
                 Identifier.withDefaultNamespace(id.toLowerCase()));
     }
 
-    private static void error(String id, String pack, String detail) {
+    public static void error(String id, String pack, String detail) {
         String msg = "[" + (pack != null ? pack : "core") + "] " + id + ": " + detail;
         ERRORS.add(msg);
         SlimefunMod.LOGGER.warn("DataLint {}", msg);

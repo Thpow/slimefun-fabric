@@ -1,0 +1,181 @@
+package com.slimefun.fabric;
+
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/**
+ * Shared "computer screen" visual language for all chest-menu GUIs — vanilla
+ * items only, no resource-pack dependency: black bezel frame, light-gray screen
+ * surface, cyan window-title chip, unicode-block progress bars, a bottom-row
+ * energy gauge that physically fills left-to-right, and a corner status lamp.
+ */
+public final class ComputerGui {
+
+    private ComputerGui() {}
+
+    public static ItemStack bezel() {
+        return named(new ItemStack(Items.STAINED_GLASS_PANE.black()), " ");
+    }
+
+    public static ItemStack screen() {
+        return named(new ItemStack(Items.STAINED_GLASS_PANE.lightGray()), " ");
+    }
+
+    /** Top-row title chip: machine name in cyan on dark pane. */
+    public static ItemStack titleChip(String name) {
+        return named(new ItemStack(Items.STAINED_GLASS_PANE.cyan()),
+                "§b▸ §f" + name);
+    }
+
+    /** Corner lamp: lime = online, red = no power, amber = stalled/idle. */
+    public static ItemStack lamp(boolean powered, boolean working) {
+        if (!powered) {
+            return named(new ItemStack(Items.STAINED_GLASS_PANE.red()), "§c● OFFLINE");
+        }
+        if (working) {
+            return named(new ItemStack(Items.STAINED_GLASS_PANE.lime()), "§a● RUNNING");
+        }
+        return named(new ItemStack(Items.STAINED_GLASS_PANE.orange()), "§6● IDLE");
+    }
+
+    private static final String BLOCKS = "▏▎▍▌▋▊▉█";
+
+    /** Unicode block progress bar, width cells wide, plus item icon. */
+    public static String bar(double fraction, int width) {
+        double clamped = Math.max(0, Math.min(1, fraction));
+        double total = clamped * width * 8;
+        int full = (int) (total / 8);
+        int partial = (int) (total % 8);
+        StringBuilder sb = new StringBuilder("§a");
+        for (int i = 0; i < full; i++) {
+            sb.append('█');
+        }
+        if (full < width) {
+            if (partial > 0) {
+                sb.append(BLOCKS.charAt(partial - 1));
+            }
+            sb.append("§8");
+            int used = full + (partial > 0 ? 1 : 0);
+            for (int i = used; i < width; i++) {
+                sb.append('█');
+            }
+        }
+        return sb.toString();
+    }
+
+    /** Progress display item: clock with block-bar + percent. */
+    public static ItemStack progress(double fraction) {
+        ItemStack clock = new ItemStack(Items.CLOCK);
+        int pct = (int) Math.round(fraction * 100);
+        clock.set(DataComponents.CUSTOM_NAME,
+                Component.literal(bar(fraction, 8) + " §f" + pct + "%"));
+        return clock;
+    }
+
+    public static ItemStack idleProgress() {
+        ItemStack clock = new ItemStack(Items.CLOCK);
+        clock.set(DataComponents.CUSTOM_NAME, Component.literal("§8████████ §7standby"));
+        return clock;
+    }
+
+    /** Energy gauge pane for the bottom strip: green filled or dark empty. */
+    public static ItemStack energyCell(boolean filled, int pct, int charge, int capacity) {
+        ItemStack pane = new ItemStack(filled
+                ? Items.STAINED_GLASS_PANE.lime() : Items.STAINED_GLASS_PANE.gray());
+        pane.set(DataComponents.CUSTOM_NAME, Component.literal(
+                "§e⚡ " + pct + "% §7(" + charge + " / " + capacity + " J)"));
+        return pane;
+    }
+
+    /** Info chip for unused screen space in the guide/menu corners. */
+    public static ItemStack info(String text) {
+        return named(new ItemStack(Items.STAINED_GLASS_PANE.cyan()), "§b" + text);
+    }
+
+    /** Negative-space-shifted GUI texture glyph + the machine name, for use as a
+     *  chest-menu title. Without the resource pack the glyph chars are absent and
+     *  the slot-based chrome carries the design alone (graceful fallback). */
+    public static Component windowTitle(String name) {
+        return windowTitle(name, "machine");
+    }
+
+    /** family: machine|furnace|industrial|crafter|energy|magic|guide — picks the
+     *  per-family texture glyph (\\uE000..\\uE006 in generator order). */
+    public static Component windowTitle(String name, String family) {
+        return windowTitle(name, family, 6);
+    }
+
+    /** rows: 6 for full 9x6 chest windows, 3 for 9x3 menus (texture height and
+     *  glyph range differ — 9x3 variants live at \uE020+). */
+    /** "AV_INFUSION_ALTAR" -> "Av Infusion Altar" for bare-id callers. */
+    public static String prettifyId(String id) {
+        StringBuilder sb = new StringBuilder();
+        for (String part : id.split("_")) {
+            if (part.isEmpty()) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append(' ');
+            }
+            sb.append(part.charAt(0)).append(part.substring(1).toLowerCase());
+        }
+        return sb.toString();
+    }
+
+    public static Component windowTitle(String name, String family, int rows) {
+        var font = net.minecraft.network.chat.Style.EMPTY.withFont(
+                new net.minecraft.network.chat.FontDescription.Resource(
+                        net.minecraft.resources.Identifier.parse("slimefun:gui")));
+        int glyph = switch (rows) {
+            case 3 -> 0xE020;
+            case 1 -> 0xE040;
+            case 2 -> 0xE060;
+            case 4 -> 0xE080;
+            case 5 -> 0xE0A0;
+            default -> 0xE000;
+        } + switch (family) {
+            case "furnace" -> 1;
+            case "industrial" -> 2;
+            case "crafter" -> 3;
+            case "energy" -> 4;
+            case "magic" -> 5;
+            case "guide" -> 6;
+            default -> 0;
+        };
+        // -8px to window edge, glyph (176px wide), then back -160px so the
+        // machine name lands in the title bar at the vanilla position
+        String seq = "\uf803" + (char) glyph + "\uf806\uf805";
+        return Component.empty()
+                .append(Component.literal(seq).setStyle(font))
+                .append(Component.literal(name).setStyle(
+                        net.minecraft.network.chat.Style.EMPTY.withColor(0xC8D8E8)));
+    }
+
+    /** classify a slimefun machine id into a texture family. */
+    public static String familyFor(String machineId) {
+        String id = machineId.toUpperCase();
+        if (id.contains("FURNACE") || id.contains("SMELT") || id.contains("OVEN")
+                || id.contains("FORGE") || id.contains("KILN") || id.contains("HEATER")
+                || id.contains("FREEZER") || id.contains("FOUNDRY")) return "furnace";
+        if (id.contains("GRIND") || id.contains("CRUSH") || id.contains("MILL")
+                || id.contains("PULVER") || id.contains("CRUSHER") || id.contains("PRESS")
+                || id.contains("COMPACT") || id.contains("EXTRACT") || id.contains("QUARRY")
+                || id.contains("MINER") || id.contains("DRILL") || id.contains("SAW")) return "industrial";
+        if (id.contains("CRAFT") || id.contains("ASSEMBL") || id.contains("CONSTRUCT")
+                || id.contains("FABRICAT") || id.contains("WORKBENCH") || id.contains("BUILDER")) return "crafter";
+        if (id.contains("GENERATOR") || id.contains("SOLAR") || id.contains("REACTOR")
+                || id.contains("CAPACITOR") || id.contains("BATTERY") || id.contains("TURBINE")
+                || id.contains("POWER") || id.contains("ENERGY")) return "energy";
+        if (id.contains("ENCHANT") || id.contains("MAGIC") || id.contains("ALTAR")
+                || id.contains("RITUAL") || id.contains("SPELL") || id.contains("ARCANE")
+                || id.contains("INFUSER") || id.contains("WAND") || id.contains("STAVE")) return "magic";
+        return "machine";
+    }
+
+    private static ItemStack named(ItemStack stack, String legacyName) {
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(legacyName));
+        return stack;
+    }
+}

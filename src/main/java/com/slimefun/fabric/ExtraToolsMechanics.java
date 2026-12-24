@@ -29,9 +29,11 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>The Hammer replaces the original block drops for the explicitly mapped
  * vanilla materials. The Cobblestone Generator consumes buffered EnergyNet
- * charge and writes plain cobblestone to the standard electric-machine output
- * inventory. The Pulverizer remains data-driven through the existing electric
- * machine recipe path.
+ * charge and writes plain cobblestone to output slots 24/25 (the first two
+ * slots of the standard electric-machine output inventory) once every two
+ * Slimefun ticks. The Pulverizer, Vaporizer, Concrete Factory, Gold
+ * Transmuter and Electric Composters use the existing electric-machine
+ * recipe path with upstream recipe times.
  *
  * <p>This class must be declared in {@code fabric.mod.json}'s {@code main}
  * entrypoints to activate its callbacks.
@@ -45,7 +47,11 @@ public final class ExtraToolsMechanics implements ModInitializer {
     @Override
     public void onInitialize() {
         PlayerBlockBreakEvents.BEFORE.register(ExtraToolsMechanics::onBlockBreak);
-        ServerTickEvents.END_SERVER_TICK.register(ExtraToolsMechanics::tick);
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % Electric.TICK_INTERVAL == 0) {
+                tick(server);
+            }
+        });
     }
 
     /**
@@ -110,16 +116,13 @@ public final class ExtraToolsMechanics implements ModInitializer {
         return ItemStack.EMPTY;
     }
 
-    private static void tick(MinecraftServer server) {
-        if (server.getTickCount() % Electric.TICK_INTERVAL != 0) {
-            return;
-        }
-
+    public static void tick(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            if (!"COBBLESTONE_GENERATOR".equals(entry.getValue())
-                    || Addons.disabled("extratools")
+        for (String ck : storage.keysWithId("COBBLESTONE_GENERATOR")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, ck)) continue;
+            var entry = java.util.Map.entry(ck, "COBBLESTONE_GENERATOR");
+            if (Addons.disabled("extratools")
                     || SlimefunItems.disabledFor(server, entry.getValue())
                     || SlimefunCommands.tickSkipped(entry.getKey())) {
                 continue;
@@ -141,39 +144,34 @@ public final class ExtraToolsMechanics implements ModInitializer {
             }
 
             CompoundTag state = storage.machineState(entry.getKey());
-            int phase = (state.getIntOr("extratools_cobble_phase", 0) + 1)
-                    % COBBLESTONE_GENERATOR_PERIOD;
-            state.putInt("extratools_cobble_phase", phase);
-            storage.touchMachines();
-            if (phase != 0 || !canPushCobblestone(state)) {
-                continue;
-            }
-
-            int availableCharge = 0;
-            for (String capacitor : capacitors) {
-                availableCharge += storage.charge(capacitor);
+            int phase = state.getIntOr("extratools_cobble_phase", 0);
+            if (phase == 0 && canPushCobblestone(state)) {
+                int availableCharge = 0;
+                for (String capacitor : capacitors) {
+                    availableCharge += storage.charge(capacitor);
+                    if (availableCharge >= COBBLESTONE_GENERATOR_COST) {
+                        break;
+                    }
+                }
                 if (availableCharge >= COBBLESTONE_GENERATOR_COST) {
-                    break;
+                    int remaining = COBBLESTONE_GENERATOR_COST;
+                    for (String capacitor : capacitors) {
+                        int charge = storage.charge(capacitor);
+                        int used = Math.min(charge, remaining);
+                        if (used > 0) {
+                            storage.setCharge(capacitor, charge - used);
+                            remaining -= used;
+                        }
+                        if (remaining == 0) {
+                            pushCobblestone(state);
+                            storage.touchMachines();
+                            break;
+                        }
+                    }
                 }
             }
-            if (availableCharge < COBBLESTONE_GENERATOR_COST) {
-                continue;
-            }
-
-            int remaining = COBBLESTONE_GENERATOR_COST;
-            for (String capacitor : capacitors) {
-                int charge = storage.charge(capacitor);
-                int used = Math.min(charge, remaining);
-                if (used > 0) {
-                    storage.setCharge(capacitor, charge - used);
-                    remaining -= used;
-                }
-                if (remaining == 0) {
-                    pushCobblestone(state);
-                    storage.touchMachines();
-                    break;
-                }
-            }
+            state.putInt("extratools_cobble_phase", (phase + 1) % COBBLESTONE_GENERATOR_PERIOD);
+            storage.touchMachines();
         }
     }
 
@@ -182,16 +180,11 @@ public final class ExtraToolsMechanics implements ModInitializer {
      * Electric's network traversal this is six-directional and bounded to 200
      * tracked electrical blocks; a regulator is required for a valid net.
      */
-    private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
-        Set<String> electrical = new HashSet<>();
+    static List<String> networkCapacitors(Map<String, String> blocks, String start) {
+        // perf: never prescan the full tracked-blocks map per generator per tick —
+        // lazily classify each node during the BFS instead (hot-loop fix)
         Set<String> capacitors = new HashSet<>();
         Set<String> seen = new HashSet<>();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            String id = entry.getValue();
-            if (Electric.isElectric(id)) {
-                electrical.add(entry.getKey());
-            }
-        }
         Set<String> capacitorIds = capacitorIds();
         ArrayDeque<String> queue = new ArrayDeque<>();
         List<String> result = new ArrayList<>();
@@ -209,7 +202,11 @@ public final class ExtraToolsMechanics implements ModInitializer {
                 capacitors.add(current);
             }
             for (String neighbor : neighbors(current)) {
-                if (electrical.contains(neighbor) && seen.add(neighbor)) {
+                String neighborId = blocks.get(neighbor);
+                boolean traversable = neighborId != null
+                        && (Electric.isElectric(neighborId) || "COBBLESTONE_GENERATOR".equals(neighborId)
+                            || "ENERGY_REGULATOR".equals(neighborId) || capacitorIds.contains(neighborId));
+                if (traversable && seen.add(neighbor)) {
                     queue.addLast(neighbor);
                 }
             }
@@ -222,12 +219,22 @@ public final class ExtraToolsMechanics implements ModInitializer {
         return result;
     }
 
+    private static volatile Set<String> capacitorIdsCache;
+
     private static Set<String> capacitorIds() {
+        // perf: static config — cache a plain HashSet copy; gson's LinkedTreeMap-backed
+        // keySet is pathologically slow inside per-tick hot loops
+        Set<String> cached = capacitorIdsCache;
+        if (cached != null) {
+            return cached;
+        }
         JsonObject electric = SlimefunData.electric;
         if (electric == null || !electric.has("capacitors")) {
             return Set.of();
         }
-        return electric.getAsJsonObject("capacitors").keySet();
+        cached = Set.copyOf(electric.getAsJsonObject("capacitors").keySet());
+        capacitorIdsCache = cached;
+        return cached;
     }
 
     private static String[] neighbors(String key) {
@@ -253,7 +260,7 @@ public final class ExtraToolsMechanics implements ModInitializer {
     private static boolean canPushCobblestone(CompoundTag state) {
         ListTag output = state.getListOrEmpty("out");
         ItemStack cobblestone = new ItemStack(Items.COBBLESTONE);
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 2; i++) {
             ItemStack current = i < output.size()
                     ? Electric.decodeStack(output.getCompoundOrEmpty(i))
                     : ItemStack.EMPTY;
@@ -269,7 +276,7 @@ public final class ExtraToolsMechanics implements ModInitializer {
     private static void pushCobblestone(CompoundTag state) {
         ListTag output = state.getListOrEmpty("out");
         ItemStack cobblestone = new ItemStack(Items.COBBLESTONE);
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 2; i++) {
             ItemStack current = i < output.size()
                     ? Electric.decodeStack(output.getCompoundOrEmpty(i))
                     : ItemStack.EMPTY;

@@ -99,7 +99,7 @@
    "label": "PS"
   }
  ],
- "default_block": "minecraft:end_stone",
+ "default_block": "minecraft:deepslate",
  "default_fluid": "minecraft:water",
  "disable_mob_generation": true,
  "legacy_random_source": false,
@@ -111,7 +111,7 @@
     "if_true": "minecraft:on_floor",
     "then_run": {
      "type": "minecraft:block",
-     "result_state": "minecraft:end_stone"
+     "result_state": "minecraft:andesite"
     }
    },
    {
@@ -119,7 +119,7 @@
     "if_true": "minecraft:under_ceiling",
     "then_run": {
      "type": "minecraft:block",
-     "result_state": "minecraft:end_stone"
+     "result_state": "minecraft:andesite"
     }
    }
   ]

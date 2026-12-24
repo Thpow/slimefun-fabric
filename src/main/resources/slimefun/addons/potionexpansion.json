@@ -1,1006 +1,1035 @@
 {
-  "id": "potionexpansion",
-  "name": "PotionExpansion",
-  "description": "PotionExpansion ore paths via server-only particles (2:00 duration, 10-block radius).",
-  "sight_radius": 10,
-  "sight_duration_seconds": 120,
-  "items": {
-    "ALCHEMIC_STATION": {
-      "base": "BREWING_STAND",
-      "name": {
-        "text": "Alchemic Station",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Alchemic Station",
-        "color": 16755200
-      },
-      "lore_en": [
-        {
-          "text": "Works like normal brewing stand but can make sight potions.",
-          "color": 5635925,
-          "italic": true
-        }
-      ],
-      "class": "UnplaceableBlock",
-      "group": "potionexpansion"
-    },
-    "PESTLE": {
-      "base": "FLINT",
-      "name": {
-        "text": "Pestle",
-        "color": 16777215,
-        "bold": true
-      },
-      "name_en": {
-        "text": "Pestle",
-        "color": 16777215,
-        "bold": true
-      },
-      "lore_en": [
-        {
-          "text": "You can crush ores by using it",
-          "color": 5635925,
-          "italic": true
-        },
-        {
-          "text": "It is disposable",
-          "color": 16733525,
-          "bold": true
-        }
-      ],
-      "enchantments": [
-        {
-          "id": "unbreaking",
-          "lvl": 1
-        }
-      ]
-    },
-    "COAL_POWDER": {
-      "base": "GUNPOWDER",
-      "name": {
-        "text": "Coal Powder",
-        "color": 5592405
-      },
-      "name_en": {
-        "text": "Coal Powder",
-        "color": 5592405
-      }
-    },
-    "IRON_POWDER": {
-      "base": "GUNPOWDER",
-      "name": {
-        "text": "Iron Powder",
-        "color": 11184810
-      },
-      "name_en": {
-        "text": "Iron Powder",
-        "color": 11184810
-      }
-    },
-    "DIAMOND_POWDER": {
-      "base": "GLOWSTONE_DUST",
-      "name": {
-        "text": "Diamond Powder",
-        "color": 5636090
-      },
-      "name_en": {
-        "text": "Diamond Powder",
-        "color": 5636090
-      }
-    },
-    "GOLD_POWDER": {
-      "base": "GLOWSTONE_DUST",
-      "name": {
-        "text": "Gold Powder",
-        "color": 16777045
-      },
-      "name_en": {
-        "text": "Gold Powder",
-        "color": 16777045
-      }
-    },
-    "LAPIS_POWDER": {
-      "base": "GUNPOWDER",
-      "name": {
-        "text": "Lapis Powder",
-        "color": 5592575
-      },
-      "name_en": {
-        "text": "Lapis Powder",
-        "color": 5592575
-      }
-    },
-    "REDSTONE_POWDER": {
-      "base": "REDSTONE",
-      "name": {
-        "text": "Redstone Powder",
-        "color": 16733525
-      },
-      "name_en": {
-        "text": "Redstone Powder",
-        "color": 16733525
-      },
-      "class": "UnplaceableBlock"
-    },
-    "EMERALD_POWDER": {
-      "base": "GLOWSTONE_DUST",
-      "name": {
-        "text": "Emerald Powder",
-        "color": 5635925
-      },
-      "name_en": {
-        "text": "Emerald Powder",
-        "color": 5635925
-      }
-    },
-    "QUARTZ_POWDER": {
-      "base": "SUGAR",
-      "name": {
-        "text": "Quartz Powder",
-        "color": 16777215
-      },
-      "name_en": {
-        "text": "Quartz Powder",
-        "color": 16777215
-      }
-    },
-    "ANCIENT_DEBRIS_POWDER": {
-      "base": "REDSTONE",
-      "name": {
-        "text": "Ancient Debris Powder",
-        "color": 11141120
-      },
-      "name_en": {
-        "text": "Ancient Debris Powder",
-        "color": 11141120
-      },
-      "class": "UnplaceableBlock"
-    },
-    "COPPER_POWDER": {
-      "base": "GLOWSTONE_DUST",
-      "name": {
-        "text": "Copper Powder",
-        "color": 16755200
-      },
-      "name_en": {
-        "text": "Copper Powder",
-        "color": 16755200
-      }
-    },
-    "COAL_SIGHT": {
-      "base": "POTION",
-      "name": {
-        "text": "CoalSight",
-        "color": 5592405,
-        "bold": true
-      },
-      "name_en": {
-        "text": "CoalSight",
-        "color": 5592405,
-        "bold": true
-      },
-      "lore_en": [
-        {
-          "text": "Coal Sight (2:00)",
-          "color": 5592575
-        }
-      ],
-      "sight_ores": ["coal_ore", "deepslate_coal_ore"],
-      "sight_color": -16777216
-    },
-    "IRON_SIGHT": {
-      "base": "POTION",
-      "name": {
-        "text": "IronSight",
-        "color": 11184810,
-        "bold": true
-      },
-      "name_en": {
-        "text": "IronSight",
-        "color": 11184810,
-        "bold": true
-      },
-      "lore_en": [
-        {
-          "text": "Iron Sight (2:00)",
-          "color": 5592575
-        }
-      ],
-      "sight_ores": ["iron_ore", "deepslate_iron_ore"],
-      "sight_color": -4144960
-    },
-    "DIAMOND_SIGHT": {
-      "base": "POTION",
-      "name": {
-        "text": "DiamondSight",
-        "color": 5636090,
-        "bold": true
-      },
-      "name_en": {
-        "text": "DiamondSight",
-        "color": 5636090,
-        "bold": true
-      },
-      "lore_en": [
-        {
-          "text": "Diamond Sight (2:00)",
-          "color": 5592575
-        }
-      ],
-      "sight_ores": ["diamond_ore", "deepslate_diamond_ore"],
-      "sight_color": -16711425
-    },
-    "GOLD_SIGHT": {
-      "base": "POTION",
-      "name": {
-        "text": "GoldSight",
-        "color": 16777045,
-        "bold": true
-      },
-      "name_en": {
-        "text": "GoldSight",
-        "color": 16777045,
-        "bold": true
-      },
-      "lore_en": [
-        {
-          "text": "Gold Sight (2:00)",
-          "color": 5592575
-        }
-      ],
-      "sight_ores": ["gold_ore", "deepslate_gold_ore", "nether_gold_ore"],
-      "sight_color": -256
-    },
-    "LAPIS_SIGHT": {
-      "base": "POTION",
-      "name": {
-        "text": "LapisSight",
-        "color": 5592575,
-        "bold": true
-      },
-      "name_en": {
-        "text": "LapisSight",
-        "color": 5592575,
-        "bold": true
-      },
-      "lore_en": [
-        {
-          "text": "Lapis Sight (2:00)",
-          "color": 5592575
-        }
-      ],
-      "sight_ores": ["lapis_ore", "deepslate_lapis_ore"],
-      "sight_color": -16776961
-    },
-    "REDSTONE_SIGHT": {
-      "base": "POTION",
-      "name": {
-        "text": "RedstoneSight",
-        "color": 16733525,
-        "bold": true
-      },
-      "name_en": {
-        "text": "RedstoneSight",
-        "color": 16733525,
-        "bold": true
-      },
-      "lore_en": [
-        {
-          "text": "Redstone Sight (2:00)",
-          "color": 5592575
-        }
-      ],
-      "sight_ores": ["redstone_ore", "deepslate_redstone_ore"],
-      "sight_color": -65536
-    },
-    "EMERALD_SIGHT": {
-      "base": "POTION",
-      "name": {
-        "text": "EmeraldSight",
-        "color": 5635925,
-        "bold": true
-      },
-      "name_en": {
-        "text": "EmeraldSight",
-        "color": 5635925,
-        "bold": true
-      },
-      "lore_en": [
-        {
-          "text": "Emerald Sight (2:00)",
-          "color": 5592575
-        }
-      ],
-      "sight_ores": ["emerald_ore", "deepslate_emerald_ore"],
-      "sight_color": -16711936
-    },
-    "QUARTZ_SIGHT": {
-      "base": "POTION",
-      "name": {
-        "text": "QuartzSight",
-        "color": 16777215,
-        "bold": true
-      },
-      "name_en": {
-        "text": "QuartzSight",
-        "color": 16777215,
-        "bold": true
-      },
-      "lore_en": [
-        {
-          "text": "Quartz Sight (2:00)",
-          "color": 5592575
-        }
-      ],
-      "sight_ores": ["nether_quartz_ore"],
-      "sight_color": -1
-    },
-    "ANCIENT_DEBRIS_SIGHT": {
-      "base": "POTION",
-      "name": {
-        "text": "AncientDebrisSight",
-        "color": 11141120,
-        "bold": true
-      },
-      "name_en": {
-        "text": "AncientDebrisSight",
-        "color": 11141120,
-        "bold": true
-      },
-      "lore_en": [
-        {
-          "text": "Ancient Debris Sight (2:00)",
-          "color": 5592575
-        }
-      ],
-      "sight_ores": ["ancient_debris"],
-      "sight_color": -14020608
-    },
-    "COPPER_SIGHT": {
-      "base": "POTION",
-      "name": {
-        "text": "CopperSight",
-        "color": 16755200,
-        "bold": true
-      },
-      "name_en": {
-        "text": "CopperSight",
-        "color": 16755200,
-        "bold": true
-      },
-      "lore_en": [
-        {
-          "text": "Copper Sight (2:00)",
-          "color": 5592575
-        }
-      ],
-      "sight_ores": ["copper_ore", "deepslate_copper_ore"],
-      "sight_color": -23296
+ "id": "potionexpansion",
+ "name": "PotionExpansion",
+ "description": "PotionExpansion ore paths via server-only particles (2:00 duration, 10-block radius).",
+ "sight_radius": 10,
+ "sight_duration_seconds": 120,
+ "items": {
+  "ALCHEMIC_STATION": {
+   "base": "BREWING_STAND",
+   "name": {
+    "text": "Alchemic Station",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Alchemic Station",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Works like normal brewing stand but can make sight potions.",
+     "color": 5635925,
+     "italic": true
     }
+   ],
+   "class": "UnplaceableBlock",
+   "group": "potionexpansion"
   },
-  "groups": {
-    "potionexpansion": {
-      "key": "potionexpansion",
-      "name": {
-        "text": "Potion Expansion",
-        "color": 5636090
-      },
-      "icon": {
-        "sf": "DIAMOND_SIGHT"
-      }
+  "PESTLE": {
+   "base": "FLINT",
+   "name": {
+    "text": "Pestle",
+    "color": 16777215,
+    "bold": true
+   },
+   "name_en": {
+    "text": "Pestle",
+    "color": 16777215,
+    "bold": true
+   },
+   "lore_en": [
+    {
+     "text": "You can crush ores by using it",
+     "color": 5635925,
+     "italic": true
+    },
+    {
+     "text": "It is disposable",
+     "color": 16733525,
+     "bold": true
     }
+   ],
+   "enchantments": [
+    {
+     "id": "unbreaking",
+     "lvl": 1
+    }
+   ]
   },
-  "recipes": [
+  "COAL_POWDER": {
+   "base": "GUNPOWDER",
+   "name": {
+    "text": "Coal Powder",
+    "color": 5592405
+   },
+   "name_en": {
+    "text": "Coal Powder",
+    "color": 5592405
+   }
+  },
+  "IRON_POWDER": {
+   "base": "GUNPOWDER",
+   "name": {
+    "text": "Iron Powder",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Iron Powder",
+    "color": 11184810
+   }
+  },
+  "DIAMOND_POWDER": {
+   "base": "GLOWSTONE_DUST",
+   "name": {
+    "text": "Diamond Powder",
+    "color": 5636090
+   },
+   "name_en": {
+    "text": "Diamond Powder",
+    "color": 5636090
+   }
+  },
+  "GOLD_POWDER": {
+   "base": "GLOWSTONE_DUST",
+   "name": {
+    "text": "Gold Powder",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Gold Powder",
+    "color": 16777045
+   }
+  },
+  "LAPIS_POWDER": {
+   "base": "GUNPOWDER",
+   "name": {
+    "text": "Lapis Powder",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Lapis Powder",
+    "color": 5592575
+   }
+  },
+  "REDSTONE_POWDER": {
+   "base": "REDSTONE",
+   "name": {
+    "text": "Redstone Powder",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Redstone Powder",
+    "color": 16733525
+   },
+   "class": "UnplaceableBlock"
+  },
+  "EMERALD_POWDER": {
+   "base": "GLOWSTONE_DUST",
+   "name": {
+    "text": "Emerald Powder",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Emerald Powder",
+    "color": 5635925
+   }
+  },
+  "QUARTZ_POWDER": {
+   "base": "SUGAR",
+   "name": {
+    "text": "Quartz Powder",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Quartz Powder",
+    "color": 16777215
+   }
+  },
+  "ANCIENT_DEBRIS_POWDER": {
+   "base": "REDSTONE",
+   "name": {
+    "text": "Ancient Debris Powder",
+    "color": 11141120
+   },
+   "name_en": {
+    "text": "Ancient Debris Powder",
+    "color": 11141120
+   },
+   "class": "UnplaceableBlock"
+  },
+  "COPPER_POWDER": {
+   "base": "GLOWSTONE_DUST",
+   "name": {
+    "text": "Copper Powder",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Copper Powder",
+    "color": 16755200
+   }
+  },
+  "COAL_SIGHT": {
+   "base": "POTION",
+   "name": {
+    "text": "CoalSight",
+    "color": 5592405,
+    "bold": true
+   },
+   "name_en": {
+    "text": "CoalSight",
+    "color": 5592405,
+    "bold": true
+   },
+   "lore_en": [
     {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "potionexpansion",
-      "out": "PESTLE",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "item": "QUARTZ",
-          "count": 1
-        },
-        null,
-        null,
-        {
-          "item": "QUARTZ",
-          "count": 1
-        },
-        null,
-        null,
-        {
-          "item": "DIAMOND",
-          "count": 1
-        },
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "potionexpansion",
-      "out": "COAL_POWDER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "PESTLE",
-          "count": 1
-        },
-        {
-          "item": "COAL_ORE",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "potionexpansion",
-      "out": "IRON_POWDER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "PESTLE",
-          "count": 1
-        },
-        {
-          "item": "IRON_ORE",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "potionexpansion",
-      "out": "DIAMOND_POWDER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "PESTLE",
-          "count": 1
-        },
-        {
-          "item": "DIAMOND_ORE",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "potionexpansion",
-      "out": "GOLD_POWDER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "PESTLE",
-          "count": 1
-        },
-        {
-          "item": "GOLD_ORE",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "potionexpansion",
-      "out": "LAPIS_POWDER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "PESTLE",
-          "count": 1
-        },
-        {
-          "item": "LAPIS_ORE",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "potionexpansion",
-      "out": "REDSTONE_POWDER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "PESTLE",
-          "count": 1
-        },
-        {
-          "item": "REDSTONE_ORE",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "potionexpansion",
-      "out": "EMERALD_POWDER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "PESTLE",
-          "count": 1
-        },
-        {
-          "item": "EMERALD_ORE",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "potionexpansion",
-      "out": "QUARTZ_POWDER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "PESTLE",
-          "count": 1
-        },
-        {
-          "item": "NETHER_QUARTZ_ORE",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "potionexpansion",
-      "out": "ANCIENT_DEBRIS_POWDER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "PESTLE",
-          "count": 1
-        },
-        {
-          "item": "ANCIENT_DEBRIS",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "ENHANCED_CRAFTING_TABLE",
-      "group": "potionexpansion",
-      "out": "COPPER_POWDER",
-      "outCount": 1,
-      "grid": [
-        {
-          "sf": "PESTLE",
-          "count": 1
-        },
-        {
-          "item": "COPPER_ORE",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "type": "MAGIC_WORKBENCH",
-      "group": "potionexpansion",
-      "out": "COAL_SIGHT",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "sf": "COAL_POWDER",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "MAGIC_WORKBENCH",
-      "group": "potionexpansion",
-      "out": "IRON_SIGHT",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "sf": "IRON_POWDER",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "MAGIC_WORKBENCH",
-      "group": "potionexpansion",
-      "out": "DIAMOND_SIGHT",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "sf": "DIAMOND_POWDER",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "MAGIC_WORKBENCH",
-      "group": "potionexpansion",
-      "out": "GOLD_SIGHT",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "sf": "GOLD_POWDER",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "MAGIC_WORKBENCH",
-      "group": "potionexpansion",
-      "out": "LAPIS_SIGHT",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "sf": "LAPIS_POWDER",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "MAGIC_WORKBENCH",
-      "group": "potionexpansion",
-      "out": "REDSTONE_SIGHT",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "sf": "REDSTONE_POWDER",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "MAGIC_WORKBENCH",
-      "group": "potionexpansion",
-      "out": "EMERALD_SIGHT",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "sf": "EMERALD_POWDER",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "MAGIC_WORKBENCH",
-      "group": "potionexpansion",
-      "out": "QUARTZ_SIGHT",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "sf": "QUARTZ_POWDER",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "MAGIC_WORKBENCH",
-      "group": "potionexpansion",
-      "out": "ANCIENT_DEBRIS_SIGHT",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "sf": "ANCIENT_DEBRIS_POWDER",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "type": "MAGIC_WORKBENCH",
-      "group": "potionexpansion",
-      "out": "COPPER_SIGHT",
-      "outCount": 1,
-      "grid": [
-        null,
-        {
-          "sf": "COPPER_POWDER",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null,
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        },
-        {
-          "item": "POTION",
-          "count": 1
-        }
-      ]
+     "text": "Coal Sight (2:00)",
+     "color": 5592575
     }
-  ],
-  "researches": [
+   ],
+   "sight_ores": [
+    "coal_ore",
+    "deepslate_coal_ore"
+   ],
+   "sight_color": -16777216
+  },
+  "IRON_SIGHT": {
+   "base": "POTION",
+   "name": {
+    "text": "IronSight",
+    "color": 11184810,
+    "bold": true
+   },
+   "name_en": {
+    "text": "IronSight",
+    "color": 11184810,
+    "bold": true
+   },
+   "lore_en": [
     {
-      "key": "potions_sight",
-      "id": 4121,
-      "name": "Potions Sight",
-      "cost": 28,
-      "items": [
-        "COAL_SIGHT",
-        "IRON_SIGHT",
-        "DIAMOND_SIGHT",
-        "GOLD_SIGHT",
-        "LAPIS_SIGHT",
-        "REDSTONE_SIGHT",
-        "EMERALD_SIGHT",
-        "QUARTZ_SIGHT",
-        "ANCIENT_DEBRIS_SIGHT",
-        "COPPER_SIGHT"
-      ]
-    },
-    {
-      "key": "powders",
-      "id": 4122,
-      "name": "Powders!",
-      "cost": 6,
-      "items": [
-        "COAL_POWDER",
-        "IRON_POWDER",
-        "DIAMOND_POWDER",
-        "GOLD_POWDER",
-        "LAPIS_POWDER",
-        "REDSTONE_POWDER",
-        "EMERALD_POWDER",
-        "QUARTZ_POWDER",
-        "ANCIENT_DEBRIS_POWDER",
-        "COPPER_POWDER"
-      ]
-    },
-    {
-      "key": "alchemic_station",
-      "id": 4123,
-      "name": "Alchemic Station",
-      "cost": 15,
-      "items": [
-        "ALCHEMIC_STATION",
-        "PESTLE"
-      ]
+     "text": "Iron Sight (2:00)",
+     "color": 5592575
     }
-  ],
-  "machines": {
-    "AlchemicStation": {
-      "grid": [
-        null,
-        "WHITE_STAINED_GLASS",
-        null,
-        "WHITE_STAINED_GLASS",
-        "GLOWSTONE",
-        "WHITE_STAINED_GLASS",
-        "CAULDRON",
-        "DISPENSER",
-        "CAULDRON"
-      ],
-      "trigger": "SELF"
+   ],
+   "sight_ores": [
+    "iron_ore",
+    "deepslate_iron_ore"
+   ],
+   "sight_color": -4144960
+  },
+  "DIAMOND_SIGHT": {
+   "base": "POTION",
+   "name": {
+    "text": "DiamondSight",
+    "color": 5636090,
+    "bold": true
+   },
+   "name_en": {
+    "text": "DiamondSight",
+    "color": 5636090,
+    "bold": true
+   },
+   "lore_en": [
+    {
+     "text": "Diamond Sight (2:00)",
+     "color": 5592575
     }
+   ],
+   "sight_ores": [
+    "diamond_ore",
+    "deepslate_diamond_ore"
+   ],
+   "sight_color": -16711425
+  },
+  "GOLD_SIGHT": {
+   "base": "POTION",
+   "name": {
+    "text": "GoldSight",
+    "color": 16777045,
+    "bold": true
+   },
+   "name_en": {
+    "text": "GoldSight",
+    "color": 16777045,
+    "bold": true
+   },
+   "lore_en": [
+    {
+     "text": "Gold Sight (2:00)",
+     "color": 5592575
+    }
+   ],
+   "sight_ores": [
+    "gold_ore",
+    "deepslate_gold_ore",
+    "nether_gold_ore"
+   ],
+   "sight_color": -256
+  },
+  "LAPIS_SIGHT": {
+   "base": "POTION",
+   "name": {
+    "text": "LapisSight",
+    "color": 5592575,
+    "bold": true
+   },
+   "name_en": {
+    "text": "LapisSight",
+    "color": 5592575,
+    "bold": true
+   },
+   "lore_en": [
+    {
+     "text": "Lapis Sight (2:00)",
+     "color": 5592575
+    }
+   ],
+   "sight_ores": [
+    "lapis_ore",
+    "deepslate_lapis_ore"
+   ],
+   "sight_color": -16776961
+  },
+  "REDSTONE_SIGHT": {
+   "base": "POTION",
+   "name": {
+    "text": "RedstoneSight",
+    "color": 16733525,
+    "bold": true
+   },
+   "name_en": {
+    "text": "RedstoneSight",
+    "color": 16733525,
+    "bold": true
+   },
+   "lore_en": [
+    {
+     "text": "Redstone Sight (2:00)",
+     "color": 5592575
+    }
+   ],
+   "sight_ores": [
+    "redstone_ore",
+    "deepslate_redstone_ore"
+   ],
+   "sight_color": -65536
+  },
+  "EMERALD_SIGHT": {
+   "base": "POTION",
+   "name": {
+    "text": "EmeraldSight",
+    "color": 5635925,
+    "bold": true
+   },
+   "name_en": {
+    "text": "EmeraldSight",
+    "color": 5635925,
+    "bold": true
+   },
+   "lore_en": [
+    {
+     "text": "Emerald Sight (2:00)",
+     "color": 5592575
+    }
+   ],
+   "sight_ores": [
+    "emerald_ore",
+    "deepslate_emerald_ore"
+   ],
+   "sight_color": -16711936
+  },
+  "QUARTZ_SIGHT": {
+   "base": "POTION",
+   "name": {
+    "text": "QuartzSight",
+    "color": 16777215,
+    "bold": true
+   },
+   "name_en": {
+    "text": "QuartzSight",
+    "color": 16777215,
+    "bold": true
+   },
+   "lore_en": [
+    {
+     "text": "Quartz Sight (2:00)",
+     "color": 5592575
+    }
+   ],
+   "sight_ores": [
+    "nether_quartz_ore"
+   ],
+   "sight_color": -1
+  },
+  "ANCIENT_DEBRIS_SIGHT": {
+   "base": "POTION",
+   "name": {
+    "text": "AncientDebrisSight",
+    "color": 11141120,
+    "bold": true
+   },
+   "name_en": {
+    "text": "AncientDebrisSight",
+    "color": 11141120,
+    "bold": true
+   },
+   "lore_en": [
+    {
+     "text": "Ancient Debris Sight (2:00)",
+     "color": 5592575
+    }
+   ],
+   "sight_ores": [
+    "ancient_debris"
+   ],
+   "sight_color": -14020608
+  },
+  "COPPER_SIGHT": {
+   "base": "POTION",
+   "name": {
+    "text": "CopperSight",
+    "color": 16755200,
+    "bold": true
+   },
+   "name_en": {
+    "text": "CopperSight",
+    "color": 16755200,
+    "bold": true
+   },
+   "lore_en": [
+    {
+     "text": "Copper Sight (2:00)",
+     "color": 5592575
+    }
+   ],
+   "sight_ores": [
+    "copper_ore",
+    "deepslate_copper_ore"
+   ],
+   "sight_color": -23296
   }
+ },
+ "groups": {
+  "potionexpansion": {
+   "key": "potionexpansion",
+   "name": {
+    "text": "Potion Expansion",
+    "color": 5636090
+   },
+   "icon": {
+    "sf": "DIAMOND_SIGHT"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "potionexpansion",
+   "out": "PESTLE",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "item": "QUARTZ",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "QUARTZ",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "potionexpansion",
+   "out": "COAL_POWDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PESTLE",
+     "count": 1
+    },
+    {
+     "item": "COAL_ORE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "potionexpansion",
+   "out": "IRON_POWDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PESTLE",
+     "count": 1
+    },
+    {
+     "item": "IRON_ORE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "potionexpansion",
+   "out": "DIAMOND_POWDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PESTLE",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND_ORE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "potionexpansion",
+   "out": "GOLD_POWDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PESTLE",
+     "count": 1
+    },
+    {
+     "item": "GOLD_ORE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "potionexpansion",
+   "out": "LAPIS_POWDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PESTLE",
+     "count": 1
+    },
+    {
+     "item": "LAPIS_ORE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "potionexpansion",
+   "out": "REDSTONE_POWDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PESTLE",
+     "count": 1
+    },
+    {
+     "item": "REDSTONE_ORE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "potionexpansion",
+   "out": "EMERALD_POWDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PESTLE",
+     "count": 1
+    },
+    {
+     "item": "EMERALD_ORE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "potionexpansion",
+   "out": "QUARTZ_POWDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PESTLE",
+     "count": 1
+    },
+    {
+     "item": "NETHER_QUARTZ_ORE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "potionexpansion",
+   "out": "ANCIENT_DEBRIS_POWDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PESTLE",
+     "count": 1
+    },
+    {
+     "item": "ANCIENT_DEBRIS",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "potionexpansion",
+   "out": "COPPER_POWDER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PESTLE",
+     "count": 1
+    },
+    {
+     "item": "COPPER_ORE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "potionexpansion",
+   "out": "COAL_SIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "COAL_POWDER",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "potionexpansion",
+   "out": "IRON_SIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "IRON_POWDER",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "potionexpansion",
+   "out": "DIAMOND_SIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "DIAMOND_POWDER",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "potionexpansion",
+   "out": "GOLD_SIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "GOLD_POWDER",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "potionexpansion",
+   "out": "LAPIS_SIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "LAPIS_POWDER",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "potionexpansion",
+   "out": "REDSTONE_SIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "REDSTONE_POWDER",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "potionexpansion",
+   "out": "EMERALD_SIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "EMERALD_POWDER",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "potionexpansion",
+   "out": "QUARTZ_SIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "QUARTZ_POWDER",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "potionexpansion",
+   "out": "ANCIENT_DEBRIS_SIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "ANCIENT_DEBRIS_POWDER",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "potionexpansion",
+   "out": "COPPER_SIGHT",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "COPPER_POWDER",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    },
+    {
+     "item": "POTION",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "potions_sight",
+   "id": 4121,
+   "name": "Potions Sight",
+   "cost": 28,
+   "items": [
+    "COAL_SIGHT",
+    "IRON_SIGHT",
+    "DIAMOND_SIGHT",
+    "GOLD_SIGHT",
+    "LAPIS_SIGHT",
+    "REDSTONE_SIGHT",
+    "EMERALD_SIGHT",
+    "QUARTZ_SIGHT",
+    "ANCIENT_DEBRIS_SIGHT",
+    "COPPER_SIGHT"
+   ]
+  },
+  {
+   "key": "powders",
+   "id": 4122,
+   "name": "Powders!",
+   "cost": 6,
+   "items": [
+    "COAL_POWDER",
+    "IRON_POWDER",
+    "DIAMOND_POWDER",
+    "GOLD_POWDER",
+    "LAPIS_POWDER",
+    "REDSTONE_POWDER",
+    "EMERALD_POWDER",
+    "QUARTZ_POWDER",
+    "ANCIENT_DEBRIS_POWDER",
+    "COPPER_POWDER"
+   ]
+  },
+  {
+   "key": "alchemic_station",
+   "id": 4123,
+   "name": "Alchemic Station",
+   "cost": 15,
+   "items": [
+    "ALCHEMIC_STATION",
+    "PESTLE"
+   ]
+  }
+ ],
+ "machines": {
+  "AlchemicStation": {
+   "grid": [
+    null,
+    "WHITE_STAINED_GLASS",
+    null,
+    "WHITE_STAINED_GLASS",
+    "GLOWSTONE",
+    "WHITE_STAINED_GLASS",
+    "CAULDRON",
+    "DISPENSER",
+    "CAULDRON"
+   ],
+   "trigger": "SELF"
+  }
+ }
 }

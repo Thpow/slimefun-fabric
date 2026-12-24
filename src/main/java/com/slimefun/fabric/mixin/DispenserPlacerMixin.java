@@ -56,7 +56,8 @@ public abstract class DispenserPlacerMixin {
             String itemSfId = SlimefunItems.idOf(stack);
             if (itemSfId != null) {
                 var def = SlimefunItems.get(itemSfId);
-                if (def != null && com.slimefun.fabric.SlimefunBlocks.NOT_PLACEABLE
+                if (def != null && def.itemClass() != null
+                        && com.slimefun.fabric.SlimefunBlocks.NOT_PLACEABLE
                         .contains(def.itemClass())) {
                     continue; // SF4: block placers cannot place NotPlaceable items
                 }

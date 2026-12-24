@@ -275,13 +275,22 @@ public final class TinkerTools {
             String wanted = text.substring(prefix.length());
             // Visible names are title case; recover the upstream id by matching
             // against extracted material metadata rather than trusting casing.
-            for (String material : materialIds()) {
-                if (titleCase(material).equals(wanted)) {
-                    return material;
-                }
-            }
+            return TITLE_CASE_IDS.get(wanted);
         }
         return null;
+    }
+
+    // Precomputed once: recomputing titleCase() for every material x every lore
+    // line x every trait tick is the same NBT-scan hot-loop class as the menu
+    // decode spiral — the gametest harness measured minutes per tick.
+    private static final java.util.Map<String, String> TITLE_CASE_IDS = buildTitleCaseIds();
+
+    private static java.util.Map<String, String> buildTitleCaseIds() {
+        java.util.Map<String, String> map = new java.util.HashMap<>();
+        for (String material : materialIds()) {
+            map.put(titleCase(material), material);
+        }
+        return java.util.Collections.unmodifiableMap(map);
     }
 
     private static List<String> materialIds() {

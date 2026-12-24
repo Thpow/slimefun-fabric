@@ -1,7 +1,7 @@
 {
  "id": "fluffymachines",
  "name": "FluffyMachines",
- "description": "Fluffy utility machines, barrels and tools (port of NCBPFluffyBear's FluffyMachines). Implemented: warp pads (configurator link + sneak teleport), all 7 fluffy barrels (right-click insert, sneak-insert-all, empty-hand extract, hologram display, contents drop on break), crank generator (lever/core click -> 16 J buffer -> net capacitors), foundry+superheated furnace (structure check, lava ignite, dust/ingot melt & withdraw), ender chest extraction/insertion nodes (one stack per tick between owner ender chest and container) and the watering can (refill on water, 30% growth chance). Not yet wired: multiblock auto-crafters/machines, portable chargers, dolly/wrenches, backpack loader/unloader, cargo manipulator, smart factory, sprinklers, disenchanters, helicopter hat, alternate elevator plate.",
+ "description": "Warp pads, seven barrels, crank generator, foundry, ender chest nodes and watering can. Helicopter Hat prevents falls and refreshes short Levitation V while sneaking to avoid lingering flight. Alternate Elevator: step on plates to travel, owner right-click to rename; vanilla chest icons and plain chat instead of colored titles. Generic electric approximations for crafters, sprinkler and disenchanter. Remaining: specialty machines, portable chargers, dolly/wrenches, backpack loader/unloader, cargo manipulator and smart factory. Auto-crafter family wired into the autocrafter engine: crafting table (vanilla recipes), enhanced crafting table, magic workbench, armor forge, table saw \u2014 sneak-click selects recipe from hand, crafts once per tick from inventory below.",
  "fluffymachines_mechanics": {
   "warp_pad_max_distance": 100,
   "crank_energy": 16,
@@ -306,11 +306,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -363,11 +363,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -420,11 +420,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -477,11 +477,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -534,11 +534,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -607,11 +607,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -623,11 +623,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -771,11 +771,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -787,11 +787,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -838,11 +838,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -854,11 +854,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -905,11 +905,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -921,11 +921,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -972,11 +972,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -988,11 +988,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1039,11 +1039,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1055,11 +1055,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1094,11 +1094,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1110,11 +1110,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1149,11 +1149,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1165,11 +1165,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1221,11 +1221,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1237,11 +1237,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1276,11 +1276,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1292,11 +1292,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1331,11 +1331,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1347,11 +1347,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1387,11 +1387,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1403,11 +1403,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1419,11 +1419,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1459,11 +1459,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1475,11 +1475,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1491,11 +1491,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1641,11 +1641,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1657,11 +1657,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1673,11 +1673,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -2051,11 +2051,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -4431,7 +4431,7 @@
     "capacity": 384,
     "energy": 128,
     "speed": 1,
-    "class": "VanillaAutoCrafter"
+    "class": "EnhancedAutoCrafter"
    },
    "WATER_SPRINKLER": {
     "capacity": 128,
@@ -4455,7 +4455,7 @@
     "capacity": 768,
     "energy": 256,
     "speed": 10,
-    "class": "ElectricOreGrinder"
+    "class": "ElectricDustFabricator"
    }
   }
  }

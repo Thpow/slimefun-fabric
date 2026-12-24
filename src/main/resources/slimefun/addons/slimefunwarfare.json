@@ -1,7 +1,7 @@
 {
  "id": "slimefunwarfare",
  "name": "SlimefunWarfare",
- "description": "Guns, explosives, power suits and exotic materials. NOTE: guns, grenades, the nuclear bomb, meteor attractor, power-suit modules and the radio are cosmetic in this port; custom machines (Bullet Press, Air Liquefier, Explosive Synthesizer, Boominator, Ion Exchange Separator, Element Forge, Elemental Reactor) have their products remapped to core machine recipe types. BORAX is crushed from stone instead of a drop; rare earths use Enhanced Crafting Table recipes.",
+ "description": "Guns, explosives, power suits and exotic materials. Bullet Press, Air Liquefier, Explosive Synthesizer, Boominator 9000, Ion Exchange Separator, Element Forge and Elemental Reactor follow upstream recipes/durations (with existing core crafting alternatives kept); Meteor Attractor drops Osmium/Segganesson Meteors with Silk Touch/Fortune drops; Radio encrypts chat using visible-lore keys; Power Suit modules (all 11 incl. Nanofiber Cushion, Mini Jets, Reaction Wheels) and Module Manipulator work; Dummy and Energy Blade work. Deviations: protection hooks omitted (no Bukkit region plugins); Enderman helmet pacification and Reinforced Concrete blast resistance require mixins not wired in this slice; Pyro Powder dropped-item combustion not wired; Element Forge uses Netherite corners (legacy iron config false); Nuke uses power 4 TNT blast; BORAX is crushed from stone; rare earths also retain Enhanced Crafting Table recipes.",
  "items": {
   "PYRO_POWDER": {
    "base": "REDSTONE",
@@ -183,7 +183,7 @@
     {
      "parts": [
       {
-       "text": "☢",
+       "text": "\u2622",
        "color": 5635925
       },
       {
@@ -199,7 +199,7 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
@@ -462,7 +462,7 @@
     {
      "parts": [
       {
-       "text": "☢",
+       "text": "\u2622",
        "color": 5635925
       },
       {
@@ -478,7 +478,7 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
@@ -629,7 +629,7 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
@@ -641,11 +641,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -657,11 +657,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -692,7 +692,7 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
@@ -704,11 +704,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -720,11 +720,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -755,7 +755,7 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
@@ -767,11 +767,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -783,11 +783,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -822,7 +822,7 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
@@ -834,11 +834,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -850,11 +850,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1215,7 +1215,7 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
@@ -1227,11 +1227,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1243,11 +1243,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1373,7 +1373,7 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
@@ -1385,11 +1385,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1401,11 +1401,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1722,11 +1722,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1738,11 +1738,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1780,11 +1780,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1796,11 +1796,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1837,11 +1837,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1853,11 +1853,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1894,11 +1894,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -1910,11 +1910,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -2224,11 +2224,11 @@
   "AQUAMASK": {
    "base": "PLAYER_HEAD",
    "name": {
-    "text": "AquaMask™",
+    "text": "AquaMask\u2122",
     "color": 16755200
    },
    "name_en": {
-    "text": "AquaMask™",
+    "text": "AquaMask\u2122",
     "color": 16755200
    },
    "lore_en": [
@@ -2771,11 +2771,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -2800,10 +2800,12 @@
     "energy_cost": 5,
     "max_charge": 2500,
     "energy_fire": true
-   }
+   },
+   "charge_capacity": 2500
   },
   "ENERGY_BLADE": {
    "base": "DIAMOND_SWORD",
+   "charge_capacity": 2500,
    "name": {
     "text": "Energy Blade",
     "color": 5636090
@@ -2838,11 +2840,11 @@
     {
      "parts": [
       {
-       "text": "⇨ ",
+       "text": "\u21e8 ",
        "color": 5592405
       },
       {
-       "text": "⚡ ",
+       "text": "\u26a1 ",
        "color": 16777045
       },
       {
@@ -6363,43 +6365,211 @@
   }
  ],
  "electric": {
+  "machineRecipes": {
+   "BulletPress": [
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "item": "IRON_INGOT"
+      }
+     ],
+     "out": [
+      {
+       "sf": "IRON_BULLET",
+       "count": 9
+      }
+     ]
+    },
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "LEAD_INGOT"
+      }
+     ],
+     "out": [
+      {
+       "sf": "LEAD_BULLET",
+       "count": 9
+      }
+     ]
+    },
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "SMALL_URANIUM"
+      }
+     ],
+     "out": [
+      {
+       "sf": "DU_BULLET",
+       "count": 9
+      }
+     ]
+    },
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "GOLD_12K"
+      }
+     ],
+     "out": [
+      {
+       "sf": "GOLD_BULLET",
+       "count": 9
+      }
+     ]
+    },
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "PYRO_POWDER"
+      }
+     ],
+     "out": [
+      {
+       "sf": "TRINITROBULLETENE_BULLET"
+      }
+     ]
+    }
+   ],
+   "AirLiquefier": [
+    {
+     "seconds": 5,
+     "in": [
+      {
+       "sf": "CAN"
+      }
+     ],
+     "out": [
+      {
+       "sf": "LIQUID_AIR"
+      }
+     ]
+    }
+   ],
+   "ExplosiveSynthesizer": [
+    {
+     "seconds": 5,
+     "in": [
+      {
+       "sf": "PURIFIED_LIQUID_NITROGEN"
+      },
+      {
+       "item": "COAL"
+      }
+     ],
+     "out": [
+      {
+       "sf": "AZIDOAZIDE_AZIDE",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "in": [
+      {
+       "sf": "LIQUID_NITROGEN"
+      },
+      {
+       "item": "DRIED_KELP"
+      }
+     ],
+     "out": [
+      {
+       "sf": "NITROGEN_TRIIODIDE",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "seconds": 5,
+     "in": [
+      {
+       "sf": "SULFATE"
+      },
+      {
+       "sf": "BUCKET_OF_OIL"
+      }
+     ],
+     "out": [
+      {
+       "sf": "THIOACETONE",
+       "count": 2
+      }
+     ]
+    }
+   ],
+   "Boominator9000": [
+    {
+     "seconds": 600,
+     "in": [
+      {
+       "sf": "BOOSTED_URANIUM"
+      }
+     ],
+     "out": [
+      {
+       "sf": "ENRICHED_URANIUM"
+      }
+     ]
+    }
+   ]
+  },
+  "fuels": {
+   "ElementalReactor": [
+    {
+     "sf": "UNPATENTABLIUM",
+     "seconds": 14400
+    },
+    {
+     "sf": "SEGGANESSON",
+     "seconds": 3600
+    }
+   ]
+  },
   "machineConfig": {
    "BULLET_PRESS": {
     "capacity": 32,
     "energy": 16,
     "speed": 1,
-    "class": "ElectricPress"
+    "class": "BulletPress"
    },
    "AIR_LIQUEFIER": {
     "capacity": 128,
     "energy": 64,
     "speed": 1,
-    "class": "Freezer"
+    "class": "AirLiquefier"
    },
    "EXPLOSIVE_SYNTHESIZER": {
     "capacity": 128,
     "energy": 64,
     "speed": 1,
-    "class": "HeatedPressureChamber"
+    "class": "ExplosiveSynthesizer"
    },
    "BOOMINATOR_9000": {
     "capacity": 2048,
     "energy": 1024,
     "speed": 1,
-    "class": "ElectricSmeltery"
+    "class": "Boominator9000"
    },
    "ION_EXCHANGE_SEPARATOR": {
     "capacity": 512,
     "energy": 128,
     "speed": 1,
-    "class": "ElectricDustWasher"
+    "class": "IonExchangeSeparator"
    }
   },
   "generators": {
    "ELEMENTAL_REACTOR": {
     "production": 16384,
     "capacity": 32768,
-    "kind": "NuclearReactor"
+    "kind": "ElementalReactor"
    }
   }
  },

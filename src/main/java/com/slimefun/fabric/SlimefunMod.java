@@ -1,6 +1,7 @@
 package com.slimefun.fabric;
 
 import com.slimefun.fabric.api.SlimefunAddon;
+import net.minecraft.core.BlockPos;
 import com.slimefun.fabric.api.SlimefunAddonRegistry;
 import com.slimefun.fabric.crafting.AncientAltar;
 import com.slimefun.fabric.crafting.Machines;
@@ -9,6 +10,7 @@ import com.slimefun.fabric.item.Behaviors;
 import com.slimefun.fabric.item.PortableCrafter;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -100,6 +102,7 @@ public final class SlimefunMod implements ModInitializer {
                 .onSlimefunRegister(addonRegistry);
         SlimefunItems.init();
         SlimefunRecipes.init();
+        KitchenMechanics.register();
         com.slimefun.fabric.electric.Electric.init();
         com.slimefun.fabric.electric.Electric.register();
         Researches.init();
@@ -111,6 +114,54 @@ public final class SlimefunMod implements ModInitializer {
         DataLint.run();
         new SoulJarMechanics().onInitialize();
         new ExoticGardenMechanics().onInitialize();
+        new CultivationMechanics().onInitialize();
+        // upstream CultivationLeaves break: 20% chance of the tree sapling, nothing else.
+        // BEFORE is used because the storage id is removed by the destroy path
+        // before AFTER fires; the roll is cached per-position for the AFTER drop.
+        java.util.Map<String, String> cltLeafRolls = new java.util.concurrent.ConcurrentHashMap<>();
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
+            if (!level.isClientSide()) {
+                String tree = com.slimefun.fabric.CultivationTrees.treeOfLeaf(SlimefunBlocks.idAt(level, pos));
+                if (tree != null) {
+                    cltLeafRolls.put(pos.getX() + ";" + pos.getY() + ";" + pos.getZ(),
+                            level.getRandom().nextFloat() < 0.2f ? tree : "no");
+                }
+            }
+            return true;
+        });
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            if (level.isClientSide()) {
+                return;
+            }
+            String tree = cltLeafRolls.remove(pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
+            if (tree != null && !tree.equals("no")) {
+                net.minecraft.world.level.block.Block.popResource(level, pos, SlimefunItems.stack(tree));
+            }
+        });
+        new HotbarPetMechanics().onInitialize();
+        new HudMechanics().onInitialize();
+        new SimpleMaterialGeneratorsMechanics().onInitialize();
+        new SlimeChemMechanics().onInitialize();
+        new VillagerUtilMechanics().onInitialize();
+        GalactifunWorld.register();
+        GalactifunStargate.register();
+        SlimyTreeTapsMechanics.register();
+        new InfinityExpansionMechanics().onInitialize();
+        new InfinityQuarryMechanics().onInitialize();
+        new LitexUUCrafter().onInitialize();
+        new DynaTechTickers().onInitialize();
+        new InfinityStorageMechanics().onInitialize();
+        new InfinityMobSimMechanics().onInitialize();
+        SupremeMechanics.register();
+        new SupremeGearMechanics().onInitialize();
+        new CrystamaeHistoriaMagic().onInitialize();
+        SfcalcMechanics.register();
+        CoreOreChunkMechanics.register();
+        new ExtraHeadsMechanics().onInitialize();
+        new FoxyMobs().onInitialize();
+        new FoxyDome().onInitialize();
+        new FoxyChunk().onInitialize();
+        new FoxyAltar().onInitialize();
         Warfare.init();
         Warfare.register();
         PowerSuitMechanics.register();
@@ -119,6 +170,8 @@ public final class SlimefunMod implements ModInitializer {
         Tinker.register();
         StorageMechanics.register();
         new ColoredEnderChestsMechanics().onInitialize();
+        new PrivateStorageMechanics().onInitialize();
+        new ExoticTrees().onInitialize();
         new FluffyMachinesMechanics().onInitialize();
         new ExtraToolsMechanics().onInitialize();
         new TranscendenceMechanics().onInitialize();
@@ -127,10 +180,18 @@ public final class SlimefunMod implements ModInitializer {
         new GalactifunMechanics().onInitialize();
         GalactifunSpace.register();
         new com.slimefun.fabric.addons.ClayTechMechanics().onInitialize();
+        new com.slimefun.fabric.addons.ClayTechRockets().onInitialize();
         new PotionExpansionMechanics().onInitialize();
         new CrystamaeHistoriaMechanics().onInitialize();
         new SoundMufflerMechanics().onInitialize();
         new NetworksMechanics().onInitialize();
+        new WarfareMachines().onInitialize();
+        new FoxyAltarRitual().onInitialize();
+        new FoxyChunkForceLoader().onInitialize();
+        new FoxyMobsEntities().onInitialize();
+        new SupremeGearAbilities().onInitialize();
+        new SupremeMobTechCards().onInitialize();
+        new ExoticGardenPlants().onInitialize();
         AncientAltar.register();
         Runes.register();
         Talismans.register();
@@ -152,7 +213,109 @@ public final class SlimefunMod implements ModInitializer {
         com.slimefun.fabric.item.Tools.register();
         SlimefunCommands.register();
         ServerLifecycleEvents.SERVER_STARTED.register(
-                server -> SlimefunItems.registryAccess = server.registryAccess());
+                server -> {
+                    SlimefunItems.registryAccess = server.registryAccess();
+                    // one-shot showcase map generation: -Dslimefun.showcase=true on a
+                    // fresh flat world builds the exhibition platform at spawn; the
+                    // marker block prevents rebuilds on later starts
+                    if (Boolean.getBoolean("slimefun.showcase")
+                            && server.getClass().getSimpleName().contains("GameTest") == false
+                            && !Boolean.getBoolean("slimefun.gametest")) {
+                        var ov = server.overworld();
+                        BlockPos marker = new BlockPos(0, 63, 0);
+                        if (!ov.getBlockState(marker).is(net.minecraft.world.level.block.Blocks.BEDROCK)) {
+                            ShowcaseBuilder.build(ov);
+                            ov.setBlockAndUpdate(marker, net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState());
+                        }
+                    }
+                    if (server.getClass().getSimpleName().equals("GameTestServer") || Boolean.getBoolean("slimefun.gametest")) {
+                        // test harness only: natural mob spawning counts scale with entity
+                        // accumulation across parallel test structures and starve the tick
+                        // loop (LocalMobCapCalculator hot loop) — tests spawn entities explicitly
+                        var rules = server.getGameRules();
+                        // jstack shows NaturalSpawner.createState/LocalMobCapCalculator
+                        // saturating the server thread for the entire run — the mobcap
+                        // scan is O(entities x players) per tick and natural spawns
+                        // replenish what the cull removes. summon spells add entities
+                        // directly, which this gamerule does not gate; the earlier
+                        // regression attribution was the mock-player cull bug instead.
+                        // world is reused across builds to skip regeneration: wipe all
+                        // slimefun block/machine data once at startup so orphaned machines
+                        // from previous runs never tick (physical blocks stay but are inert)
+                        SlimefunStorage.get(server).clearBlockData();
+                        // entity accumulation across reused-world runs is the dominant
+                        // gate cost (jstack: arrow/projectile lifecycle churn saturated
+                        // the server thread for the entire run — tens of thousands of
+                        // leftover entities persisting in the reused world). the 600t
+                        // culler can't catch up because processing the pile itself is
+                        // the cost — wipe everything non-player once at startup.
+                        for (net.minecraft.server.level.ServerLevel lvl : server.getAllLevels()) {
+                            for (net.minecraft.world.entity.Entity ent : lvl.getAllEntities()) {
+                                if (!(ent instanceof net.minecraft.world.entity.player.Player)) {
+                                    ent.discard();
+                                }
+                            }
+                        }
+                        rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS, false, server);
+                        rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MONSTERS, false, server);
+                        // accumulated test-structure chunks tick forever across batches;
+                        // random ticks (crop/fire/ice) are the dominant per-chunk cost and
+                        // no test depends on them (growth tests invoke logic directly)
+                        rules.set(net.minecraft.world.level.gamerules.GameRules.RANDOM_TICK_SPEED, 0, server);
+                        // entity pileup prevention: wandering test mobs repath constantly and
+                        // leash/pathfinding cost explodes superlinearly with entity count.
+                        // no test can outlive 600 ticks (max maxTicks is 340), so aged mobs
+                        // are always leaks from finished tests.
+                        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(srv -> {
+                            if (srv.getTickCount() % 40 != 0) {
+                                return;
+                            }
+                            for (net.minecraft.server.level.ServerLevel lvl : srv.getAllLevels()) {
+                                int count = 0;
+                                java.util.List<net.minecraft.world.entity.Entity> aged = new java.util.ArrayList<>();
+                                for (net.minecraft.world.entity.Entity ent : lvl.getAllEntities()) {
+                                    if (ent instanceof net.minecraft.world.entity.player.Player) {
+                                        continue;
+                                    }
+                                    count++;
+                                    if (ent.tickCount > 600) {
+                                        aged.add(ent);
+                                    }
+                                }
+                                // no count gate: anything older than 600 ticks is a
+                                // guaranteed leak (no test outlives maxTicks 340) and the
+                                // gate let spread-out leaks accumulate into the thousands
+                                for (net.minecraft.world.entity.Entity ent : aged) {
+                                    ent.discard();
+                                }
+                            }
+                        });
+                        // mock players leak out of finished tests and each one costs
+                        // menu broadcasts + band/pet/ticker scans per tick — jstack
+                        // samples show the aggregate saturating the server thread.
+                        // a test spawns its players fresh; the longest test is maxTicks
+                        // 1200 (extraheads statistical kills), so any player older than
+                        // 1300 ticks is a guaranteed leak — discard unconditionally.
+                        // (the earlier 500-tick threshold culled the extraheads test's
+                        // player mid-run, hanging its batch forever — the build starvation)
+                        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(srv -> {
+                            if (srv.getTickCount() % 20 != 0) {
+                                return;
+                            }
+                            for (net.minecraft.server.level.ServerPlayer pl
+                                    : new java.util.ArrayList<>(srv.getPlayerList().getPlayers())) {
+                                if (pl.tickCount > 1300) {
+                                    // no closeContainer: the player is discarded anyway and
+                                    // transferState on big machine menus was showing up in
+                                    // jstack samples as a measurable cost
+                                    pl.getInventory().clearContent();
+                                    pl.discard();
+                                }
+                            }
+                        });
+
+                    }
+                });
         LOGGER.info(
                 "Slimefun initialized: {} items, {} recipes, {} machines, {} researches",
                 SlimefunItems.count(),
@@ -170,7 +333,24 @@ public final class SlimefunMod implements ModInitializer {
         book.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
                 net.minecraft.world.item.component.CustomData.of(tag));
         book.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
-                net.minecraft.network.chat.Component.literal("Slimefun Guide"));
+                net.minecraft.network.chat.Component.literal("Slimefun Guide")
+                        .withStyle(net.minecraft.network.chat.Style.EMPTY
+                                .withColor(0x33E0FF).withItalic(false)));
+        book.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(java.util.List.of(
+                        net.minecraft.network.chat.Component.literal(
+                                "Right-click to open")
+                                .withStyle(net.minecraft.network.chat.Style.EMPTY
+                                        .withColor(0x8A95A8).withItalic(false)),
+                        net.minecraft.network.chat.Component.literal(
+                                "Every machine, item and addon")
+                                .withStyle(net.minecraft.network.chat.Style.EMPTY
+                                        .withColor(0x556070).withItalic(false)))));
+        book.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
+                new net.minecraft.world.item.component.CustomModelData(
+                        java.util.List.of(2300001.0f), java.util.List.of(),
+                        java.util.List.of(), java.util.List.of()));
+        book.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         return book;
     }
 }

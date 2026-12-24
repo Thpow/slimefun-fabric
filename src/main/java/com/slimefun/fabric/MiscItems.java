@@ -43,6 +43,9 @@ public final class MiscItems {
             if (id == null) {
                 return InteractionResult.PASS;
             }
+            if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+                return InteractionResult.PASS;
+            }
             if (SlimefunItems.disabledFor(level.getServer(), id)) {
                 return InteractionResult.FAIL;
             }
@@ -329,9 +332,17 @@ public final class MiscItems {
             return; // slimefun block-ticker cadence (0.5s)
         }
         SlimefunStorage st = SlimefunStorage.get(server);
-        for (var e : st.blockMap().entrySet()) {
+        // indexed per-id scan — full-blockmap iteration every 10 ticks was O(all placed blocks)
+        java.util.Set<String> rainbowKeys = new java.util.HashSet<>();
+        for (String rb : java.util.List.of("RAINBOW_WOOL", "RAINBOW_GLASS", "RAINBOW_CLAY",
+                "RAINBOW_GLASS_PANE", "RAINBOW_CONCRETE")) {
+            rainbowKeys.addAll(st.keysWithId(rb));
+        }
+        for (String rk : rainbowKeys) {
+            if (!com.slimefun.fabric.ChunkGate.isLoaded(server, rk)) continue;
+            var e = java.util.Map.entry(rk, st.blockMap().get(rk));
             String sfId = e.getValue();
-            if (!sfId.startsWith("RAINBOW_")) {
+            if (sfId == null || !sfId.startsWith("RAINBOW_")) {
                 continue;
             }
             String family = rainbowFamily(sfId);

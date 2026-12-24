@@ -83,9 +83,7 @@ import net.minecraft.world.phys.Vec3;
  *   <li>Barbed Wire — yanks whitelisted hostile entities toward the wire.</li>
  *   <li>Wireless Charger — charges gadget items of players within 16 blocks.</li>
  *   <li>Wireless Energy Point — pulls charge from its bound Wireless Energy
- *       Bank; bind by left-clicking the bank while holding the point (the
- *       upstream right-click gesture is unavailable because the bank's machine
- *       menu opens first). Bound location is visible item lore.</li>
+ *       Bank; bind by clicking the bank while holding the point.</li>
  *   <li>Wireless Item Output — pulls item stacks from its bound Wireless Item
  *       Input's buffer into its own output; bound the same way, 8 J/stack.</li>
  * </ul>
@@ -118,6 +116,7 @@ public final class DynaTechMechanics implements ModInitializer {
     private static final String ITEM_BAND_HEALTH = "DYNATECH_ITEM_BAND_HEALTH";
     private static final String BANDAID_MANAGER = "DYNATECH_BANDAID_MANAGER";
     private static final String WEATHER_CONTROLLER = "DYNATECH_WEATHER_CONTROLLER";
+    private static final String COAL_COKE_OVEN = "DYNATECH_COAL_COKE_OVEN";
     private static final String ANTIGRAVITY_BUBBLE = "DYNATECH_ANTIGRAVITY_BUBBLE";
     private static final String POTION_SPRINKLER = "DYNATECH_POTION_SPRINKLER";
     private static final String BARBED_WIRE = "DYNATECH_BARBED_WIRE";
@@ -126,6 +125,9 @@ public final class DynaTechMechanics implements ModInitializer {
     private static final String WIRELESS_ENERGY_POINT = "DYNATECH_WIRELESS_ENERGY_POINT";
     private static final String WIRELESS_ITEM_INPUT = "DYNATECH_WIRELESS_ITEM_INPUT";
     private static final String WIRELESS_ITEM_OUTPUT = "DYNATECH_WIRELESS_ITEM_OUTPUT";
+    private static final String TESSERACT = "DYNATECH_TESSERACT";
+    private static final String BINDER = "DYNATECH_TESSERACT_BINDER";
+    private static final String PAIR = "tesseract-pair-location";
 
     /** DynaTech handhelds that must never be placed as their vanilla blocks. */
     private static final Set<String> UNPLACEABLE = Set.of(
@@ -135,7 +137,8 @@ public final class DynaTechMechanics implements ModInitializer {
     /** Machines this file ticks itself (not driven by MachineSpecials). */
     private static final Set<String> TICKED = Set.of(
             WEATHER_CONTROLLER, ANTIGRAVITY_BUBBLE, POTION_SPRINKLER, BARBED_WIRE,
-            WIRELESS_CHARGER, BANDAID_MANAGER, WIRELESS_ENERGY_POINT, WIRELESS_ITEM_OUTPUT);
+            WIRELESS_CHARGER, BANDAID_MANAGER, WIRELESS_ENERGY_POINT, WIRELESS_ITEM_OUTPUT, TESSERACT,
+            COAL_COKE_OVEN);
 
     // ---------------- lore keys ----------------
 
@@ -234,6 +237,11 @@ public final class DynaTechMechanics implements ModInitializer {
     /** Registers this addon-only mechanic when wired as a Fabric entrypoint. */
     public static void register() {
         loadConfiguration();
+        // Handle tools before Electric opens the machine menu.
+        var phase = Identifier.fromNamespaceAndPath("slimefun", "dynatech_tools");
+        UseBlockCallback.EVENT.addPhaseOrdering(phase, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+        UseBlockCallback.EVENT.register(phase, DynaTechMechanics::useTool);
+        DynaTechAutomation.register();
         UseBlockCallback.EVENT.register(DynaTechMechanics::onUseBlock);
         UseItemCallback.EVENT.register(DynaTechMechanics::onUseItem);
         AttackBlockCallback.EVENT.register(DynaTechMechanics::onAttackBlock);
@@ -260,6 +268,33 @@ public final class DynaTechMechanics implements ModInitializer {
 
     // ================= interactions =================
 
+    private static InteractionResult useTool(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        if (!(player instanceof ServerPlayer sp) || player.isSpectator()) return InteractionResult.PASS;
+        ItemStack held = player.getItemInHand(hand);
+        String id = SlimefunItems.idOf(held);
+        BlockPos pos = hit.getBlockPos();
+        if (WIRELESS_ENERGY_POINT.equals(id) || WIRELESS_ITEM_OUTPUT.equals(id)) {
+            return onAttackBlock(player, level, hand, pos, hit.getDirection());
+        }
+        if (!BINDER.equals(id) && !DynaTechAutomation.isUpgrade(id)) return InteractionResult.PASS;
+        String target = SlimefunBlocks.idAt(level, pos);
+        if (target == null || !usable(player, level, id) || !usable(player, level, target)) return InteractionResult.FAIL;
+        String key = Electric.posKey(dimKey(level), pos);
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        if (!BINDER.equals(id)) return DynaTechAutomation.install(storage, key, target, id, held, hit.getDirection());
+        if (!TESSERACT.equals(target)) return InteractionResult.FAIL;
+        if (!player.isShiftKeyDown()) {
+            upsertLoreLine(held, LOCATION_LORE_PREFIX, LOCATION_LORE_PREFIX + key);
+        } else {
+            String source = locationLore(held);
+            if (source.equals(key) || !TESSERACT.equals(storage.blockMap().get(source))) return InteractionResult.FAIL;
+            storage.machineState(key).putString(PAIR, source);
+            storage.touchMachines();
+            sp.sendSystemMessage(Component.literal("Tesseract Connected!"));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
     private static InteractionResult onUseBlock(
             Player player, Level level, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
@@ -276,11 +311,11 @@ public final class DynaTechMechanics implements ModInitializer {
                     level.dimension().identifier().toString(),
                     hit.getBlockPos().immutable(),
                     hit.getBlockPos().relative(hit.getDirection()),
-                    heldId, locationLore(held), level.getGameTime() + 40));
+                    heldId, locationLore(held), level.getServer().getTickCount() + 1));
             return InteractionResult.PASS;
         }
 
-        if (UNPLACEABLE.contains(heldId)) {
+        if (heldId != null && UNPLACEABLE.contains(heldId)) {
             if (!usable(player, level, heldId)) {
                 return InteractionResult.FAIL;
             }
@@ -372,9 +407,8 @@ public final class DynaTechMechanics implements ModInitializer {
     }
 
     /**
-     * Wireless binding: upstream right-clicks the bank/input with the item;
-     * that click opens the machine menu here, so the port binds on left-click
-     * (punch) instead. The bound location is stored in visible item lore and
+     * Wireless binding: accept both upstream right-click and legacy punch.
+     * The bound location is stored in visible item lore and
      * copied into machineState when the block is placed.
      */
     private static InteractionResult onAttackBlock(
@@ -392,7 +426,7 @@ public final class DynaTechMechanics implements ModInitializer {
         if (!energyLink && !itemLink) {
             return InteractionResult.PASS;
         }
-        if (!usable(player, level, heldId)) {
+        if (player.isSpectator() || !usable(player, level, heldId) || !usable(player, level, targetId)) {
             return InteractionResult.FAIL;
         }
         String key = dimKey(level) + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
@@ -492,38 +526,131 @@ public final class DynaTechMechanics implements ModInitializer {
      * (visible lore): sneak or first click binds; click teleports there;
      * clicking again while at home returns to the respawn point.
      */
+    /**
+     * Upstream DimensionalHome (DynaTech items/tools/DimensionalHome.java): the item
+     * carries a visible "CHUNK ID: <id>" lore line; first use assigns the next
+     * incrementing id (persisted in config/slimefun/dimhome.json, upstream uses
+     * plugins/DynaTech/current-chunk-highest.yml). Right-click outside the
+     * dimensionalhome world teleports to the private chunk at (16*id+8, 65, 8);
+     * right-click inside teleports back to the respawn point or overworld spawn.
+     * The dimension is a void world; each chunk is a private room — bedrock floor
+     * at y=59, barrier walls on chunk edges up to the barrier ceiling at y=180 —
+     * generated lazily on first visit (upstream bakes it into the chunk generator;
+     * same visible result, documented deviation).
+     */
     private static void useDimensionalHome(ServerPlayer p, InteractionHand hand) {
         ItemStack home = p.getItemInHand(hand);
-        String bound = loreValue(home, HOME_LORE_PREFIX);
-        if (p.isShiftKeyDown() || bound.isEmpty()) {
-            BlockPos pos = p.blockPosition();
-            String key = dimKey(p.level()) + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
-            upsertLoreLine(home, HOME_LORE_PREFIX, HOME_LORE_PREFIX + key);
-            p.sendSystemMessage(Component.literal("Home bound to " + key));
+        int chunkKey = chunkIdOf(home);
+        if (chunkKey <= 0) {
+            int id = nextChunkId(p.level().getServer());
+            upsertLoreLine(home, CHUNK_ID_PREFIX, CHUNK_ID_PREFIX + id);
+            p.sendSystemMessage(Component.literal("Dimensional Home assigned chunk " + id));
             return;
         }
-        String[] parts = bound.split(";");
-        int x, y, z;
+        MinecraftServer server = p.level().getServer();
+        ServerLevel dimHome = null;
+        if (server != null) {
+            for (ServerLevel lvl : server.getAllLevels()) {
+                if (lvl.dimension().identifier().getPath().equals("dimensionalhome")) {
+                    dimHome = lvl;
+                    break;
+                }
+            }
+        }
+        boolean inside = p.level() == dimHome;
+        if (!inside) {
+            if (dimHome == null) {
+                p.sendSystemMessage(Component.literal("The dimensional home world is not available."));
+                return;
+            }
+            int x = 16 * chunkKey + 8;
+            generateHomeChunk(dimHome, chunkKey);
+            p.teleportTo(dimHome, x + 0.0, 65, 8, Set.of(), p.getYRot(), p.getXRot(), true);
+        } else {
+            // upstream: respawn location if set, otherwise overworld spawn
+            if (p.getRespawnConfig() != null) {
+                p.teleport(p.findRespawnPositionAndUseSpawnBlock(true, TeleportTransition.DO_NOTHING));
+            } else {
+                ServerLevel overworld = server.overworld();
+                BlockPos spawn = overworld.getRespawnData().pos();
+                p.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
+                        Set.of(), p.getYRot(), p.getXRot(), true);
+            }
+        }
+    }
+
+    private static final String CHUNK_ID_PREFIX = "CHUNK ID: ";
+
+    static int chunkIdOf(ItemStack home) {
+        for (Component line : home.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines()) {
+            String text = line.getString();
+            if (text.startsWith(CHUNK_ID_PREFIX)) {
+                try {
+                    return Integer.parseInt(text.substring(CHUNK_ID_PREFIX.length()).trim());
+                } catch (NumberFormatException ignored) {
+                    // template line "<id>" or other non-numeric: keep scanning
+                }
+            }
+        }
+        return 0;
+    }
+
+    /** Upstream DimensionalHomeDimension chunk layout: bedrock floor y=59,
+     *  barrier walls on chunk edges y=60-179, barrier ceiling y=180. Idempotent. */
+    static void generateHomeChunk(ServerLevel level, int chunkKey) {
+        int baseX = 16 * chunkKey;
+        // floor across the whole chunk at y=59 (upstream setRegion 59..60)
+        boolean floorDone = level.getBlockState(new BlockPos(baseX + 8, 59, 8)).is(Blocks.BEDROCK);
+        if (floorDone) {
+            return;
+        }
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                level.setBlockAndUpdate(new BlockPos(baseX + x, 59, z), Blocks.BEDROCK.defaultBlockState());
+            }
+        }
+        // walls on the x=0 / z=0 edges of this chunk and the far edges shared with
+        // the next chunk (upstream writes edge columns per chunk; the net effect is
+        // a fully enclosed room per chunk because neighbours share edges)
+        for (int y = 60; y < 180; y++) {
+            for (int z = 0; z < 16; z++) {
+                level.setBlockAndUpdate(new BlockPos(baseX, y, z), Blocks.BARRIER.defaultBlockState());
+                level.setBlockAndUpdate(new BlockPos(baseX + 15, y, z), Blocks.BARRIER.defaultBlockState());
+            }
+            for (int x = 0; x < 16; x++) {
+                level.setBlockAndUpdate(new BlockPos(baseX + x, y, 0), Blocks.BARRIER.defaultBlockState());
+                level.setBlockAndUpdate(new BlockPos(baseX + x, y, 15), Blocks.BARRIER.defaultBlockState());
+            }
+        }
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                level.setBlockAndUpdate(new BlockPos(baseX + x, 180, z), Blocks.BARRIER.defaultBlockState());
+            }
+        }
+    }
+
+    private static int nextChunkId(MinecraftServer server) {
+        java.io.File dir = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)
+                .resolve("config/slimefun").toFile();
+        java.io.File file = new java.io.File(dir, "dimhome.json");
+        int current = 0;
         try {
-            x = Integer.parseInt(parts[1]);
-            y = Integer.parseInt(parts[2]);
-            z = Integer.parseInt(parts[3]);
-        } catch (IndexOutOfBoundsException | NumberFormatException exception) {
-            upsertLoreLine(home, HOME_LORE_PREFIX, null);
-            return;
+            if (file.isFile()) {
+                com.google.gson.JsonObject obj = com.google.gson.JsonParser.parseString(
+                        java.nio.file.Files.readString(file.toPath())).getAsJsonObject();
+                current = obj.has("highest") ? obj.get("highest").getAsInt() : 0;
+            }
+        } catch (Exception ignored) {
         }
-        ServerLevel dest = levelFor(p.level().getServer(), parts[0]);
-        if (dest == null) {
-            p.sendSystemMessage(Component.literal("Home dimension no longer exists."));
-            return;
+        int next = current + 1;
+        try {
+            dir.mkdirs();
+            com.google.gson.JsonObject obj = new com.google.gson.JsonObject();
+            obj.addProperty("highest", next);
+            java.nio.file.Files.writeString(file.toPath(), obj.toString());
+        } catch (Exception ignored) {
         }
-        // "and back": already at home -> return to the respawn point.
-        if (dest == p.level()
-                && p.distanceToSqr(x + 0.5, y + 0.5, z + 0.5) <= 16.0) {
-            p.teleport(p.findRespawnPositionAndUseSpawnBlock(true, TeleportTransition.DO_NOTHING));
-            return;
-        }
-        p.teleportTo(dest, x + 0.5, y, z + 0.5, Set.of(), p.getYRot(), p.getXRot(), true);
+        return next;
     }
 
     // ================= ticking =================
@@ -533,6 +660,7 @@ public final class DynaTechMechanics implements ModInitializer {
         resolvePendingBinds(server, tick);
         if (tick % Electric.TICK_INTERVAL == 0) {
             tickMachines(server);
+            DynaTechAutomation.tick(server);
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                 feedFromPicnicBaskets(server, p);
                 applyItemBands(p);
@@ -568,13 +696,20 @@ public final class DynaTechMechanics implements ModInitializer {
         }
     }
 
-    private static void tickMachines(MinecraftServer server) {
+    static void tickMachines(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
         Set<String> bubbleKeys = new HashSet<>();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
+        java.util.List<Map.Entry<String, String>> tickedBlocks = new java.util.ArrayList<>();
+        for (String tid : TICKED) {
+            for (String key : storage.keysWithId(tid)) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
+                tickedBlocks.add(Map.entry(key, tid));
+            }
+        }
+        for (Map.Entry<String, String> entry : tickedBlocks) {
             String id = entry.getValue();
-            if (!TICKED.contains(id) || !Addons.isEnabled("dynatech")
+            if (!Addons.isEnabled("dynatech")
                     || SlimefunItems.disabledFor(server, id)
                     || SlimefunCommands.tickSkipped(entry.getKey())) {
                 continue;
@@ -591,6 +726,7 @@ public final class DynaTechMechanics implements ModInitializer {
             CompoundTag state = storage.machineState(key);
             switch (id) {
                 case WEATHER_CONTROLLER -> tickWeather(storage, blocks, key, level, pos, state);
+                case COAL_COKE_OVEN -> tickCokeOven(level, pos, state);
                 case ANTIGRAVITY_BUBBLE -> {
                     tickBubble(server, storage, blocks, key, level, pos, state);
                     bubbleKeys.add(key);
@@ -599,7 +735,7 @@ public final class DynaTechMechanics implements ModInitializer {
                 case BARBED_WIRE -> tickBarbedWire(storage, blocks, key, level, pos, state);
                 case WIRELESS_CHARGER -> tickWirelessCharger(storage, blocks, key, level, pos, state);
                 case BANDAID_MANAGER -> tickBandaidManager(storage, blocks, key, state);
-                case WIRELESS_ENERGY_POINT -> tickWirelessPoint(storage, blocks, key, level, state);
+                case WIRELESS_ENERGY_POINT, TESSERACT -> tickWirelessPoint(storage, blocks, key, level, state, TESSERACT.equals(id));
                 case WIRELESS_ITEM_OUTPUT -> tickWirelessItemOutput(storage, blocks, key, state);
                 default -> { }
             }
@@ -618,6 +754,88 @@ public final class DynaTechMechanics implements ModInitializer {
             if (!POTION_SPRINKLER.equals(blocks.get(key))) {
                 SPRINKLERS.remove(key);
             }
+        }
+    }
+
+    // ---------------- Coal Coke Oven ----------------
+
+    /**
+     * Upstream CokeOvenController: a 3x3x3 mud-brick multiblock with the controller
+     * embedded, an input barrel and an output barrel in the middle ring. One coal
+     * becomes one coal coke after 160 machine ticks (80 s). Deviation: the port has
+     * no facing data, so any horizontal orientation of the barrel pair is accepted
+     * and the shell check counts mud bricks in the 3x3x3 instead of validating the
+     * exact rotated pattern.
+     */
+    private static void tickCokeOven(ServerLevel level, BlockPos pos, CompoundTag state) {
+        int bricks = 0;
+        net.minecraft.world.level.block.entity.BarrelBlockEntity input = null;
+        net.minecraft.world.level.block.entity.BarrelBlockEntity output = null;
+        java.util.List<net.minecraft.world.level.block.entity.BarrelBlockEntity> barrels = new java.util.ArrayList<>();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0) {
+                        continue;
+                    }
+                    var bs = level.getBlockState(pos.offset(dx, dy, dz));
+                    if (bs.is(net.minecraft.world.level.block.Blocks.MUD_BRICKS)) {
+                        bricks++;
+                    }
+                    if (dy == 1 && bs.is(net.minecraft.world.level.block.Blocks.BARREL)
+                            && level.getBlockEntity(pos.offset(dx, dy, dz)) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity barrel) {
+                        barrels.add(barrel);
+                    }
+                }
+            }
+        }
+        if (bricks < 20 || barrels.size() < 2) {
+            state.remove("cokeProgress");
+            return;
+        }
+        input = barrels.get(0);
+        output = barrels.get(1);
+        int progress = state.getIntOr("cokeProgress", -1);
+        if (progress < 0) {
+            // find coal in the input barrel; upstream consumes at recipe start
+            for (int slot = 0; slot < input.getContainerSize(); slot++) {
+                net.minecraft.world.item.ItemStack stack = input.getItem(slot);
+                if (stack.is(net.minecraft.world.item.Items.COAL)) {
+                    stack.shrink(1);
+                    input.setChanged();
+                    state.putInt("cokeProgress", 160);
+                    return;
+                }
+            }
+            return;
+        }
+        progress--;
+        if (progress <= 0) {
+            state.remove("cokeProgress");
+            net.minecraft.world.item.ItemStack coke = SlimefunItems.stack("DYNATECH_COAL_COKE");
+            if (coke.isEmpty()) {
+                return;
+            }
+            for (int slot = 0; slot < output.getContainerSize(); slot++) {
+                net.minecraft.world.item.ItemStack existing = output.getItem(slot);
+                if (existing.isEmpty()) {
+                    output.setItem(slot, coke.copy());
+                    output.setChanged();
+                    return;
+                }
+                if (net.minecraft.world.item.ItemStack.isSameItemSameComponents(existing, coke)
+                        && existing.getCount() < existing.getMaxStackSize()) {
+                    existing.grow(1);
+                    output.setChanged();
+                    return;
+                }
+            }
+            // no room: drop at the controller, upstream drops overflow naturally
+            var drop = new net.minecraft.world.entity.item.ItemEntity(level,
+                    pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, coke.copy());
+            level.addFreshEntity(drop);
+        } else {
+            state.putInt("cokeProgress", progress);
         }
     }
 
@@ -972,19 +1190,39 @@ public final class DynaTechMechanics implements ModInitializer {
      * pools into its local network.
      */
     private static void tickWirelessPoint(SlimefunStorage storage, Map<String, String> blocks,
-            String key, ServerLevel level, CompoundTag state) {
-        String link = state.getStringOr("wireless-location", "");
-        if (link.isEmpty() || !WIRELESS_ENERGY_BANK.equals(blocks.get(link))) {
+            String key, ServerLevel level, CompoundTag state, boolean tesseract) {
+        String link = state.getStringOr(tesseract ? PAIR : "wireless-location", "");
+        String source = tesseract ? TESSERACT : WIRELESS_ENERGY_BANK;
+        if (link.equals(key) || !source.equals(blocks.get(link)) || SlimefunItems.disabledFor(level.getServer(), source)) {
             return;
         }
         ServerLevel bankLevel = levelFor(level.getServer(), link);
         if (bankLevel == null || !bankLevel.isLoaded(Electric.blockPos(link))) {
             return;
         }
+        if (tesseract) {
+            // Upstream EnergyUtils.moveInventoryFromTo moves each occupied input slot
+            // on the linked tesseract into a vacant output slot here. Its menus have
+            // sixteen input and sixteen output slots.
+            ListTag in = storage.machineState(link).getListOrEmpty("in");
+            ListTag out = state.getListOrEmpty("out");
+            int slot = 0;
+            for (int i = 0; i < Math.min(16, in.size()); i++) {
+                CompoundTag item = in.getCompoundOrEmpty(i);
+                if (item.isEmpty()) continue;
+                while (slot < 16 && !out.getCompoundOrEmpty(slot).isEmpty()) slot++;
+                if (slot == 16) break;
+                if (slot == out.size()) out.add(item);
+                else out.set(slot, item);
+                in.set(i, new CompoundTag());
+                state.put("out", out);
+                slot++;
+            }
+        }
         int bankCharge = storage.charge(link);
         int pointCharge = storage.charge(key);
         int moved = Math.min(WIRELESS_POINT_RATE,
-                Math.min(bankCharge, WIRELESS_POINT_CAPACITY - pointCharge));
+                Math.min(bankCharge, (tesseract ? 65535 : WIRELESS_POINT_CAPACITY) - pointCharge));
         if (moved > 0) {
             storage.setCharge(link, bankCharge - moved);
             storage.setCharge(key, pointCharge + moved);
@@ -1136,12 +1374,7 @@ public final class DynaTechMechanics implements ModInitializer {
 
     /** Same bounded six-directional net walk as ExtraToolsMechanics. */
     private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
-        Set<String> electrical = new HashSet<>();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            if (Electric.isElectric(entry.getValue())) {
-                electrical.add(entry.getKey());
-            }
-        }
+        // lazy electrical classification during BFS — never prescan the full map
         Set<String> capacitorIds = SlimefunData.electric.getAsJsonObject("capacitors").keySet();
         Set<String> seen = new HashSet<>();
         List<String> result = new ArrayList<>();
@@ -1158,7 +1391,7 @@ public final class DynaTechMechanics implements ModInitializer {
                 result.add(current);
             }
             for (String neighbor : neighbors(current)) {
-                if (electrical.contains(neighbor) && seen.add(neighbor)) {
+                if (Electric.isElectric(blocks.get(neighbor)) && seen.add(neighbor)) {
                     queue.addLast(neighbor);
                 }
             }

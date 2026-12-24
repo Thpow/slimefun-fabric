@@ -1,7 +1,7 @@
 {
  "id": "mobcapturer",
  "name": "MobCapturer",
- "description": "The Mob Capturing Cannon fires Mob Caging Pellets to capture mobs into Mob Eggs, which restore captured entity NBT when used on a block. The isolated Fabric mechanics use an aimed hitscan alongside the visible snowball because this port has no projectile-hit callback. Activation still requires registering MobCapturerMechanics as a slimefun:addon entrypoint; the shared startup files are intentionally untouched. Upstream protection checks and ignored-mob configuration are not implemented.",
+ "description": "The Mob Capturing Cannon fires Mob Caging Pellets to capture mobs into Mob Eggs, which restore captured entity NBT when used on a block. The isolated Fabric mechanics use an aimed hitscan alongside the visible snowball because this port has no projectile-hit callback. Activation still requires registering MobCapturerMechanics as a slimefun:addon entrypoint; the shared startup files are intentionally untouched. Named mobs are capturable (upstream capture-named-mobs=true default); pack-level ignored_mobs list protects configured names case-insensitively, mirroring upstream ignored-mobs config.",
  "items": {
   "MOB_CANNON": {
    "base": "BLAZE_ROD",

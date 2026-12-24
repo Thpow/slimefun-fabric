@@ -103,6 +103,515 @@ public final class GalactifunSpace {
         BY_DIM.put(planet.dimension(), planet);
     }
 
+    // ---------------- aliens (upstream base/aliens + Alien#attemptSpawn) ----------------
+
+    /** Upstream alien stats: entity type, display name, max health, per-chunk spawn
+     *  chance percent, light rule (0 = dark <=7 default, 1 = any, 2 = bright >7). */
+    private record AlienSpecies(net.minecraft.world.entity.EntityType<?> type, String id, String display,
+            double health, double chance, int lightRule) {}
+
+    private static AlienSpecies species(net.minecraft.world.entity.EntityType<?> type, String id,
+            String display, double health, double chance, int lightRule) {
+        return new AlienSpecies(type, id, display, health, chance, lightRule);
+    }
+
+    private static final Map<String, List<AlienSpecies>> SPECIES = Map.of(
+            // upstream BaseUniverse: VENUS firestorm+skywhale, MARS martian,
+            // THE_MOON mutant creeper, TITAN leech+titan+titan king+skywhale
+            "slimefun:venus", List.of(
+                    species(net.minecraft.world.entity.EntityTypes.BLAZE, "FIRESTORM", "Firestorm", 40, 10, 1),
+                    species(net.minecraft.world.entity.EntityTypes.PHANTOM, "SKYWHALE", "Skywhale", 100, 3, 2)),
+            "slimefun:mars", List.of(
+                    species(net.minecraft.world.entity.EntityTypes.ZOMBIE_VILLAGER, "MARTIAN", "Martian", 32, 1, 1)),
+            "slimefun:the_moon", List.of(
+                    species(net.minecraft.world.entity.EntityTypes.CREEPER, "MUTANT_CREEPER", "Mutant Creeper", 40, 5, 0),
+                    species(net.minecraft.world.entity.EntityTypes.COW, "MOON_COW", "Moon Cow", 20, 1, 1)),
+            "slimefun:titan", List.of(
+                    species(net.minecraft.world.entity.EntityTypes.SILVERFISH, "LEECH", "Leech", 10, 1, 0),
+                    species(net.minecraft.world.entity.EntityTypes.ILLUSIONER, "TITAN", "Titan", 32, 5, 0),
+                    species(net.minecraft.world.entity.EntityTypes.EVOKER, "TITAN_KING", "Titan King", 300, 0.1, 0),
+                    species(net.minecraft.world.entity.EntityTypes.PHANTOM, "SKYWHALE", "Skywhale", 100, 3, 2)));
+
+    /** Upstream AlienWorld#tickWorld mob spawning: cap = players x 8 (config default
+     *  max-per-player), species shuffled, per position chance% roll, spawn at the
+     *  highest block if air and the light rule passes. Deviation: spawn positions are
+     *  sampled around random players instead of iterating every loaded chunk (chunk
+     *  iteration is not exposed server-side); the per-chunk chance is preserved as a
+     *  per-sample chance at equivalent density. */
+    private static void tickAliens(ServerLevel level) {
+        List<AlienSpecies> species = SPECIES.get(level.dimension().identifier().toString());
+        if (species == null || species.isEmpty()) {
+            return;
+        }
+        List<ServerPlayer> players = level.players();
+        if (players.isEmpty()) {
+            return;
+        }
+        int cap = players.size() * 8;
+        int aliens = 0;
+        for (var entity : level.getAllEntities()) {
+            if (entity instanceof net.minecraft.world.entity.Mob mob
+                    && mob.getCustomName() != null && isAlienName(mob.getCustomName().getString())) {
+                aliens++;
+            }
+        }
+        if (aliens >= cap) {
+            return;
+        }
+        List<AlienSpecies> shuffled = new ArrayList<>(species);
+        java.util.Collections.shuffle(shuffled);
+        var rand = level.getRandom();
+        for (AlienSpecies alien : shuffled) {
+            if (aliens >= cap) {
+                break;
+            }
+            // ~one sample per player-chunk neighborhood per tick cycle
+            for (int sample = 0; sample < 4; sample++) {
+                if (rand.nextDouble() * 100 > alien.chance()) {
+                    continue;
+                }
+                ServerPlayer anchor = players.get(rand.nextInt(players.size()));
+                int x = anchor.getBlockX() + rand.nextInt(33) - 16;
+                int z = anchor.getBlockZ() + rand.nextInt(33) - 16;
+                var pos = level.getHeightmapPos(
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                        new net.minecraft.core.BlockPos(x, 64, z));
+                if (!level.getBlockState(pos).isAir()) {
+                    continue;
+                }
+                int light = level.getMaxLocalRawBrightness(pos);
+                boolean lightOk = switch (alien.lightRule()) {
+                    case 1 -> true;
+                    case 2 -> light > 7;
+                    default -> light <= 7;
+                };
+                if (!lightOk) {
+                    continue;
+                }
+                var entity = alien.type().create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+                if (entity instanceof net.minecraft.world.entity.Mob mob) {
+                    mob.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+                    mob.setCustomName(net.minecraft.network.chat.Component.literal(alien.display()));
+                    mob.setCustomNameVisible(true);
+                    var attr = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+                    if (attr != null) {
+                        attr.setBaseValue(alien.health());
+                        mob.setHealth((float) alien.health());
+                    }
+                    // upstream Martian spawn: full iron armor + iron sword, and a
+                    // 1/64 chance of the red-named "The Zerix" variant
+                    if ("MOON_COW".equals(alien.id())) {
+                        // upstream MoonCow: drops moon cheese every 5 minutes
+                        CHEESE_DUE.put(mob.getUUID(), System.currentTimeMillis() + 5 * 60 * 1000L);
+                    }
+                    if ("MARTIAN".equals(alien.id())) {
+                        if (level.getRandom().nextDouble() <= 0.015625) {
+                            mob.setCustomName(net.minecraft.network.chat.Component.literal("The Zerix")
+                                    .withStyle(net.minecraft.ChatFormatting.RED));
+                        }
+                        if (mob instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager zv) {
+                            zv.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+                            zv.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,
+                                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+                            zv.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS,
+                                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_LEGGINGS));
+                            zv.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,
+                                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_BOOTS));
+                            zv.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+                        }
+                    }
+                    level.addFreshEntity(mob);
+                    aliens++;
+                }
+            }
+        }
+    }
+
+
+    private record PendingTrade(java.util.UUID entity, long deliverTick, net.minecraft.world.item.ItemStack result) {}
+
+    private static final java.util.Map<java.util.UUID, PendingTrade> PENDING_TRADES = new java.util.HashMap<>();
+
+    private static void tickTrades(net.minecraft.server.MinecraftServer server) {
+        if (PENDING_TRADES.isEmpty()) {
+            return;
+        }
+        long now = server.getTickCount();
+        for (PendingTrade trade : new java.util.ArrayList<>(PENDING_TRADES.values())) {
+            if (trade.deliverTick() > now) {
+                continue;
+            }
+            PENDING_TRADES.remove(trade.entity());
+            for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+                if (level.getEntity(trade.entity()) instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager zv) {
+                    zv.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
+                    zv.removeEffect(net.minecraft.world.effect.MobEffects.SLOWNESS);
+                    level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level,
+                            zv.getX(), zv.getY() + 0.5, zv.getZ(), trade.result().copy()));
+                    break;
+                }
+            }
+        }
+    }
+
+
+    /** upstream TitanKing: blue boss bar with fog+darken-sky flags, health-scaled. */
+    private static final java.util.Map<java.util.UUID, net.minecraft.server.level.ServerBossEvent> TITAN_KING_BARS = new java.util.HashMap<>();
+
+    // upstream Firestorm: its fireballs are electrified — lightning strikes where they land.
+    // No fabric projectile-impact event; track fireball positions per tick and strike when
+    // one disappears (impact despawn).
+    private static final java.util.Map<java.util.UUID, double[]> FIRESTORM_BALLS = new java.util.HashMap<>();
+
+    private static void tickFirestormBalls(net.minecraft.server.MinecraftServer server) {
+        java.util.Set<java.util.UUID> seen = new java.util.HashSet<>();
+        for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+            if (!"slimefun:io".equals(level.dimension().identifier().toString())) {
+                continue;
+            }
+            for (net.minecraft.world.entity.Entity ent : level.getAllEntities()) {
+                if (!(ent instanceof net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile ball)) {
+                    continue;
+                }
+                var owner = ball.getOwner();
+                if (owner != null && owner.getCustomName() != null
+                        && "Firestorm".equals(owner.getCustomName().getString())) {
+                    seen.add(ball.getUUID());
+                    FIRESTORM_BALLS.put(ball.getUUID(), new double[]{ball.getX(), ball.getY(), ball.getZ()});
+                }
+            }
+            for (var entry : new java.util.ArrayList<>(FIRESTORM_BALLS.entrySet())) {
+                if (!seen.contains(entry.getKey())) {
+                    double[] pos = entry.getValue();
+                    var lightning = new net.minecraft.world.entity.LightningBolt(
+                            net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT, level);
+                    lightning.setPos(pos[0], pos[1], pos[2]);
+                    level.addFreshEntity(lightning);
+                    FIRESTORM_BALLS.remove(entry.getKey());
+                }
+            }
+        }
+    }
+
+    private static void tickTitanKingBars(net.minecraft.server.MinecraftServer server) {
+        if (server.getTickCount() % 20 != 0) {
+            return;
+        }
+        java.util.Set<java.util.UUID> alive = new java.util.HashSet<>();
+        for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+            if (!"slimefun:titan".equals(level.dimension().identifier().toString())) {
+                continue;
+            }
+            for (net.minecraft.server.level.ServerPlayer player : level.players()) {
+                for (net.minecraft.world.entity.Entity entity : level.getEntitiesOfClass(
+                        net.minecraft.world.entity.monster.illager.Evoker.class,
+                        player.getBoundingBox().inflate(96))) {
+                    var name = entity.getCustomName();
+                    if (name == null || !"Titan King".equals(name.getString())) {
+                        continue;
+                    }
+                    java.util.UUID id = entity.getUUID();
+                    alive.add(id);
+                    net.minecraft.server.level.ServerBossEvent bar = TITAN_KING_BARS.computeIfAbsent(id, k -> {
+                        var b = new net.minecraft.server.level.ServerBossEvent(
+                                java.util.UUID.randomUUID(),
+                                net.minecraft.network.chat.Component.literal("Titan King"),
+                                net.minecraft.world.BossEvent.BossBarColor.BLUE,
+                                net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS);
+                        b.setCreateWorldFog(true);
+                        b.setDarkenScreen(true);
+                        return b;
+                    });
+                    if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
+                        bar.setProgress(Math.max(0f, Math.min(1f, living.getHealth() / living.getMaxHealth())));
+                    }
+                    bar.addPlayer(player);
+                    // upstream TitanKing.onCastSpell: FANGS -> 100t invisibility,
+                    // SUMMON_VEX -> 3 leeches at the caster target. 26.3 exposes only
+                    // the casting boolean, so any cast start applies both.
+                    boolean casting = ((net.minecraft.world.entity.monster.illager.Evoker) entity).isCastingSpell();
+                    if (casting && CASTING_KINGS.add(id)) {
+                        if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
+                            living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                                    net.minecraft.world.effect.MobEffects.INVISIBILITY, 100, 0, false, false));
+                        }
+                        var target = ((net.minecraft.world.entity.monster.illager.Evoker) entity).getTarget();
+                        for (int i = 0; i < 3; i++) {
+                            var leech = new net.minecraft.world.entity.monster.zombie.Zombie(
+                                    net.minecraft.world.entity.EntityTypes.ZOMBIE, level);
+                            leech.setPos(entity.getX(), entity.getY(), entity.getZ());
+                            leech.setCustomName(net.minecraft.network.chat.Component.literal("Leech"));
+                            if (target != null) {
+                                leech.setTarget(target);
+                            }
+                            level.addFreshEntity(leech);
+                        }
+                    } else if (!casting) {
+                        CASTING_KINGS.remove(id);
+                    }
+                }
+            }
+        }
+        for (var entry : new java.util.ArrayList<>(TITAN_KING_BARS.entrySet())) {
+            if (!alive.contains(entry.getKey())) {
+                entry.getValue().removeAllPlayers();
+                TITAN_KING_BARS.remove(entry.getKey());
+            }
+        }
+    }
+    private static final java.util.Map<java.util.UUID, Long> CHEESE_DUE = new java.util.HashMap<>();
+
+    private static void tickMoonCheese(net.minecraft.server.MinecraftServer server) {
+        if (CHEESE_DUE.isEmpty() || server.getTickCount() % 100 != 0) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        for (var entry : new java.util.ArrayList<>(CHEESE_DUE.entrySet())) {
+            if (entry.getValue() > now) {
+                continue;
+            }
+            boolean found = false;
+            for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+                if (level.getEntity(entry.getKey()) instanceof net.minecraft.world.entity.LivingEntity cow) {
+                    found = true;
+                    var cheese = SlimefunItems.stack("GF_MOON_CHEESE");
+                    if (!cheese.isEmpty()) {
+                        level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level,
+                                cow.getX(), cow.getY() + 0.5, cow.getZ(), cheese));
+                    }
+                    CHEESE_DUE.put(entry.getKey(), now + 5 * 60 * 1000L);
+                    break;
+                }
+            }
+            if (!found) {
+                CHEESE_DUE.remove(entry.getKey());
+            }
+        }
+    }
+
+    /** Places {@code tries} compact ore veins in the chunk, size minSize..maxSize,
+     * replacing stone, y 1-100. When sfId is non-null the blocks are registered as
+     * that slimefun item so they drop correctly. */
+    private static void injectVein(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.world.level.chunk.LevelChunk chunk, net.minecraft.util.RandomSource random,
+            net.minecraft.server.MinecraftServer server, int tries, int minSize, int maxSize,
+            net.minecraft.world.level.block.Block oreBlock, String sfId) {
+        for (int t = 0; t < tries; t++) {
+            int x = (chunk.getPos().x() << 4) + random.nextInt(16);
+            int z = (chunk.getPos().z() << 4) + random.nextInt(16);
+            int y = 1 + random.nextInt(100);
+            int size = minSize + random.nextInt(maxSize - minSize + 1);
+            int placed = 0;
+            for (int i = 0; i < size * 3 && placed < size; i++) {
+                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(
+                        x + random.nextInt(3) - 1,
+                        Math.max(1, Math.min(100, y + random.nextInt(3) - 1)),
+                        z + random.nextInt(3) - 1);
+                if (chunk.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.STONE)) {
+                    chunk.setBlockState(pos, oreBlock.defaultBlockState(),
+                            0);
+                    if (sfId != null) {
+                        SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
+                                pos.getX(), pos.getY(), pos.getZ(), sfId);
+                    }
+                    placed++;
+                }
+            }
+        }
+    }
+
+    /** Shallow variant for kreep rock: y 21-30 (upstream MoonKreepPopulator). */
+    private static void injectShallowVein(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.world.level.chunk.LevelChunk chunk, net.minecraft.util.RandomSource random,
+            net.minecraft.server.MinecraftServer server, int tries, int minSize, int maxSize,
+            net.minecraft.world.level.block.Block oreBlock, String sfId) {
+        for (int t = 0; t < tries; t++) {
+            int x = (chunk.getPos().x() << 4) + random.nextInt(16);
+            int z = (chunk.getPos().z() << 4) + random.nextInt(16);
+            int y = 30 - random.nextInt(9) - 1;
+            int size = minSize + random.nextInt(maxSize - minSize + 1);
+            int placed = 0;
+            for (int i = 0; i < size * 3 && placed < size; i++) {
+                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(
+                        x + random.nextInt(3) - 1,
+                        Math.max(1, Math.min(30, y + random.nextInt(3) - 1)),
+                        z + random.nextInt(3) - 1);
+                if (chunk.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.STONE)) {
+                    chunk.setBlockState(pos, oreBlock.defaultBlockState(),
+                            0);
+                    if (sfId != null) {
+                        SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
+                                pos.getX(), pos.getY(), pos.getZ(), sfId);
+                    }
+                    placed++;
+                }
+            }
+        }
+    }
+
+    /** upstream LakePopulator: every air block below maxY in the chunk becomes liquid.
+     * Writes directly into the generating chunk — level.setBlock here triggers light
+     * and neighbor cascades per block, which is minutes per chunk at this volume. */
+    private static void floodBelow(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.world.level.chunk.LevelChunk chunk, int maxY,
+            net.minecraft.world.level.block.Block liquid) {
+        var state = liquid.defaultBlockState();
+        var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
+        int baseX = chunk.getPos().x() << 4;
+        int baseZ = chunk.getPos().z() << 4;
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y = level.getMinY(); y < maxY; y++) {
+                    pos.set(baseX + x, y, baseZ + z);
+                    if (chunk.getBlockState(pos).isAir()) {
+                        chunk.setBlockState(pos, state, 0);
+                    }
+                }
+            }
+        }
+    }
+
+    /** upstream VolcanoPopulator: at the highest air column above minY in the chunk,
+     * lava at the peak with a 7-deep magma core below. */
+    private static void volcano(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.world.level.chunk.LevelChunk chunk, int minY) {
+        int startX = chunk.getPos().x() << 4;
+        int startZ = chunk.getPos().z() << 4;
+        net.minecraft.core.BlockPos best = null;
+        // chunk-local reads only — level.getBlockState inside CHUNK_GENERATE routes
+        // through getChunk and cascades/deadlocks generation (same class as the
+        // heightmap deadlock); placements write into the chunk directly
+        var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y = level.getMaxY() - 1; y >= minY; y--) {
+                    pos.set(startX + x, y, startZ + z);
+                    if (!chunk.getBlockState(pos).isAir()) {
+                        if (y + 1 >= minY && (best == null || y + 1 > best.getY())) {
+                            best = new net.minecraft.core.BlockPos(startX + x, y + 1, startZ + z);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        if (best == null) {
+            return;
+        }
+        chunk.setBlockState(best, net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState(), 0);
+        for (int dy = 1; dy <= 7; dy++) {
+            var below = best.below(dy);
+            if (!chunk.getBlockState(below).isAir()) {
+                chunk.setBlockState(below, net.minecraft.world.level.block.Blocks.MAGMA_BLOCK.defaultBlockState(), 0);
+            }
+        }
+    }
+
+    /**
+     * Surface scan that only reads the generating chunk itself — never use
+     * level.getHeightmapPos inside CHUNK_GENERATE: it routes through getChunk
+     * and deadlocks the server thread mid-generation.
+     */
+    private static net.minecraft.core.BlockPos chunkSurface(
+            net.minecraft.world.level.chunk.ChunkAccess chunk, net.minecraft.server.level.ServerLevel level, int x, int z) {
+        int top = Math.min(level.getMaxY() - 1, chunk.getHighestSectionPosition() + 15);
+        var pos = new net.minecraft.core.BlockPos.MutableBlockPos(x, top, z);
+        for (int y = top; y > level.getMinY() + 1; y--) {
+            pos.setY(y);
+            var state = chunk.getBlockState(pos);
+            if (!state.isAir() && !state.canBeReplaced()) {
+                return new net.minecraft.core.BlockPos(x, y + 1, z);
+            }
+        }
+        return new net.minecraft.core.BlockPos(x, level.getMinY() + 1, z);
+    }
+
+    /**
+     * Deferred surface-feature placement. Nothing inside CHUNK_GENERATE may touch
+     * level.getBlockState/setBlock/heightmaps: those route through getChunk and
+     * deadlock the server thread mid-generation. Positions are computed with
+     * chunk-local reads during generation, queued here, and written with normal
+     * level access on a later tick once the chunk is fully in the world.
+     */
+    private record PendingFeature(String dim, int x, int y, int z, String sfId, boolean texture) {}
+
+    private static final java.util.Queue<PendingFeature> PENDING_FEATURES =
+            new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    private static void drainPendingFeatures(net.minecraft.server.MinecraftServer server) {
+        PendingFeature f;
+        int budget = 64;
+        while (budget-- > 0 && (f = PENDING_FEATURES.poll()) != null) {
+            var level = server.getLevel(net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.DIMENSION,
+                    net.minecraft.resources.Identifier.parse(f.dim())));
+            if (level == null) {
+                continue;
+            }
+            var pos = new net.minecraft.core.BlockPos(f.x(), f.y(), f.z());
+            if (!level.hasChunkAt(pos)) {
+                PENDING_FEATURES.offer(f);
+                continue;
+            }
+            var stack = SlimefunItems.stack(f.sfId());
+            if (stack.isEmpty()) {
+                continue;
+            }
+            var block = net.minecraft.world.level.block.Block.byItem(stack.getItem());
+            if (block == net.minecraft.world.level.block.Blocks.AIR) {
+                continue;
+            }
+            level.setBlock(pos, block.defaultBlockState(), 3);
+            if (f.texture() && level.getBlockEntity(pos) != null) {
+                level.getBlockEntity(pos).applyComponentsFromItemStack(stack);
+                level.getBlockEntity(pos).setChanged();
+                level.sendBlockUpdated(pos, block.defaultBlockState(), block.defaultBlockState(), 3);
+            }
+            SlimefunStorage.get(server).putBlock(f.dim(), f.x(), f.y(), f.z(), f.sfId());
+        }
+    }
+
+    private static void placeRelic(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.server.MinecraftServer server, net.minecraft.core.BlockPos pos, String sfId) {
+        var stack = SlimefunItems.stack(sfId);
+        if (stack.isEmpty()) {
+            return;
+        }
+        var item = stack.getItem();
+        var block = net.minecraft.world.level.block.Block.byItem(item);
+        if (block == net.minecraft.world.level.block.Blocks.AIR) {
+            return;
+        }
+        level.setBlock(pos, block.defaultBlockState(), 3);
+        SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
+                pos.getX(), pos.getY(), pos.getZ(), sfId);
+    }
+    private static final java.util.Set<java.util.UUID> CASTING_KINGS = new java.util.HashSet<>();
+    // cap-count names derive from the species table itself — a hand-maintained list
+    // omitted "Moon Cow" and the cap never engaged (1514 cows in the moon dimension)
+    private static volatile java.util.Set<String> alienNames;
+
+    static boolean isAlienName(String name) {
+        if (name == null) {
+            return false;
+        }
+        java.util.Set<String> names = alienNames;
+        if (names == null) {
+            java.util.Set<String> built = new java.util.HashSet<>();
+            built.add("The Zerix");
+            for (List<AlienSpecies> list : SPECIES.values()) {
+                for (AlienSpecies s : list) {
+                    built.add(s.display());
+                }
+            }
+            alienNames = built;
+            names = built;
+        }
+        return names.contains(name);
+    }
+
 
 
     private static Planet planetOrNull(String id) {
@@ -239,13 +748,261 @@ public final class GalactifunSpace {
 
     public static void register() {
         GalactifunKnowledge.load();
+        // upstream alien death drops: martian drops 2 iron ingots + red sand
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            var name = entity.getCustomName();
+            if (name == null || !isAlienName(name.getString())) {
+                return;
+            }
+            if (!(entity.level() instanceof net.minecraft.server.level.ServerLevel dropLevel)) {
+                return;
+            }
+            // upstream MutantCreeper: drops 0-1 munpowder instead of normal drops
+            if ("Mutant Creeper".equals(name.getString())) {
+                var munpowder = SlimefunItems.stack("GF_MUNPOWDER");
+                if (!munpowder.isEmpty() && dropLevel.getRandom().nextInt(2) == 1) {
+                    dropLevel.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(dropLevel,
+                            entity.getX(), entity.getY(), entity.getZ(), munpowder));
+                }
+                return;
+            }
+            // upstream Skywhale: 20 phantom membranes
+            if ("Skywhale".equals(name.getString())) {
+                dropLevel.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(dropLevel,
+                        entity.getX(), entity.getY(), entity.getZ(),
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PHANTOM_MEMBRANE, 20)));
+                return;
+            }
+            if ("Martian".equals(name.getString()) || "The Zerix".equals(name.getString())) {
+                var level = entity.level();
+                if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
+                    return;
+                }
+                // clear vanilla zombie-villager drops is not possible here; upstream
+                // replaces the drop list — spawn our items on top (documented deviation:
+                // vanilla rotten flesh may also drop)
+                serverLevel.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(serverLevel,
+                        entity.getX(), entity.getY(), entity.getZ(),
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 2)));
+                serverLevel.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(serverLevel,
+                        entity.getX(), entity.getY(), entity.getZ(),
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RED_SAND)));
+            }
+        });
+        // upstream Skywhale: right-clicking mounts the player as a passenger
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (world.isClientSide()) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            var name = entity.getCustomName();
+            if (name != null && "Skywhale".equals(name.getString())) {
+                player.startRiding(entity);
+                return net.minecraft.world.InteractionResult.SUCCESS;
+            }
+            return net.minecraft.world.InteractionResult.PASS;
+        });
+        // upstream TitanKing: projectile damage is cancelled entirely
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+            var name = entity.getCustomName();
+            if (name == null) {
+                return true;
+            }
+            if ("Titan King".equals(name.getString())
+                    && source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile) {
+                return false;
+            }
+            // upstream Firestorm: immune to lightning damage
+            if ("Firestorm".equals(name.getString())
+                    && source.is(net.minecraft.world.damagesource.DamageTypes.LIGHTNING_BOLT)) {
+                return false;
+            }
+            return true;
+        });
+        // upstream Leech: when it hits a player it eats one random inventory item
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
+            if (!(entity instanceof net.minecraft.server.level.ServerPlayer victim) || damageTaken <= 0) {
+                return;
+            }
+            var attacker = source.getEntity();
+            if (attacker == null) {
+                return;
+            }
+            var name = attacker.getCustomName();
+            if (name == null || !"Leech".equals(name.getString())) {
+                return;
+            }
+            var inv = victim.getInventory();
+            java.util.List<Integer> filled = new java.util.ArrayList<>();
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                if (!inv.getItem(i).isEmpty()) {
+                    filled.add(i);
+                }
+            }
+            if (filled.isEmpty()) {
+                return;
+            }
+            int slot = filled.get(victim.getRandom().nextInt(filled.size()));
+            inv.setItem(slot, net.minecraft.world.item.ItemStack.EMPTY);
+        });
+        // upstream Martian trades: right-click with a trade item, martian holds it
+        // (offhand + slowness) and drops the result after 60 ticks
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (world.isClientSide() || !(entity instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager zv)) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            var name = zv.getCustomName();
+            if (name == null || (!"Martian".equals(name.getString()) && !"The Zerix".equals(name.getString()))) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            var held = player.getItemInHand(hand);
+            if (held.isEmpty()) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            net.minecraft.world.item.ItemStack result = null;
+            int cost = 1;
+            String sf = SlimefunItems.idOf(held);
+            if ("REINFORCED_PLATE".equals(sf)) {
+                result = SlimefunItems.stack("TUNGSTEN_INGOT");
+            } else if (held.is(net.minecraft.world.item.Items.IRON_SWORD)) {
+                result = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+            } else if (held.is(net.minecraft.world.item.Items.IRON_ORE)) {
+                result = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT);
+            }
+            if (result == null || result.isEmpty() || held.getCount() < cost) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            zv.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, held.copy());
+            zv.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.SLOWNESS,
+                    Integer.MAX_VALUE, 100, false, false));
+            if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)
+                    || sp.gameMode.getGameModeForPlayer() != net.minecraft.world.level.GameType.CREATIVE) {
+                held.shrink(cost);
+            }
+            PENDING_TRADES.put(zv.getUUID(), new PendingTrade(zv.getUUID(),
+                    world.getServer().getTickCount() + 60, result.copy()));
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        });
+        // upstream Titan ore populator: 50% of chunks get one laserite vein (y 1-40,
+        // size 2-6) replacing stone/coal ore. Injected at first chunk load; a persistent
+        // marker prevents re-population (deviation: upstream generates during worldgen).
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> {
+            String dimId = level.dimension().identifier().toString();
+            // upstream LakePopulator: venus floods air below y75 with lava, io below
+            // y75 lava, titan below y58 water — not decorative lakes but full low-fill
+            switch (dimId) {
+                case "slimefun:venus", "slimefun:io" -> {
+                        floodBelow(level, chunk, 75,
+                                net.minecraft.world.level.block.Blocks.LAVA);
+                        volcano(level, chunk, dimId.equals("slimefun:venus") ? 117 : 115);
+                }
+                case "slimefun:titan" ->
+                        floodBelow(level, chunk, 58, net.minecraft.world.level.block.Blocks.WATER);
+                default -> { }
+            }
+            // upstream luckyblocks WorldGenerator: 2% of overworld chunks (config chance: 2,
+            // nether/end blacklisted) spawn a lucky block at the surface when the spot is
+            // air above a solid block
+            if ("minecraft:overworld".equals(dimId) && level.getRandom().nextInt(100) < 2
+                    && System.getProperty("slimefun.gametest") == null) {
+                int lx = (chunk.getPos().x() << 4) + level.getRandom().nextInt(16);
+                int lz = (chunk.getPos().z() << 4) + level.getRandom().nextInt(16);
+                net.minecraft.core.BlockPos top = chunkSurface(chunk, level, lx, lz);
+                var topState = chunk.getBlockState(top);
+                var belowState = chunk.getBlockState(top.below());
+                if (!topState.isSolidRender() && belowState.isSolidRender()) {
+                    PENDING_FEATURES.offer(new PendingFeature(dimId, top.getX(), top.getY(), top.getZ(),
+                            "LUCKY_BLOCK", true));
+                }
+            }
+            // upstream FallenSatellitePopulator: 0.5% of chunks on alien worlds get a
+            // fallen satellite relic at the surface plus up to two broken solar panels
+            if (dimId.startsWith("slimefun:") && !"slimefun:dimensionalhome".equals(dimId)
+                    && level.getRandom().nextDouble() * 100 < 0.5) {
+                int sx = (chunk.getPos().x() << 4) + level.getRandom().nextInt(16);
+                int sz = (chunk.getPos().z() << 4) + level.getRandom().nextInt(16);
+                net.minecraft.core.BlockPos surface = chunkSurface(chunk, level, sx, sz);
+                PENDING_FEATURES.offer(new PendingFeature(dimId, surface.getX(), surface.getY(), surface.getZ(),
+                        "GF_FALLEN_SATELLITE_RELIC", false));
+                boolean xAxis = level.getRandom().nextBoolean();
+                int dir = 1;
+                for (int i = 0; i < 2; i++) {
+                    if (level.getRandom().nextBoolean()) {
+                        net.minecraft.core.BlockPos panelPos = surface.offset(xAxis ? dir : 0, 0, xAxis ? 0 : dir);
+                        PENDING_FEATURES.offer(new PendingFeature(dimId, panelPos.getX(), panelPos.getY(), panelPos.getZ(),
+                                "GF_BROKEN_SOLAR_PANEL_RELIC", false));
+                    }
+                    dir = -1;
+                }
+            }
+            // claytech moon populators (merged-pack deviation: claytech's own moon world
+            // is unified with galactifun's the_moon): veins of clay fusion ore (3-4 tries,
+            // size 3-6), coal (8-10 tries, 12-18), copper (5-8 tries, 5-8), diamond (2-3
+            // tries, 3-5) replacing stone, y 1-100 — simplified compact veins
+            if ("slimefun:the_moon".equals(dimId)) {
+                var server2 = level.getServer();
+                var random = level.getRandom();
+                injectVein(level, chunk, random, server2, 3 + random.nextInt(2), 3, 6,
+                        net.minecraft.world.level.block.Blocks.IRON_BLOCK, "CT_CLAY_FUSION_ORE");
+                injectVein(level, chunk, random, server2, 8 + random.nextInt(3), 12, 18,
+                        net.minecraft.world.level.block.Blocks.COAL_ORE, null);
+                injectVein(level, chunk, random, server2, 5 + random.nextInt(4), 5, 8,
+                        net.minecraft.world.level.block.Blocks.COPPER_ORE, null);
+                injectVein(level, chunk, random, server2, 2 + random.nextInt(2), 3, 5,
+                        net.minecraft.world.level.block.Blocks.DIAMOND_ORE, null);
+                // upstream MoonKreepPopulator: shallow kreep rock veins (y 21-30, size 3-6)
+                injectShallowVein(level, chunk, random, server2, 1, 3, 6,
+                        net.minecraft.world.level.block.Blocks.GRANITE, "CT_KREEP_ROCK");
+                return;
+            }
+            if (!"slimefun:titan".equals(dimId)) {
+                return;
+            }
+            var server = level.getServer();
+            if (level.getRandom().nextInt(100) >= 50) {
+                return;
+            }
+            int x = (chunk.getPos().x() << 4) + level.getRandom().nextInt(16);
+            int z = (chunk.getPos().z() << 4) + level.getRandom().nextInt(16);
+            int y = 1 + level.getRandom().nextInt(40);
+            int size = 2 + level.getRandom().nextInt(5);
+            int placed = 0;
+            for (int i = 0; i < size * 4 && placed < size; i++) {
+                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(
+                        x + level.getRandom().nextInt(4) - 2,
+                        Math.max(1, Math.min(40, y + level.getRandom().nextInt(4) - 2)),
+                        z + level.getRandom().nextInt(4) - 2);
+                var bs = level.getBlockState(pos);
+                if (bs.is(net.minecraft.world.level.block.Blocks.STONE)
+                        || bs.is(net.minecraft.world.level.block.Blocks.COAL_ORE)) {
+                    level.setBlock(pos, net.minecraft.world.level.block.Blocks.REDSTONE_ORE.defaultBlockState(), 3);
+                    SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
+                            pos.getX(), pos.getY(), pos.getZ(), "GF_LASERITE_ORE");
+                    placed++;
+                }
+            }
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            drainPendingFeatures(server);
             tickLaunches(server);
+            tickTrades(server);
+            tickMoonCheese(server);
+            tickTitanKingBars(server);
+            tickFirestormBalls(server);
             GalactifunKnowledge.tick();
             for (ServerLevel level : server.getAllLevels()) {
                 tickPads(level);
-                if (server.getTickCount() % 20 == 0) {
+                // upstream: AlienWorld.tickWorld (gravity + atmospheric effects) runs every
+                // 100 ticks; WorldManager.tickOxygen every 20 — the combined 20-tick cadence
+                // here made cold/heat/radiation 5x too lethal (moon death in ~2s)
+                if (server.getTickCount() % 100 == 0) {
                     tickAtmosphere(level);
+                }
+                if (server.getTickCount() % 100 != 0 && server.getTickCount() % 20 == 0) {
+                    tickOxygenOnly(level);
+                }
+                if (server.getTickCount() % 60 == 0) {
+                    tickAliens(level);
                 }
             }
         });
@@ -259,7 +1016,45 @@ public final class GalactifunSpace {
             if (id == null) {
                 return InteractionResult.PASS;
             }
+            if (("GF_LAUNCH_PAD_CORE".equals(id) || ROCKETS.containsKey(id))
+                    && com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
+                return InteractionResult.PASS;
+            }
             if ("GF_LAUNCH_PAD_CORE".equals(id)) {
+                int padFloors = 0;
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        if ((dx != 0 || dz != 0) && "GF_LAUNCH_PAD_FLOOR".equals(
+                                SlimefunBlocks.idAt(level, hit.getBlockPos().offset(dx, 0, dz)))) {
+                            padFloors++;
+                        }
+                    }
+                }
+                if (padFloors < 8) {
+                    serverPlayer.sendSystemMessage(Component.literal(
+                            "Surround this block with 8 launch pad floors before attempting to use it"));
+                    return InteractionResult.FAIL;
+                }
+                // upstream LaunchPadCore: clicking the pad while holding a rocket
+                // places it on top of the core instead of opening the GUI
+                String heldId = SlimefunItems.idOf(player.getItemInHand(hand));
+                BlockPos above = hit.getBlockPos().above();
+                if (heldId != null && ROCKETS.containsKey(heldId)
+                        && level.getBlockState(above).canBeReplaced()
+                        && SlimefunBlocks.idAt(level, above) == null) {
+                    var rocketDef = SlimefunItems.get(heldId);
+                    if (rocketDef != null
+                            && rocketDef.base() instanceof net.minecraft.world.item.BlockItem rbi) {
+                        level.setBlock(above, rbi.getBlock().defaultBlockState(), 3);
+                        SlimefunBlocks.recordPlacement(level, above, heldId, player.getUUID());
+                        if (!player.getAbilities().instabuild) {
+                            player.getItemInHand(hand).shrink(1);
+                        }
+                        serverPlayer.sendSystemMessage(Component.literal(
+                                "Rocket placed. Load fuel into the launch pad."));
+                        return InteractionResult.SUCCESS;
+                    }
+                }
                 openPad(serverPlayer, level, hit.getBlockPos());
                 return InteractionResult.FAIL;
             }
@@ -267,21 +1062,57 @@ public final class GalactifunSpace {
                 openRocketSelector(serverPlayer, level, hit.getBlockPos(), id);
                 return InteractionResult.FAIL;
             }
-            if ("GF_PLANETARY_ANALYZER".equals(id) || "GF_OBSERVATORY".equals(id)) {
+            if ("GF_PLANETARY_ANALYZER".equals(id)) {
                 Planet current = BY_DIM.get(level.dimension().identifier().toString());
                 if (current == null) {
                     serverPlayer.sendSystemMessage(Component.literal("You must be on a planet to use this!"));
                     return InteractionResult.FAIL;
                 }
-                if ("GF_PLANETARY_ANALYZER".equals(id)) {
-                    GalactifunKnowledge.analyze(serverPlayer, current);
-                } else {
-                    GalactifunKnowledge.observe(serverPlayer, current);
+                GalactifunKnowledge.analyze(serverPlayer, current);
+                return InteractionResult.FAIL;
+            }
+            // upstream Observatory is a multiblock structure (MultiBlockMachine):
+            // side columns iron_block/piston/iron_block, center piston/lunar-glass/piston —
+            // clicking the observatory block only fires when the structure stands
+            if ("GF_OBSERVATORY".equals(id)) {
+                Planet current = BY_DIM.get(level.dimension().identifier().toString());
+                if (current == null) {
+                    serverPlayer.sendSystemMessage(Component.literal("You must be on a planet to use this!"));
+                    return InteractionResult.FAIL;
                 }
+                if (!observatoryStructure(level, hit.getBlockPos())) {
+                    serverPlayer.sendSystemMessage(Component.literal(
+                            "The observatory requires its structure: piston columns capped with iron blocks."));
+                    return InteractionResult.FAIL;
+                }
+                GalactifunKnowledge.observe(serverPlayer, current);
                 return InteractionResult.FAIL;
             }
             return InteractionResult.PASS;
         });
+    }
+
+    /** Upstream Observatory multiblock: a 3-wide vertical wall — side columns
+     *  iron_block/piston/iron_block, center column piston/(lunar glass)/piston.
+     *  The clicked observatory block sits at the wall center; either horizontal
+     *  axis is accepted. */
+    private static boolean observatoryStructure(Level level, net.minecraft.core.BlockPos center) {
+        for (net.minecraft.core.Direction axis : new net.minecraft.core.Direction[] {
+                net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.EAST}) {
+            if (observatoryColumn(level, center.relative(axis))
+                    && observatoryColumn(level, center.relative(axis.getOpposite()))
+                    && level.getBlockState(center.above()).is(net.minecraft.world.level.block.Blocks.PISTON)
+                    && level.getBlockState(center.below()).is(net.minecraft.world.level.block.Blocks.PISTON)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean observatoryColumn(Level level, net.minecraft.core.BlockPos mid) {
+        return level.getBlockState(mid).is(net.minecraft.world.level.block.Blocks.PISTON)
+                && level.getBlockState(mid.above()).is(net.minecraft.world.level.block.Blocks.IRON_BLOCK)
+                && level.getBlockState(mid.below()).is(net.minecraft.world.level.block.Blocks.IRON_BLOCK);
     }
 
     // ---- rocket block state ----
@@ -300,10 +1131,12 @@ public final class GalactifunSpace {
     private static void tickPads(ServerLevel level) {
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         String dim = level.dimension().identifier().toString();
-        for (Map.Entry<String, String> entry : storage.blockMap().entrySet()) {
-            if (!"GF_LAUNCH_PAD_CORE".equals(entry.getValue()) || !entry.getKey().startsWith(dim + ";")) {
+        for (String padKey : storage.keysWithId("GF_LAUNCH_PAD_CORE")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(level.getServer(), padKey)) continue;
+            if (!padKey.startsWith(dim + ";")) {
                 continue;
             }
+            Map.Entry<String, String> entry = Map.entry(padKey, "GF_LAUNCH_PAD_CORE");
             BlockPos padPos = parsePos(entry.getKey());
             BlockPos rocketPos = padPos.above();
             String rocketId = SlimefunBlocks.idAt(level, rocketPos);
@@ -325,7 +1158,7 @@ public final class GalactifunSpace {
                 String itemId = SlimefunItems.idOf(fuelItem);
                 if (!fuelItem.isEmpty() && itemId != null
                         && (fuelType.isEmpty() || fuelType.equals(itemId))
-                        && fuelEfficiency(itemId, spec.ion()) > 0) {
+                        && itemId != null && fuelEfficiency(itemId, spec.ion()) > 0) {
                     fuelItem.shrink(1);
                     writePadSlot(padState, 33, fuelItem);
                     state.putInt("fuel", fuel + 1);
@@ -379,6 +1212,14 @@ public final class GalactifunSpace {
     // ---- atmosphere / gravity / oxygen (upstream tickOxygen + AlienWorld#tickWorld) ----
 
     private static void tickAtmosphere(ServerLevel level) {
+        tickAtmosphere(level, true);
+    }
+
+    private static void tickOxygenOnly(ServerLevel level) {
+        tickAtmosphere(level, false);
+    }
+
+    private static void tickAtmosphere(ServerLevel level, boolean withAtmosphericEffects) {
         Planet planet = BY_DIM.get(level.dimension().identifier().toString());
         if (planet == null || "earth".equals(planet.id())) {
             return;
@@ -387,7 +1228,7 @@ public final class GalactifunSpace {
             if (!player.isAlive() || player.isCreative() || player.isSpectator()) {
                 continue;
             }
-            tickPlayer(player, planet);
+            tickPlayer(player, planet, withAtmosphericEffects);
         }
     }
 
@@ -396,22 +1237,37 @@ public final class GalactifunSpace {
      *  so tests exercise this directly (dimension wiring is verified on a real server,
      *  where world/dimensions/slimefun/* generates). */
     static void tickPlayer(ServerPlayer player, Planet planet) {
+        tickPlayer(player, planet, true);
+    }
+
+    static void tickPlayer(ServerPlayer player, Planet planet, boolean withAtmosphericEffects) {
         // gravity: jump boost from log ratio, slow falling for zero gravity
         if (planet.gravityRatio() == 0) {
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, false, false, false));
         } else if (planet.gravityRatio() != 1.0) {
+            // upstream Gravity: amplifier unclamped — negative values on high-gravity
+            // worlds are the intended jump-reduction effect
             int lvl = (int) (Math.log(planet.gravityRatio()) / Math.log(1.45)) * -1;
-            player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 200, Math.max(0, lvl - 1), false, false, false));
+            player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 200, lvl - 1, false, false, false));
         }
 
-        // atmospheric effects reduced by matching suit resistance stat
-        applyAtmosphericEffect(player, planet.cold() - suitStat(player, "cold_resistance"), EffectKind.COLD);
-        applyAtmosphericEffect(player, planet.heat() - suitStat(player, "heat_resistance"), EffectKind.HEAT);
-        applyAtmosphericEffect(player, planet.radiation() - suitStat(player, "radiation_resistance"), EffectKind.RADIATION);
+        // atmospheric effects reduced by matching suit resistance stat and by
+        // powered protection blocks in range (upstream ProtectingBlock/protectionManager)
+        if (withAtmosphericEffects) {
+            // protectionAt deducts machine energy per call — must only run on the
+            // 100-tick atmospheric cadence, not the 20-tick oxygen-only pass
+            int coldProtect = protectionAt(player, "COLD");
+            int heatProtect = protectionAt(player, "HEAT");
+            int radProtect = protectionAt(player, "RADIATION");
+            applyAtmosphericEffect(player, planet.cold() - suitStat(player, "cold_resistance") - coldProtect, EffectKind.COLD);
+            applyAtmosphericEffect(player, planet.heat() - suitStat(player, "heat_resistance") - heatProtect, EffectKind.HEAT);
+            applyAtmosphericEffect(player, planet.radiation() - suitStat(player, "radiation_resistance") - radProtect, EffectKind.RADIATION);
+        }
 
-        // oxygen: one per second across the suit; doubling damage without
+        // oxygen: one per second across the suit; doubling damage without.
+        // upstream OxygenSealer: charged sealer within 1000 blocks supplies oxygen directly
         if (planet.oxygenRequired()) {
-            if (!consumeOxygen(player)) {
+            if (!oxygenSealed(player) && !consumeOxygen(player)) {
                 long damage = SUFFOCATION.merge(player.getUUID(), 2L, (a, b) -> a * b);
                 player.sendSystemMessage(Component.literal("You have run out of oxygen!"));
                 player.setHealth(Math.max(player.getHealth() - damage, 0));
@@ -419,6 +1275,77 @@ public final class GalactifunSpace {
                 SUFFOCATION.remove(player.getUUID());
             }
         }
+    }
+
+    /** Upstream ProtectingBlock: tier*2 protection within (tier-1)*500+1000 blocks when
+     *  charged (energy = tier*256 per slimefun tick for heater/disperser, tier*512 cooling).
+     *  Machines are tracked in SlimefunStorage reverse index; charge is deducted once per
+     *  atmosphere step per machine (not per player). */
+    private static final java.util.Map<String, String[]> PROTECTORS = java.util.Map.of(
+            "COLD", new String[]{"GF_SPACE_HEATER_1", "GF_SPACE_HEATER_2", "GF_SPACE_HEATER_3"},
+            "HEAT", new String[]{"GF_COOLING_UNIT_1", "GF_COOLING_UNIT_2", "GF_COOLING_UNIT_3"},
+            "RADIATION", new String[]{"GF_ION_DISPERSER_1", "GF_ION_DISPERSER_2"});
+
+    static int protectionAt(ServerPlayer player, String effect) {
+        var storage = com.slimefun.fabric.SlimefunStorage.get(player.level().getServer());
+        if (storage == null) return 0;
+        String dim = player.level().dimension().identifier().toString();
+        int total = 0;
+        for (String id : PROTECTORS.getOrDefault(effect, new String[0])) {
+            int tier = id.endsWith("_3") ? 3 : id.endsWith("_2") ? 2 : 1;
+            int range = (tier - 1) * 500 + 1000;
+            long rangeSq = (long) range * range;
+            int perTickEnergy = tier * ("HEAT".equals(effect) ? 512 : 256);
+            for (String key : storage.keysWithId(id)) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(player.level().getServer(), key)) continue;
+                String[] parts = key.split(";");
+                if (parts.length != 4 || !parts[0].equals(dim)) continue;
+                long dx = Long.parseLong(parts[1]) - player.getBlockX();
+                long dy = Long.parseLong(parts[2]) - player.getBlockY();
+                long dz = Long.parseLong(parts[3]) - player.getBlockZ();
+                if (dx * dx + dy * dy + dz * dz > rangeSq) continue;
+                var state = storage.machineState(key);
+                long now = player.level().getServer().getTickCount();
+                if (state.getLongOr("gf_prot_paid", -1L) == now) {
+                    total += tier * 2;
+                    continue;
+                }
+                int charge = storage.charge(key);
+                if (charge >= perTickEnergy) {
+                    storage.setCharge(key, charge - perTickEnergy);
+                    state.putLong("gf_prot_paid", now);
+                    total += tier * 2;
+                }
+            }
+        }
+        return total;
+    }
+
+    /** Upstream OxygenSealer: range 1000, energy 64 per slimefun tick, supplies oxygen
+     *  to every player in range while charged. */
+    static boolean oxygenSealed(ServerPlayer player) {
+        var storage = com.slimefun.fabric.SlimefunStorage.get(player.level().getServer());
+        if (storage == null) return false;
+        String dim = player.level().dimension().identifier().toString();
+        for (String key : storage.keysWithId("GF_OXYGEN_SEALER")) {
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(player.level().getServer(), key)) continue;
+            String[] parts = key.split(";");
+            if (parts.length != 4 || !parts[0].equals(dim)) continue;
+            long dx = Long.parseLong(parts[1]) - player.getBlockX();
+            long dy = Long.parseLong(parts[2]) - player.getBlockY();
+            long dz = Long.parseLong(parts[3]) - player.getBlockZ();
+            if (dx * dx + dy * dy + dz * dz > 1000L * 1000L) continue;
+            var state = storage.machineState(key);
+            long now = player.level().getServer().getTickCount();
+            if (state.getLongOr("gf_prot_paid", -1L) == now) return true;
+            int charge = storage.charge(key);
+            if (charge >= 64) {
+                storage.setCharge(key, charge - 64);
+                state.putLong("gf_prot_paid", now);
+                return true;
+            }
+        }
+        return false;
     }
 
     static Planet planetById(String id) {
@@ -489,7 +1416,7 @@ public final class GalactifunSpace {
                 }
                 super.clicked(slotId, button, type, clicker);
             }
-        }, Component.literal("Launch Pad")));
+        }, com.slimefun.fabric.ComputerGui.windowTitle("Launch Pad", "crafter")));
     }
 
     private static boolean isPadInputSlot(int slot) {
@@ -524,8 +1451,13 @@ public final class GalactifunSpace {
             return false;
         }
 
+        private static final ItemStack BEZEL = com.slimefun.fabric.ComputerGui.bezel();
+
         @Override
         public ItemStack getItem(int slot) {
+            if (!isPadInputSlot(slot)) {
+                return BEZEL.copy();
+            }
             return padSlot(state, slot);
         }
 
@@ -654,7 +1586,7 @@ public final class GalactifunSpace {
                     super.clicked(slotId, button, type, clicker);
                 }
             };
-        }, Component.literal("Select Destination"));
+        }, com.slimefun.fabric.ComputerGui.windowTitle("Select Destination", "crafter", 3));
         player.openMenu(menu);
     }
 
@@ -703,8 +1635,10 @@ public final class GalactifunSpace {
 
         // countdown messages (upstream launch-msgs at 40-tick intervals)
         String key = keyOf(level, pos);
-        int surfaceY = destLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        BlockPos destPos = new BlockPos(x, Math.max(surfaceY + 1, destLevel.getMinY() + 5), z);
+        // landing height is resolved at execution time (executeLaunch scans the
+        // actual column) — measuring here races chunk generation in the target
+        // dimension and embeds the landing chest underground
+        BlockPos destPos = new BlockPos(x, destLevel.getMinY(), z);
         LAUNCHES.add(new Launch(key, rocketId, destLevel, destPos, 200, cargo, fuelLeft));
         for (int delay : new int[]{40, 80, 120, 160}) {
             final int d = delay;
@@ -733,14 +1667,15 @@ public final class GalactifunSpace {
             }
         }
         List<Launch> done = new ArrayList<>();
-        for (Launch launch : LAUNCHES) {
+        for (int i = LAUNCHES.size() - 1; i >= 0; i--) {
+            Launch launch = LAUNCHES.get(i);
             if (--launch.ticks > 0) {
                 continue;
             }
             done.add(launch);
+            LAUNCHES.remove(i);
         }
         for (Launch launch : done) {
-            LAUNCHES.remove(launch);
             executeLaunch(server, launch);
         }
     }
@@ -755,8 +1690,23 @@ public final class GalactifunSpace {
         }
         BlockPos rocketPos = new BlockPos(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
 
-        // landing chest with remaining fuel, the rocket item and cargo
-        BlockPos chestPos = launch.destPos;
+        // resolve the true surface now: the destination chunk must exist, then
+        // scan top-down for the first solid block with air above it
+        launch.destLevel.getChunkAt(launch.destPos);
+        int scanX = launch.destPos.getX();
+        int scanZ = launch.destPos.getZ();
+        int topY = launch.destLevel.getMaxY() - 1;
+        int surfaceY = launch.destLevel.getMinY() + 4;
+        for (int y = topY; y > launch.destLevel.getMinY() + 4; y--) {
+            BlockPos probe = new BlockPos(scanX, y, scanZ);
+            var bs = launch.destLevel.getBlockState(probe);
+            if (!bs.isAir() && bs.isSolidRender()
+                    && launch.destLevel.getBlockState(probe.above()).isAir()) {
+                surfaceY = y + 1;
+                break;
+            }
+        }
+        BlockPos chestPos = new BlockPos(scanX, surfaceY, scanZ);
         if (!launch.destLevel.getBlockState(chestPos).is(Blocks.CHEST)) {
             launch.destLevel.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
         }

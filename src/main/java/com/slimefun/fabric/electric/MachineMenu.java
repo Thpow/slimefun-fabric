@@ -25,7 +25,41 @@ public final class MachineMenu extends AbstractContainerMenu {
 
     private static final int[] INPUT_SLOTS = {19, 20};
     private static final int[] OUTPUT_SLOTS = {24, 25, 33, 34, 42, 43};
+    private static final Layout DEFAULT_LAYOUT = new Layout(INPUT_SLOTS, OUTPUT_SLOTS);
+    private static final Layout DISSOLVER_LAYOUT = new Layout(
+            new int[] {2, 3, 4, 5, 6},
+            new int[] {38, 39, 40, 41, 42, 47, 48, 49, 50, 51});
+    private static final Layout COMBINER_LAYOUT = new Layout(
+            new int[] {10, 11, 12, 19, 20, 21}, new int[] {25});
+    private static final Layout CYCLOTRON_LAYOUT = new Layout(
+            new int[] {19, 20}, new int[] {24, 25});
+    private static final Layout RTG_LAYOUT = new Layout(
+            new int[] {19, 20}, new int[] {15, 16, 17, 24, 25, 26, 33, 34, 35});
+    private static final Layout FABRICATOR_LAYOUT = new Layout(
+            new int[] {10, 11, 12, 19, 20, 21, 28, 29, 30},
+            new int[] {15, 16, 17, 24, 25, 26, 33, 34, 35});
     private static final int PROGRESS_SLOT = 22;
+
+    private record Layout(int[] inputs, int[] outputs) {}
+
+    private static final Layout WIDE_INPUT_LAYOUT = new Layout(
+            new int[] {10, 11, 12, 19, 20, 21}, new int[] {24, 25, 33, 34, 42, 43});
+
+    private static Layout layoutFor(String id) {
+        if ("CHEMICAL_DISSOLVER".equals(id)) return DISSOLVER_LAYOUT;
+        if ("CHEMICAL_COMBINER".equals(id)) return COMBINER_LAYOUT;
+        if ("CYCLOTRON".equals(id)) return CYCLOTRON_LAYOUT;
+        if ("RTG_1".equals(id) || "RTG_2".equals(id)) return RTG_LAYOUT;
+        if (id.startsWith("SUPREME_ELECTRIC_CORE") || id.startsWith("SUPREME_ELECTRIC_MAGICAL")
+                || id.startsWith("SUPREME_ELECTRIC_GEAR")) return FABRICATOR_LAYOUT;
+        // starvation-class fix: recipes needing more distinct inputs than the
+        // default 2-slot layout holds are dead content (supreme fabricators were
+        // the same bug). 3-6 distinct -> 2-row wide input; 7-9 -> the 3x3 grid.
+        int distinct = Electric.maxDistinctInputs(id);
+        if (distinct >= 7) return FABRICATOR_LAYOUT;
+        if (distinct >= 3) return WIDE_INPUT_LAYOUT;
+        return DEFAULT_LAYOUT;
+    }
     private static final int COOLANT_SLOT = 30;
 
     /** Optional click handler for decorative "button" slots (android UI). */
@@ -36,6 +70,7 @@ public final class MachineMenu extends AbstractContainerMenu {
 
     private final ButtonHandler buttons;
     private final String posKey;
+    private final Layout layout;
 
     private MachineMenu(int syncId, Inventory playerInv, Container machineInv) {
         this(syncId, playerInv, machineInv, null, null);
@@ -46,11 +81,14 @@ public final class MachineMenu extends AbstractContainerMenu {
         super(MenuType.GENERIC_9x6, syncId);
         this.posKey = posKey;
         this.buttons = buttons;
+        this.layout = machineInv instanceof MachineContainer machine ? machine.layout : DEFAULT_LAYOUT;
         for (int i = 0; i < 54; i++) {
-            if (isBorder(i) || i == PROGRESS_SLOT) {
-                addSlot(new DecoSlot(machineInv, i, 0, 0));
-            } else {
+            if (isOutput(i, this.layout)) {
+                addSlot(new OutputSlot(machineInv, i, 0, 0));
+            } else if (isFunctional(i, this.layout)) {
                 addSlot(new Slot(machineInv, i, 0, 0));
+            } else {
+                addSlot(new DecoSlot(machineInv, i, 0, 0));
             }
         }
         for (int row = 0; row < 3; row++) {
@@ -63,12 +101,27 @@ public final class MachineMenu extends AbstractContainerMenu {
         }
     }
 
-    private static boolean isBorder(int slot) {
-        int col = slot % 9;
-        for (int i : INPUT_SLOTS) if (i == slot) return false;
-        for (int i : OUTPUT_SLOTS) if (i == slot) return false;
-        if (slot == COOLANT_SLOT) return false;
-        return slot < 9 || slot >= 45 || col == 0 || col == 8;
+    private static boolean isOutput(int slot, Layout layout) {
+        for (int i : layout.outputs()) if (i == slot) return true;
+        return false;
+    }
+
+    /** Output wells: players may take but never insert (SF4 output-slot rule). */
+    private static final class OutputSlot extends Slot {
+        OutputSlot(Container c, int slot, int x, int y) {
+            super(c, slot, x, y);
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return false;
+        }
+    }
+
+    private static boolean isFunctional(int slot, Layout layout) {
+        for (int i : layout.inputs()) if (i == slot) return true;
+        for (int i : layout.outputs()) if (i == slot) return true;
+        return slot == COOLANT_SLOT;
     }
 
     /** A slot the player cannot interact with (borders and progress display). */
@@ -114,8 +167,14 @@ public final class MachineMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            if (!moveItemStackTo(stack, INPUT_SLOTS[0], INPUT_SLOTS[0] + 1, false)
-                    && !moveItemStackTo(stack, INPUT_SLOTS[1], INPUT_SLOTS[1] + 1, false)) {
+            boolean moved = false;
+            for (int input : layout.inputs()) {
+                if (moveItemStackTo(stack, input, input + 1, false)) {
+                    moved = true;
+                    break;
+                }
+            }
+            if (!moved) {
                 return ItemStack.EMPTY;
             }
         }
@@ -129,7 +188,23 @@ public final class MachineMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return true;
+        // vanilla container rule: menus close past 8 blocks — an always-true
+        // stillValid left menus open across teleports, so clicks written
+        // afterward landed in the far-away machine that opened the menu
+        // (the round-4 "furnace eats input" ghost: the ore sat in a void
+        // machine 65 blocks below the player).
+        if (posKey == null) {
+            return true;
+        }
+        try {
+            String[] parts = posKey.substring(posKey.indexOf(';') + 1).split(";");
+            double dx = Integer.parseInt(parts[0]) + 0.5 - player.getX();
+            double dy = Integer.parseInt(parts[1]) + 0.5 - player.getY();
+            double dz = Integer.parseInt(parts[2]) + 0.5 - player.getZ();
+            return dx * dx + dy * dy + dz * dz <= 64.0;
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     /** Open the machine UI for a tracked block position. */
@@ -151,7 +226,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         }
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
                 (syncId, inv, p) -> new MachineMenu(syncId, inv, container, posKey, buttons),
-                Component.literal(title)));
+                com.slimefun.fabric.ComputerGui.windowTitle(title, com.slimefun.fabric.ComputerGui.familyFor(title))));
     }
 
     // ----------------------------------------------------------------
@@ -161,13 +236,53 @@ public final class MachineMenu extends AbstractContainerMenu {
         private final String key;
         private final SlimefunStorage storage;
         private final Player player;
+        private final Layout layout;
         private final SimpleContainer border = new SimpleContainer(1);
+        // decorative-slot icon overrides (android Edit Script / Pause buttons):
+        // setItem on a chrome slot records the icon here instead of vanishing,
+        // and getItem prefers it over the computed chrome.
+        private final java.util.Map<Integer, ItemStack> iconOverrides = new java.util.HashMap<>();
 
         MachineContainer(String key, Player player) {
             this.key = key;
             this.player = player;
             this.storage = SlimefunStorage.get(player.level().getServer());
-            border.setItem(0, new ItemStack(Items.STAINED_GLASS_PANE.gray()));
+            this.layout = layoutFor(this.storage.blockMap().get(key));
+        }
+
+        /** Computer-screen chrome: row 0 = status lamp + title chip on black bezel,
+         *  interior dead space = light screen surface, bottom row = energy gauge. */
+        private ItemStack deco(int slot) {
+            String id = storage.blockMap().get(key);
+            int charge = storage.charge(key);
+            int capacity = 0;
+            var cfg = id != null ? Electric.machine(id) : null;
+            if (cfg != null) {
+                capacity = cfg.capacity();
+            }
+            if (slot == 0) {
+                boolean working = state().getIntOr("progress", 0) > 0;
+                boolean powered = capacity == 0 || charge > 0;
+                return com.slimefun.fabric.ComputerGui.lamp(powered, working);
+            }
+            if (slot == 4) {
+                var def = id != null ? com.slimefun.fabric.SlimefunItems.get(id) : null;
+                String name = def != null ? def.name().getString() : "Machine";
+                return com.slimefun.fabric.ComputerGui.titleChip(name);
+            }
+            if (slot >= 45) {
+                // energy strip: cells fill left-to-right with charge fraction
+                if (capacity <= 0) {
+                    return ItemStack.EMPTY;
+                }
+                int pct = Math.min(100, charge * 100 / capacity);
+                boolean filled = (slot - 45) < Math.round(charge * 9.0 / capacity);
+                return com.slimefun.fabric.ComputerGui.energyCell(filled, pct, charge, capacity);
+            }
+            // texture-driven interface: the window texture carries the frame,
+            // labels and slot wells — dead chrome slots stay empty so nothing
+            // double-draws over it. Live data (lamp/title/energy/progress) remain.
+            return ItemStack.EMPTY;
         }
 
         private CompoundTag state() {
@@ -175,8 +290,8 @@ public final class MachineMenu extends AbstractContainerMenu {
         }
 
         private String section(int slot) {
-            for (int i = 0; i < INPUT_SLOTS.length; i++) if (INPUT_SLOTS[i] == slot) return "in:" + i;
-            for (int i = 0; i < OUTPUT_SLOTS.length; i++) if (OUTPUT_SLOTS[i] == slot) return "out:" + i;
+            for (int i = 0; i < layout.inputs().length; i++) if (layout.inputs()[i] == slot) return "in:" + i;
+            for (int i = 0; i < layout.outputs().length; i++) if (layout.outputs()[i] == slot) return "out:" + i;
             if (slot == COOLANT_SLOT) return "cool:0";
             return null;
         }
@@ -199,32 +314,17 @@ public final class MachineMenu extends AbstractContainerMenu {
         public ItemStack getItem(int slot) {
             if (slot == PROGRESS_SLOT) {
                 int progress = state().getIntOr("progress", 0);
-                if (progress <= 0) {
-                    return new ItemStack(Items.STAINED_GLASS_PANE.black());
-                }
-                // Fill animation: pane color warms as progress accumulates,
-                // capped at lime while working.
                 int max = state().getIntOr("progress_max", 0);
-                if (max <= 0) {
-                    ItemStack clock = new ItemStack(Items.CLOCK);
-                    clock.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
-                            Component.literal("Working... " + progress));
-                    return clock;
+                if (progress <= 0 || max <= 0) {
+                    return com.slimefun.fabric.ComputerGui.idleProgress();
                 }
-                int pct = Math.min(100, progress * 100 / max);
-                net.minecraft.world.item.Item icon =
-                        pct < 25 ? Items.STAINED_GLASS_PANE.lightGray()
-                      : pct < 50 ? Items.STAINED_GLASS_PANE.yellow()
-                      : pct < 75 ? Items.STAINED_GLASS_PANE.orange()
-                                 : Items.STAINED_GLASS_PANE.lime();
-                ItemStack arrow = new ItemStack(icon);
-                arrow.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
-                        Component.literal("Working... " + pct + "%"));
-                return arrow;
+                return com.slimefun.fabric.ComputerGui.progress(
+                        Math.min(1.0, (double) progress / max));
             }
             String section = section(slot);
             if (section == null) {
-                return border.getItem(0);
+                ItemStack override = iconOverrides.get(slot);
+                return override != null ? override : deco(slot);
             }
             int idx = Integer.parseInt(section.substring(section.indexOf(':') + 1));
             ListTag inv = list(section);
@@ -255,6 +355,11 @@ public final class MachineMenu extends AbstractContainerMenu {
         public void setItem(int slot, ItemStack stack) {
             String section = section(slot);
             if (section == null) {
+                if (stack.isEmpty()) {
+                    iconOverrides.remove(slot);
+                } else {
+                    iconOverrides.put(slot, stack);
+                }
                 return;
             }
             int idx = Integer.parseInt(section.substring(section.indexOf(':') + 1));
@@ -275,7 +380,20 @@ public final class MachineMenu extends AbstractContainerMenu {
 
         @Override
         public boolean stillValid(Player p) {
-            return true;
+            // vanilla container rule: menus close past 8 blocks — an always-true
+            // stillValid left menus open across teleports, so clicks written
+            // afterward landed in the far-away machine that opened the menu
+            // (the round-4 "furnace eats input" ghost: the ore sat in a void
+            // machine 65 blocks below the player).
+            try {
+                String[] parts = key.substring(key.indexOf(';') + 1).split(";");
+                double dx = Integer.parseInt(parts[0]) + 0.5 - p.getX();
+                double dy = Integer.parseInt(parts[1]) + 0.5 - p.getY();
+                double dz = Integer.parseInt(parts[2]) + 0.5 - p.getZ();
+                return dx * dx + dy * dy + dz * dz <= 64.0;
+            } catch (RuntimeException e) {
+                return false;
+            }
         }
 
         @Override

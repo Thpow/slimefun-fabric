@@ -192,8 +192,11 @@ public final class GpsMenu extends AbstractContainerMenu {
                 if (idx >= 0 && idx < storage.waypoints(waypointOwner).size()) {
                     if (mode == Mode.TELEPORTER && player instanceof ServerPlayer sp) {
                         String msg = Gps.beginTeleport(sp, waypointOwner, idx,
-                                player.level().getGameTime());
+                                sp.level().getServer().getTickCount());
                         sp.sendSystemMessage(Component.literal(msg));
+                        if (elevatorPos != null) {
+                            com.slimefun.fabric.gps.Gps.suppressElevator(sp, elevatorPos);
+                        }
                         sp.closeContainer();
                     } else {
                         storage.removeWaypoint(waypointOwner, idx);
@@ -208,6 +211,9 @@ public final class GpsMenu extends AbstractContainerMenu {
                     BlockPos bp = floors.get(idx);
                     sp.teleportTo(sp.level(), bp.getX() + 0.5, bp.getY() + 1.0, bp.getZ() + 0.5,
                             java.util.Set.of(), sp.getYRot(), sp.getXRot(), true);
+                    // upstream ElevatorPlate.users: landing on the destination plate
+                    // must not reopen the menu until the player steps off
+                    com.slimefun.fabric.gps.Gps.suppressElevator(sp, bp);
                     sp.closeContainer();
                 }
             }
@@ -224,7 +230,12 @@ public final class GpsMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return true;
+        // teleporter/elevator menus anchor to their plate; the panel is handheld.
+        if (elevatorPos == null) {
+            return true;
+        }
+        return player.distanceToSqr(elevatorPos.getX() + 0.5, elevatorPos.getY() + 0.5,
+                elevatorPos.getZ() + 0.5) <= 64.0;
     }
 
     private static final class DecoSlot extends Slot {
@@ -246,14 +257,14 @@ public final class GpsMenu extends AbstractContainerMenu {
     public static void openPanel(Player player) {
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
                 (syncId, inv, p) -> new GpsMenu(syncId, inv, p, Mode.PANEL, p.getUUID(), null),
-                Component.literal("GPS Control Panel")));
+                com.slimefun.fabric.ComputerGui.windowTitle("GPS Control Panel", "energy")));
     }
 
     /** Teleporter GUI listing {@code waypointOwner}'s waypoints. */
-    public static void openTeleporter(Player player, UUID waypointOwner) {
+    public static void openTeleporter(Player player, UUID waypointOwner, net.minecraft.core.BlockPos platePos) {
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
-                (syncId, inv, p) -> new GpsMenu(syncId, inv, p, Mode.TELEPORTER, waypointOwner, null),
-                Component.literal("GPS Teleporter")));
+                (syncId, inv, p) -> new GpsMenu(syncId, inv, p, Mode.TELEPORTER, waypointOwner, platePos),
+                com.slimefun.fabric.ComputerGui.windowTitle("GPS Teleporter", "energy")));
     }
 
     public static void openElevator(Player player, BlockPos platePos) {

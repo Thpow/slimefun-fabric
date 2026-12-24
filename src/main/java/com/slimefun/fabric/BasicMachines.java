@@ -197,10 +197,9 @@ public final class BasicMachines {
 
     private static void tickHoppers(net.minecraft.server.MinecraftServer server) {
         SlimefunStorage st = SlimefunStorage.get(server);
-        for (var en : st.blockMap().entrySet()) {
-            if (!"INFUSED_HOPPER".equals(en.getValue())) {
-                continue;
-            }
+        for (String hopperKey : st.keysWithId("INFUSED_HOPPER")) {
+            if (!com.slimefun.fabric.ChunkGate.isLoaded(server, hopperKey)) continue;
+            var en = java.util.Map.entry(hopperKey, "INFUSED_HOPPER");
             String[] p = en.getKey().split(";");
             ServerLevel level = server.getLevel(net.minecraft.resources.ResourceKey.create(
                     net.minecraft.core.registries.Registries.DIMENSION,

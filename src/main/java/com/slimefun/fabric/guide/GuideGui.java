@@ -74,7 +74,7 @@ public final class GuideGui {
         for (int i = start; i < Math.min(start + INNER_SLOTS.length, sections.size()); i++) {
             int slot = INNER_SLOTS[i - start];
             GuideSection section = sections.get(i);
-            c.getItems().set(slot, section.icon());
+            c.getItems().set(slot, section.icon().copy());
             actions.put(slot, () -> openSection(player, section, 0, cheat));
         }
 
@@ -120,7 +120,30 @@ public final class GuideGui {
         open(player, c, actions, title(cheat ? "SLIMEFUN  /  ADMIN INDEX" : "SLIMEFUN  /  FIELD GUIDE"));
     }
 
+    private static volatile List<GuideSection> SECTIONS_NORMAL;
+    private static volatile List<GuideSection> SECTIONS_CHEAT;
+
+    /** Drops memoized guide structures (called when addon toggles change). */
+    public static void invalidateCaches() {
+        SECTIONS_NORMAL = null;
+        SECTIONS_CHEAT = null;
+    }
+
     private static List<GuideSection> guideSections(boolean cheat) {
+        List<GuideSection> cached = cheat ? SECTIONS_CHEAT : SECTIONS_NORMAL;
+        if (cached != null) {
+            return cached;
+        }
+        List<GuideSection> sections = buildSections(cheat);
+        if (cheat) {
+            SECTIONS_CHEAT = sections;
+        } else {
+            SECTIONS_NORMAL = sections;
+        }
+        return sections;
+    }
+
+    private static List<GuideSection> buildSections(boolean cheat) {
         List<GuideSection> sections = new ArrayList<>();
         List<String> armorIds = armorIds(cheat);
         sections.add(new GuideSection("@armor", "ARMOR & EQUIPMENT",
@@ -328,9 +351,7 @@ public final class GuideGui {
     }
 
     private static Component title(String text) {
-        return Component.literal(text).setStyle(Style.EMPTY
-                .withColor(net.minecraft.network.chat.TextColor.fromRgb(0x70E1D0))
-                .withBold(true).withItalic(false));
+        return com.slimefun.fabric.ComputerGui.windowTitle(text, "guide");
     }
 
     /** SF4 SurvivalSlimefunGuide search: items whose id or name matches the query. */
@@ -571,7 +592,13 @@ public final class GuideGui {
     /** All Slimefun item ids in the given group: recipe outputs plus items
      * that declare {@code "group"} in items.json (multiblocks, talismans and
      * other items with no crafting recipe), in registry order. */
+    private static final Map<String, List<String>> ITEMS_IN_GROUP_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
     private static List<String> itemsInGroup(String group) {
+        List<String> cached = ITEMS_IN_GROUP_CACHE.get(group);
+        if (cached != null) {
+            return cached;
+        }
         Set<String> ids = new LinkedHashSet<>();
         for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.allGrid()) {
             if (r.group().equals(group) && r.out().sfId() != null && SlimefunItems.get(r.out().sfId()) != null) {
@@ -586,17 +613,27 @@ public final class GuideGui {
                 ids.add(e.getKey());
             }
         }
-        return new ArrayList<>(ids);
+        List<String> out = java.util.Collections.unmodifiableList(new ArrayList<>(ids));
+        ITEMS_IN_GROUP_CACHE.putIfAbsent(group, out);
+        return ITEMS_IN_GROUP_CACHE.get(group);
     }
 
+    private static final Map<String, List<SlimefunRecipes.GridRecipe>> RECIPES_FOR_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
     private static List<SlimefunRecipes.GridRecipe> recipesFor(String itemId) {
+        List<SlimefunRecipes.GridRecipe> cached = RECIPES_FOR_CACHE.get(itemId);
+        if (cached != null) {
+            return cached;
+        }
         List<SlimefunRecipes.GridRecipe> out = new ArrayList<>();
         for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.allGrid()) {
             if (itemId.equals(r.out().sfId())) {
                 out.add(r);
             }
         }
-        return out;
+        List<SlimefunRecipes.GridRecipe> fin = java.util.Collections.unmodifiableList(out);
+        RECIPES_FOR_CACHE.putIfAbsent(itemId, fin);
+        return RECIPES_FOR_CACHE.get(itemId);
     }
 
     /** machines.json multiblock structure for an item id (ENHANCED_CRAFTING_TABLE
@@ -680,21 +717,22 @@ public final class GuideGui {
         return g.getAsJsonObject("name").get("text").getAsString();
     }
 
-    /** A dark frame with a cool-cyan accent at the center of each edge. */
+    /** Computer-screen chrome shared with machine GUIs (ComputerGui): black bezel
+     *  frame with cyan edge accents, an OS-style title chip top-center, and a
+     *  light screen surface filling every unused interior slot. */
     private static void decorate(SimpleContainer c) {
         for (int i = 0; i < 54; i++) {
             int col = i % 9;
             boolean border = i < 9 || i >= 45 || col == 0 || col == 8;
-            if (border && c.getItem(i).isEmpty()) {
-                boolean accent = i == 4 || i == 49 || i == 13 || i == 40;
-                net.minecraft.world.item.Item paneItem = accent
-                        ? Items.STAINED_GLASS_PANE.cyan()
-                        : Items.STAINED_GLASS_PANE.black();
-                ItemStack pane = new ItemStack(paneItem);
-                pane.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
-                        Component.literal(" "));
-                c.getItems().set(i, pane);
+            if (!c.getItem(i).isEmpty()) {
+                continue;
             }
+            if (i == 4) {
+                c.getItems().set(i, com.slimefun.fabric.ComputerGui.titleChip("SLIMEFUN GUIDE"));
+            }
+            // texture-driven interface: the guide window texture carries frame
+            // and surface — dead chrome slots stay empty so content icons float
+            // directly on the textured desktop.
         }
     }
 
