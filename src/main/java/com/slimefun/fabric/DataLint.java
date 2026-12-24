@@ -440,7 +440,7 @@ public final class DataLint {
                 "REACTOR", "NUCLEAR_REACTOR", "NETHER_STAR_REACTOR", "MULTIBLOCK", "MOB_DROP",
                 "KILLING", "BARTER", "VANILLA_CRAFTING_TABLE", "FURNACE", "BLAST_FURNACE", "SMOKER",
                 "SMITHING_TABLE", "GRINDSTONE", "ANVIL", "BREWING_STAND", "CAULDRON", "COMPOSTER", "STORAGE_FORGE",
-                "PICKAXE_OF_CONTAINMENT", "QUANTUM_WORKBENCH",
+                "PICKAXE_OF_CONTAINMENT", "QUANTUM_WORKBENCH", TinkerWorkbenchMenu.RECIPE_TYPE,
                 // wired through dedicated mechanics classes rather than electric machineConfig:
                 // AlchimiaVitaeMechanics STATIONS (click-activated altars) and slimechem's RTG_1
                 // isotope-decay pseudo-machine (recipes have empty grids by design — decay chains)

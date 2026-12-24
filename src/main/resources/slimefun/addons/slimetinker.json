@@ -1,7 +1,7 @@
 {
  "id": "slimetinker",
  "name": "SlimeTinker",
- "description": "SlimeTinker item, recipe, material, and trait metadata. Fabric supports recipe-defined melting of one held ingredient at the Smeltery Controller, recipe-defined liquid/cast combinations at the Spout, and the upstream Tool Table workflow: parts are inserted into the rod/binding/head slots, the preview shows the composed tool, crafting consumes one of each part, and breaking the table drops stored contents. Assembled tools use the upstream vanilla tool bases and visible material-composition name/lore, including the hardened/reinforced explosive-tool template branch. The Armour Table likewise assembles plates, gambeson, and mail links into visible-composition leather-based armour. Tool and armour progression is implemented for matching block breaks, tilling/pathing, and kill rewards: visible experience/level/modifier-slot lore updates, copper rods convert tool experience to player experience, and level promotion copies the promoted vanilla tier model/equipment components without mutating the item registry base (a deliberate vanilla-client-rule deviation from upstream base-type mutation). The Modification Station applies redstone/lapis/quartz/diamond/emerald/reinforced-plate modifiers with upstream material costs, free-slot consumption, and partial progress \u2014 all stored as visible lore lines. The Repair Bench consumes material-matched repair kits for one-third max-durability repair and the Swapping Station swaps head/plate/binder/rod parts with upstream type-mismatch and explosiveness rules, preserving visible level and modifier state. The smeltery multiblock is implemented with upstream semantics: 3x3x3 validation, lava-fueled tank (250/bucket, 1000 cap), per-tick melting of upstream material forms into insertion-ordered molten metals, exact-keyset batch-maximizing alloying, die/cast pouring with correct metal costs and burn rules, and purge/cycle controls. Modifier gameplay effects and material trait effects are not implemented. Iridium links store damage taken and recharge inventory items on interact; infinitely-powerful plates grow enchantments; draconic stacks scale dragon damage.",
+ "description": "SlimeTinker item, recipe, material, and trait metadata. The Workbench crafts SlimeTinker and Enhanced Crafting Table recipes in its persistent 3x3 grid. The Tool Table follows the upstream workflow: parts are inserted into the rod/binding/head slots, the preview shows the composed tool, crafting consumes one of each part, and breaking the table drops stored contents. Assembled tools use the upstream vanilla tool bases and visible material-composition name/lore, including the hardened/reinforced explosive-tool template branch. The Armour Table likewise assembles plates, gambeson, and mail links into visible-composition leather-based armour. Tool and armour progression is implemented for matching block breaks, tilling/pathing, and kill rewards: visible experience/level/modifier-slot lore updates, copper rods convert tool experience to player experience, and level promotion copies the promoted vanilla tier model/equipment components without mutating the item registry base (a deliberate vanilla-client-rule deviation from upstream base-type mutation). The Modification Station applies redstone/lapis/quartz/diamond/emerald/reinforced-plate modifiers with upstream material costs, free-slot consumption, and partial progress \u2014 all stored as visible lore lines. The Repair Bench consumes material-matched repair kits for one-third max-durability repair and the Swapping Station swaps head/plate/binder/rod parts with upstream type-mismatch and explosiveness rules, preserving visible level and modifier state. The smeltery multiblock is implemented with upstream semantics: 3x3x3 validation, lava-fueled tank (250/bucket, 1000 cap), per-tick melting of upstream material forms into insertion-ordered molten metals, exact-keyset batch-maximizing alloying, die/cast pouring with correct metal costs and burn rules, and purge/cycle controls. Infinity plates store and discharge damage; Ultimaninium helmet links bind to and open a plain Network Grid. Operators can add item experience or generate assembled gear with /slimetinker. Iridium links store damage taken and recharge inventory items on interact; infinitely-powerful plates grow enchantments; draconic stacks scale dragon damage.",
  "items": {
   "GROUT": {
    "base": "GRAVEL",
@@ -74787,7 +74787,7 @@
  },
  "recipes": [
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_materials",
    "out": "GROUT",
    "outCount": 1,
@@ -74850,7 +74850,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_materials",
    "out": "SMELTERY_CONTROLLER",
    "outCount": 1,
@@ -74883,7 +74883,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_materials",
    "out": "SEARED_TANK",
    "outCount": 1,
@@ -74921,7 +74921,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_materials",
    "out": "SPOUT",
    "outCount": 1,
@@ -74950,7 +74950,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_materials",
    "out": "SEARED_BRICK_BLOCK",
    "outCount": 1,
@@ -74975,7 +74975,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_materials",
    "out": "MOD_PLATE",
    "outCount": 1,
@@ -86406,7 +86406,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_BINDING_STRING",
    "outCount": 1,
@@ -86438,7 +86438,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_GAMBESON_STRING",
    "outCount": 1,
@@ -86517,7 +86517,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_BINDING_VINE",
    "outCount": 1,
@@ -86549,7 +86549,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_GAMBESON_VINE",
    "outCount": 1,
@@ -86628,7 +86628,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_BINDING_CRIMSON_ROOT",
    "outCount": 1,
@@ -86660,7 +86660,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_GAMBESON_CRIMSON_ROOT",
    "outCount": 1,
@@ -86739,7 +86739,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_BINDING_WARPED_ROOT",
    "outCount": 1,
@@ -86771,7 +86771,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_GAMBESON_WARPED_ROOT",
    "outCount": 1,
@@ -86850,7 +86850,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_BINDING_WEEPING_VINE",
    "outCount": 1,
@@ -86882,7 +86882,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_GAMBESON_WEEPING_VINE",
    "outCount": 1,
@@ -86961,7 +86961,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_BINDING_TWISTED_VINE",
    "outCount": 1,
@@ -86993,7 +86993,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_GAMBESON_TWISTED_VINE",
    "outCount": 1,
@@ -87092,7 +87092,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_BINDING_SLIME",
    "outCount": 1,
@@ -87124,7 +87124,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_GAMBESON_SLIME",
    "outCount": 1,
@@ -87242,7 +87242,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_BINDING_SILICON",
    "outCount": 1,
@@ -87269,7 +87269,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_GAMBESON_SILICON",
    "outCount": 1,
@@ -87340,7 +87340,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_BINDING_LEATHER",
    "outCount": 1,
@@ -87372,7 +87372,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_partdict",
    "out": "PART_GAMBESON_LEATHER",
    "outCount": 1,
@@ -89585,7 +89585,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_casts",
    "out": "DIE_SHOVEL_HEAD",
    "outCount": 1,
@@ -89604,7 +89604,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_casts",
    "out": "DIE_PICKAXE_HEAD",
    "outCount": 1,
@@ -89627,7 +89627,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_casts",
    "out": "DIE_AXE_HEAD",
    "outCount": 1,
@@ -89650,7 +89650,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_casts",
    "out": "DIE_HOE_HEAD",
    "outCount": 1,
@@ -89671,7 +89671,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_casts",
    "out": "DIE_SWORD_BLADE",
    "outCount": 1,
@@ -89692,7 +89692,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_casts",
    "out": "DIE_TOOL_ROD",
    "outCount": 1,
@@ -89711,7 +89711,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_casts",
    "out": "DIE_HELM_PLATE",
    "outCount": 1,
@@ -89738,7 +89738,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_casts",
    "out": "DIE_CHEST_PLATE",
    "outCount": 1,
@@ -89771,7 +89771,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_casts",
    "out": "DIE_LEG_PLATE",
    "outCount": 1,
@@ -89802,7 +89802,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_casts",
    "out": "DIE_BOOT_PLATE",
    "outCount": 1,
@@ -89827,7 +89827,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_casts",
    "out": "DIE_MAIL_LINK",
    "outCount": 1,
@@ -89846,7 +89846,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_casts",
    "out": "DIE_REPAIR_KIT",
    "outCount": 1,
@@ -89935,7 +89935,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_workstations",
    "out": "TINKERS_TABLE",
    "outCount": 1,
@@ -89970,7 +89970,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_workstations",
    "out": "TINKERS_ARMOUR_TABLE",
    "outCount": 1,
@@ -90005,7 +90005,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_workstations",
    "out": "TINKERS_REPAIR_BENCH",
    "outCount": 1,
@@ -90040,7 +90040,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_workstations",
    "out": "TINKERS_SWAPPING_STATION",
    "outCount": 1,
@@ -90075,7 +90075,7 @@
    ]
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "TINKERS_WORKBENCH",
    "group": "tinkers_workstations",
    "out": "TINKERS_MOD_STATION",
    "outCount": 1,

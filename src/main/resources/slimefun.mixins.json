@@ -46,6 +46,7 @@
     "TalismanXpMixin",
     "WitherProofMixin",
     "TinkerAttackMixin",
+    "TinkerPunchMixin",
     "TinkerBlockDropMixin",
     "TinkerDurabilityMixin",
     "TinkerKillXpMixin",
