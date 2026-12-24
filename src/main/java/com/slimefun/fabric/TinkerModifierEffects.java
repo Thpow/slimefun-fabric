@@ -10,12 +10,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.HitResult;
 
 /**
  * SlimeTinker modification gameplay effects, verified against upstream
@@ -28,6 +32,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class TinkerModifierEffects {
 
     private static final int TICK_RATE = 40; // upstream RUNNABLE_TICK_RATE
+    private static final EquipmentSlot[] ARMOUR_SLOTS = {
+            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+    };
 
     private TinkerModifierEffects() {}
 
@@ -49,13 +56,13 @@ public final class TinkerModifierEffects {
                     || !(player instanceof ServerPlayer serverPlayer)) {
                 return net.minecraft.world.InteractionResult.PASS;
             }
-            runInteractTraits(serverPlayer);
+            runInteractTraits(serverPlayer, TinkerTraits.Interaction.RIGHT, null);
             return net.minecraft.world.InteractionResult.PASS;
         });
         net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
             if (!level.isClientSide() && hand == net.minecraft.world.InteractionHand.MAIN_HAND
                     && player instanceof ServerPlayer serverPlayer) {
-                runInteractTraits(serverPlayer);
+                runInteractTraits(serverPlayer, TinkerTraits.Interaction.RIGHT, null);
             }
             return net.minecraft.world.InteractionResult.PASS;
         });
@@ -74,34 +81,61 @@ public final class TinkerModifierEffects {
 
    }
 
-    private static void runInteractTraits(ServerPlayer player) {
+    public static void onPunch(ServerPlayer player) {
+        if (player.isSpectator() || player.containerMenu != player.inventoryMenu
+                || (!TinkerProgression.isTool(player.getMainHandItem()) && !hasTinkerArmour(player))) {
+            return;
+        }
+        var eye = player.getEyePosition();
+        var look = player.getLookAngle();
+        var block = player.level().clip(new ClipContext(eye,
+                eye.add(look.scale(player.blockInteractionRange())),
+                ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+        double entityReach = player.entityInteractionRange();
+        if (block.getType() == HitResult.Type.BLOCK) {
+            entityReach = Math.min(entityReach, eye.distanceTo(block.getLocation()));
+        }
+        var ray = look.scale(entityReach);
+        if (ProjectileUtil.getEntityHitResult(player, eye, eye.add(ray),
+                player.getBoundingBox().expandTowards(ray).inflate(1),
+                entity -> !entity.isSpectator() && entity.isPickable(), entityReach * entityReach) != null) {
+            return;
+        }
+        if (block.getType() == HitResult.Type.BLOCK) {
+            runInteractTraits(player, TinkerTraits.Interaction.LEFT_BLOCK, block.getBlockPos());
+        } else {
+            runInteractTraits(player, TinkerTraits.Interaction.LEFT_AIR, null);
+        }
+    }
+
+    private static void runInteractTraits(ServerPlayer player, TinkerTraits.Interaction interaction, BlockPos pos) {
         ItemStack held = player.getMainHandItem();
         boolean tool = TinkerProgression.isTool(held);
-        boolean anyArmour = false;
-        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[] {
-                net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
-                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
-            if (TinkerProgression.isArmour(player.getItemBySlot(slot))) {
-                anyArmour = true;
-                break;
-            }
-        }
-        if (!tool && !anyArmour) {
+        if (!tool && !hasTinkerArmour(player)) {
             return;
         }
         TinkerTraits.Friend friend = new TinkerTraits.Friend(player);
+        friend.interaction = interaction;
+        friend.blockPos = pos;
         if (tool) {
             TinkerTraits.runToolEvent("INTERACT", friend, held);
         }
-        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[] {
-                net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
-                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+        for (EquipmentSlot slot : ARMOUR_SLOTS) {
             ItemStack piece = player.getItemBySlot(slot);
             if (TinkerProgression.isArmour(piece)) {
                 TinkerTraits.runArmourEvent("INTERACT", friend, piece, slot);
             }
         }
         TinkerTraits.settlePotionEffects(friend);
+    }
+
+    private static boolean hasTinkerArmour(ServerPlayer player) {
+        for (EquipmentSlot slot : ARMOUR_SLOTS) {
+            if (TinkerProgression.isArmour(player.getItemBySlot(slot))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Upstream EffectTick#modRedstone: haste amplifier equal to the mod level,

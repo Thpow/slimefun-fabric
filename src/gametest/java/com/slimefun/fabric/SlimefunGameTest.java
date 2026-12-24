@@ -6,15 +6,29 @@ import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPunchPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public final class SlimefunGameTest {
 
@@ -3520,6 +3534,165 @@ public final class SlimefunGameTest {
     }
 
 
+    @GameTest(maxTicks = 80)
+    public void tinkerWorkbenchCraftsAndDropsItsInventory(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 2, 2, "TINKERS_WORKBENCH");
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        player.snapTo(Vec3.atBottomCenterOf(pos.north()));
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false);
+        UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.containerMenu instanceof TinkerWorkbenchMenu, "workbench UI did not open");
+        var menu = player.containerMenu;
+        int craft = TinkerWorkbenchMenu.CRAFT_BUTTON;
+        int output = TinkerWorkbenchMenu.OUTPUT_SLOT;
+        menu.clicked(craft, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(menu.getSlot(output).getItem().isEmpty(), "empty grid crafted an item");
+
+        player.getInventory().setItem(9, new ItemStack(Items.OAK_LOG));
+        menu.getSlot(10).set(new ItemStack(Items.OAK_LOG));
+        menu.clicked(45, 0, ContainerInput.QUICK_MOVE, player);
+        helper.assertTrue(menu.getSlot(10).getItem().getCount() == 2, "shift-click did not merge logs");
+        menu.getSlot(10).set(ItemStack.EMPTY);
+        for (int slot : new int[] {11, 20, 29}) {
+            menu.getSlot(slot).set(new ItemStack(Items.OAK_LOG, 2));
+        }
+        menu.clicked(craft, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue("GRANDMAS_WALKING_STICK".equals(SlimefunItems.idOf(menu.getSlot(output).getItem())),
+                "enhanced crafting recipe did not craft");
+        helper.assertTrue(menu.getSlot(11).getItem().getCount() == 1, "incorrect amount consumed");
+        for (int slot : new int[] {11, 20, 29}) {
+            menu.getSlot(slot).set(ItemStack.EMPTY);
+        }
+        for (int slot : new int[] {10, 12, 20, 28, 30}) {
+            menu.getSlot(slot).set(new ItemStack(Items.STRING));
+        }
+        menu.clicked(craft, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(menu.getSlot(10).getItem().is(Items.STRING),
+                "a blocked output must not consume the recipe");
+        menu.clicked(output, 0, ContainerInput.QUICK_MOVE, player);
+        menu.clicked(craft, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue("PART_BINDING_STRING".equals(SlimefunItems.idOf(menu.getSlot(output).getItem())),
+                "SlimeTinker workbench recipe did not craft");
+        menu.getSlot(10).set(new ItemStack(Items.STRING));
+        player.closeContainer();
+        UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue("PART_BINDING_STRING".equals(SlimefunItems.idOf(player.containerMenu.getSlot(output).getItem())),
+                "crafted output did not persist after closing");
+        helper.assertTrue(player.gameMode.destroyBlock(pos), "could not break the workbench");
+        var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1));
+        helper.assertTrue(drops.stream().anyMatch(e -> e.getItem().is(Items.STRING))
+                        && drops.stream().anyMatch(e -> "PART_BINDING_STRING".equals(SlimefunItems.idOf(e.getItem()))),
+                "breaking the workbench must drop its inputs and outputs");
+        helper.assertTrue(storage.machineStateOrNull(key) == null, "workbench state was not cleared");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 80)
+    public void tinkerInfinityPlateReleasesCappedDamage(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.snapTo(helper.absolutePos(new BlockPos(2, 2, 2)), 0, -90);
+        ItemStack chest = TinkerTools.buildArmour(
+                SlimefunItems.stack("PART_PLATES_CHESTPLATEINFINITE"),
+                SlimefunItems.stack("PART_GAMBESON_STRING"),
+                SlimefunItems.stack("PART_LINKS_ALUMINUM"));
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+        var nearby = helper.spawn(EntityTypes.COW, new BlockPos(3, 2, 2));
+        var distant = helper.spawn(EntityTypes.COW, new BlockPos(7, 2, 2));
+        float fullHealth = nearby.getHealth();
+        player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+        helper.assertTrue(nearby.getHealth() == fullHealth, "empty charge damaged a nearby entity");
+        var level = helper.getLevel();
+        for (int i = 0; i < 6; i++) {
+            player.setHealth(player.getMaxHealth());
+            clearInvulnerability(player);
+            player.hurtServer(level, level.damageSources().fall(), 9);
+        }
+        helper.assertTrue(TinkerTraits.infinityCharge(chest) == 5, "Infinity charge should cap at five");
+        float playerHealth = player.getHealth();
+        player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+        helper.assertTrue(nearby.getHealth() == fullHealth - 5, "charged plate did not deal five damage");
+        helper.assertTrue(player.getHealth() == playerHealth && distant.getHealth() == fullHealth,
+                "charged plate damaged its wearer or a distant entity");
+        helper.assertTrue(TinkerTraits.infinityCharge(chest) == 0, "discharging did not reset the plate");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 80)
+    public void tinkerUltimaniniumHelmetBindsAndOpensGrid(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
+        level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "NTW_CRAFTING_GRID");
+        ItemStack helmet = TinkerTools.buildArmour(
+                SlimefunItems.stack("PART_PLATES_HELMETIRON"),
+                SlimefunItems.stack("PART_GAMBESON_STRING"),
+                SlimefunItems.stack("PART_LINKS_ULTIMANINIUM"));
+        player.setItemSlot(EquipmentSlot.HEAD, helmet);
+        player.snapTo(Vec3.atBottomCenterOf(pos.north(2)).subtract(0, 1, 0), 0, 0);
+        player.setShiftKeyDown(true);
+        player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+        helper.assertTrue(!loreText(helmet).contains("Bound: "), "a crafting grid must not bind");
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "NTW_GRID");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+        helper.assertTrue(!loreText(helmet).contains("Bound: "), "a held item must prevent binding");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+        helper.assertTrue(loreText(helmet).contains("Bound: ") && TinkerProgression.isArmour(helmet),
+                "helmet did not bind or lost its composition");
+        helper.assertTrue(player.containerMenu == player.inventoryMenu, "a block punch opened the remote");
+        player.setShiftKeyDown(false);
+        player.absSnapRotationTo(0, -90);
+        player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+        helper.assertTrue(player.containerMenu != player.inventoryMenu
+                        && player.containerMenu.slots.size() == 90,
+                "punching air did not open the Network Grid");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void tinkerCommandsGenerateGearAndAddExperience(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.getInventory().clearContent();
+        var commands = helper.getLevel().getServer().getCommands();
+        var nonOp = player.createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS);
+        var op = nonOp.withPermission(PermissionSet.ALL_PERMISSIONS);
+        commands.performPrefixedCommand(nonOp, "slimetinker GenerateItem Tool pick iron string iron");
+        commands.performPrefixedCommand(op, "slimetinker GenerateItem Tool pick bogus string iron");
+        commands.performPrefixedCommand(op, "slimetinker AddExp 25");
+        helper.assertTrue(player.getInventory().isEmpty(), "invalid or unauthorized commands granted items");
+        commands.performPrefixedCommand(op, "st GenerateItem Tool pick iron string iron");
+        ItemStack tool = player.getInventory().getItem(0);
+        helper.assertTrue("TOOL_PICKAXE".equals(SlimefunItems.idOf(tool)), "tool command did not create a pick");
+        player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+        commands.performPrefixedCommand(nonOp, "slimetinker AddExp 25");
+        helper.assertTrue(TinkerProgression.progress(tool).exp() == 0, "non-operator added experience");
+        commands.performPrefixedCommand(op, "slimetinker AddExp 25");
+        helper.assertTrue(TinkerProgression.progress(tool).exp() == 25, "tool XP was not added");
+        commands.performPrefixedCommand(op, "tinker GenerateItem Armour helmet iron string aluminum");
+        ItemStack armour = player.getInventory().getItem(1);
+        helper.assertTrue("ARMOUR_HELM".equals(SlimefunItems.idOf(armour)), "armour command did not create a helmet");
+        player.setItemInHand(InteractionHand.MAIN_HAND, armour);
+        commands.performPrefixedCommand(op, "slimetinker AddExp 25");
+        helper.assertTrue(TinkerProgression.progress(armour).exp() == 25, "armour XP was not added");
+        helper.succeed();
+    }
+
     /** SlimeTinker plateSingInfinity: damage taken accumulates; at the enchant-count
      *  threshold a random enchantment increments and the store resets. */
     @GameTest(maxTicks = 80)
@@ -3553,6 +3726,8 @@ public final class SlimefunGameTest {
         helper.assertTrue(afterEnchants > beforeEnchants,
                 "infinity plate should increment a random enchantment at threshold (before="
                         + beforeEnchants + ", after=" + afterEnchants + ")");
+        helper.assertTrue(!equipped.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
+                .copyTag().contains("tinker_inf_powerful"), "enchantment growth must reset accumulated damage");
         helper.succeed();
     }
 
@@ -3580,14 +3755,9 @@ public final class SlimefunGameTest {
         helper.assertTrue(stored > 0, "iridium links should store damage taken, stored=" + stored);
         helper.assertTrue(com.slimefun.fabric.ItemCharge.getCharge(
                 player.getInventory().getItem(0)) == 0, "jetpack should start uncharged");
-        try {
-            var m = TinkerModifierEffects.class.getDeclaredMethod("runInteractTraits",
-                    net.minecraft.server.level.ServerPlayer.class);
-            m.setAccessible(true);
-            m.invoke(null, player);
-        } catch (ReflectiveOperationException e) {
-            throw new RuntimeException(e);
-        }
+        player.getInventory().setSelectedSlot(1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        UseItemCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND);
         float charge = com.slimefun.fabric.ItemCharge.getCharge(player.getInventory().getItem(0));
         helper.assertTrue(charge > 0, "interact should drain the store into the jetpack, charge=" + charge);
         net.minecraft.world.item.component.CustomData afterData = player.getItemBySlot(

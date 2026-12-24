@@ -379,7 +379,10 @@ public final class NetworksMechanics implements ModInitializer {
             "NTW_REMOTE_ULTIMATE", -1);
 
     static void bindRemote(ItemStack remote, String key) {
-        var lore = new java.util.ArrayList<Component>();
+        var lore = new java.util.ArrayList<>(remote.getOrDefault(
+                net.minecraft.core.component.DataComponents.LORE,
+                net.minecraft.world.item.component.ItemLore.EMPTY).lines());
+        lore.removeIf(line -> line.getString().startsWith("Bound: "));
         lore.add(Component.literal("Bound: " + key));
         remote.set(net.minecraft.core.component.DataComponents.LORE,
                 new net.minecraft.world.item.component.ItemLore(lore));
@@ -409,24 +412,29 @@ public final class NetworksMechanics implements ModInitializer {
         if (player.isShiftKeyDown()) {
             return null; // sneak-clicks are for binding, handled in the block path
         }
-        String key = remoteBinding(held);
+        openBoundGrid(player, serverLevel, held, range);
+        return InteractionResult.FAIL;
+    }
+
+    static void openBoundGrid(Player player, ServerLevel serverLevel, ItemStack remote, int range) {
+        String key = remoteBinding(remote);
         if (key == null) {
             player.sendSystemMessage(Component.literal("Remote is not bound to a grid."));
-            return InteractionResult.FAIL;
+            return;
         }
         BlockPos pos = parseKey(key);
         if (pos == null) {
             player.sendSystemMessage(Component.literal("The bound grid can no longer be found."));
-            return InteractionResult.FAIL;
+            return;
         }
         boolean sameDimension = dimensionOf(key).equals(serverLevel.dimension().identifier().toString());
         if (!sameDimension && range != -1) {
             player.sendSystemMessage(Component.literal("The bound grid is not within reach."));
-            return InteractionResult.FAIL;
+            return;
         }
         if (range > 0 && sameDimension && player.blockPosition().distSqr(pos) > (double) range * range) {
             player.sendSystemMessage(Component.literal("The bound grid is not within reach."));
-            return InteractionResult.FAIL;
+            return;
         }
         ServerLevel gridLevel = null;
         for (ServerLevel l : serverLevel.getServer().getAllLevels()) {
@@ -437,15 +445,14 @@ public final class NetworksMechanics implements ModInitializer {
         }
         if (gridLevel == null || !gridLevel.isLoaded(pos)) {
             player.sendSystemMessage(Component.literal("The bound grid is not loaded."));
-            return InteractionResult.FAIL;
+            return;
         }
         if (!"NTW_GRID".equals(SlimefunStorage.get(serverLevel.getServer()).blockId(
                 dimensionOf(key), pos.getX(), pos.getY(), pos.getZ()))) {
             player.sendSystemMessage(Component.literal("The bound grid can no longer be found."));
-            return InteractionResult.FAIL;
+            return;
         }
         GridMenu.open(player, gridLevel, key, "Network Grid (remote)");
-        return InteractionResult.FAIL;
     }
 
     // =====================================================================

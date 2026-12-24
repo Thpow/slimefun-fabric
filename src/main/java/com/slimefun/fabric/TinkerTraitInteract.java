@@ -5,8 +5,11 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -16,12 +19,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Port of upstream InteractionEvents trait handlers (right/left click with a
- * Tinker's tool or while wearing Tinker's armour). Internal mechanic state
- * (hypercube recall location, cooldowns) uses hidden custom_data exactly as
- * upstream uses hidden PDC. Deviations: plateInfinity and linksIridium depend
- * on the unported infinity/unconventional charge storage and are no-ops;
- * linksUltimaninium depends on Networks grids and is a no-op; protection
- * hooks are unported so placement checks are skipped.
+ * Tinker's tool or while wearing Tinker's armour). Grid binding and Infinity
+ * charge are shown in item lore. Third-party protection hooks are not ported.
  */
 public final class TinkerTraitInteract {
 
@@ -115,8 +114,20 @@ public final class TinkerTraitInteract {
     }
 
     static void plateInfinity(TinkerTraits.Friend friend) {
-        // Infinite-capacity charge storage is not yet ported; the discharge
-        // ability is a no-op (deviation documented).
+        double charge = TinkerTraits.infinityCharge(friend.activeStack);
+        if (charge > 0) {
+            TinkerTraits.setInfinityCharge(friend.activeStack, 0);
+        }
+        if (charge <= 1) {
+            return;
+        }
+        ServerLevel level = friend.player.level();
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class,
+                friend.player.getBoundingBox().inflate(3), entity -> entity != friend.player)) {
+            entity.hurtServer(level, level.damageSources().generic(), (float) Math.floor(charge));
+            level.sendParticles(ParticleTypes.CLOUD, entity.getX(), entity.getY(), entity.getZ(),
+                    4, 0, 0, 0, 0);
+        }
     }
 
     static void linksEarth(TinkerTraits.Friend friend) {
@@ -247,8 +258,24 @@ public final class TinkerTraitInteract {
     }
 
     static void linksUltimaninium(TinkerTraits.Friend friend) {
-        // Networks grid linking depends on the unported Networks addon;
-        // documented deviation until Networks is substantially ported.
+        var player = friend.player;
+        if (!"head".equals(friend.activeElement) || !player.getMainHandItem().isEmpty()) {
+            return;
+        }
+        ServerLevel level = player.level();
+        if (friend.interaction == TinkerTraits.Interaction.LEFT_BLOCK && player.isShiftKeyDown()) {
+            BlockPos pos = friend.blockPos;
+            if (pos == null || !level.mayInteract(player, pos)
+                    || !"NTW_GRID".equals(SlimefunBlocks.idAt(level, pos))) {
+                player.sendSystemMessage(Component.literal("Must be set to a Network Grid (not crafting grid)."));
+                return;
+            }
+            NetworksMechanics.bindRemote(friend.activeStack,
+                    com.slimefun.fabric.electric.Electric.posKey(level.dimension().identifier().toString(), pos));
+            player.sendSystemMessage(Component.literal("Grid has been bound to the helmet."));
+        } else if (friend.interaction == TinkerTraits.Interaction.LEFT_AIR) {
+            NetworksMechanics.openBoundGrid(player, level, friend.activeStack, -1);
+        }
     }
 
     /** Upstream KingsmanSpam: particle spam around the player for 10 ticks. */
