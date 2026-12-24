@@ -108,9 +108,8 @@ public final class Electric {
 
     /** Upstream MineralizedApiary: bees in the hive shorten the cycle to 30s, 20s, 10s. */
     private static int apiarySeconds(net.minecraft.world.level.Level level,
-            String pos, String id, int seconds) {
-        if (id.endsWith("MINERALIZED_APIARY")
-                && level.getBlockEntity(blockPos(pos)) instanceof net.minecraft.world.level.block.entity.BeehiveBlockEntity hive
+            String pos, int seconds) {
+        if (level.getBlockEntity(blockPos(pos)) instanceof net.minecraft.world.level.block.entity.BeehiveBlockEntity hive
                 && hive.getOccupantCount() > 0) {
             return 30 - (hive.getOccupantCount() - 1) * 10;
         }
@@ -1202,7 +1201,7 @@ public final class Electric {
             // MachineRecipe doubles seconds into slimefun-tick targets and progress
             // advances by machine speed per tick, so completion is at
             // seconds*2 slimefun ticks accumulated at speed-per-tick.
-            int target = apiarySeconds(level, pos, id, recipe.seconds()) * 2;
+            int target = state.getIntOr("apiary_seconds", recipe.seconds()) * 2;
             if (growthChamber) target /= cfg.speed();
             state.putInt("progress_max", target);
             int progress = state.getIntOr("progress", 0);
@@ -1265,6 +1264,9 @@ public final class Electric {
                 consumeInputs(state, recipe.in());
                 state.putInt("active", r);
                 state.putInt("progress", 0);
+                if (id.endsWith("MINERALIZED_APIARY")) {
+                    state.putInt("apiary_seconds", apiarySeconds(level, pos, recipe.seconds()));
+                }
                 return !growthChamber;
             }
         }

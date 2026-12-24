@@ -18991,12 +18991,17 @@ public final class SlimefunGameTest {
         var hive = helper.getBlockEntity(pos,
                 net.minecraft.world.level.block.entity.BeehiveBlockEntity.class);
         hive.storeBee(net.minecraft.world.level.block.entity.BeehiveBlockEntity.Occupant.create(0));
-        state.putInt("progress", 59);
         com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key, id, cfg);
-        helper.assertTrue(state.getIntOr("progress_max", 0) == 60,
-                "one bee takes 30s, got " + state.getIntOr("progress_max", 0));
+        helper.assertTrue(state.getIntOr("progress_max", 0) == 120,
+                "a running batch keeps its duration, got " + state.getIntOr("progress_max", 0));
+        state.putInt("progress", 119);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key, id, cfg);
         helper.assertTrue(state.toString().contains("minecraft:iron_ingot"),
                 "apiary should have produced its material: " + state);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key, id, cfg);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key, id, cfg);
+        helper.assertTrue(state.getIntOr("progress_max", 0) == 60,
+                "the next batch with one bee takes 30s, got " + state.getIntOr("progress_max", 0));
         helper.succeed();
     }
 
