@@ -4,6 +4,8 @@ import com.slimefun.fabric.crafting.AncientAltar;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.electric.MachineContainer;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -2642,6 +2644,139 @@ public final class SlimefunGameTest {
             }
         }
         helper.assertTrue(smelted, "electric furnace should smelt iron ore into iron ingots");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void electricDustWasherSelectsBeforeProgress(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String key = placePhysical(helper, storage, dim, 2, 1, "ELECTRIC_DUST_WASHER");
+        var state = storage.machineState(key);
+        var inventory = new MachineContainer(storage, key);
+        int charge = Electric.machine("ELECTRIC_DUST_WASHER").capacity();
+        int energy = Electric.machine("ELECTRIC_DUST_WASHER").energy();
+        storage.setCharge(key, charge);
+        for (int i = 0; i < 10; i++) {
+            Electric.tick(server);
+        }
+        helper.assertTrue(storage.charge(key) == charge && state.getIntOr("progress", 0) == 0,
+                "empty washer must neither progress nor draw energy");
+        inventory.setItem(0, new ItemStack(Items.DIRT));
+        Electric.tick(server);
+        helper.assertTrue(storage.charge(key) == charge && !state.contains("special_operation"),
+                "an invalid input must not start an operation");
+
+        inventory.setItem(0, new ItemStack(Items.SAND));
+        for (int slot = 2; slot < 8; slot++) {
+            inventory.setItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).is(Items.SAND) && !state.contains("special_operation")
+                        && storage.charge(key) == charge && state.getIntOr("progress", 0) == 0,
+                "full outputs must prevent selection, input consumption and energy debit");
+        inventory.setItem(7, ItemStack.EMPTY);
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).isEmpty() && state.contains("special_operation")
+                        && storage.charge(key) == charge && state.getIntOr("progress", -1) == 0,
+                "selection must consume a single sand without progressing or drawing energy");
+        storage.setCharge(key, 0);
+        Electric.tick(server);
+        helper.assertTrue(state.getIntOr("progress", -1) == 0 && state.contains("special_operation"),
+                "loss of charge must pause, not discard, the selected operation");
+        storage.setCharge(key, charge);
+        for (int i = 0; i < 8; i++) {
+            Electric.tick(server);
+        }
+        helper.assertTrue(inventory.getItem(0).isEmpty() && inventory.getItem(7).isEmpty()
+                        && state.getIntOr("progress", -1) == 8 && storage.charge(key) == charge - 8 * energy,
+                "washer must finish eight powered progress ticks with no input and no early output");
+        Electric.tick(server);
+        helper.assertTrue("SALT".equals(SlimefunItems.idOf(inventory.getItem(7)))
+                        && !state.contains("special_operation") && storage.charge(key) == charge - 9 * energy,
+                "completion must emit the selected salt and clear the operation");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void electricDustWasherRetainsSelectedResultWhenJammed(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String key = placePhysical(helper, storage, dim, 2, 1, "ELECTRIC_DUST_WASHER");
+        var state = storage.machineState(key);
+        var inventory = new MachineContainer(storage, key);
+        storage.setCharge(key, Electric.machine("ELECTRIC_DUST_WASHER").capacity());
+        inventory.setItem(0, SlimefunItems.stack("SIFTED_ORE"));
+        Electric.tick(server);
+        var results = state.getCompoundOrEmpty("special_operation").getListOrEmpty("results").copy();
+        helper.assertTrue(inventory.getItem(0).isEmpty() && results.size() == 1,
+                "sifted ore must be consumed at selection and select only one dust");
+        ItemStack dust = Electric.decodeStack(results.getCompoundOrEmpty(0));
+        helper.assertTrue(!dust.isEmpty() && !"STONE_CHUNK".equals(SlimefunItems.idOf(dust)),
+                "electric washing must not select a stone chunk byproduct");
+
+        for (int slot = 2; slot < 8; slot++) {
+            inventory.setItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        for (int i = 0; i < 11; i++) {
+            Electric.tick(server);
+        }
+        helper.assertTrue(state.getIntOr("progress", 0) == 8
+                        && results.equals(state.getCompoundOrEmpty("special_operation").getListOrEmpty("results"))
+                        && inventory.getItem(7).is(Items.DIRT),
+                "blocked completion must retain the exact selected dust at full progress");
+        inventory.setItem(7, ItemStack.EMPTY);
+        Electric.tick(server);
+        ItemStack actual = inventory.getItem(7);
+        helper.assertTrue(ItemStack.isSameItemSameComponents(actual, dust) && actual.getCount() == dust.getCount()
+                        && !state.contains("special_operation"),
+                "unblocking must insert the selected dust exactly once");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void oilPumpReservesSupplyWithoutRunningGuideRecipe(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String key = placePhysical(helper, storage, dim, 2, 1, "OIL_PUMP");
+        BlockPos pos = Electric.blockPos(key);
+        var state = storage.machineState(key);
+        var inventory = new MachineContainer(storage, key);
+        int charge = Electric.machine("OIL_PUMP").capacity();
+        storage.setCharge(key, charge);
+        storage.setGeoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil", 0);
+        inventory.setItem(0, new ItemStack(Items.BUCKET));
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).isEmpty() && inventory.getItem(2).is(Items.BUCKET)
+                        && state.getIntOr("active", -1) == -1 && !state.contains("special_operation")
+                        && storage.charge(key) == charge,
+                "an exhausted pump must only return the bucket and not start the guide recipe");
+
+        inventory.setItem(2, ItemStack.EMPTY);
+        inventory.setItem(0, new ItemStack(Items.BUCKET));
+        storage.setGeoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil", 1);
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).isEmpty() && state.contains("special_operation")
+                        && state.getIntOr("progress_max", 0) == 52
+                        && storage.geoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil") == 0,
+                "selection must reserve the last unit of oil and consume the bucket immediately");
+        for (int i = 0; i < 53; i++) {
+            storage.setCharge(key, charge);
+            Electric.tick(server);
+        }
+        helper.assertTrue("BUCKET_OF_OIL".equals(SlimefunItems.idOf(inventory.getItem(2)))
+                        && !state.contains("special_operation")
+                        && storage.geoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil") == 0,
+                "the pump must complete with the reserved oil even after supply reaches zero");
         helper.succeed();
     }
 
