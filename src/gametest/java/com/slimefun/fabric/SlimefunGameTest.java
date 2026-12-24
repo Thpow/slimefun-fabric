@@ -7436,6 +7436,86 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void cargoRoutesGeneratorInventories(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        var chestBlock = Blocks.CHEST.defaultBlockState();
+        var generatorBlock = Blocks.NOTE_BLOCK.defaultBlockState();
+        BlockPos chestPos = coreauditCargoTerminus(helper, center, Direction.WEST, 2,
+                chestBlock, "CARGO_NODE_INPUT");
+        BlockPos generatorPos = coreauditCargoTerminus(helper, center, Direction.EAST, 2,
+                generatorBlock, "CARGO_NODE_OUTPUT");
+        var chest = (Container) level.getBlockEntity(chestPos);
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+
+        for (String id : List.of("SOLAR_GENERATOR", "NUCLEAR_REACTOR")) {
+            String key = coreauditPlace(helper, generatorPos, id);
+            chest.setItem(0, new ItemStack(Items.LAVA_BUCKET));
+            route.run();
+            helper.assertTrue(chest.getItem(0).is(Items.LAVA_BUCKET)
+                    && new MachineContainer(storage, key).getItem(0).isEmpty(),
+                    "cargo must not insert directly into " + id);
+        }
+
+        String key = coreauditPlace(helper, generatorPos, "LAVA_GENERATOR");
+        var inventory = new MachineContainer(storage, key);
+        route.run();
+        boolean delivered = inventory.getItem(0).is(Items.LAVA_BUCKET) && chest.isEmpty();
+        storage.clearMachineState(key);
+        coreauditPlace(helper, generatorPos, "INFINITY_REACTOR");
+        chest.setItem(0, new ItemStack(Items.COAL));
+        route.run();
+        helper.assertTrue(chest.getItem(0).is(Items.COAL)
+                && inventory.getItem(0).isEmpty() && inventory.getItem(1).isEmpty(),
+                "the Infinity Reactor must reject unrelated cargo");
+        chest.setItem(0, SlimefunItems.stack("VOID_INGOT"));
+        route.run();
+        chest.setItem(0, SlimefunItems.stack("INFINITE_INGOT"));
+        route.run();
+        helper.assertTrue(chest.isEmpty()
+                && "INFINITE_INGOT".equals(SlimefunItems.idOf(inventory.getItem(0)))
+                && "VOID_INGOT".equals(SlimefunItems.idOf(inventory.getItem(1))),
+                "the Infinity Reactor must route each ingot to its dedicated input");
+        storage.clearMachineState(key);
+        chest.clearContent();
+        coreauditCargoTerminus(helper, center, Direction.WEST, 2, chestBlock, "CARGO_NODE_OUTPUT");
+        coreauditCargoTerminus(helper, center, Direction.EAST, 2, generatorBlock, "CARGO_NODE_INPUT");
+        coreauditCargoState(helper, center.east(2)).putString("filter_type", "blacklist");
+
+        for (String id : List.of("SOLAR_GENERATOR", "NUCLEAR_REACTOR", "INFINITY_REACTOR")) {
+            coreauditPlace(helper, generatorPos, id);
+            inventory.setItem(2, new ItemStack(Items.BUCKET));
+            route.run();
+            helper.assertTrue(chest.isEmpty() && inventory.getItem(2).is(Items.BUCKET),
+                    "cargo must not extract directly from " + id);
+        }
+
+        coreauditPlace(helper, generatorPos, "LAVA_GENERATOR");
+        inventory.setItem(0, new ItemStack(Items.LAVA_BUCKET));
+        inventory.setItem(2, new ItemStack(Items.BUCKET));
+        route.run();
+        boolean extracted = chest.getItem(0).is(Items.BUCKET) && inventory.getItem(2).isEmpty();
+        helper.assertTrue(delivered && extracted && inventory.getItem(0).is(Items.LAVA_BUCKET),
+                "cargo must deliver lava fuel and extract only the empty bucket: delivered="
+                        + delivered + ", extracted=" + extracted);
+
+        chest.clearContent();
+        coreauditPlace(helper, generatorPos, "RTG_2");
+        var state = storage.machineState(key);
+        var outputs = state.getListOrEmpty("out");
+        Electric.writeSlot(outputs, 8, SlimefunItems.stack("ISOTOPE_HELIUM_3"));
+        state.put("out", outputs);
+        route.run();
+        helper.assertTrue("ISOTOPE_HELIUM_3".equals(SlimefunItems.idOf(chest.getItem(0)))
+                && Electric.decodeStack(outputs.getCompoundOrEmpty(8)).isEmpty(),
+                "cargo must extract decay products from the final RTG output slot");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void coreauditCargoInsertStopsAfterFirstPartialMerge(GameTestHelper helper) {
         var level = helper.getLevel();
         var storage = SlimefunStorage.get(level.getServer());

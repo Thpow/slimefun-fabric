@@ -58,6 +58,39 @@ public final class CargoNet {
     private static final int CARGO_TICK = 10; // cargo-ticker-delay 0 -> every Slimefun tick
     private static int tickCounter = 0;
 
+    private enum GeneratorCargo {
+        NONE(0), FUEL(2), RTG(9), INFINITY(0);
+
+        final int outputSlots;
+
+        GeneratorCargo(int outputSlots) {
+            this.outputSlots = outputSlots;
+        }
+
+        static GeneratorCargo forGenerator(Electric.GenCfg generator) {
+            return switch (generator.kind()) {
+                case "BioGenerator", "CoalGenerator", "CombustionGenerator", "LavaGenerator",
+                        "MagnesiumGenerator", "ChippingGenerator", "CulinaryGenerator", "StardustReactor",
+                        "ElementalReactor", "QuirpScatterer" -> FUEL;
+                case "RTG1", "RTG2" -> RTG;
+                case "InfinityReactor" -> INFINITY;
+                default -> NONE;
+            };
+        }
+
+        ItemStack insert(CompoundTag state, String id, ItemStack stack) {
+            return switch (this) {
+                case FUEL, RTG -> Electric.insertIntoMachine(state, stack, MachineMenu.inputSlotsFor(id));
+                case INFINITY -> switch (Objects.toString(SlimefunItems.idOf(stack), "")) {
+                    case "INFINITE_INGOT" -> Electric.insertIntoMachineSlot(state, stack, 0);
+                    case "VOID_INGOT" -> Electric.insertIntoMachineSlot(state, stack, 1);
+                    default -> stack;
+                };
+                case NONE -> stack;
+            };
+        }
+    }
+
     private CargoNet() {}
 
     public static void register() {
@@ -332,8 +365,12 @@ public final class CargoNet {
         boolean srcIsPort = "CRAFTER_SMART_PORT".equals(attachedMachineId);
         // upstream cargo reads machine output slots as withdrawal sources — the
         // machine<>cargo loop is the factory automation backbone (ore doubling).
-        boolean srcIsMachine = attachedMachineId != null
-                && Electric.machine(attachedMachineId) != null;
+        var sourceGenerator = Electric.generator(attachedMachineId);
+        int generatorOutputs = sourceGenerator == null ? 0 : GeneratorCargo.forGenerator(sourceGenerator).outputSlots;
+        if (sourceGenerator != null && generatorOutputs == 0) {
+            return;
+        }
+        boolean srcIsMachine = generatorOutputs > 0 || Electric.machine(attachedMachineId) != null;
         String machineKey = level.dimension().identifier().toString() + ";" + attachedPos.getX()
                 + ";" + attachedPos.getY() + ";" + attachedPos.getZ();
         Container src = srcIsMachine ? null : containerAt(storage, level, attachedPos);
@@ -348,7 +385,8 @@ public final class CargoNet {
         if (srcIsMachine) {
             machineState = storage.machineState(machineKey);
             var outList = machineState.getListOrEmpty("out");
-            int limit = sourceKind == null ? outList.size()
+            int limit = generatorOutputs > 0 ? Math.min(outList.size(), generatorOutputs)
+                    : sourceKind == null ? outList.size()
                     : Math.min(outList.size(), MachineMenu.outputSlotsFor(attachedMachineId));
             for (int i = 0; i < limit; i++) {
                 ItemStack s = Electric.decodeStack(outList.getCompoundOrEmpty(i));
@@ -404,13 +442,21 @@ public final class CargoNet {
                 continue;
             }
             String attachedId = SlimefunBlocks.idAt(level, outPos);
+            var generator = Electric.generator(attachedId);
             if ("CRAFTER_SMART_PORT".equals(attachedId)) {
                 // Smart port input side: slots 0-35 with the per-item amount limit.
                 Container port = containerAt(storage, level, outPos);
                 if (port != null) {
                     moving = insertPort(storage, level, outPos, port, moving);
                 }
-            } else if (attachedId != null && Electric.machine(attachedId) != null) {
+            } else if (generator != null) {
+                GeneratorCargo cargo = GeneratorCargo.forGenerator(generator);
+                if (cargo != GeneratorCargo.NONE) {
+                    String key = Electric.posKey(level.dimension().identifier().toString(), outPos);
+                    moving = cargo.insert(storage.machineState(key), attachedId, moving);
+                    storage.touchMachines();
+                }
+            } else if (Electric.machine(attachedId) != null) {
                 // upstream cargo inserts into machine input slots directly
                 String mkey = level.dimension().identifier().toString() + ";" + outPos.getX()
                         + ";" + outPos.getY() + ";" + outPos.getZ();
@@ -442,8 +488,9 @@ public final class CargoNet {
                     Electric.writeSlot(outList, srcSlot, moving);
                     machineState.put("out", outList);
                 } else {
-                    int limit = MachineMenu.outputSlotsFor(attachedMachineId);
-                    if (sourceKind == null && !com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(attachedMachineId)) {
+                    int limit = generatorOutputs > 0 ? generatorOutputs : MachineMenu.outputSlotsFor(attachedMachineId);
+                    if (generatorOutputs == 0 && sourceKind == null
+                            && !com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(attachedMachineId)) {
                         limit = Math.max(6, limit);
                     }
                     back = Electric.insertIntoMachineList(machineState, "out", moving, limit);
