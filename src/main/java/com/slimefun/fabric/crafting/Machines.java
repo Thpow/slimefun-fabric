@@ -93,7 +93,11 @@ public final class Machines {
             Map.entry("NanobotCrafter", new String[] {"GRID", "NANOBOT_CRAFTER"}),
             Map.entry("Kitchen", new String[] {"GRID", "KITCHEN"}),
             Map.entry("ElementForge", new String[] {"GRID", "ELEMENT_FORGE"}),
-            Map.entry("AlchemicStation", new String[] {"GRID", "ALCHEMIC_STATION"}));
+            Map.entry("AlchemicStation", new String[] {"GRID", "ALCHEMIC_STATION"}),
+            Map.entry("WitherGolem", new String[] {"SPECIAL", "WITHER_GOLEM"}),
+            Map.entry("RefinedSmeltery", new String[] {"GRID", "REFINEDSMELTERY"}),
+            Map.entry("ManualMill", new String[] {"GRID", "MANUALMILL"}),
+            Map.entry("MetalForge", new String[] {"GRID", "METALFORGE"}));
 
     private static final Direction[] AXES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     private static final Direction[] AXES_SYMMETRIC = {Direction.NORTH, Direction.EAST};

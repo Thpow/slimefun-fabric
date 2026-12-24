@@ -107,11 +107,36 @@ public final class SpecialMachines {
             case "TableSaw" -> tableSaw(player, level, clicked);
             case "IndustrialMiner", "AdvancedIndustrialMiner" ->
                     CoreMiner.start(machine, player, level, clicked);
+            case "WitherGolem" -> witherGolem(player, level, clicked);
             default -> InteractionResult.PASS;
         };
     }
 
     /** Ore Washer: sifted ore in the dispenser above the cauldron -> random dust. */
+    /**
+     * DynaTech wither golem (upstream WitherGolem.java): clicking the middle
+     * polished blackstone consumes the pumpkin + both blackstone blocks and
+     * spawns a wither skeleton at the bottom block.
+     */
+    private static InteractionResult witherGolem(Player player, Level level, BlockPos clicked) {
+        if (!level.getBlockState(clicked.above()).is(net.minecraft.world.level.block.Blocks.CARVED_PUMPKIN)
+                || !level.getBlockState(clicked.below()).is(net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE)) {
+            return InteractionResult.FAIL;
+        }
+        level.removeBlock(clicked.above(), false);
+        level.removeBlock(clicked, false);
+        level.removeBlock(clicked.below(), false);
+        net.minecraft.world.entity.Entity golem =
+                net.minecraft.world.entity.EntityTypes.WITHER_SKELETON.create(
+                        level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        if (golem == null) {
+            return InteractionResult.FAIL;
+        }
+        golem.setPos(clicked.getX() + 0.5, clicked.getY() - 1, clicked.getZ() + 0.5);
+        level.addFreshEntity(golem);
+        return InteractionResult.FAIL;
+    }
+
     private static InteractionResult oreWasher(
             Machines.MachineDef machine, Player player, Level level, BlockPos clicked) {
         BlockPos dispPos = Machines.dispenserPos(machine.center(clicked), machine, level);

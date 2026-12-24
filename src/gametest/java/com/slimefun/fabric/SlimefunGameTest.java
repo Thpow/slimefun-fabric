@@ -8942,4 +8942,86 @@ public final class SlimefunGameTest {
         helper.assertTrue(dispenser.getItem(1).isEmpty(), "the powder should be consumed");
         helper.succeed();
     }
+
+    /**
+     * LiteXpansion metal forge: positional grid recipe (iridium plate) crafts
+     * through the dispenser multiblock.
+     */
+    @GameTest(maxTicks = 40)
+    public void zzzzMetalForgeCraftsIridiumPlate(GameTestHelper helper) {
+        // vertical wall: anvil/wall/anvil on top, iron/dispenser/iron middle,
+        // diamond block below center
+        helper.setBlock(new BlockPos(0, 3, 1), Blocks.ANVIL);
+        helper.setBlock(new BlockPos(1, 3, 1), Blocks.STONE_BRICK_WALL);
+        helper.setBlock(new BlockPos(2, 3, 1), Blocks.ANVIL);
+        helper.setBlock(new BlockPos(0, 2, 1), Blocks.IRON_BLOCK);
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.DISPENSER);
+        helper.setBlock(new BlockPos(2, 2, 1), Blocks.IRON_BLOCK);
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.DIAMOND_BLOCK);
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(new BlockPos(1, 2, 1), DispenserBlockEntity.class);
+        // IRIDIUM_PLATE: iridium/alloy/iridium, alloy/diamond/alloy, iridium/alloy/iridium
+        dispenser.setItem(0, SlimefunItems.stack("IRIDIUM"));
+        dispenser.setItem(1, SlimefunItems.stack("ADVANCED_ALLOY"));
+        dispenser.setItem(2, SlimefunItems.stack("IRIDIUM"));
+        dispenser.setItem(3, SlimefunItems.stack("ADVANCED_ALLOY"));
+        dispenser.setItem(4, new ItemStack(Items.DIAMOND));
+        dispenser.setItem(5, SlimefunItems.stack("ADVANCED_ALLOY"));
+        dispenser.setItem(6, SlimefunItems.stack("IRIDIUM"));
+        dispenser.setItem(7, SlimefunItems.stack("ADVANCED_ALLOY"));
+        dispenser.setItem(8, SlimefunItems.stack("IRIDIUM"));
+
+        // trigger DOWN: the clicked block is the wall directly above the dispenser
+        BlockPos absWall = helper.absolutePos(new BlockPos(1, 3, 1));
+        Machines.MachineDef forge = Machines.get("MetalForge");
+        helper.assertTrue(forge != null, "MetalForge machine should be registered");
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), forge.center(absWall), forge),
+                "the wall structure should be a MetalForge");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(forge, player, helper.getLevel(), absWall);
+
+        boolean crafted = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("IRIDIUM_PLATE".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                crafted = true;
+            }
+        }
+        helper.assertTrue(crafted, "an iridium plate should end up in the dispenser");
+        helper.succeed();
+    }
+
+    /** DynaTech wither golem multiblock consumes its structure and spawns the skeleton. */
+    @GameTest(maxTicks = 40)
+    public void zzzzWitherGolemSpawnsWitherSkeleton(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(1, 4, 1), Blocks.CARVED_PUMPKIN);
+        helper.setBlock(new BlockPos(1, 3, 1), Blocks.POLISHED_BLACKSTONE);
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.POLISHED_BLACKSTONE);
+
+        BlockPos absMid = helper.absolutePos(new BlockPos(1, 3, 1));
+        Machines.MachineDef golem = Machines.get("WitherGolem");
+        helper.assertTrue(golem != null, "WitherGolem machine should be registered");
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), golem.center(absMid), golem),
+                "the column should be a WitherGolem structure");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(golem, player, helper.getLevel(), absMid);
+
+        var level = helper.getLevel();
+        boolean spawned = !level.getEntities(
+                        net.minecraft.world.entity.EntityTypes.WITHER_SKELETON,
+                        new net.minecraft.world.phys.AABB(absMid).inflate(3),
+                        e -> true)
+                .isEmpty();
+        helper.assertTrue(spawned, "a wither skeleton should have spawned");
+        helper.assertTrue(
+                helper.getLevel().getBlockState(absMid).isAir(),
+                "the middle blackstone should be consumed");
+        helper.succeed();
+    }
 }

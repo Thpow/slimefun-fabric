@@ -1,7 +1,7 @@
 {
  "id": "litexpansion",
  "name": "LiteXpansion",
- "description": "LiteXpansion: IC2-style industrial addon. Manual Mill recipes map to Grind Stone, Metal Forge/Refined Smeltery recipes map to Enhanced Crafting Table/Smeltery. MFE/MFSU act as capacitors. Solar panels and fuel generators provide energy, and configured powered machines (including Macerator, Recycler, Mass Fabricator, Rubber Synthesizer, Converter, UU-Crafter, and Food Synthesizer) run through the shared EnergyNet. UU-Crafter recipes mirror the UU-Matter recipes. Deviations: generator fuel lists and machine recipes follow the imported pack data; upstream-specific menus and progress displays are not reproduced. Solar panels upstream-exact incl. nether=day/end=night dimension rules (gametest covers overworld rates only — nether/end dimension spawns are impractical in-test). Machine recipes upstream-extracted: macerator 28 recipes, converter 14 two-way metal/karat conversions, rubber synthesizer (oil bucket -> 8 rubber + bucket). Recycler (any item -> scrap deterministic 5s) and Mass Fabricator (10 scrap consumed per-progress -> uu-matter) upstream-verified custom logic. Deviation: machine time defaults to 10s where upstream uses AContainer defaults.",
+ "description": "LiteXpansion: IC2-style industrial addon. Manual Mill recipes map to Grind Stone, Metal Forge/Refined Smeltery recipes map to Enhanced Crafting Table/Smeltery. MFE/MFSU act as capacitors. Solar panels and fuel generators provide energy, and configured powered machines (including Macerator, Recycler, Mass Fabricator, Rubber Synthesizer, Converter, UU-Crafter, and Food Synthesizer) run through the shared EnergyNet. UU-Crafter recipes mirror the UU-Matter recipes. Deviations: generator fuel lists and machine recipes follow the imported pack data; upstream-specific menus and progress displays are not reproduced. Solar panels upstream-exact incl. nether=day/end=night dimension rules (gametest covers overworld rates only \u2014 nether/end dimension spawns are impractical in-test). Machine recipes upstream-extracted: macerator 28 recipes, converter 14 two-way metal/karat conversions, rubber synthesizer (oil bucket -> 8 rubber + bucket). Recycler (any item -> scrap deterministic 5s) and Mass Fabricator (10 scrap consumed per-progress -> uu-matter) upstream-verified custom logic. Deviation: machine time defaults to 10s where upstream uses AContainer defaults.",
  "items": {
   "ELECTRIC_CHESTPLATE": {
    "base": "LEATHER_CHESTPLATE",
@@ -5675,6 +5675,447 @@
     }
    ],
    "out": "STICKY_RESIN"
+  },
+  {
+   "type": "METALFORGE",
+   "out": "MIXED_METAL_INGOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REFINED_IRON",
+     "count": 1
+    },
+    {
+     "sf": "REFINED_IRON",
+     "count": 1
+    },
+    {
+     "sf": "REFINED_IRON",
+     "count": 1
+    },
+    {
+     "sf": "BRONZE_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "BRONZE_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "BRONZE_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    }
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "METALFORGE",
+   "out": "MACHINE_BLOCK",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "REFINED_IRON",
+     "count": 1
+    },
+    {
+     "sf": "REFINED_IRON",
+     "count": 1
+    },
+    {
+     "sf": "REFINED_IRON",
+     "count": 1
+    },
+    {
+     "sf": "REFINED_IRON",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "REFINED_IRON",
+     "count": 1
+    },
+    {
+     "sf": "REFINED_IRON",
+     "count": 1
+    },
+    {
+     "sf": "REFINED_IRON",
+     "count": 1
+    },
+    {
+     "sf": "REFINED_IRON",
+     "count": 1
+    }
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "METALFORGE",
+   "out": "ADVANCED_MACHINE_BLOCK",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "ADVANCED_ALLOY",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "CARBON_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "MACHINE_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "CARBON_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "CARBON_PLATE",
+     "count": 1
+    },
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "METALFORGE",
+   "out": "TIN_PLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "MANUALMILL",
+   "out": "TIN_ITEM_CASING",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "TIN_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "MANUALMILL",
+   "out": "UNINSULATED_TIN_CABLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "TIN_ITEM_CASING",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "MANUALMILL",
+   "out": "COPPER_PLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "MANUALMILL",
+   "out": "COPPER_ITEM_CASING",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "COPPER_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "MANUALMILL",
+   "out": "UNINSULATED_COPPER_CABLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "COPPER_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "METALFORGE",
+   "out": "GOLD_PLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "MANUALMILL",
+   "out": "GOLD_ITEM_CASING",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "GOLD_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "MANUALMILL",
+   "out": "UNINSULATED_GOLD_CABLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "GOLD_ITEM_CASING",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "METALFORGE",
+   "out": "IRON_PLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "MANUALMILL",
+   "out": "IRON_ITEM_CASING",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "IRON_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "METALFORGE",
+   "out": "DIAMOND_PLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "METALFORGE",
+   "out": "THORIUM_PLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "THORIUM",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "REFINEDSMELTERY",
+   "out": "REFINED_IRON",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "litex_machines"
+  },
+  {
+   "type": "METALFORGE",
+   "out": "IRIDIUM_PLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "IRIDIUM",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "IRIDIUM",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_ALLOY",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "IRIDIUM",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "IRIDIUM",
+     "count": 1
+    }
+   ],
+   "group": "litex_machines"
   }
  ],
  "researches": [
@@ -7271,6 +7712,50 @@
      ]
     }
    ]
+  }
+ },
+ "machines": {
+  "RefinedSmeltery": {
+   "grid": [
+    null,
+    "STONE_BRICK_WALL",
+    null,
+    "STONE_BRICKS",
+    "DISPENSER",
+    "STONE_BRICKS",
+    null,
+    null,
+    null
+   ],
+   "trigger": "DOWN"
+  },
+  "ManualMill": {
+   "grid": [
+    "ANVIL",
+    "STONE_BRICK_WALL",
+    "ANVIL",
+    "IRON_BLOCK",
+    "DISPENSER",
+    "IRON_BLOCK",
+    null,
+    "IRON_BLOCK",
+    null
+   ],
+   "trigger": "DOWN"
+  },
+  "MetalForge": {
+   "grid": [
+    "ANVIL",
+    "STONE_BRICK_WALL",
+    "ANVIL",
+    "IRON_BLOCK",
+    "DISPENSER",
+    "IRON_BLOCK",
+    null,
+    "DIAMOND_BLOCK",
+    null
+   ],
+   "trigger": "DOWN"
   }
  }
 }

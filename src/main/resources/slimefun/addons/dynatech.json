@@ -6794,5 +6794,21 @@
  "backpacks": {
   "DYNATECH_PICNIC_BASKET": 27,
   "DYNATECH_SOUL_BOUND_PICNIC_BASKET": 27
+ },
+ "machines": {
+  "WitherGolem": {
+   "grid": [
+    null,
+    "CARVED_PUMPKIN",
+    null,
+    null,
+    "POLISHED_BLACKSTONE",
+    null,
+    null,
+    "POLISHED_BLACKSTONE",
+    null
+   ],
+   "trigger": "SELF"
+  }
  }
 }
