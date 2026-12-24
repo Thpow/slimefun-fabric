@@ -33,6 +33,8 @@ public abstract class TinkerPunchMixin {
             Operation<Void> original) {
         var level = player.level();
         boolean hitBlock = action == ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK
+                && player.isWithinBlockInteractionRange(pos, 1.0)
+                && level.isLoaded(pos)
                 && !level.getBlockState(pos).isAir();
         original.call(gameMode, pos, action, direction, maxY, sequence);
         if (hitBlock && level.getBlockState(pos).isAir()) {
