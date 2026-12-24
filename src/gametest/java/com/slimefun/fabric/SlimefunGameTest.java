@@ -6,15 +6,26 @@ import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public final class SlimefunGameTest {
 
@@ -5795,6 +5806,123 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest(maxTicks = 340)
+    public void daxiActivationAndRefresh(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        Vec3 origin = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        player.teleportTo(origin.x, origin.y, origin.z);
+        AABB orbit = new AABB(origin, origin).inflate(5);
+
+        ItemStack daxis = SlimefunItems.stack("DAXI_ABSORPTION", 2);
+        useDaxi(player, daxis);
+        helper.assertTrue(daxis.getCount() == 1 && player.getAbsorptionAmount() == 20,
+                "first activation must consume one Daxi and grant 20 absorption points");
+        useDaxi(player, daxis);
+        helper.assertTrue(daxis.getCount() == 1, "duplicate activation must not consume another Daxi");
+        var zots = level.getEntitiesOfClass(Display.ItemDisplay.class, orbit,
+                display -> "ZOT_DOWN".equals(SlimefunItems.idOf(display.getSlot(0).get())));
+        helper.assertTrue(zots.size() == 4, "activation must spawn one orbit of four matching Zots");
+        Vec3 start = zots.getFirst().position();
+
+        Items.MILK_BUCKET.getDefaultInstance().finishUsingItem(level, player);
+        helper.assertTrue(!player.hasEffect(MobEffects.ABSORPTION), "milk must clear the current effect first");
+        helper.runAfterDelay(4, () -> {
+            helper.assertTrue(player.getAbsorptionAmount() == 20, "the removed Daxi must be reapplied");
+            helper.assertTrue(zots.getFirst().getY() > start.y
+                    && zots.getFirst().position().subtract(start).horizontalDistance() > 0.1,
+                    "the activation Zots must rise and orbit");
+            player.forceAddEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 0), null);
+        });
+        helper.runAfterDelay(8, () -> {
+            var effect = player.getEffect(MobEffects.ABSORPTION);
+            helper.assertTrue(effect != null && effect.getAmplifier() == 4,
+                    "a changed Daxi effect must return to its configured level");
+            player.setAbsorptionAmount(1);
+            int nextRefresh = 300 - level.getServer().getTickCount() % 300;
+            helper.runAfterDelay(nextRefresh + 2, () -> {
+                helper.assertTrue(player.getAbsorptionAmount() == 20,
+                        "recurring refresh must restore partially depleted absorption");
+            });
+        });
+        helper.runAfterDelay(112, () ->
+                helper.assertTrue(zots.stream().allMatch(Entity::isRemoved),
+                        "the activation Zots must be discarded at the end of the animation"));
+        helper.runAfterDelay(315, () -> {
+            level.getServer().getPlayerList().remove(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 55)
+    public void daxiDeathProtectionRequiresFourDistinctPlates(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var repeated = helper.makeMockServerPlayerInLevel();
+        var distinct = helper.makeMockServerPlayerInLevel();
+        for (var player : List.of(repeated, distinct)) {
+            player.setGameMode(GameType.SURVIVAL);
+            forceClientLoaded(player);
+            Researches.unlockAll(player);
+            Vec3 pos = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+            player.teleportTo(pos.x, pos.y, pos.z);
+            useDaxi(player, SlimefunItems.stack("DAXI_STRENGTH"));
+            helper.assertTrue(player.hasEffect(MobEffects.STRENGTH), "the Daxi must be active before death");
+        }
+
+        var slots = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+        var pieces = List.of("HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS");
+        var plates = List.of("ABSORPTION", "FORTITUDE", "REGENERATION", "SATURATION");
+        for (int i = 0; i < slots.size(); i++) {
+            repeated.setItemSlot(slots.get(i), daxiArmour(pieces.get(i), "ABSORPTION"));
+            distinct.setItemSlot(slots.get(i), daxiArmour(pieces.get(i), plates.get(i)));
+        }
+
+        helper.runAfterDelay(TinkerTraits.TICK_RATE + 1, () -> {
+            distinct.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+            for (var player : List.of(repeated, distinct)) {
+                AABB drops = player.getBoundingBox().inflate(3);
+                int dropsBefore = daxiRefundDrops(helper, drops);
+                player.hurtServer(level, player.damageSources().genericKill(), Float.MAX_VALUE);
+                helper.assertTrue(!player.isAlive(), "the damage must kill the player");
+                boolean protectedByTinker = player == distinct;
+                var players = level.getServer().getPlayerList();
+                var respawned = players.respawn(player, false, Entity.RemovalReason.KILLED);
+                int refund = daxiRefundDrops(helper, drops) - dropsBefore;
+                for (int i = 0; i < respawned.getInventory().getContainerSize(); i++) {
+                    var stack = respawned.getInventory().getItem(i);
+                    if ("STABLEBLOCK".equals(SlimefunItems.idOf(stack))) {
+                        refund += stack.getCount();
+                    }
+                }
+                helper.assertTrue(refund == (protectedByTinker ? 0 : 8),
+                        "only unprotected death may refund the Daxi, got " + refund);
+                helper.assertTrue(respawned.hasEffect(MobEffects.STRENGTH) == protectedByTinker,
+                        "only four distinct Daxi plates may preserve effects through death and respawn");
+                players.remove(respawned);
+            }
+            helper.succeed();
+        });
+    }
+
+    private static int daxiRefundDrops(GameTestHelper helper, AABB area) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, area,
+                entity -> "STABLEBLOCK".equals(SlimefunItems.idOf(entity.getItem())))
+                .stream().mapToInt(entity -> entity.getItem().getCount()).sum();
+    }
+
+    private static ItemStack daxiArmour(String piece, String plate) {
+        return TinkerTools.buildArmour(SlimefunItems.stack("PART_PLATES_" + piece + "DAXI_" + plate),
+                SlimefunItems.stack("PART_GAMBESON_STRING"), SlimefunItems.stack("PART_LINKS_IRON"));
+    }
+
+    private static void useDaxi(ServerPlayer player, ItemStack stack) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        UseItemCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND);
+    }
 
     /** Transcendence container machines: annihilator condenses opposite quirps,
      *  cycler rotates quirp spin, stabilizer upgrades unstable ingots. All 8t upstream. */

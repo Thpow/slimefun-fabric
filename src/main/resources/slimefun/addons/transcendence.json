@@ -1,7 +1,7 @@
 {
  "id": "transcendence",
  "name": "TranscEndence",
- "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). Machine processing, per-unit charge handling, oscillator probabilities, and the Zot Overloader inventory interface are exposed by TranscendenceMachines but require integrator wiring. Overloader/polarizer config values use the upstream defaults; the source plugin's custom dimension is represented by vanilla The End. Port note: quirp oscillator/zot overloader/cycler/annihilator/stabilizer activated upstream-verified (End-only generation, 1:1/16:1 spin costs, 1000-charge zot upgrade); polarizer sits in machine input rather than a dedicated slot (menu-less deviation); oscillator energy averaged per-tick.",
+ "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). Machine processing, per-unit charge handling, oscillator probabilities, and the Zot Overloader inventory interface are exposed by TranscendenceMachines but require integrator wiring. Overloader/polarizer config values use the upstream defaults; the source plugin's custom dimension is represented by vanilla The End. Port note: quirp oscillator/zot overloader/cycler/annihilator/stabilizer activated upstream-verified (End-only generation, 1:1/16:1 spin costs, 1000-charge zot upgrade); polarizer sits in machine input rather than a dedicated slot (menu-less deviation); oscillator energy averaged per-tick. Daxi effects refresh when effects change and every 15 seconds; four distinct SlimeTinker Daxi plates protect them on death. The activation animation uses non-interactive item displays instead of armor stands.",
  "items": {
   "TE_INFO": {
    "base": "WRITTEN_BOOK",
