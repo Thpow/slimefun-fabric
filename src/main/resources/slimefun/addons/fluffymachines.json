@@ -4498,6 +4498,12 @@
       "CARBONADO_PORTABLE_CHARGER": {
         "capacity": 65526
       }
+    },
+    "generators": {
+      "GENERATOR_CORE": {
+        "kind": "buffer",
+        "capacity": 64
+      }
     }
   }
 }

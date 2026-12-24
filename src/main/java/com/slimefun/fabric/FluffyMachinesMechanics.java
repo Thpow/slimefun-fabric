@@ -64,10 +64,8 @@ import net.minecraft.world.phys.BlockHitResult;
  *
  * <p>Crank Generator: right-clicking a lever mounted on a Generator Core (or
  * the core itself, a port convenience) cranks 16 J into the core's 64 J
- * buffer (upstream CrankGenerator RATE=16 / CAPACITY=64); each Slimefun tick
- * the buffer drains into the EnergyNet's capacitors using the
- * regulator-required, 200-block-bounded net traversal from
- * {@code ExtraToolsMechanics.networkCapacitors}.
+ * buffer (upstream CrankGenerator RATE=16 / CAPACITY=64); the EnergyNet draws
+ * that buffer because the core is an energy provider.
  *
  * <p>Foundry: upstream multiblock structure check (netherite pillars, glass,
  * cauldron around the SUPERHEATED_FURNACE); first click registers, click
@@ -805,112 +803,6 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         return InteractionResult.FAIL;
     }
 
-    /** Drain generator-core buffers into net capacitors (Slimefun tick). */
-    private static void drainCrankCores(MinecraftServer server) {
-        SlimefunStorage storage = SlimefunStorage.get(server);
-        Map<String, String> blocks = storage.blockMap();
-        for (String key0 : storage.keysWithId("GENERATOR_CORE")) {
-                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key0)) continue;
-            Map.Entry<String, String> entry = Map.entry(key0, "GENERATOR_CORE");
-            int buffered = storage.charge(entry.getKey());
-            if (buffered <= 0) {
-                continue;
-            }
-            List<String> capacitors = networkCapacitors(blocks, entry.getKey());
-            int remaining = buffered;
-            for (String cap : capacitors) {
-                int capMax = capacitorCapacity(blocks.get(cap));
-                int charge = storage.charge(cap);
-                int move = Math.min(Math.min(remaining, charge < capMax ? capMax - charge : 0), remaining);
-                if (move > 0) {
-                    storage.setCharge(cap, charge + move);
-                    remaining -= move;
-                }
-                if (remaining == 0) {
-                    break;
-                }
-            }
-            if (remaining != buffered) {
-                storage.setCharge(entry.getKey(), remaining);
-            }
-        }
-    }
-
-    private static int capacitorCapacity(String id) {
-        JsonObject electric = SlimefunData.electric;
-        if (electric == null || !electric.has("capacitors")) {
-            return 0;
-        }
-        var cap = electric.getAsJsonObject("capacitors").get(id);
-        return cap != null ? cap.getAsInt() : 0;
-    }
-
-    /**
-     * ExtraToolsMechanics.networkCapacitors with GENERATOR_CORE/CRANK_GENERATOR
-     * treated as electrical members (upstream marks the core an
-     * EnergyNetProvider). Six-directional, bounded to 200 tracked blocks,
-     * requires an ENERGY_REGULATOR.
-     */
-    private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
-        // lazy electrical classification during BFS — never prescan the full map
-        java.util.function.Predicate<String> electrical = id -> id != null
-                && (Electric.isElectric(id) || "GENERATOR_CORE".equals(id) || "CRANK_GENERATOR".equals(id));
-        Set<String> capacitorIds = capacitorIds();
-        Set<String> seen = new HashSet<>();
-        ArrayDeque<String> queue = new ArrayDeque<>();
-        queue.add(start);
-        seen.add(start);
-        Set<String> capacitors = new HashSet<>();
-        boolean hasRegulator = false;
-
-        while (!queue.isEmpty() && seen.size() <= MAX_NETWORK_SIZE) {
-            String current = queue.removeFirst();
-            String id = blocks.get(current);
-            if ("ENERGY_REGULATOR".equals(id)) {
-                hasRegulator = true;
-            }
-            if (capacitorIds.contains(id)) {
-                capacitors.add(current);
-            }
-            for (String neighbor : neighbors(current)) {
-                if (electrical.test(blocks.get(neighbor)) && seen.add(neighbor)) {
-                    queue.addLast(neighbor);
-                }
-            }
-        }
-        if (!hasRegulator || seen.size() > MAX_NETWORK_SIZE) {
-            return List.of();
-        }
-        return new ArrayList<>(capacitors);
-    }
-
-    private static Set<String> capacitorIds() {
-        JsonObject electric = SlimefunData.electric;
-        if (electric == null || !electric.has("capacitors")) {
-            return Set.of();
-        }
-        return electric.getAsJsonObject("capacitors").keySet();
-    }
-
-    private static String[] neighbors(String key) {
-        int separator = key.indexOf(';');
-        String dimension = key.substring(0, separator);
-        String[] coordinates = key.substring(separator + 1).split(";");
-        int x = Integer.parseInt(coordinates[0]);
-        int y = Integer.parseInt(coordinates[1]);
-        int z = Integer.parseInt(coordinates[2]);
-        int[][] offsets = {
-            {1, 0, 0}, {-1, 0, 0}, {0, 1, 0},
-            {0, -1, 0}, {0, 0, 1}, {0, 0, -1}
-        };
-        String[] result = new String[offsets.length];
-        for (int i = 0; i < offsets.length; i++) {
-            result[i] = dimension + ";" + (x + offsets[i][0])
-                    + ";" + (y + offsets[i][1]) + ";" + (z + offsets[i][2]);
-        }
-        return result;
-    }
-
     // ---------------- foundry ----------------
 
     private static InteractionResult foundryInteract(
@@ -1495,7 +1387,6 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         int tick = server.getTickCount();
         FluffyMachinesFireproofRune.tick(server);
         if (tick % Electric.TICK_INTERVAL == 0) {
-            drainCrankCores(server);
             tickEnderNodes(server);
         }
         Set<UUID> online = new HashSet<>();

@@ -109,7 +109,6 @@ public final class NetworksMechanics implements ModInitializer {
     public static final int DEFAULT_MAX_NODES = 2_000;
     public static final int MIN_MAX_NODES = 10;
     public static final int MAX_MAX_NODES = 5_000;
-    private static final int ELECTRIC_SCAN_CAP = 200;
     private static final String DEBUG_KEY = "network_debugging";
     private static final String RAKE_USES_KEY = "networks:rake_uses";
     private static int maxNodes = DEFAULT_MAX_NODES;
@@ -636,7 +635,6 @@ public final class NetworksMechanics implements ModInitializer {
                 continue;
             }
             if (CAPACITY.containsKey(id)) {
-                charge(storage, level, blocks, pos, e.getKey(), CAPACITY.get(id));
                 continue;
             }
             Scan scan = scanNetwork(blocks, dimensionOf(e.getKey()), pos);
@@ -659,35 +657,6 @@ public final class NetworksMechanics implements ModInitializer {
                 case "NTW_GRID", "NTW_CRAFTING_GRID" -> drainGridInput(storage, level, e.getKey(), scan);
                 default -> {
                 }
-            }
-        }
-    }
-
-    // NetworkPowerNode is a consumer, not a shared electric storage block. Draw
-    // from the buffered electric network without making its charge reversible.
-    private static void charge(SlimefunStorage storage, ServerLevel level, Map<String, String> blocks,
-            BlockPos pos, String key, int capacity) {
-        int stored = storage.charge(key);
-        if (stored >= capacity) return;
-        var queue = new ArrayDeque<BlockPos>();
-        var seen = new HashSet<BlockPos>();
-        queue.add(pos);
-        while (!queue.isEmpty() && seen.size() < ELECTRIC_SCAN_CAP) {
-            BlockPos current = queue.removeFirst();
-            for (Direction face : Direction.values()) {
-                BlockPos next = current.relative(face);
-                String source = blockKey(level, next);
-                String id = blocks.get(source);
-                if (id == null || !Electric.isElectric(id) || !level.isLoaded(next) || !seen.add(next)) continue;
-                queue.add(next);
-                if (!SlimefunData.electric.getAsJsonObject("capacitors").has(id)) continue;
-                int available = storage.charge(source);
-                int take = Math.min(capacity - stored, available);
-                if (take <= 0) continue;
-                storage.setCharge(source, available - take);
-                stored += take;
-                storage.setCharge(key, stored);
-                if (stored == capacity) return;
             }
         }
     }

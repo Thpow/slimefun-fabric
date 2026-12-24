@@ -365,106 +365,6 @@ public final class WarfareMachines implements ModInitializer {
         return pool;
     }
 
-    private static void tickAllIonExchangeSeparators(MinecraftServer server) {
-        SlimefunStorage storage = SlimefunStorage.get(server);
-        Map<String, String> blocks = storage.blockMap();
-        if (blocks.isEmpty()) {
-            return;
-        }
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            if (!"ION_EXCHANGE_SEPARATOR".equals(entry.getValue())) {
-                continue;
-            }
-            String key = entry.getKey();
-            if (SlimefunCommands.tickSkipped(key) || Addons.disabled("ION_EXCHANGE_SEPARATOR")) {
-                continue;
-            }
-            ServerLevel level = levelForKey(server, key);
-            if (level == null || !level.isLoaded(Electric.blockPos(key))) {
-                continue;
-            }
-            List<String> capacitors = networkCapacitors(blocks, key);
-            if (capacitors.isEmpty()) {
-                continue;
-            }
-            int available = 0;
-            for (String cap : capacitors) {
-                available += storage.charge(cap);
-            }
-            CompoundTag state = storage.machineState(key);
-            if (available < ION_ENERGY_PER_TICK) {
-                state.putBoolean("powered", false);
-                continue;
-            }
-            if (tickIonExchangeSeparator(storage, state, level.getRandom())) {
-                drainCapacitors(storage, capacitors, ION_ENERGY_PER_TICK);
-                state.putBoolean("powered", true);
-            }
-        }
-    }
-
-    private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
-        JsonObject electric = SlimefunData.electric;
-        Set<String> capacitorIds = electric != null && electric.has("capacitors")
-                ? electric.getAsJsonObject("capacitors").keySet()
-                : Set.of();
-        ArrayDeque<String> queue = new ArrayDeque<>();
-        Set<String> seen = new HashSet<>();
-        List<String> capacitors = new ArrayList<>();
-        queue.add(start);
-        seen.add(start);
-        boolean hasRegulator = false;
-
-        while (!queue.isEmpty() && seen.size() <= MAX_NETWORK_SIZE) {
-            String cur = queue.removeFirst();
-            String id = blocks.get(cur);
-            if ("ENERGY_REGULATOR".equals(id)) {
-                hasRegulator = true;
-            }
-            if (capacitorIds.contains(id)) {
-                capacitors.add(cur);
-            }
-            for (String neighbor : neighbors(cur)) {
-                String nid = blocks.get(neighbor);
-                if (nid != null && Electric.isElectric(nid) && seen.add(neighbor)) {
-                    queue.addLast(neighbor);
-                }
-            }
-        }
-        return hasRegulator && seen.size() <= MAX_NETWORK_SIZE ? capacitors : List.of();
-    }
-
-    private static void drainCapacitors(SlimefunStorage storage, List<String> capacitors, int amount) {
-        int remaining = amount;
-        for (String cap : capacitors) {
-            if (remaining <= 0) {
-                break;
-            }
-            int stored = storage.charge(cap);
-            int take = Math.min(stored, remaining);
-            if (take > 0) {
-                storage.setCharge(cap, stored - take);
-                remaining -= take;
-            }
-        }
-    }
-
-    private static String[] neighbors(String key) {
-        int s = key.indexOf(';');
-        String dim = key.substring(0, s);
-        String[] p = key.substring(s + 1).split(";");
-        int x = Integer.parseInt(p[0]);
-        int y = Integer.parseInt(p[1]);
-        int z = Integer.parseInt(p[2]);
-        int[][] offsets = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-        String[] out = new String[offsets.length];
-        for (int i = 0; i < offsets.length; i++) {
-            out[i] = Electric.posKey(dim,
-                    new BlockPos(x + offsets[i][0], y + offsets[i][1], z + offsets[i][2]));
-        }
-        return out;
-    }
-
     private static void pushOutput(CompoundTag state, ItemStack stack) {
         ListTag out = state.getListOrEmpty("out");
         for (int i = 0; i < 6; i++) {
@@ -643,9 +543,6 @@ public final class WarfareMachines implements ModInitializer {
                     action.run();
                 }
             }
-        }
-        if (now % Electric.TICK_INTERVAL == 0) {
-            tickAllIonExchangeSeparators(server);
         }
     }
 }

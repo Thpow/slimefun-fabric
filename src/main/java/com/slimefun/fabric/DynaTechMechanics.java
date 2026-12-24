@@ -89,9 +89,8 @@ import net.minecraft.world.phys.Vec3;
  * </ul>
  *
  * <p>Per-item state is kept in visible lore; per-block state lives in
- * {@link SlimefunStorage#machineState}. Energy is drawn from the machine's
- * own EnergyNet capacitor pool (bounded BFS, regulator required) exactly like
- * ExtraToolsMechanics.
+ * {@link SlimefunStorage#machineState}. Energy is spent from the machine's
+ * own buffer, which the EnergyNet fills.
  */
 public final class DynaTechMechanics implements ModInitializer {
 
@@ -164,7 +163,6 @@ public final class DynaTechMechanics implements ModInitializer {
             String location, long expiresTick) {}
 
     private static final List<PendingBind> PENDING_BINDS = new ArrayList<>();
-    private static final int MAX_NETWORK_SIZE = 200;
 
     private record PicnicFood(int nutrition, float saturation) {}
 
@@ -848,7 +846,7 @@ public final class DynaTechMechanics implements ModInitializer {
      */
     private static void tickWeather(SlimefunStorage storage, Map<String, String> blocks,
             String key, ServerLevel level, BlockPos pos, CompoundTag state) {
-        if (!drain(storage, blocks, key, energy(WEATHER_CONTROLLER, 32))) {
+        if (!drain(storage, key, energy(WEATHER_CONTROLLER, 32))) {
             state.putBoolean("powered", false);
             return;
         }
@@ -894,7 +892,7 @@ public final class DynaTechMechanics implements ModInitializer {
     private static void tickBubble(MinecraftServer server, SlimefunStorage storage,
             Map<String, String> blocks, String key, ServerLevel level, BlockPos pos,
             CompoundTag state) {
-        if (!drain(storage, blocks, key, energy(ANTIGRAVITY_BUBBLE, 128))) {
+        if (!drain(storage, key, energy(ANTIGRAVITY_BUBBLE, 128))) {
             state.putBoolean("powered", false);
             // Upstream keeps granted flight until the machine can tick again.
             return;
@@ -941,7 +939,7 @@ public final class DynaTechMechanics implements ModInitializer {
     private static void tickSprinkler(MinecraftServer server, SlimefunStorage storage,
             Map<String, String> blocks, String key, ServerLevel level, BlockPos pos,
             CompoundTag state) {
-        if (!drain(storage, blocks, key, energy(POTION_SPRINKLER, 32))) {
+        if (!drain(storage, key, energy(POTION_SPRINKLER, 32))) {
             state.putBoolean("powered", false);
             return;
         }
@@ -1004,7 +1002,7 @@ public final class DynaTechMechanics implements ModInitializer {
      */
     private static void tickBarbedWire(SlimefunStorage storage, Map<String, String> blocks,
             String key, ServerLevel level, BlockPos pos, CompoundTag state) {
-        if (!drain(storage, blocks, key, energy(BARBED_WIRE, 16))) {
+        if (!drain(storage, key, energy(BARBED_WIRE, 16))) {
             state.putBoolean("powered", false);
             return;
         }
@@ -1050,7 +1048,7 @@ public final class DynaTechMechanics implements ModInitializer {
                 if (!Gadgets.addCharge(item, energy) || Gadgets.charge(item) <= before) {
                     continue;
                 }
-                if (!drain(storage, blocks, key, energy)) {
+                if (!drain(storage, key, energy)) {
                     // Undo the free charge when the net cannot pay for it.
                     Gadgets.setCharge(item, before, Float.MAX_VALUE);
                     return;
@@ -1093,7 +1091,7 @@ public final class DynaTechMechanics implements ModInitializer {
             state.putInt("progress", 0);
         }
 
-        if (!drain(storage, blocks, key, energy(BANDAID_MANAGER, 48))) {
+        if (!drain(storage, key, energy(BANDAID_MANAGER, 48))) {
             state.putBoolean("powered", false);
             return;
         }
@@ -1186,8 +1184,7 @@ public final class DynaTechMechanics implements ModInitializer {
     /**
      * Upstream WirelessEnergyPoint.getGeneratedOutput: each tick it pulls up
      * to 1024 J from its bound Wireless Energy Bank into its own buffer. The
-     * point is itself a capacitor in the port's net, so its stored charge
-     * pools into its local network.
+     * point is an energy provider, so the EnergyNet draws that buffer.
      */
     private static void tickWirelessPoint(SlimefunStorage storage, Map<String, String> blocks,
             String key, ServerLevel level, CompoundTag state, boolean tesseract) {
@@ -1251,8 +1248,8 @@ public final class DynaTechMechanics implements ModInitializer {
                 continue;
             }
             // Upstream: both ends pay the per-stack energy cost.
-            if (!drain(storage, blocks, key, WIRELESS_ITEM_COST)
-                    || !drain(storage, blocks, link, WIRELESS_ITEM_COST)) {
+            if (!drain(storage, key, WIRELESS_ITEM_COST)
+                    || !drain(storage, link, WIRELESS_ITEM_COST)) {
                 break;
             }
             inInv.set(i, new CompoundTag());
@@ -1340,76 +1337,9 @@ public final class DynaTechMechanics implements ModInitializer {
         return cfg != null ? cfg.energy() : fallback;
     }
 
-    /** Drains {@code amount} from the capacitor pool of pos's net. */
-    private static boolean drain(SlimefunStorage storage, Map<String, String> blocks,
-            String pos, int amount) {
-        if (amount <= 0) {
-            return true;
-        }
-        List<String> capacitors = networkCapacitors(blocks, pos);
-        int available = 0;
-        for (String cap : capacitors) {
-            available += storage.charge(cap);
-            if (available >= amount) {
-                break;
-            }
-        }
-        if (available < amount) {
-            return false;
-        }
-        int remaining = amount;
-        for (String cap : capacitors) {
-            int charge = storage.charge(cap);
-            int used = Math.min(charge, remaining);
-            if (used > 0) {
-                storage.setCharge(cap, charge - used);
-                remaining -= used;
-            }
-            if (remaining == 0) {
-                break;
-            }
-        }
-        return true;
-    }
-
-    /** Same bounded six-directional net walk as ExtraToolsMechanics. */
-    private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
-        // lazy electrical classification during BFS — never prescan the full map
-        Set<String> capacitorIds = SlimefunData.electric.getAsJsonObject("capacitors").keySet();
-        Set<String> seen = new HashSet<>();
-        List<String> result = new ArrayList<>();
-        Deque<String> queue = new ArrayDeque<>(List.of(start));
-        seen.add(start);
-        boolean hasRegulator = false;
-        while (!queue.isEmpty() && seen.size() <= MAX_NETWORK_SIZE) {
-            String current = queue.removeFirst();
-            String id = blocks.get(current);
-            if ("ENERGY_REGULATOR".equals(id)) {
-                hasRegulator = true;
-            }
-            if (capacitorIds.contains(id)) {
-                result.add(current);
-            }
-            for (String neighbor : neighbors(current)) {
-                if (Electric.isElectric(blocks.get(neighbor)) && seen.add(neighbor)) {
-                    queue.addLast(neighbor);
-                }
-            }
-        }
-        return hasRegulator && seen.size() <= MAX_NETWORK_SIZE ? result : List.of();
-    }
-
-    private static String[] neighbors(String key) {
-        int s = key.indexOf(';');
-        String dim = key.substring(0, s);
-        String[] p = key.substring(s + 1).split(";");
-        int x = Integer.parseInt(p[0]), y = Integer.parseInt(p[1]), z = Integer.parseInt(p[2]);
-        String[] out = new String[6];
-        int[][] d = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-        for (int i = 0; i < 6; i++) {
-            out[i] = Electric.posKey(dim, new BlockPos(x + d[i][0], y + d[i][1], z + d[i][2]));
-        }
-        return out;
+    /** Spends {@code amount} from the buffer the EnergyNet fills at {@code pos}. */
+    private static boolean drain(SlimefunStorage storage, String pos, int amount) {
+        return InfinityQuarryMechanics.consumeEnergy(storage, pos, amount);
     }
 
     private static ServerLevel levelFor(MinecraftServer server, String key) {

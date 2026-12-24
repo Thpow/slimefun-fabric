@@ -372,7 +372,7 @@ public final class InfinityMobSimMechanics implements ModInitializer {
 
         // upstream: energy consumed every slimefun tick; no charge = no work
         int cost = card.tier().energy + CHAMBER_ENERGY;
-        if (!InfinityQuarryMechanics.consumeEnergy(storage, blocks, key, cost)) {
+        if (!InfinityQuarryMechanics.consumeEnergy(storage, key, cost)) {
             return;
         }
 

@@ -179,10 +179,8 @@ public final class MachineSpecials {
             case "SpaceSuitUpgrader" -> runUpstreamTimed(state, 5, cfg.speed(), () -> suitUpgrade(state));
             case "AtmosphericHarvester" -> harvestAtmosphere(pos, state, level.getRandom());
             case "OxygenFiller" -> oxygenFill(storage, level, pos, state, cfg.speed());
-            // SlimefunWarfare IonExchangeSeparator: consumes monazite, outputs one
-            // weighted-random rare-earth ingot. Upstream Operation.getTotalTicks() = 60*5*2
-            // = 600 slimefun ticks (5 minutes); addProgress(1) per tick.
-            case "IonExchangeSeparator" -> runTimedTicks(state, 600, () -> ionSeparate(state));
+            case "IonExchangeSeparator" -> com.slimefun.fabric.WarfareMachines
+                    .tickIonExchangeSeparator(storage, state, level.getRandom());
             case "SingularityConstructor" -> singularityConstruct(state, id);
             // InfinityExpansion MaterialGenerator.process: every slimefun tick pushes
             // speed items of the material into the output when they fit (energy cost
@@ -2297,14 +2295,6 @@ public final class MachineSpecials {
             }
         }
         return room >= stack.getCount();
-    }
-
-    private static boolean ionSeparate(CompoundTag state) {
-        if (!takeOneOf(state, "MONAZITE")) return false;
-        String[] results = {"HOLMIUM_INGOT", "ERBIUM_INGOT", "YTTERBIUM_INGOT"};
-        String pick = results[new java.util.Random().nextInt(results.length)];
-        give(state, com.slimefun.fabric.SlimefunItems.stack(pick));
-        return true;
     }
 
     // InfinityExpansion SingularityConstructor / InfinityConstructor (upstream-verified):
