@@ -20,10 +20,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
 
 /**
@@ -223,6 +227,17 @@ public final class SlimefunItems {
         return Addons.disabled(sfId) || SlimefunStorage.get(server).isBanned(sfId);
     }
 
+    private static void setWeaponAttributes(ItemStack stack, double damage) {
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder()
+                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(
+                        Identifier.withDefaultNamespace("base_attack_damage"), damage,
+                        AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED, new AttributeModifier(
+                        Identifier.withDefaultNamespace("base_attack_speed"), -2.4,
+                        AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .build());
+    }
+
     public static ItemStack stack(String id) {
         return stack(id, 1);
     }
@@ -236,6 +251,12 @@ public final class SlimefunItems {
         ItemStack stack = new ItemStack(def.base(), count);
         if ("PAXEL".equals(id)) {
             FluffyMachinesTools.configurePaxel(stack);
+        }
+        switch (id) {
+            case "BATTLE_AXE" -> setWeaponAttributes(stack, 8);
+            case "OSMIUM_SWORD" -> setWeaponAttributes(stack, 9);
+            case "ENERGY_BLADE" -> setWeaponAttributes(stack, 13);
+            default -> {}
         }
         stack.set(DataComponents.CUSTOM_NAME, def.name());
         if (!def.lore().isEmpty()) {
