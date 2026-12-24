@@ -544,6 +544,37 @@ public final class GalactifunSpace {
     private static final java.util.Queue<PendingFlood> PENDING_FLOODS =
             new java.util.concurrent.ConcurrentLinkedQueue<>();
 
+    /** Deferred titan laserite vein placements — see PendingFlood for why. */
+    private record PendingVein(String dim, java.util.List<net.minecraft.core.BlockPos> positions) {}
+
+    private static final java.util.Queue<PendingVein> PENDING_VEINS =
+            new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    private static void drainPendingVeins(net.minecraft.server.MinecraftServer server) {
+        int budget = 4;
+        PendingVein v;
+        while (budget-- > 0 && (v = PENDING_VEINS.poll()) != null) {
+            var level = server.getLevel(net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.DIMENSION,
+                    net.minecraft.resources.Identifier.parse(v.dim())));
+            if (level == null) {
+                continue;
+            }
+            for (net.minecraft.core.BlockPos pos : v.positions()) {
+                if (!level.hasChunkAt(pos)) {
+                    continue;
+                }
+                var bs = level.getBlockState(pos);
+                if (bs.is(net.minecraft.world.level.block.Blocks.STONE)
+                        || bs.is(net.minecraft.world.level.block.Blocks.COAL_ORE)) {
+                    level.setBlock(pos, net.minecraft.world.level.block.Blocks.REDSTONE_ORE.defaultBlockState(), 3);
+                    SlimefunStorage.get(server).putBlock(v.dim(),
+                            pos.getX(), pos.getY(), pos.getZ(), "GF_LASERITE_ORE");
+                }
+            }
+        }
+    }
+
     private static void drainPendingFloods(net.minecraft.server.MinecraftServer server) {
         int budget = 2;
         PendingFlood f;
@@ -994,29 +1025,26 @@ public final class GalactifunSpace {
             if (level.getRandom().nextInt(100) >= 50) {
                 return;
             }
+            // positions are computed now but placed deferred — level.getBlockState
+            // inside CHUNK_GENERATE reenters chunk loading at chunk edges and
+            // deadlocks generation (same class as the venus lava freeze)
             int x = (chunk.getPos().x() << 4) + level.getRandom().nextInt(16);
             int z = (chunk.getPos().z() << 4) + level.getRandom().nextInt(16);
             int y = 1 + level.getRandom().nextInt(40);
             int size = 2 + level.getRandom().nextInt(5);
-            int placed = 0;
-            for (int i = 0; i < size * 4 && placed < size; i++) {
-                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(
+            java.util.List<net.minecraft.core.BlockPos> vein = new java.util.ArrayList<>();
+            for (int i = 0; i < size * 4 && vein.size() < size; i++) {
+                vein.add(new net.minecraft.core.BlockPos(
                         x + level.getRandom().nextInt(4) - 2,
                         Math.max(1, Math.min(40, y + level.getRandom().nextInt(4) - 2)),
-                        z + level.getRandom().nextInt(4) - 2);
-                var bs = level.getBlockState(pos);
-                if (bs.is(net.minecraft.world.level.block.Blocks.STONE)
-                        || bs.is(net.minecraft.world.level.block.Blocks.COAL_ORE)) {
-                    level.setBlock(pos, net.minecraft.world.level.block.Blocks.REDSTONE_ORE.defaultBlockState(), 3);
-                    SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
-                            pos.getX(), pos.getY(), pos.getZ(), "GF_LASERITE_ORE");
-                    placed++;
-                }
+                        z + level.getRandom().nextInt(4) - 2));
             }
+            PENDING_VEINS.offer(new PendingVein(dimId, vein));
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             drainPendingFeatures(server);
             drainPendingFloods(server);
+            drainPendingVeins(server);
             tickLaunches(server);
             tickTrades(server);
             tickMoonCheese(server);
