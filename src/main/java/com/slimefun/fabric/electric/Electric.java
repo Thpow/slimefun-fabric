@@ -53,7 +53,7 @@ public final class Electric {
      *  dead generator (silent inactivity bug class). Fuel-based kinds generate by
      *  burning their CLASS_FUELS entries; the rest are explicitly handled. */
     public static boolean isSupportedGeneratorKind(String kind) {
-        if (com.slimefun.fabric.ChemReactions.isRtgKind(kind)) {
+        if (SupremeGeneration.forKind(kind) != null || com.slimefun.fabric.ChemReactions.isRtgKind(kind)) {
             return true;
         }
         // any kind with configured fuels runs through the generic fuel-burning path
@@ -70,7 +70,18 @@ public final class Electric {
     }
 
     public record GenCfg(int production, int capacity, String kind, int day, int night, boolean litexDims,
-        int minRate, int durability) {}
+        int minRate, int durability, int mobRange) {}
+
+    public static int parseGeneratorMobRange(JsonObject generator) {
+        JsonElement value = generator.get("mobRange");
+        if (value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()) {
+            try {
+                return Math.max(0, value.getAsBigDecimal().intValueExact());
+            } catch (ArithmeticException | NumberFormatException ignored) {
+            }
+        }
+        return 0;
+    }
 
     /** Upstream TechMutation upgradeLuck: tier I x1, II x2, III x4 (from machine lore). */
     private static int luckOf(String id) {
@@ -126,7 +137,8 @@ public final class Electric {
                     g.has("night") ? g.get("night").getAsInt() : 0,
                     "litex".equals(g.has("dims") ? g.get("dims").getAsString() : ""),
                     g.has("min") ? g.get("min").getAsInt() : 0,
-                    g.has("durability") ? g.get("durability").getAsInt() : 0));
+                    g.has("durability") ? g.get("durability").getAsInt() : 0,
+                    parseGeneratorMobRange(g)));
         }
         for (var en : e.getAsJsonObject("capacitors").entrySet()) {
             CAPACITORS.put(en.getKey(), en.getValue().getAsInt());
@@ -296,7 +308,7 @@ public final class Electric {
         ListTag inv = state.getListOrEmpty(listKey);
         ItemStack rest = stack.copy();
         // merge pass
-        for (int i = 0; i < inv.size() && !rest.isEmpty(); i++) {
+        for (int i = 0; i < Math.min(inv.size(), maxSlots) && !rest.isEmpty(); i++) {
             ItemStack cur = decodeStack(inv.getCompoundOrEmpty(i));
             if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, rest)
                     && cur.getCount() < cur.getMaxStackSize()) {
@@ -400,6 +412,8 @@ public final class Electric {
                 tick(server);
             }
         });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(
+                server -> SupremeGeneration.clear());
     }
 
     private static String dimKey(net.minecraft.world.level.Level level) {
@@ -782,6 +796,10 @@ public final class Electric {
         if (g == null) {
             return 0;
         }
+        SupremeGeneration supreme = SupremeGeneration.forKind(g.kind());
+        if (supreme != null) {
+            return supreme.output(level, blockPos(pos), id, g);
+        }
         if ("windmill".equals(g.kind()) || "watermill".equals(g.kind()) || "eggmill".equals(g.kind())) {
             return dynatechMill(storage, level, pos, g);
         }
@@ -1067,6 +1085,11 @@ public final class Electric {
             return false;
         }
         CompoundTag state = storage.machineState(pos);
+        if (com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(id)) {
+            return !com.slimefun.fabric.SlimefunItems.disabledFor(level.getServer(), id)
+                    && com.slimefun.fabric.addons.GeneticChickengineering.tickMachine(
+                    storage, level, blockPos(pos), id, cfg, state);
+        }
         if (com.slimefun.fabric.ChemReactions.isMachine(id)) {
             return com.slimefun.fabric.ChemReactions.tick(id, state, level.getRandom());
         }

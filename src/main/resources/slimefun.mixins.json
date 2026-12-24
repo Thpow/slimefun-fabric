@@ -45,6 +45,7 @@
     "TalismanXpMixin",
     "WitherProofMixin",
     "TinkerAttackMixin",
+    "TinkerPunchMixin",
     "TinkerBlockDropMixin",
     "TinkerDurabilityMixin",
     "TinkerKillXpMixin",
@@ -59,6 +60,9 @@
     "RelicSpawnerMobMixin",
     "RelicVoiderPickupMixin",
     "RelicVoiderScrollMixin",
+    "PyroLavaMixin",
+    "PyroFireMixin",
+    "EndermanHelmetMixin",
     "ZombieVillagerInvoker"
   ],
   "injectors": {
