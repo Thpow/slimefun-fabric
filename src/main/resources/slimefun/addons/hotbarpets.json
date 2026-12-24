@@ -1,7 +1,7 @@
 {
  "id": "hotbarpets",
  "name": "HotbarPets",
- "description": "Pets live in inventory slots and provide configured food-fed use, production, and protection abilities. Abilities are implemented from the upstream pet classes; some upstream visual sounds and TNT/projectile protection integration remain simplified.",
+ "description": "Pets live in inventory slots and provide configured food-fed use, production, and protection abilities. Abilities are implemented from the upstream pet classes; pet sounds, Shulker arrow cleanup and the no-place/no-wear rule for pet heads follow upstream. TNT protection/claim hooks are not available.",
  "hotbarpet_behaviors": {
   "HOTBAR_PET_DOLPHIN": {
    "action": "effect",

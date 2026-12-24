@@ -2,6 +2,7 @@ package com.slimefun.fabric.addons;
 
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
+import com.slimefun.fabric.SlimefunStorage;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,14 +31,15 @@ import net.minecraft.world.phys.BlockHitResult;
  * distance and the launcher itself (it is re-given as an item).
  * Deviations: no chest-menu planet picker — overworld launches go to the moon,
  * launches anywhere else return to the overworld; the moon is slimefun:the_moon
- * shared with galactifun; planet bases are not ported.
+ * shared with galactifun.
  */
 public final class ClayTechRockets implements ModInitializer {
 
     private static final Pattern FUEL_LORE = Pattern.compile("^Current Fuel Level: (\\d+)/(\\d+)$");
     private static final String ROCKET_LAUNCHER = "CT_ROCKET_LAUNCHER";
 
-    private record PendingLaunch(UUID player, long launchTick, String targetDim, int cost) {}
+    private record PendingLaunch(UUID player, ServerLevel origin, BlockPos launcher,
+            long launchTick, String targetDim, int cost) {}
 
     private static final Map<UUID, PendingLaunch> PENDING = new HashMap<>();
     private static final Map<UUID, Integer> COUNTDOWN = new HashMap<>();
@@ -65,7 +67,7 @@ public final class ClayTechRockets implements ModInitializer {
             return true;
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTickCount() % 20 == 0) {
+            if (!PENDING.isEmpty()) {
                 tickCountdowns(server);
             }
         });
@@ -82,7 +84,7 @@ public final class ClayTechRockets implements ModInitializer {
         }
         ItemStack held = serverPlayer.getItemInHand(hand);
         String heldId = SlimefunItems.idOf(held);
-        if (heldId == null || !heldId.matches("CT_ROCKET_\\d+")) {
+        if (heldId == null || !heldId.matches("CT_ROCKET_\\d+") || held.getCount() != 1) {
             serverPlayer.sendSystemMessage(Component.literal("Hold a fueled rocket to launch."));
             return InteractionResult.SUCCESS;
         }
@@ -105,7 +107,8 @@ public final class ClayTechRockets implements ModInitializer {
             return InteractionResult.SUCCESS;
         }
         PENDING.put(serverPlayer.getUUID(), new PendingLaunch(
-                serverPlayer.getUUID(), serverLevel.getServer().getTickCount() + 200, targetDim, cost));
+                serverPlayer.getUUID(), serverLevel, hit.getBlockPos().immutable(),
+                serverLevel.getServer().getTickCount() + 200L, targetDim, cost));
         COUNTDOWN.put(serverPlayer.getUUID(), 10);
         serverPlayer.sendSystemMessage(Component.literal("Rocket launch in 10 seconds..."));
         return InteractionResult.SUCCESS;
@@ -121,13 +124,15 @@ public final class ClayTechRockets implements ModInitializer {
             }
             ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
             String heldId = SlimefunItems.idOf(held);
-            if (heldId == null || !heldId.matches("CT_ROCKET_\\d+")) {
+            int[] fuel = fuelOf(held);
+            if (player.level() != launch.origin() || heldId == null || !heldId.matches("CT_ROCKET_\\d+")
+                    || held.getCount() != 1 || fuel == null || fuel[0] < launch.cost()) {
                 player.sendSystemMessage(Component.literal("Launch aborted: rocket no longer in hand."));
                 PENDING.remove(launch.player());
                 COUNTDOWN.remove(launch.player());
                 continue;
             }
-            long remaining = (launch.launchTick() - server.getTickCount()) / 20;
+            long remaining = Math.ceilDiv(launch.launchTick() - server.getTickCount(), 20);
             Integer last = COUNTDOWN.get(launch.player());
             if (remaining > 0) {
                 if (last == null || last != (int) remaining) {
@@ -155,15 +160,10 @@ public final class ClayTechRockets implements ModInitializer {
             player.sendSystemMessage(Component.literal("Target planet dimension is not loaded."));
             return;
         }
-        // consume the launcher block under the player-crosshair: upstream destroys it
-        // and re-gives it as an item
-        BlockPos launcherPos = findLauncherNearby(player);
-        if (launcherPos != null) {
-            player.level().setBlock(launcherPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-            var launcherItem = SlimefunItems.stack(ROCKET_LAUNCHER);
-            if (!launcherItem.isEmpty() && !player.getInventory().add(launcherItem)) {
-                player.drop(launcherItem, false, net.minecraft.util.Prediction.SERVER_ONLY);
-            }
+        BlockPos launcherPos = launch.launcher();
+        if (!ROCKET_LAUNCHER.equals(SlimefunBlocks.idAt(launch.origin(), launcherPos))) {
+            player.sendSystemMessage(Component.literal("Launch aborted: launcher is missing."));
+            return;
         }
         // upstream: player planet base if set, else random safe location within 10000 blocks
         BlockPos surface = null;
@@ -181,8 +181,20 @@ public final class ClayTechRockets implements ModInitializer {
             surface = target.getHeightmapPos(
                     net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 128, z));
         }
-        player.teleportTo(target, surface.getX() + 0.5, surface.getY() + 1, surface.getZ() + 0.5,
-                java.util.Set.of(), player.getYRot(), player.getXRot(), true);
+        if (!player.teleportTo(target, surface.getX() + 0.5, surface.getY() + 1, surface.getZ() + 0.5,
+                java.util.Set.of(), player.getYRot(), player.getXRot(), true)) {
+            return;
+        }
+        var storage = SlimefunStorage.get(server);
+        String origin = launch.origin().dimension().identifier().toString();
+        storage.removeBlock(origin, launcherPos.getX(), launcherPos.getY(), launcherPos.getZ());
+        storage.removeBlockOwner(origin, launcherPos.getX(), launcherPos.getY(), launcherPos.getZ());
+        storage.clearMachineState(com.slimefun.fabric.electric.Electric.posKey(origin, launcherPos));
+        launch.origin().removeBlock(launcherPos, false);
+        var launcherItem = SlimefunItems.stack(ROCKET_LAUNCHER);
+        if (!launcherItem.isEmpty() && !player.getInventory().add(launcherItem)) {
+            player.drop(launcherItem, false, net.minecraft.util.Prediction.SERVER_ONLY);
+        }
         // deduct fuel, rewriting the visible lore line
         int[] fuel = fuelOf(rocket);
         if (fuel != null) {
@@ -207,21 +219,6 @@ public final class ClayTechRockets implements ModInitializer {
         }
         tag.putIntArray(key, new int[]{pos.getX(), pos.getY() + 1, pos.getZ()});
         player.sendSystemMessage(Component.literal("Planet base established."));
-    }
-
-    private static BlockPos findLauncherNearby(ServerPlayer player) {
-        BlockPos center = player.blockPosition();
-        for (int dx = -3; dx <= 3; dx++) {
-            for (int dy = -3; dy <= 3; dy++) {
-                for (int dz = -3; dz <= 3; dz++) {
-                    BlockPos pos = center.offset(dx, dy, dz);
-                    if (ROCKET_LAUNCHER.equals(SlimefunBlocks.idAt(player.level(), pos))) {
-                        return pos;
-                    }
-                }
-            }
-        }
-        return null;
     }
 
     private static int[] fuelOf(ItemStack rocket) {

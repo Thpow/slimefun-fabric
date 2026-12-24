@@ -10,6 +10,7 @@
     "BrewingSlotGuardMixin",
     "BrewingStandGuardMixin",
     "CartographyGuardMixin",
+    "ClayTechMinecartSpeedMixin",
     "ConsumeItemMixin",
     "CraftingGuardMixin",
     "CultivationAllayDanceMixin",
@@ -39,6 +40,9 @@
     "PlayerSoulboundMixin",
     "PressurePlateMixin",
     "SeismicGhostMixin",
+    "FoxyFishingHookMixin",
+    "FoxyGhostBlockInvoker",
+    "FoxyRailMixin",
     "SlimefunArrowMixin",
     "SlimefunBlockDropMixin",
     "PlayerWillDestroyCaptureMixin",
@@ -61,10 +65,16 @@
     "ExoticTreesSaplingMixin",
     "NoteBlockCarrierMixin",
     "BlockItemPlaceMixin",
+    "RelicSpawnerMobMixin",
+    "RelicVoiderPickupMixin",
+    "RelicVoiderScrollMixin",
     "PyroLavaMixin",
     "PyroFireMixin",
     "EndermanHelmetMixin",
-    "ZombieVillagerInvoker"
+    "ZombieVillagerInvoker",
+    "HotbarPetArmorSlotMixin",
+    "HotbarPetArrowMixin",
+    "HotbarPetQuickMoveMixin"
   ],
   "injectors": {
     "defaultRequire": 1

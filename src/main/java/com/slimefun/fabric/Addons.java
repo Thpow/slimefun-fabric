@@ -99,6 +99,7 @@ public final class Addons {
                 JsonObject addon = JsonParser.parseReader(
                         new InputStreamReader(in, StandardCharsets.UTF_8))
                         .getAsJsonObject();
+                if ("foxymachines".equals(id)) FoxyGhostBlocks.addDefinitions(addon);
                 registerAndMerge(addon, id);
                 loaded++;
             } catch (Exception e) {

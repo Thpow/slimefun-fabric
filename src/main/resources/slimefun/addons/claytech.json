@@ -1,7 +1,7 @@
 {
  "id": "claytech",
  "name": "ClayTech",
- "description": "ClayTech: magic clay, element extraction, food and drink processing, and tier-1 rocketry. Machine recipe types map onto the matching machine block (e.g. the Clay Fusing Machine runs every recipe typed for it; recipes needing more than two input kinds are display-only). Moon/other-planet ores and Clay Fuel are geo-mineable instead of worldgen since planets do not exist; harvest/fishing/plucking/cleaning types are informational. Blind Sword player-vs-player melee/arrow Blindness V (five seconds) is source-verified and specified, but its handler needs a Fabric entrypoint registration to run; other weapon hit-effects, rockets, space travel, oxygen management, the copier's real book-copying, airlocks and planet bases are representational only.",
+ "description": "ClayTech: magic clay, element extraction, food and drink processing, airlocks and tier-1 rocketry. Machine recipes needing more than two input kinds are display-only. The shared Galactifun Moon hosts ClayTech ore veins and suits consume oxygen there; Earth and Moon are the two rocket destinations. Food and drinks use their upstream hunger changes and effects, clamped to vanilla's food range. Airlocks drop obstructed panels as items instead of overwriting newly placed blocks. ClayTech weapons and Anti Slowness Boots apply their PvP effects. High-speed rails let minecarts travel up to 1.2 blocks per tick. The oxygen distributer and harvest/fishing/plucking/cleaning interactions are not yet ported.",
  "items": {
   "CT_MAGIC_CLAY": {
    "base": "CLAY_BALL",
@@ -643,7 +643,7 @@
    "effects": [
     {
      "effect": "nausea",
-     "duration": 10,
+     "duration": 200,
      "level": 4
     }
    ],
@@ -742,8 +742,8 @@
    "effects": [
     {
      "effect": "strength",
-     "duration": 20,
-     "level": 1
+     "duration": 400,
+     "level": 2
     }
    ],
    "class": "SlimefunItem",
@@ -768,9 +768,9 @@
    ],
    "effects": [
     {
-     "effect": "nausea",
-     "duration": 10,
-     "level": 3
+     "effect": "poison",
+     "duration": 3600,
+     "level": 6
     }
    ],
    "class": "SlimefunItem",
@@ -800,7 +800,7 @@
    "effects": [
     {
      "effect": "resistance",
-     "duration": 30,
+     "duration": 600,
      "level": 3
     }
    ],
@@ -829,14 +829,9 @@
    ],
    "effects": [
     {
-     "effect": "nausea",
-     "duration": 15,
-     "level": 4
-    },
-    {
      "effect": "poison",
-     "duration": 10,
-     "level": 1
+     "duration": 8000,
+     "level": 10
     }
    ],
    "class": "SlimefunItem",
@@ -870,7 +865,7 @@
    "effects": [
     {
      "effect": "resistance",
-     "duration": 30,
+     "duration": 600,
      "level": 3
     }
    ],
@@ -997,8 +992,8 @@
    "effects": [
     {
      "effect": "night_vision",
-     "duration": 180,
-     "level": 1
+     "duration": 3600,
+     "level": 2
     }
    ],
    "class": "SlimefunItem",
@@ -1028,7 +1023,7 @@
    "effects": [
     {
      "effect": "nausea",
-     "duration": 10,
+     "duration": 200,
      "level": 4
     }
    ],
@@ -1059,7 +1054,7 @@
    "effects": [
     {
      "effect": "resistance",
-     "duration": 30,
+     "duration": 600,
      "level": 3
     }
    ],
@@ -1094,7 +1089,7 @@
    "effects": [
     {
      "effect": "resistance",
-     "duration": 60,
+     "duration": 1200,
      "level": 3
     }
    ],

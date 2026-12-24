@@ -666,7 +666,7 @@ public final class Machines {
             return InteractionResult.FAIL;
         }
 
-        dispenser.getItem(match.slot()).shrink(1); // single-slot machines always consume exactly one
+        dispenser.getItem(match.slot()).shrink(match.recipe().in().count());
         Machines.insertInto(out, output);
         dispenser.setChanged();
         level.playSound(null, dispenser.getBlockPos(), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1.0f, 1.0f);

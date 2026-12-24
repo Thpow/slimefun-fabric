@@ -35,6 +35,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.tags.TagKey;
@@ -653,8 +654,11 @@ public final class Electric {
             int energy = mobTech ? SupremeMobTechCards.energyUse(registered, state, cfg.energy()) : cfg.energy();
             boolean powered = charge >= energy;
             if (!powered) {
-                storage.machineState(pos).putBoolean("powered", false);
-                if (!mobTech && !MachineSpecials.isCoreTimed(registered)) {
+                var unpoweredState = storage.machineState(pos);
+                unpoweredState.putBoolean("powered", false);
+                if (!mobTech && !MachineSpecials.isCoreTimed(registered)
+                        && !("ELECTRIC_GOLD_REFINERY".equals(registered)
+                                && com.slimefun.fabric.FoxyProduction.refineryReady(unpoweredState))) {
                     continue; // stalled
                 }
             } else if (storage.machineStateOrNull(pos) != null
@@ -870,7 +874,7 @@ public final class Electric {
             // other-dimensions-use-night-energy setting defaults to false),
             // skylight 15, and a fixed day window with no active storm.
             if (!level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)
-                    || level.getMaxLocalRawBrightness(p) < 15) {
+                    || level.getBrightness(LightLayer.SKY, p.above()) < 15) {
                 return 0;
             }
             long time = level.getOverworldClockTime() % 24000L;
@@ -1139,6 +1143,9 @@ public final class Electric {
             return false;
         }
         CompoundTag state = storage.machineState(pos);
+        if ("ELECTRIC_GOLD_REFINERY".equals(id)) {
+            return com.slimefun.fabric.FoxyProduction.tickRefinery(storage, state, powered);
+        }
         if (SupremeMechanics.isQuarry(id)) {
             return SupremeMechanics.tick(storage, level, pos, id);
         }
