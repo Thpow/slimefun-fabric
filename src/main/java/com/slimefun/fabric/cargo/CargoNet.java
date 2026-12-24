@@ -7,6 +7,7 @@ import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.electric.FluffyElectric;
 import com.slimefun.fabric.item.Backpacks;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -333,7 +334,7 @@ public final class CargoNet {
         // upstream cargo reads machine output slots as withdrawal sources — the
         // machine<>cargo loop is the factory automation backbone (ore doubling).
         boolean srcIsMachine = attachedMachineId != null
-                && Electric.machine(attachedMachineId) != null;
+                && (Electric.machine(attachedMachineId) != null || FluffyElectric.owns(attachedMachineId));
         String machineKey = level.dimension().identifier().toString() + ";" + attachedPos.getX()
                 + ";" + attachedPos.getY() + ";" + attachedPos.getZ();
         Container src = srcIsMachine ? null : containerAt(storage, level, attachedPos);
@@ -410,13 +411,16 @@ public final class CargoNet {
                 if (port != null) {
                     moving = insertPort(storage, level, outPos, port, moving);
                 }
-            } else if (attachedId != null && Electric.machine(attachedId) != null) {
+            } else if (attachedId != null
+                    && (Electric.machine(attachedId) != null || FluffyElectric.owns(attachedId))) {
                 // upstream cargo inserts into machine input slots directly
                 String mkey = level.dimension().identifier().toString() + ";" + outPos.getX()
                         + ";" + outPos.getY() + ";" + outPos.getZ();
                 CompoundTag ms = storage.machineState(mkey);
                 var kind = SupremeMobTechMenu.kindOf(attachedId);
-                moving = kind == null ? Electric.insertIntoMachine(ms, moving, MachineMenu.inputSlotsFor(attachedId))
+                ItemStack routed = FluffyElectric.insert(attachedId, ms, moving);
+                moving = routed != null ? routed
+                        : kind == null ? Electric.insertIntoMachine(ms, moving, MachineMenu.inputSlotsFor(attachedId))
                         : SupremeMobTechMenu.insertInput(ms, kind, moving);
                 storage.touchMachines();
             } else if (level.getBlockEntity(outPos) instanceof Container dst) {

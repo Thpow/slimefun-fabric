@@ -4,6 +4,7 @@ import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.electric.AutoCrafters;
 import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.electric.FluffyElectric;
 import com.slimefun.fabric.electric.MachineContainer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
@@ -25,11 +26,9 @@ public abstract class HopperContainerMixin {
     @Inject(method = "getContainerAt", at = @At("RETURN"), cancellable = true)
     private static void slimefun$machineContainer(Level level, BlockPos pos,
             CallbackInfoReturnable<Container> cir) {
-        if (cir.getReturnValue() != null) {
-            return;
-        }
         String id = SlimefunBlocks.idAt(level, pos);
-        if (id == null) {
+        // FluffyMachines carriers such as smoker and blast furnace are vanilla containers
+        if (id == null || cir.getReturnValue() != null && !FluffyElectric.owns(id)) {
             return;
         }
         SlimefunStorage st = SlimefunStorage.get(level.getServer());
@@ -37,7 +36,7 @@ public abstract class HopperContainerMixin {
                 + ";" + pos.getY() + ";" + pos.getZ();
         if ("CRAFTER_SMART_PORT".equals(id)) {
             cir.setReturnValue(new AutoCrafters.PortContainer(st, key));
-        } else if (Electric.machine(id) != null) {
+        } else if (Electric.machine(id) != null || FluffyElectric.owns(id)) {
             // SF4 NotHopperable: these machines refuse hopper inserts
             boolean insertable = switch (id) {
                 case "AUTO_BREWER", "AUTO_DRIER", "ELECTRIC_INGOT_PULVERIZER",

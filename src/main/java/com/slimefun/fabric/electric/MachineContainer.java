@@ -44,7 +44,8 @@ public final class MachineContainer implements WorldlyContainer {
         String id = st.blockMap().get(key);
         String cls = Electric.classOf(id);
         techGenerator = "TechGenerator".equals(cls);
-        if ("BACKPACK_LOADER".equals(id) || "BACKPACK_UNLOADER".equals(id)) {
+        if ("BACKPACK_LOADER".equals(id) || "BACKPACK_UNLOADER".equals(id)
+                || FluffyElectric.owns(id) || "ADVANCED_CHARGING_BENCH".equals(id)) {
             int inputCount = MachineMenu.inputSlotsFor(id);
             inputs = java.util.stream.IntStream.range(0, inputCount).toArray();
             outputs = java.util.stream.IntStream.range(inputCount,
@@ -113,7 +114,12 @@ public final class MachineContainer implements WorldlyContainer {
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction dir) {
-        return insertable && slot < inputs.length
+        if (!insertable || slot >= inputs.length) {
+            return false;
+        }
+        String id = st.blockMap().get(key);
+        int[] route = FluffyElectric.inputRoute(id, st.machineState(key), stack);
+        return (route == null || java.util.Arrays.stream(route).anyMatch(i -> i == slot))
                 && (!techGenerator || SupremeMobTechCards.canInsertGeneratorInput(slot, stack));
     }
 
