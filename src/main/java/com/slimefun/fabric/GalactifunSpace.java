@@ -55,7 +55,7 @@ public final class GalactifunSpace {
 
     private static final double KM_PER_FUEL = 2_000_000;
 
-    public record Planet(String id, String dimension, String display, net.minecraft.world.item.Item icon,
+    public static record Planet(String id, String dimension, String display, net.minecraft.world.item.Item icon,
             double gravityRatio, int cold, int heat, int radiation, boolean oxygenRequired, long distKm,
             double orbitKm, double orbitDays, String parent) {
         /** Upstream Orbit#position: angle advances in real time. */
@@ -266,9 +266,18 @@ public final class GalactifunSpace {
     private static final java.util.Map<java.util.UUID, double[]> FIRESTORM_BALLS = new java.util.HashMap<>();
 
     private static void tickFirestormBalls(net.minecraft.server.MinecraftServer server) {
+        // throttled + player-gated: getAllEntities() copies the whole entity index,
+        // and running that per tick for a boss ability that exists only while a
+        // player fights the firestorm is pure allocation churn
+        if (server.getTickCount() % 5 != 0) {
+            return;
+        }
         java.util.Set<java.util.UUID> seen = new java.util.HashSet<>();
         for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
             if (!"slimefun:io".equals(level.dimension().identifier().toString())) {
+                continue;
+            }
+            if (level.players().isEmpty() && FIRESTORM_BALLS.isEmpty()) {
                 continue;
             }
             for (net.minecraft.world.entity.Entity ent : level.getAllEntities()) {
@@ -536,6 +545,64 @@ public final class GalactifunSpace {
      * level access on a later tick once the chunk is fully in the world.
      */
     private record PendingFeature(String dim, int x, int y, int z, String sfId, boolean texture) {}
+
+    /** Deferred lava/water flood+volcano work for alien-world chunks — never run
+     *  inside the chunk-generate callback (liquid onPlace reenters generation). */
+    private record PendingFlood(String dim, int chunkX, int chunkZ, int maxY, boolean lava, int volcanoMinY) {}
+
+    private static final java.util.Queue<PendingFlood> PENDING_FLOODS =
+            new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    /** Deferred titan laserite vein placements — see PendingFlood for why. */
+    private record PendingVein(String dim, java.util.List<net.minecraft.core.BlockPos> positions) {}
+
+    private static final java.util.Queue<PendingVein> PENDING_VEINS =
+            new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    private static void drainPendingVeins(net.minecraft.server.MinecraftServer server) {
+        int budget = 4;
+        PendingVein v;
+        while (budget-- > 0 && (v = PENDING_VEINS.poll()) != null) {
+            var level = server.getLevel(net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.DIMENSION,
+                    net.minecraft.resources.Identifier.parse(v.dim())));
+            if (level == null) {
+                continue;
+            }
+            for (net.minecraft.core.BlockPos pos : v.positions()) {
+                if (!level.hasChunkAt(pos)) {
+                    continue;
+                }
+                var bs = level.getBlockState(pos);
+                if (bs.is(net.minecraft.world.level.block.Blocks.STONE)
+                        || bs.is(net.minecraft.world.level.block.Blocks.COAL_ORE)) {
+                    level.setBlock(pos, net.minecraft.world.level.block.Blocks.REDSTONE_ORE.defaultBlockState(), 3);
+                    SlimefunStorage.get(server).putBlock(v.dim(),
+                            pos.getX(), pos.getY(), pos.getZ(), "GF_LASERITE_ORE");
+                }
+            }
+        }
+    }
+
+    private static void drainPendingFloods(net.minecraft.server.MinecraftServer server) {
+        int budget = 2;
+        PendingFlood f;
+        while (budget-- > 0 && (f = PENDING_FLOODS.poll()) != null) {
+            var level = server.getLevel(net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.DIMENSION,
+                    net.minecraft.resources.Identifier.parse(f.dim())));
+            if (level == null) {
+                continue;
+            }
+            var chunk = level.getChunk(f.chunkX(), f.chunkZ());
+            floodBelow(level, chunk, f.maxY(),
+                    f.lava() ? net.minecraft.world.level.block.Blocks.LAVA
+                            : net.minecraft.world.level.block.Blocks.WATER);
+            if (f.volcanoMinY() > 0) {
+                volcano(level, chunk, f.volcanoMinY());
+            }
+        }
+    }
 
     private static final java.util.Queue<PendingFeature> PENDING_FEATURES =
             new java.util.concurrent.ConcurrentLinkedQueue<>();
@@ -890,14 +957,19 @@ public final class GalactifunSpace {
             String dimId = level.dimension().identifier().toString();
             // upstream LakePopulator: venus floods air below y75 with lava, io below
             // y75 lava, titan below y58 water — not decorative lakes but full low-fill
+            // MC 26.3 deadlock: chunk.setBlockState fires onPlace even with flags 0,
+            // and lava's onPlace spread-check reads neighbor positions through
+            // level.getChunkAt — re-entering chunk generation from inside the chunk
+            // generate callback deadlocks the server thread forever (venus freeze).
+            // The flood+volcano therefore run deferred, on a later tick, when the
+            // chunk is fully loaded and neighbor reads can complete.
             switch (dimId) {
-                case "slimefun:venus", "slimefun:io" -> {
-                        floodBelow(level, chunk, 75,
-                                net.minecraft.world.level.block.Blocks.LAVA);
-                        volcano(level, chunk, dimId.equals("slimefun:venus") ? 117 : 115);
-                }
+                case "slimefun:venus", "slimefun:io" ->
+                        PENDING_FLOODS.offer(new PendingFlood(dimId, chunk.getPos().x(), chunk.getPos().z(),
+                                75, true, dimId.equals("slimefun:venus") ? 117 : 115));
                 case "slimefun:titan" ->
-                        floodBelow(level, chunk, 58, net.minecraft.world.level.block.Blocks.WATER);
+                        PENDING_FLOODS.offer(new PendingFlood(dimId, chunk.getPos().x(), chunk.getPos().z(),
+                                58, false, 0));
                 default -> { }
             }
             // upstream luckyblocks WorldGenerator: 2% of overworld chunks (config chance: 2,
@@ -962,28 +1034,26 @@ public final class GalactifunSpace {
             if (level.getRandom().nextInt(100) >= 50) {
                 return;
             }
+            // positions are computed now but placed deferred — level.getBlockState
+            // inside CHUNK_GENERATE reenters chunk loading at chunk edges and
+            // deadlocks generation (same class as the venus lava freeze)
             int x = (chunk.getPos().x() << 4) + level.getRandom().nextInt(16);
             int z = (chunk.getPos().z() << 4) + level.getRandom().nextInt(16);
             int y = 1 + level.getRandom().nextInt(40);
             int size = 2 + level.getRandom().nextInt(5);
-            int placed = 0;
-            for (int i = 0; i < size * 4 && placed < size; i++) {
-                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(
+            java.util.List<net.minecraft.core.BlockPos> vein = new java.util.ArrayList<>();
+            for (int i = 0; i < size * 4 && vein.size() < size; i++) {
+                vein.add(new net.minecraft.core.BlockPos(
                         x + level.getRandom().nextInt(4) - 2,
                         Math.max(1, Math.min(40, y + level.getRandom().nextInt(4) - 2)),
-                        z + level.getRandom().nextInt(4) - 2);
-                var bs = level.getBlockState(pos);
-                if (bs.is(net.minecraft.world.level.block.Blocks.STONE)
-                        || bs.is(net.minecraft.world.level.block.Blocks.COAL_ORE)) {
-                    level.setBlock(pos, net.minecraft.world.level.block.Blocks.REDSTONE_ORE.defaultBlockState(), 3);
-                    SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
-                            pos.getX(), pos.getY(), pos.getZ(), "GF_LASERITE_ORE");
-                    placed++;
-                }
+                        z + level.getRandom().nextInt(4) - 2));
             }
+            PENDING_VEINS.offer(new PendingVein(dimId, vein));
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             drainPendingFeatures(server);
+            drainPendingFloods(server);
+            drainPendingVeins(server);
             tickLaunches(server);
             tickTrades(server);
             tickMoonCheese(server);
@@ -1324,19 +1394,28 @@ public final class GalactifunSpace {
     /** Upstream OxygenSealer: range 1000, energy 64 per slimefun tick, supplies oxygen
      *  to every player in range while charged. */
     static boolean oxygenSealed(ServerPlayer player) {
-        var storage = com.slimefun.fabric.SlimefunStorage.get(player.level().getServer());
+        return oxygenSealedAt(player.level().getServer(), player.level().dimension().identifier().toString(),
+                player.getBlockX(), player.getBlockY(), player.getBlockZ());
+    }
+
+    public static Planet planetForDim(String dim) {
+        return BY_DIM.get(dim);
+    }
+
+    /** Position-based variant shared with machine logic (oxygen filler lockout). */
+    public static boolean oxygenSealedAt(net.minecraft.server.MinecraftServer server, String dim, long x, long y, long z) {
+        var storage = com.slimefun.fabric.SlimefunStorage.get(server);
         if (storage == null) return false;
-        String dim = player.level().dimension().identifier().toString();
         for (String key : storage.keysWithId("GF_OXYGEN_SEALER")) {
-                    if (!com.slimefun.fabric.ChunkGate.isLoaded(player.level().getServer(), key)) continue;
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
             String[] parts = key.split(";");
             if (parts.length != 4 || !parts[0].equals(dim)) continue;
-            long dx = Long.parseLong(parts[1]) - player.getBlockX();
-            long dy = Long.parseLong(parts[2]) - player.getBlockY();
-            long dz = Long.parseLong(parts[3]) - player.getBlockZ();
+            long dx = Long.parseLong(parts[1]) - x;
+            long dy = Long.parseLong(parts[2]) - y;
+            long dz = Long.parseLong(parts[3]) - z;
             if (dx * dx + dy * dy + dz * dz > 1000L * 1000L) continue;
             var state = storage.machineState(key);
-            long now = player.level().getServer().getTickCount();
+            long now = server.getTickCount();
             if (state.getLongOr("gf_prot_paid", -1L) == now) return true;
             int charge = storage.charge(key);
             if (charge >= 64) {

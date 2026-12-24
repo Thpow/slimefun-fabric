@@ -6347,6 +6347,22 @@
        "sf": "GF_LASERITE"
       }
      ]
+    },
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "GF_TUNGSTEN_CARBIDE"
+      },
+      {
+       "sf": "CARBONADO"
+      }
+     ],
+     "out": [
+      {
+       "sf": "GF_DIAMOND_ANVIL_CELL"
+      }
+     ]
     }
    ],
    "ChemicalReactor": [

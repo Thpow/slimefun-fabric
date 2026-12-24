@@ -19444,6 +19444,78 @@
    ],
    "out": "STUFFED_RED_BELL_PEPPER",
    "outCount": 1
+  },
+  {
+   "type": "KITCHEN",
+   "out": "SWEETENED_TEA",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "TEA_LEAF",
+     "count": 1
+    },
+    {
+     "item": "SUGAR",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "exotic_food"
+  },
+  {
+   "type": "KITCHEN",
+   "out": "HOT_CHOCOLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CHOCOLATE_BAR",
+     "count": 1
+    },
+    {
+     "sf": "HEAVY_CREAM",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "exotic_food"
+  },
+  {
+   "type": "KITCHEN",
+   "out": "PINACOLADA",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "PINEAPPLE",
+     "count": 1
+    },
+    {
+     "sf": "ICE_CUBE",
+     "count": 1
+    },
+    {
+     "sf": "COCONUT_MILK",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "group": "exotic_food"
   }
  ],
  "researches": [

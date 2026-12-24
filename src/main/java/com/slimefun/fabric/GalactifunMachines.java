@@ -39,20 +39,24 @@ public final class GalactifunMachines {
         return worked;
     }
 
+    // upstream OxygenFiller.addOxygen: energy-only — NO canister is consumed;
+    // each slimefun tick adds processingSpeed oxygen to the suit and full suits
+    // are pushed to the output. (The port previously invented a canister cost
+    // of one OXYGEN item per oxygen unit, making a full suit cost 3600 items.)
     private static boolean fill(MachineContainer inv) {
+        int speed = Math.max(1, Electric.machine(FILLER).speed());
         for (int slot = 0; slot < 2; slot++) {
             ItemStack suit = inv.getItem(slot);
             int capacity = GalactifunMechanics.oxygenCapacity(suit);
             if (capacity <= 0 || suit.getCount() != 1) continue;
             int current = GalactifunMechanics.oxygen(suit);
-            if (current == capacity) {
+            if (current >= capacity) {
                 if (output(inv, List.of(suit))) inv.setItem(slot, ItemStack.EMPTY);
                 return false;
             }
-            if (!OXYGEN.equals(SlimefunItems.idOf(inv.getItem(1 - slot)))) continue;
-            if (GalactifunMechanics.setOxygen(suit, current + 1) != current + 1) return false;
-            inv.removeItem(1 - slot, 1);
-            if (current + 1 == capacity && output(inv, List.of(suit))) suit = ItemStack.EMPTY;
+            int next = GalactifunMechanics.setOxygen(suit, current + speed);
+            if (next <= current) return false;
+            if (next >= capacity && output(inv, List.of(suit))) suit = ItemStack.EMPTY;
             inv.setItem(slot, suit);
             return true;
         }

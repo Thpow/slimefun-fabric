@@ -60,21 +60,30 @@ public final class MachineSpecials {
     public static boolean tick(com.slimefun.fabric.SlimefunStorage storage, ServerLevel level, String pos, String id,
             Electric.MachineCfg cfg, CompoundTag state) {
         String kind = Electric.classOf(id);
-        return switch (kind) {
-            case "ElectricFurnace" -> furnace(level, state);
-            case "ElectricGoldPan" -> runTimedTicks(state, 3, () -> pan(state));
-            case "ElectricDustWasher" -> runTimedTicks(state, 4, () -> dustWash(state));
-            case "AutoDrier" -> runTimedTicks(state, 12, () -> drier(state));
+        // systemic jam guard for untimed ops: timed ops roll themselves back via
+        // runTimedTicks; direct cases (pumps, collectors, assemblers) historically
+        // consumed inputs before discovering a full output — voiding the craft.
+        // Snapshot both inventories; if any give() overflowed, restore exactly.
+        ListTag inBeforeOp = state.getListOrEmpty("in").copy();
+        ListTag outBeforeOp = state.getListOrEmpty("out").copy();
+        GIVE_FAILED.set(Boolean.FALSE);
+        boolean result = switch (kind) {
+            case "ElectricFurnace" -> furnace(level, state, cfg.speed());
+            case "ElectricGoldPan" -> runUpstreamTimed(state, panHasNetherInput(state) ? 4 : 3, cfg.speed(), () -> pan(state));
+            case "ElectricDustWasher" -> runUpstreamTimed(state, 4, cfg.speed(), () -> dustWash(state));
+            case "AutoDrier" -> runUpstreamTimed(state, 6, cfg.speed(), () -> drier(state));
             case "AutoEnchanter" -> enchantOp(state, true, cfg.speed());
             case "AutoDisenchanter" -> enchantOp(state, false, cfg.speed());
             case "BookBinder" -> bookBindOp(state, cfg.speed());
-            case "AutoAnvil" -> runTimedTicks(state, 30, () -> autoAnvil(state, id.endsWith("_2") ? 25 : 10));
-            case "OilPump" -> runTimedTicks(state, 26, () -> oilPump(level, pos, state));
-            case "GEOMiner" -> runTimedTicks(state, 28, () -> geoMine(level, pos, state));
+            case "AutoAnvil" -> runUpstreamTimed(state, 30, cfg.speed(), () -> autoAnvil(state, id.endsWith("_2") ? 25 : 10));
+            case "OilPump" -> runUpstreamTimed(state, 26, cfg.speed(), () -> oilPump(level, pos, state));
+            // upstream GEOMiner: PROCESSING_TIME=14 ticks advanced by speed(1) per
+            // slimefun tick — 14 slimefun ticks (7s), not seconds.
+            case "GEOMiner" -> runTimedTicks(state, 14, () -> geoMine(level, pos, state));
             case "AutoCrafter", "VanillaAutoCrafter", "EnhancedAutoCrafter",
                     "ArmorAutoCrafter" -> AutoCrafters.tick(storage, level, pos, id, state);
             case "ProduceCollector" -> produceReady(level, pos, state)
-                    && runTimedTicks(state, 10, () -> produceCollect(level, pos, state));
+                    && runUpstreamTimed(state, 5, cfg.speed(), () -> produceCollect(level, pos, state));
             case "IronGolemAssembler" -> entityAssembler(level, pos, state,
                     new ItemStack(Items.CARVED_PUMPKIN), new ItemStack(Blocks.IRON_BLOCK, 4),
                     () -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
@@ -90,18 +99,28 @@ public final class MachineSpecials {
                 state.putBoolean("powered", true);
                 yield true;
             }
-            case "CropGrowthAccelerator" -> grow(level, pos);
+            case "CropGrowthAccelerator" -> grow(level, pos, id, state);
             case "GardenCloche" -> gardenCloche(level, state);
             case "FurnaceController" -> externalHeater(level, pos);
             case "FluidPump" -> fluidPump(level, pos, state);
+            // ClayTech ElectricWaterPump: bucket input + water source in the block the
+            // dispenser faces -> water bucket in 5s, consuming the source block (upstream
+            // ElectricWaterPump: MachineRecipe(5, bucket -> water_bucket), drains facing
+            // water to air, 26 energy 256 capacity).
+            case "ClayWaterPump" -> clayWaterPumpReady(level, pos, state)
+                    && runUpstreamTimed(state, 5, cfg.speed(), () -> clayWaterPump(level, pos, state));
             case "ExpCollector" -> expCollector(level, pos, state);
             case "TreeGrowthAccelerator" -> treeGrowth(level, pos, state);
             case "AnimalGrowthAccelerator" -> animalGrowth(level, pos, state);
             case "AutoBreeder" -> autoBreed(level, pos, state);
-            case "AutoBrewer" -> runTimedTicks(state, 30, () -> brew(level, state));
+            case "KitchenPowered" -> kitchenPowered(state, id);
+            case "AutoAncientAltar" -> autoAncientAltar(state);
+            case "SmartFactory" -> smartFactory(state);
+            case "KitchenCrafting" -> kitchenCraft(state, id);
+            case "AutoBrewer" -> runUpstreamTimed(state, 30, cfg.speed(), () -> brew(level, state));
             // ClayTech cobblestone generator: no input, continuous cobblestone
             // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
-            case "ClayCobblestoneGenerator" -> runTimedTicks(state, 2,
+            case "ClayCobblestoneGenerator" -> runUpstreamTimed(state, 1, cfg.speed(),
                     () -> give(state, new ItemStack(Items.COBBLESTONE)));
             // SlimeChem NuclearFurnace: radioactive fuel items burn for N smelts (tiny uranium 3,
             // small 36, uranium 160, neptunium 320, plutonium 480, boosted 720 — upstream
@@ -158,24 +177,37 @@ public final class MachineSpecials {
             // 5s craft consuming one upgrade, outputting the upgraded suit (upstream
             // SpaceSuitUpgrader.findNextRecipe; installUpgrade applies the visible-lore
             // upgrade line, rejects when the suit's upgrade slots are full).
-            case "SpaceSuitUpgrader" -> runTimedTicks(state, 10, () -> suitUpgrade(state));
+            case "SpaceSuitUpgrader" -> runUpstreamTimed(state, 5, cfg.speed(), () -> suitUpgrade(state));
             // Galactifun OxygenFiller: refills a suit piece's visible oxygen lore by the
             // machine speed per tick while charged (upstream OxygenFiller.addOxygen);
-            // full suits are pushed to the output. Deviation: the unsealed-vacuum lockout
-            // is omitted — planetary vacuum worlds don't exist as dimensions here.
-            case "OxygenFiller" -> oxygenFill(state);
-            // SlimefunWarfare IonExchangeSeparator: consumes monazite, 10s, outputs one
-            // weighted-random rare-earth ingot (holmium/erbium/ytterbium; bastnaesite
-            // only when the Nuclear addon is present — not ported here).
-            case "IonExchangeSeparator" -> runTimedTicks(state, 20, () -> ionSeparate(state));
+            // full suits are pushed to the output. Upstream tick(): on oxygen-requiring
+            // worlds the filler does not run unless a charged sealer covers it.
+            case "OxygenFiller" -> oxygenFill(level, pos, state);
+            // SlimefunWarfare IonExchangeSeparator: consumes monazite, outputs one
+            // weighted-random rare-earth ingot. Upstream Operation.getTotalTicks() = 60*5*2
+            // = 600 slimefun ticks (5 minutes); addProgress(1) per tick.
+            case "IonExchangeSeparator" -> runTimedTicks(state, 600, () -> ionSeparate(state));
             case "SingularityConstructor" -> singularityConstruct(state, id);
+            // InfinityExpansion MaterialGenerator.process: every slimefun tick pushes
+            // speed items of the material into the output when they fit (energy cost
+            // per tick); stalls with no work when full. Speed 1/4/64 by tier.
+            case "MaterialGeneratorCobble1", "MaterialGeneratorCobble4", "MaterialGeneratorCobble64" ->
+                    materialGenerate(state, new ItemStack(net.minecraft.world.level.block.Blocks.COBBLESTONE), cfg.speed());
+            case "MaterialGeneratorObsidian" ->
+                    materialGenerate(state, new ItemStack(net.minecraft.world.level.block.Blocks.OBSIDIAN), cfg.speed());
             // MiniBlocks upstream: reducer full block -> its miniblock head 1s, expander reverse.
-            case "BlockReducer" -> runTimedTicks(state, 2, () -> miniReduce(state));
-            case "BlockExpander" -> runTimedTicks(state, 2, () -> miniExpand(state));
+            case "BlockReducer" -> runUpstreamTimed(state, 1, cfg.speed(), () -> miniReduce(state));
+            case "BlockExpander" -> runUpstreamTimed(state, 1, cfg.speed(), () -> miniExpand(state));
             // FluffyMachines upstream: cobble/andesite/diorite/granite -> random washer dust, 4s.
-            case "ElectricDustFabricator" -> runTimedTicks(state, 8, () -> dustFabricate(state));
+            case "ElectricDustFabricator" -> runUpstreamTimed(state, 4, cfg.speed(), () -> dustFabricate(state));
             default -> false;
         };
+        if (GIVE_FAILED.get()) {
+            state.put("in", inBeforeOp);
+            state.put("out", outBeforeOp);
+            GIVE_FAILED.set(Boolean.FALSE);
+        }
+        return result;
     }
 
     // ---------------- action-driven machines ----------------
@@ -194,66 +226,304 @@ public final class MachineSpecials {
         if (!water && !lava) {
             return false;
         }
-        // bucket fill
-        if (!take(state, s -> s.is(Items.BUCKET), 1).isEmpty()) {
+        // upstream findNextFluid validates a drainable source BEFORE any item is
+        // consumed: water must be a source directly below; lava vein-scans up to
+        // 42 connected blocks for a source. No source, no work, no consumption.
+        BlockPos lavaSource = null;
+        if (water) {
+            if (!below.getFluidState().isSource()) {
+                return false;
+            }
+        } else {
+            lavaSource = findVeinSource(level, p.below(), below.getBlock());
+            if (lavaSource == null) {
+                return false;
+            }
+        }
+        // bucket fill — upstream validates output space before consuming the
+        // empty bucket: full-output pumps hold the fluid, never void the bucket
+        {
             ItemStack filled = lava ? new ItemStack(Items.LAVA_BUCKET)
                     : new ItemStack(Items.WATER_BUCKET);
+            if (canFit(state, filled) && !take(state, s -> s.is(Items.BUCKET), 1).isEmpty()) {
             give(state, filled);
-            drainFluid(level, p.below(), below, false);
+            level.setBlock(water ? p.below() : lavaSource,
+                    net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
             return true;
+            }
         }
-        // bottle fill (water only)
-        if (water && !take(state, s -> s.is(Items.GLASS_BOTTLE), 1).isEmpty()) {
+        // bottle fill (water only) — same validate-first ordering as buckets:
+        // a full output must not void the glass bottle or drain the source
+        if (water) {
             ItemStack bottle = new ItemStack(Items.POTION);
             bottle.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
                     net.minecraft.world.item.alchemy.PotionContents.EMPTY
                             .withPotion(net.minecraft.core.Holder.direct(
                                     net.minecraft.world.item.alchemy.Potions.WATER.value())));
-            give(state, bottle);
-            if (level.getRandom().nextInt(100) < 30) {
-                drainFluid(level, p.below(), below, true);
+            if (canFit(state, bottle) && !take(state, s -> s.is(Items.GLASS_BOTTLE), 1).isEmpty()) {
+                give(state, bottle);
+                // upstream: bottles drain the source only 30% of the time
+                if (level.getRandom().nextInt(100) < 30) {
+                    level.setBlock(p.below(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                }
+                return true;
             }
-            return true;
         }
         return false;
     }
 
-    private static void drainFluid(ServerLevel level, BlockPos first, BlockState type, boolean bottle) {
-        if (type.is(net.minecraft.world.level.block.Blocks.WATER)
-                || type.is(net.minecraft.world.level.block.Blocks.BUBBLE_COLUMN)) {
-            if (type.getFluidState().isSource()) {
-                level.setBlock(first, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-            }
-            return;
-        }
-        // Lava: scan a vein of matching fluid for a source block (range 4).
+    /** Upstream FluidPump vein scan: breadth-first through connected blocks of the
+     *  same fluid, up to 42 scanned, draining the furthest source found. */
+    private static BlockPos findVeinSource(ServerLevel level, BlockPos first,
+            net.minecraft.world.level.block.Block fluid) {
         java.util.Set<BlockPos> seen = new java.util.HashSet<>();
         java.util.Deque<BlockPos> queue = new java.util.ArrayDeque<>();
         queue.add(first);
         seen.add(first);
         BlockPos last = null;
-        while (!queue.isEmpty() && seen.size() < 4) {
-            BlockPos p = queue.poll();
-            BlockState s = level.getBlockState(p);
-            if (s.getBlock() != type.getBlock()) {
+        while (!queue.isEmpty() && seen.size() < 42) {
+            BlockPos pos = queue.poll();
+            BlockState st = level.getBlockState(pos);
+            if (st.getBlock() != fluid) {
                 continue;
             }
-            if (s.getFluidState().isSource()) {
-                last = p;
+            if (st.getFluidState().isSource()) {
+                last = pos;
             }
             for (BlockPos n : new BlockPos[] {
-                    p.north(), p.south(), p.east(), p.west(), p.above(), p.below()}) {
+                    pos.north(), pos.south(), pos.east(), pos.west(), pos.above(), pos.below()}) {
                 if (seen.add(n)) {
                     queue.add(n);
                 }
             }
         }
-        if (last != null) {
-            level.setBlock(last, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-        }
+        return last;
     }
 
     /** ExpCollector: absorbs one XP orb per tick, stores exp, produces filled flasks. */
+    // ---- SmartFactory (fluffy upstream) ----
+    private static final java.util.List<String> SMART_FACTORY_ITEMS = java.util.List.of(
+            "BILLON_INGOT", "SOLDER_INGOT", "NICKEL_INGOT", "COBALT_INGOT", "DURALUMIN_INGOT",
+            "BRONZE_INGOT", "BRASS_INGOT", "ALUMINUM_BRASS_INGOT", "STEEL_INGOT", "DAMASCUS_STEEL_INGOT",
+            "ALUMINUM_BRONZE_INGOT", "CORINTHIAN_BRONZE_INGOT", "GILDED_IRON", "REDSTONE_ALLOY",
+            "HARDENED_METAL_INGOT", "REINFORCED_ALLOY_INGOT", "FERROSILICON", "ELECTRO_MAGNET",
+            "ELECTRIC_MOTOR", "HEATING_COIL", "SYNTHETIC_EMERALD", "GOLD_4K", "GOLD_6K", "GOLD_8K",
+            "GOLD_10K", "GOLD_12K", "GOLD_14K", "GOLD_16K", "GOLD_18K", "GOLD_20K", "GOLD_22K", "GOLD_24K");
+    private static final int SMART_FACTORY_TICKS = 10; // upstream PROCESS_TIME_TICKS
+    private static java.util.Map<String, java.util.List<java.util.Map<String, Integer>>> smartRecipes;
+
+    /** Recipe keys are "sf:ID" or "mc:MATERIAL". Reduction follows upstream exactly:
+     *  recursively decompose ingredient recipes until hitting dusts or vanilla items;
+     *  iron ingot becomes iron dust, quartz block 4 quartz, redstone block 9 redstone. */
+    private static java.util.Map<String, java.util.List<java.util.Map<String, Integer>>> smartRecipes() {
+        if (smartRecipes != null) {
+            return smartRecipes;
+        }
+        smartRecipes = new java.util.HashMap<>();
+        for (String item : SMART_FACTORY_ITEMS) {
+            java.util.Map<String, Integer> raw = new java.util.HashMap<>();
+            reduceInto(item, 1, raw, new java.util.HashSet<>());
+            java.util.List<java.util.Map<String, Integer>> variations = new java.util.ArrayList<>();
+            variations.add(raw);
+            // upstream magma alternative: for electro magnet/motor/heating coil,
+            // netherrack x16 collapses to 1 magma block
+            if (item.equals("ELECTRO_MAGNET") || item.equals("ELECTRIC_MOTOR") || item.equals("HEATING_COIL")) {
+                Integer netherrack = raw.get("mc:NETHERRACK");
+                if (netherrack != null && netherrack % 16 == 0) {
+                    java.util.Map<String, Integer> alt = new java.util.HashMap<>(raw);
+                    alt.remove("mc:NETHERRACK");
+                    alt.put("mc:MAGMA_BLOCK", netherrack / 16);
+                    variations.add(alt);
+                }
+            }
+            smartRecipes.put(item, variations);
+        }
+        return smartRecipes;
+    }
+
+    private static void reduceInto(String sfId, int amount, java.util.Map<String, Integer> out,
+            java.util.Set<String> visiting) {
+        if (!visiting.add(sfId)) {
+            out.merge("sf:" + sfId, amount, Integer::sum);
+            return;
+        }
+        var recipe = com.slimefun.fabric.crafting.SlimefunRecipes.firstRecipeOf(sfId);
+        if (recipe == null || sfId.endsWith("_DUST")) {
+            out.merge("sf:" + sfId, amount, Integer::sum);
+            visiting.remove(sfId);
+            return;
+        }
+        for (var ing : recipe) {
+            if (ing == null) {
+                continue;
+            }
+            int amt = ing.count() * amount;
+            if (ing.sfId() != null) {
+                if (ing.sfId().endsWith("_DUST") || com.slimefun.fabric.crafting.SlimefunRecipes.firstRecipeOf(ing.sfId()) == null) {
+                    out.merge("sf:" + ing.sfId(), amt, Integer::sum);
+                } else {
+                    reduceInto(ing.sfId(), amt, out, visiting);
+                }
+            } else if (ing.item() != null) {
+                String mat = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getKey(ing.item()).getPath().toUpperCase();
+                // upstream special cases
+                if ("IRON_INGOT".equals(mat)) {
+                    out.merge("sf:IRON_DUST", amt, Integer::sum);
+                } else if ("QUARTZ_BLOCK".equals(mat)) {
+                    out.merge("mc:QUARTZ", amt * 4, Integer::sum);
+                } else if ("REDSTONE_BLOCK".equals(mat)) {
+                    out.merge("mc:REDSTONE", amt * 9, Integer::sum);
+                } else {
+                    out.merge("mc:" + mat, amt, Integer::sum);
+                }
+            }
+        }
+        visiting.remove(sfId);
+    }
+
+    /** Upstream SmartFactory tick: 10 ticks per craft; misc inputs keep 1 template
+     *  item per slot, coal is fully consumed; recipe id stored in state["recipe"]. */
+    private static boolean smartFactory(CompoundTag state) {
+        String target = state.getStringOr("recipe", "");
+        if (target.isEmpty() || !SMART_FACTORY_ITEMS.contains(target)) {
+            return false;
+        }
+        ItemStack result = com.slimefun.fabric.SlimefunItems.stack(target);
+        if (result.isEmpty() || !canFit(state, result)) {
+            return false;
+        }
+        int progress = state.getIntOr("progress", 0);
+        ListTag inv = state.getListOrEmpty("in");
+        // build slot list of decoded inputs once
+        java.util.List<ItemStack> slots = new java.util.ArrayList<>();
+        for (int i = 0; i < inv.size(); i++) {
+            slots.add(Electric.decodeStack(inv.getCompoundOrEmpty(i)));
+        }
+        // match any variation
+        java.util.Map<Integer, Integer> consumption = null;
+        outer:
+        for (var variation : smartRecipes().get(target)) {
+            java.util.Map<Integer, Integer> consume = new java.util.HashMap<>();
+            boolean[] used = new boolean[slots.size()];
+            for (var e : variation.entrySet()) {
+                boolean found = false;
+                for (int i = 0; i < slots.size(); i++) {
+                    if (used[i]) {
+                        continue;
+                    }
+                    ItemStack st = slots.get(i);
+                    if (st.isEmpty()) {
+                        continue;
+                    }
+                    if (!smartMatches(e.getKey(), st)) {
+                        continue;
+                    }
+                    // upstream: misc slots must keep 1 template item; coal is exempt
+                    boolean coal = st.is(Items.COAL) || st.is(Items.CHARCOAL);
+                    int need = e.getValue();
+                    int available = st.getCount() - (coal ? 0 : 1);
+                    if (available < need) {
+                        continue;
+                    }
+                    consume.put(i, need);
+                    used[i] = true;
+                    found = true;
+                    break;
+                }
+                if (!found) {
+                    consumption = null;
+                    continue outer;
+                }
+            }
+            consumption = consume;
+            break;
+        }
+        if (consumption == null) {
+            if (progress != 0) {
+                state.putInt("progress", 0);
+            }
+            return false;
+        }
+        if (progress + 1 < SMART_FACTORY_TICKS) {
+            state.putInt("progress", progress + 1);
+            return true; // consumes energy while processing (upstream)
+        }
+        // final tick: consume and produce
+        for (var e : consumption.entrySet()) {
+            ItemStack st = slots.get(e.getKey());
+            st.shrink(e.getValue());
+            write(inv, e.getKey(), st, state, "in");
+        }
+        state.putInt("progress", 0);
+        give(state, result);
+        return true;
+    }
+
+    private static boolean smartMatches(String key, ItemStack st) {
+        if (key.startsWith("sf:")) {
+            return key.substring(3).equals(com.slimefun.fabric.SlimefunItems.idOf(st));
+        }
+        return key.substring(3).equals(st.getItem().builtInRegistryHolder().key().identifier().getPath().toUpperCase());
+    }
+
+    /** Recipe-selection click hook (upstream sneak+click with the target item). */
+    public static net.minecraft.world.InteractionResult smartFactorySelect(
+            net.minecraft.world.entity.player.Player player, String pos, CompoundTag state) {
+        ItemStack held = player.getMainHandItem();
+        String heldId = com.slimefun.fabric.SlimefunItems.idOf(held);
+        if (heldId != null && SMART_FACTORY_ITEMS.contains(heldId)) {
+            state.putString("recipe", heldId);
+            state.putInt("progress", 0);
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "Smart Factory recipe: " + heldId));
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        }
+        return net.minecraft.world.InteractionResult.PASS;
+    }
+
+    /** FluffyMachines AutoAncientAltar (upstream): 9 inputs — slots 0-7 are the
+     *  pedestal ring in order, slot 8 the catalyst; matches ANCIENT_ALTAR recipes
+     *  rotationally like the ritual. Upstream refuses to eat the last item of a
+     *  stackable input in continuous mode (no craft-once GUI in the port). */
+    private static boolean autoAncientAltar(CompoundTag state) {
+        ListTag inv = state.getListOrEmpty("in");
+        if (inv.size() < 9) {
+            return false;
+        }
+        java.util.List<ItemStack> ring = new java.util.ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            ItemStack st = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (st.isEmpty()) {
+                return false;
+            }
+            if (st.getCount() == 1 && st.getMaxStackSize() != 1) {
+                return false;
+            }
+            ring.add(st.copyWithCount(1));
+        }
+        ItemStack catalyst = Electric.decodeStack(inv.getCompoundOrEmpty(8));
+        if (catalyst.isEmpty()) {
+            return false;
+        }
+        var recipe = com.slimefun.fabric.crafting.AncientAltar.matchAltar(
+                catalyst.copyWithCount(1), ring);
+        if (recipe == null) {
+            return false;
+        }
+        ItemStack result = recipe.out().stack();
+        if (result.isEmpty() || !canFit(state, result)) {
+            return false;
+        }
+        for (int i = 0; i < 9; i++) {
+            ItemStack st = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            st.shrink(1);
+            write(inv, i, st, state, "in");
+        }
+        give(state, result);
+        return true;
+    }
+
     private static boolean expCollector(ServerLevel level, String pos, CompoundTag state) {
         BlockPos p = Electric.blockPos(pos);
         // Drain stored exp into FILLED_FLASK_OF_KNOWLEDGE (10 points per flask).
@@ -262,6 +532,11 @@ public final class MachineSpecials {
             ItemStack flask = SlimefunItems.get("FILLED_FLASK_OF_KNOWLEDGE") != null
                     ? SlimefunItems.stack("FILLED_FLASK_OF_KNOWLEDGE") : ItemStack.EMPTY;
             if (flask.isEmpty()) {
+                break;
+            }
+            // upstream produceFlasks: only convert while the output can hold the
+            // flask — otherwise the machine holds the charge (no voiding)
+            if (!canFit(state, flask)) {
                 break;
             }
             give(state, flask);
@@ -396,8 +671,25 @@ public final class MachineSpecials {
     /** Runs {@code op} once {@code seconds} Slimefun ticks of progress have accumulated. */
     /** @param ticks machine ticks (0.5s each) — upstream registerRecipe/MachineRecipe
      *  times are slimefun-tick counts, NOT wall seconds; pass them raw. */
+    /** Exact upstream AContainer timing: MachineRecipe(c/speed seconds) — constructor
+     *  doubles seconds into slimefun-tick targets, progress advances speed per slimefun
+     *  tick. Pass the upstream SECONDS constant c (furnace 4, gold pan 3/4, anvil 30...). */
+    private static boolean runUpstreamTimed(CompoundTag state, int c, int speed, Runnable op) {
+        int target = 2 * (c / Math.max(1, speed));
+        if (target <= 0) {
+            // upstream gold pan at speed 10: 3/10 = 0 seconds -> instant every tick
+            op.run();
+            return true;
+        }
+        return runTimedTicks(state, target, Math.max(1, speed), op);
+    }
+
     private static boolean runTimedTicks(CompoundTag state, int ticks, Runnable op) {
-        int progress = state.getIntOr("progress", 0) + 1;
+        return runTimedTicks(state, ticks, 1, op);
+    }
+
+    private static boolean runTimedTicks(CompoundTag state, int ticks, int increment, Runnable op) {
+        int progress = state.getIntOr("progress", 0) + increment;
         if (progress >= ticks) {
             // upstream jam semantics: if any output cannot fit, the whole operation
             // rolls back — inputs are never consumed into a full-output machine.
@@ -418,6 +710,17 @@ public final class MachineSpecials {
             state.putInt("progress", progress);
         }
         return true; // counts as busy; pulls energy each tick like SF4
+    }
+
+    /** upstream: soul sand input uses the nether gold pan timings (4/speed s);
+     *  gravel everything else (3/speed s). */
+    private static boolean panHasNetherInput(CompoundTag state) {
+        for (ItemStack in : inputs(state)) {
+            if (in.is(net.minecraft.world.level.block.Blocks.SOUL_SAND.asItem())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Quirp ids in spin order: up, down, left, right (upstream quirps array). */
@@ -551,6 +854,49 @@ public final class MachineSpecials {
                 .toList();
     }
 
+    private static boolean clayWaterPumpReady(ServerLevel level, String pos, CompoundTag state) {
+        BlockPos p = Electric.blockPos(pos);
+        BlockState self = level.getBlockState(p);
+        if (!(self.getBlock() instanceof net.minecraft.world.level.block.DispenserBlock)) {
+            return false;
+        }
+        BlockPos facing = p.relative(self.getValue(net.minecraft.world.level.block.DispenserBlock.FACING));
+        if (!level.getBlockState(facing).is(net.minecraft.world.level.block.Blocks.WATER)
+                || !level.getBlockState(facing).getFluidState().isSource()) {
+            return false;
+        }
+        return hasInput(state, s -> s.is(Items.BUCKET));
+    }
+
+    private static void clayWaterPump(ServerLevel level, String pos, CompoundTag state) {
+        BlockPos p = Electric.blockPos(pos);
+        BlockState self = level.getBlockState(p);
+        if (!(self.getBlock() instanceof net.minecraft.world.level.block.DispenserBlock)) {
+            return;
+        }
+        BlockPos facing = p.relative(self.getValue(net.minecraft.world.level.block.DispenserBlock.FACING));
+        if (!level.getBlockState(facing).is(net.minecraft.world.level.block.Blocks.WATER)
+                || !level.getBlockState(facing).getFluidState().isSource()) {
+            return;
+        }
+        if (take(state, s -> s.is(Items.BUCKET), 1).isEmpty()) {
+            return;
+        }
+        give(state, new ItemStack(Items.WATER_BUCKET));
+        level.setBlock(facing, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+    }
+
+    private static boolean hasInput(CompoundTag state, java.util.function.Predicate<ItemStack> match) {
+        ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack s = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (!s.isEmpty() && match.test(s)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static ItemStack take(CompoundTag state, java.util.function.Predicate<ItemStack> match, int n) {
         ListTag inv = state.getListOrEmpty("in");
         for (int i = 0; i < inv.size(); i++) {
@@ -570,7 +916,7 @@ public final class MachineSpecials {
         for (int i = 0; i < 6; i++) {
             ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
             if (cur.isEmpty()
-                    || (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= 64)) {
+                    || (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= cur.getMaxStackSize())) {
                 ItemStack merged = cur.isEmpty() ? stack : cur.copy();
                 if (!cur.isEmpty()) {
                     merged.grow(stack.getCount());
@@ -593,7 +939,7 @@ public final class MachineSpecials {
         for (int i = 0; i < 6; i++) {
             ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
             if (cur.isEmpty()
-                    || (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= 64)) {
+                    || (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= cur.getMaxStackSize())) {
                 return true;
             }
         }
@@ -611,6 +957,10 @@ public final class MachineSpecials {
     // ---------------- machines ----------------
 
     public static boolean furnace(ServerLevel level, CompoundTag state) {
+        return furnace(level, state, 1);
+    }
+
+    public static boolean furnace(ServerLevel level, CompoundTag state, int speed) {
         List<ItemStack> ins = inputs(state);
         var rm = level.getServer().getRecipeManager();
         for (ItemStack in : ins) {
@@ -618,8 +968,8 @@ public final class MachineSpecials {
                     net.minecraft.world.item.crafting.RecipeType.SMELTING,
                     new net.minecraft.world.item.crafting.SingleRecipeInput(in), level);
             if (found.isPresent()) {
-                // upstream ElectricFurnace registerRecipe(4) = 4 slimefun ticks = 2s wall
-                return runTimedTicks(state, 4, () -> {
+                // upstream ElectricFurnace registerRecipe(4) = 4 seconds
+                return runUpstreamTimed(state, 4, speed, () -> {
                     ItemStack result = found.get().value()
                             .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(in));
                     take(state, s -> ItemStack.isSameItemSameComponents(s, in), 1);
@@ -632,7 +982,7 @@ public final class MachineSpecials {
     }
 
     private static void pan(CompoundTag state) {
-        var PAN = com.slimefun.fabric.crafting.SpecialMachines.PAN_OUTPUTS;
+        var PAN = com.slimefun.fabric.crafting.SpecialMachines.panOutputs();
         for (var entry : PAN.entrySet()) {
             ItemStack taken = take(state, s -> s.is(entry.getKey()), 1);
             if (!taken.isEmpty()) {
@@ -718,6 +1068,184 @@ public final class MachineSpecials {
         return false;
     }
 
+    /** Cultivation fryer/grill (upstream PoweredKitchenMachineSimple): one input
+     *  produce item converts to its FRIED/GRILLED byproduct per operation at a
+     *  flat power cost (100/150). Conversion upstream is instant on button press;
+     *  here it converts one item per slimefun tick — same throughput bound. */
+    private static boolean kitchenPowered(CompoundTag state, String id) {
+        String process = id.contains("FRYING") ? "FRIED" : "GRILLED";
+        ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack input = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (input.isEmpty()) {
+                continue;
+            }
+            String sfId = com.slimefun.fabric.SlimefunItems.idOf(input);
+            String base;
+            if (sfId != null && sfId.startsWith("CLT_")) {
+                base = sfId.substring(4);
+            } else if (sfId == null) {
+                base = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(input.getItem())
+                        .toString().replace("minecraft:", "").toUpperCase(java.util.Locale.ROOT);
+            } else {
+                continue;
+            }
+            String resultId = "CLT_" + process + "_" + base;
+            if (com.slimefun.fabric.SlimefunItems.get(resultId) == null) {
+                continue;
+            }
+            ItemStack result = com.slimefun.fabric.SlimefunItems.stack(resultId);
+            if (result.isEmpty() || !canFit(state, result)) {
+                continue;
+            }
+            input.shrink(1);
+            write(inv, i, input, state, "in");
+            give(state, result);
+            return true;
+        }
+        return false;
+    }
+
+    /** Cultivation oven/finishing counter recipes (upstream CraftingKitchenMachine /
+     *  PoweredKitchenMachineComplex). Inputs are multisets — upstream matches a 3x3
+     *  positional grid, but the port's machine inventory is a flat input list without
+     *  stable visual positions, so positional matching would be unplayable; multiset
+     *  matching consumes exactly the upstream item counts per recipe (documented
+     *  deviation: arrangement is not enforced). */
+    private static final java.util.Map<String, java.util.List<java.util.Map.Entry<String, java.util.Map<String, Integer>>>> KITCHEN_RECIPES =
+            new java.util.HashMap<>();
+
+    private static void kitchen(String machine, String out, Object... itemCounts) {
+        java.util.Map<String, Integer> inputs = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < itemCounts.length; i += 2) {
+            inputs.merge((String) itemCounts[i], (Integer) itemCounts[i + 1], Integer::sum);
+        }
+        KITCHEN_RECIPES.computeIfAbsent(machine, k -> new java.util.ArrayList<>())
+                .add(java.util.Map.entry(out, inputs));
+    }
+
+    static {
+        kitchen("FINISHING", "CLT_LEMON_DROP", "CLT_BOILED_LEMON", 1, "CLT_BOILED_SUGAR", 1);
+        kitchen("FINISHING", "CLT_PEANUT_BUTTER_JELLY_SANDWICH", "CLT_SLICED_BREAD", 2, "CLT_GRAPE_JELLY", 1, "CLT_PEANUT_BUTTER", 1, "CLT_STRAWBERRY_JELLY", 1);
+        kitchen("FINISHING", "CLT_BACON_SANDWICH", "CLT_SLICED_BREAD", 2, "CLT_FRIED_PORKCHOP", 1);
+        kitchen("FINISHING", "CLT_SALMON_NIGIRI", "CLT_SLICED_SALMON", 1, "CLT_BOILED_RICE", 1);
+        kitchen("BAKING", "CLT_CAJUN_GARLIC_BUTTER_COD", "CLT_FRIED_COD", 1, "BUTTER", 1, "CLT_CHOPPED_GARLIC", 1, "CLT_GROUND_CAYENNE_PEPPER", 1);
+        kitchen("BAKING", "CLT_SHAKSHUKA", "mc:EGG", 1, "CLT_CHOPPED_ONION", 1, "CLT_BELL_PEPPER", 1, "CLT_CHOPPED_GARLIC", 1, "CLT_GROUND_BELL_PEPPER", 1, "CLT_TOMATO", 1);
+        kitchen("FINISHING", "CLT_FUGU", "CLT_SLICED_PUFFERFISH", 1, "CLT_BOILED_RICE", 1);
+        kitchen("BAKING", "CLT_SHEPHERDS_PIE", "CHEESE", 2, "CLT_MASHED_POTATO", 1, "CLT_CHOPPED_CARROT", 1, "CLT_PEA", 1, "CLT_FRIED_ONION", 1, "CLT_GROUND_BEEF", 3);
+        kitchen("FINISHING", "CLT_EGG_SALAD_SANDWICH", "CLT_SLICED_BREAD", 2, "CLT_CHOPPED_LETTUCE", 1, "CLT_EGG_SALAD", 1, "CLT_SLICED_TOMATO", 1);
+        kitchen("BAKING", "CLT_CHICKEN_POT_PIE", "CLT_PIE_CRUST", 1, "CLT_CHOPPED_CARROT", 1, "CLT_CHOPPED_CHICKEN", 1, "CLT_CHOPPED_ONION", 1, "BUTTER", 1, "mc:MILK_BUCKET", 1, "CLT_GROUND_MUSTARD_SEEDS", 1);
+        kitchen("BAKING", "CLT_CHICKEN_PASTA_BAKE", "CHEESE", 3, "CLT_PASTA", 3, "CLT_GROUND_GARLIC", 1, "mc:MILK_BUCKET", 1, "CLT_GROUND_MUSTARD_SEEDS", 1);
+        kitchen("BAKING", "CLT_CHICKEN_ALFREDO_MAC_AND_CHEESE", "CHEESE", 2, "CLT_CHOPPED_BROCCOLI", 1, "CLT_PASTA", 2, "CLT_SLICED_CHICKEN", 1, "CLT_GROUND_GARLIC", 1, "HEAVY_CREAM", 1, "CLT_CHOPPED_ONION", 1);
+        kitchen("BAKING", "CLT_SUGARED_SKULL", "CLT_GROUND_SUGAR", 3, "mc:SKELETON_SKULL", 1);
+        kitchen("BAKING", "CLT_KEY_LIME_PIE", "CLT_BLENDED_LIME", 1, "HEAVY_CREAM", 1, "CLT_GROUND_LIME", 1, "mc:SUGAR", 1, "mc:EGG", 1, "BUTTER", 1, "CLT_BISCUIT_BASE", 3);
+        kitchen("BAKING", "CLT_TAQUITO", "CHEESE", 1, "CLT_CHOPPED_CHICKEN", 1, "CLT_PICO_DE_GALLO", 1, "CLT_GROUND_CUMIN", 1, "CLT_CHOPPED_CHILLY_PEPPER", 1, "CLT_GROUND_PEPPER", 1, "CLT_TORTILLAS", 3);
+        kitchen("FINISHING", "CLT_FRUIT_SALAD", "CLT_CHOPPED_APPLE", 1, "CLT_CHOPPED_PEAR", 1, "CLT_CHOPPED_ORANGE", 1, "CLT_CHOPPED_KIWI", 1, "CLT_CHOPPED_APRICOT", 1, "CLT_CHOPPED_BANANA", 1);
+        kitchen("FINISHING", "CLT_CAESAR_SALAD", "CLT_CHOPPED_TOMATO", 1, "CLT_CHOPPED_LETTUCE", 1, "CLT_GRILLED_CHICKEN", 1, "CLT_GROUND_RAPESEED", 1, "CLT_SLICED_BELL_PEPPER", 1, "CLT_BLENDED_MUSTARD_SEEDS", 1);
+        kitchen("FINISHING", "CLT_BOWL_OF_STEVE", "mc:PLAYER_HEAD", 1, "CLT_SLICED_TOMATO", 1, "CLT_SLICED_BELL_PEPPER", 1, "CLT_SLICED_CUCUMBER", 1, "CLT_CHOPPED_LETTUCE", 3);
+        kitchen("BAKING", "CLT_BISCUIT", "CLT_BISCUIT_DOUGH", 1);
+        kitchen("FINISHING", "CLT_COMPRESSED_BISCUIT", "CLT_BISCUIT", 9);
+        kitchen("FINISHING", "CLT_GRILLED_SALMON_SALAD", "CLT_GRILLED_SALMON", 1, "CLT_SLICED_LETTUCE", 3, "CLT_SLICED_TOMATO", 1, "CLT_GROUND_RAPESEED", 1, "CLT_SLICED_RED_MUSHROOM", 1);
+        kitchen("FINISHING", "CLT_WITHER_ROSE_SALAD", "mc:WITHER_ROSE", 1, "CLT_SLICED_LETTUCE", 3, "CLT_SLICED_TOMATO", 1, "CLT_GROUND_RAPESEED", 1, "CLT_SLICED_RED_MUSHROOM", 1);
+        kitchen("FINISHING", "CLT_ORANGE_JUICE", "CLT_BLENDED_ORANGE", 1, "mc:GLASS", 1);
+        kitchen("BAKING", "CLT_LASAGNA", "CLT_PASTA", 3, "CHEESE", 3, "CLT_CHOPPED_TOMATO", 2, "HEAVY_CREAM", 1);
+        kitchen("FINISHING", "CLT_SPAGHETTI", "CLT_PASTA", 3);
+        kitchen("BAKING", "CLT_SPAGHETTI_AND_MEATBALLS", "CLT_MEATBALLS", 1, "CLT_SPAGHETTI", 1);
+        kitchen("FINISHING", "CLT_CHEESE_BURGER", "mc:BREAD", 2, "CHEESE", 1, "CLT_COOKED_BURGER_PATTY", 1, "CLT_SLICED_TOMATO", 1);
+        kitchen("BAKING", "CLT_PIZZA_CHEESE", "CHEESE", 3, "CLT_BLENDED_TOMATO", 3, "CLT_DOUGH", 3);
+        kitchen("BAKING", "CLT_PIZZA_MUSHROOM", "CHEESE", 2, "CLT_SLICED_RED_MUSHROOM", 1, "CLT_BLENDED_TOMATO", 3, "CLT_DOUGH", 3);
+        kitchen("BAKING", "CLT_PIZZA_PEPPERONI", "CHEESE", 2, "CLT_SLICED_PEPPERONI", 1, "CLT_BLENDED_TOMATO", 3, "CLT_DOUGH", 3);
+        kitchen("BAKING", "CLT_CHEESY_SCALLOPED_COURGETTE", "CHEESE", 2, "CLT_SLICED_COURGETTE", 3, "mc:MILK_BUCKET", 1, "CLT_CHOPPED_THYME", 1, "SALT", 1, "BUTTER", 1);
+        kitchen("BAKING", "CLT_PECAN_PIE", "CLT_CHOPPED_PECAN", 3, "mc:EGG", 1, "mc:SUGAR", 1, "HEAVY_CREAM", 1, "CLT_PIE_CRUST", 3);
+        kitchen("BAKING", "CLT_GARLIC_BUTTER_MUSHROOMS", "BUTTER", 3, "CLT_CHOPPED_THYME", 1, "CLT_CHOPPED_GARLIC", 1, "SALT", 1, "CLT_SLICED_BROWN_MUSHROOM", 3);
+        kitchen("FINISHING", "CLT_BLUE_CANDY", "CLT_BOILED_SUGAR", 8, "mc:BLUE_DYE", 1);
+        kitchen("FINISHING", "CLT_SOFT_BOILED_EGG", "CLT_BOILED_EGG", 1);
+        kitchen("FINISHING", "CLT_RAMEN_BEEF", "CLT_BOILED_BEEF", 1, "CLT_PASTA", 1);
+        kitchen("FINISHING", "CLT_RAMEN_CHICKEN", "CLT_BOILED_CHICKEN", 1, "CLT_PASTA", 1);
+        kitchen("FINISHING", "CLT_RAMEN_SEAFOOD", "CLT_BOILED_COD", 1, "CLT_PASTA", 1);
+        kitchen("FINISHING", "CLT_RAMEN_BEEF_HEARTY", "CLT_SPINACH", 1, "CLT_PEA", 1, "CLT_FRIED_EGG", 1, "mc:CARROT", 1, "CLT_RAMEN_BEEF", 1, "CLT_FRIED_BELL_PEPPER", 1, "CLT_CHOPPED_GINGER", 1, "CLT_CHOPPED_PARSLEY", 1, "CLT_CHOPPED_GARLIC", 1);
+        kitchen("FINISHING", "CLT_RAMEN_CHICKEN_HEARTY", "CLT_CHOPPED_ONION", 1, "BUTTER", 1, "CLT_CHOPPED_RED_MUSHROOM", 1, "SALT", 1, "CLT_RAMEN_CHICKEN", 1, "CLT_SLICED_CHILLY_PEPPER", 1, "CLT_CHOPPED_GINGER", 1, "CLT_CHOPPED_PARSLEY", 1, "CLT_CHOPPED_GARLIC", 1);
+        kitchen("FINISHING", "CLT_RAMEN_SEAFOOD_HEARTY", "CLT_BOILED_EGG", 1, "CLT_GRILLED_PUFFERFISH", 1, "CLT_CURRY_LEAF", 1, "CLT_SLICED_LIME", 1, "CLT_RAMEN_SEAFOOD", 1, "CLT_GRILLED_SALMON", 1, "CLT_CHOPPED_GINGER", 1, "CLT_CHOPPED_CILANTRO", 1, "CLT_CHOPPED_GARLIC", 1);
+        kitchen("BAKING", "CLT_BAGEL", "SALT", 1, "CLT_DOUGH", 1);
+        kitchen("FINISHING", "CLT_BAGEL_BITE", "CHEESE", 1, "CLT_BLENDED_TOMATO", 1, "CLT_BAGEL", 1);
+        kitchen("FINISHING", "CLT_BAGEL_CREAM_CHEESE", "CLT_BAGEL", 1, "CLT_CREAM_CHEESE", 1);
+        kitchen("BAKING", "CLT_MEATLOAF", "CLT_KETCHUP", 1, "mc:EGG", 1, "CLT_CHOPPED_BREAD", 1, "mc:MILK_BUCKET", 1, "CLT_GROUND_BEEF", 1, "CLT_CHOPPED_THYME", 1, "SALT", 1, "CLT_CHOPPED_ONION", 1, "CLT_MUSTARD", 1);
+        kitchen("FINISHING", "CLT_SOYLENT", "CLT_BLENDED_BEEF", 1, "CLT_BLENDED_BANANA", 1, "CLT_BLENDED_COCOA_BEANS", 1, "CLT_BLENDED_AVOCADO", 1, "mc:WATER_BUCKET", 1, "CLT_BLENDED_VANILLA", 1, "CLT_BLENDED_SPINACH", 1, "CLT_BLENDED_SOY_BEANS", 1, "mc:ICE", 1);
+        kitchen("FINISHING", "CLT_TATER_TOTS", "SALT", 1, "CLT_FRIED_POTATO", 1);
+        kitchen("FINISHING", "CLT_SWEET_BEEHIVE", "mc:HONEYCOMB", 3, "mc:BEEHIVE", 1);
+        kitchen("BAKING", "CLT_CINNAMON_ROLL", "CLT_DOUGH", 7, "mc:SUGAR", 1, "CLT_GROUND_CINNAMON", 1);
+    }
+
+    /** Oven/finishing conversion: one craft per slimefun tick when inputs cover a
+     *  recipe exactly (times count) and output fits. */
+    private static boolean kitchenCraft(CompoundTag state, String id) {
+        String machine = id.contains("OVEN") ? "BAKING" : "FINISHING";
+        var recipes = KITCHEN_RECIPES.get(machine);
+        if (recipes == null) {
+            return false;
+        }
+        // multiset of current inputs
+        ListTag inv = state.getListOrEmpty("in");
+        java.util.Map<String, Integer> available = new java.util.HashMap<>();
+        java.util.List<ItemStack> decoded = new java.util.ArrayList<>();
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack s = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            decoded.add(s);
+            if (!s.isEmpty()) {
+                String key = kitchenKey(s);
+                if (key != null) {
+                    available.merge(key, s.getCount(), Integer::sum);
+                }
+            }
+        }
+        for (var recipe : recipes) {
+            java.util.Map<String, Integer> need = recipe.getValue();
+            boolean ok = true;
+            for (var e : need.entrySet()) {
+                if (available.getOrDefault(e.getKey(), 0) < e.getValue()) {
+                    ok = false;
+                    break;
+                }
+            }
+            if (!ok) {
+                continue;
+            }
+            ItemStack result = com.slimefun.fabric.SlimefunItems.stack(recipe.getKey());
+            if (result.isEmpty() || !canFit(state, result)) {
+                return false;
+            }
+            // consume exact counts across slots
+            java.util.Map<String, Integer> remaining = new java.util.HashMap<>(need);
+            for (int i = 0; i < decoded.size(); i++) {
+                ItemStack s = decoded.get(i);
+                if (s.isEmpty()) {
+                    continue;
+                }
+                String key = kitchenKey(s);
+                Integer left = remaining.get(key);
+                if (left == null || left <= 0) {
+                    continue;
+                }
+                int use = Math.min(left, s.getCount());
+                s.shrink(use);
+                remaining.put(key, left - use);
+                write(inv, i, s, state, "in");
+            }
+            give(state, result);
+            return true;
+        }
+        return false;
+    }
+
+    private static String kitchenKey(ItemStack s) {
+        String sfId = com.slimefun.fabric.SlimefunItems.idOf(s);
+        if (sfId != null) {
+            return sfId;
+        }
+        return "mc:" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem())
+                .toString().replace("minecraft:", "").toUpperCase(java.util.Locale.ROOT);
+    }
+
     /** AutoAnvil: damaged item + DUCT_TAPE -> item repaired by repairPercent% of max durability. */
     private static void autoAnvil(CompoundTag state, int repairPercent) {
         ListTag inv = state.getListOrEmpty("in");
@@ -764,7 +1292,11 @@ public final class MachineSpecials {
             state.putInt("progress", 0);
             return false;
         }
-        int need = Math.max(1, (onto ? 75 : 90) * count / speed);
+        // upstream: MachineRecipe(C*n/speed seconds) -> 2x slimefun ticks, progress
+        // advancing speed per tick -> completion in 2*C*n/speed^2 slimefun ticks
+        // (enchanter C=75, disenchanter C=90). Integer division order mirrors upstream.
+        int c = onto ? 75 : 90;
+        int need = Math.max(1, 2 * (c * count / speed) / speed);
         int progress = state.getIntOr("progress", 0) + 1;
         if (progress >= need) {
             state.putInt("progress", 0);
@@ -926,7 +1458,8 @@ public final class MachineSpecials {
             state.putInt("progress", 0);
             return false;
         }
-        int need = Math.max(1, 25 * (merged.size() / speed));
+        // upstream BookBinder: MachineRecipe(25*(n/speed) seconds) — same x2/speed^2 math
+        int need = Math.max(1, 2 * (25 * (merged.size() / speed)) / speed);
         int progress = state.getIntOr("progress", 0) + 1;
         if (progress < need) {
             state.putInt("progress", progress);
@@ -1005,9 +1538,17 @@ public final class MachineSpecials {
         return false;
     }
 
-    private static boolean grow(ServerLevel level, String pos) {
+    private static boolean grow(ServerLevel level, String pos, String id, CompoundTag mstate) {
+        // upstream CropGrowthAccelerator.grow: one growth pulse costs one organic
+        // FERTILIZER from the inputs (no fertilizer, no work — the machine is not free)
+        // upstream matches any organic-fertilizer variant (non-DistinctiveItem visual match)
+        if (take(mstate, MachineSpecials::isFertilizer, 1).isEmpty()) {
+            return false;
+        }
+        // upstream radii: tier1 3, tier2 4; only crops at the machine's own Y level
+        int radius = id.endsWith("_2") ? 4 : 3;
         BlockPos center = Electric.blockPos(pos);
-        for (BlockPos p : BlockPos.betweenClosed(center.offset(-4, 0, -4), center.offset(4, 2, 4))) {
+        for (BlockPos p : BlockPos.betweenClosed(center.offset(-radius, 0, -radius), center.offset(radius, 0, radius))) {
             var state = level.getBlockState(p);
             if (!isAcceleratorCrop(state)) {
                 continue;
@@ -1646,7 +2187,18 @@ public final class MachineSpecials {
         return true;
     }
 
-    private static boolean oxygenFill(CompoundTag state) {
+    private static boolean oxygenFill(ServerLevel level, String pos, CompoundTag state) {
+        // upstream OxygenFiller.tick: no operation unsealed on worlds whose
+        // atmosphere requires oxygen tanks
+        String dim = pos.split(";")[0];
+        var planet = com.slimefun.fabric.GalactifunSpace.planetForDim(dim);
+        if (planet != null && planet.oxygenRequired()) {
+            String[] parts = pos.split(";");
+            if (!com.slimefun.fabric.GalactifunSpace.oxygenSealedAt(level.getServer(), dim,
+                    Long.parseLong(parts[1]), Long.parseLong(parts[2]), Long.parseLong(parts[3]))) {
+                return false;
+            }
+        }
         net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
@@ -1668,6 +2220,28 @@ public final class MachineSpecials {
             return true;
         }
         return false;
+    }
+
+    private static boolean materialGenerate(CompoundTag state, ItemStack unit, int speed) {
+        ItemStack out = unit.copy();
+        out.setCount(Math.max(1, speed));
+        if (!fitsInOutputs(state, out)) return false;
+        give(state, out);
+        return true;
+    }
+
+    private static boolean fitsInOutputs(CompoundTag state, ItemStack stack) {
+        net.minecraft.nbt.ListTag out = state.getListOrEmpty("out");
+        int room = 0;
+        for (int i = 0; i < 6; i++) {
+            ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
+            if (cur.isEmpty()) {
+                room += stack.getMaxStackSize();
+            } else if (ItemStack.isSameItemSameComponents(cur, stack)) {
+                room += cur.getMaxStackSize() - cur.getCount();
+            }
+        }
+        return room >= stack.getCount();
     }
 
     private static boolean ionSeparate(CompoundTag state) {

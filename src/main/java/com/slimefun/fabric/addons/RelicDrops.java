@@ -157,12 +157,14 @@ public final class RelicDrops implements SlimefunAddon {
         return new Random(seed ^ relicId.hashCode() ^ salt.hashCode());
     }
 
-    /** Materials (block ids) this relic drops from, upstream-style randomized subset. */
+    /** Materials (block ids) this relic drops from, upstream-style randomized subset.
+     *  Upstream initDefaultWhereToDrop makes exactly defaultDropSize random ATTEMPTS
+     *  with dedupe — collisions shrink the subset below defaultDropSize. */
     static List<String> sourceMaterials(ServerLevel level, String relicId) {
         int size = (int) RELICS.get(relicId)[2];
         Random r = seededRandom(level, relicId, "materials");
         List<String> out = new ArrayList<>();
-        while (out.size() < size) {
+        for (int i = 0; i < size; i++) {
             String m = BLOCK_SOURCES[r.nextInt(BLOCK_SOURCES.length)];
             if (!out.contains(m)) {
                 out.add(m);
@@ -175,7 +177,7 @@ public final class RelicDrops implements SlimefunAddon {
         int size = (int) RELICS.get(relicId)[2];
         Random r = seededRandom(level, relicId, "mobs");
         List<String> out = new ArrayList<>();
-        while (out.size() < size) {
+        for (int i = 0; i < size; i++) {
             String m = NETHER_MOBS[r.nextInt(NETHER_MOBS.length)];
             if (!out.contains(m)) {
                 out.add(m);
@@ -190,7 +192,7 @@ public final class RelicDrops implements SlimefunAddon {
         int tier = (int) cfg[3];
         Random r = seededRandom(level, relicId, "rewards");
         List<String> out = new ArrayList<>();
-        while (out.size() < size) {
+        for (int i = 0; i < size; i++) {
             String rw = BARTER_REWARDS[tier][r.nextInt(BARTER_REWARDS[tier].length)];
             if (!out.contains(rw)) {
                 out.add(rw);

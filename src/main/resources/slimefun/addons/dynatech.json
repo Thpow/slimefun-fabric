@@ -6482,40 +6482,42 @@
   },
   "generators": {
    "DYNATECH_WATER_MILL": {
-    "kind": "solar",
-    "day": 16,
-    "night": 16,
-    "capacity": 64
+    "kind": "watermill",
+    "production": 16,
+    "capacity": 64,
+    "durability": 2500
    },
    "DYNATECH_WATER_MILL_2": {
-    "kind": "solar",
-    "day": 64,
-    "night": 64,
-    "capacity": 256
+    "kind": "watermill",
+    "production": 64,
+    "capacity": 256,
+    "durability": 5000
    },
    "DYNATECH_WIND_MILL": {
-    "kind": "solar",
-    "day": 16,
-    "night": 16,
-    "capacity": 256
+    "kind": "windmill",
+    "production": 64,
+    "min": 16,
+    "capacity": 256,
+    "durability": 2500
    },
    "DYNATECH_WIND_MILL_2": {
-    "kind": "solar",
-    "day": 64,
-    "night": 64,
-    "capacity": 1024
+    "kind": "windmill",
+    "production": 256,
+    "min": 64,
+    "capacity": 1024,
+    "durability": 5000
    },
    "DYNATECH_EGG_MILL": {
-    "kind": "solar",
-    "day": 16,
-    "night": 16,
-    "capacity": 64
+    "kind": "eggmill",
+    "production": 16,
+    "capacity": 64,
+    "durability": 2500
    },
    "DYNATECH_EGG_MILL_2": {
-    "kind": "solar",
-    "day": 64,
-    "night": 64,
-    "capacity": 256
+    "kind": "eggmill",
+    "production": 64,
+    "capacity": 256,
+    "durability": 5000
    },
    "DYNATECH_DURABILITY_GENERATOR": {
     "kind": "ChippingGenerator",
@@ -6787,6 +6789,20 @@
        "item": "MELON_SEEDS"
       }
      ]
+    },
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "item": "CHORUS_FRUIT",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "CHORUS_FLOWER"
+      }
+     ]
     }
    ]
   }
@@ -6794,5 +6810,21 @@
  "backpacks": {
   "DYNATECH_PICNIC_BASKET": 27,
   "DYNATECH_SOUL_BOUND_PICNIC_BASKET": 27
+ },
+ "machines": {
+  "WitherGolem": {
+   "grid": [
+    null,
+    "CARVED_PUMPKIN",
+    null,
+    null,
+    "POLISHED_BLACKSTONE",
+    null,
+    null,
+    "POLISHED_BLACKSTONE",
+    null
+   ],
+   "trigger": "SELF"
+  }
  }
 }

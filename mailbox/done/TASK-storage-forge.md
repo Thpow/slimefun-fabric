@@ -37,3 +37,6 @@ Constraints: vanilla-client rule, DataLint extended if new data fields, behavior
 GameTest exercising the real craft path (write the test but DO NOT run full build —
 verify with compileGametestJava only; slimefun-main batches gate runs). Branch
 cli/storage-forge from origin/main. Push when compile-clean.
+
+---
+handled: 2026-12-24 — already implemented on main before CLI workers fired: GENERIC_STATIONS routes STORAGE_FORGE clicks to AlchimiaMenu (3x3 positional click-to-craft matching upstream infinitylib CraftingBlock exactly — no energy, instant craft), content transfer from center slot implemented at AlchimiaMenu:103, ECT dupe recipes already removed (only STORAGE_FORGE-typed entries remain), forge itself craftable in ECT per upstream

@@ -6303,6 +6303,50 @@
      "count": 1
     }
    ]
+  },
+  {
+   "type": "ELEMENT_FORGE",
+   "out": "UNPATENTABLIUM",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "ARSENIC",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_DUST",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "OSMIUM_DUST",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    },
+    {
+     "sf": "ARSENIC",
+     "count": 1
+    },
+    {
+     "sf": "SEGGANESSON",
+     "count": 1
+    }
+   ],
+   "group": "warfare_resources"
   }
  ],
  "researches": [

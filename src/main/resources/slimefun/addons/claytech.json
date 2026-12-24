@@ -5335,7 +5335,7 @@
     "capacity": 128,
     "energy": 16,
     "speed": 1,
-    "class": "ClayFusingMachine"
+    "class": "ClayCraftingTable"
    },
    "CT_CLAY_ELECTRIC_STONE_CRUSHER": {
     "capacity": 128,
@@ -5722,7 +5722,108 @@
      ]
     }
    ],
-   "ClayFusingMachine": [
+   "ClayCobblestoneGenerator": [
+    {
+     "seconds": 1,
+     "passive": true,
+     "in": [],
+     "out": [
+      {
+       "item": "COBBLESTONE"
+      }
+     ]
+    }
+   ],
+   "ClayExperimentTable": [
+    {
+     "seconds": 20,
+     "in": [
+      {
+       "sf": "CT_ELEMENT_SILICON",
+       "count": 5
+      }
+     ],
+     "out": [
+      {
+       "sf": "CT_CLAY_SILICON_INGOT"
+      }
+     ]
+    }
+   ],
+   "ClayFuelGenerator": [
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "CT_CLAY_FUEL",
+       "count": 3
+      },
+      {
+       "item": "COAL_BLOCK",
+       "count": 3
+      },
+      {
+       "sf": "NETHER_ICE",
+       "count": 3
+      }
+     ],
+     "out": [
+      {
+       "sf": "CT_MIXED_ROCKET_FUEL"
+      }
+     ]
+    }
+   ],
+   "ClayRocketAssembler": [
+    {
+     "seconds": 600,
+     "in": [
+      {
+       "sf": "CT_ROCKET_GLASS",
+       "count": 2
+      },
+      {
+       "sf": "CT_ROCKET_FUEL_TANK"
+      },
+      {
+       "sf": "CT_ROCKET_STEEL_PLATE",
+       "count": 4
+      },
+      {
+       "sf": "CT_ROCKET_CONTROL_CORE"
+      },
+      {
+       "sf": "CT_ROCKET_ENGINE"
+      }
+     ],
+     "out": [
+      {
+       "sf": "CT_ROCKET_1"
+      }
+     ]
+    }
+   ],
+   "ClayWitherKiller": [
+    {
+     "seconds": 40,
+     "in": [
+      {
+       "item": "WITHER_SKELETON_SKULL",
+       "count": 3
+      },
+      {
+       "item": "SOUL_SAND",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "item": "NETHER_STAR"
+      }
+     ]
+    }
+   ],
+   "ClayCraftingTable": [
     {
      "seconds": 20,
      "in": [
@@ -6603,105 +6704,125 @@
        "sf": "CT_COPYING_MODULE"
       }
      ]
-    }
-   ],
-   "ClayCobblestoneGenerator": [
+    },
     {
-     "seconds": 1,
-     "passive": true,
-     "in": [],
-     "out": [
-      {
-       "item": "COBBLESTONE"
-      }
-     ]
-    }
-   ],
-   "ClayExperimentTable": [
-    {
-     "seconds": 20,
+     "seconds": 10,
      "in": [
       {
-       "sf": "CT_ELEMENT_SILICON",
-       "count": 5
+       "item": "POWERED_RAIL"
+      },
+      {
+       "sf": "CT_ELECTRIC_MOTOR_8"
       }
      ],
      "out": [
       {
-       "sf": "CT_CLAY_SILICON_INGOT"
+       "sf": "CT_CLAY_HIGHSPEED_RAILWAY",
+       "count": 1
       }
      ]
-    }
-   ],
-   "ClayFuelGenerator": [
+    },
     {
-     "seconds": 8,
+     "seconds": 10,
      "in": [
       {
-       "sf": "CT_CLAY_FUEL",
-       "count": 3
+       "item": "TNT"
       },
       {
-       "item": "COAL_BLOCK",
-       "count": 3
+       "sf": "CT_MAGIC_CLAY"
       },
       {
-       "sf": "NETHER_ICE",
-       "count": 3
+       "item": "TNT"
+      },
+      {
+       "sf": "CT_MAGIC_CLAY"
+      },
+      {
+       "item": "DIAMOND_HOE"
+      },
+      {
+       "sf": "CT_MAGIC_CLAY"
+      },
+      {
+       "item": "TNT"
+      },
+      {
+       "item": "FLINT_AND_STEEL"
+      },
+      {
+       "item": "TNT"
       }
      ],
      "out": [
       {
-       "sf": "CT_MIXED_ROCKET_FUEL"
+       "sf": "CT_TNT_EXPLOSION_CREATER",
+       "count": 1
       }
      ]
-    }
-   ],
-   "ClayRocketAssembler": [
+    },
     {
-     "seconds": 600,
+     "seconds": 10,
      "in": [
       {
-       "sf": "CT_ROCKET_GLASS",
-       "count": 2
-      },
-      {
-       "sf": "CT_ROCKET_FUEL_TANK"
-      },
-      {
-       "sf": "CT_ROCKET_STEEL_PLATE",
-       "count": 4
-      },
-      {
-       "sf": "CT_ROCKET_CONTROL_CORE"
-      },
-      {
-       "sf": "CT_ROCKET_ENGINE"
+       "sf": "CT_COPPER_ORE"
       }
      ],
      "out": [
       {
-       "sf": "CT_ROCKET_1"
+       "sf": "COPPER_DUST",
+       "count": 1
       }
      ]
-    }
-   ],
-   "ClayWitherKiller": [
+    },
     {
-     "seconds": 40,
+     "seconds": 10,
      "in": [
       {
-       "item": "WITHER_SKELETON_SKULL",
-       "count": 3
-      },
-      {
-       "item": "SOUL_SAND",
-       "count": 4
+       "sf": "CT_CLAY_FUSION_ORE"
       }
      ],
      "out": [
       {
-       "item": "NETHER_STAR"
+       "sf": "CT_CLAY_FUSION_INGOT",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "ClayElectricCopier": [
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "CT_INK_MODULE"
+      },
+      {
+       "item": "WRITTEN_BOOK"
+      }
+     ],
+     "out": [
+      {
+       "item": "WRITABLE_BOOK",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "ClayOxygenInjector": [
+    {
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "CT_OXYGEN_TANK"
+      },
+      {
+       "sf": "CT_ELEMENT_OXYGEN"
+      }
+     ],
+     "out": [
+      {
+       "sf": "CT_SPACESUIT_OXYGEN_TANK",
+       "count": 1
       }
      ]
     }

@@ -175,6 +175,8 @@ public final class SlimefunMod implements ModInitializer {
         new FluffyMachinesMechanics().onInitialize();
         new ExtraToolsMechanics().onInitialize();
         new TranscendenceMechanics().onInitialize();
+        new TranscendenceMachines().onInitialize();
+        com.slimefun.fabric.crafting.SpecialMachines.register();
         new AlchimiaVitaeMechanics().onInitialize();
         new DynaTechMechanics().onInitialize();
         new GalactifunMechanics().onInitialize();
@@ -183,6 +185,7 @@ public final class SlimefunMod implements ModInitializer {
         new com.slimefun.fabric.addons.ClayTechRockets().onInitialize();
         new PotionExpansionMechanics().onInitialize();
         new CrystamaeHistoriaMechanics().onInitialize();
+        new CrystamaeMachines().onInitialize();
         new SoundMufflerMechanics().onInitialize();
         new NetworksMechanics().onInitialize();
         new WarfareMachines().onInitialize();

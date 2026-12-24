@@ -74,7 +74,15 @@ public final class BasicMachines {
             }
             return false;
         }
-        input.shrink(compostInputCount(input));
+        int need = compostInputCount(input);
+        // upstream getOutput: the held stack must cover the recipe count — otherwise
+        // a single leaf could compost into dirt (count-validation exploit)
+        if (input.getCount() < need) {
+            p.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "This material cannot be composted."));
+            return false;
+        }
+        input.shrink(need);
         TASKS.add(new Task(level, pos.above(), output, false, false, 320));
         return true;
     }

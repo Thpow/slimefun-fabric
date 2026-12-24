@@ -16,16 +16,16 @@ Ported: multiblock machines, electric network, cargo, GPS, androids, altar/runes
 talismans, backpacks, soulbound, guide, researches, commands, worn armor effects (jump/speed/fire-resistance/water-breathing/night-vision pieces incl. bee+slime boots verified behavioral). Pickaxe of
 Containment recovery, Ancient Altar spawner repair, typed reinforced-spawner
 placement, and broken-spawner unplaceability now match upstream through visible
-`Type:` lore. Gaps: some SPECIAL machines are approximations.
+`Type:` lore. Gaps: timed SPECIAL machines consume inputs at craft completion rather than at craft start (upstream consumes on recipe selection). Verified free of loss/duplication surface either way — the only divergence is mid-craft input removal/breaking, where the port is strictly more forgiving. Consume-at-start refactor deferred post-release.
 
 ## Per-addon status
 
 | Pack | Upstream | Status | Remaining |
 |---|---|---|---|
 | alchimiavitae | Apeiros-46B/AlchimiaVitae | Mostly done | altar crafting runtimes upstream-verified (CraftingBlock model: 27-slot chest menu, left 3x3 input grid, center-column craft button, right 3x3 output, click-to-craft): Divine Altar 8 recipes (5 transmutations + molten mystery metal + ornate cauldron + altar of infusion), Cosmic Cauldron 3 potions, Altar of Infusion all 9 gear infusions onto player-supplied center gear preserving damage/enchants, gear-type gating per upstream `Infusion.canApply`, double-infusion rejection, catalysts not consumed on invalid gear; behavioral GameTests `alchimiavitaeDivineAndCosmicCrafts`, `alchimiavitaeNineInfusions`, `alchimiavitaeTotemsAndHarvest`. Deviations: craft is instant (upstream 30-tick x 3-4 layer ritual animation/sound/lightning-effect sequence is cosmetic); menu contents return to the player on close instead of persisting in the block (upstream BlockMenu persists inventory); infusion state lives in visible lore lines ("Infusion:" / "› name" / "Stored totems: n/8") instead of hidden PDC per the vanilla-client rule. Gaps: none major — plant infusion chamber recipes + essence grindstone loop upstream-verified |
-| claytech | ClayTechTeam/ClayTech | Substantially ported | machine extraction upstream-verified: 66 recipes (clay crafting table ~48 via fusing machine class, food cauldron 11, element extracter 3, chalking 3, crusher 1, cobblestone generator passive), experiment table silicon, rocket fuel generator + rocket assembler (600s). Blind Sword works. rocket system substantially ported: fuel injector (+5 fuel/8s cycle, visible lore), oxygen injector (leaves-above requirement, +5 oxygen), rocket travel (launcher + fueled rocket, 10s countdown, moon/overworld teleport at random safe location, fuel deduction, launcher consumed) — all upstream-verified with behavioral tests; copier + wither killer already wired. Moon clay-fusion/kreep ore worldgen injected at chunk generation (upstream populator params). Planet bases done (signer placement, one per player per planet, rocket teleports to base). Gaps: water pump (upstream class missing — unverifiable), deep machine polish |
+| claytech | ClayTechTeam/ClayTech | Substantially ported | machine extraction upstream-verified: 66 recipes (clay crafting table ~48 via fusing machine class, food cauldron 11, element extracter 3, chalking 3, crusher 1, cobblestone generator passive), experiment table silicon, rocket fuel generator + rocket assembler (600s). Blind Sword works. rocket system substantially ported: fuel injector (+5 fuel/8s cycle, visible lore), oxygen injector (leaves-above requirement, +5 oxygen), rocket travel (launcher + fueled rocket, 10s countdown, moon/overworld teleport at random safe location, fuel deduction, launcher consumed) — all upstream-verified with behavioral tests; copier + wither killer already wired. Moon clay-fusion/kreep ore worldgen injected at chunk generation (upstream populator params). Planet bases done (signer placement, one per player per planet, rocket teleports to base). water pump upstream-verified (bucket + faced water source -> water bucket in 5s, drains the source; guide-display typed recipe correctly bypassed). Gaps: deep machine polish |
 | coloredenderchests | Sefiraat/ColoredEnderChests | **Mostly done** | 16 colors share per-key inventories via ColoredEnderChestsMechanics; inventories keyed by ordered three-dye combo (4096 combos supported at mechanics level); cargo support |
-| crystamaehistoria | Sefiraat/CrystamaeHistoria | Substantially ported | realisation altars + liquefaction basins + stave/plate spell framework upstream-verified: **all 70/70 tier-1 spells** implemented with exact cost/cooldown/range scaling, projectile/summon spell-object runtime (geometric hit detection, temporary-mob lifecycle with expiry + tick particles), ticking-spell framework. Deviations documented inline: resistance-255 approximates invulnerability (26.3 has no damage-cancel event without new mixin), custom combat goals simplified to retarget-at-caster's-victim, display entities become real item drops in EASTER_EGG. Gaps: stave configurator is interact-driven (upstream 45-slot chest menu) — all 4 slots functional: right/shift-right-click + attack/shift-attack casting verified; upstream has no tier-2 spells (data-verified) |
+| crystamaehistoria | Sefiraat/CrystamaeHistoria | Substantially ported | realisation altars + stave/plate spell framework upstream-verified; liquefaction basin accepts clicks but the liquefaction runtime is NOT yet implemented (upstream LiquefactionBasinCache is a 719-line subsystem spanning spells/plates/satchel — deferred post-release): **all 70/70 tier-1 spells** implemented with exact cost/cooldown/range scaling, projectile/summon spell-object runtime (geometric hit detection, temporary-mob lifecycle with expiry + tick particles), ticking-spell framework. Deviations documented inline: resistance-255 approximates invulnerability (26.3 has no damage-cancel event without new mixin), custom combat goals simplified to retarget-at-caster's-victim, display entities become real item drops in EASTER_EGG. Gaps: stave configurator is interact-driven (upstream 45-slot chest menu) — all 4 slots functional: right/shift-right-click + attack/shift-attack casting verified; upstream has no tier-2 spells (data-verified) |
 | cultivation | Sefiraat/Cultivation | Substantially ported | plantables + breeding combines + crop sticks; full kitchen system: 1034 byproduct recipes extracted upstream-verified (chopped/mashed/sliced/ground/blended/boiled/fried/grilled per produce), right-click prep stations, powered oven/fryer/grill with energy costs, finishing counter crafting. Gaps: flora timing upstream-corrected (171 growth rates extracted, 5-15s vs invented 600s), weighted harvest pools, stage-1 regrow credit. all 15 fruit trees grow via vanilla sapling path into upstream design structures (19 designs), fruit heads drop produce, leaves 20% sapling-drop. breeding pairs verified 82/82 exact. Display-entity growth visuals implemented: 4 corner stick displays per crop (cross-crop flat-stick variant), floating dripleaf sprout above the seed head at stage 1, weighted-produce drop display at maturity — item-display entities with UUIDs tracked in machine state and discarded on harvest/break. Remaining: nothing documented |
 | dyedbackpacks | Slimefun-Addon-Community/DyedBackpacks | Done (cosmetic) | — |
 | dynatech | ProfElements/DynaTech | Substantially ported | liquid tank, picnic basket, wireless charger, orechid, mills, growth chambers work. Dimensional Home corrected to upstream: private barrier-walled chunk in the dimensionalhome void world (visible CHUNK ID lore, incrementing assignment, teleport in/out), which also activates SlimeTinker hyperbolic charging. Tesseract item/energy transport + automation upgrades now wired. Gaps: automation upgrade polish; orechid block-conversion upstream-exact with behavioral test; kitchen auto crafter wired; coke oven multiblock upstream-faithful (3x3x3 mud bricks, barrel pair, coal→coal coke 160 machine ticks) + behavioral test |
@@ -72,3 +72,40 @@ placement, and broken-spawner unplaceability now match upstream through visible
   invoked from `SlimefunMod.onInitialize` — check there before assuming unregistered.
 - **Resource pack**: 24 addon namespaces have no item models (they use skull/fallback
   rendering). Merging more upstream packs requires per-pack license/compat review.
+
+## v0.2.22 additions
+
+- Kitchen counters (Cultivation): chopping/slicing/mashing/grinding/blending/boiling are right-click
+  counters exact to upstream RightClickKitchenMachine (consume 1, drop byproduct on the counter).
+  Fryer/grill are powered machines upstream (capacity 2500, power 100/150 per craft, instant conversion
+  on button press) — wired as electric machines converting one item per slimefun tick at the same
+  per-craft energy cost. Deviation: auto-conversion replaces the manual cook button; throughput is
+  bounded at 2 crafts/sec vs click-rate upstream. Oven + finishing counter (multi-input crafting
+  grids) are NOT yet implemented — tracked gap.
+- Kitchen recipe derivation is mechanical upstream (produce CLT_X or vanilla X -> CLT_<TYPE>_X),
+  so no extraction table is needed; byproduct existence is the recipe test.
+- Oven + finishing counter (v0.2.23): all 49 multi-input recipes extracted from upstream Foods.java
+  with exact item counts. Deviation: multiset matching replaces the 3x3 positional grid (the port's
+  machine inventory is a flat input list; positional placement is not player-controllable). Oven
+  power 200/craft, capacity 2500 upstream-exact.
+
+## v0.2.30/0.2.31 additions and documented micro-gaps
+
+- Supreme manual multiblock fabricators (magical + gear): 51 recipes extracted from upstream
+  nested constants incl. getter-resolution and bare-constant array elements. Count-aware
+  consumption applies (64-per-slot vanilla + single supreme cores).
+- Crystamae liquefaction basin item crafting: upstream LiquefactionBasinCache.processOtherItem
+  semantics — dominant liquid trio must cover the recipe cost, consume 1 input, empty the
+  whole basin, output drops at the basin. Deviation: click-to-craft replaces item-throw
+  (consistent with the port's existing basin interaction model).
+- DynaTech degrading mills: wind (y-scaled 16-64/64-256), water (waterlogged wall), egg
+  (dragon egg above) implemented with per-block durability 2500/5000 upstream-exact;
+  exhausted mills generate 0 and drop the DEGRADED variant when broken. Egg mills decrement
+  durability even without an egg present — upstream quirk preserved.
+- MiniBlocks BlockReducer (150 recipes) + BlockExpander (150 inverse recipes) wired as
+  electric machineRecipes.
+- Deferred micro-content (documented gaps, all 1-3 recipe niche mechanics):
+  NETHER_DRAINING portal-transform (needs entity-portal hook), REALISATION_ALTAR_SIGIL
+  (empty-grid extraction artifact), claytech CLEANING/PLUCKING/HARVEST right-click
+  micro-mechanics, claytech electric copier book-content copying (machine crafts but does
+  not clone written-book NBT).

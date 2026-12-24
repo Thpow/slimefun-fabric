@@ -51,6 +51,17 @@ public final class ExoticTrees implements ModInitializer {
     private record Tree(String sapling, String fruit, String texture,
             List<String> soil, Schematic schematic) {}
 
+    /** Upstream PlantsListener worldgen plant kinds. */
+    private enum PlantKind { BUSH, FRUIT, DOUBLE_PLANT, ORE_PLANT }
+
+    private record WildPlant(String id, PlantKind kind, List<Block> soil) {}
+
+    private record PendingPlantSpawn(int x, int z, String sfId, boolean tree) {}
+
+    private static final List<WildPlant> WILD_POOL = new ArrayList<>();
+    private static final java.util.Queue<PendingPlantSpawn> PENDING_SPAWNS =
+            new java.util.concurrent.ConcurrentLinkedQueue<>();
+
     private static final Map<String, Tree> TREES = new HashMap<>();
     private static final Set<String> FRUITS = new HashSet<>();
     private static final List<Ingredient> SLIMEFUN_GRASS_DROPS = new ArrayList<>();
@@ -74,6 +85,7 @@ public final class ExoticTrees implements ModInitializer {
             }
         });
         UseBlockCallback.EVENT.register(ExoticTrees::onUseBlock);
+        registerWorldgen();
         // tags are not bound yet during mod init ("Tags not bound" crash) —
         // the sapling-tag scan waits for server start
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -136,6 +148,34 @@ public final class ExoticTrees implements ModInitializer {
         VANILLA_GRASS_DROPS.add(Items.WHEAT_SEEDS);
         VANILLA_GRASS_DROPS.add(Items.PUMPKIN_SEEDS);
         VANILLA_GRASS_DROPS.add(Items.MELON_SEEDS);
+
+        WILD_POOL.clear();
+        for (Map.Entry<String, JsonElement> e : SlimefunData.items.entrySet()) {
+            String id = e.getKey();
+            if (id.startsWith("CLT_") || !(id.endsWith("_BUSH") || id.endsWith("_PLANT"))) {
+                continue;
+            }
+            JsonObject def = e.getValue().getAsJsonObject();
+            if (!def.has("plant")) {
+                continue;
+            }
+            JsonObject pl = def.getAsJsonObject("plant");
+            List<Block> soil = new ArrayList<>();
+            if (pl.has("on")) {
+                for (JsonElement b : pl.getAsJsonArray("on")) {
+                    Block blk = BuiltInRegistries.BLOCK.getValue(
+                            net.minecraft.resources.Identifier.withDefaultNamespace(b.getAsString()));
+                    if (blk != null && blk != Blocks.AIR) {
+                        soil.add(blk);
+                    }
+                }
+            }
+            if (soil.isEmpty()) {
+                soil.add(Blocks.GRASS_BLOCK);
+                soil.add(Blocks.DIRT);
+            }
+            WILD_POOL.add(new WildPlant(id, kindOf(id), soil));
+        }
         initialized = true;
     }
 
@@ -457,5 +497,180 @@ public final class ExoticTrees implements ModInitializer {
             errors.add("vanilla grass-drop pool did not resolve seeds/saplings");
         }
         return errors;
+    }
+
+    // ---------------- world generation ----------------
+
+    /** Upstream registerBerry/registerPlant type table (ExoticGarden.java). */
+    private static PlantKind kindOf(String id) {
+        return switch (id) {
+            case "GRAPE_BUSH", "BLUEBERRY_BUSH", "ELDERBERRY_BUSH", "RASPBERRY_BUSH",
+                    "BLACKBERRY_BUSH", "CRANBERRY_BUSH", "COWBERRY_BUSH" -> PlantKind.BUSH;
+            case "TEA_LEAF_BUSH", "CURRY_LEAF_BUSH", "CILANTRO_BUSH", "BLACK_PEPPER_BUSH",
+                    "CORN_BUSH", "PINEAPPLE_BUSH", "RED_BELL_PEPPER_BUSH" -> PlantKind.DOUBLE_PLANT;
+            default -> id.endsWith("_PLANT") ? PlantKind.ORE_PLANT : PlantKind.FRUIT;
+        };
+    }
+
+    /** Upstream PlantsListener.onGenerate: per overworld chunk a 16% berry-bush
+     *  roll, else a 22% fruit-tree roll. Rolls happen inside chunk generation but
+     *  all scanning/placement is deferred to the server tick — placing blocks
+     *  during generation can reenter it (the venus deadlock class). */
+    private static void registerWorldgen() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> {
+            if (!"minecraft:overworld".equals(level.dimension().identifier().toString())
+                    || System.getProperty("slimefun.gametest") != null
+                    || !Addons.isEnabled("exoticgarden")) {
+                return;
+            }
+            init();
+            if (WILD_POOL.isEmpty()) {
+                return;
+            }
+            var chunkPos = chunk.getPos();
+            java.util.Random rng = new java.util.Random(level.getSeed()
+                    ^ chunkPos.getMinBlockX() * 341873128712L
+                    ^ chunkPos.getMinBlockZ() * 132897987541L ^ 0x1ec6a1L);
+            int x = chunkPos.getMinBlockX() + rng.nextInt(16);
+            int z = chunkPos.getMinBlockZ() + rng.nextInt(16);
+            if (rng.nextInt(100) < 16) {
+                WildPlant pick = WILD_POOL.get(rng.nextInt(WILD_POOL.size()));
+                // upstream: picking an ore plant spawns nothing (dilution)
+                if (pick.kind() != PlantKind.ORE_PLANT) {
+                    PENDING_SPAWNS.offer(new PendingPlantSpawn(x, z, pick.id(), false));
+                }
+            } else if (rng.nextInt(100) < 22 && !TREES.isEmpty()) {
+                List<String> species = new ArrayList<>(TREES.keySet());
+                PENDING_SPAWNS.offer(new PendingPlantSpawn(x, z,
+                        species.get(rng.nextInt(species.size())), true));
+            }
+        });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            int budget = 4;
+            PendingPlantSpawn spawn;
+            while (budget-- > 0 && (spawn = PENDING_SPAWNS.poll()) != null) {
+                ServerLevel level = server.overworld();
+                BlockPos column = new BlockPos(spawn.x(), level.getMaxY(), spawn.z());
+                if (!level.hasChunkAt(column)) {
+                    PENDING_SPAWNS.offer(spawn);
+                    continue;
+                }
+                if (spawn.tree()) {
+                    placeWildTree(level, spawn);
+                } else {
+                    placeWildBush(level, spawn);
+                }
+            }
+        });
+    }
+
+    /** Upstream growBush: first non-solid non-water position from the top down
+     *  whose block below is valid soil; mature and harvestable immediately. */
+    /** Test-visible (spawns are private records; use {@link #spawnWildBushForTest}). */
+    private static void placeWildBush(ServerLevel level, PendingPlantSpawn spawn) {
+        WildPlant plant = null;
+        for (WildPlant wp : WILD_POOL) {
+            if (wp.id().equals(spawn.sfId())) {
+                plant = wp;
+                break;
+            }
+        }
+        if (plant == null) {
+            return;
+        }
+        for (int y = level.getMaxY() - 2; y > 30; y--) {
+            BlockPos pos = new BlockPos(spawn.x(), y, spawn.z());
+            BlockState current = level.getBlockState(pos);
+            if (current.isSolid() || current.is(Blocks.WATER)) {
+                continue;
+            }
+            if (!plant.soil().contains(level.getBlockState(pos.below()).getBlock())) {
+                continue;
+            }
+            String dim = dimKey(level);
+            SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+            if (plant.kind() == PlantKind.BUSH) {
+                level.setBlock(pos, Blocks.OAK_LEAVES.defaultBlockState()
+                        .setValue(LeavesBlock.PERSISTENT, true), 3);
+            } else {
+                // FRUIT and DOUBLE_PLANT: single textured head (upstream paper path)
+                ItemStack stack = SlimefunItems.stack(spawn.sfId());
+                if (stack.isEmpty() || !(net.minecraft.world.level.block.Block
+                        .byItem(stack.getItem()) instanceof net.minecraft.world.level.block.SkullBlock)) {
+                    // bush item itself is the sapling form; use the harvest fruit's
+                    // head texture by falling back to plain leaves when no head base exists
+                    level.setBlock(pos, Blocks.OAK_LEAVES.defaultBlockState()
+                            .setValue(LeavesBlock.PERSISTENT, true), 3);
+                } else {
+                    level.setBlock(pos, net.minecraft.world.level.block.Block
+                            .byItem(stack.getItem()).defaultBlockState(), 3);
+                    if (level.getBlockEntity(pos) != null) {
+                        level.getBlockEntity(pos).applyComponentsFromItemStack(stack);
+                        level.getBlockEntity(pos).setChanged();
+                    }
+                }
+            }
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), spawn.sfId());
+            markPlantRipe(level, storage, dim, pos);
+            return;
+        }
+    }
+
+    /** Upstream pasteTree: surface scan plus soil check (flatness simplified —
+     *  documented deviation: upstream also requires a 5x5 flat area). */
+    private static void placeWildTree(ServerLevel level, PendingPlantSpawn spawn) {
+        init();
+        Tree tree = TREES.get(spawn.sfId());
+        if (tree == null) {
+            return;
+        }
+        for (int y = level.getMaxY() - 2; y > 30; y--) {
+            BlockPos pos = new BlockPos(spawn.x(), y, spawn.z());
+            BlockState current = level.getBlockState(pos);
+            if (current.isSolid() || current.is(Blocks.WATER)) {
+                continue;
+            }
+            Block below = level.getBlockState(pos.below()).getBlock();
+            boolean soil = false;
+            for (String s : tree.soil()) {
+                Block want = BuiltInRegistries.BLOCK.getValue(
+                        net.minecraft.resources.Identifier.withDefaultNamespace(s.toLowerCase()));
+                if (want == below) {
+                    soil = true;
+                    break;
+                }
+            }
+            if (!soil) {
+                continue;
+            }
+            pasteSchematic(level, pos, tree, level.getRandom());
+            return;
+        }
+    }
+
+    /** GameTest hook: run the real wild-bush placement at a column. */
+    public static void spawnWildBushForTest(ServerLevel level, int x, int z, String sfId) {
+        init();
+        placeWildBush(level, new PendingPlantSpawn(x, z, sfId, false));
+    }
+
+    /** GameTest hook: run the real wild-tree placement at a column. */
+    public static boolean spawnWildTreeForTest(ServerLevel level, int x, int z, String saplingId) {
+        init();
+        placeWildTree(level, new PendingPlantSpawn(x, z, saplingId, true));
+        return true;
+    }
+
+    public static int wildPoolSize() {
+        init();
+        return WILD_POOL.size();
+    }
+
+    /** Wild plants are harvestable immediately: seed the grow timer at epoch. */
+    private static void markPlantRipe(ServerLevel level, SlimefunStorage storage,
+            String dim, BlockPos pos) {
+        String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+        storage.machineState("plant:" + key).putLong("t", 1L);
+        storage.touchMachines();
     }
 }

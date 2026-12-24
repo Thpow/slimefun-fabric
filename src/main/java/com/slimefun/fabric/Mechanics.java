@@ -374,9 +374,16 @@ public final class Mechanics {
             }
             String sfId = brokenSf.remove(player.getUUID());
             if (sfId != null) {
-                List<LuckyEntry> table = LUCKY.get(sfId);
-                if (table != null) {
-                    rollLucky(level, player, pos, table);
+                if (com.slimefun.fabric.addons.LuckySurprises.isLuckyBlock(sfId)
+                        && level instanceof net.minecraft.server.level.ServerLevel sl
+                        && player instanceof ServerPlayer sp) {
+                    // upstream LuckyBlocks addon: 52 bespoke surprises, uniform per tier
+                    com.slimefun.fabric.addons.LuckySurprises.roll(sfId, sl, sp, pos);
+                } else {
+                    List<LuckyEntry> table = LUCKY.get(sfId);
+                    if (table != null) {
+                        rollLucky(level, player, pos, table);
+                    }
                 }
             }
             List<BreakDrop> drops = BREAK_DROPS.get(state.getBlock());

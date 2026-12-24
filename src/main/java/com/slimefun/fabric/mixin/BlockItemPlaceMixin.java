@@ -1,0 +1,53 @@
+package com.slimefun.fabric.mixin;
+
+import com.slimefun.fabric.SlimefunBlocks;
+import com.slimefun.fabric.SlimefunItems;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.InteractionResult;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * Exact slimefun placement registration: vanilla BlockItem.place only returns
+ * success after the block is truly in the world at context.getClickedPos() —
+ * position, owner and timing are captured precisely, replacing the old
+ * click-heuristic that ghost-registered nodes and misread wall heads.
+ */
+@Mixin(BlockItem.class)
+public abstract class BlockItemPlaceMixin {
+
+    // placing the final item of a stack zeroes its count before place() returns,
+    // which makes the stack "empty" and unreadable — snapshot identity at HEAD.
+    private static final ThreadLocal<net.minecraft.world.item.ItemStack> SNAPSHOT = new ThreadLocal<>();
+
+    @Inject(method = "place", at = @At("HEAD"))
+    private void slimefun$snapshot(BlockPlaceContext context,
+            CallbackInfoReturnable<InteractionResult> cir) {
+        SNAPSHOT.set(context.getItemInHand().copy());
+    }
+
+    @Inject(method = "place", at = @At("RETURN"))
+    private void slimefun$exactPlacement(BlockPlaceContext context,
+            CallbackInfoReturnable<InteractionResult> cir) {
+        var stack = SNAPSHOT.get();
+        SNAPSHOT.remove();
+        if (stack == null || !cir.getReturnValue().consumesAction() || context.getLevel().isClientSide()) {
+            return;
+        }
+        String id = SlimefunItems.idOf(stack);
+        if (id == null) {
+            return;
+        }
+        var player = context.getPlayer();
+        var custom = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+        SlimefunBlocks.onExactPlacement(context.getLevel(), context.getClickedPos(), id,
+                player != null ? player.getUUID() : new java.util.UUID(0, 0),
+                custom != null ? custom.getString() : null,
+                player != null ? player.getYRot() : 0f,
+                com.slimefun.fabric.Consumables.spawnerEntity(stack),
+                com.slimefun.fabric.InfinityStorageMechanics.contentsOf(stack));
+    }
+}

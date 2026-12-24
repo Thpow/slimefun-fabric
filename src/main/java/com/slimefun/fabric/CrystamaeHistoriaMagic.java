@@ -1635,6 +1635,21 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
             held.shrink(held.getCount());
             return InteractionResult.SUCCESS;
         }
+        // Item crafting (upstream LiquefactionBasinCache#processOtherItem): the held
+        // item matches a LIQUEFACTION_CRAFTING input and the basin's dominant trio
+        // covers the recipe liquid cost — consume 1, drop output, empty the basin.
+        LiquefactionRecipe craft = matchLiquefaction(held, id, contents);
+        if (craft != null) {
+            ItemStack out = craft.output().copy();
+            held.shrink(1);
+            storage.clearMachineState(key);
+            storage.touchMachines();
+            var dropPos = net.minecraft.world.phys.Vec3.atCenterOf(pos);
+            var drop = new net.minecraft.world.entity.item.ItemEntity(
+                    level, dropPos.x, dropPos.y + 0.5, dropPos.z, out);
+            level.addFreshEntity(drop);
+            return InteractionResult.SUCCESS;
+        }
         boolean recharge = id.equals("CRY_CHARGED_PLATE_1");
         if (!recharge && !id.equals("CRY_SPELL_PLATE_1")) return InteractionResult.PASS;
         var top = ELEMENTS.stream().filter(contents::contains).sorted(java.util.Comparator.comparingInt((String e) -> contents.getIntOr(e,0)).reversed()).limit(3).toList();
@@ -1663,6 +1678,87 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
 
     static String basinKey(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
         return "cry_basin:" + level.dimension().identifier() + ";" + pos.asLong();
+    }
+
+    // ---------------- liquefaction item crafting ----------------
+
+    record LiquefactionRecipe(String inputSf, String inputItem,
+            java.util.Map<String, Integer> liquid, ItemStack output) { }
+
+    private static volatile java.util.List<LiquefactionRecipe> liquefactionRecipes;
+
+    private static java.util.List<LiquefactionRecipe> liquefactionRecipes() {
+        var cached = liquefactionRecipes;
+        if (cached != null) return cached;
+        java.util.List<LiquefactionRecipe> list = new ArrayList<>();
+        for (var el : com.slimefun.fabric.SlimefunData.recipes) {
+            if (!el.isJsonObject()) continue;
+            var obj = el.getAsJsonObject();
+            if (!obj.has("type") || !"LIQUEFACTION_CRAFTING".equals(obj.get("type").getAsString())) continue;
+            var liqObj = obj.has("liquefaction") && obj.get("liquefaction").isJsonObject()
+                    ? obj.getAsJsonObject("liquefaction") : null;
+            if (liqObj == null || !liqObj.has("liquid") || !liqObj.get("liquid").isJsonObject()) continue;
+            java.util.Map<String, Integer> liquid = new java.util.HashMap<>();
+            for (var e : liqObj.getAsJsonObject("liquid").entrySet()) {
+                liquid.put(e.getKey(), e.getValue().getAsInt());
+            }
+            if (liquid.size() < 3) continue;
+            String inputSf = null;
+            String inputItem = null;
+            if (obj.has("grid") && obj.get("grid").isJsonArray()) {
+                for (var g : obj.getAsJsonArray("grid")) {
+                    if (!g.isJsonObject()) continue;
+                    var go = g.getAsJsonObject();
+                    if (go.has("sf")) { inputSf = go.get("sf").getAsString(); break; }
+                    if (go.has("item")) { inputItem = go.get("item").getAsString(); break; }
+                }
+            }
+            if (inputSf == null && inputItem == null) continue;
+            int outCount = obj.has("outCount") ? obj.get("outCount").getAsInt() : 1;
+            String outId = obj.has("out") ? obj.get("out").getAsString() : null;
+            if (outId == null) continue;
+            ItemStack outStack = SlimefunItems.stack(outId);
+            if (outStack.isEmpty()) continue;
+            outStack = outStack.copy();
+            outStack.setCount(outCount);
+            list.add(new LiquefactionRecipe(inputSf, inputItem, liquid, outStack));
+        }
+        liquefactionRecipes = list;
+        return list;
+    }
+
+    /** Upstream RecipeItem#recipeMatches: the basin's dominant trio must be exactly
+     *  the recipe's liquid keys with basin amounts covering the recipe cost. */
+    private static LiquefactionRecipe matchLiquefaction(ItemStack held, String heldSf,
+            net.minecraft.nbt.CompoundTag contents) {
+        var recipes = liquefactionRecipes();
+        if (recipes.isEmpty() || held.isEmpty()) return null;
+        String vanillaId = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .getKey(held.getItem()).toString();
+        String vanillaPath = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .getKey(held.getItem()).getPath();
+        for (LiquefactionRecipe recipe : recipes) {
+            boolean inputMatches = recipe.inputSf() != null
+                    ? recipe.inputSf().equals(heldSf)
+                    : recipe.inputItem().equalsIgnoreCase(vanillaPath)
+                        || recipe.inputItem().equalsIgnoreCase(vanillaId);
+            if (!inputMatches) continue;
+            var top = ELEMENTS.stream().filter(contents::contains)
+                    .sorted(java.util.Comparator.comparingInt(
+                            (String e) -> contents.getIntOr(e, 0)).reversed())
+                    .limit(3).toList();
+            if (top.size() < 3) continue;
+            boolean liquidOk = true;
+            for (String type : top) {
+                Integer need = recipe.liquid().get(type);
+                if (need == null || need > contents.getIntOr(type, 0)) {
+                    liquidOk = false;
+                    break;
+                }
+            }
+            if (liquidOk) return recipe;
+        }
+        return null;
     }
 
     /** Plate lore format: "Spell: <ID> / Crysta: <charge>". */

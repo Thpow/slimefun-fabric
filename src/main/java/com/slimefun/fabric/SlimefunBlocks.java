@@ -26,11 +26,6 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public final class SlimefunBlocks {
 
-    private record Pending(ResourceKey<Level> dim, BlockPos a, BlockPos b, String sfId,
-            Block check, String spawnerEntity, java.util.UUID owner, String displayName,
-            float placerYaw, boolean aWasCheck, boolean bWasCheck,
-            net.minecraft.nbt.CompoundTag storageContents) {}
-
     /** SF4 NotRotatable ids — placed skulls always face north (rotation 8). */
     private static final java.util.Set<String> NOT_ROTATABLE = java.util.Set.of(
             "ENERGY_REGULATOR", "ENERGY_CONNECTOR", "CARGO_MANAGER", "CARGO_NODE",
@@ -54,7 +49,6 @@ public final class SlimefunBlocks {
             "LumberAxe", "PortableCrafter", "PortableDustbin", "TapeMeasure",
             "SeismicAxe", "Talisman");
 
-    private static final List<Pending> PENDING = new ArrayList<>();
 
     public static void register() {
         UseBlockCallback.EVENT.register(SlimefunBlocks::onUse);
@@ -110,7 +104,6 @@ public final class SlimefunBlocks {
                 }
             }
         });
-        ServerTickEvents.END_SERVER_TICK.register(SlimefunBlocks::resolve);
     }
 
     /** SlimefunTag.SENSITIVE_MATERIALS: saplings, torches, pressure plates, cake. */
@@ -173,39 +166,27 @@ public final class SlimefunBlocks {
                     "This item has been disabled."));
             return InteractionResult.FAIL;
         }
-        // candidate positions: into replaceable block or on the targeted face
-        var custom = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
-        BlockPos posA = hitResult.getBlockPos();
-        BlockPos posB = hitResult.getBlockPos().relative(hitResult.getDirection());
-        PENDING.add(new Pending(
-                level.dimension(), posA, posB,
-                id, blockItem.getBlock(), Consumables.spawnerEntity(stack), player.getUUID(),
-                custom != null ? custom.getString() : null, player.getYRot(),
-                level.getBlockState(posA).is(blockItem.getBlock()),
-                level.getBlockState(posB).is(blockItem.getBlock()),
-                com.slimefun.fabric.InfinityStorageMechanics.contentsOf(stack)));
         return InteractionResult.PASS;
     }
 
-    private static void resolve(MinecraftServer server) {
-        if (PENDING.isEmpty()) {
-            return;
-        }
-        for (Pending p : new ArrayList<>(PENDING)) {
-            Level level = server.getLevel(p.dim());
-            if (level == null) {
-                continue;
-            }
-            for (BlockPos pos : List.of(p.b(), p.a())) {
-                boolean wasCheck = pos.equals(p.b()) ? p.bWasCheck() : p.aWasCheck();
-                boolean head = p.check() == Blocks.PLAYER_HEAD
-                        && level.getBlockState(pos).is(Blocks.PLAYER_WALL_HEAD);
-                if ((level.getBlockState(pos).is(p.check()) && !wasCheck) || head) {
+    /**
+     * Exact placement registration, called from BlockItemPlaceMixin at the moment
+     * vanilla placement succeeds — position, owner and timing are never guessed.
+     * The previous heuristic (watch clicks, infer which nearby block "appeared")
+     * silently mis-registered cargo nodes and left ghost registrations wherever a
+     * click failed or the placement landed elsewhere.
+     */
+    public static void onExactPlacement(Level level, BlockPos pos, String sfId,
+            java.util.UUID owner, String displayName, float placerYaw, String spawnerEntity,
+            net.minecraft.nbt.CompoundTag storageContents) {
+        {
+            {
+                {
                     var placed = level.getBlockState(pos);
                     if (placed.is(Blocks.PLAYER_HEAD)) {
                         // SF4 BlockListener.optimizePlacement: rotation-limited
                         // items get a constrained skull facing.
-                        Integer rot = skullRotation(p.sfId(), p.placerYaw());
+                        Integer rot = skullRotation(sfId, placerYaw);
                         if (rot != null && !rot.equals(
                                 placed.getValue(BlockStateProperties.ROTATION_16))) {
                             level.setBlock(pos, placed.setValue(
@@ -214,8 +195,8 @@ public final class SlimefunBlocks {
                     }
                     // polymer-style visual carrier: machines render through unused
                     // note_block states retextured in the resource pack
-                    var carrier = Carriers.MAP.get(p.sfId());
-                    if (carrier != null && placed != null && placed.is(Blocks.NOTE_BLOCK)) {
+                    var carrier = Carriers.MAP.get(sfId);
+                    if (carrier != null && placed.is(Blocks.NOTE_BLOCK)) {
                         try {
                             level.setBlock(pos, placed
                                     .setValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT,
@@ -228,44 +209,51 @@ public final class SlimefunBlocks {
                         }
                     }
                     if (get(level) != null) {
-                        get(level).putBlock(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(), p.sfId());
-                        get(level).putBlockOwner(p.dim().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
-                                p.owner().toString());
+                        String dim = level.dimension().identifier().toString();
+                        String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+                        // a freshly placed machine must never inherit position-keyed
+                        // leftovers: a machine /fill-removed while its chunk was
+                        // unloaded escapes phantom reconciliation, and the next machine
+                        // placed at the same spot would otherwise pick up its stored
+                        // items and charge
+                        get(level).clearMachineState(key);
+                        get(level).clearCharge(key);
+                        get(level).putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), sfId);
+                        get(level).putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(),
+                                owner.toString());
                     }
-                    if ("CT_PLANET_BASE_SIGNER".equals(p.sfId())) {
-                        var placer = server.getPlayerList().getPlayer(p.owner());
+                    if ("CT_PLANET_BASE_SIGNER".equals(sfId)) {
+                        var placer = level.getServer().getPlayerList().getPlayer(owner);
                         if (placer != null) {
                             com.slimefun.fabric.addons.ClayTechRockets.onSignerPlaced(placer, level, pos);
                         }
                     }
-                    if (p.storageContents() != null) {
+                    if (storageContents != null) {
                         // placed a storage unit item carrying contents — restore them
                         var ms = get(level).machineState(dimKey(level) + ";" + pos.getX() + ";"
                                 + pos.getY() + ";" + pos.getZ());
-                        ms.putString("stored_item", p.storageContents().getString("stored_item").orElse(""));
-                        ms.putInt("stored_count", p.storageContents().getIntOr("stored_count", 0));
-                        ms.putInt("stored_item_is_sf", p.storageContents().getIntOr("stored_item_is_sf", 0));
+                        ms.putString("stored_item", storageContents.getString("stored_item").orElse(""));
+                        ms.putInt("stored_count", storageContents.getIntOr("stored_count", 0));
+                        ms.putInt("stored_item_is_sf", storageContents.getIntOr("stored_item_is_sf", 0));
                     }
-                    if ("ELEVATOR_PLATE".equals(p.sfId()) && p.displayName() != null) {
+                    if ("ELEVATOR_PLATE".equals(sfId) && displayName != null) {
                         // SF4 names elevator floors from the placed item's custom name
                         get(level).machineState(dimKey(level) + ";" + pos.getX() + ";"
                                 + pos.getY() + ";" + pos.getZ())
-                                .putString("floor", p.displayName());
+                                .putString("floor", displayName);
                     }
-                    if (p.spawnerEntity() != null
+                    if (spawnerEntity != null
                             && level.getBlockState(pos).is(Blocks.SPAWNER)) {
                         var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
-                                .getValue(net.minecraft.resources.Identifier.parse(p.spawnerEntity()));
+                                .getValue(net.minecraft.resources.Identifier.parse(spawnerEntity));
                         if (type != null && level.getBlockEntity(pos)
                                 instanceof net.minecraft.world.level.block.entity.SpawnerBlockEntity be) {
                             be.getSpawner().setEntityId(type, level, level.getRandom(), pos);
                         }
                     }
-                    break;
                 }
             }
         }
-        PENDING.clear();
     }
 
     /** SF4 optimizePlacement: skull ROTATION_16 (0=S, 4=W, 8=N, 12=E). */
@@ -285,8 +273,15 @@ public final class SlimefunBlocks {
      *  can ever be placed on machines, launch pads, rockets, etc. */
     public static boolean bypassesInteraction(net.minecraft.world.entity.player.Player player,
             net.minecraft.world.InteractionHand hand) {
-        return player.isCrouching()
-                && player.getItemInHand(hand).getItem() instanceof BlockItem;
+        if (player.isCrouching()
+                && player.getItemInHand(hand).getItem() instanceof BlockItem) {
+            return true;
+        }
+        // upstream slimefun runs item-use handlers BEFORE block handlers: tools like
+        // the fluffy wrench / dolly own the click even on machines that would
+        // otherwise open their menu
+        String heldId = com.slimefun.fabric.SlimefunItems.idOf(player.getItemInHand(hand));
+        return heldId != null && (heldId.endsWith("FLUFFY_WRENCH") || heldId.endsWith("DOLLY"));
     }
 
     /** Directly record a slimefun block placement (used by mechanics that place

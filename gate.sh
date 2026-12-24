@@ -7,6 +7,19 @@
 cd "$(dirname "$0")"
 export JAVA_HOME=$HOME/tools/jdk-25.0.5.1+2
 if [ "$1" != "--no-restore" ] && [ -f ~/gametest-world-compact.tar.gz ]; then
-    (cd build/run/gameTest && rm -rf world && tar xzf ~/gametest-world-compact.tar.gz) || exit 1
+    # rm -rf can flake with "Directory not empty" on overlayfs/IO-heavy hosts —
+    # retry the clean+extract cycle rather than failing the whole gate
+    for attempt in 1 2 3; do
+        (cd build/run/gameTest && rm -rf world && tar xzf ~/gametest-world-compact.tar.gz) && break
+        [ "$attempt" = 3 ] && exit 1
+        sleep 2
+    done
 fi
+# kill zombie gametest JVMs from previous killed/finished gates — they hold the
+# world open and dual-write region files, which corrupts positions and turns the
+# lighting churn into a never-finishing grind (burned 30min 2026-12-24)
+for pid in $(ps aux | grep '[f]abric-api.gametest' | awk '{print $2}'); do
+    kill -9 "$pid" 2>/dev/null
+done
+
 exec ./gradlew build "$@"

@@ -63,6 +63,21 @@ public final class CrystamaeMachines implements ModInitializer {
             "CRY_LIQUEFACTION_BASIN_3", 2500, "CRY_LIQUEFACTION_BASIN_4", 5000,
             "CRY_LIQUEFACTION_BASIN_5", 10000);
 
+    /** upstream Exalted items (crystamaehistoria Exalted): behavior params per id.
+     *  harvester/agronomist: crop harvest range; pharo/totem: animal love range;
+     *  beacon/baelfire: effect amplifier; dawn/dusk: player time; sun/storm: weather. */
+    private static final Map<String, int[]> EXALTED = Map.of(
+            "CRY_EXALTED_HARVESTER", new int[]{4, 0},
+            "CRY_EXALTED_AGRONOMIST", new int[]{9, 0},
+            "CRY_EXALTED_FERTILITY_PHARO", new int[]{9, 1},
+            "CRY_EXALTED_FERTILITY_TOTEM", new int[]{13, 1},
+            "CRY_EXALTED_BEACON", new int[]{2, 2},
+            "CRY_EXALTED_BAELFIRE", new int[]{3, 2});
+    /** upstream ExpCollector tiers: maxVolume, range (crystamaehistoria Gadgets). */
+    private static final Map<String, int[]> EXP_COLLECTORS = Map.of(
+            "CRY_EXP_COLLECTOR_1", new int[]{2500, 4},
+            "CRY_EXP_COLLECTOR_2", new int[]{10000, 8},
+            "CRY_EXP_COLLECTOR_3", new int[]{999999, 8});
     private static final String MACHINE_PREFIX = "crystamach_machine;";
     private static final String ALTAR_PREFIX = "crystamach_altar;";
     private static final String BUD_INDEX = "crystamach_bud_index";
@@ -397,11 +412,145 @@ public final class CrystamaeMachines implements ModInitializer {
         if ("CRY_PRISMATIC_GILDER".equals(id)) {
             return interactGilder(player, level, hit.getBlockPos());
         }
+        if ("CRY_EXALTATION_STAND".equals(id)) {
+            return interactExaltationStand(player, level, hit.getBlockPos());
+        }
+        if (EXP_COLLECTORS.containsKey(id)) {
+            return interactExpCollector(player, level, hit.getBlockPos());
+        }
         if (BASINS.containsKey(id)) {
             reportBasin(player, level, hit.getBlockPos());
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
+    }
+
+    /** upstream ExaltationStand: the displayed ExaltedItem fires its behavior every
+     *  few ticks. Items are stored in block state; a display item entity shows them. */
+    private static void processExaltationStand(ServerLevel level, BlockPos pos) {
+        CompoundTag state = machineState(level, pos);
+        ItemStack displayed = Electric.decodeStack(state.getCompoundOrEmpty("item"));
+        if (displayed.isEmpty()) {
+            return;
+        }
+        String exaltedId = com.slimefun.fabric.SlimefunItems.idOf(displayed);
+        int[] cfg = exaltedId == null ? null : EXALTED.get(exaltedId);
+        if (cfg == null) {
+            return;
+        }
+        int range = cfg[0];
+        int kind = cfg[1];
+        if (kind == 0) {
+            // harvester: pick mature crops in range, break and replant (upstream exact)
+            for (int i = 0; i < range; i++) {
+                int x = level.getRandom().nextInt(-range, range + 1);
+                int z = level.getRandom().nextInt(-range, range + 1);
+                BlockPos crop = pos.offset(x, 0, z);
+                var bs = level.getBlockState(crop);
+                if (bs.getBlock() instanceof net.minecraft.world.level.block.CropBlock cropBlock
+                        && cropBlock.isMaxAge(bs)) {
+                    level.destroyBlock(crop, true);
+                    level.setBlockAndUpdate(crop, bs.getBlock().defaultBlockState());
+                }
+            }
+        } else if (kind == 1) {
+            // fertility: one random animal in range goes into love mode (100 ticks upstream)
+            var box = new net.minecraft.world.phys.AABB(pos).inflate(range);
+            var animals = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, box);
+            if (!animals.isEmpty()) {
+                animals.get(level.getRandom().nextInt(animals.size())).setInLoveTime(100);
+            }
+        } else if (kind == 2) {
+            // beacon: 6 effect types, 40 ticks duration, range 25 (upstream exact)
+            int amp = cfg[0];
+            var effects = new String[]{"speed", "absorption", "haste", "saturation",
+                    "resistance", "regeneration"};
+            var box = new net.minecraft.world.phys.AABB(pos).inflate(25);
+            for (var player : level.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, box)) {
+                for (String eff : effects) {
+                    var holder = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT
+                            .get(net.minecraft.resources.Identifier.parse(eff));
+                    holder.ifPresent(h -> player.addEffect(
+                            new net.minecraft.world.effect.MobEffectInstance(h, 40, amp - 1)));
+                }
+            }
+        }
+    }
+
+    /** upstream ExaltationStand click: empty hand retrieves, exalted item places. */
+    private static InteractionResult interactExaltationStand(Player player, Level level, BlockPos pos) {
+        CompoundTag state = machineState(level, pos);
+        ItemStack displayed = Electric.decodeStack(state.getCompoundOrEmpty("item"));
+        ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
+        if (!displayed.isEmpty()) {
+            giveOrDrop(player, displayed);
+            state.put("item", new CompoundTag());
+            SlimefunStorage.get(level.getServer()).touchMachines();
+            return InteractionResult.SUCCESS;
+        }
+        String heldId = com.slimefun.fabric.SlimefunItems.idOf(held);
+        if (heldId != null && EXALTED.containsKey(heldId)) {
+            state.put("item", Electric.encodeStack(held.copyWithCount(1)));
+            held.shrink(1);
+            SlimefunStorage.get(level.getServer()).touchMachines();
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.FAIL;
+    }
+
+    /** upstream ExpCollector tick: suck xp orbs within range, capped at maxVolume. */
+    private static void processExpCollector(ServerLevel level, SlimefunStorage st, String key,
+            BlockPos pos, int[] cfg) {
+        int maxVolume = cfg[0];
+        int range = cfg[1];
+        CompoundTag state = machineState(level, pos);
+        int amount = state.getIntOr("xp", 0);
+        boolean updated = false;
+        var box = new net.minecraft.world.phys.AABB(pos).inflate(range);
+        for (var orb : level.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB,
+                box, e -> true)) {
+            var xpOrb = (net.minecraft.world.entity.ExperienceOrb) orb;
+            int value = xpOrb.getValue();
+            if (amount + value <= maxVolume) {
+                amount += value;
+                xpOrb.discard();
+                updated = true;
+            }
+        }
+        if (updated) {
+            state.putInt("xp", amount);
+            SlimefunStorage.get(level.getServer()).touchMachines();
+        }
+    }
+
+    /** upstream: the owner clicks to withdraw everything; non-owners get nothing. */
+    private static InteractionResult interactExpCollector(Player player, Level level, BlockPos pos) {
+        CompoundTag state = machineState(level, pos);
+        int amount = state.getIntOr("xp", 0);
+        // upstream binds the owner at placement; use the storage owner record and
+        // fall back to first-interaction for collectors placed before this mechanic
+        var st0 = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String owner = st0.blockOwner(dim, pos.getX(), pos.getY(), pos.getZ());
+        if (owner == null || owner.isEmpty()) {
+            owner = state.getStringOr("owner", "");
+        }
+        if (owner.isEmpty()) {
+            state.putString("owner", player.getUUID().toString());
+            SlimefunStorage.get(level.getServer()).touchMachines();
+            owner = player.getUUID().toString();
+        }
+        if (!owner.equals(player.getUUID().toString())) {
+            return InteractionResult.FAIL;
+        }
+        if (amount > 0) {
+            state.putInt("xp", 0);
+            SlimefunStorage.get(level.getServer()).touchMachines();
+            player.giveExperiencePoints(amount);
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "+" + amount + " XP"));
+        }
+        return InteractionResult.SUCCESS;
     }
 
     public static InteractionResult interactChronicler(Player player, Level level, BlockPos pos,
@@ -533,6 +682,8 @@ public final class CrystamaeMachines implements ModInitializer {
         for (String tid : CHRONICLERS.keySet()) tickKeys.addAll(st.keysWithId(tid));
         for (String tid : ALTARS.keySet()) tickKeys.addAll(st.keysWithId(tid));
         for (String tid : BASINS.keySet()) tickKeys.addAll(st.keysWithId(tid));
+        for (String tid : EXP_COLLECTORS.keySet()) tickKeys.addAll(st.keysWithId(tid));
+        tickKeys.addAll(st.keysWithId("CRY_EXALTATION_STAND"));
         tickKeys.addAll(st.keysWithId("CRY_PRISMATIC_GILDER"));
         for (String tk : tickKeys) {
             if (!com.slimefun.fabric.ChunkGate.isLoaded(server, tk)) continue;
@@ -551,6 +702,10 @@ public final class CrystamaeMachines implements ModInitializer {
                 processAltar(level, st, e.getKey(), pos, ALTARS.get(id));
             } else if (BASINS.containsKey(id)) {
                 consumeBasinItems(level, pos, BASINS.get(id));
+            } else if ("CRY_EXALTATION_STAND".equals(id)) {
+                processExaltationStand(level, pos);
+            } else if (EXP_COLLECTORS.containsKey(id)) {
+                processExpCollector(level, st, e.getKey(), pos, EXP_COLLECTORS.get(id));
             } else if ("CRY_PRISMATIC_GILDER".equals(id)) {
                 consumeGilderItems(level, pos);
             }

@@ -54,7 +54,8 @@
     "TinkerHappyPiglinMixin",
     "ExoticTreesLeavesMixin",
     "ExoticTreesSaplingMixin",
-    "NoteBlockCarrierMixin"
+    "NoteBlockCarrierMixin",
+    "BlockItemPlaceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -8083,19 +8083,6 @@
      ]
     }
    ],
-   "MaterialGenerator": [
-    {
-     "seconds": 1,
-     "passive": true,
-     "in": [],
-     "out": [
-      {
-       "item": "COBBLESTONE",
-       "count": 1
-      }
-     ]
-    }
-   ],
    "MaterialGeneratorCobble1": [
     {
      "seconds": 1,
