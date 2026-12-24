@@ -10268,6 +10268,42 @@ public final class SlimefunGameTest {
         });
     }
 
+    @GameTest
+    public void crystamaeBasinCraftsBlankSpellPlates(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        BlockPos basin = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, basin, "CRY_LIQUEFACTION_BASIN_1", player.getUUID());
+        Vec3 center = Vec3.atCenterOf(basin);
+        AABB drops = new AABB(basin).inflate(2);
+
+        fillCrystamaeBlankPlateRecipe(level, basin);
+        ItemEntity dropped = crystamaeDrop(helper, center, SlimefunItems.stack("REINFORCED_PLATE", 2));
+        CrystamaeMachines.consumeBasinItems(level, basin, 500);
+        helper.assertTrue(dropped.getItem().getCount() == 1, "the drop craft should consume one reinforced plate");
+
+        fillCrystamaeBlankPlateRecipe(level, basin);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("REINFORCED_PLATE", 2));
+        var hit = new BlockHitResult(center, Direction.UP, basin, false);
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(result.consumesAction() && player.getMainHandItem().getCount() == 1,
+                "the click craft should consume one reinforced plate");
+        int blanks = level.getEntitiesOfClass(ItemEntity.class, drops,
+                item -> "CRY_SPELL_PLATE_1".equals(SlimefunItems.idOf(item.getItem()))).size();
+        helper.assertTrue(blanks == 2, "both crafting paths should produce a blank spell plate");
+        helper.succeed();
+    }
+
+    private static void fillCrystamaeBlankPlateRecipe(net.minecraft.server.level.ServerLevel level, BlockPos basin) {
+        for (String type : List.of("ELEMENTAL", "HUMAN", "PHILOSOPHICAL")) {
+            CrystamaeMachines.setBasinAmount(level, basin, type, 10);
+        }
+    }
+
     private static ItemEntity crystamaeDrop(GameTestHelper helper, Vec3 pos, ItemStack stack) {
         ItemEntity item = new ItemEntity(helper.getLevel(), pos.x, pos.y, pos.z, stack);
         item.setNoGravity(true);

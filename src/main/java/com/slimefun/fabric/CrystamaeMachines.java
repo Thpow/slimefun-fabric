@@ -89,7 +89,7 @@ public final class CrystamaeMachines implements ModInitializer {
     private static final Map<UUID, BlockPos> BROKEN_ALTARS = new HashMap<>();
     private static final Map<UUID, Integer> BROKEN_GILDERS = new HashMap<>();
     private static final Set<String> SPELL_OUTPUTS = Set.of(
-            "CRY_SPELL_PLATE_1", "CRY_CHARGED_PLATE_1", "CRY_SPELL_TROPHY",
+            "CRY_CHARGED_PLATE_1", "CRY_SPELL_TROPHY",
             "CRY_STAVE_CONFIGURATOR");
     private static final Set<String> META_BYPASS = Set.of(
             "BEE_NEST", "BEEHIVE", "ENCHANTED_BOOK", "FILLED_MAP", "FIREWORK_ROCKET",
