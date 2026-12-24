@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -2101,24 +2102,26 @@ public final class MachineSpecials {
         return item.isPresent() ? new ItemStack(item.get()) : ItemStack.EMPTY;
     }
 
-    /** Upstream DynaTech FurnaceController (external heater): every horizontal
-     *  neighbor furnace/blast/smoker with an active recipe is kept burning
-     *  forever — burn time reset to 1600 ticks each machine tick. */
+    /** Upstream DynaTech FurnaceController refreshes the burn time of nearby furnaces with cook time. */
     private static boolean externalHeater(ServerLevel level, String pos) {
         BlockPos center = Electric.blockPos(pos);
-        boolean any = false;
-        int[][] faces = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        for (int[] f : faces) {
-            var rel = center.offset(f[0], 0, f[1]);
-            var be = level.getBlockEntity(rel);
-            if (be instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
-                    && be instanceof com.slimefun.fabric.mixin.FurnaceLitAccessor accessor) {
-                accessor.slimefun$setLitTimeRemaining(1600);
-                accessor.slimefun$setLitTotalTime(1600);
-                any = true;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                BlockPos neighbor = center.offset(dx, 0, dz);
+                var be = level.getBlockEntity(neighbor);
+                if (be instanceof com.slimefun.fabric.mixin.FurnaceLitAccessor accessor
+                        && accessor.slimefun$getCookingTotalTime() > 0) {
+                    accessor.slimefun$setLitTimeRemaining(1600);
+                    BlockState furnace = level.getBlockState(neighbor);
+                    if (!furnace.getValue(BlockStateProperties.LIT)) {
+                        level.setBlockAndUpdate(neighbor, furnace.setValue(BlockStateProperties.LIT, true));
+                    }
+                    be.setChanged();
+                }
             }
         }
-        return any;
+        return true;
     }
 
     /** Upstream Cultivation GardenCloche: a plant seed sits in the input (never
