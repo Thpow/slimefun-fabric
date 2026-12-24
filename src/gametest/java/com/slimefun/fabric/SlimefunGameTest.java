@@ -10347,6 +10347,55 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void crystamaeBasinRechargesOnePlateFromAStack(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        BlockPos basin = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, basin, "CRY_LIQUEFACTION_BASIN_1", player.getUUID());
+        Vec3 center = Vec3.atCenterOf(basin);
+        Set<String> launch = Set.of("MECHANICAL", "CELESTIAL", "VOID");
+        ItemStack plate = CrystamaeHistoriaMagic.chargePlate(SlimefunItems.stack("CRY_SPELL_PLATE_1"), launch, 5);
+
+        for (String type : launch) {
+            CrystamaeMachines.setBasinAmount(level, basin, type, 10);
+        }
+        ItemEntity dropped = crystamaeDrop(helper, center, plate.copyWithCount(3));
+        CrystamaeMachines.consumeBasinItems(level, basin, 500);
+        helper.assertTrue(dropped.getItem().getCount() == 2, "a dropped stack should keep two untouched plates");
+        assertCrystamaePlate(helper, dropped.getItem(), 5);
+        var recharged = level.getEntitiesOfClass(ItemEntity.class, new AABB(basin).inflate(2),
+                item -> item != dropped && "CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(item.getItem())));
+        helper.assertTrue(recharged.size() == 1 && recharged.getFirst().getItem().getCount() == 1,
+                "the dropped stack should produce exactly one recharged plate");
+        assertCrystamaePlate(helper, recharged.getFirst().getItem(), 35);
+
+        for (String type : launch) {
+            CrystamaeMachines.setBasinAmount(level, basin, type, 10);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, plate.copyWithCount(3));
+        var hit = new BlockHitResult(center, Direction.UP, basin, false);
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(result.consumesAction() && player.getMainHandItem().getCount() == 2,
+                "a held stack should keep two untouched plates");
+        assertCrystamaePlate(helper, player.getMainHandItem(), 5);
+        int charged = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (stack.getCount() != 1 || !"CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(stack))) {
+                continue;
+            }
+            assertCrystamaePlate(helper, stack, 35);
+            charged++;
+        }
+        helper.assertTrue(charged == 1, "the held stack should produce exactly one recharged plate");
+        helper.succeed();
+    }
+
     private static void fillCrystamaeBlankPlateRecipe(net.minecraft.server.level.ServerLevel level, BlockPos basin) {
         for (String type : List.of("ELEMENTAL", "HUMAN", "PHILOSOPHICAL")) {
             CrystamaeMachines.setBasinAmount(level, basin, type, 10);

@@ -1617,7 +1617,7 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                 .findFirst().orElse(null);
         if (spell == null) return ItemStack.EMPTY;
 
-        ItemStack result = recharge ? plate.copy() : SlimefunItems.stack("CRY_CHARGED_PLATE_1");
+        ItemStack result = recharge ? plate.copyWithCount(1) : SlimefunItems.stack("CRY_CHARGED_PLATE_1");
         var lore = new ArrayList<>(result.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
         String prefix = "Spell: " + spell.id() + " / Crysta: ";
         if (recharge) {

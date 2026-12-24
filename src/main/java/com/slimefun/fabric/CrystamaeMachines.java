@@ -998,7 +998,7 @@ public final class CrystamaeMachines implements ModInitializer {
                 ItemStack charged = processBasinPlate(level, pos, state, stack);
                 if (charged.isEmpty()) {
                     rejectItem(entity);
-                } else if ("CRY_CHARGED_PLATE_1".equals(id)) {
+                } else if ("CRY_CHARGED_PLATE_1".equals(id) && stack.getCount() == 1) {
                     entity.setItem(charged);
                 } else {
                     spawnMachineDrop(level, entity.position(), charged);
@@ -1041,15 +1041,11 @@ public final class CrystamaeMachines implements ModInitializer {
             if (charged.isEmpty()) {
                 return InteractionResult.FAIL;
             }
-            if ("CRY_CHARGED_PLATE_1".equals(id)) {
+            held.shrink(1);
+            if (held.isEmpty()) {
                 player.setItemInHand(InteractionHand.MAIN_HAND, charged);
             } else {
-                held.shrink(1);
-                if (held.isEmpty()) {
-                    player.setItemInHand(InteractionHand.MAIN_HAND, charged);
-                } else {
-                    giveOrDrop(player, charged);
-                }
+                giveOrDrop(player, charged);
             }
             return InteractionResult.SUCCESS;
         }
