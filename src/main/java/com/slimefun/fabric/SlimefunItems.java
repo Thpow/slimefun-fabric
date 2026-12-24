@@ -234,6 +234,9 @@ public final class SlimefunItems {
         }
 
         ItemStack stack = new ItemStack(def.base(), count);
+        if ("PAXEL".equals(id)) {
+            FluffyMachinesTools.configurePaxel(stack);
+        }
         stack.set(DataComponents.CUSTOM_NAME, def.name());
         if (!def.lore().isEmpty()) {
             stack.set(DataComponents.LORE, new ItemLore(def.lore()));

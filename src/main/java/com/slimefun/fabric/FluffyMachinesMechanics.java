@@ -124,6 +124,7 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 (entity, source, damage) -> !(entity instanceof ServerPlayer p
                         && source.is(net.minecraft.world.damagesource.DamageTypes.FALL) && wearingHat(p)));
         loadSettings();
+        FluffyMachinesTools.register();
         UseBlockCallback.EVENT.register(FluffyMachinesMechanics::onUseBlock);
         // upstream wrenches trigger on left-click block too (any *_BLOCK action)
         net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
@@ -132,6 +133,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 return InteractionResult.PASS;
             }
             String heldId = SlimefunItems.idOf(sp.getMainHandItem());
+            if ("PAXEL".equals(heldId) && usable(sp, heldId)) {
+                FluffyMachinesTools.configurePaxel(sp.getMainHandItem());
+            }
             if (heldId != null && heldId.endsWith("FLUFFY_WRENCH")) {
                 return wrench(sp, sl, new BlockHitResult(
                         net.minecraft.world.phys.Vec3.atCenterOf(pos), direction, pos, false), heldId);
@@ -332,8 +336,15 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             return InteractionResult.PASS;
         }
 
+        String heldId = SlimefunItems.idOf(serverPlayer.getMainHandItem());
+        if (("SCYTHE".equals(heldId) || "UPGRADED_LUMBER_AXE".equals(heldId)) && usable(serverPlayer, heldId)) {
+            InteractionResult result = FluffyMachinesTools.useBlock(serverLevel, serverPlayer, hit.getBlockPos(), heldId);
+            if (result != InteractionResult.PASS) {
+                return result;
+            }
+        }
         // Watering Can works on vanilla blocks (water / plants / saplings).
-        if ("WATERING_CAN".equals(SlimefunItems.idOf(serverPlayer.getMainHandItem()))) {
+        if ("WATERING_CAN".equals(heldId)) {
             InteractionResult result = wateringCan(serverPlayer, serverLevel, hit);
             if (result != InteractionResult.PASS) {
                 return result;
@@ -414,7 +425,7 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         return InteractionResult.PASS;
     }
 
-    private static boolean usable(ServerPlayer player, String sfId) {
+    static boolean usable(ServerPlayer player, String sfId) {
         return Addons.isEnabled("fluffymachines")
                 && !SlimefunItems.disabledFor(player.level().getServer(), sfId)
                 && Researches.isUnlocked(player, sfId);
