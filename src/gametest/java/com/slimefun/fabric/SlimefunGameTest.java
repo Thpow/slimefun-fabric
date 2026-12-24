@@ -19129,4 +19129,25 @@ public final class SlimefunGameTest {
                 new net.minecraft.world.phys.AABB(abs).inflate(2)).isEmpty(), "the stored bee must survive");
         helper.succeed();
     }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void fullMineralizedApiaryStaysIdle(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, Blocks.BEEHIVE);
+        BlockPos abs = helper.absolutePos(pos);
+        String id = "DYNATECH_IRONMINERALIZED_APIARY";
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, abs);
+        var state = storage.machineState(key);
+        var out = state.getListOrEmpty("out").copy();
+        com.slimefun.fabric.electric.Electric.insertOutput(out, new ItemStack(Items.IRON_INGOT, 6 * 64), 6);
+        state.put("out", out);
+        boolean working = com.slimefun.fabric.electric.Electric.tickMachine(storage, level, key, id,
+                com.slimefun.fabric.electric.Electric.machine(id));
+        helper.assertTrue(!working && state.getIntOr("active", -1) < 0, "a full apiary must not draw power");
+        helper.succeed();
+    }
 }

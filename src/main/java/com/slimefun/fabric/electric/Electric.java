@@ -1258,7 +1258,8 @@ public final class Electric {
         for (int r = 0; r < recipes.size(); r++) {
             MRecipe recipe = recipes.get(r);
             if (matchesMultiset(recipe.in(), ins)) {
-                if (growthChamber && !pushOutputs(state.copy(), recipe.out().stream().map(Ingredient::stack).toList(), 6)) {
+                if ((growthChamber || id.endsWith("MINERALIZED_APIARY"))
+                        && !pushOutputs(state.copy(), recipe.out().stream().map(Ingredient::stack).toList(), 6)) {
                     return false;
                 }
                 consumeInputs(state, recipe.in());
