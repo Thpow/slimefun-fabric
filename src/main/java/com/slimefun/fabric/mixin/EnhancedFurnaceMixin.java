@@ -73,6 +73,12 @@ public abstract class EnhancedFurnaceMixin {
     @Inject(method = "getBurnDuration", at = @At("RETURN"), cancellable = true)
     private void slimefun$fuelEfficiency(ServerLevel level, ItemStack fuel,
             CallbackInfoReturnable<Integer> cir) {
+        // DynaTech CoalCokeListener: coal coke burns 8x longer in ANY furnace
+        // (vanilla included) — burnTime * 8 on FurnaceBurnEvent upstream
+        if ("DYNATECH_COAL_COKE".equals(com.slimefun.fabric.SlimefunItems.idOf(fuel))) {
+            cir.setReturnValue(Math.min(cir.getReturnValue() * 8, Short.MAX_VALUE - 1));
+            return;
+        }
         int[] stats = slimefun$stats(level,
                 ((AbstractFurnaceBlockEntity) (Object) this).getBlockPos());
         if (stats != null && stats[1] > 0) {

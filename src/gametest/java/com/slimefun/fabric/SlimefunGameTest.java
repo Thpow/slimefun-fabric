@@ -8219,4 +8219,25 @@ public final class SlimefunGameTest {
                 "the water source should be consumed");
         helper.succeed();
     }
+
+    /** DynaTech CoalCokeListener parity: coal coke burns 8x longer than coal in
+     *  any furnace (upstream burnTime * 8). */
+    @GameTest(maxTicks = 40)
+    public void zzzzCoalCokeBurnsEightTimesLonger(GameTestHelper helper) throws Exception {
+        var level = helper.getLevel();
+        helper.setBlock(1, 1, 1, Blocks.FURNACE);
+        var furnace = helper.getBlockEntity(new BlockPos(1, 1, 1),
+                net.minecraft.world.level.block.entity.FurnaceBlockEntity.class);
+        ItemStack coke = SlimefunItems.stack("DYNATECH_COAL_COKE");
+        helper.assertTrue(!coke.isEmpty(), "coal coke item should exist");
+        java.lang.reflect.Method m = net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity.class
+                .getDeclaredMethod("getBurnDuration", net.minecraft.server.level.ServerLevel.class, ItemStack.class);
+        m.setAccessible(true);
+        int cokeBurn = (int) m.invoke(furnace, level, coke);
+        int coalBurn = (int) m.invoke(furnace, level, new ItemStack(Items.COAL));
+        helper.assertTrue(coalBurn > 0, "coal should be fuel");
+        helper.assertTrue(cokeBurn == coalBurn * 8,
+                "coal coke should burn 8x coal (" + cokeBurn + " vs " + coalBurn * 8 + ")");
+        helper.succeed();
+    }
 }
