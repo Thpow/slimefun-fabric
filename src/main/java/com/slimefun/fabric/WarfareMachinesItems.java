@@ -529,11 +529,10 @@ public final class WarfareMachinesItems {
             return false;
         }
 
-        // Energy Blade: require and drain 5 J on melee hit.
-        if (source.getEntity() instanceof ServerPlayer attacker
-                && source.getDirectEntity() == attacker) {
+        if (source.getEntity() instanceof ServerPlayer attacker) {
             ItemStack held = attacker.getMainHandItem();
-            if ("ENERGY_BLADE".equals(SlimefunItems.idOf(held))) {
+            // Energy Blade: require and drain 5 J on melee hit.
+            if (source.getDirectEntity() == attacker && "ENERGY_BLADE".equals(SlimefunItems.idOf(held))) {
                 float charge = energyBladeCharge(held);
                 if (charge < ENERGY_BLADE_COST) {
                     entity.setRemainingFireTicks(0);

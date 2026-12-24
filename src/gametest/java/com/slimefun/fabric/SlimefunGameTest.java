@@ -14596,6 +14596,10 @@ public final class SlimefunGameTest {
                 "reported damage accounts for Resistance");
         helper.assertTrue(!dummy.hurtServer(level, hit, 10) && dummy.getHealth() == dummy.getMaxHealth(),
                 "player hits report damage without harming the Dummy");
+        Arrow arrow = new Arrow(level, player, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+        helper.assertTrue(!dummy.hurtServer(level, level.damageSources().arrow(arrow, player), 10)
+                && dummy.getHealth() == dummy.getMaxHealth(),
+                "player projectiles also report damage without harming the Dummy");
         helper.assertTrue(WarfareMachinesItems.onAllowDamage(dummy, level.damageSources().fall(), 10),
                 "non-player damage is not intercepted");
         var radio = WarfareMachinesItems.radioMessage("Sender", "Hello");
