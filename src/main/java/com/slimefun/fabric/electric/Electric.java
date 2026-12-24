@@ -1009,8 +1009,8 @@ public final class Electric {
             int remaining = stack.getCount();
             for (int i = 0; i < 6 && remaining > 0; i++) {
                 if (!slots[i].isEmpty() && ItemStack.isSameItemSameComponents(slots[i], stack)
-                        && slots[i].getCount() < 64) {
-                    int take = Math.min(remaining, 64 - slots[i].getCount());
+                        && slots[i].getCount() < stack.getMaxStackSize()) {
+                    int take = Math.min(remaining, stack.getMaxStackSize() - slots[i].getCount());
                     slots[i].grow(take);
                     remaining -= take;
                 }
@@ -1037,7 +1037,7 @@ public final class Electric {
                 state.put("out", out);
                 return;
             }
-            if (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= 64) {
+            if (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= cur.getMaxStackSize()) {
                 cur.grow(stack.getCount());
                 writeSlot(out, i, cur);
                 state.put("out", out);

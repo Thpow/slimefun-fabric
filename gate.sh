@@ -7,6 +7,12 @@
 cd "$(dirname "$0")"
 export JAVA_HOME=$HOME/tools/jdk-25.0.5.1+2
 if [ "$1" != "--no-restore" ] && [ -f ~/gametest-world-compact.tar.gz ]; then
-    (cd build/run/gameTest && rm -rf world && tar xzf ~/gametest-world-compact.tar.gz) || exit 1
+    # rm -rf can flake with "Directory not empty" on overlayfs/IO-heavy hosts —
+    # retry the clean+extract cycle rather than failing the whole gate
+    for attempt in 1 2 3; do
+        (cd build/run/gameTest && rm -rf world && tar xzf ~/gametest-world-compact.tar.gz) && break
+        [ "$attempt" = 3 ] && exit 1
+        sleep 2
+    done
 fi
 exec ./gradlew build "$@"

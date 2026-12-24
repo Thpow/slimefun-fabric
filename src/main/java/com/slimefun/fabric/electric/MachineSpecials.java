@@ -570,7 +570,7 @@ public final class MachineSpecials {
         for (int i = 0; i < 6; i++) {
             ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
             if (cur.isEmpty()
-                    || (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= 64)) {
+                    || (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= cur.getMaxStackSize())) {
                 ItemStack merged = cur.isEmpty() ? stack : cur.copy();
                 if (!cur.isEmpty()) {
                     merged.grow(stack.getCount());
@@ -593,7 +593,7 @@ public final class MachineSpecials {
         for (int i = 0; i < 6; i++) {
             ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
             if (cur.isEmpty()
-                    || (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= 64)) {
+                    || (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= cur.getMaxStackSize())) {
                 return true;
             }
         }
