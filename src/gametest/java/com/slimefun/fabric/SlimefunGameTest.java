@@ -4,17 +4,34 @@ import com.slimefun.fabric.crafting.AncientAltar;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.electric.Electric;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
 
 public final class SlimefunGameTest {
 
@@ -4203,8 +4220,8 @@ public final class SlimefunGameTest {
         // tick to 3600, then once more: upstream pushes only once the suit is already full
         com.slimefun.fabric.electric.MachineSpecials.tick(storage, helper.getLevel(),
                 key, "GF_OXYGEN_FILLER", cfg, state);
-        com.slimefun.fabric.electric.MachineSpecials.tick(storage, helper.getLevel(),
-                key, "GF_OXYGEN_FILLER", cfg, state);
+        helper.assertTrue(!com.slimefun.fabric.electric.MachineSpecials.tick(storage, helper.getLevel(),
+                key, "GF_OXYGEN_FILLER", cfg, state), "pushing a full suit must not charge energy");
         var outList = state.getListOrEmpty("out");
         boolean pushed = false;
         for (int i = 0; i < outList.size(); i++) {
@@ -4215,7 +4232,192 @@ public final class SlimefunGameTest {
         helper.assertTrue(com.slimefun.fabric.electric.Electric.decodeStack(
                 state.getListOrEmpty("in").getCompoundOrEmpty(0)).isEmpty(),
                 "input slot should be vacated after push");
+
+        inv = state.getListOrEmpty("in");
+        Electric.writeSlot(inv, 0, new ItemStack(Items.LAPIS_LAZULI));
+        Electric.writeSlot(inv, 1, suit);
+        state.put("in", inv);
+        helper.assertTrue(Electric.tickMachine(storage, helper.getLevel(), key, "GF_OXYGEN_FILLER", cfg),
+                "moving a non-fillable input must not stop the scan");
+        inv = state.getListOrEmpty("in");
+        helper.assertTrue(Electric.decodeStack(inv.getCompoundOrEmpty(0)).isEmpty()
+                        && GalactifunMechanics.oxygen(Electric.decodeStack(inv.getCompoundOrEmpty(1))) == 3599,
+                "the filler should eject the first item and refill the next suit");
+        for (int i = 0; i < 6; i++) Electric.writeSlot(outList, i, new ItemStack(Items.COBBLESTONE, 64));
+        state.put("out", outList);
+        Electric.writeSlot(inv, 0, new ItemStack(Items.LAPIS_LAZULI));
+        helper.assertTrue(Electric.tickMachine(storage, helper.getLevel(), key, "GF_OXYGEN_FILLER", cfg),
+                "a blocked ejection must not prevent the next suit from filling");
+        helper.assertTrue(!Electric.tickMachine(storage, helper.getLevel(), key, "GF_OXYGEN_FILLER", cfg)
+                        && Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(0)).is(Items.LAPIS_LAZULI)
+                        && GalactifunMechanics.oxygen(Electric.decodeStack(
+                                state.getListOrEmpty("in").getCompoundOrEmpty(1))) == 3600,
+                "jammed inputs must be preserved without charging energy");
         storage.clearMachineState(key);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunAtmosphericHarvester(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var pos = helper.absolutePos(BlockPos.ZERO);
+        String id = "GF_ATMOSPHERIC_HARVESTER";
+        var cfg = Electric.machine(id);
+        helper.assertTrue(cfg.capacity() == 128 && cfg.energy() == 32, "incorrect harvester energy settings");
+        helper.assertTrue(Electric.recipesFor(id).isEmpty(), "harvester guide entries must not be machine recipes");
+        String earth = Electric.posKey("minecraft:overworld", pos);
+        var earthState = storage.machineState(earth);
+        helper.assertTrue(Electric.tickMachine(storage, level, earth, id, cfg),
+                "Earth harvest must run with no input");
+        var earthOutput = Electric.decodeStack(earthState.getListOrEmpty("out").getCompoundOrEmpty(0));
+        helper.assertTrue(earthOutput.getCount() == 1 && GalactifunSpace.planetForDim("minecraft:overworld")
+                        .atmosphere().gases().stream().anyMatch(gas -> gas.itemId().equals(SlimefunItems.idOf(earthOutput))),
+                "Earth must yield one of its atmospheric gases");
+        storage.clearMachineState(earth);
+
+        String venus = Electric.posKey("slimefun:venus", pos);
+        var venusState = storage.machineState(venus);
+        var catalyst = new net.minecraft.nbt.ListTag();
+        Electric.writeSlot(catalyst, 0, new ItemStack(Items.COAL));
+        venusState.put("in", catalyst);
+        helper.assertTrue(Electric.tickMachine(storage, level, venus, id, cfg), "Venus must harvest every powered tick");
+        var venusOutputs = venusState.getListOrEmpty("out");
+        int harvested = 0;
+        String selectedGas = SlimefunItems.idOf(Electric.decodeStack(venusOutputs.getCompoundOrEmpty(0)));
+        helper.assertTrue("GF_ATMOSPHERIC_GAS_CARBON_DIOXIDE".equals(selectedGas)
+                        || "GF_ATMOSPHERIC_GAS_NITROGEN".equals(selectedGas), "unexpected Venus gas");
+        for (int i = 0; i < venusOutputs.size(); i++) {
+            ItemStack output = Electric.decodeStack(venusOutputs.getCompoundOrEmpty(i));
+            helper.assertTrue(selectedGas.equals(SlimefunItems.idOf(output)) && output.getCount() <= output.getMaxStackSize(),
+                    "harvesting must produce valid stacks of one gas");
+            harvested += output.getCount();
+        }
+        helper.assertTrue(harvested >= 1 && harvested <= 93, "Venus yield must be between 1 and 93");
+        helper.assertTrue(Electric.decodeStack(catalyst.getCompoundOrEmpty(0)).is(Items.COAL),
+                "old catalyst must not be consumed");
+        storage.clearMachineState(venus);
+
+        for (String dimension : List.of("slimefun:the_moon", "slimefun:io", "minecraft:the_nether")) {
+            String key = Electric.posKey(dimension, pos);
+            boolean bills = Electric.tickMachine(storage, level, key, id, cfg);
+            helper.assertTrue(bills == dimension.equals("slimefun:io") && storage.machineState(key).getListOrEmpty("out").isEmpty(),
+                    "incorrect no-output behavior in " + dimension);
+            storage.clearMachineState(key);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunAtmosphericHarvesterPressureAndStackSplitting(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var pos = helper.absolutePos(BlockPos.ZERO);
+        String id = "GF_ATMOSPHERIC_HARVESTER";
+        var cfg = Electric.machine(id);
+        long venusSeed = 0, marsSeed = 0;
+        while (true) {
+            var draws = new java.util.Random(venusSeed);
+            draws.nextDouble();
+            if (draws.nextDouble() > .999) break;
+            venusSeed++;
+        }
+        while (new java.util.Random(marsSeed).nextDouble() >= .006) marsSeed++;
+        for (String dimension : List.of("venus", "mars", "titan", "the_moon", "io", "europa", "enceladus",
+                "earth_orbit", "unknown")) {
+            String dim = "slimefun:" + dimension;
+            String key = Electric.posKey(dim, pos);
+            var state = storage.machineState(key);
+            if (dimension.equals("mars")) {
+                level.getRandom().setSeed(0);
+                helper.assertTrue(Electric.tickMachine(storage, level, key, id, cfg)
+                                && state.getListOrEmpty("out").isEmpty(),
+                        "a thin-atmosphere miss should bill " + cfg.energy() + " J without output");
+            }
+            level.getRandom().setSeed(dimension.equals("venus") ? venusSeed : marsSeed);
+            boolean bills = Electric.tickMachine(storage, level, key, id, cfg);
+            var out = state.getListOrEmpty("out");
+            switch (dimension) {
+                case "venus" -> {
+                    var first = Electric.decodeStack(out.getCompoundOrEmpty(0));
+                    var second = Electric.decodeStack(out.getCompoundOrEmpty(1));
+                    helper.assertTrue(bills && out.size() == 2 && first.getCount() == 64 && second.getCount() == 29
+                                    && ItemStack.isSameItemSameComponents(first, second),
+                            "the maximum Venus roll must produce one gas in stacks of 64 and 29");
+                }
+                case "mars", "titan" -> {
+                    var stack = Electric.decodeStack(out.getCompoundOrEmpty(0));
+                    helper.assertTrue(bills && out.size() == 1 && stack.getCount() == 1
+                                    && GalactifunSpace.planetForDim(dim).atmosphere().gases().stream()
+                                            .anyMatch(gas -> gas.itemId().equals(SlimefunItems.idOf(stack))),
+                            dimension + " should yield one local gas without input");
+                }
+                case "the_moon", "unknown" -> helper.assertTrue(!bills && out.isEmpty(),
+                        dimension + " should neither bill nor produce gas");
+                default -> helper.assertTrue(bills && out.isEmpty(), dimension + " should bill without gas at zero pressure");
+            }
+            storage.clearMachineState(key);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunOxygenFillerRequiresAdjacentOxygenOnlyOnKnownVacuumWorlds(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        var sealer = helper.absolutePos(new BlockPos(3, 1, 3));
+        var pos = sealer.east(1001);
+        String id = "GF_OXYGEN_FILLER";
+        String moon = "slimefun:the_moon";
+        String moonKey = Electric.posKey(moon, pos);
+        String unknownKey = Electric.posKey("minecraft:the_nether", pos);
+        String currentDim = level.dimension().identifier().toString();
+        String earthKey = Electric.posKey(currentDim, pos);
+        var cfg = Electric.machine(id);
+        helper.assertTrue(cfg.capacity() == 200 && cfg.energy() == 100, "wrong filler energy settings");
+        var full = SlimefunItems.stack("GF_SPACE_SUIT_CHEST");
+        var suit = full.copy();
+        GalactifunMechanics.setOxygen(full, 3600);
+        GalactifunMechanics.setOxygen(suit, 3599);
+        for (String key : List.of(moonKey, unknownKey, earthKey)) {
+            var input = new net.minecraft.nbt.ListTag();
+            Electric.writeSlot(input, 0, full);
+            Electric.writeSlot(input, 1, new ItemStack(Items.LAPIS_LAZULI));
+            Electric.writeSlot(input, 2, suit);
+            storage.machineState(key).put("in", input);
+        }
+        helper.assertTrue(!Electric.tickMachine(storage, level, moonKey, id, cfg)
+                        && storage.machineState(moonKey).getListOrEmpty("out").isEmpty(),
+                "the Moon filler must leave its inputs alone without adjacent sealed oxygen");
+        storage.putBlock(currentDim, sealer.getX(), sealer.getY(), sealer.getZ(), "GF_OXYGEN_SEALER");
+        storage.setCharge(Electric.posKey(currentDim, sealer), 1024);
+        try {
+            helper.assertTrue(!GalactifunSpace.oxygenSealedAt(server, currentDim, pos.getX(), pos.getY(), pos.getZ())
+                            && GalactifunSpace.oxygenSealedAdjacentTo(server, currentDim, pos),
+                    "only the adjacent position should be sealed at the range boundary");
+            for (String key : List.of(earthKey, unknownKey)) {
+                helper.assertTrue(Electric.tickMachine(storage, level, key, id, cfg),
+                        "filling the third slot should bill even after moving two prior inputs: " + key);
+                var state = storage.machineState(key);
+                var input = state.getListOrEmpty("in");
+                var output = state.getListOrEmpty("out");
+                helper.assertTrue(Electric.decodeStack(input.getCompoundOrEmpty(0)).isEmpty()
+                                && Electric.decodeStack(input.getCompoundOrEmpty(1)).isEmpty()
+                                && GalactifunMechanics.oxygen(Electric.decodeStack(input.getCompoundOrEmpty(2))) == 3600
+                                && GalactifunMechanics.oxygen(Electric.decodeStack(output.getCompoundOrEmpty(0))) == 3600
+                                && Electric.decodeStack(output.getCompoundOrEmpty(1)).is(Items.LAPIS_LAZULI),
+                        "expected a one-unit fill after ejecting the full and non-fillable items");
+                helper.assertTrue(!Electric.tickMachine(storage, level, key, id, cfg)
+                                && Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(2)).isEmpty(),
+                        "an ejection-only tick must not bill");
+            }
+        } finally {
+            storage.removeBlock(currentDim, sealer.getX(), sealer.getY(), sealer.getZ());
+            storage.clearMachineState(moonKey);
+            storage.clearMachineState(unknownKey);
+            storage.clearMachineState(earthKey);
+        }
         helper.succeed();
     }
 
@@ -4266,6 +4468,298 @@ public final class SlimefunGameTest {
         storage.machineState(dim + ";3;2;1").putString("wireless-location", dim + ";1;2;1");
         helper.succeed();
     }
+    @GameTest(maxTicks = 40)
+    public void galactifunTerrainDimensionCodecsAndColumns(GameTestHelper helper) throws java.io.IOException {
+        var registries = helper.getLevel().registryAccess();
+        var ops = RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE, registries);
+        var random = galactifunTerrainRandomState(helper);
+        var bounds = LevelHeightAccessor.create(0, 256);
+        String[] biomes = {"the_void", "badlands", "desert", "basalt_deltas", "desert",
+                "frozen_ocean", "frozen_ocean", "forest"};
+        for (var world : GalactifunTerrain.World.values()) {
+            String path = "/data/slimefun/dimension/" + world.getSerializedName() + ".json";
+            try (var input = getClass().getResourceAsStream(path)) {
+                helper.assertTrue(input != null, "missing dimension resource " + path);
+                var json = com.google.gson.JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8));
+                var stem = LevelStem.CODEC.parse(ops, json).getOrThrow();
+                var encoded = ChunkGenerator.CODEC.encodeStart(ops, stem.generator()).getOrThrow();
+                var generator = (GalactifunChunkGenerator) ChunkGenerator.CODEC.parse(ops, encoded).getOrThrow();
+                var terrain = generator.terrain(random.seed());
+                int x = 3, z = 6;
+                var column = terrain.new Column(x, z);
+                var actual = generator.getBaseColumn(x, z, bounds, random);
+                int h = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE, bounds, random);
+                if (world != GalactifunTerrain.World.EARTH_ORBIT) {
+                    helper.assertTrue(h == column.top + 1, "first-air height differs from the column for " + world);
+                }
+                var chunk = new LevelChunk(helper.getLevel(), new ChunkPos(0, 0));
+                generator.buildTerrain(chunk, null, random, null, null, null, Set.of()).join();
+                for (int y = 0; y < 256; y++) {
+                    helper.assertTrue(actual.getBlock(y).equals(chunk.getBlockState(new BlockPos(x, y, z))),
+                            "generated block differs from base column for " + world + " at y=" + y);
+                }
+                String biome = biomes[world.ordinal()];
+                helper.assertTrue(generator.getBiomeSource().possibleBiomes().stream()
+                                .anyMatch(holder -> holder.unwrapKey().orElseThrow().identifier().equals(Identifier.parse(biome))),
+                        "incorrect biome source for " + world);
+                if (world == GalactifunTerrain.World.TITAN) {
+                    var ids = List.of("forest", "snowy_taiga", "desert", "ice_spikes", "dark_forest", "birch_forest");
+                    generator.createState(registries.lookupOrThrow(Registries.STRUCTURE_SET), random, random.seed());
+                    var resolver = generator.getBiomeSource().createUncachedResolver(random);
+                    var seen = java.util.EnumSet.noneOf(GalactifunTerrain.TitanClimate.class);
+                    for (int a = -8192; a <= 8192 && seen.size() < 6; a += 64) {
+                        for (int b = -8192; b <= 8192 && seen.size() < 6; b += 64) {
+                            var climate = terrain.titanClimate(a, b);
+                            if (!seen.add(climate)) continue;
+                            var actualBiome = resolver.getNoiseBiome(a >> 2, 0, b >> 2);
+                            helper.assertTrue(actualBiome.unwrapKey().orElseThrow().identifier()
+                                            .equals(Identifier.parse(ids.get(climate.ordinal()))),
+                                    "incorrect Titan biome mapping for " + climate);
+                        }
+                    }
+                    helper.assertTrue(seen.size() == 6, "all six Titan climate regions should resolve");
+                }
+                if (world != GalactifunTerrain.World.EARTH_ORBIT) {
+                    helper.assertTrue(actual.getBlock(0).is(Blocks.BEDROCK), "missing bedrock for " + world);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    private static RandomState galactifunTerrainRandomState(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        var settings = registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        return RandomState.create(registries.lookupOrThrow(Registries.NOISE), 7194, settings.value());
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunTerrainOrbitBodiesAndFlatIceLayers(GameTestHelper helper) {
+        var orbit = new GalactifunTerrain(GalactifunTerrain.World.EARTH_ORBIT, 7194);
+        boolean empty = false;
+        var seen = new java.util.HashSet<Integer>();
+        for (int i = -32; i < 64; i++) {
+            var body = orbit.orbitBody(i, 0);
+            if (body == null) {
+                empty = true;
+                helper.assertTrue(orbit.orbitBlock(null, i << 4, 64, 0).isAir(), "missing body should leave void");
+                continue;
+            }
+            seen.add(body.type());
+            helper.assertTrue((body.x() & 15) >= 7 && (body.x() & 15) <= 8 && body.z() >= 7 && body.z() <= 8
+                            && body.y() >= 16 && body.y() <= 239, "incorrect orbit body center");
+            int radius = body.radius();
+            var center = orbit.orbitBlock(body, body.x(), body.y(), body.z());
+            helper.assertTrue(switch (body.type()) {
+                case 0 -> Set.of(Blocks.STONE, Blocks.COBBLESTONE, Blocks.ANDESITE).contains(center.getBlock());
+                case 1 -> Set.of(Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE).contains(center.getBlock());
+                default -> radius == 0 && center.is(Blocks.IRON_BLOCK);
+            }, "wrong material for orbit body " + body.type());
+            helper.assertTrue(body.type() == 2 || radius >= 5 && radius <= 7, "incorrect sphere radius");
+            helper.assertTrue(!orbit.orbitBlock(body, body.x() + radius, body.y(), body.z()).isAir()
+                            && orbit.orbitBlock(body, body.x() + radius + 1, body.y(), body.z()).isAir()
+                            && orbit.orbitBlock(body, body.x() + radius, body.y(), body.z() + radius).isAir()
+                                    == (radius > 0), "body must have a spherical boundary");
+        }
+        helper.assertTrue(empty && seen.size() == 3, "expected void chunks and all three bodies in this seeded sample");
+        for (var world : List.of(GalactifunTerrain.World.EUROPA, GalactifunTerrain.World.ENCELADUS)) {
+            var terrain = new GalactifunTerrain(world, 7194);
+            for (int x : List.of(-17, 0, 19)) {
+                var column = terrain.new Column(x, 6);
+                for (int y = 0; y <= 61; y++) {
+                    var block = y == 0 ? Blocks.BEDROCK : y <= 30 ? Blocks.PACKED_ICE : y > 60 ? Blocks.AIR
+                            : world == GalactifunTerrain.World.EUROPA ? Blocks.ICE : Blocks.BLUE_ICE;
+                    helper.assertTrue(column.top == 60 && column.blockAt(y).is(block), "wrong " + world + " layer at y=" + y);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunTerrainMoonCratersMarsCavesAndVolcanicLayers(GameTestHelper helper) {
+        var moon = new GalactifunTerrain(GalactifunTerrain.World.THE_MOON, 7194);
+        var mars = new GalactifunTerrain(GalactifunTerrain.World.MARS, 7194);
+        var venus = new GalactifunTerrain(GalactifunTerrain.World.VENUS, 7194);
+        var io = new GalactifunTerrain(GalactifunTerrain.World.IO, 7194);
+        helper.assertTrue(GalactifunTerrain.moonCraterAdjustment(-.64) == 0
+                        && Math.abs(GalactifunTerrain.moonCraterAdjustment(-.9) + .25) < 1e-9,
+                "only crater noise below -0.65 should lower Moon terrain");
+        boolean gold = false, iron = false, cave = false, variable = false;
+        int firstMars = mars.surfaceY(0, 11);
+        for (int x = -64; x <= 64; x++) {
+            var m = moon.new Column(x, 11);
+            var a = mars.new Column(x, 11);
+            var v = venus.new Column(x, 11);
+            var i = io.new Column(x, 11);
+            variable |= a.top != firstMars;
+            helper.assertTrue(m.blockAt(m.top).is(Blocks.CONCRETE_POWDER.lightGray())
+                            && m.blockAt(m.top - 1).is(Blocks.CONCRETE_POWDER.lightGray())
+                            && (m.blockAt(m.top - 2).is(Blocks.ANDESITE) || m.blockAt(m.top - 2).is(Blocks.GOLD_ORE)),
+                    "Moon must have exactly two surface layers over andesite or gold ore");
+            helper.assertTrue(a.top >= 40 && a.top <= 110 && a.blockAt(a.top - 4).is(Blocks.TERRACOTTA),
+                    "Mars height/body must be below the four-layer cap");
+            for (int y = a.top - 3; y <= a.top; y++) {
+                helper.assertTrue(a.blockAt(y).is(Blocks.RED_SAND), "missing Mars red-sand layer");
+            }
+            helper.assertTrue(v.blockAt(9).is(Blocks.DYED_TERRACOTTA.yellow()) && v.blockAt(10).is(Blocks.BASALT)
+                            && (v.top < 76 || v.blockAt(76).is(Blocks.BLACKSTONE)), "wrong Venus materials");
+            helper.assertTrue(i.blockAt(9).is(Blocks.DYED_TERRACOTTA.yellow())
+                            && (i.top < 76 || i.blockAt(76).is(Blocks.BLACKSTONE)), "wrong Io materials");
+            for (int y = 1; y <= a.top - 4; y++) {
+                if (y < m.top - 1) gold |= m.blockAt(y).is(Blocks.GOLD_ORE);
+                if (a.blockAt(y).is(Blocks.CAVE_AIR)) {
+                    cave = true;
+                    helper.assertTrue(y <= a.top - 20, "Mars cave breached its protected cover");
+                }
+                if (a.blockAt(y).is(Blocks.IRON_ORE)) {
+                    iron = true;
+                    helper.assertTrue(y <= 15, "Mars iron outside depth band");
+                }
+            }
+        }
+        helper.assertTrue(gold && iron && cave && variable, "seeded terrain should include gold, iron, caves and varying heights");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunTerrainTitanSurfacesFungiLaseriteAndWater(GameTestHelper helper) {
+        var terrain = new GalactifunTerrain(GalactifunTerrain.World.TITAN, 7194);
+        var climates = GalactifunTerrain.TitanClimate.values();
+        double[][] samples = {{.21, .21}, {.2, .21}, {.9, -.1}, {0, .21}, {.21, .2}, {.2, .2}};
+        for (int i = 0; i < climates.length; i++) {
+            helper.assertTrue(GalactifunTerrain.titanClimate(samples[i][0], samples[i][1]) == climates[i],
+                    "wrong Titan climate boundary for " + climates[i]);
+        }
+        boolean lowIce = false, stone = false, coal = false, carbonColumn = false;
+        var surfaces = java.util.EnumSet.noneOf(GalactifunTerrain.TitanClimate.class);
+        BlockPos forest = null;
+        for (int x = -4096; x <= 4096; x += 16) {
+            for (int z = -4096; z <= 4096; z += 32) {
+                var c = terrain.new Column(x, z);
+                helper.assertTrue(c.surface >= 55 && c.surface <= 85, "Titan height outside squared-noise limits");
+                stone |= c.blockAt(15).is(Blocks.STONE);
+                coal |= c.blockAt(15).is(Blocks.COAL_ORE);
+                if (c.surface < 57) {
+                    lowIce |= c.blockAt(c.surface).is(Blocks.BLUE_ICE);
+                    continue;
+                }
+                var block = c.blockAt(c.surface).getBlock();
+                helper.assertTrue(switch (c.climate) {
+                    case FOREST -> block == Blocks.WARPED_NYLIUM || block == Blocks.CRIMSON_NYLIUM;
+                    case FROZEN_FOREST -> block == Blocks.WARPED_NYLIUM;
+                    case WASTELAND -> block == Blocks.SAND;
+                    case DRY_ICE_FLATS -> block == Blocks.PACKED_ICE;
+                    case CARBON_FOREST, FROZEN_CARBON_FOREST -> block == Blocks.COAL_BLOCK;
+                }, "incorrect Titan surface for " + c.climate);
+                surfaces.add(c.climate);
+                if (c.top > c.surface) {
+                    carbonColumn = true;
+                    helper.assertTrue(c.blockAt(c.top).is(Blocks.COAL_BLOCK) || c.blockAt(c.top).is(Blocks.PACKED_ICE),
+                            "carbon column must end in coal or packed ice");
+                }
+                if (c.climate == GalactifunTerrain.TitanClimate.FOREST) forest = new BlockPos(x, c.surface, z);
+                if (surfaces.size() == 6 && lowIce && stone && coal && carbonColumn) break;
+            }
+            if (surfaces.size() == 6 && lowIce && stone && coal && carbonColumn) break;
+        }
+        helper.assertTrue(surfaces.size() == 6 && lowIce && stone && coal && carbonColumn,
+                "seeded Titan must include all surfaces, low ice, both host blocks and carbon columns");
+        if (forest == null) throw new IllegalStateException("No Titan forest");
+        var level = helper.getLevel();
+        var forestChunk = new LevelChunk(level, new ChunkPos(forest.getX() >> 4, forest.getZ() >> 4));
+        forestChunk.setBlockState(forest, terrain.new Column(forest.getX(), forest.getZ()).blockAt(forest.getY()), 0);
+        var rollAtOrigin = new Random(0) {
+            @Override public int nextInt(int bound) { return 0; }
+        };
+        var fungi = GalactifunSpace.titanFungi(forestChunk, terrain, rollAtOrigin);
+        helper.assertTrue(fungi.size() == 1 && fungi.getFirst().pos().equals(forest.above())
+                        && fungi.getFirst().warped() == forestChunk.getBlockState(forest).is(Blocks.WARPED_NYLIUM),
+                "Titan should select the fungus matching the forest's nylium");
+        var chunkPos = new ChunkPos(0, 0);
+        var vein = GalactifunSpace.titanVein(chunkPos, new Random(2));
+        helper.assertTrue(vein.size() >= 2 && vein.size() <= 6 && Set.copyOf(vein).size() == vein.size(),
+                "Titan laserite should contain 2–6 distinct positions");
+        for (int i = 0; i < vein.size(); i++) {
+            var p = vein.get(i);
+            helper.assertTrue(p.getY() >= 1 && p.getY() <= 40 && ChunkPos.pack(p) == chunkPos.pack(),
+                    "Titan laserite left its generation bounds");
+            helper.assertTrue(i == 0 || vein.subList(0, i).stream().anyMatch(prior -> prior.distManhattan(p) == 1),
+                    "Titan laserite vein must remain connected");
+        }
+        helper.assertTrue(GalactifunSpace.titanVein(chunkPos, new Random(0)).isEmpty(),
+                "the other half of the rolls should not generate a vein");
+        var water = new LevelChunk(level, chunkPos);
+        water.setBlockState(new BlockPos(0, 56, 0), Blocks.BLUE_ICE.defaultBlockState(), 0);
+        GalactifunSpace.floodBelow(water, 58, Blocks.WATER);
+        helper.assertTrue(water.getBlockState(new BlockPos(0, 56, 0)).is(Blocks.BLUE_ICE)
+                        && water.getBlockState(new BlockPos(0, 57, 0)).is(Blocks.WATER)
+                        && water.getBlockState(new BlockPos(0, 58, 0)).isAir(),
+                "Titan flood must fill air strictly below 58 without replacing solid terrain");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunWorldEnceladusDefersCryovolcanoAndWaterPocket(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var chunk = level.getChunkAt(helper.absolutePos(new BlockPos(4, 3, 4))).getPos();
+        var origin = new BlockPos(chunk.getMinBlockX() + 4, 61, chunk.getMinBlockZ() + 4);
+        var pocket = new BlockPos(chunk.getMinBlockX() + 8, 25, chunk.getMinBlockZ() + 8);
+        var ice = origin.offset(3, 0, 0);
+        var blueIce = origin.offset(3, 0, 1);
+        var vent = origin.offset(3, 2, 3);
+        var before = new java.util.HashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>();
+        var structure = galactifunEnceladusRoll(.01, .1);
+        var water = galactifunEnceladusRoll(.01, .9);
+        for (var rolls : List.of(structure, water)) {
+            GalactifunWorld.enceladus(chunk.x(), chunk.z(), rolls, (pos, block) -> before.put(pos, level.getBlockState(pos)));
+        }
+        helper.assertTrue(before.containsKey(vent) && before.containsKey(pocket)
+                        && !before.containsKey(pocket.east(4)), "wrong schematic or water-pocket shape");
+        try {
+            GalactifunSpace.queueEnceladus(level, chunk, galactifunEnceladusRoll(.03, 0));
+            GalactifunSpace.drainEnceladus(level.getServer());
+            helper.assertTrue(before.entrySet().stream().allMatch(e -> level.getBlockState(e.getKey()).equals(e.getValue())),
+                    "a roll outside the 3% limit must not enqueue writes");
+            GalactifunSpace.queueEnceladus(level, chunk, galactifunEnceladusRoll(.01, .1));
+            GalactifunSpace.queueEnceladus(level, chunk, galactifunEnceladusRoll(.01, .9));
+            helper.assertTrue(before.entrySet().stream().allMatch(e -> level.getBlockState(e.getKey()).equals(e.getValue())),
+                    "Enceladus must not write blocks until the deferred queue drains");
+            GalactifunSpace.drainEnceladus(level.getServer());
+            helper.assertTrue(level.getBlockState(ice).is(Blocks.ICE) && level.getBlockState(blueIce).is(Blocks.BLUE_ICE)
+                            && level.getBlockState(vent).is(Blocks.WATER) && level.getBlockState(pocket).is(Blocks.WATER)
+                            && level.getBlockState(pocket.east(3)).is(Blocks.WATER),
+                    "draining should paste ice, blue ice, vent water and a separate spherical water pocket");
+        } finally {
+            before.forEach((pos, block) -> level.setBlock(pos, block, 3));
+        }
+        helper.succeed();
+    }
+
+    private static Random galactifunEnceladusRoll(double chance, double variant) {
+        return new Random(0) {
+            private int draw;
+            @Override public double nextDouble() { return draw++ == 0 ? chance : variant; }
+            @Override public int nextInt(int bound) { return bound == 40 ? 20 : 0; }
+        };
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunWorldSatelliteSecondWingRollIsIndependent(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var reference = helper.absolutePos(new BlockPos(4, 3, 4));
+        var chunk = level.getChunkAt(reference);
+        var center = new BlockPos(chunk.getPos().getMinBlockX() + 8, reference.getY(), chunk.getPos().getMinBlockZ() + 8);
+        GalactifunWorld.satellite(level, chunk, center, true, false, true);
+        helper.assertTrue("GF_BROKEN_SOLAR_PANEL_RELIC".equals(SlimefunBlocks.idAt(level, center.east()))
+                        && !"GF_BROKEN_SOLAR_PANEL_RELIC".equals(SlimefunBlocks.idAt(level, center.west())),
+                "when only the second wing rolls true it must occupy the positive direction");
+        helper.assertTrue(!GalactifunWorld.hasSatellitePopulator(Identifier.parse("slimefun:earth_orbit"))
+                        && GalactifunWorld.hasSatellitePopulator(Identifier.parse("slimefun:mars")),
+                "Earth Orbit must skip the shared satellite populator");
+        helper.succeed();
+    }
+
     /** Galactifun FallenSatellitePopulator places the source relic and both possible solar wings. */
     @GameTest(maxTicks = 40)
     public void galactifunWorldSatellitePlacesRelics(GameTestHelper helper) {
@@ -4311,6 +4805,43 @@ public final class SlimefunGameTest {
         GalactifunStargate.deactivate(level, controller);
         helper.assertTrue(!GalactifunStargate.active(level, controller), "deactivation should remove the portal cells");
         helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunStargateDestinationReroutesToEastExit(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var source = helper.absolutePos(new BlockPos(7, 3, 4));
+        var destination = helper.absolutePos(new BlockPos(2, 3, 4));
+        for (var controller : List.of(source, destination)) {
+            buildGalactifunStargate(level, controller);
+            GalactifunStargate.activate(level, controller);
+        }
+        var address = GalactifunStargate.address(level, destination);
+        helper.assertTrue(!GalactifunStargate.setDestination(level, source, address + "-invalid"),
+                "an unknown gate address must not program an exit");
+        helper.assertTrue(GalactifunStargate.setDestination(level, source, address),
+                "an active source must accept the destination gate's address");
+        BlockPos portal = source.above();
+        var gateway = (TheEndGatewayBlockEntity) level.getBlockEntity(portal);
+        helper.assertTrue(gateway != null && BlockPos.containing(gateway.getPortalPosition(level, portal)).equals(destination.east()),
+                "the programmed vanilla gateway must deliver to the destination controller's east face");
+        GalactifunStargate.deactivate(level, source);
+        GalactifunStargate.deactivate(level, destination);
+        helper.succeed();
+    }
+
+    private static void buildGalactifunStargate(net.minecraft.server.level.ServerLevel level, BlockPos controller) {
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        level.setBlockAndUpdate(controller, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
+        storage.putBlock(dim, controller.getX(), controller.getY(), controller.getZ(), "GF_STARGATE_CONTROLLER");
+        int[][] ring = {{0, 1}, {0, -1}, {1, -2}, {1, 2}, {5, -2}, {5, 2}, {2, 3}, {3, 3}, {4, 3},
+                {2, -3}, {3, -3}, {4, -3}, {6, -1}, {6, 0}, {6, 1}};
+        for (int[] offset : ring) {
+            var pos = controller.offset(0, offset[0], offset[1]);
+            level.setBlockAndUpdate(pos, Blocks.QUARTZ_BLOCK.defaultBlockState());
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "GF_STARGATE_RING");
+        }
     }
 
     @GameTest(maxTicks = 60)
@@ -5124,6 +5655,13 @@ public final class SlimefunGameTest {
     public void foxymobChunkLoaderBreakClearsData(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlockAndUpdate(pos, Blocks.GLASS.defaultBlockState());
+        level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
+        var ordinaryBreak = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        ordinaryBreak.gameMode.destroyBlock(pos);
+        helper.assertTrue(level.getBlockState(pos).isAir()
+                        && level.getChunkSource().getForceLoadedChunks().contains(ChunkPos.pack(pos)),
+                "ordinary block breaks must not remove an unrelated forced chunk ticket");
         level.setBlockAndUpdate(pos, Blocks.GLASS.defaultBlockState());
         SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(),
                 pos.getX(), pos.getY(), pos.getZ(), "CHUNK_LOADER");
@@ -8335,6 +8873,10 @@ public final class SlimefunGameTest {
         helper.assertTrue(com.slimefun.fabric.GalactifunSpace.oxygenSealedAt(server, dim,
                         sealerAbs.getX(), sealerAbs.getY(), sealerAbs.getZ()),
                 "charged sealer in range must seal");
+        BlockPos outside = sealerAbs.offset(1001, 0, 0);
+        helper.assertTrue(!GalactifunSpace.oxygenSealedAt(server, dim, outside.getX(), outside.getY(), outside.getZ())
+                        && GalactifunSpace.oxygenSealedAdjacentTo(server, dim, outside),
+                "a sealed neighbor must count even if the machine itself is outside the sealed region");
         st.removeBlock(dim, sealerAbs.getX(), sealerAbs.getY(), sealerAbs.getZ());
 
         // Part C: filler in a non-oxygen world fills +1 per tick

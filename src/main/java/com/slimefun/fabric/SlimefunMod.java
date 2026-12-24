@@ -26,6 +26,7 @@ public final class SlimefunMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        GalactifunChunkGenerator.register();
         // Research gate (SF4 canUse): registered first so a locked slimefun
         // block/item interaction fails before any other handler runs.
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(

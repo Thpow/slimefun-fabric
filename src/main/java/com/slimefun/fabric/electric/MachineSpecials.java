@@ -1,6 +1,9 @@
 package com.slimefun.fabric.electric;
 
+import com.slimefun.fabric.GalactifunMechanics;
+import com.slimefun.fabric.GalactifunSpace;
 import com.slimefun.fabric.SlimefunItems;
+import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import java.util.List;
@@ -12,6 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -57,7 +61,7 @@ public final class MachineSpecials {
      * One Slimefun tick of special-machine work. Returns true when work was
      * done this tick and energy should be consumed.
      */
-    public static boolean tick(com.slimefun.fabric.SlimefunStorage storage, ServerLevel level, String pos, String id,
+    public static boolean tick(SlimefunStorage storage, ServerLevel level, String pos, String id,
             Electric.MachineCfg cfg, CompoundTag state) {
         String kind = Electric.classOf(id);
         // systemic jam guard for untimed ops: timed ops roll themselves back via
@@ -178,11 +182,8 @@ public final class MachineSpecials {
             // SpaceSuitUpgrader.findNextRecipe; installUpgrade applies the visible-lore
             // upgrade line, rejects when the suit's upgrade slots are full).
             case "SpaceSuitUpgrader" -> runUpstreamTimed(state, 5, cfg.speed(), () -> suitUpgrade(state));
-            // Galactifun OxygenFiller: refills a suit piece's visible oxygen lore by the
-            // machine speed per tick while charged (upstream OxygenFiller.addOxygen);
-            // full suits are pushed to the output. Upstream tick(): on oxygen-requiring
-            // worlds the filler does not run unless a charged sealer covers it.
-            case "OxygenFiller" -> oxygenFill(level, pos, state);
+            case "AtmosphericHarvester" -> harvestAtmosphere(pos, state, level.getRandom());
+            case "OxygenFiller" -> oxygenFill(storage, level, pos, state, cfg.speed());
             // SlimefunWarfare IonExchangeSeparator: consumes monazite, outputs one
             // weighted-random rare-earth ingot. Upstream Operation.getTotalTicks() = 60*5*2
             // = 600 slimefun ticks (5 minutes); addProgress(1) per tick.
@@ -2187,37 +2188,64 @@ public final class MachineSpecials {
         return true;
     }
 
-    private static boolean oxygenFill(ServerLevel level, String pos, CompoundTag state) {
-        // upstream OxygenFiller.tick: no operation unsealed on worlds whose
-        // atmosphere requires oxygen tanks
-        String dim = pos.split(";")[0];
-        var planet = com.slimefun.fabric.GalactifunSpace.planetForDim(dim);
-        if (planet != null && planet.oxygenRequired()) {
-            String[] parts = pos.split(";");
-            if (!com.slimefun.fabric.GalactifunSpace.oxygenSealedAt(level.getServer(), dim,
-                    Long.parseLong(parts[1]), Long.parseLong(parts[2]), Long.parseLong(parts[3]))) {
-                return false;
+    private static boolean harvestAtmosphere(String pos, CompoundTag state, RandomSource random) {
+        var planet = GalactifunSpace.planetForDim(pos.split(";", 2)[0]);
+        if (planet == null) return false;
+        var atmosphere = planet.atmosphere();
+        double pressure = atmosphere.pressure();
+        if (pressure < 1 && random.nextDouble() >= pressure) return true;
+        var gases = atmosphere.gases();
+        if (gases.isEmpty()) return false;
+
+        double pick = random.nextDouble() * gases.stream().mapToDouble(GalactifunSpace.AtmosphericGas::weight).sum();
+        var gas = gases.getLast();
+        for (var candidate : gases) {
+            pick -= candidate.weight();
+            if (pick < 0) {
+                gas = candidate;
+                break;
             }
         }
-        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
+
+        int count = 1;
+        if (pressure >= 1) {
+            double root = Math.sqrt(pressure);
+            double total = 0;
+            for (int i = 1; i <= pressure; i++) total += harvestWeight(root, i);
+            double amount = random.nextDouble() * total;
+            while (count < (int) pressure && (amount -= harvestWeight(root, count)) >= 0) count++;
+        }
+        Electric.insertIntoMachineList(state, "out", SlimefunItems.stack(gas.itemId(), count), 6);
+        return true;
+    }
+
+    private static double harvestWeight(double rootPressure, int count) {
+        return Math.max(0.5, rootPressure - Math.sqrt(count));
+    }
+
+    private static boolean oxygenFill(SlimefunStorage storage, ServerLevel level, String pos, CompoundTag state, int speed) {
+        String dim = pos.split(";", 2)[0];
+        var planet = GalactifunSpace.planetForDim(dim);
+        if (planet != null && planet.oxygenRequired()
+                && !GalactifunSpace.oxygenSealedAdjacentTo(level.getServer(), dim, Electric.blockPos(pos))) return false;
+
+        ListTag inv = state.getListOrEmpty("in");
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
             if (stack.isEmpty()) continue;
-            String sid = com.slimefun.fabric.SlimefunItems.idOf(stack);
-            if (sid == null || !sid.startsWith("GF_SPACE_SUIT")) continue;
-            int cur = com.slimefun.fabric.GalactifunMechanics.oxygen(stack);
-            int next = com.slimefun.fabric.GalactifunMechanics.setOxygen(stack, cur + 1);
-            if (next == 0 && cur == 0) continue; // piece carries no oxygen line (non-chest)
-            if (next <= cur && cur > 0) {
-                // already at capacity: move to output
-                Electric.writeSlot(inv, i, ItemStack.EMPTY);
+            int cur = GalactifunMechanics.oxygen(stack);
+            if (cur < GalactifunMechanics.oxygenCapacity(stack)
+                    && GalactifunMechanics.setOxygen(stack, cur + speed) > cur) {
+                Electric.writeSlot(inv, i, stack);
                 state.put("in", inv);
-                give(state, stack);
                 return true;
             }
-            Electric.writeSlot(inv, i, stack);
-            state.put("in", inv);
-            return true;
+            if (fitsInOutputs(state, stack)) {
+                Electric.insertIntoMachineList(state, "out", stack, 6);
+                Electric.writeSlot(inv, i, ItemStack.EMPTY);
+                state.put("in", inv);
+                storage.touchMachines();
+            }
         }
         return false;
     }
