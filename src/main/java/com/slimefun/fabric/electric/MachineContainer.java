@@ -1,6 +1,7 @@
 package com.slimefun.fabric.electric;
 
 import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.SupremeMobTechCards;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -10,20 +11,27 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Hopper-facing view of a machine's state-backed inventory. Slots 0-1 map to
- * the "in" list, 2-7 to "out" (matching MachineMenu's two input / six output
- * slots). Inserts go to input slots, extracts come from output slots —
- * SF4's getSlotsAccessedByItemTransport for standard machines. The backpack
- * loader and unloader expose their own input/output counts instead.
+ * the "in" list, 2-7 to "out" by default.
+ * Inserts go to input slots, extracts come from output slots —
+ * SF4's getSlotsAccessedByItemTransport for standard machines.
  */
 public final class MachineContainer implements WorldlyContainer {
 
-    private final int inputs;
-    private final int[] in;
-    private final int[] out;
+    private static final int[] IN = {0, 1};
+    private static final int[] OUT = {2, 3, 4, 5, 6, 7};
+    private static final int[] TECH_GENERATOR_IN = {0, 1, 2, 3, 4};
+    private static final int[] TECH_GENERATOR_OUT = {5, 6, 7, 8, 9, 10, 11, 12, 13, 14};
+    private static final int[] TECH_ROBOTIC_IN = {0};
+    private static final int[] TECH_ROBOTIC_OUT = {1};
+    private static final int[] ELECTRIC_CRAFTER_IN = {0, 1, 2, 3, 4, 5};
+    private static final int[] ELECTRIC_CRAFTER_OUT = {6, 7, 8, 9, 10, 11};
 
     private final SlimefunStorage st;
     private final String key;
     private final boolean insertable;
+    private final boolean techGenerator;
+    private final int[] inputs;
+    private final int[] outputs;
 
     public MachineContainer(SlimefunStorage st, String key) {
         this(st, key, true);
@@ -34,11 +42,27 @@ public final class MachineContainer implements WorldlyContainer {
         this.key = key;
         this.insertable = insertable;
         String id = st.blockMap().get(key);
-        boolean backpackMachine = "BACKPACK_LOADER".equals(id) || "BACKPACK_UNLOADER".equals(id);
-        this.inputs = backpackMachine ? MachineMenu.inputSlotsFor(id) : 2;
-        int outputs = backpackMachine ? MachineMenu.outputSlotsFor(id) : 6;
-        this.in = java.util.stream.IntStream.range(0, inputs).toArray();
-        this.out = java.util.stream.IntStream.range(inputs, inputs + outputs).toArray();
+        String cls = Electric.classOf(id);
+        techGenerator = "TechGenerator".equals(cls);
+        if ("BACKPACK_LOADER".equals(id) || "BACKPACK_UNLOADER".equals(id)) {
+            int inputCount = MachineMenu.inputSlotsFor(id);
+            inputs = java.util.stream.IntStream.range(0, inputCount).toArray();
+            outputs = java.util.stream.IntStream.range(inputCount,
+                    inputCount + MachineMenu.outputSlotsFor(id)).toArray();
+            return;
+        }
+        inputs = switch (cls) {
+            case "TechGenerator" -> TECH_GENERATOR_IN;
+            case "TechRobotic" -> TECH_ROBOTIC_IN;
+            case "SupremeElectricCrafter" -> ELECTRIC_CRAFTER_IN;
+            default -> IN;
+        };
+        outputs = switch (cls) {
+            case "TechGenerator" -> TECH_GENERATOR_OUT;
+            case "TechRobotic" -> TECH_ROBOTIC_OUT;
+            case "SupremeElectricCrafter" -> ELECTRIC_CRAFTER_OUT;
+            default -> OUT;
+        };
     }
 
     // broadcastChanges queries every slot of every open menu every tick; NBT-decoding
@@ -50,8 +74,8 @@ public final class MachineContainer implements WorldlyContainer {
 
     private ItemStack at(int slot) {
         CompoundTag state = st.machineState(key);
-        String list = slot < inputs ? "in" : "out";
-        int i = slot < inputs ? slot : slot - inputs;
+        String list = slot < inputs.length ? "in" : "out";
+        int i = slot < inputs.length ? slot : slot - inputs.length;
         ListTag inv = state.getListOrEmpty(list);
         if (i >= inv.size()) {
             return ItemStack.EMPTY;
@@ -68,8 +92,8 @@ public final class MachineContainer implements WorldlyContainer {
 
     private void put(int slot, ItemStack stack) {
         CompoundTag state = st.machineState(key);
-        String list = slot < inputs ? "in" : "out";
-        int i = slot < inputs ? slot : slot - inputs;
+        String list = slot < inputs.length ? "in" : "out";
+        int i = slot < inputs.length ? slot : slot - inputs.length;
         ListTag inv = state.getListOrEmpty(list);
         while (inv.size() <= i) {
             inv.add(new CompoundTag());
@@ -84,24 +108,25 @@ public final class MachineContainer implements WorldlyContainer {
     @Override
     public int[] getSlotsForFace(Direction side) {
         // hoppers below pull products; everything else feeds inputs
-        return side == Direction.DOWN ? out : in;
+        return side == Direction.DOWN ? outputs : inputs;
     }
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction dir) {
-        return insertable && slot < inputs;
+        return insertable && slot < inputs.length
+                && (!techGenerator || SupremeMobTechCards.canInsertGeneratorInput(slot, stack));
     }
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction dir) {
-        return slot >= inputs;
+        return slot >= inputs.length;
     }
 
     // ---------------- Container ----------------
 
     @Override
     public int getContainerSize() {
-        return inputs + out.length;
+        return inputs.length + outputs.length;
     }
 
     @Override

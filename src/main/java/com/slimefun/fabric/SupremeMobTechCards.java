@@ -212,14 +212,18 @@ public final class SupremeMobTechCards implements ModInitializer {
 
     /** Returns true while work is being done and this machine tick should draw power. */
     public static boolean tickMachine(ServerLevel level, String pos, String id, CompoundTag state) {
-        if (TECH_GENERATOR.equals(id)) {
-            return tickTechGenerator(state);
-        }
         if (COLLECTOR_I.equals(id) || COLLECTOR_II.equals(id) || COLLECTOR_III.equals(id)) {
             return tickCollector(level, pos, id, state);
         }
+        return tickTechMachine(id, state, true);
+    }
+
+    public static boolean tickTechMachine(String id, CompoundTag state, boolean powered) {
+        if (TECH_GENERATOR.equals(id)) {
+            return tickTechGenerator(state, powered);
+        }
         if (TECH_ROBOTIC_I.equals(id) || TECH_ROBOTIC_II.equals(id) || TECH_ROBOTIC_III.equals(id)) {
-            return tickTechRobotic(id, state);
+            return tickTechRobotic(id, state, powered);
         }
         return false;
     }
@@ -292,11 +296,9 @@ public final class SupremeMobTechCards implements ModInitializer {
 
     /**
      * TechRobotic consumes 64/32/16 same-tier robotic MobTech and produces one
-     * item of the next tier after 60 seconds. The port stores the tier in the
-     * visible custom name/lore (with metadata only as a machine convenience);
-     * unsuffixed extracted-pack heads represent tier I.
+     * item of the next tier after 60 seconds. Unsuffixed heads represent tier I.
      */
-    public static boolean tickTechRobotic(String machineId, CompoundTag state) {
+    private static boolean tickTechRobotic(String machineId, CompoundTag state, boolean powered) {
         CompoundTag encodedOutput = state.getCompoundOrEmpty("supreme_robotic_output");
         if (encodedOutput.isEmpty()) {
             ItemStack input = input(state, 0);
@@ -308,7 +310,12 @@ public final class SupremeMobTechCards implements ModInitializer {
             if (input.getCount() < required) {
                 return false;
             }
-            ItemStack output = buildTieredMobTech(input, tech, tech.tier() + 1);
+            String id = SlimefunItems.idOf(input);
+            String suffix = "_" + roman(tech.tier());
+            String family = id.endsWith(suffix) ? id.substring(0, id.length() - suffix.length()) : id;
+            String outputId = family + "_" + roman(tech.tier() + 1);
+            if (SlimefunItems.get(outputId) == null) return false;
+            ItemStack output = SlimefunItems.stack(outputId);
             input.shrink(required);
             input(state, 0, input);
             state.put("supreme_robotic_output", Electric.encodeStack(output));
@@ -316,21 +323,20 @@ public final class SupremeMobTechCards implements ModInitializer {
             return false; // setup tick, matching upstream
         }
 
-        int remaining = state.getIntOr("supreme_robotic_progress", 60 * 2) - 1;
+        int remaining = state.getIntOr("supreme_robotic_progress", 60 * 2);
         if (remaining > 0) {
+            if (!powered) return false;
+            remaining--;
             state.putInt("supreme_robotic_progress", remaining);
             state.putInt("progress", 120 - remaining);
             state.putInt("progress_max", 120);
             return true;
         }
-        if (!pushOutput(state, Electric.decodeStack(encodedOutput))) {
-            state.putInt("supreme_robotic_progress", 1);
-            return true;
+        if (pushTechOutput(state, Electric.decodeStack(encodedOutput), 1)) {
+            state.remove("supreme_robotic_output");
+            state.putInt("progress", 0);
         }
-        state.remove("supreme_robotic_output");
-        state.putInt("supreme_robotic_progress", 0);
-        state.putInt("progress", 0);
-        return true;
+        return false;
     }
 
     public static int roboticAmount(String machineId) {
@@ -462,7 +468,7 @@ public final class SupremeMobTechCards implements ModInitializer {
     // TechGenerator
 
     /** TechGenerator tick. Catalyst cards remain in input slot zero. */
-    public static boolean tickTechGenerator(CompoundTag state) {
+    private static boolean tickTechGenerator(CompoundTag state, boolean powered) {
         String active = state.getStringOr("supreme_card_output", "");
         if (active.isEmpty()) {
             String card = SlimefunItems.idOf(input(state, 0));
@@ -475,6 +481,23 @@ public final class SupremeMobTechCards implements ModInitializer {
             return false;
         }
 
+        int remaining = state.getIntOr("supreme_card_progress", GENERATOR_TICKS);
+        if (remaining <= 0) {
+            int pending = state.getInt("supreme_card_pending").orElseGet(() -> generatorOutputAmount(state));
+            ItemStack stack = outputStack(active, pending);
+            ListTag out = state.getListOrEmpty("out");
+            int leftover = Electric.insertOutput(out, stack, 10);
+            if (leftover < stack.getCount()) state.put("out", out);
+            if (leftover > 0) {
+                state.putInt("supreme_card_pending", leftover);
+            } else {
+                state.remove("supreme_card_pending");
+                state.remove("supreme_card_output");
+                state.putInt("progress", 0);
+            }
+            return false;
+        }
+
         String card = SlimefunItems.idOf(input(state, 0));
         if (!active.equals(CARD_OUTPUTS.get(card))) {
             // Removing/swapping the card aborts the process upstream.
@@ -484,7 +507,7 @@ public final class SupremeMobTechCards implements ModInitializer {
             return false;
         }
 
-        int remaining = state.getIntOr("supreme_card_progress", GENERATOR_TICKS);
+        if (!powered) return false;
         int step = 1; // speed 1
         for (int slot = 1; slot <= 4; slot++) {
             ItemStack stack = input(state, slot);
@@ -504,14 +527,6 @@ public final class SupremeMobTechCards implements ModInitializer {
         state.putInt("supreme_card_progress", remaining);
         state.putInt("progress", GENERATOR_TICKS - remaining);
         state.putInt("progress_max", GENERATOR_TICKS);
-        if (remaining > 0) {
-            return true;
-        }
-
-        produceGeneratorOutput(state, active);
-        state.remove("supreme_card_output");
-        state.putInt("supreme_card_progress", 0);
-        state.putInt("progress", 0);
         return true;
     }
 
@@ -537,13 +552,8 @@ public final class SupremeMobTechCards implements ModInitializer {
         return Math.max(consumption, 1);
     }
 
-    private static void produceGeneratorOutput(CompoundTag state, String outputId) {
-        ItemStack prototype = outputStack(outputId, GENERATOR_OUTPUT_AMOUNT);
-        if (prototype.isEmpty()) {
-            return;
-        }
-        pushOutput(state, prototype.copy());
-
+    private static int generatorOutputAmount(CompoundTag state) {
+        int total = GENERATOR_OUTPUT_AMOUNT;
         // Cloning/luck MobTech emits one additional variable-size stack, plus
         // further copies at tiers IV/VI/IX (upstream tier numbers 4/6/9).
         for (int slot = 1; slot <= 4; slot++) {
@@ -554,23 +564,19 @@ public final class SupremeMobTechCards implements ModInitializer {
                 continue;
             }
             int amount = Math.min(input.getCount() * tech.tier(), GENERATOR_OUTPUT_AMOUNT);
-            ItemStack bonus = outputStack(outputId, amount);
-            pushOutput(state, bonus);
-            if (tech.tier() >= 4) {
-                pushOutput(state, bonus.copy());
-            }
-            if (tech.tier() >= 6) {
-                pushOutput(state, bonus.copy());
-            }
-            if (tech.tier() >= 9) {
-                pushOutput(state, bonus.copy());
-            }
+            int copies = tech.tier() >= 9 ? 4 : tech.tier() >= 6 ? 3 : tech.tier() >= 4 ? 2 : 1;
+            total += amount * copies;
         }
+        return total;
     }
 
     public static ItemStack outputForCard(String cardId, int amount) {
         String output = CARD_OUTPUTS.get(cardId);
         return output == null ? ItemStack.EMPTY : outputStack(output, amount);
+    }
+
+    public static boolean canInsertGeneratorInput(int slot, ItemStack stack) {
+        return slot == 0 ? CARD_OUTPUTS.containsKey(SlimefunItems.idOf(stack)) : mobTechInfo(stack) != null;
     }
 
     private static ItemStack outputStack(String encoded, int amount) {
@@ -674,7 +680,6 @@ public final class SupremeMobTechCards implements ModInitializer {
         state.put("in", inv);
     }
 
-    /** TechGenerator has ten output positions upstream; the stored state is not GUI-limited. */
     private static boolean pushOutput(CompoundTag state, ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
@@ -699,6 +704,16 @@ public final class SupremeMobTechCards implements ModInitializer {
             }
         }
         return false;
+    }
+
+    private static boolean pushTechOutput(CompoundTag state, ItemStack stack, int slots) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        ListTag out = state.getListOrEmpty("out");
+        int remaining = Electric.insertOutput(out, stack, slots);
+        if (remaining != stack.getCount()) state.put("out", out);
+        return remaining == 0;
     }
 
     /** Test/integration helper: expose an output slot from machine state. */
