@@ -63,7 +63,8 @@
     "EndermanHelmetMixin",
     "ZombieVillagerInvoker",
     "HotbarPetArmorSlotMixin",
-    "HotbarPetArrowMixin"
+    "HotbarPetArrowMixin",
+    "HotbarPetQuickMoveMixin"
   ],
   "injectors": {
     "defaultRequire": 1

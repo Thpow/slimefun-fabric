@@ -14610,6 +14610,18 @@ public final class SlimefunGameTest {
         }
         helper.assertTrue(helmet.mayPlace(new ItemStack(Items.PLAYER_HEAD)),
                 "ordinary heads stay wearable");
+        // menu slots: 9-35 main inventory, 36-44 hotbar
+        helmet.set(ItemStack.EMPTY);
+        player.getInventory().clearContent();
+        hold(player, SlimefunItems.stack("HOTBAR_PET_SPIDER"));
+        player.getInventory().setSelectedSlot(0);
+        player.inventoryMenu.quickMoveStack(player, 36);
+        helper.assertTrue(HotbarPetMechanics.isPet(player.inventoryMenu.getSlot(9).getItem()),
+                "shift-click moves a pet from the hotbar to the inventory");
+        player.inventoryMenu.quickMoveStack(player, 9);
+        helper.assertTrue(HotbarPetMechanics.isPet(player.inventoryMenu.getSlot(36).getItem()),
+                "shift-click moves a pet from the inventory to the hotbar");
+        helper.assertTrue(!helmet.hasItem(), "the helmet slot stays empty");
         helper.succeed();
     }
 
