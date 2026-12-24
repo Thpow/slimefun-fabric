@@ -101,9 +101,8 @@ final class FluffyMachinesCargoManipulator {
                 result.add(Electric.encodeStack(takeFilter(player, requested)));
             }
             state.put("filter", result);
-            state.putString("filter_type", settings.getStringOr("filter_type",
-                    wanted.isEmpty() ? "blacklist" : "whitelist"));
-            state.putBoolean("filter_lore", settings.getBooleanOr("filter_lore", true));
+            state.putString("filter_type", settings.getStringOr("filter_type", "blacklist"));
+            state.putBoolean("filter_lore", settings.getBooleanOr("filter_lore", false));
             state.putInt("rr_index", settings.getIntOr("rr_index", 0));
             if (INPUT.equals(type)) {
                 state.putBoolean("round_robin", settings.getBooleanOr("round_robin", false));

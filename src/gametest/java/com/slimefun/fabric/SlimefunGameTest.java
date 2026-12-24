@@ -33,6 +33,8 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
@@ -52,6 +54,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
@@ -657,6 +663,7 @@ public final class SlimefunGameTest {
         reg.accept(inNode, "CARGO_NODE_INPUT");
         reg.accept(outNode, "CARGO_NODE_OUTPUT");
         reg.accept(manager, "CARGO_MANAGER");
+        coreauditCargoState(helper, inNode).putString("filter_type", "blacklist");
 
         String managerKey = dim + ";" + manager.getX() + ";" + manager.getY() + ";" + manager.getZ();
         com.slimefun.fabric.cargo.CargoNet.tickManager(storage, player.level().getServer(), managerKey);
@@ -719,6 +726,7 @@ public final class SlimefunGameTest {
         reg.accept(manager, "CARGO_MANAGER");
 
         String inputKey = dim + ";" + inNode.getX() + ";" + inNode.getY() + ";" + inNode.getZ();
+        storage.machineState("cargo:" + inputKey).putString("filter_type", "blacklist");
         storage.machineState("cargo:" + inputKey).putBoolean("round_robin", true);
 
         String managerKey = dim + ";" + manager.getX() + ";" + manager.getY() + ";" + manager.getZ();
@@ -777,6 +785,7 @@ public final class SlimefunGameTest {
         reg.accept(inNode, "CARGO_NODE_INPUT");
         reg.accept(outNodeA, "CARGO_NODE_OUTPUT_ADVANCED");
         reg.accept(manager, "CARGO_MANAGER");
+        coreauditCargoState(helper, inNode).putString("filter_type", "blacklist");
 
         // advanced output whitelist accepts only diamonds — cobblestone is rejected
         String outKey = dim + ";" + outNodeA.getX() + ";" + outNodeA.getY() + ";" + outNodeA.getZ();
@@ -5405,6 +5414,356 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void cargoAxialRangeAndConnector(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 3));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        var chest = Blocks.CHEST.defaultBlockState();
+        var source = (Container) level.getBlockEntity(coreauditCargoTerminus(helper, center,
+                Direction.WEST, 2, chest, "CARGO_NODE_INPUT"));
+        var six = (Container) level.getBlockEntity(coreauditCargoTerminus(helper, center,
+                Direction.EAST, 6, chest, "CARGO_NODE_OUTPUT"));
+        var seven = (Container) level.getBlockEntity(coreauditCargoTerminus(helper, center,
+                Direction.SOUTH, 7, chest, "CARGO_NODE_OUTPUT"));
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        source.setItem(0, new ItemStack(Items.DIAMOND));
+        route.run();
+        helper.assertTrue(six.getItem(0).is(Items.DIAMOND), "six axial blocks are in range");
+        coreauditCargoState(helper, center.east(6)).putInt("channel", 1);
+        source.setItem(0, new ItemStack(Items.EMERALD));
+        route.run();
+        helper.assertTrue(seven.isEmpty() && source.getItem(0).is(Items.EMERALD),
+                "seven blocks is out of range without a connector");
+        coreauditPlace(helper, center.south(), "CARGO_NODE");
+        route.run();
+        helper.assertTrue(seven.getItem(0).is(Items.EMERALD), "connector extends range by another axial hop");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void cargoFiltersInitializedOnPlacement(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 3));
+        for (String id : List.of("CARGO_NODE_INPUT", "CARGO_NODE_OUTPUT_ADVANCED")) {
+            coreauditPlace(helper, center, id);
+            SlimefunBlocks.onExactPlacement(level, center, id, java.util.UUID.randomUUID(), null, 0, null, null);
+            var state = coreauditCargoState(helper, center);
+            helper.assertTrue("whitelist".equals(state.getStringOr("filter_type", ""))
+                    && state.getBooleanOr("filter_lore", false), id + " defaults before opening its menu");
+            center = center.east();
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void cargoJudgesFilterMetadata(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 3));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        var chest = Blocks.CHEST.defaultBlockState();
+        var source = (Container) level.getBlockEntity(coreauditCargoTerminus(helper, center,
+                Direction.WEST, 2, chest, "CARGO_NODE_INPUT"));
+        var target = (Container) level.getBlockEntity(coreauditCargoTerminus(helper, center,
+                Direction.EAST, 2, chest, "CARGO_NODE_OUTPUT_ADVANCED"));
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        var filterState = coreauditCargoState(helper, center.east(2));
+        filterState.putString("filter_type", "whitelist");
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        var template = new ItemStack(Items.DIAMOND);
+        var candidate = new ItemStack(Items.DIAMOND, 2);
+        template.set(DataComponents.CUSTOM_NAME, Component.literal("Reference"));
+        candidate.set(DataComponents.CUSTOM_NAME, Component.literal("Other"));
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "custom name");
+
+        candidate.set(DataComponents.CUSTOM_NAME, template.get(DataComponents.CUSTOM_NAME));
+        template.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Reference lore"))));
+        candidate.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Other lore"))));
+        filterState.putBoolean("filter_lore", true);
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "lore on");
+        filterState.remove("filter_lore");
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, true, "missing lore flag");
+        filterState.putBoolean("filter_lore", true);
+        candidate.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Reference lore"),
+                Component.literal("Soulbound").withStyle(net.minecraft.ChatFormatting.GRAY))));
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, true, "ignored soulbound lore");
+
+        template.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(1F), List.of(), List.of(), List.of()));
+        candidate.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(2F), List.of(), List.of(), List.of()));
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "custom model data");
+        candidate.set(DataComponents.CUSTOM_MODEL_DATA, template.get(DataComponents.CUSTOM_MODEL_DATA));
+        filterState.remove("filter_type");
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "missing mode blacklists a match");
+        filterState.putString("filter_type", "whitelist");
+        template = new ItemStack(Items.POTION);
+        candidate = new ItemStack(Items.POTION);
+        template.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.HEALING));
+        candidate.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.SWIFTNESS));
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "different potion base");
+        candidate.set(DataComponents.POTION_CONTENTS, template.get(DataComponents.POTION_CONTENTS));
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, true, "same potion base");
+
+        template = new ItemStack(Items.IRON_SWORD);
+        candidate = new ItemStack(Items.IRON_SWORD);
+        candidate.setDamageValue(1);
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "metadata presence");
+        template.setDamageValue(2);
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, true, "damage value is ignored");
+
+        template = SlimefunItems.stack("SMALL_BACKPACK");
+        candidate = template.copy();
+        candidate.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Different backpack lore"))));
+        filterState.putBoolean("filter_lore", false);
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "distinctive backpack lore");
+        assertCargoFilter(helper, source, target, filterState, route, template, template, true, "matching Slimefun ID and lore");
+
+        template = SlimefunItems.stack("TIN_DUST");
+        candidate = template.copy();
+        SlimefunItems.setId(candidate, "SILVER_DUST");
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false,
+                "distinct Slimefun IDs with matching base item and metadata");
+        candidate.remove(DataComponents.CUSTOM_DATA);
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false,
+                "Slimefun filter does not match a vanilla item");
+        assertCargoFilter(helper, source, target, filterState, route, candidate, template, false,
+                "vanilla filter does not match a Slimefun item");
+
+        helper.succeed();
+    }
+
+    private static void assertCargoFilter(GameTestHelper helper, Container source, Container target,
+            net.minecraft.nbt.CompoundTag state, Runnable route, ItemStack template, ItemStack candidate,
+            boolean accepts, String description) {
+        var entries = new net.minecraft.nbt.ListTag();
+        entries.add(com.slimefun.fabric.electric.Electric.encodeStack(template));
+        state.put("filter", entries);
+        target.clearContent();
+        source.setItem(4, candidate.copy());
+        route.run();
+        helper.assertTrue(accepts
+                ? source.getItem(4).isEmpty() && target.getItem(0).getCount() == candidate.getCount()
+                : target.isEmpty() && source.getItem(4).getCount() == candidate.getCount(),
+                "cargo filter: " + description);
+    }
+
+    @GameTest
+    public void cargoSmartFillAndNestedShulkers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 3));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        var source = (Container) level.getBlockEntity(coreauditCargoTerminus(helper, center, Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT"));
+        BlockPos targetPos = coreauditCargoTerminus(helper, center, Direction.EAST, 2,
+                Blocks.SHULKER_BOX.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        var target = (Container) level.getBlockEntity(targetPos);
+        var input = coreauditCargoState(helper, center.west(2));
+        input.putString("filter_type", "blacklist");
+        input.putBoolean("smart_fill", true);
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        source.setItem(4, new ItemStack(Items.DIAMOND, 2));
+        target.setItem(0, new ItemStack(Items.DIAMOND, 64));
+        route.run();
+        helper.assertTrue(target.getItem(1).isEmpty() && source.getItem(4).getCount() == 2,
+                "smart fill stops at a full matching stack and restores the original source slot");
+        input.putBoolean("smart_fill", false);
+        route.run();
+        helper.assertTrue(target.getItem(1).getCount() == 2 && source.getItem(4).isEmpty(),
+                "normal insertion skips the full stack and uses the next empty slot");
+        source.setItem(4, new ItemStack(Items.SHULKER_BOX));
+        route.run();
+        helper.assertTrue(target.getItem(2).isEmpty() && source.getItem(4).is(Items.SHULKER_BOX),
+                "a shulker box cannot be nested through cargo");
+        helper.succeed();
+    }
+
+    private static BlockPos coreauditCargoTerminus(GameTestHelper helper, BlockPos manager,
+            net.minecraft.core.Direction dir, int nodeDistance,
+            net.minecraft.world.level.block.state.BlockState containerState, String nodeId) {
+        var level = helper.getLevel();
+        BlockPos node = manager.relative(dir, nodeDistance);
+        BlockPos container = manager.relative(dir, nodeDistance + 1);
+        level.setBlockAndUpdate(container, containerState);
+        level.setBlockAndUpdate(node, Blocks.PLAYER_WALL_HEAD.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,
+                        dir.getOpposite()));
+        SlimefunBlocks.onExactPlacement(level, node, nodeId, java.util.UUID.randomUUID(), null, 0, null, null);
+        return container;
+    }
+
+    private static net.minecraft.nbt.CompoundTag coreauditCargoState(GameTestHelper helper, BlockPos node) {
+        var level = helper.getLevel();
+        String key = level.dimension().identifier().toString() + ";" + node.getX()
+                + ";" + node.getY() + ";" + node.getZ();
+        return SlimefunStorage.get(level.getServer()).machineState("cargo:" + key);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoFurnaceInputSlotRanges(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos sourcePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos furnacePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.FURNACE.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        var source = (net.minecraft.world.Container) level.getBlockEntity(sourcePos);
+        var furnace = (net.minecraft.world.Container) level.getBlockEntity(furnacePos);
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+
+        source.setItem(0, new ItemStack(Items.COBBLESTONE));
+        route.run();
+        helper.assertTrue(furnace.isEmpty(),
+                "a newly placed filtered input defaults to upstream's empty whitelist");
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        route.run();
+        helper.assertTrue(furnace.getItem(0).is(Items.COBBLESTONE),
+                "non-fuel items enter furnace input slot 0");
+        furnace.clearContent();
+
+        source.setItem(0, new ItemStack(Items.COAL));
+        route.run();
+        helper.assertTrue(furnace.getItem(1).is(Items.COAL),
+                "fuel that is not lazily smeltable enters furnace fuel slot 1");
+        furnace.clearContent();
+
+        source.setItem(0, new ItemStack(Items.OAK_LOG));
+        route.run();
+        helper.assertTrue(furnace.getItem(0).is(Items.OAK_LOG),
+                "logs are upstream's lazy smeltable fuel and prefer furnace input slot 0");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoBrewingInputSlotRanges(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos sourcePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos standPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.BREWING_STAND.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        var source = (net.minecraft.world.Container) level.getBlockEntity(sourcePos);
+        var stand = (net.minecraft.world.Container) level.getBlockEntity(standPos);
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+
+        source.setItem(0, new ItemStack(Items.POTION));
+        route.run();
+        helper.assertTrue(stand.getItem(0).is(Items.POTION), "potions enter bottle slot 0");
+        source.setItem(0, new ItemStack(Items.NETHER_WART));
+        route.run();
+        helper.assertTrue(stand.getItem(3).is(Items.NETHER_WART), "ingredients enter slot 3");
+        source.setItem(0, new ItemStack(Items.BLAZE_POWDER));
+        route.run();
+        helper.assertTrue(stand.getItem(4).is(Items.BLAZE_POWDER), "blaze powder enters fuel slot 4");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoMachineOutputSlotRanges(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos machinePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.FURNACE.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos chestPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        var machine = (net.minecraft.world.Container) level.getBlockEntity(machinePos);
+        var chest = (net.minecraft.world.Container) level.getBlockEntity(chestPos);
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        Runnable route = () -> com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+
+        machine.setItem(0, new ItemStack(Items.IRON_ORE));
+        machine.setItem(1, new ItemStack(Items.COAL));
+        route.run();
+        helper.assertTrue(chest.isEmpty(), "furnace input and fuel slots are not withdrawable");
+        machine.setItem(2, new ItemStack(Items.IRON_INGOT));
+        route.run();
+        helper.assertTrue(chest.getItem(0).is(Items.IRON_INGOT), "furnace result slot 2 is withdrawable");
+
+        level.setBlockAndUpdate(machinePos, Blocks.BREWING_STAND.defaultBlockState());
+        machine = (net.minecraft.world.Container) level.getBlockEntity(machinePos);
+        machine.setItem(3, new ItemStack(Items.NETHER_WART));
+        machine.setItem(4, new ItemStack(Items.BLAZE_POWDER));
+        int before = chest.getItem(0).getCount();
+        route.run();
+        helper.assertTrue(chest.getItem(0).getCount() == before && chest.getItem(1).isEmpty(),
+                "brewing ingredient and fuel slots are not withdrawable");
+        machine.setItem(0, new ItemStack(Items.POTION));
+        route.run();
+        helper.assertTrue(chest.getItem(1).is(Items.POTION), "brewing bottle slots 0-2 are withdrawable");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoInsertStopsAfterFirstPartialMerge(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos sourcePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos chestPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        var source = (net.minecraft.world.Container) level.getBlockEntity(sourcePos);
+        var chest = (net.minecraft.world.Container) level.getBlockEntity(chestPos);
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        chest.setItem(0, new ItemStack(Items.DIAMOND, 63));
+        chest.setItem(1, new ItemStack(Items.DIAMOND, 10));
+        source.setItem(0, new ItemStack(Items.DIAMOND, 2));
+
+        com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        helper.assertTrue(chest.getItem(0).getCount() == 64, "first partial stack is topped off");
+        helper.assertTrue(chest.getItem(1).getCount() == 10,
+                "upstream returns overflow immediately instead of filling later matching stacks");
+        helper.assertTrue(source.getItem(0).getCount() == 1,
+                "unrouted overflow is restored to the original input slot");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coreauditCargoRoundRobinIgnoresPartialInsertion(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos sourcePos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos firstPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        BlockPos secondPos = coreauditCargoTerminus(helper, center, net.minecraft.core.Direction.EAST, 4,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        BlockPos inputNode = center.west(2);
+        String inputKey = level.dimension().identifier().toString() + ";" + inputNode.getX()
+                + ";" + inputNode.getY() + ";" + inputNode.getZ();
+        var inputState = storage.machineState("cargo:" + inputKey);
+        inputState.putString("filter_type", "blacklist");
+        inputState.putBoolean("round_robin", true);
+        var source = (net.minecraft.world.Container) level.getBlockEntity(sourcePos);
+        var first = (net.minecraft.world.Container) level.getBlockEntity(firstPos);
+        var second = (net.minecraft.world.Container) level.getBlockEntity(secondPos);
+        inputState.putBoolean("smart_fill", true);
+        second.setItem(0, new ItemStack(Items.DIAMOND, 64));
+        for (int start = 0; start < 2; start++) {
+            inputState.putInt("rr_index", start);
+            source.setItem(0, new ItemStack(Items.DIAMOND, 3));
+            first.setItem(0, new ItemStack(Items.DIAMOND, 63));
+            com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+            helper.assertTrue(first.getItem(0).getCount() == 64, "the partial output accepts one diamond");
+            helper.assertTrue(source.getItem(0).getCount() == 2, "partial remainder returns to the source");
+            helper.assertTrue(inputState.getIntOr("rr_index", -1) == start,
+                    "round-robin must not advance when no output accepted the complete stack");
+        }
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 330)
     public void coreauditAltarLocksRing(GameTestHelper helper) {
         coreauditRunAltar(helper, false);
@@ -9356,6 +9715,15 @@ public final class SlimefunGameTest {
                         && Electric.decodeStack(pasted.getCompoundOrEmpty(2)).is(Items.IRON_INGOT)
                         && !player.getInventory().contains(new ItemStack(Items.IRON_INGOT)),
                 "skip an unaffordable filter, return what it replaced, and retain already matching filters");
+        sourceState.remove("filter_type");
+        sourceState.remove("filter_lore");
+        targetState.putString("filter_type", "whitelist");
+        targetState.putBoolean("filter_lore", true);
+        use.interact(player, level, InteractionHand.MAIN_HAND, fluffyBlockHit(from));
+        attack.interact(player, level, InteractionHand.MAIN_HAND, to, Direction.UP);
+        helper.assertTrue(targetState.getStringOr("filter_type", "").equals("blacklist")
+                        && !targetState.getBooleanOr("filter_lore", true),
+                "pasting a node with implicit options preserves the cargo network defaults");
         player.setShiftKeyDown(true);
         use.interact(player, level, InteractionHand.MAIN_HAND, fluffyBlockHit(to));
         helper.assertTrue(targetState.getIntOr("channel", -1) == 0
@@ -10427,6 +10795,191 @@ public final class SlimefunGameTest {
         String key = dim + ";" + finalPos.getX() + ";" + finalPos.getY() + ";" + finalPos.getZ();
         long t = storage.machineState("plant:" + key).getLongOr("t", -1);
         helper.assertTrue(t == 1L, "wild bush must spawn ripe (t=1), got " + t);
+        helper.succeed();
+    }
+
+    /** Regulator, charged capacitor and a backpack machine in a row; returns {capacitor, machine}. */
+    private static String[] backpackMachine(GameTestHelper helper, SlimefunStorage st, String id) {
+        String dim = helper.getLevel().dimension().identifier().toString();
+        placePhysical(helper, st, dim, 1, 1, "ENERGY_REGULATOR");
+        String cap = placePhysical(helper, st, dim, 2, 1, "SMALL_CAPACITOR");
+        String machine = placePhysical(helper, st, dim, 3, 1, id);
+        st.clearMachineState(machine);
+        st.clearCharge(machine);
+        st.setCharge(cap, 128);
+        return new String[] {cap, machine};
+    }
+
+    private static ItemStack machineStack(SlimefunStorage st, String machine, String list, int slot) {
+        var items = st.machineState(machine).getListOrEmpty(list);
+        return slot < items.size()
+                ? com.slimefun.fabric.electric.Electric.decodeStack(items.getCompoundOrEmpty(slot))
+                : ItemStack.EMPTY;
+    }
+
+    private static void setMachineStack(SlimefunStorage st, String machine, String list, int slot,
+            ItemStack stack) {
+        var state = st.machineState(machine);
+        var items = state.getListOrEmpty(list);
+        com.slimefun.fabric.electric.Electric.writeSlot(items, slot, stack);
+        state.put(list, items);
+    }
+
+    private static int backpackEnergy(SlimefunStorage st, String[] net) {
+        return st.charge(net[0]) + st.charge(net[1]);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void backpackLoaderFillsBoundBackpackAndEjectsItWhenFull(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        String[] net = backpackMachine(helper, st, "BACKPACK_LOADER");
+        ItemStack backpack = SlimefunItems.stack("SMALL_BACKPACK");
+        var contents = com.slimefun.fabric.item.Backpacks.storage(player, backpack);
+        for (int i = 2; i < contents.getContainerSize(); i++) {
+            contents.setItem(i, new ItemStack(Items.STONE));
+        }
+        com.slimefun.fabric.item.Backpacks.saveBackpack(player, backpack, contents);
+        setMachineStack(st, net[1], "in", 0, new ItemStack(Items.SHULKER_BOX));
+        setMachineStack(st, net[1], "in", 1, backpack.copy());
+        setMachineStack(st, net[1], "in", 2, new ItemStack(Items.DIRT, 64));
+        setMachineStack(st, net[1], "in", 13, new ItemStack(Items.COBBLESTONE, 5));
+        setMachineStack(st, net[1], "in", 7, new ItemStack(Items.SAND, 3));
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "backpack", 0).is(backpack.getItem()),
+                "loader must move the backpack into its backpack slot");
+        helper.assertTrue(backpackEnergy(st, net) == 128, "moving the backpack is free");
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        var loaded = com.slimefun.fabric.item.Backpacks.storage(player, backpack);
+        helper.assertTrue(loaded.getItem(0).is(Items.DIRT) && loaded.getItem(0).getCount() == 64,
+                "first stack loaded whole, got " + loaded.getItem(0));
+        helper.assertTrue(loaded.getItem(1).is(Items.SAND) && loaded.getItem(1).getCount() == 3,
+                "one stack per tick in slot order, got " + loaded.getItem(1));
+        helper.assertTrue(backpackEnergy(st, net) == 96, "16 J per stack, left " + backpackEnergy(st, net));
+        helper.assertTrue(machineStack(st, net[1], "in", 2).isEmpty(), "loaded input must be consumed");
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 0).is(backpack.getItem())
+                && machineStack(st, net[1], "backpack", 0).isEmpty(), "full backpack must be ejected");
+        helper.assertTrue(machineStack(st, net[1], "in", 13).getCount() == 5, "overflow item stays");
+        helper.assertTrue(machineStack(st, net[1], "in", 0).is(Items.SHULKER_BOX), "shulker boxes stay");
+        helper.assertTrue(backpackEnergy(st, net) == 96, "ejecting is free");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void backpackLoaderRejectsUnboundBackpackAndNeedsEnergy(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String[] net = backpackMachine(helper, st, "BACKPACK_LOADER");
+        setMachineStack(st, net[1], "in", 4, SlimefunItems.stack("SMALL_BACKPACK"));
+        st.setCharge(net[0], 15);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(!machineStack(st, net[1], "in", 4).isEmpty(), "15 J must not operate the loader");
+        st.setCharge(net[0], 128);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue("SMALL_BACKPACK".equals(SlimefunItems.idOf(machineStack(st, net[1], "out", 0))),
+                "a never-opened backpack must be rejected to the output");
+        helper.assertTrue(machineStack(st, net[1], "in", 4).isEmpty(), "rejected backpack leaves the input");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void backpackUnloaderEmptiesBackpackOneStackPerTick(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        String[] net = backpackMachine(helper, st, "BACKPACK_UNLOADER");
+        ItemStack backpack = SlimefunItems.stack("SMALL_BACKPACK");
+        var contents = com.slimefun.fabric.item.Backpacks.storage(player, backpack);
+        contents.setItem(2, new ItemStack(Items.DIRT, 64));
+        contents.setItem(8, new ItemStack(Items.SAND, 3));
+        com.slimefun.fabric.item.Backpacks.saveBackpack(player, backpack, contents);
+        setMachineStack(st, net[1], "in", 0, backpack.copy());
+        for (int i = 0; i < 14; i++) {
+            setMachineStack(st, net[1], "out", i, new ItemStack(Items.STONE, 64));
+        }
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(com.slimefun.fabric.item.Backpacks.storage(player, backpack).getItem(2).getCount() == 64,
+                "unloader must wait while every output is occupied");
+
+        setMachineStack(st, net[1], "out", 12, ItemStack.EMPTY);
+        setMachineStack(st, net[1], "out", 13, ItemStack.EMPTY);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 12).is(Items.DIRT)
+                && machineStack(st, net[1], "out", 13).isEmpty(), "one stack per tick");
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 13).is(Items.SAND), "second stack unloaded");
+        helper.assertTrue(com.slimefun.fabric.item.Backpacks.storage(player, backpack).isEmpty(),
+                "backpack must be empty");
+        helper.assertTrue(backpackEnergy(st, net) == 96, "16 J per stack, left " + backpackEnergy(st, net));
+
+        setMachineStack(st, net[1], "out", 0, ItemStack.EMPTY);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue("SMALL_BACKPACK".equals(SlimefunItems.idOf(machineStack(st, net[1], "out", 0)))
+                && machineStack(st, net[1], "in", 0).isEmpty(), "empty backpack must be ejected");
+
+        setMachineStack(st, net[1], "out", 0, ItemStack.EMPTY);
+        setMachineStack(st, net[1], "in", 0, new ItemStack(Items.APPLE, 2));
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 0).is(Items.APPLE), "non-backpacks are rejected");
+        helper.assertTrue(backpackEnergy(st, net) == 96, "rejections are free");
+        helper.succeed();
+    }
+
+    /** Machine edits would be overwritten when the viewer closes the backpack. */
+    @GameTest(maxTicks = 40)
+    public void backpackMachinesLeaveOpenBackpacksAlone(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        String[] net = backpackMachine(helper, st, "BACKPACK_UNLOADER");
+        ItemStack backpack = SlimefunItems.stack("SMALL_BACKPACK");
+        var contents = com.slimefun.fabric.item.Backpacks.storage(player, backpack);
+        contents.setItem(0, new ItemStack(Items.DIAMOND));
+        com.slimefun.fabric.item.Backpacks.saveBackpack(player, backpack, contents);
+        com.slimefun.fabric.item.Backpacks.open(player, backpack);
+        setMachineStack(st, net[1], "in", 0, backpack.copy());
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 0).isEmpty(), "open backpack must not be unloaded");
+        player.closeContainer();
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(machineStack(st, net[1], "out", 0).is(Items.DIAMOND), "unloads once closed");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void backpackMachineMenusAndAutomationUseUpstreamSlots(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        String[] net = backpackMachine(helper, st, "BACKPACK_LOADER");
+        setMachineStack(st, net[1], "backpack", 0, SlimefunItems.stack("SMALL_BACKPACK"));
+        setMachineStack(st, net[1], "in", 10, new ItemStack(Items.DIRT));
+        com.slimefun.fabric.electric.MachineMenu.open(player, net[1], "Backpack Loader");
+        var menu = player.containerMenu;
+        helper.assertTrue(menu.getSlot(22).getItem().is(Items.DIRT), "slot 22 is a loader input");
+        helper.assertTrue("SMALL_BACKPACK".equals(SlimefunItems.idOf(menu.getSlot(45).getItem())),
+                "slot 45 holds the backpack");
+        helper.assertTrue(menu.getSlot(30).getItem().is(Items.STAINED_GLASS_PANE.cyan())
+                && !menu.getSlot(30).mayPickup(player), "slot 30 is border, not a coolant port");
+        player.closeContainer();
+        var automation = new com.slimefun.fabric.electric.MachineContainer(st, net[1]);
+        helper.assertTrue(automation.getContainerSize() == 15, "14 inputs + 1 output, got "
+                + automation.getContainerSize());
+
+        String[] unloader = backpackMachine(helper, st, "BACKPACK_UNLOADER");
+        setMachineStack(st, unloader[1], "out", 13, new ItemStack(Items.SAND));
+        com.slimefun.fabric.electric.MachineMenu.open(player, unloader[1], "Backpack Unloader");
+        helper.assertTrue(player.containerMenu.getSlot(43).getItem().is(Items.SAND), "slot 43 is an output");
+        player.closeContainer();
+        automation = new com.slimefun.fabric.electric.MachineContainer(st, unloader[1]);
+        helper.assertTrue(automation.getContainerSize() == 15 && automation.getItem(14).is(Items.SAND),
+                "1 input + 14 outputs");
         helper.succeed();
     }
 
