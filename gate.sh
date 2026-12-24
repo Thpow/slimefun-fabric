@@ -5,6 +5,7 @@
 # run once WITHOUT restore (worldgen grind, ~30min), then re-backup:
 #   cd build/run/gameTest && tar czf ~/gametest-world-compact.tar.gz world
 cd "$(dirname "$0")"
+python3 tools/guitex/check_carriers.py || exit $?
 
 resolve_jdk25() {
     if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ] && [ -x "$JAVA_HOME/bin/javac" ]; then
