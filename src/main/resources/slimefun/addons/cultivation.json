@@ -1,7 +1,7 @@
 {
   "id": "cultivation",
   "name": "Cultivation",
-  "description": "Sefiraat's Cultivation: breedable plants, harvestable bushes/trees, produce processing and kitchen cooking. Seeds can be obtained from the listed mob, block and bucketing recipes; paired-parent INTERACT breeding recipes are usable as inventory combines (hold one parent seed and right-click with the other in your inventory). Crop sticks work on placed CLT_PLANT_* seeds: right-click a planted seed with CROP_STICKS to crop it (required for growth), a second set cross-crops it; plants tick every 10 game ticks and two mature cross-cropped parents placed linearly with an air block between them breed the paired child into the gap (5% per pair / 10% spread of the mother / black dust when incompatible). Right-click a mature plant to harvest its rolled produce. The Plant Analyser shows the plant name and growth state on shift-right-click. Bushes/trees show villager trades as BARTER_DROP and harvest through the existing planted-flora interaction. Kitchen counters now execute source-derived preparation, powered frying/grilling/oven, and finishing recipes. The Garden Cloche uses the existing CropGrowthAccelerator electric behavior for nearby vanilla crops. Still not implemented: genetics (level/speed/strength profiles, drop-amount scaling and mutations), cloche growth for Cultivation plants, seed-pack UI, recipe-unlock discovery, and potion-effect eating behaviour. The upstream display-entity plant model is approximated with head-skin textures plus item displays for the sticks, sprout and produce.",
+  "description": "Sefiraat's Cultivation: breedable plants, harvestable bushes/trees, produce processing and kitchen cooking. Seeds can be obtained from the listed mob, block and bucketing recipes; paired-parent INTERACT breeding recipes are usable as inventory combines (hold one parent seed and right-click with the other in your inventory). Crop sticks work on placed CLT_PLANT_* seeds: right-click a planted seed with CROP_STICKS to crop it (required for growth), a second set cross-crops it; plants tick every 10 game ticks and two mature cross-cropped parents placed linearly with an air block between them breed the paired child into the gap (5% per pair / rolls above 5% through 10% spread and mutate the mother / black dust when incompatible). Right-click a mature plant to harvest its rolled produce. Seeds retain Level, Speed and Strength when placed or recovered. Right-click with the Plant Analyser to reveal the stats and mark the seed so its recovered item shows them in lore. Shift-right-click still shows growth state. Level increases growth chance and harvest yield; same-species spread and matching-pair spread can mutate the profile. Bushes and trees harvest through the existing planted-flora interaction. Kitchen counters now execute source-derived preparation, powered frying/grilling/oven, and finishing recipes. The Garden Cloche produces harvests from Cultivation seeds without consuming them, using their genetic profile and charging 100 J only on successful rolls. An unstacked Seed Pack collects matching ground seeds with a genetic profile and withdraws analyzed seeds. Its lore shows the bound species and total stored seed count. Cultivation foods are consumed immediately on right-click, with a shared ten-minute cooldown per player; Lemon Drop clears the cooldown and active status effects. Wandering traders sell a breeding document for 64 emeralds and a bush for 20 diamonds; farmers sell bushes for 20 diamonds, fletchers sell saplings for 64 gold ingots, and clerics add three processed byproduct offers for one emerald each. Cultivation offers are appended when the merchant's offers are accessed. Breeding documents name a random breeding child in lore and record your discovery on right-click; the upstream codex UI, horticultural progression and specialized harvesting/trimming tools are not implemented. The upstream display-entity plant model is approximated with head-skin textures plus item displays for the sticks, sprout and produce.",
   "items": {
     "CLT_GARDEN_CLOCHE": {
       "base": "GLASS",
@@ -326,6 +326,7 @@
       ]
     },
     "CLT_SEED_PACK": {
+      "class": "UnplaceableBlock",
       "base": "COMPOSTER",
       "name": {
         "text": "Seed Pack",
@@ -346,6 +347,10 @@
         },
         {
           "text": "Set to: Nothing",
+          "color": 11184810
+        },
+        {
+          "text": "Stored seeds: 0",
           "color": 11184810
         }
       ]
@@ -32586,8 +32591,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32606,8 +32611,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32626,8 +32631,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32646,8 +32651,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32666,8 +32671,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32686,8 +32691,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32706,8 +32711,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32726,8 +32731,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32746,8 +32751,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32766,8 +32771,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32786,8 +32791,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32806,8 +32811,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32826,8 +32831,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32846,8 +32851,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32866,8 +32871,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32886,8 +32891,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32906,8 +32911,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32926,8 +32931,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32946,8 +32951,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32966,8 +32971,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -32986,8 +32991,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33006,8 +33011,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33026,8 +33031,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33046,8 +33051,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33066,8 +33071,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33086,8 +33091,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33106,8 +33111,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33126,8 +33131,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33146,8 +33151,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33166,8 +33171,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33186,8 +33191,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33206,8 +33211,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33226,8 +33231,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33246,8 +33251,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33266,8 +33271,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33286,8 +33291,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33306,8 +33311,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33326,8 +33331,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33346,8 +33351,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33366,8 +33371,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33386,8 +33391,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33406,8 +33411,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33426,8 +33431,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33446,8 +33451,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33466,8 +33471,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33486,8 +33491,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33506,8 +33511,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33526,8 +33531,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33546,8 +33551,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33566,8 +33571,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33586,8 +33591,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33606,8 +33611,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33626,8 +33631,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33646,8 +33651,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33666,8 +33671,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33686,8 +33691,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33706,8 +33711,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33726,8 +33731,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33746,8 +33751,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33766,8 +33771,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33786,8 +33791,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33806,8 +33811,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33826,8 +33831,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33846,8 +33851,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33866,8 +33871,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33886,8 +33891,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33906,8 +33911,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33926,8 +33931,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33946,8 +33951,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33966,8 +33971,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -33986,8 +33991,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -34006,8 +34011,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -34026,8 +34031,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -34046,8 +34051,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -34066,8 +34071,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -34086,8 +34091,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -34106,8 +34111,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -34126,8 +34131,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -34146,8 +34151,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -34166,8 +34171,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -34186,8 +34191,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -34206,8 +34211,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "DIAMOND",
+          "count": 20
         },
         null,
         null,
@@ -34226,8 +34231,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,
@@ -34246,8 +34251,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,
@@ -34266,8 +34271,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,
@@ -34286,8 +34291,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,
@@ -34306,8 +34311,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,
@@ -34326,8 +34331,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,
@@ -34346,8 +34351,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,
@@ -34366,8 +34371,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,
@@ -34386,8 +34391,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,
@@ -34406,8 +34411,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,
@@ -34426,8 +34431,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,
@@ -34446,8 +34451,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,
@@ -34466,8 +34471,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,
@@ -34486,8 +34491,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,
@@ -34506,8 +34511,8 @@
         null,
         null,
         {
-          "item": "EMERALD",
-          "count": 1
+          "item": "GOLD_INGOT",
+          "count": 64
         },
         null,
         null,

@@ -1,7 +1,11 @@
 package com.slimefun.fabric.mixin;
 
+import com.slimefun.fabric.CultivationMechanics;
+import com.slimefun.fabric.HotbarPetMechanics;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.InteractionResult;
@@ -22,6 +26,22 @@ public abstract class BlockItemPlaceMixin {
     // placing the final item of a stack zeroes its count before place() returns,
     // which makes the stack "empty" and unreadable — snapshot identity at HEAD.
     private static final ThreadLocal<net.minecraft.world.item.ItemStack> SNAPSHOT = new ThreadLocal<>();
+
+    // upstream HotbarPets GeneralListener: pet heads cannot be placed. place() is
+    // only reached when the clicked block did not consume the click, so containers
+    // open without costing food.
+    @Inject(method = "place", at = @At("HEAD"), cancellable = true)
+    private void slimefun$keepPets(BlockPlaceContext context,
+            CallbackInfoReturnable<InteractionResult> cir) {
+        if (HotbarPetMechanics.isPet(context.getItemInHand())) {
+            if (context.getPlayer() instanceof ServerPlayer player) {
+                // the client predicted the placement instead of sending an item use
+                UseItemCallback.EVENT.invoker().interact(player, context.getLevel(), context.getHand());
+                player.containerMenu.sendAllDataToRemote();
+            }
+            cir.setReturnValue(InteractionResult.FAIL);
+        }
+    }
 
     @Inject(method = "place", at = @At("HEAD"), cancellable = true)
     private void slimefun$snapshot(BlockPlaceContext context,
@@ -61,5 +81,6 @@ public abstract class BlockItemPlaceMixin {
         if ("CHUNK_LOADER".equals(id) && context.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
             com.slimefun.fabric.FoxyChunk.onPlaced(level, context.getClickedPos());
         }
+        CultivationMechanics.onSeedPlaced(context.getLevel(), context.getClickedPos(), id, stack);
     }
 }
