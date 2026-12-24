@@ -194,9 +194,14 @@ public final class InfinityStorageMechanics implements ModInitializer {
         custom.putInt("stored_item_is_sf", state.getIntOr("stored_item_is_sf", 0));
         drop.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
                 net.minecraft.world.item.component.CustomData.of(custom));
+        writeContentsLore(drop, storedItem, count);
+    }
+
+    /** Visible contents line — user-facing state must never live in hidden data alone. */
+    public static void writeContentsLore(net.minecraft.world.item.ItemStack stack, String storedItem, int count) {
         String pretty = storedItem.contains(":") ? storedItem.substring(storedItem.indexOf(':') + 1) : storedItem;
         pretty = pretty.replace('_', ' ');
-        drop.set(net.minecraft.core.component.DataComponents.LORE,
+        stack.set(net.minecraft.core.component.DataComponents.LORE,
                 new net.minecraft.world.item.component.ItemLore(java.util.List.of(
                         net.minecraft.network.chat.Component.literal(
                                 "§7Stored: §f" + count + " × " + pretty))));

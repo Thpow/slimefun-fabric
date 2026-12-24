@@ -109,6 +109,8 @@ final class AlchimiaMenu extends AbstractContainerMenu {
                     tag.putInt("stored_count", contents.getIntOr("stored_count", 0));
                     tag.putInt("stored_item_is_sf", contents.getIntOr("stored_item_is_sf", 0));
                     result.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+                    com.slimefun.fabric.InfinityStorageMechanics.writeContentsLore(result,
+                            contents.getString("stored_item").orElse(""), contents.getIntOr("stored_count", 0));
                 }
             }
             if (result.isEmpty()) {
