@@ -13659,6 +13659,22 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void fluffyAutoCraftingTableReturnsEmptyBottles(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(),
+                2, 2, "AUTO_CRAFTING_TABLE");
+        var state = storage.machineState(key);
+        state.putString("key_item", "minecraft:sugar");
+        state.putBoolean("enabled", true);
+        state.put("in", fluffyList(new ItemStack(Items.HONEY_BOTTLE, 2)));
+        fluffyTick(helper, key, "AUTO_CRAFTING_TABLE");
+        helper.assertTrue(fluffySlot(state, "out", 0).is(Items.SUGAR), "sugar crafted");
+        helper.assertTrue(fluffySlot(state, "out", 1).is(Items.GLASS_BOTTLE), "bottle returned");
+        helper.succeed();
+    }
+
     /** Auto Ancient Altar (fluffy upstream): 3x3 grid with the catalyst in the
      *  middle, disabled until toggled, crafts ANCIENT_ALTAR recipes, refusing to eat the last item of a
      *  stackable input. */

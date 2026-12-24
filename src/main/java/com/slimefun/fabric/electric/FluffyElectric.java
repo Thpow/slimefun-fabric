@@ -313,6 +313,20 @@ public final class FluffyElectric {
         return true;
     }
 
+    /** The crafted result plus the empty buckets and bottles left by vanilla ingredients. */
+    private static ItemStack[] withRemainders(ItemStack result, ItemStack[] grid) {
+        List<ItemStack> results = new ArrayList<>(List.of(result));
+        for (ItemStack item : grid) {
+            if (!item.isEmpty() && SlimefunItems.idOf(item) == null) {
+                var remainder = item.getItem().getCraftingRemainder(item);
+                if (remainder != null) {
+                    results.add(remainder.create());
+                }
+            }
+        }
+        return results.toArray(ItemStack[]::new);
+    }
+
     private static void consumeGrid(SlimefunStorage st, CompoundTag state, ItemStack[] grid) {
         for (ItemStack item : grid) {
             if (!item.isEmpty()) {
@@ -344,29 +358,33 @@ public final class FluffyElectric {
             return false;
         }
         Item target = BuiltInRegistries.ITEM.getValue(Identifier.parse(key));
+        // transmute recipes can only be assembled from their real ingredients
+        CraftingInput input = CraftingInput.of(present.size(), 1, present);
         ItemStack result = ItemStack.EMPTY;
         List<CraftingRecipe> shapeless = new ArrayList<>();
         for (RecipeHolder<?> holder : level.getServer().getRecipeManager().getRecipes()) {
             if (!(holder.value() instanceof CraftingRecipe recipe) || recipe.isSpecial()) {
                 continue;
             }
-            ItemStack out = recipe.assemble(CraftingInput.EMPTY);
-            if (!out.is(target)) {
-                continue;
-            }
             if (!(recipe instanceof ShapedRecipe)) {
                 shapeless.add(recipe);
             } else if (matchesInOrder(recipe.placementInfo().ingredients(), present)) {
-                result = out;
-                break;
+                ItemStack out = recipe.assemble(input);
+                if (out.is(target)) {
+                    result = out;
+                    break;
+                }
             }
         }
         for (CraftingRecipe recipe : shapeless) {
             if (result.isEmpty() && matchesAnyOrder(recipe.placementInfo().ingredients(), present)) {
-                result = recipe.assemble(CraftingInput.EMPTY);
+                ItemStack out = recipe.assemble(input);
+                if (out.is(target)) {
+                    result = out;
+                }
             }
         }
-        if (result.isEmpty() || !push(st, state, 2, result)) {
+        if (result.isEmpty() || !push(st, state, 2, withRemainders(result, grid))) {
             return false;
         }
         consumeGrid(st, state, grid);
@@ -431,7 +449,7 @@ public final class FluffyElectric {
             }
         }
         var recipe = matchGrid(grid, type);
-        if (recipe == null || !push(st, state, 2, recipe.out().stack())) {
+        if (recipe == null || !push(st, state, 2, withRemainders(recipe.out().stack(), grid))) {
             return false;
         }
         consumeGrid(st, state, grid);
