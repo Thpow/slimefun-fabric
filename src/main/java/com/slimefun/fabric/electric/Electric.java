@@ -554,7 +554,7 @@ public final class Electric {
                 net.consumers().remove(pos);
                 continue;
             }
-            MachineCfg cfg = MACHINES.get(electric.get(pos));
+            MachineCfg cfg = MACHINES.get(registered);
             int charge = storage.charge(pos);
             int space = Math.max(0, cfg.capacity() - charge);
             demand = Math.min(Integer.MAX_VALUE, demand + space);
@@ -562,17 +562,20 @@ public final class Electric {
             remaining -= transfer;
             charge += transfer;
             if (transfer > 0) storage.setCharge(pos, charge);
-            boolean supremeTech = isSupremeTech(cfg.cls());
             int energy = cfg.energy();
             if (cfg.cls().equals("TechGenerator")) {
                 energy = SupremeMobTechCards.generatorEnergyUse(storage.machineState(pos), energy);
             }
             boolean powered = charge >= energy;
-            if (!powered || storage.machineStateOrNull(pos) != null
-                    && !storage.machineState(pos).getBooleanOr("powered", true)) {
-                storage.machineState(pos).putBoolean("powered", powered);
+            if (!powered) {
+                storage.machineState(pos).putBoolean("powered", false);
+                if (!isSupremeTech(cfg.cls()) && !MachineSpecials.isCoreTimed(registered)) {
+                    continue; // stalled
+                }
+            } else if (storage.machineStateOrNull(pos) != null
+                    && storage.machineStateOrNull(pos).getBooleanOr("powered", true) == false) {
+                storage.machineState(pos).putBoolean("powered", true);
             }
-            if (!powered && !supremeTech) continue;
             // SF4 /sf tick: frozen machines still draw demand but do not tick.
             // Disabled-addon machines also stop ticking.
             if (com.slimefun.fabric.SlimefunCommands.tickSkipped(pos)
@@ -1057,6 +1060,13 @@ public final class Electric {
         // recipes in data are guide displays. Matching them as machine recipes
         // would consume inputs before the special logic (zot charging) runs.
         String cls = classOf(id);
+        int active = state.getIntOr("active", -1);
+        if (MachineSpecials.isCoreTimed(id) && active < 0) {
+            return MachineSpecials.tickCoreTimed(storage, level, pos, id, cls, cfg.speed(), state, powered);
+        }
+        if (!powered) {
+            return false;
+        }
         // MaterialGenerator passive recipes in data are guide displays — upstream
         // generates speed items PER SLIMEFUN TICK, not count-1 per recipe cycle,
         // so the recipe engine must not intercept them.
@@ -1068,7 +1078,6 @@ public final class Electric {
             return MachineSpecials.tick(storage, level, pos, id, cfg, state);
         }
 
-        int active = state.getIntOr("active", -1);
         if (active >= 0) {
             List<MRecipe> recipes = recipesFor(id);
             if (active >= recipes.size()) {
