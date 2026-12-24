@@ -13,7 +13,7 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 
-final class ClayTechFood {
+public final class ClayTechFood {
     private static final Map<String, Integer> HUNGER = Map.ofEntries(
             Map.entry("CT_CLAY_COFFEE", 5), Map.entry("CT_LEMON_POWDER_DRINK", 6),
             Map.entry("CT_TEA_DRINK", 6), Map.entry("CT_LEMON_TEA_DRINK", 12),
@@ -26,6 +26,10 @@ final class ClayTechFood {
             Map.entry("CT_GREEN_GRASS", 1));
 
     private ClayTechFood() {}
+
+    public static boolean handles(String id) {
+        return id != null && HUNGER.containsKey(id);
+    }
 
     static void register() {
         UseItemCallback.EVENT.register((entity, level, hand) -> {

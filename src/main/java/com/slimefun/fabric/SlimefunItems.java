@@ -280,7 +280,8 @@ public final class SlimefunItems {
         // foods, etc.) need the component so they can actually be eaten/drunk;
         // finishUsingItem then fires Consumables.onFinishUsing -> effects.
         // Splash/lingering bases are thrown, not consumed — don't add it there.
-        if (!potionBase && def.base().components().get(DataComponents.CONSUMABLE) == null) {
+        if (!potionBase && !com.slimefun.fabric.addons.ClayTechFood.handles(def.id())
+                && def.base().components().get(DataComponents.CONSUMABLE) == null) {
             if ("Juice".equals(def.itemClass()) || "drink".equals(def.edible())) {
                 stack.set(DataComponents.CONSUMABLE,
                         net.minecraft.world.item.component.Consumables.DEFAULT_DRINK);

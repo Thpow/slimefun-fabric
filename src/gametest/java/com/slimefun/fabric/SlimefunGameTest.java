@@ -6674,6 +6674,29 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void claytechCoffeeCannotStartVanillaDrinkingWhenPlacementFails(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(pos.above(), Blocks.STONE.defaultBlockState());
+        player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.5);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var coffee = SlimefunItems.stack("CT_CLAY_COFFEE");
+        player.setItemInHand(hand, coffee);
+        player.getFoodData().setFoodLevel(10);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        var result = player.gameMode.useItemOn(player, level, coffee, hand, hit);
+        helper.assertTrue(!result.consumesAction() && !player.isUsingItem()
+                        && player.getFoodData().getFoodLevel() == 10 && coffee.getCount() == 1,
+                "blocked placement must not start vanilla drinking");
+        helper.succeed();
+    }
+
+    @GameTest
     public void claytechEmptySuitCanBreatheWithChargedOxygenSealer(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         var level = helper.getLevel();
