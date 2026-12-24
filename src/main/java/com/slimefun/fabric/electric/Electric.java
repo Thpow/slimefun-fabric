@@ -493,24 +493,32 @@ public final class Electric {
         }
 
         long supply = 0;
-        for (String cap : net.capacitors()) {
+        for (String cap : new ArrayList<>(net.capacitors())) {
             supply += storage.charge(cap);
         }
 
-        // Generation.
+        // Generation. All four loops iterate copies: reconciliation mutates the
+        // live net lists mid-tick, and any re-entrant tick path (rcon-forced ticks,
+        // explosion cascades) must not be able to CME the server — crash-loop class
+        // verified 2026-12-24 (boot crash on worlds with /fill-removed generators)
         List<String> providers = new ArrayList<>();
-        for (String pos : net.generators()) {
+        for (String pos : new ArrayList<>(net.generators())) {
             ServerLevel level = levelFor(server, pos);
             if (level == null || !level.isLoaded(blockPos(pos))) {
                 continue;
             }
             String id = electric.get(pos);
-            int generated = tickGenerator(storage, level, pos, id);
-            if (physicallyPresent(level, blockPos(pos), id)) {
-                providers.add(pos);
-                supply += generated;
-                if (GENERATORS.get(id).capacity() > 0) supply += storage.charge(pos);
+            if (!physicallyPresent(level, blockPos(pos), id)) {
+                // same phantom class as consumers: /fill-removed generators otherwise
+                // keep ticking forever (burning phantom fuel) and never clean up
+                reconcilePhantom(storage, level, pos);
+                net.generators().remove(pos);
+                continue;
             }
+            int generated = tickGenerator(storage, level, pos, id);
+            providers.add(pos);
+            supply += generated;
+            if (GENERATORS.get(id).capacity() > 0) supply += storage.charge(pos);
         }
         supply = Math.min(Integer.MAX_VALUE, supply);
         int remaining = (int) supply;
@@ -530,7 +538,7 @@ public final class Electric {
             // left untouched.
             String registered = electric.get(pos);
             if (!physicallyPresent(level, blockPos(pos), registered)) {
-                reconcilePhantom(storage, pos);
+                reconcilePhantom(storage, level, pos);
                 net.consumers().remove(pos);
                 continue;
             }
@@ -574,7 +582,7 @@ public final class Electric {
             ServerLevel capLevel = levelFor(server, cap);
             if (capLevel != null && capLevel.isLoaded(blockPos(cap))
                     && !physicallyPresent(capLevel, blockPos(cap), electric.get(cap))) {
-                reconcilePhantom(storage, cap);
+                reconcilePhantom(storage, capLevel, cap);
                 net.capacitors().remove(cap);
                 continue;
             }
@@ -584,7 +592,7 @@ public final class Electric {
             remaining -= storedCharge;
         }
 
-        for (String pos : providers) {
+        for (String pos : new ArrayList<>(providers)) {
             int stored = Math.min(remaining, GENERATORS.get(electric.get(pos)).capacity());
             storage.setCharge(pos, stored);
             remaining -= stored;
@@ -622,9 +630,12 @@ public final class Electric {
                         || (bi.getBlock() == Blocks.PLAYER_HEAD && phys.is(Blocks.PLAYER_WALL_HEAD)));
     }
 
-    private static void reconcilePhantom(SlimefunStorage storage, String pos) {
+    private static void reconcilePhantom(SlimefunStorage storage, ServerLevel level, String pos) {
         String dim = pos.substring(0, pos.indexOf(';'));
         BlockPos bp = blockPos(pos);
+        // hologram entities are keyed off machine state — clear them before the
+        // state is wiped or they float forever at the phantom position
+        com.slimefun.fabric.Holograms.clear(level, storage.machineState(pos));
         storage.removeBlock(dim, bp.getX(), bp.getY(), bp.getZ());
         storage.removeBlockOwner(dim, bp.getX(), bp.getY(), bp.getZ());
         storage.clearMachineState(pos);

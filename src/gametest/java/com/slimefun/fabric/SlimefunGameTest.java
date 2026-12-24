@@ -8119,4 +8119,37 @@ public final class SlimefunGameTest {
         helper.assertTrue(rest3.getCount() == 70, "remainder exact: 58 of 128 inserted, rest=" + rest3.getCount());
         helper.succeed();
     }
+
+    /** Phantom-charge-inheritance regression: a machine removed without break
+     *  events (/fill, explosion) is reconciled out of the network. Its position-keyed
+     *  charge must be cleared too — otherwise a machine placed later at the same spot
+     *  inherits stale charge and displays over capacity (vaporizer read 456/256). */
+    @GameTest(maxTicks = 120)
+    public void phantomReconciliationClearsCharge(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) ->
+                placePhysical(helper, st, dim, xz[0], xz[1], id);
+        place.apply(new int[]{1, 1}, "ENERGY_REGULATOR");
+        place.apply(new int[]{2, 1}, "COAL_GENERATOR");
+        String machine = place.apply(new int[]{3, 1}, "ELECTRIC_FURNACE");
+        st.setCharge(machine, 456);
+        // phantom-ize: remove the physical base block without any break event
+        String[] parts = machine.split(";");
+        BlockPos pos = new BlockPos(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
+        level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        for (int i = 0; i < 4; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        helper.assertTrue(st.idAt(dim, pos.getX(), pos.getY(), pos.getZ()) == null,
+                "phantom registration should be reconciled away");
+        // a new machine registered at the same position starts with zero charge
+        st.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "ELECTRIC_FURNACE");
+        level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.NOTE_BLOCK.defaultBlockState());
+        helper.assertTrue(st.charge(dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ()) == 0,
+                "replacement machine must not inherit phantom charge");
+        helper.succeed();
+    }
 }

@@ -209,8 +209,17 @@ public final class SlimefunBlocks {
                         }
                     }
                     if (get(level) != null) {
-                        get(level).putBlock(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(), sfId);
-                        get(level).putBlockOwner(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
+                        String dim = level.dimension().identifier().toString();
+                        String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+                        // a freshly placed machine must never inherit position-keyed
+                        // leftovers: a machine /fill-removed while its chunk was
+                        // unloaded escapes phantom reconciliation, and the next machine
+                        // placed at the same spot would otherwise pick up its stored
+                        // items and charge
+                        get(level).clearMachineState(key);
+                        get(level).clearCharge(key);
+                        get(level).putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), sfId);
+                        get(level).putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(),
                                 owner.toString());
                     }
                     if ("CT_PLANET_BASE_SIGNER".equals(sfId)) {
