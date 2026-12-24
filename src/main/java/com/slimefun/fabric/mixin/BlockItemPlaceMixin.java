@@ -1,5 +1,6 @@
 package com.slimefun.fabric.mixin;
 
+import com.slimefun.fabric.CultivationMechanics;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import net.minecraft.world.item.BlockItem;
@@ -49,5 +50,6 @@ public abstract class BlockItemPlaceMixin {
                 player != null ? player.getYRot() : 0f,
                 com.slimefun.fabric.Consumables.spawnerEntity(stack),
                 com.slimefun.fabric.InfinityStorageMechanics.contentsOf(stack));
+        CultivationMechanics.onSeedPlaced(context.getLevel(), context.getClickedPos(), id, stack);
     }
 }

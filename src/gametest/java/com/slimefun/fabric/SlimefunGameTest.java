@@ -122,6 +122,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -3690,6 +3692,36 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
+    public void storageUnitPreservesGeneticSeedsByRejectingTheirDeposit(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(pos, Blocks.NOTE_BLOCK.defaultBlockState());
+        storage.putBlock(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
+                InfinityStorageMechanics.anyStorageId());
+        var player = survivalPlayerInLevel(helper);
+        var hand = InteractionHand.MAIN_HAND;
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        String id = "CLT_PLANT_DIRT";
+        var profile = new CultivationProfile(7, 3, 2, false);
+        var bred = profile.seed(id);
+        player.setItemInHand(hand, bred);
+        helper.assertTrue(InfinityStorageMechanics.onUseBlock(player, level, hand, hit) == InteractionResult.FAIL
+                        && bred.getCount() == 1 && CultivationProfile.fromSeed(bred).equals(profile),
+                "An empty storage unit must reject a bred seed without changing its genetics");
+        var stock = SlimefunItems.stack(id);
+        player.setItemInHand(hand, stock);
+        helper.assertTrue(InfinityStorageMechanics.onUseBlock(player, level, hand, hit).consumesAction()
+                        && stock.isEmpty(), "A stock seed must still be accepted");
+        var explicitDefault = CultivationProfile.DEFAULT.seed(id);
+        player.setItemInHand(hand, explicitDefault);
+        helper.assertTrue(InfinityStorageMechanics.onUseBlock(player, level, hand, hit) == InteractionResult.FAIL
+                        && explicitDefault.getCount() == 1 && CultivationProfile.explicitFromSeed(explicitDefault) != null,
+                "A unit holding stock seeds must reject even an explicit default profile");
+        helper.succeed();
+    }
+
     /** SF4 behavior: breaking a machine drops its stored inventory contents. */
     @GameTest(maxTicks = 40)
     public void machineBreakDropsInventoryContents(GameTestHelper helper) {
@@ -6923,6 +6955,94 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 30)
+    public void cultivationClocheChargesOnlyForProduction(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String regulator = placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String cloche = placePhysical(helper, storage, dim, 2, 1, "CLT_GARDEN_CLOCHE");
+        var inventory = new com.slimefun.fabric.electric.MachineContainer(storage, cloche);
+        try {
+            storage.setCharge(cloche, 1000);
+            Electric.tick(level.getServer());
+            helper.assertTrue(storage.charge(cloche) == 1000, "empty cloche must not draw charge");
+
+            var nonHarvestable = new CultivationProfile(10, 1, 1, false).seed("CLT_PLANT_LIGHT");
+            inventory.setItem(0, nonHarvestable);
+            for (int i = 0; i < 20; i++) {
+                Electric.tick(level.getServer());
+            }
+            helper.assertTrue(storage.charge(cloche) == 1000
+                            && storage.machineState(cloche).getListOrEmpty("out").isEmpty(),
+                    "a breed-only plant must neither produce nor draw charge");
+
+            var failedSeed = new CultivationProfile(0, 10, 1, false).seed("CLT_PLANT_DIRT");
+            inventory.setItem(0, failedSeed);
+            Electric.tick(level.getServer());
+            helper.assertTrue(storage.charge(cloche) == 1000
+                            && storage.machineState(cloche).getListOrEmpty("out").isEmpty(),
+                    "a harvestable seed whose growth roll fails must not draw charge");
+
+            var profile = new CultivationProfile(10, 1, 1, true);
+            inventory.setItem(0, profile.seed("CLT_PLANT_DIRT"));
+            ItemStack produce = ItemStack.EMPTY;
+            for (int i = 0; i < 100 && produce.isEmpty(); i++) {
+                Electric.tick(level.getServer());
+                produce = Electric.decodeStack(storage.machineState(cloche)
+                        .getListOrEmpty("out").getCompoundOrEmpty(0));
+                helper.assertTrue(storage.charge(cloche) == (produce.isEmpty() ? 1000 : 900),
+                        "the real energy tick must debit 100 J exactly when a roll produces");
+            }
+            helper.assertTrue(produce.is(Items.DIRT) && produce.getCount() == 3,
+                    "a level 10 Dirt seed should produce three dirt");
+            ItemStack retained = inventory.getItem(0);
+            helper.assertTrue(retained.getCount() == 1 && profile.equals(CultivationProfile.fromSeed(retained)),
+                    "cloche must retain the exact seed profile without consuming the seed");
+        } finally {
+            removeFromColumn(helper, regulator, cloche);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 30)
+    public void cultivationClocheSplitsGoatHornsAndRollsBackPartialProduction(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String regulator = placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String cloche = placePhysical(helper, storage, dim, 2, 1, "CLT_GARDEN_CLOCHE");
+        var inventory = new com.slimefun.fabric.electric.MachineContainer(storage, cloche);
+        try {
+            storage.setCharge(cloche, 1000);
+            inventory.setItem(0, new CultivationProfile(10, 1, 1, false).seed("CLT_PLANT_GOAT"));
+            for (int slot = 2; slot < 7; slot++) {
+                inventory.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+            }
+            for (int i = 0; i < 100; i++) {
+                Electric.tick(level.getServer());
+            }
+            helper.assertTrue(storage.charge(cloche) == 1000 && inventory.getItem(7).isEmpty(),
+                    "A batch that cannot fully fit must leave no partial output and consume no energy");
+            for (int slot = 2; slot < 7; slot++) {
+                inventory.setItem(slot, ItemStack.EMPTY);
+            }
+            for (int i = 0; i < 100 && inventory.getItem(2).isEmpty(); i++) {
+                Electric.tick(level.getServer());
+            }
+            for (int slot = 2; slot < 5; slot++) {
+                ItemStack horn = inventory.getItem(slot);
+                helper.assertTrue(horn.is(Items.GOAT_HORN) && horn.getCount() == 1,
+                        "A level-ten goat seed must produce three single-horn stacks");
+            }
+            helper.assertTrue(inventory.getItem(5).isEmpty() && storage.charge(cloche) == 900,
+                    "One complete batch must cost 100 J");
+        } finally {
+            removeFromColumn(helper, regulator, cloche);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 30)
     public void claytechRocketLaunchStartsCountdownAndAbortsWithoutRocket(GameTestHelper helper) {
         var level = helper.getLevel();
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -8472,6 +8592,586 @@ public final class SlimefunGameTest {
         helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
                 "Crop sticks interact should succeed, got " + result);
         helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationGeneticsPersistsThroughPlacementAnalysisAndHarvest(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        BlockPos soil = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos plant = soil.above();
+        level.setBlockAndUpdate(soil, Blocks.DIRT.defaultBlockState());
+        player.setPos(soil.getX() + 0.5, soil.getY() + 1.0, soil.getZ() + 2.5);
+        String id = "CLT_PLANT_DIRT";
+        var profile = new CultivationProfile(5, 3, 4, false);
+        helper.assertTrue(CultivationProfile.DEFAULT.equals(CultivationProfile.fromSeed(SlimefunItems.stack(id))),
+                "stock seeds have the default profile");
+        ItemStack seed = profile.seed(id);
+        helper.assertFalse(seed.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                        .anyMatch(line -> line.getString().startsWith("Drop Level:")),
+                "unanalyzed seed must not reveal its stats");
+        player.setItemInHand(InteractionHand.MAIN_HAND, seed);
+        player.gameMode.useItemOn(player, level, seed, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(soil), Direction.UP, soil, false));
+        String key = Electric.posKey(level.dimension().identifier().toString(), plant);
+        CompoundTag state = storage.machineState(key);
+        helper.assertTrue(id.equals(SlimefunBlocks.idAt(level, plant))
+                        && profile.equals(CultivationProfile.fromState(state)),
+                "placement of one seed must retain its unanalyzed genetics");
+
+        var hit = new BlockHitResult(Vec3.atCenterOf(plant), Direction.UP, plant, false);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("CLT_PLANT_ANALYSER"));
+        var interactions = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker();
+        helper.assertTrue(interactions.interact(player, level, InteractionHand.MAIN_HAND, hit)
+                        == InteractionResult.SUCCESS
+                        && profile.analyze().equals(CultivationProfile.fromState(state)),
+                "normal analyser click must reveal and mark the planted profile");
+
+        state.putInt("growth-stage", 2);
+        state.putString("drop", "dirt");
+        state.putInt("drop_amount", 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.assertTrue(interactions.interact(player, level, InteractionHand.MAIN_HAND, hit)
+                        == InteractionResult.SUCCESS,
+                "a mature plant must harvest via the right-click handler");
+        var area = new AABB(plant).inflate(2);
+        helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, area).stream().anyMatch(
+                        item -> item.getItem().is(Items.DIRT) && item.getItem().getCount() == 2),
+                "level 5 must double the base harvest");
+
+        helper.assertTrue(player.gameMode.destroyBlock(plant) && level.getBlockState(plant).isAir(),
+                "breaking the crop must remove the block");
+        var seeds = level.getEntitiesOfClass(ItemEntity.class, area).stream().map(ItemEntity::getItem)
+                .filter(item -> id.equals(SlimefunItems.idOf(item))).toList();
+        helper.assertValueEqual(seeds.size(), 1, "seeds dropped on break");
+        ItemStack recovered = seeds.getFirst();
+        helper.assertTrue(profile.analyze().equals(CultivationProfile.fromSeed(recovered)),
+                "the seed dropped on break must retain the analyzed genetic profile: "
+                        + CultivationProfile.fromSeed(recovered));
+        var lore = recovered.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                .map(Component::getString).toList();
+        helper.assertTrue(lore.containsAll(java.util.List.of("Drop Level: 5", "Growth Speed: 3", "Breed Strength: 4")),
+                "the recovered seed must visibly show all three stats");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationFieldHarvestSplitsBonusTridents(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var player = survivalPlayerInLevel(helper);
+        var plant = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(plant, Blocks.PLAYER_HEAD.defaultBlockState());
+        var dim = level.dimension().identifier().toString();
+        String id = "CLT_PLANT_DROWNED";
+        storage.putBlock(dim, plant.getX(), plant.getY(), plant.getZ(), id);
+        CultivationMechanics.onSeedPlaced(level, plant, id, new CultivationProfile(5, 1, 1, false).seed(id));
+        var state = storage.machineState(Electric.posKey(dim, plant));
+        state.putInt("growth-stage", 2);
+        state.putString("drop", "trident");
+        state.putInt("drop_amount", 1);
+        var hit = new BlockHitResult(Vec3.atCenterOf(plant), Direction.UP, plant, false);
+        helper.assertTrue(UseBlockCallback.EVENT.invoker()
+                        .interact(player, level, InteractionHand.MAIN_HAND, hit).consumesAction(),
+                "The mature plant must harvest on right-click");
+        var tridents = level.getEntitiesOfClass(ItemEntity.class, new AABB(plant).inflate(2)).stream()
+                .map(ItemEntity::getItem).filter(item -> item.is(Items.TRIDENT)).toList();
+        helper.assertTrue(tridents.size() == 2 && tridents.stream().allMatch(stack -> stack.getCount() == 1),
+                "A level-five plant must drop two single-trident stacks");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationMerchantsAppendOffersAtUpstreamPrices(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var trader = helper.spawn(EntityTypes.WANDERING_TRADER, new BlockPos(1, 1, 1));
+        var offers = trader.getOffers();
+        var cultivation = cultivationOffers(offers);
+        helper.assertTrue(offers.size() > 2 && cultivation.size() == 2
+                        && offers.subList(offers.size() - 2, offers.size()).equals(cultivation),
+                "Wandering trader must append two Cultivation offers after vanilla offers");
+        var document = cultivation.get(0);
+        helper.assertTrue(CultivationBreedingDocuments.ID.equals(SlimefunItems.idOf(document.getResult()))
+                        && !CultivationBreedingDocuments.childOf(document.getResult()).isEmpty(),
+                "Wandering trader must sell a generated breeding document");
+        assertCultivationPrice(helper, document, Items.EMERALD, 64, 1);
+        assertCultivationPool(helper, cultivation.get(1), "cultivation_bushes");
+        assertCultivationPrice(helper, cultivation.get(1), Items.DIAMOND, 20, 1);
+        document.increaseUses();
+        var ops = level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+        var reloaded = MerchantOffers.CODEC.parse(ops,
+                MerchantOffers.CODEC.encodeStart(ops, trader.getOffers()).getOrThrow()).getOrThrow();
+        trader.overrideOffers(reloaded);
+        var afterReload = cultivationOffers(trader.getOffers());
+        helper.assertTrue(afterReload.size() == 2 && afterReload.getFirst().isOutOfStock(),
+                "Reading saved offers must not duplicate or refresh an exhausted Cultivation offer");
+
+        var villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(3, 1, 1));
+        var professions = level.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION);
+        villager.setVillagerData(villager.getVillagerData().withProfession(professions.getOrThrow(VillagerProfession.NONE)));
+        helper.assertTrue(cultivationOffers(villager.getOffers()).isEmpty(),
+                "Unemployed villagers must not receive Cultivation offers");
+        villager.setVillagerData(villager.getVillagerData().withProfession(professions.getOrThrow(VillagerProfession.FARMER)));
+        cultivation = cultivationOffers(villager.getOffers());
+        helper.assertTrue(cultivation.size() == 1, "Farmer must sell one Cultivation bush");
+        assertCultivationPool(helper, cultivation.getFirst(), "cultivation_bushes");
+        assertCultivationPrice(helper, cultivation.getFirst(), Items.DIAMOND, 20, 1);
+
+        villager.setVillagerData(villager.getVillagerData().withProfession(professions.getOrThrow(VillagerProfession.FLETCHER)));
+        cultivation = cultivationOffers(villager.getOffers());
+        helper.assertTrue(cultivation.size() == 1, "Changing to Fletcher must replace the bush with a sapling offer");
+        assertCultivationPool(helper, cultivation.getFirst(), "cultivation_trees");
+        assertCultivationPrice(helper, cultivation.getFirst(), Items.GOLD_INGOT, 64, 1);
+
+        villager.setVillagerData(villager.getVillagerData().withProfession(professions.getOrThrow(VillagerProfession.CLERIC)));
+        cultivation = cultivationOffers(villager.getOffers());
+        helper.assertTrue(cultivation.size() == 3, "Cleric must add three byproduct offers");
+        for (var byproduct : cultivation) {
+            assertCultivationPool(helper, byproduct, "cultivation_by_products");
+            assertCultivationPrice(helper, byproduct, Items.EMERALD, 1, 4);
+        }
+        helper.assertTrue(cultivation.equals(cultivationOffers(villager.getOffers())),
+                "Reading the Cleric's offers again must not add duplicates");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationMerchantsKeepBannedOffersAndBlockOpenMenuSales(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = survivalPlayerInLevel(helper);
+        var trader = helper.spawn(EntityTypes.WANDERING_TRADER, new BlockPos(1, 1, 1));
+        trader.setTradingPlayer(player);
+        var offers = trader.getOffers();
+        var stock = cultivationOffers(offers);
+        var document = stock.getFirst();
+        String id = SlimefunItems.idOf(document.getResult());
+        var menu = new net.minecraft.world.inventory.MerchantMenu(1, player.getInventory(), trader);
+        menu.setSelectionHint(offers.indexOf(document));
+        var invalidPayment = new ItemStack(Items.EMERALD, 64);
+        SlimefunItems.setId(invalidPayment, "CLT_RECIPE_UNLOCK");
+        menu.getSlot(0).set(invalidPayment);
+        helper.assertTrue(menu.getSlot(2).getItem().isEmpty(),
+                "A Slimefun-tagged emerald stack must not count as ordinary trade payment");
+        menu.getSlot(0).set(new ItemStack(Items.EMERALD, 64));
+        helper.assertTrue(ItemStack.isSameItemSameComponents(menu.getSlot(2).getItem(), document.getResult()),
+                "The open menu must have a generated document ready to trade");
+        var storage = SlimefunStorage.get(level.getServer());
+        try {
+            storage.setBanned(id, true);
+            menu.clicked(2, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+            menu.clicked(2, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+            menu.clicked(2, 0, net.minecraft.world.inventory.ContainerInput.THROW, player);
+            helper.assertTrue(menu.getSlot(2).getItem().isEmpty() && menu.getCarried().isEmpty()
+                            && menu.getSlot(0).getItem().getCount() == 64 && document.getUses() == 0,
+                    "A ban must prevent taking the cached output or consuming its payment");
+            helper.assertTrue(cultivationOffers(trader.getOffers()).equals(stock),
+                    "Opening trades during the ban must preserve the saved offers");
+        } finally {
+            storage.setBanned(id, false);
+        }
+        helper.assertTrue(ItemStack.isSameItemSameComponents(menu.getSlot(2).getItem(), document.getResult()),
+                "Unbanning must make the same cached offer available again");
+        menu.clicked(2, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+        helper.assertTrue(!menu.getCarried().isEmpty() && document.isOutOfStock(),
+                "Completing the trade must exhaust the document offer");
+        try {
+            storage.setBanned(id, true);
+            helper.assertTrue(cultivationOffers(trader.getOffers()).equals(stock) && document.isOutOfStock(),
+                    "Reading offers under a ban must preserve an exhausted document offer");
+        } finally {
+            storage.setBanned(id, false);
+        }
+        helper.assertTrue(cultivationOffers(trader.getOffers()).equals(stock) && document.isOutOfStock(),
+                "Unbanning must not regenerate or restock an exhausted document offer");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationClericKeepsByproductStockAcrossItemBan(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var cleric = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+        var profession = level.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION)
+                .getOrThrow(VillagerProfession.CLERIC);
+        cleric.setVillagerData(cleric.getVillagerData().withProfession(profession));
+        var stock = cultivationOffers(cleric.getOffers());
+        helper.assertTrue(stock.size() == 3, "The cleric must start with three byproduct offers");
+        var byproduct = stock.getFirst();
+        byproduct.increaseUses();
+        String id = SlimefunItems.idOf(byproduct.getResult());
+        var storage = SlimefunStorage.get(level.getServer());
+        try {
+            storage.setBanned(id, true);
+            helper.assertTrue(cultivationOffers(cleric.getOffers()).equals(stock),
+                    "Opening the cleric's trades during a ban must not discard any byproduct offers");
+        } finally {
+            storage.setBanned(id, false);
+        }
+        helper.assertTrue(cultivationOffers(cleric.getOffers()).equals(stock) && byproduct.getUses() == 1,
+                "Unbanning must preserve all three offers and the used stock count");
+        helper.succeed();
+    }
+
+    private static List<MerchantOffer> cultivationOffers(MerchantOffers offers) {
+        return offers.stream().filter(offer -> {
+            String id = SlimefunItems.idOf(offer.getResult());
+            return id != null && id.startsWith("CLT_");
+        }).toList();
+    }
+
+    private static void assertCultivationPool(GameTestHelper helper, MerchantOffer offer, String group) {
+        String id = SlimefunItems.idOf(offer.getResult());
+        helper.assertTrue(SlimefunData.recipes.asList().stream().map(recipe -> recipe.getAsJsonObject())
+                .anyMatch(recipe -> recipe.has("group") && group.equals(recipe.get("group").getAsString())
+                        && id.equals(recipe.get("out").getAsString())),
+                "Offer must be a member of " + group + ", got " + id);
+    }
+
+    private static void assertCultivationPrice(GameTestHelper helper, MerchantOffer offer,
+            net.minecraft.world.item.Item currency, int count, int maxUses) {
+        helper.assertTrue(offer.getBaseCostA().is(currency) && offer.getBaseCostA().getCount() == count
+                        && offer.getCostB().isEmpty() && offer.getMaxUses() == maxUses
+                        && offer.getResult().getCount() == 1,
+                "Cultivation offer must sell one item for " + count + " " + currency + " with " + maxUses + " uses");
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationBreedingDocumentShowsChildAndPersistsDiscovery(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        var blank = SlimefunItems.stack(CultivationBreedingDocuments.ID);
+        player.setItemInHand(InteractionHand.MAIN_HAND, blank);
+        helper.assertTrue(player.gameMode.useItem(player, level, blank, InteractionHand.MAIN_HAND)
+                        == InteractionResult.FAIL && !blank.isEmpty(),
+                "A blank document must not be consumed");
+
+        var trader = helper.spawn(EntityTypes.WANDERING_TRADER, new BlockPos(1, 1, 1));
+        var document = cultivationOffers(trader.getOffers()).getFirst().getResult().copy();
+        String child = CultivationBreedingDocuments.childOf(document);
+        helper.assertTrue(CultivationMechanics.breedingChildren().contains(child),
+                "The generated document must name a real breeding child");
+        var lore = document.get(DataComponents.LORE);
+        String childName = SlimefunItems.get(child).name().getString();
+        helper.assertTrue(lore != null && lore.lines().stream()
+                        .anyMatch(line -> line.getString().equals("Unlocks: " + childName)),
+                "The child's name must appear in the visible document lore");
+        var storage = SlimefunStorage.get(level.getServer());
+        var uuid = player.getUUID();
+        helper.assertTrue(!storage.hasCultivationDiscovery(uuid, child), "The child must start undiscovered");
+        player.setItemInHand(InteractionHand.MAIN_HAND, document);
+        helper.assertTrue(player.gameMode.useItem(player, level, document, InteractionHand.MAIN_HAND).consumesAction()
+                        && document.isEmpty() && storage.hasCultivationDiscovery(uuid, child),
+                "Right-click must consume the document and record its child for the player");
+        var codec = SlimefunStorage.TYPE.codec();
+        var ops = net.minecraft.nbt.NbtOps.INSTANCE;
+        var reloaded = codec.parse(ops, codec.encodeStart(ops, storage).getOrThrow()).getOrThrow();
+        helper.assertTrue(reloaded.hasCultivationDiscovery(uuid, child)
+                        && !reloaded.hasCultivationDiscovery(java.util.UUID.randomUUID(), child),
+                "The discovery must survive save-data serialization and remain scoped to the player");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationFoodConsumesImmediatelyAndSharesCooldownUntilLemonDrop(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.setHealth(9);
+        player.getFoodData().setFoodLevel(20);
+        var food = SlimefunItems.stack("CLT_BACON_SANDWICH", 2);
+        long before = System.currentTimeMillis();
+        helper.assertTrue(useCultivationFood(player, food).consumesAction()
+                        && food.getCount() == 1 && !player.isUsingItem(),
+                "right-click must immediately consume one food even at full hunger");
+        var speed = player.getEffect(MobEffects.SPEED);
+        var strength = player.getEffect(MobEffects.STRENGTH);
+        helper.assertTrue(player.getHealth() == 13 && speed != null && strength != null
+                        && speed.getDuration() == 12000 && strength.getDuration() == 12000
+                        && speed.getAmplifier() == 0 && strength.getAmplifier() == 0,
+                "Bacon Sandwich must heal four and immediately apply its upstream effects");
+        long until = storage.cultivationSatiatedUntil(player.getUUID());
+        helper.assertTrue(until >= before + 600_000 && until <= System.currentTimeMillis() + 600_000,
+                "eating must set a 600-second per-player cooldown");
+
+        var juice = SlimefunItems.stack("CLT_ORANGE_JUICE");
+        helper.assertTrue(useCultivationFood(player, juice) == InteractionResult.FAIL
+                        && !juice.isEmpty() && player.getEffect(MobEffects.SPEED).getAmplifier() == 0
+                        && storage.cultivationSatiatedUntil(player.getUUID()) == until,
+                "another food must not be consumed or apply effects while on the shared cooldown");
+        player.addEffect(new MobEffectInstance(MobEffects.POISON, 100));
+        var lemon = SlimefunItems.stack("CLT_LEMON_DROP");
+        helper.assertTrue(useCultivationFood(player, lemon).consumesAction() && lemon.isEmpty()
+                        && player.getActiveEffects().isEmpty()
+                        && storage.cultivationSatiatedUntil(player.getUUID()) == 0,
+                "Lemon Drop must bypass and clear the cooldown and remove all effects");
+
+        var target = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(target, Blocks.STONE.defaultBlockState());
+        player.snapTo(Vec3.atBottomCenterOf(target.above()));
+        player.setItemInHand(InteractionHand.MAIN_HAND, juice);
+        var hit = new BlockHitResult(Vec3.atCenterOf(target), Direction.UP, target, false);
+        helper.assertTrue(player.gameMode.useItemOn(player, level, juice, InteractionHand.MAIN_HAND, hit)
+                        .consumesAction() && juice.isEmpty(),
+                "right-clicking a block can immediately consume another Cultivation food after Lemon Drop");
+        speed = player.getEffect(MobEffects.SPEED);
+        helper.assertTrue(speed != null && speed.getAmplifier() == 3 && speed.getDuration() == 12000,
+                "Orange Juice must apply Speed IV for 12,000 ticks");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationLemonDropIgnoresSameTickFallbackUse(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        var hand = InteractionHand.MAIN_HAND;
+        var lemons = SlimefunItems.stack("CLT_LEMON_DROP", 2);
+        player.setItemInHand(hand, lemons);
+        var target = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(target, Blocks.STONE.defaultBlockState());
+        player.snapTo(Vec3.atBottomCenterOf(target.above()));
+        var hit = new BlockHitResult(Vec3.atCenterOf(target), Direction.UP, target, false);
+        helper.assertTrue(player.gameMode.useItemOn(player, level, lemons, hand, hit).consumesAction()
+                        && lemons.getCount() == 1,
+                "Block use must consume one Lemon Drop");
+        helper.assertTrue(player.gameMode.useItem(player, level, lemons, hand) == InteractionResult.FAIL
+                        && lemons.getCount() == 1,
+                "The fallback item-use packet in the same tick must not consume another Lemon Drop");
+        helper.runAfterDelay(1, () -> {
+            helper.assertTrue(player.gameMode.useItem(player, level, lemons, hand).consumesAction()
+                            && lemons.isEmpty(),
+                    "A later Lemon Drop use must still bypass the shared food cooldown");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60)
+    public void cultivationFoodSpawnsPlayerCreatedGolemAndDancingAllay(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 6, 3))));
+        var area = new AABB(player.blockPosition()).inflate(4);
+        player.setHealth(8);
+        var taquito = SlimefunItems.stack("CLT_TAQUITO");
+        helper.assertTrue(useCultivationFood(player, taquito).consumesAction() && taquito.isEmpty()
+                        && player.getHealth() == 16,
+                "Taquito must be consumed and heal eight");
+        var golems = level.getEntitiesOfClass(net.minecraft.world.entity.animal.golem.IronGolem.class, area);
+        helper.assertTrue(golems.size() == 1 && golems.getFirst().isPlayerCreated(),
+                "Taquito must spawn one player-created iron golem nearby");
+        golems.getFirst().discard();
+
+        useCultivationFood(player, SlimefunItems.stack("CLT_LEMON_DROP"));
+        var candy = SlimefunItems.stack("CLT_BLUE_CANDY");
+        helper.assertTrue(useCultivationFood(player, candy).consumesAction() && candy.isEmpty(),
+                "Blue Candy must be consumed");
+        var allays = level.getEntitiesOfClass(net.minecraft.world.entity.animal.allay.Allay.class, area);
+        helper.assertTrue(allays.size() == 1 && allays.getFirst().isDancing(),
+                "Blue Candy must spawn one dancing allay nearby");
+        var allay = allays.getFirst();
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(allay.isAlive() && allay.isDancing(),
+                    "the candy's allay must keep dancing without a jukebox");
+            allay.discard();
+            helper.succeed();
+        });
+    }
+
+    private static InteractionResult useCultivationFood(ServerPlayer player, ItemStack food) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, food);
+        return player.gameMode.useItem(player, player.level(), food, InteractionHand.MAIN_HAND);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationSeedPackBindsAndCollectsMatchingProfiledGroundSeeds(GameTestHelper helper) {
+        var player = survivalPlayerInLevel(helper);
+        Researches.unlockAll(player);
+        var useItem = UseItemCallback.EVENT.invoker();
+        String dirt = "CLT_PLANT_DIRT";
+        String water = "CLT_PLANT_WATER";
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("CLT_SEED_PACK", 2));
+        useItem.interact(player, helper.getLevel(), InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.containerMenu == player.inventoryMenu, "stacked packs must not open a menu");
+
+        ItemStack pack = SlimefunItems.stack("CLT_SEED_PACK");
+        player.setItemInHand(InteractionHand.MAIN_HAND, pack);
+        useItem.interact(player, helper.getLevel(), InteractionHand.MAIN_HAND);
+        var menu = player.containerMenu;
+        helper.assertTrue(menu != player.inventoryMenu, "a single pack must open");
+        helper.assertTrue(seedPackLore(pack, "Set to: Nothing") && seedPackLore(pack, "Stored seeds: 0"),
+                "unbound packs must show that they are empty");
+        ItemStack cursor = SlimefunItems.stack(dirt, 3);
+        menu.setCarried(cursor);
+        menu.clicked(19, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(menu.getCarried() == cursor && cursor.getCount() == 3
+                        && seedPackLore(pack, "Set to: " + SlimefunItems.get(dirt).name().getString()),
+                "the cursor sets the species without moving or consuming the seed");
+        menu.setCarried(ItemStack.EMPTY);
+
+        var profile = new CultivationProfile(2, 1, 1, false);
+        touchCultivationDrop(helper, player, SlimefunItems.stack(dirt));
+        touchCultivationDrop(helper, player, profile.seed(water));
+        helper.assertTrue(seedPackLore(pack, "Stored seeds: 0"),
+                "stock seeds and the wrong species must bypass the pack");
+        touchCultivationDrop(helper, player, profile.seed(dirt).copyWithCount(2));
+        touchCultivationDrop(helper, player, profile.analyze().seed(dirt));
+        touchCultivationDrop(helper, player, CultivationProfile.DEFAULT.seed(dirt));
+        helper.assertTrue(seedPackLore(pack, "Stored seeds: 4")
+                        && seedPackLore(menu.getSlot(25).getItem(), "Stored: 1"),
+                "the pack and selected-profile menu must show separate counts");
+        menu.clicked(21, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(seedPackLore(menu.getSlot(25).getItem(), "Stored: 3"),
+                "same stats must be counted together regardless of analysis flag");
+        ItemStack other = SlimefunItems.stack(water);
+        menu.setCarried(other);
+        menu.clicked(19, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(menu.getCarried() == other && other.getCount() == 1
+                        && seedPackLore(pack, "Set to: " + SlimefunItems.get(dirt).name().getString()),
+                "a nonempty pack must not switch species");
+        menu.setCarried(ItemStack.EMPTY);
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationSeedPackWithdrawsAnalyzedSeedOnlyIfInventoryAcceptsIt(GameTestHelper helper) {
+        var player = survivalPlayerInLevel(helper);
+        Researches.unlockAll(player);
+        var inventory = player.getInventory();
+        var useItem = UseItemCallback.EVENT.invoker();
+        var level = helper.getLevel();
+        String dirt = "CLT_PLANT_DIRT";
+        ItemStack pack = SlimefunItems.stack("CLT_SEED_PACK");
+        player.setItemInHand(InteractionHand.MAIN_HAND, pack);
+        useItem.interact(player, level, InteractionHand.MAIN_HAND);
+        var binding = player.containerMenu;
+        helper.assertTrue(binding != player.inventoryMenu, "the binding menu must open");
+        binding.setCarried(SlimefunItems.stack(dirt));
+        binding.clicked(19, 0, ContainerInput.PICKUP, player);
+        binding.setCarried(ItemStack.EMPTY);
+        player.closeContainer();
+
+        int heldSlot = inventory.getSelectedSlot();
+        for (int i = 0; i < 36; i++) {
+            if (i != heldSlot) {
+                inventory.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+            }
+        }
+        var profile = new CultivationProfile(1, 2, 2, false);
+        touchCultivationDrop(helper, player, profile.seed(dirt));
+        helper.assertTrue(seedPackLore(pack, "Stored seeds: 1"), "ground pickup must work with a full inventory");
+        ItemStack savedPack = pack.copy();
+        player.setItemInHand(InteractionHand.MAIN_HAND, savedPack);
+        useItem.interact(player, level, InteractionHand.MAIN_HAND);
+        var menu = player.containerMenu;
+        menu.clicked(22, 0, ContainerInput.PICKUP, player);
+        menu.clicked(23, 0, ContainerInput.PICKUP, player);
+        menu.clicked(25, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(seedPackLore(savedPack, "Stored seeds: 1")
+                        && seedPackLore(menu.getSlot(25).getItem(), "Stored: 1"),
+                "failed insertion must not decrement the persisted count or change the menu count");
+
+        int freeSlot = heldSlot == 0 ? 1 : 0;
+        inventory.setItem(freeSlot, ItemStack.EMPTY);
+        menu.clicked(25, 0, ContainerInput.PICKUP, player);
+        ItemStack withdrawn = inventory.getItem(freeSlot);
+        helper.assertTrue(dirt.equals(SlimefunItems.idOf(withdrawn)) && withdrawn.getCount() == 1
+                        && profile.analyze().equals(CultivationProfile.fromSeed(withdrawn))
+                        && seedPackLore(withdrawn, "Growth Speed: 2")
+                        && seedPackLore(withdrawn, "Breed Strength: 2")
+                        && seedPackLore(withdrawn, "Drop Level: 1"),
+                "withdrawal must give exactly one analyzed seed of the selected profile");
+        helper.assertTrue(seedPackLore(savedPack, "Stored seeds: 0"), "successful withdrawal must decrement the pack");
+        String water = "CLT_PLANT_WATER";
+        menu.setCarried(SlimefunItems.stack(water));
+        menu.clicked(19, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(seedPackLore(savedPack, "Set to: " + SlimefunItems.get(water).name().getString()),
+                "the pack can switch species after its last seed is withdrawn");
+        menu.setCarried(ItemStack.EMPTY);
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    private static boolean seedPackLore(ItemStack item, String line) {
+        return item.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                .anyMatch(component -> component.getString().equals(line));
+    }
+
+    private static void touchCultivationDrop(GameTestHelper helper, ServerPlayer player, ItemStack seed) {
+        var pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var drop = new ItemEntity(helper.getLevel(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, seed);
+        drop.setNoPickUpDelay();
+        helper.getLevel().addFreshEntity(drop);
+        drop.playerTouch(player);
+        helper.assertTrue(drop.isRemoved(), "an eligible ground drop must be picked up");
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationBreedingMutatesSameSpeciesAndMatchedSpreadInOneTick(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos mother = helper.absolutePos(new BlockPos(3, 2, 3));
+        String species = "CLT_PLANT_DIRT";
+        for (Direction direction : java.util.List.of(Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST)) {
+            BlockPos pos = direction == Direction.UP ? mother : mother.relative(direction, 2);
+            String id = switch (direction) {
+                case EAST -> "CLT_PLANT_WATER";
+                case NORTH -> "CLT_PLANT_SAND";
+                default -> species;
+            };
+            var profile = switch (direction) {
+                case SOUTH -> new CultivationProfile(9, 4, 10, true);
+                case EAST -> new CultivationProfile(5, 6, 2, true);
+                default -> new CultivationProfile(8, 3, 9, true);
+            };
+            level.setBlockAndUpdate(pos.below(), Blocks.DIRT.defaultBlockState());
+            level.setBlockAndUpdate(pos, Blocks.PLAYER_HEAD.defaultBlockState());
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), id);
+            var state = storage.machineState(Electric.posKey(dim, pos));
+            profile.save(state);
+            state.putInt("growth-stage", 2);
+            state.putInt("sticks", 2);
+        }
+        CultivationMechanics.tryBreed(level, mother, species, storage, cultivationRolls(0.2));
+        helper.assertTrue(SlimefunBlocks.idAt(level, mother.south()) == null
+                        && SlimefunBlocks.idAt(level, mother.east()) == null,
+                "failed outer roll uses base growth rate, not the mother's level-adjusted rate");
+
+        CultivationMechanics.tryBreed(level, mother, species, storage,
+                cultivationRolls(0.01, 0.1, 0.1, 0.1, 0.08, 0.1, 0.9, 0.2));
+        helper.assertTrue(SlimefunBlocks.idAt(level, mother.north()) == null,
+                "an incompatible pair must leave its gap empty");
+        helper.assertTrue(species.equals(SlimefunBlocks.idAt(level, mother.south()))
+                        && new CultivationProfile(10, 5, 10, false).equals(CultivationProfile.fromState(
+                                storage.machineStateOrNull(Electric.posKey(dim, mother.south())))),
+                "same-species spreading must round up averages, cap mutations, and reset analysis");
+        helper.assertTrue(species.equals(SlimefunBlocks.idAt(level, mother.east()))
+                        && new CultivationProfile(8, 5, 7, false).equals(CultivationProfile.fromState(
+                                storage.machineStateOrNull(Electric.posKey(dim, mother.east())))),
+                "matched spread must mutate independently in another direction during the same tick");
+        removeFromColumn(helper, Electric.posKey(dim, mother), Electric.posKey(dim, mother.north(2)),
+                Electric.posKey(dim, mother.south(2)), Electric.posKey(dim, mother.east(2)),
+                Electric.posKey(dim, mother.south()), Electric.posKey(dim, mother.east()));
+        helper.succeed();
+    }
+
+    private static net.minecraft.util.RandomSource cultivationRolls(double... rolls) {
+        return new net.minecraft.world.level.levelgen.LegacyRandomSource(0) {
+            private int index;
+
+            @Override
+            public double nextDouble() {
+                return rolls[index++];
+            }
+        };
     }
 
     /** InfinityQuarry test: placed quarry tracks in storage. */

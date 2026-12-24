@@ -1,5 +1,6 @@
 package com.slimefun.fabric.mixin;
 
+import com.slimefun.fabric.CultivationMechanics;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
@@ -41,18 +42,17 @@ public abstract class LevelDestroyMixin {
         }
         String dim = level.dimension().identifier().toString();
         SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
         if (dropBlock && SlimefunItems.get(id) != null
                 && !com.slimefun.fabric.Mechanics.suppressSelfDrop(id)) {
-            Block.popResource(level, pos, SlimefunItems.stack(id));
+            Block.popResource(level, pos, CultivationMechanics.blockDrop(id, st.machineStateOrNull(key)));
             var ped = st.pedestalItem(dim, pos.getX(), pos.getY(), pos.getZ());
             if (!ped.isEmpty()) {
                 Block.popResource(level, pos, ped);
             }
-            String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
             Electric.dropStateItems(level, pos, st.machineState(key));
             Electric.dropStateItems(level, pos, st.machineState("cargo:" + key));
         }
-        String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
         if (level instanceof net.minecraft.server.level.ServerLevel sl) {
             com.slimefun.fabric.Holograms.clear(sl, st.machineState(key));
         }

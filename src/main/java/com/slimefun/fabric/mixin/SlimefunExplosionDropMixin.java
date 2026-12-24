@@ -1,5 +1,6 @@
 package com.slimefun.fabric.mixin;
 
+import com.slimefun.fabric.CultivationMechanics;
 import com.slimefun.fabric.Mechanics;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
@@ -36,14 +37,15 @@ public abstract class SlimefunExplosionDropMixin {
             return;
         }
         ci.cancel();
+        String dim = level.dimension().identifier().toString();
+        String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         if (!"REINFORCED_SPAWNER".equals(id)
                 && SlimefunItems.get(id) != null && !Mechanics.suppressSelfDrop(id)) {
-            dropConsumer.accept(SlimefunItems.stack(id), pos);
+            dropConsumer.accept(CultivationMechanics.blockDrop(id, storage.machineStateOrNull(key)), pos);
         }
-        String dim = level.dimension().identifier().toString();
-        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
         storage.removeBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ());
-        storage.clearMachineState(dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
+        storage.clearMachineState(key);
     }
 }

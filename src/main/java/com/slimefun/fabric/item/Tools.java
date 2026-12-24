@@ -1,5 +1,6 @@
 package com.slimefun.fabric.item;
 
+import com.slimefun.fabric.CultivationMechanics;
 import com.slimefun.fabric.Researches;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
@@ -172,12 +173,12 @@ public final class Tools {
         }
         String sfId = SlimefunBlocks.idAt(level, p);
         if (sfId != null) {
-            if (SlimefunItems.get(sfId) != null) {
-                Block.popResource(level, p, SlimefunItems.stack(sfId));
-            }
             SlimefunStorage st = SlimefunStorage.get(level.getServer());
             String dim = dimKey(level);
             String key = dim + ";" + p.getX() + ";" + p.getY() + ";" + p.getZ();
+            if (SlimefunItems.get(sfId) != null) {
+                Block.popResource(level, p, CultivationMechanics.blockDrop(sfId, st.machineStateOrNull(key)));
+            }
             com.slimefun.fabric.electric.Electric.dropStateItems(
                     level, p, st.machineState(key));
             st.clearMachineState(key);
