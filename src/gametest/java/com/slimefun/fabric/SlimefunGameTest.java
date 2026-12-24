@@ -10779,12 +10779,15 @@ public final class SlimefunGameTest {
             var oldRecipe = Electric.recipesFor(id).getFirst();
             state.putInt("active", 0);
             state.putInt("progress", oldRecipe.seconds() * 2 - 1);
+            if (SupremeMobTechCards.TECH_GENERATOR.equals(id)) {
+                SupremeMobTechCards.input(state, 1, SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 64));
+            }
             Electric.tick(level.getServer());
             helper.assertTrue(state.getIntOr("active", -1) == 0 && SupremeMobTechCards.output(state, 0).isEmpty(),
                     "a saved recipe waits for power without looking for already-consumed inputs");
             storage.setCharge(key, Electric.machine(id).energy());
             Electric.tick(level.getServer());
-            helper.assertTrue(state.getIntOr("active", 0) == -1
+            helper.assertTrue(storage.charge(key) == 0 && state.getIntOr("active", 0) == -1
                             && ItemStack.isSameItemSameComponents(
                                     SupremeMobTechCards.output(state, 0), oldRecipe.out().getFirst().stack()),
                     id + " completes its original recipe: active=" + state.getIntOr("active", -1)

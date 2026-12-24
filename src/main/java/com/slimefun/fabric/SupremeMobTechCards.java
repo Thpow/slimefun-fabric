@@ -237,9 +237,10 @@ public final class SupremeMobTechCards implements ModInitializer {
     }
 
 
-    /** Power draw for integration; only TechGenerator is modifier-dependent. */
+    /** Power draw for integration; only the new TechGenerator cycle uses modifiers. */
     public static int energyUse(String id, CompoundTag state, int baseConsumption) {
-        return TECH_GENERATOR.equals(id) ? generatorEnergyUse(state, baseConsumption) : baseConsumption;
+        return TECH_GENERATOR.equals(id) && state.getIntOr("active", -1) < 0
+                ? generatorEnergyUse(state, baseConsumption) : baseConsumption;
     }
 
     /** Returns true while work is being done and this machine tick should draw power. */
