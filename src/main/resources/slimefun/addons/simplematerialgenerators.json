@@ -4,6 +4,7 @@
   "description": "Simple generators that passively produce cobblestone, stone, gravel, sand, glass, netherrack and soul sand into a chest directly above.",
   "items": {
     "SMG_GENERATOR_MULTIBLOCK": {
+      "class": "SlimefunItem",
       "base": "BEDROCK",
       "name": {
         "text": "Generator multiblock",
@@ -37,6 +38,7 @@
       "group": "simplematerialgenerators"
     },
     "SMG_GENERATOR_COBBLESTONE": {
+      "class": "SlimefunItem",
       "base": "COBBLESTONE",
       "name": {
         "text": "Cobblestone generator",
@@ -70,6 +72,7 @@
       ]
     },
     "SMG_GENERATOR_STONE_BROKEN": {
+      "class": "SlimefunItem",
       "base": "STONE",
       "name": {
         "parts": [
@@ -111,6 +114,7 @@
       ]
     },
     "SMG_GENERATOR_STONE": {
+      "class": "SlimefunItem",
       "base": "STONE",
       "name": {
         "text": "Stone generator",
@@ -144,6 +148,7 @@
       ]
     },
     "SMG_GENERATOR_SMOOTH_STONE_BROKEN": {
+      "class": "SlimefunItem",
       "base": "SMOOTH_STONE",
       "name": {
         "parts": [
@@ -185,6 +190,7 @@
       ]
     },
     "SMG_GENERATOR_SMOOTH_STONE": {
+      "class": "SlimefunItem",
       "base": "SMOOTH_STONE",
       "name": {
         "text": "Smooth stone generator",
@@ -218,6 +224,7 @@
       ]
     },
     "SMG_GENERATOR_GRAVEL_BROKEN": {
+      "class": "SlimefunItem",
       "base": "GRAVEL",
       "name": {
         "parts": [
@@ -259,6 +266,7 @@
       ]
     },
     "SMG_GENERATOR_GRAVEL": {
+      "class": "SlimefunItem",
       "base": "ANDESITE",
       "name": {
         "text": "Gravel generator",
@@ -292,6 +300,7 @@
       ]
     },
     "SMG_GENERATOR_SAND_BROKEN": {
+      "class": "SlimefunItem",
       "base": "SAND",
       "name": {
         "parts": [
@@ -333,6 +342,7 @@
       ]
     },
     "SMG_GENERATOR_SAND": {
+      "class": "SlimefunItem",
       "base": "SANDSTONE",
       "name": {
         "text": "Sand generator",
@@ -366,6 +376,7 @@
       ]
     },
     "SMG_GENERATOR_GLASS": {
+      "class": "SlimefunItem",
       "base": "GLASS",
       "name": {
         "text": "Glass generator",
@@ -399,6 +410,7 @@
       ]
     },
     "SMG_GENERATOR_NETHERRACK": {
+      "class": "SlimefunItem",
       "base": "NETHERRACK",
       "name": {
         "text": "Netherrack generator",
@@ -432,6 +444,7 @@
       ]
     },
     "SMG_GENERATOR_SOUL_SAND": {
+      "class": "SlimefunItem",
       "base": "SOUL_SAND",
       "name": {
         "text": "Soul sand generator",

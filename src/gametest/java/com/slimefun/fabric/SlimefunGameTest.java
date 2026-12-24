@@ -3511,6 +3511,43 @@ public final class SlimefunGameTest {
         return slot < out.size() ? FluffyMachinesSpecialMachines.decodeStack(out.getCompoundOrEmpty(slot)) : ItemStack.EMPTY;
     }
 
+    /** SimpleMaterialGenerators parity: a placed generator passively produces
+     *  its material into the chest directly above at the configured rate. */
+    @GameTest(maxTicks = 40)
+    public void simpleMaterialGeneratorsProduceIntoChestAbove(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos genPos = base.above();
+        level.setBlockAndUpdate(genPos.above(), Blocks.CHEST.defaultBlockState());
+
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("SMG_GENERATOR_COBBLESTONE"));
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(base), net.minecraft.core.Direction.UP, base, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        // The placement resolver matches where the slimefun block landed.
+        storage.putBlock(dim, genPos.getX(), genPos.getY(), genPos.getZ(), "SMG_GENERATOR_COBBLESTONE");
+
+        helper.runAtTickTime(15, () -> {
+            var chest = (net.minecraft.world.Container) level.getBlockEntity(genPos.above());
+            boolean cobble = false;
+            for (int i = 0; i < chest.getContainerSize(); i++) {
+                if (chest.getItem(i).is(Items.COBBLESTONE)) {
+                    cobble = true;
+                }
+            }
+            helper.assertTrue(cobble,
+                    "cobblestone generator should produce into the chest above within its 4-tick rate");
+            storage.removeBlock(dim, genPos.getX(), genPos.getY(), genPos.getZ());
+            helper.succeed();
+        });
+    }
+
     /** Foundry parity: the multiblock structure registers on first click,
      *  ignites with a lava bucket, melts dusts into storage and returns them
      *  on empty-hand clicks. */
