@@ -57,9 +57,14 @@ public final class SupremeMechanics {
             for (var effect : SlimefunItems.get(id).armorEffects()) {
                 var type = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT
                         .get(net.minecraft.resources.Identifier.withDefaultNamespace(effect.id())).orElse(null);
-                if (type != null) {
-                    player.addEffect(new MobEffectInstance(type, effect.duration(),
-                            effect.level() - 1, false, false, false));
+                if (type == null || TranscendenceMechanics.hasActiveDaxiEffect(player, type)) continue;
+                var current = player.getEffect(type);
+                if (current == null || current.getAmplifier() != effect.level() - 1
+                        || current.isAmbient() || current.isVisible() || current.showIcon()
+                        || current.getDuration() <= 200) {
+                    player.removeEffect(type);
+                    player.addEffect(new MobEffectInstance(type, effect.duration(), effect.level() - 1,
+                            false, false, false));
                 }
             }
         });
