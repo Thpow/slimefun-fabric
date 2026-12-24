@@ -8,11 +8,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -27,14 +32,17 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -64,25 +72,19 @@ public final class Warfare {
     private record Cloud(String effect, int duration, int level) {}
 
     private record Grenade(float power, boolean fire, boolean breakBlocks,
-            int cloudDuration, float cloudRadius,
+            int cloudDuration, float cloudRadius, int cloudColor,
             List<Cloud> clouds) {}
 
     private record Bullet(float multiplier, boolean fire) {}
 
-    private record Thrown(Snowball entity, Grenade spec, ServerLevel level) {}
-
-    private record PendingNuke(ServerLevel level, Vec3 pos, long explodeAt) {}
-
     private static final double BULLET_SPEED = 20;
     private static final double ENERGY_SPEED = 10;
+    private static final String NUKE_TAG = "slimefun_warfare_nuke";
 
     private static final Map<String, Gun> GUNS = new HashMap<>();
     private static final Map<String, Bullet> BULLETS = new HashMap<>();
     private static final Map<String, Grenade> GRENADES = new HashMap<>();
-    /** "uuid|gunId" -> last shot tick. */
-    private static final Map<String, Long> COOLDOWNS = new HashMap<>();
-    private static final List<Thrown> FLYING = new ArrayList<>();
-    private static final List<PendingNuke> NUKES = new ArrayList<>();
+    private static final Map<ItemStack, Long> COOLDOWNS = new WeakHashMap<>();
 
     private Warfare() {}
 
@@ -91,8 +93,6 @@ public final class Warfare {
         BULLETS.clear();
         GRENADES.clear();
         COOLDOWNS.clear();
-        FLYING.clear();
-        NUKES.clear();
         for (Map.Entry<String, JsonElement> e : SlimefunData.items.entrySet()) {
             String id = e.getKey();
             JsonObject d = e.getValue().getAsJsonObject();
@@ -132,6 +132,13 @@ public final class Warfare {
                         !g.has("break_blocks") || g.get("break_blocks").getAsBoolean(),
                         g.has("cloud_duration") ? g.get("cloud_duration").getAsInt() : 300,
                         g.has("cloud_radius") ? g.get("cloud_radius").getAsFloat() : 4.0f,
+                        switch (id) {
+                            case "NITROGEN_TRIIODIDE_GRENADE" -> 0x800080;
+                            case "ARSENIC_GRENADE" -> 0x808080;
+                            case "THIOACETONE_GRENADE" -> 0xFFA500;
+                            case "OSMIUM_DUST_GRENADE" -> 0x0000FF;
+                            default -> -1;
+                        },
                         clouds));
             }
         }
@@ -143,6 +150,10 @@ public final class Warfare {
         UseBlockCallback.EVENT.register(Warfare::onUseBlock);
         UseItemCallback.EVENT.register(Warfare::onUseItem);
         ServerTickEvents.END_SERVER_TICK.register(Warfare::tick);
+        DispenseItemBehavior tntBehavior = DispenserBlock.DISPENSER_REGISTRY.getOrDefault(
+                Items.TNT, new DefaultDispenseItemBehavior());
+        DispenserBlock.registerBehavior(Items.TNT, (source, stack) ->
+                "NUCLEAR_BOMB".equals(SlimefunItems.idOf(stack)) ? stack : tntBehavior.dispense(source, stack));
     }
 
     private static InteractionResult onUseBlock(Player player, Level level,
@@ -155,15 +166,21 @@ public final class Warfare {
         String heldId = SlimefunItems.idOf(held);
         BlockPos pos = hit.getBlockPos();
         if ("NUCLEAR_BOMB".equals(heldId)) {
+            if (!sl.getGameRules().get(GameRules.TNT_EXPLODES)) {
+                return InteractionResult.FAIL;
+            }
             level.removeBlock(pos, false);
             String dim = sl.dimension().identifier().toString();
             SlimefunStorage st = SlimefunStorage.get(level.getServer());
             st.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
             st.removeBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ());
             st.clearMachineState(dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
-            NUKES.add(new PendingNuke(sl,
-                    new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5),
-                    sl.getServer().getTickCount() + 100));
+            PrimedTnt nuke = new PrimedTnt(sl, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, sp);
+            nuke.setFuse(100);
+            nuke.addTag(NUKE_TAG);
+            if (sl.addFreshEntity(nuke) && !player.isCreative()) {
+                held.shrink(1);
+            }
             return InteractionResult.SUCCESS;
         }
         if (heldId == null) {
@@ -171,7 +188,7 @@ public final class Warfare {
         }
         Gun gun = GUNS.get(heldId);
         if (gun != null) {
-            fireGun(sp, sl, held, heldId, gun);
+            fireGun(sp, sl, held, gun, false);
             return InteractionResult.SUCCESS;
         }
         Grenade grenade = GRENADES.get(heldId);
@@ -195,7 +212,7 @@ public final class Warfare {
         }
         Gun gun = GUNS.get(heldId);
         if (gun != null) {
-            fireGun(sp, sl, held, heldId, gun);
+            fireGun(sp, sl, held, gun, false);
             return InteractionResult.SUCCESS;
         }
         Grenade grenade = GRENADES.get(heldId);
@@ -209,21 +226,22 @@ public final class Warfare {
     // ---------------- guns ----------------
 
     private static void fireGun(ServerPlayer player, ServerLevel level,
-            ItemStack held, String gunId, Gun gun) {
+            ItemStack held, Gun gun, boolean automatic) {
         long now = level.getServer().getTickCount();
-        String key = player.getUUID() + "|" + gunId;
-        Long last = COOLDOWNS.get(key);
+        Long last = COOLDOWNS.get(held);
         if (last != null && now - last < gun.cooldownTicks()) {
-            player.sendSystemMessage(Component.literal("The gun is still reloading!")
-                    .withStyle(ChatFormatting.RED));
+            if (!automatic) {
+                player.sendSystemMessage(Component.literal("The gun is still reloading!")
+                        .withStyle(ChatFormatting.RED));
+            }
             return;
         }
+        COOLDOWNS.put(held, now);
         // Upstream guns prefer offhand ammo; the Energy Rifle uses stored charge.
         boolean fire;
         float multiplier = 1.0f;
         if (gun.energyCost() > 0) {
             if (Gadgets.charge(held) < gun.energyCost()) {
-                noAmmo(player, level);
                 return;
             }
             Gadgets.setCharge(held, Gadgets.charge(held) - gun.energyCost(), gun.maxCharge());
@@ -239,7 +257,6 @@ public final class Warfare {
             fire = bullet.fire();
             multiplier = bullet.multiplier();
         }
-        COOLDOWNS.put(key, now);
         // Upstream truncates the multiplied damage to an int.
         Shot shot = new Shot(player.getEyePosition(), gun.minRange(), gun.range(),
                 (int) (gun.damage() * multiplier), fire);
@@ -308,40 +325,56 @@ public final class Warfare {
 
     private static void throwGrenade(ServerPlayer player, ServerLevel level,
             ItemStack held, Grenade spec) {
-        Snowball proj = new Snowball(level, player, held.copyWithCount(1));
+        Snowball proj = new Snowball(level, player, held.copyWithCount(1)) {
+            @Override
+            protected void onHit(HitResult hit) {
+                super.onHit(hit);
+                Vec3 pos = switch (hit) {
+                    case BlockHitResult block ->
+                            Vec3.atLowerCornerOf(block.getBlockPos().relative(block.getDirection()));
+                    case EntityHitResult entity -> entity.getEntity().position();
+                    default -> null;
+                };
+                if (pos != null) {
+                    detonate(level, pos, spec);
+                }
+            }
+
+            @Override
+            public boolean shouldBeSaved() {
+                return false;
+            }
+        };
         proj.shootFromRotation(player, player.getXRot(), player.getYRot(),
                 0.0f, 1.5f, 1.0f);
         level.addFreshEntity(proj);
         if (!player.isCreative()) {
             held.shrink(1);
         }
-        FLYING.add(new Thrown(proj, spec, level));
         level.playSound(null, player.blockPosition(), SoundEvents.SNOWBALL_THROW,
                 SoundSource.PLAYERS, 1.0f, 0.8f);
     }
 
-    private static void tick(net.minecraft.server.MinecraftServer server) {
-        if (FLYING.isEmpty() && NUKES.isEmpty()) {
-            return;
+    static void tick(net.minecraft.server.MinecraftServer server) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            autoshoot(player);
         }
-        long now = server.getTickCount();
-        for (var it = FLYING.iterator(); it.hasNext();) {
-            Thrown t = it.next();
-            if (t.entity().isRemoved()) {
-                Vec3 pos = t.entity().position();
-                t.entity().discard();
-                it.remove();
-                detonate(t.level(), pos, t.spec());
+    }
+
+    static void autoshoot(ServerPlayer player) {
+        if (player.isShiftKeyDown() && !player.getAbilities().flying && !player.isSpectator()) {
+            ItemStack held = player.getMainHandItem();
+            String id = SlimefunItems.idOf(held);
+            Gun gun = GUNS.get(id);
+            if (gun != null && !SlimefunItems.disabledFor(player.level().getServer(), id)
+                    && Researches.isUnlocked(player, id)) {
+                fireGun(player, player.level(), held, gun, true);
             }
         }
-        for (var it = NUKES.iterator(); it.hasNext();) {
-            PendingNuke nuke = it.next();
-            if (now >= nuke.explodeAt()) {
-                it.remove();
-                nuke.level().explode(null, nuke.pos().x, nuke.pos().y, nuke.pos().z,
-                        4.0f, false, Level.ExplosionInteraction.TNT);
-            }
-        }
+    }
+
+    public static boolean isNuke(Entity entity) {
+        return entity instanceof PrimedTnt && entity.entityTags().contains(NUKE_TAG);
     }
 
     private static void detonate(ServerLevel level, Vec3 pos, Grenade spec) {
@@ -360,6 +393,10 @@ public final class Warfare {
                     .get(Identifier.withDefaultNamespace(c.effect()))
                     .ifPresent(h -> cloud.addEffect(
                             new MobEffectInstance(h, c.duration(), c.level() - 1)));
+        }
+        if (spec.cloudColor() >= 0) {
+            cloud.setCustomParticle(ColorParticleOption.create(
+                    ParticleTypes.ENTITY_EFFECT, 0xFF000000 | spec.cloudColor()));
         }
         level.addFreshEntity(cloud);
     }

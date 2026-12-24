@@ -1,8 +1,10 @@
 package com.slimefun.fabric.mixin;
 
+import com.slimefun.fabric.CultivationMechanics;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -49,6 +51,7 @@ public abstract class SlimefunBlockDropMixin {
             // DynaTech degrading mills: an exhausted mill drops its degraded variant
             // (upstream WaterMill/WindMill/EggMill break handlers)
             String dropId = id;
+            CompoundTag machineState = com.slimefun.fabric.BreakDropCapture.consumeState(level, pos);
             if (level instanceof net.minecraft.server.level.ServerLevel sl) {
                 var storage = com.slimefun.fabric.SlimefunStorage.get(sl.getServer());
                 String posKey = com.slimefun.fabric.electric.Electric.posKey(
@@ -57,10 +60,12 @@ public abstract class SlimefunBlockDropMixin {
                 if (degraded != null) {
                     dropId = degraded;
                 }
+                if (machineState == null) {
+                    machineState = storage.machineStateOrNull(posKey);
+                }
             }
-            ItemStack drop = SlimefunItems.stack(dropId);
-            com.slimefun.fabric.InfinityStorageMechanics.decorateDrop(drop, id,
-                    com.slimefun.fabric.BreakDropCapture.consumeState(level, pos));
+            ItemStack drop = CultivationMechanics.blockDrop(dropId, machineState);
+            com.slimefun.fabric.InfinityStorageMechanics.decorateDrop(drop, id, machineState);
             Block.popResource(level, pos, drop);
         }
         ci.cancel();

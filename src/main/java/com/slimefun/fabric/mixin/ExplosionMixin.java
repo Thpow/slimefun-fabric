@@ -1,18 +1,26 @@
 package com.slimefun.fabric.mixin;
 
+import com.slimefun.fabric.CultivationMechanics;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.Warfare;
 import com.slimefun.fabric.electric.Electric;
 import java.util.Iterator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -35,6 +43,29 @@ public abstract class ExplosionMixin {
     @Final
     private ServerLevel level;
 
+    @Shadow
+    @Final
+    @Mutable
+    private float radius;
+
+    @Shadow
+    @Final
+    @Mutable
+    private boolean fire;
+
+    @Shadow
+    public abstract Entity getDirectSourceEntity();
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void slimefun$configureNuke(ServerLevel level, Entity source, DamageSource damageSource,
+            ExplosionDamageCalculator calculator, Vec3 center, float radius, boolean fire,
+            Explosion.BlockInteraction interaction, CallbackInfo ci) {
+        if (Warfare.isNuke(source)) {
+            this.radius = 100.0f;
+            this.fire = true;
+        }
+    }
+
     @Inject(method = "interactWithBlocks", at = @At("HEAD"))
     private void slimefun$explodeSlimefunBlocks(List<BlockPos> positions, CallbackInfo ci) {
         SlimefunStorage st = null;
@@ -48,6 +79,7 @@ public abstract class ExplosionMixin {
             it.remove();
             // Upstream ConcreteListener: Reinforced Concrete usually survives.
             if ("REINFORCED_CONCRETE".equals(id)
+                    && !Warfare.isNuke(getDirectSourceEntity())
                     && level.getRandom().nextInt(100) > CONCRETE_EXPLODE_CHANCE) {
                 continue;
             }
@@ -61,16 +93,16 @@ public abstract class ExplosionMixin {
                 st = SlimefunStorage.get(level.getServer());
             }
             String dim = level.dimension().identifier().toString();
+            String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
             var def = SlimefunItems.get(id);
             if (def != null) {
-                Block.popResource(level, pos, SlimefunItems.stack(id));
+                Block.popResource(level, pos, CultivationMechanics.blockDrop(id, st.machineStateOrNull(key)));
             }
             // pedestal display item + machine/cargo state contents
             var ped = st.pedestalItem(dim, pos.getX(), pos.getY(), pos.getZ());
             if (!ped.isEmpty()) {
                 Block.popResource(level, pos, ped);
             }
-            String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
             Electric.dropStateItems(level, pos, st.machineState(key));
             Electric.dropStateItems(level, pos, st.machineState("cargo:" + key));
             com.slimefun.fabric.Holograms.clear(level, st.machineState(key));

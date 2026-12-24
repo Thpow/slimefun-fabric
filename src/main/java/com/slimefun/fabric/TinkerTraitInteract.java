@@ -1,21 +1,30 @@
 package com.slimefun.fabric;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Port of upstream InteractionEvents trait handlers (right/left click with a
@@ -23,6 +32,8 @@ import net.minecraft.world.phys.BlockHitResult;
  * charge are shown in item lore. Third-party protection hooks are not ported.
  */
 public final class TinkerTraitInteract {
+
+    static final String RECALL_LOCATION = "Recall Location: ";
 
     private TinkerTraitInteract() {}
 
@@ -57,35 +68,64 @@ public final class TinkerTraitInteract {
 
     static void headTessMat(TinkerTraits.Friend friend) {
         friend.hypercube++;
-        if (friend.hypercube < 2) {
+        if (!"GHOSTLY_ESSENCE".equals(TinkerTools.materialFromVisibleLore(friend.activeStack, 'R'))
+                && friend.hypercube < 2) {
             return;
         }
         var player = friend.player;
         ItemStack stack = friend.activeStack;
-        var data = stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                net.minecraft.world.item.component.CustomData.EMPTY);
         if (player.isShiftKeyDown()) {
-            String serialized = player.getX() + "," + player.getY() + "," + player.getZ();
-            final String value = serialized;
-            stack.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                    net.minecraft.world.item.component.CustomData.EMPTY,
-                    custom -> custom.update(tag -> tag.putString("hypercube_loc", value)));
+            String serialized = player.level().dimension().identifier()
+                    + "," + player.getX() + "," + player.getY() + "," + player.getZ()
+                    + "," + player.getYRot() + "," + player.getXRot();
+            var lines = new ArrayList<>(stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+            lines.removeIf(line -> line.getString().startsWith(RECALL_LOCATION));
+            lines.add(Component.literal(RECALL_LOCATION + serialized).withStyle(net.minecraft.ChatFormatting.GRAY));
+            stack.set(DataComponents.LORE, new ItemLore(lines));
             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Location set!"));
         } else {
             if (TinkerTraits.onCooldown(stack, "hypercube")) {
                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Recall is on cooldown!"));
                 return;
             }
-            String stored = data.copyTag().getString("hypercube_loc").orElse("");
+            String stored = stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                    .map(Component::getString)
+                    .filter(line -> line.startsWith(RECALL_LOCATION))
+                    .map(line -> line.substring(RECALL_LOCATION.length()))
+                    .findFirst().orElse("");
+            if (stored.isEmpty()) {
+                var data = stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                        net.minecraft.world.item.component.CustomData.EMPTY);
+                stored = data.copyTag().getString("hypercube_loc").orElse("");
+            }
             if (stored.isEmpty()) {
                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         "You have not yet set a location to recall to!"));
                 return;
             }
             String[] parts = stored.split(",");
-            player.teleportTo(Double.parseDouble(parts[0]), Double.parseDouble(parts[1]), Double.parseDouble(parts[2]));
-            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Whoosh!"));
-            TinkerTraits.setCooldown(stack, "hypercube", 300000);
+            try {
+                if (parts.length == 3) {
+                    player.teleportTo(Double.parseDouble(parts[0]), Double.parseDouble(parts[1]), Double.parseDouble(parts[2]));
+                } else if (parts.length == 6) {
+                    Identifier dimension = Identifier.tryParse(parts[0]);
+                    ServerLevel destination = dimension == null ? null
+                            : player.level().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, dimension));
+                    if (destination == null || !player.teleportTo(destination,
+                            Double.parseDouble(parts[1]), Double.parseDouble(parts[2]), Double.parseDouble(parts[3]),
+                            Set.of(), Float.parseFloat(parts[4]), Float.parseFloat(parts[5]), true)) {
+                        player.sendSystemMessage(Component.literal("Couldn't teleport! Try again."));
+                        return;
+                    }
+                } else {
+                    player.sendSystemMessage(Component.literal("Couldn't teleport! Try again."));
+                    return;
+                }
+                player.sendSystemMessage(Component.literal("Whoosh!"));
+                TinkerTraits.setCooldown(stack, "hypercube", 300000);
+            } catch (NumberFormatException ignored) {
+                player.sendSystemMessage(Component.literal("Couldn't teleport! Try again."));
+            }
         }
     }
 
@@ -279,30 +319,52 @@ public final class TinkerTraitInteract {
         }
     }
 
-    /** Upstream KingsmanSpam: particle spam around the player for 10 ticks. */
     public static final class KingsmanSpam {
-        private static final List<long[]> ACTIVE = new java.util.ArrayList<>();
-        private static final List<net.minecraft.server.level.ServerPlayer> PLAYERS = new java.util.ArrayList<>();
+        private static final List<Pulses> ACTIVE = new ArrayList<>();
+
+        private record Pulses(net.minecraft.server.level.ServerPlayer player, int nextTick, int remaining) {}
 
         static void start(net.minecraft.server.level.ServerPlayer player) {
-            ACTIVE.add(new long[] {0});
-            PLAYERS.add(player);
+            ACTIVE.add(new Pulses(player, player.level().getServer().getTickCount(), 10));
         }
 
         public static void tick() {
             for (int i = ACTIVE.size() - 1; i >= 0; i--) {
-                var player = PLAYERS.get(i);
-                long ticks = ACTIVE.get(i)[0];
-                ServerLevel level = (ServerLevel) player.level();
-                level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
-                        player.getX(), player.getY() + 1, player.getZ(),
-                        10, 0.5, 0.5, 0.5, 0.1);
-                if (++ticks >= 10) {
+                Pulses pulses = ACTIVE.get(i);
+                var player = pulses.player();
+                if (player.isRemoved() || !player.isAlive()) {
                     ACTIVE.remove(i);
-                    PLAYERS.remove(i);
-                } else {
-                    ACTIVE.get(i)[0] = ticks;
+                    continue;
                 }
+                var level = (ServerLevel) player.level();
+                int now = level.getServer().getTickCount();
+                if (now < pulses.nextTick()) {
+                    continue;
+                }
+                if (pulses.remaining() == 1) {
+                    ACTIVE.remove(i);
+                } else {
+                    ACTIVE.set(i, new Pulses(player, now + 20, pulses.remaining() - 1));
+                }
+                pulse(player, level);
+            }
+        }
+
+        private static void pulse(net.minecraft.server.level.ServerPlayer player, ServerLevel level) {
+            var random = ThreadLocalRandom.current();
+            int[] colors = random.ints(5, 0, 256).toArray();
+            List<LivingEntity> targets = new ArrayList<>();
+            for (int i = 0; i < 5; i++) {
+                var center = player.position().add(
+                        random.nextInt(-5, 6), random.nextInt(-2, 3), random.nextInt(-5, 6));
+                int color = (colors[(5 - i) % 5] << 16) | (colors[(6 - i) % 5] << 8) | colors[(7 - i) % 5];
+                level.sendParticles(new DustParticleOptions(color, 5), center.x, center.y, center.z,
+                        30, 3, 3, 3, 1);
+                targets.addAll(level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(center, 4, 4, 4),
+                        entity -> entity != player && entity.isAlive()));
+            }
+            for (LivingEntity target : targets) {
+                target.hurtServer(level, player.damageSources().playerAttack(player), 2);
             }
         }
     }

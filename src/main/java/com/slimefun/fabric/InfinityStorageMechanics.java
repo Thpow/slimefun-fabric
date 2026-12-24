@@ -97,6 +97,10 @@ public final class InfinityStorageMechanics implements ModInitializer {
             // Deposit
             String storedItemId = state.getString("stored_item").orElse("");
             String heldId = SlimefunItems.idOf(held);
+            if (CultivationMechanics.isSeed(heldId) && CultivationProfile.explicitFromSeed(held) != null) {
+                serverPlayer.sendSystemMessage(Component.literal("Storage units cannot store seeds with genetic profiles."));
+                return InteractionResult.FAIL;
+            }
             String itemKey = heldId != null ? heldId : BuiltInRegistries.ITEM.getKey(held.getItem()).toString();
 
             if (storedItemId.isEmpty()) {

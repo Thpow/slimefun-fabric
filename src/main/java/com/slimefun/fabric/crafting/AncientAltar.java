@@ -168,6 +168,31 @@ public final class AncientAltar {
             return InteractionResult.FAIL;
         }
 
+        ItemStack output = ritualOutput(recipe, catalyst);
+        if (!player.isCreative()) {
+            player.getMainHandItem().shrink(1);
+        }
+        level.playSound(null, altarPos, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 0.7f, 1.4f);
+        RITUALS.add(new Ritual(level.dimension(), altarPos, pedestals, output, 0));
+        return InteractionResult.FAIL;
+    }
+
+    /** A broken spawner for a Bukkit entity enum name, or empty if there is no such entity. */
+    public static ItemStack brokenSpawner(String bukkitEntity) {
+        String mob = bukkitEntity.toLowerCase(java.util.Locale.ROOT);
+        if ("mushroom_cow".equals(mob)) {
+            mob = "mooshroom";
+        }
+        if (EntityLookup.byId(mob) == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack spawner = SlimefunItems.stack("BROKEN_SPAWNER");
+        Consumables.applySpawnerEntity(spawner, "minecraft:" + mob);
+        return spawner;
+    }
+
+    /** The recipe result, carrying over spawner entity types like SF4's AncientAltarListener. */
+    public static ItemStack ritualOutput(SlimefunRecipes.GridRecipe recipe, ItemStack catalyst) {
         ItemStack output = recipe.out().stack();
         String outputId = recipe.out().sfId();
         if (outputId != null && outputId.endsWith("_BROKEN_SPAWNER")
@@ -176,14 +201,10 @@ public final class AncientAltar {
             // but upstream supplies the typed core BrokenSpawner as the
             // recipe output. Infer the Bukkit entity enum baked into the
             // display id, with the one Bukkit/vanilla naming mismatch.
-            String mob = outputId.substring(0, outputId.length() - "_BROKEN_SPAWNER".length())
-                    .toLowerCase(java.util.Locale.ROOT);
-            if ("mushroom_cow".equals(mob)) {
-                mob = "mooshroom";
-            }
-            if (EntityLookup.byId(mob) != null) {
-                output = SlimefunItems.stack("BROKEN_SPAWNER");
-                Consumables.applySpawnerEntity(output, "minecraft:" + mob);
+            ItemStack typed = brokenSpawner(
+                    outputId.substring(0, outputId.length() - "_BROKEN_SPAWNER".length()));
+            if (!typed.isEmpty()) {
+                output = typed;
             }
         }
         if ("REINFORCED_SPAWNER".equals(recipe.out().sfId())
@@ -194,12 +215,7 @@ public final class AncientAltar {
             String entity = Consumables.spawnerEntity(catalyst);
             Consumables.applySpawnerEntity(output, entity != null ? entity : "minecraft:pig");
         }
-        if (!player.isCreative()) {
-            player.getMainHandItem().shrink(1);
-        }
-        level.playSound(null, altarPos, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 0.7f, 1.4f);
-        RITUALS.add(new Ritual(level.dimension(), altarPos, pedestals, output, 0));
-        return InteractionResult.FAIL;
+        return output;
     }
 
     /** Rotational match: the 8 pedestal items may start at any offset of the ring. */

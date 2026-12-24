@@ -3,6 +3,7 @@ package com.slimefun.fabric.mixin;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.TinkerPlacedBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -75,11 +76,15 @@ public abstract class DispenserPlacerMixin {
             if (placed == null) {
                 continue;
             }
-            level.setBlock(target, placed, 3);
+            if (!level.setBlock(target, placed, 3)) {
+                return;
+            }
+            TinkerPlacedBlocks.mark(level, target);
             if (itemSfId != null) {
                 String dim = level.dimension().identifier().toString();
                 SlimefunStorage.get(level.getServer())
                         .putBlock(dim, target.getX(), target.getY(), target.getZ(), itemSfId);
+                com.slimefun.fabric.CultivationMechanics.onSeedPlaced(level, target, itemSfId, stack);
             }
             stack.shrink(1);
             dispenser.setChanged();

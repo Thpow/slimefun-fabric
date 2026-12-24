@@ -144,11 +144,10 @@ public final class ComputerGui {
             case "guide" -> 6;
             default -> 0;
         };
-        // -8px to window edge, glyph (176px wide), then back -160px so the
-        // machine name lands in the title bar at the vanilla position
-        String seq = "\uf803" + (char) glyph + "\uf806\uf805";
+        // Start at the window edge, then move back 169px after the 177px bitmap advance.
+        String seq = "\uf803" + (char) glyph + "\uf807\uf805\uf803\uf800";
         return Component.empty()
-                .append(Component.literal(seq).setStyle(font))
+                .append(Component.literal(seq).setStyle(font.withColor(0xFFFFFF)))
                 .append(Component.literal(name).setStyle(
                         net.minecraft.network.chat.Style.EMPTY.withColor(0xC8D8E8)));
     }
