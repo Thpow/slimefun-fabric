@@ -55,6 +55,16 @@ public final class Electric {
 
     public record MachineCfg(int capacity, int energy, int speed, String cls) {}
 
+    /** Advanced Charging Bench capacity and draw scale with its upgrade tier. */
+    static MachineCfg configAt(SlimefunStorage storage, String pos, String id) {
+        MachineCfg cfg = MACHINES.get(id);
+        if (cfg == null || !"ADVANCED_CHARGING_BENCH".equals(id)) {
+            return cfg;
+        }
+        int scale = 1 + FluffyElectric.chargingTier(storage.machineState(pos));
+        return new MachineCfg(cfg.capacity() * scale, cfg.energy() * scale, cfg.speed(), cfg.cls());
+    }
+
     /** Kinds the runtime actually generates power for — anything else in data is a
      *  dead generator (silent inactivity bug class). Fuel-based kinds generate by
      *  burning their CLASS_FUELS entries; the rest are explicitly handled. */
@@ -384,6 +394,9 @@ public final class Electric {
                 return net.minecraft.world.InteractionResult.PASS;
             }
             String id = com.slimefun.fabric.SlimefunBlocks.idAt(level, hit.getBlockPos());
+            if (FluffyElectric.selectKey(player, level, hit.getBlockPos(), id, hand)) {
+                return net.minecraft.world.InteractionResult.FAIL;
+            }
             // CT_ROCKET_LAUNCHER is a machine for energy accounting, but its click
             // interaction is the rocket-launch countdown in ClayTechRockets — opening
             // the generic machine menu here would swallow the click (returns FAIL,
@@ -403,6 +416,8 @@ public final class Electric {
                 } else if (id.equals("UU_CRAFTER")) {
                     com.slimefun.fabric.LitexUUCrafter.open(
                             (net.minecraft.server.level.ServerPlayer) player, level, hit.getBlockPos());
+                } else if (FluffyElectric.owns(id)) {
+                    FluffyElectric.open((net.minecraft.server.level.ServerPlayer) player, key, id);
                 } else if (!SupremeMobTechMenu.openForMachine(player, key, id, title)) {
                     MachineMenu.open(player, key, title);
                 }
@@ -612,7 +627,7 @@ public final class Electric {
                 net.consumers().remove(pos);
                 continue;
             }
-            MachineCfg cfg = MACHINES.get(registered);
+            MachineCfg cfg = configAt(storage, pos, registered);
             int charge = storage.charge(pos);
             int space = Math.max(0, cfg.capacity() - charge);
             demand = Math.min(Integer.MAX_VALUE, demand + space);

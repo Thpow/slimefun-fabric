@@ -1,7 +1,7 @@
 {
   "id": "fluffymachines",
   "name": "FluffyMachines",
-  "description": "Warp pads, seven barrels with persistent 45-slot menus and cargo-accessible buffers, crank generator, foundry, ender chest nodes and watering can. Helicopter Hat prevents falls and refreshes short Levitation V while sneaking to avoid lingering flight. Alternate Elevator: step on plates to travel, owner right-click to rename; vanilla chest icons and plain chat instead of colored titles. Area tools: Scythe, Upgraded Lumber Axe and both Upgraded Explosive tools use Fabric break protection instead of Bukkit plugin events. Paxel uses the vanilla tool component for mining and drops without swapping its visible base item. Fireproof Rune uses vanilla item damage resistance and visible lore. Cargo Manipulator copies, applies and clears node settings and filters; uses Fabric block interaction permissions instead of Bukkit protection hooks. Portable Chargers use a vanilla chest menu, transferring charge once per second. Generic electric approximations for crafters, sprinkler and disenchanter. Remaining: specialty machines. Backpack Loader/Unloader follow upstream slots and 16 J per stack, but also accept hoppers and wait while the backpack is open. Auto-crafter family wired into the autocrafter engine: crafting table (vanilla recipes), enhanced crafting table, magic workbench, armor forge, table saw \u2014 sneak-click selects recipe from hand, crafts once per tick from inventory below.",
+  "description": "Warp pads, seven barrels with persistent 45-slot menus and cargo-accessible buffers, crank generator, foundry, ender chest nodes and watering can. Helicopter Hat prevents falls and refreshes short Levitation V while sneaking to avoid lingering flight. Alternate Elevator: step on plates to travel, owner right-click to rename; vanilla chest icons and plain chat instead of colored titles. Area tools: Scythe, Upgraded Lumber Axe and both Upgraded Explosive tools use Fabric break protection instead of Bukkit plugin events. Paxel uses the vanilla tool component for mining and drops without swapping its visible base item. Fireproof Rune uses vanilla item damage resistance and visible lore. Cargo Manipulator copies, applies and clears node settings and filters; uses Fabric block interaction permissions instead of Bukkit protection hooks. Portable Chargers use a vanilla chest menu, transferring charge once per second. The Foundry has the upstream menu with cargo and hopper access; its counters refresh on open or click. Auto Crafting Table, Enhanced Crafting Table, Magic Workbench, Armor Forge, Table Saw, Ancient Altar, Smart Factory, Advanced Auto Disenchanter, Water Sprinkler and Advanced Charging Bench with upgrade cards follow upstream recipes, slots, timing and energy. Deviation: they also accept hoppers, using the same slot routing as cargo. The dust machines use the shared two-input electric layout and timing. Backpack Loader/Unloader follow upstream slots and 16 J per stack, but also accept hoppers and wait while the backpack is open.",
   "fluffymachines_mechanics": {
     "warp_pad_max_distance": 100,
     "crank_energy": 16,
@@ -4407,50 +4407,51 @@
         "capacity": 384,
         "energy": 128,
         "speed": 1,
-        "class": "VanillaAutoCrafter"
+        "class": "FluffyAutoCrafter"
       },
       "AUTO_ENHANCED_CRAFTING_TABLE": {
         "capacity": 384,
         "energy": 128,
         "speed": 1,
-        "class": "EnhancedAutoCrafter"
+        "class": "FluffyAutoCrafter"
       },
       "AUTO_MAGIC_WORKBENCH": {
         "capacity": 384,
         "energy": 128,
         "speed": 1,
-        "class": "EnhancedAutoCrafter"
+        "class": "FluffyAutoCrafter"
       },
       "AUTO_ARMOR_FORGE": {
         "capacity": 384,
         "energy": 128,
         "speed": 1,
-        "class": "ArmorAutoCrafter"
+        "class": "FluffyAutoCrafter"
       },
       "AUTO_TABLE_SAW": {
         "capacity": 384,
         "energy": 128,
         "speed": 1,
-        "class": "EnhancedAutoCrafter"
+        "class": "FluffyTableSaw"
       },
       "WATER_SPRINKLER": {
         "capacity": 128,
         "energy": 16,
         "speed": 1,
-        "class": "CropGrowthAccelerator"
+        "class": "FluffySprinkler"
       },
       "ADVANCED_AUTO_DISENCHANTER": {
         "capacity": 4096,
         "energy": 1024,
         "speed": 1,
-        "class": "AutoDisenchanter"
+        "class": "FluffyDisenchanter"
       },
       "ADVANCED_CHARGING_BENCH": {
         "capacity": 128,
         "energy": 10,
         "speed": 1,
-        "class": "ChargingBench"
+        "class": "FluffyChargingBench"
       },
+      "ELECTRIC_DUST_RECYCLER": {"capacity": 96, "energy": 32, "speed": 1, "class": "ElectricDustRecycler"},
       "ELECTRIC_DUST_FABRICATOR": {
         "capacity": 768,
         "energy": 256,

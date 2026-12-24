@@ -1,6 +1,7 @@
 package com.slimefun.fabric.electric;
 
 import com.slimefun.fabric.Addons;
+import com.slimefun.fabric.CultivationMechanics;
 import com.slimefun.fabric.GalactifunMechanics;
 import com.slimefun.fabric.GalactifunSpace;
 import com.slimefun.fabric.SlimefunItems;
@@ -124,8 +125,12 @@ public final class MachineSpecials {
             case "AnimalGrowthAccelerator" -> animalGrowth(level, pos, state);
             case "AutoBreeder" -> autoBreed(level, pos, state);
             case "KitchenPowered" -> kitchenPowered(state, id);
-            case "AutoAncientAltar" -> autoAncientAltar(state);
-            case "SmartFactory" -> smartFactory(state);
+            case "AutoAncientAltar", "SmartFactory", "FluffyAutoCrafter", "FluffyTableSaw",
+                    "FluffyDisenchanter", "FluffySprinkler" ->
+                    FluffyElectric.tick(storage, level, pos, id, state);
+            case "FluffyChargingBench" -> FluffyElectric.chargingBench(storage, state);
+            case "ElectricDustRecycler" -> hasInput(state, MachineSpecials::isRecyclableDust)
+                    && runUpstreamTimed(state, 1, cfg.speed(), () -> recycleDust(state));
             case "KitchenCrafting" -> kitchenCraft(state, id);
             case "AutoBrewer" -> runUpstreamTimed(state, 30, cfg.speed(), () -> brew(level, state));
             // ClayTech cobblestone generator: no input, continuous cobblestone
@@ -519,13 +524,12 @@ public final class MachineSpecials {
             "HARDENED_METAL_INGOT", "REINFORCED_ALLOY_INGOT", "FERROSILICON", "ELECTRO_MAGNET",
             "ELECTRIC_MOTOR", "HEATING_COIL", "SYNTHETIC_EMERALD", "GOLD_4K", "GOLD_6K", "GOLD_8K",
             "GOLD_10K", "GOLD_12K", "GOLD_14K", "GOLD_16K", "GOLD_18K", "GOLD_20K", "GOLD_22K", "GOLD_24K");
-    private static final int SMART_FACTORY_TICKS = 10; // upstream PROCESS_TIME_TICKS
     private static java.util.Map<String, java.util.List<java.util.Map<String, Integer>>> smartRecipes;
 
     /** Recipe keys are "sf:ID" or "mc:MATERIAL". Reduction follows upstream exactly:
      *  recursively decompose ingredient recipes until hitting dusts or vanilla items;
      *  iron ingot becomes iron dust, quartz block 4 quartz, redstone block 9 redstone. */
-    private static java.util.Map<String, java.util.List<java.util.Map<String, Integer>>> smartRecipes() {
+    public static java.util.Map<String, java.util.List<java.util.Map<String, Integer>>> smartRecipes() {
         if (smartRecipes != null) {
             return smartRecipes;
         }
@@ -553,6 +557,11 @@ public final class MachineSpecials {
 
     private static void reduceInto(String sfId, int amount, java.util.Map<String, Integer> out,
             java.util.Set<String> visiting) {
+        // upstream SmartFactory.reduceRecipe: a copper wire costs one copper dust
+        if (sfId.equals("COPPER_WIRE")) {
+            out.merge("sf:COPPER_DUST", amount, Integer::sum);
+            return;
+        }
         if (!visiting.add(sfId)) {
             out.merge("sf:" + sfId, amount, Integer::sum);
             return;
@@ -592,85 +601,7 @@ public final class MachineSpecials {
         visiting.remove(sfId);
     }
 
-    /** Upstream SmartFactory tick: 10 ticks per craft; misc inputs keep 1 template
-     *  item per slot, coal is fully consumed; recipe id stored in state["recipe"]. */
-    private static boolean smartFactory(CompoundTag state) {
-        String target = state.getStringOr("recipe", "");
-        if (target.isEmpty() || !SMART_FACTORY_ITEMS.contains(target)) {
-            return false;
-        }
-        ItemStack result = com.slimefun.fabric.SlimefunItems.stack(target);
-        if (result.isEmpty() || !canFit(state, result)) {
-            return false;
-        }
-        int progress = state.getIntOr("progress", 0);
-        ListTag inv = state.getListOrEmpty("in");
-        // build slot list of decoded inputs once
-        java.util.List<ItemStack> slots = new java.util.ArrayList<>();
-        for (int i = 0; i < inv.size(); i++) {
-            slots.add(Electric.decodeStack(inv.getCompoundOrEmpty(i)));
-        }
-        // match any variation
-        java.util.Map<Integer, Integer> consumption = null;
-        outer:
-        for (var variation : smartRecipes().get(target)) {
-            java.util.Map<Integer, Integer> consume = new java.util.HashMap<>();
-            boolean[] used = new boolean[slots.size()];
-            for (var e : variation.entrySet()) {
-                boolean found = false;
-                for (int i = 0; i < slots.size(); i++) {
-                    if (used[i]) {
-                        continue;
-                    }
-                    ItemStack st = slots.get(i);
-                    if (st.isEmpty()) {
-                        continue;
-                    }
-                    if (!smartMatches(e.getKey(), st)) {
-                        continue;
-                    }
-                    // upstream: misc slots must keep 1 template item; coal is exempt
-                    boolean coal = st.is(Items.COAL) || st.is(Items.CHARCOAL);
-                    int need = e.getValue();
-                    int available = st.getCount() - (coal ? 0 : 1);
-                    if (available < need) {
-                        continue;
-                    }
-                    consume.put(i, need);
-                    used[i] = true;
-                    found = true;
-                    break;
-                }
-                if (!found) {
-                    consumption = null;
-                    continue outer;
-                }
-            }
-            consumption = consume;
-            break;
-        }
-        if (consumption == null) {
-            if (progress != 0) {
-                state.putInt("progress", 0);
-            }
-            return false;
-        }
-        if (progress + 1 < SMART_FACTORY_TICKS) {
-            state.putInt("progress", progress + 1);
-            return true; // consumes energy while processing (upstream)
-        }
-        // final tick: consume and produce
-        for (var e : consumption.entrySet()) {
-            ItemStack st = slots.get(e.getKey());
-            st.shrink(e.getValue());
-            write(inv, e.getKey(), st, state, "in");
-        }
-        state.putInt("progress", 0);
-        give(state, result);
-        return true;
-    }
-
-    private static boolean smartMatches(String key, ItemStack st) {
+    static boolean smartMatches(String key, ItemStack st) {
         if (key.startsWith("sf:")) {
             return key.substring(3).equals(com.slimefun.fabric.SlimefunItems.idOf(st));
         }
@@ -690,48 +621,6 @@ public final class MachineSpecials {
             return net.minecraft.world.InteractionResult.SUCCESS;
         }
         return net.minecraft.world.InteractionResult.PASS;
-    }
-
-    /** FluffyMachines AutoAncientAltar (upstream): 9 inputs — slots 0-7 are the
-     *  pedestal ring in order, slot 8 the catalyst; matches ANCIENT_ALTAR recipes
-     *  rotationally like the ritual. Upstream refuses to eat the last item of a
-     *  stackable input in continuous mode (no craft-once GUI in the port). */
-    private static boolean autoAncientAltar(CompoundTag state) {
-        ListTag inv = state.getListOrEmpty("in");
-        if (inv.size() < 9) {
-            return false;
-        }
-        java.util.List<ItemStack> ring = new java.util.ArrayList<>();
-        for (int i = 0; i < 8; i++) {
-            ItemStack st = Electric.decodeStack(inv.getCompoundOrEmpty(i));
-            if (st.isEmpty()) {
-                return false;
-            }
-            if (st.getCount() == 1 && st.getMaxStackSize() != 1) {
-                return false;
-            }
-            ring.add(st.copyWithCount(1));
-        }
-        ItemStack catalyst = Electric.decodeStack(inv.getCompoundOrEmpty(8));
-        if (catalyst.isEmpty()) {
-            return false;
-        }
-        var recipe = com.slimefun.fabric.crafting.AncientAltar.matchAltar(
-                catalyst.copyWithCount(1), ring);
-        if (recipe == null) {
-            return false;
-        }
-        ItemStack result = recipe.out().stack();
-        if (result.isEmpty() || !canFit(state, result)) {
-            return false;
-        }
-        for (int i = 0; i < 9; i++) {
-            ItemStack st = Electric.decodeStack(inv.getCompoundOrEmpty(i));
-            st.shrink(1);
-            write(inv, i, st, state, "in");
-        }
-        give(state, result);
-        return true;
     }
 
     private static boolean expCollector(ServerLevel level, String pos, CompoundTag state) {
@@ -1439,7 +1328,7 @@ public final class MachineSpecials {
     }
 
     /** SF4 isDisenchantable: not a book, slimefun items must allow disenchanting. */
-    private static boolean disenchantable(ItemStack item) {
+    static boolean disenchantable(ItemStack item) {
         return !item.is(Items.BOOK)
                 && !item.is(Items.ENCHANTED_BOOK)
                 && !"STAFF_ELEMENTAL_FIRE".equals(
@@ -2131,23 +2020,21 @@ public final class MachineSpecials {
      *  consumed); each tick with sufficient charge, rolls the plant's growth rate
      *  and on success produces one rolled harvest drop. */
     private static boolean gardenCloche(ServerLevel level, CompoundTag state) {
-        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
-        for (int i = 0; i < inv.size(); i++) {
-            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
-            String sfId = com.slimefun.fabric.SlimefunItems.idOf(stack);
-            if (sfId == null) {
+        ListTag in = state.getListOrEmpty("in");
+        for (int i = 0; i < in.size(); i++) {
+            ItemStack seed = Electric.decodeStack(in.getCompoundOrEmpty(i));
+            if (!CultivationMechanics.isHarvestableSeed(seed)) {
                 continue;
             }
-            double rate = com.slimefun.fabric.CultivationMechanics.plantGrowthRate(sfId);
-            if (rate <= 0) {
-                continue;
+            List<ItemStack> produce = CultivationMechanics.rollClocheProduce(seed, level.getRandom());
+            if (produce.isEmpty()) {
+                return false;
             }
-            if (level.getRandom().nextDouble() >= rate) {
-                return true;
-            }
-            ItemStack produce = com.slimefun.fabric.CultivationMechanics.rollPlantProduce(sfId, level.getRandom());
-            if (produce != null) {
-                give(state, produce);
+            for (ItemStack stack : produce) {
+                give(state, stack);
+                if (GIVE_FAILED.get()) {
+                    return false;
+                }
             }
             return true;
         }
@@ -2581,5 +2468,16 @@ public final class MachineSpecials {
         String dust = WASHER_DUSTS[java.util.concurrent.ThreadLocalRandom.current().nextInt(WASHER_DUSTS.length)];
         give(state, SlimefunItems.get(dust) != null ? SlimefunItems.stack(dust) : new ItemStack(Items.FLINT));
         return true;
+    }
+
+    private static boolean isRecyclableDust(ItemStack stack) {
+        String id = SlimefunItems.idOf(stack);
+        return id != null && stack.getCount() >= 8 && java.util.Arrays.asList(WASHER_DUSTS).contains(id);
+    }
+
+    private static void recycleDust(CompoundTag state) {
+        if (!take(state, MachineSpecials::isRecyclableDust, 8).isEmpty()) {
+            give(state, SlimefunItems.stack("SIFTED_ORE"));
+        }
     }
 }

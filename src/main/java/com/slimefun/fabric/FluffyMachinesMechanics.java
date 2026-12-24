@@ -361,6 +361,13 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 || !(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.PASS;
         }
+        if ("ACB_UPGRADE_CARD".equals(SlimefunItems.idOf(serverPlayer.getItemInHand(hand)))) {
+            if (hand == InteractionHand.MAIN_HAND && usable(serverPlayer, "ACB_UPGRADE_CARD")) {
+                com.slimefun.fabric.electric.FluffyElectric.upgradeChargingBench(
+                        serverPlayer, hit.getBlockPos(), serverPlayer.getItemInHand(hand));
+            }
+            return InteractionResult.FAIL;
+        }
         if (FluffyMachinesPortableCharger.open(serverPlayer, hand)
                 || (hand == InteractionHand.MAIN_HAND
                         && FluffyMachinesCargoManipulator.use(serverPlayer, serverLevel, hit.getBlockPos(), false))) {
@@ -501,7 +508,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             ServerPlayer serverPlayer, net.minecraft.world.level.Level level, BlockPos pad) {
         var held = serverPlayer.getMainHandItem();
         if (!"WARP_PAD_CONFIGURATOR".equals(SlimefunItems.idOf(held))) {
-            return InteractionResult.PASS;
+            serverPlayer.sendSystemMessage(Component.literal(
+                    "Configure this Warp Pad using a Warp Pad Configurator"));
+            return InteractionResult.FAIL;
         }
 
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
@@ -513,6 +522,7 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             writeDestination(held, dimension, pad);
             padState.putString("warp_pad_type", "destination");
             storage.touchMachines();
+            updateWarpPadHologram((ServerLevel) level, padKey);
             serverPlayer.sendSystemMessage(Component.literal(
                     "Warp Pad set as destination and saved to this configurator."));
             return InteractionResult.FAIL;
@@ -539,9 +549,23 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         padState.putInt("warp_pad_y", destinationPos.getY());
         padState.putInt("warp_pad_z", destinationPos.getZ());
         storage.touchMachines();
+        updateWarpPadHologram((ServerLevel) level, padKey);
         serverPlayer.sendSystemMessage(Component.literal(
                 "Warp Pad set as origin and linked to the configurator's destination."));
         return InteractionResult.FAIL;
+    }
+
+    private static void updateWarpPadHologram(ServerLevel level, String key) {
+        String type = SlimefunStorage.get(level.getServer()).machineState(key)
+                .getStringOr("warp_pad_type", "");
+        Component text = switch (type) {
+            case "destination" -> Component.literal("Destination");
+            case "origin" -> Component.literal("Origin");
+            default -> Component.literal("X");
+        };
+        Holograms.setText(level, Electric.blockPos(key), key, text.copy().withStyle(
+                type.isEmpty() ? net.minecraft.ChatFormatting.DARK_RED : net.minecraft.ChatFormatting.GREEN,
+                net.minecraft.ChatFormatting.BOLD));
     }
 
     private record Destination(String dimension, BlockPos pos) {}
@@ -1274,54 +1298,111 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             return InteractionResult.FAIL;
         }
 
+        openFoundry(player, key);
+        return InteractionResult.FAIL;
+    }
+
+    private static void openFoundry(ServerPlayer player, String key) {
+        CompoundTag state = SlimefunStorage.get(player.level().getServer()).machineState(key);
+        int stored = state.getIntOr("foundry_stored", 0);
+        String type = state.getStringOr("foundry_type", "");
+        Map<Integer, ItemStack> icons = new HashMap<>();
+        for (int slot = 0; slot < 27; slot++) {
+            var pane = slot % 9 < 3 ? Items.STAINED_GLASS_PANE.cyan()
+                    : slot % 9 < 6 ? Items.STAINED_GLASS_PANE.orange() : Items.STAINED_GLASS_PANE.red();
+            icons.put(slot, foundryIcon(pane, " "));
+        }
+        icons.remove(10);
+        icons.remove(13);
+        icons.remove(16);
+        icons.put(1, foundryIcon(Items.CHEST,
+                "Melted Dust: " + stored + " (" + String.format(java.util.Locale.ROOT, "%.1f",
+                        stored * 100.0 / foundryMaxStorage) + "%)",
+                "Type: " + (type.isEmpty() ? "None" : type), "Stacks: " + stored / 64.0));
+        icons.put(4, foundryIcon(Items.GUNPOWDER, "Dust Available: " + stored,
+                "> Left Click here to retrieve 1", "> Right Click here to retrieve 64"));
+        icons.put(7, foundryIcon(Items.IRON_INGOT, "Ingots Available: " + stored,
+                "> Left Click here to retrieve 1", "> Right Click here to retrieve 64"));
+        com.slimefun.fabric.electric.MachineMenu.open(player, key, "Foundry", icons,
+                (slot, button, clickType, sp, k) -> {
+                    if (slot != 4 && slot != 7) {
+                        return false;
+                    }
+                    retrieveFromFoundry(sp, k, slot == 7, button == 1 ? 64 : 1);
+                    openFoundry(sp, k);
+                    return true;
+                });
+    }
+
+    private static ItemStack foundryIcon(net.minecraft.world.item.Item item, String name, String... lore) {
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        stack.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(
+                java.util.Arrays.stream(lore).<Component>map(Component::literal).toList()));
+        return stack;
+    }
+
+    /** Moves up to {@code amount} stored units into the dust or ingot output slot. */
+    private static void retrieveFromFoundry(ServerPlayer player, String key, boolean ingot, int amount) {
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        CompoundTag state = storage.machineState(key);
+        int stored = state.getIntOr("foundry_stored", 0);
+        String type = state.getStringOr("foundry_type", "");
+        if (stored <= 0 || type.isEmpty()) {
+            return;
+        }
+        ItemStack out = ingot ? foundryIngot(type, 1) : foundryDust(type, 1);
+        if (out.isEmpty()) {
+            return;
+        }
+        var list = state.getListOrEmpty("out");
+        int slot = ingot ? 1 : 0;
+        ItemStack current = slot < list.size()
+                ? Electric.decodeStack(list.getCompoundOrEmpty(slot)) : ItemStack.EMPTY;
+        if (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, out)) {
+            return;
+        }
+        int move = Math.min(Math.min(amount, stored), out.getMaxStackSize() - current.getCount());
+        if (move <= 0) {
+            return;
+        }
+        out.setCount(current.getCount() + move);
+        Electric.writeSlot(list, slot, out);
+        state.put("out", list);
+        setFoundryStored(state, stored - move);
+        storage.touchMachines();
+        updateFoundryDisplay(player.level(), com.slimefun.fabric.electric.Electric.blockPos(key), key, state);
+    }
+
+    private static void setFoundryStored(CompoundTag state, int stored) {
+        state.putInt("foundry_stored", stored);
+        if (stored <= 0) {
+            state.remove("foundry_type");
+        }
+    }
+
+    /** Upstream SuperheatedFurnace.tick: melts the whole input stack of a matching type. */
+    public static void tickFoundry(ServerLevel level, String key) {
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        CompoundTag state = storage.machineState(key);
+        var list = state.getListOrEmpty("in");
+        if (list.isEmpty()) {
+            return;
+        }
+        ItemStack input = Electric.decodeStack(list.getCompoundOrEmpty(0));
+        String melt = meltType(input);
         String type = state.getStringOr("foundry_type", "");
         int stored = state.getIntOr("foundry_stored", 0);
-
-        String melt = meltType(held);
-        if (melt != null) {
-            if (!type.isEmpty() && !type.equals(melt)) {
-                player.sendSystemMessage(Component.literal(
-                        "This foundry already holds " + type + " dust."));
-                return InteractionResult.FAIL;
-            }
-            if (stored + held.getCount() >= foundryMaxStorage) {
-                player.sendSystemMessage(Component.literal("This foundry is full."));
-                return InteractionResult.FAIL;
-            }
-            stored += held.getCount();
-            state.putString("foundry_type", melt);
-            state.putInt("foundry_stored", stored);
-            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            storage.touchMachines();
-            updateFoundryDisplay(level, pos, key, state);
-            player.sendSystemMessage(Component.literal("Melted " + held.getCount() + " "
-                    + melt + " (" + stored + "/" + foundryMaxStorage + ")"));
-            return InteractionResult.FAIL;
+        if (melt == null || !type.isEmpty() && !type.equals(melt)
+                || stored + input.getCount() >= foundryMaxStorage) {
+            return;
         }
-
-        if (held.isEmpty()) {
-            if (stored <= 0 || type.isEmpty()) {
-                player.sendSystemMessage(Component.literal("This foundry is empty."));
-                return InteractionResult.FAIL;
-            }
-            // Sneak-click: ingot form; normal click: dust (upstream's two indicators).
-            ItemStack out = player.isShiftKeyDown()
-                    ? foundryIngot(type, Math.min(64, stored))
-                    : foundryDust(type, Math.min(64, stored));
-            if (out.isEmpty()) {
-                return InteractionResult.FAIL;
-            }
-            stored -= out.getCount();
-            state.putInt("foundry_stored", stored);
-            if (stored <= 0) {
-                state.remove("foundry_type");
-            }
-            storage.touchMachines();
-            giveOrDrop(player, out);
-            updateFoundryDisplay(level, pos, key, state);
-            return InteractionResult.FAIL;
-        }
-        return InteractionResult.FAIL;
+        state.putString("foundry_type", melt);
+        state.putInt("foundry_stored", stored + input.getCount());
+        Electric.writeSlot(list, 0, ItemStack.EMPTY);
+        state.put("in", list);
+        storage.touchMachines();
+        updateFoundryDisplay(level, com.slimefun.fabric.electric.Electric.blockPos(key), key, state);
     }
 
     /** Upstream SuperheatedFurnace.tick input whitelist. */
@@ -1824,6 +1905,19 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         FluffyMachinesFireproofRune.tick(server);
         if (tick % Electric.TICK_INTERVAL == 0) {
             drainCrankCores(server);
+            for (String key : SlimefunStorage.get(server).keysWithId("SUPERHEATED_FURNACE")) {
+                ServerLevel level = levelFor(server, key);
+                if (level != null && com.slimefun.fabric.ChunkGate.isLoaded(server, key)) {
+                    tickFoundry(level, key);
+                }
+            }
+            for (String key : SlimefunStorage.get(server).keysWithId("WARP_PAD")) {
+                ServerLevel level = levelFor(server, key);
+                if (level != null && com.slimefun.fabric.ChunkGate.isLoaded(server, key)
+                        && !SlimefunStorage.get(server).machineState(key).contains("hologram")) {
+                    updateWarpPadHologram(level, key);
+                }
+            }
             tickEnderNodes(server);
             tickBarrels(server);
         }
@@ -1886,6 +1980,12 @@ public final class FluffyMachinesMechanics implements ModInitializer {
 
         player.teleportTo(level, destination.getX() + 0.5, destination.getY() + 1.0,
                 destination.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
+        level.playSound(null, destination.above(),
+                net.minecraft.sounds.SoundEvents.CHORUS_FRUIT_TELEPORT,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 0.5f);
+        level.sendParticles(net.minecraft.core.particles.PowerParticleOption.create(
+                        net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH, 1.0f),
+                player.getX(), player.getY(), player.getZ(), 10, 0, 0, 0, 0);
     }
 
     private static String posKey(net.minecraft.world.level.Level level, BlockPos pos) {
