@@ -281,9 +281,10 @@ public final class RelicDrops implements SlimefunAddon {
         return new Settings(
                 section.get("drop-chance").getAsDouble(),
                 section.get("piglin-reward-amount").getAsInt(),
-                strings(section, "drops-on-material", String::toLowerCase),
-                strings(section, "drops-on-mob", String::toLowerCase),
-                strings(section, "piglin-barter-rewards", String::toUpperCase).stream()
+                strings(section, "drops-on-material"),
+                strings(section, "drops-on-mob"),
+                strings(section, "piglin-barter-rewards").stream()
+                        .map(id -> id.toUpperCase(Locale.ROOT))
                         .filter(id -> {
                             boolean known = !rewardStack(id, 1).isEmpty();
                             if (!known) {
@@ -294,11 +295,12 @@ public final class RelicDrops implements SlimefunAddon {
                         .toList());
     }
 
-    private static List<String> strings(JsonObject section, String key,
-            java.util.function.BiFunction<String, Locale, String> normalize) {
+    /** Lower-cased ids without the default namespace, matching registry paths. */
+    private static List<String> strings(JsonObject section, String key) {
         List<String> out = new ArrayList<>();
         for (JsonElement element : section.getAsJsonArray(key)) {
-            out.add(normalize.apply(element.getAsString(), Locale.ROOT));
+            String id = element.getAsString().toLowerCase(Locale.ROOT);
+            out.add(id.startsWith("minecraft:") ? id.substring("minecraft:".length()) : id);
         }
         return out;
     }
@@ -570,8 +572,8 @@ public final class RelicDrops implements SlimefunAddon {
         } catch (IllegalArgumentException unknown) {
             // not a slimefun id — try vanilla below
         }
-        Item vanilla = BuiltInRegistries.ITEM.getValue(
-                Identifier.withDefaultNamespace(id.toLowerCase(java.util.Locale.ROOT)));
+        Identifier key = Identifier.tryParse(id.toLowerCase(java.util.Locale.ROOT));
+        Item vanilla = key == null ? null : BuiltInRegistries.ITEM.getValue(key);
         if (vanilla != null && vanilla != net.minecraft.world.item.Items.AIR) {
             return new ItemStack(vanilla, amount);
         }

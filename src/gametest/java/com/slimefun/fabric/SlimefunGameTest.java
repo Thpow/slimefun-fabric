@@ -10343,4 +10343,30 @@ public final class SlimefunGameTest {
             helper.succeed();
         });
     }
+
+    /** RelicsOfCthonia settings: minecraft:-prefixed sources and rewards behave like bare ids. */
+    @GameTest(maxTicks = 40)
+    public void relicSettingsAcceptNamespacedIds(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        var piglin = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.PIGLIN, new BlockPos(2, 1, 2));
+        String id = "COMMON_RELIC_CTHONIAN_PEARL";
+        ItemStack relic = SlimefunItems.stack(id);
+        withRelicSettings(level, id, section -> {
+            section.addProperty("drop-chance", 100);
+            section.add("drops-on-material", relicList("minecraft:netherrack"));
+            section.add("drops-on-mob", relicList("Minecraft:PIGLIN"));
+            section.add("piglin-barter-rewards", relicList("minecraft:gold_ingot"));
+        }, () -> {
+            helper.assertTrue(com.slimefun.fabric.addons.RelicDrops
+                    .rollMiningDrop(level, abs, Blocks.NETHERRACK) == 1, "namespaced block must match");
+            helper.assertTrue(com.slimefun.fabric.addons.RelicDrops
+                    .rollMobDrop(level, piglin) == 1, "namespaced mob must match");
+            com.slimefun.fabric.addons.RelicDrops.startTrade(level, piglin, relic, id);
+            helper.assertTrue(relic.isEmpty(), "namespaced reward must resolve and start the trade");
+        });
+        piglin.discard();
+        helper.succeed();
+    }
 }
