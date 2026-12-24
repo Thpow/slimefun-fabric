@@ -20,8 +20,11 @@ import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.MachineContainer;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -29,6 +32,7 @@ import java.util.Random;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.CommandSource;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
@@ -42,6 +46,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.util.Mth;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -64,9 +69,11 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.network.Connection;
@@ -100,6 +107,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
@@ -6837,6 +6845,72 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
+    public void coloredEnderChestIndicatorsRefreshAndCleanUp(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dimension = level.dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos neighbor = pos.east();
+        Direction facing = Direction.EAST;
+        var state = Blocks.ENDER_CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        for (BlockPos chest : List.of(pos, neighbor)) {
+            level.setBlock(chest, state, 3);
+            storage.putBlock(dimension, chest.getX(), chest.getY(), chest.getZ(),
+                    "COLORED_ENDER_CHEST_SMALL_0_11_14");
+        }
+        player.setPos(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 2.5);
+        var ordinaryStand = new ArmorStand(EntityTypes.ARMOR_STAND, level);
+        ordinaryStand.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        level.addFreshEntity(ordinaryStand);
+
+        Consumer<BlockPos> open = chest -> UseBlockCallback.EVENT.invoker().interact(
+                player, level, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(chest), facing, chest, false));
+        var area = new AABB(pos).inflate(0.25);
+        Supplier<List<ArmorStand>> indicators = () -> level.getEntitiesOfClass(ArmorStand.class, area,
+                ArmorStand::isMarker).stream().sorted(Comparator.comparingDouble((ArmorStand stand) -> stand.getZ())
+                        .reversed()).toList();
+        helper.assertTrue(indicators.get().isEmpty(), "no indicator entities before the first open");
+        open.accept(neighbor);
+        open.accept(pos);
+        var original = indicators.get();
+        helper.assertTrue(original.size() == 3, "opening should spawn three marker armor stands");
+        helper.assertTrue(original.stream().allMatch(stand -> stand.isInvisible() && stand.isSmall()
+                        && stand.isSilent() && stand.isNoGravity() && stand.showArms() && !stand.showBasePlate()
+                        && Mth.wrapDegrees(stand.getYRot()) == -45F && stand.getRightArmPose().x() == 345F),
+                "indicator stands use the upstream visual flags, arm pose and east-facing yaw");
+        helper.assertTrue(original.get(0).getMainHandItem().is(Items.WOOL.white())
+                        && original.get(1).getMainHandItem().is(Items.WOOL.blue())
+                        && original.get(2).getMainHandItem().is(Items.WOOL.red()),
+                "indicators hold the three wools in chest color order");
+
+        storage.putBlock(dimension, pos.getX(), pos.getY(), pos.getZ(), "COLORED_ENDER_CHEST_SMALL_1_5_15");
+        open.accept(pos);
+        var refreshed = indicators.get();
+        helper.assertTrue(original.stream().allMatch(ArmorStand::isRemoved) && refreshed.size() == 3,
+                "reopening replaces indicators instead of accumulating them");
+        helper.assertTrue(refreshed.get(0).getMainHandItem().is(Items.WOOL.orange())
+                        && refreshed.get(1).getMainHandItem().is(Items.WOOL.lime())
+                        && refreshed.get(2).getMainHandItem().is(Items.WOOL.black()),
+                "refreshed indicators hold the new set of wools");
+
+        var neighborArea = area.move(1, 0, 0);
+        var neighborStands = level.getEntitiesOfClass(ArmorStand.class, neighborArea, ArmorStand::isMarker);
+        helper.assertTrue(neighborStands.size() == 3, "refresh leaves the adjacent chest's indicators intact");
+        helper.assertTrue(player.gameMode.destroyBlock(pos), "breaking the colored chest succeeds");
+        helper.assertTrue(indicators.get().isEmpty(), "breaking the chest removes all its indicators");
+        helper.assertTrue(!ordinaryStand.isRemoved() && neighborStands.stream().noneMatch(ArmorStand::isRemoved),
+                "breaking leaves the ordinary stand and adjacent indicators intact");
+        helper.assertTrue(player.gameMode.destroyBlock(neighbor), "breaking the adjacent chest succeeds");
+        ordinaryStand.discard();
+        helper.succeed();
+    }
+
     /** ClayTech: wielding Blind Sword and hitting a player victim applies blindness. */
     @GameTest(maxTicks = 40)
     public void claytechBlindSwordAppliesBlindness(GameTestHelper helper) {
@@ -8047,18 +8121,100 @@ public final class SlimefunGameTest {
 
     @GameTest
     public void sfcalcRecursivelyExpandsRawMaterials(GameTestHelper helper) {
-        java.util.Map<String, Long> result = SfcalcMechanics.calculate("BEEF_JERKY", 1);
-        // BEEF_JERKY <- 1 SALT + 1 COOKED_BEEF; SALT <- 2 SAND (upstream SFCalc semantics)
-        helper.assertTrue(result.getOrDefault("minecraft:sand", 0L) == 2,
-                "expected 2 sand, got " + result);
+        var result = SfcalcMechanics.calculate("NTW_OPTIC_CABLE", 1);
+        // The cable and its optic glass each need a shard, but one batch makes three.
+        var glassBranch = SfcalcMechanics.calculate("NTW_OPTIC_GLASS", 6);
+        var shardBranch = SfcalcMechanics.calculate("NTW_SYNTHETIC_EMERALD_SHARD", 1);
+        long independent = glassBranch.get("sf:ALUMINUM_DUST") + shardBranch.get("sf:ALUMINUM_DUST");
+        helper.assertTrue(independent == 16 && result.get("sf:ALUMINUM_DUST") == 8,
+                "shared shard batch should halve the independently calculated dust: " + result);
+        helper.assertTrue(result.get("sf:NTW_SYNTHETIC_EMERALD_SHARD") == -1,
+                "one shard should remain in surplus: " + result);
+        var cycle = SfcalcMechanics.calculate("QUIRPCONDENSATE", 1);
+        helper.assertTrue(cycle.getOrDefault("sf:QUIRP_UP", 0L) > 0,
+                "cyclic Quirp dependency should remain terminal: " + cycle);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sfcalcUsesUpstreamRecipeBlacklist(GameTestHelper helper) {
+        var result = SfcalcMechanics.calculate("BEEF_JERKY", 1);
         helper.assertTrue(result.getOrDefault("minecraft:cooked_beef", 0L) == 1,
                 "expected 1 cooked beef, got " + result);
-        helper.assertTrue(result.getOrDefault("sf:SALT", 0L) == 0,
-                "intermediate salt must net out, got " + result);
-        // cycle safety: mutual-recipe inputs must terminate
-        java.util.Map<String, Long> big = SfcalcMechanics.calculate("BEEF_JERKY", 5);
+        helper.assertTrue(result.getOrDefault("sf:SALT", 0L) == 1 && !result.containsKey("minecraft:sand"),
+                "ore washer salt must not expand as a dependency: " + result);
+        var carbon = SfcalcMechanics.calculate("COMPRESSED_CARBON", 1);
+        helper.assertTrue(carbon.getOrDefault("sf:CARBON", 0L) == 4 && !carbon.containsKey("minecraft:coal"),
+                "carbon must be a raw material by default: " + carbon);
+        var big = SfcalcMechanics.calculate("SALT", 5);
         helper.assertTrue(big.getOrDefault("minecraft:sand", 0L) == 10,
                 "scaled craft expected 10 sand, got " + big);
+        var requestedCarbon = SfcalcMechanics.calculate("CARBON", 1);
+        helper.assertTrue(requestedCarbon.getOrDefault("minecraft:coal", 0L) == 8,
+                "a directly requested ID bypasses the blacklist: " + requestedCarbon);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sfcalcTreatsTargetsWithoutGridRecipesAsRawMaterials(GameTestHelper helper) {
+        var fertilizer = SfcalcMechanics.calculate("WHEAT_FERTILIZER", 1);
+        helper.assertTrue(fertilizer.equals(java.util.Map.of("sf:WHEAT_FERTILIZER", 1L)),
+                "an unexpandable ID should remain a raw material: " + fertilizer);
+        var registered = SfcalcMechanics.calculate("FERTILIZER_WHEAT", 1);
+        helper.assertTrue(SlimefunItems.get("FERTILIZER_WHEAT") != null
+                        && registered.equals(java.util.Map.of("sf:FERTILIZER_WHEAT", 1L)),
+                "the registered electric-only item should remain a raw material: " + registered);
+        helper.assertTrue(SfcalcMechanics.calculate("WHEAT_FERTILIZER", 0).isEmpty(),
+                "zero requested quantity should not add raw materials");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sfcalcCommandsUseUpstreamChatAndCompletion(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var commands = server.getCommands();
+        List<Component> messages = new ArrayList<>();
+        var source = server.createCommandSourceStack().withSource(new CommandSource() {
+            @Override public void sendSystemMessage(Component message) { messages.add(message); }
+            @Override public boolean acceptsSuccess() { return true; }
+            @Override public boolean acceptsFailure() { return true; }
+            @Override public boolean shouldInformAdmins() { return false; }
+        });
+        commands.performPrefixedCommand(source, "sfcalc salt 33");
+        var lines = messages.stream().map(Component::getString).toList();
+        helper.assertTrue(lines.equals(List.of("Recipe for 33 Salt:", "66 (1 x64 + 2) of Sand"))
+                        && messages.getFirst().getStyle().isUnderlined(),
+                "unexpected header or stack formatting: " + lines);
+        messages.clear();
+        commands.performPrefixedCommand(source, "sfc SALT 33");
+        helper.assertTrue(messages.stream().map(Component::getString).toList().equals(lines),
+                "/sfc should be a case-insensitive item lookup with the same output: " + messages);
+        messages.clear();
+        commands.performPrefixedCommand(source, "sfc basic_circuit_board");
+        helper.assertTrue(messages.stream().map(Component::getString).toList()
+                        .equals(List.of("Recipe for Basic Circuit Board:")),
+                "an empty recipe should still print its singular header: " + messages);
+        messages.clear();
+        commands.performPrefixedCommand(source, "sfcalc");
+        commands.performPrefixedCommand(source, "sfc salt 1 needed");
+        helper.assertTrue(messages.isEmpty(), "invalid argument counts should be silent: " + messages);
+        commands.performPrefixedCommand(source, "sfcalc salt many");
+        commands.performPrefixedCommand(source, "sfc salt 0");
+        commands.performPrefixedCommand(source, "sfcalc salt 2147483648");
+        commands.performPrefixedCommand(source, "sfc sfcalc_calculator");
+        helper.assertTrue(messages.stream().map(Component::getString).toList().equals(List.of(
+                        "That's not a number!", "Invalid number!", "Invalid number!", "That item was not found!")),
+                "unexpected validation messages: " + messages);
+        var dispatcher = commands.getDispatcher();
+        for (String base : List.of("sfcalc", "sfc")) {
+            var suggestions = dispatcher.getCompletionSuggestions(dispatcher.parse(base + " JerKy", source)).join();
+            helper.assertTrue(suggestions.getList().stream().anyMatch(s -> s.getText().equals("beef_jerky")),
+                    "expected substring completion for " + base + ": " + suggestions);
+            helper.assertTrue(dispatcher.getCompletionSuggestions(dispatcher.parse(base + " salt ", source))
+                    .join().isEmpty(), "should not suggest item IDs for the amount");
+        }
+        helper.assertTrue(SlimefunItems.get("SFCALC_CALCULATOR") == null,
+                "the Fabric-only calculator must not be registered");
         helper.succeed();
     }
 
