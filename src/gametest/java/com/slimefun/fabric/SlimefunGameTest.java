@@ -2526,6 +2526,110 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Places a networked block {@code dy} above the test column, clear of other tests' nets. */
+    private static String placeInColumn(GameTestHelper helper, int dx, int dy, String id) {
+        var level = helper.getLevel();
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 40, 1)).offset(dx, dy, 0);
+        var base = (net.minecraft.world.item.BlockItem) SlimefunItems.get(id).base();
+        level.setBlockAndUpdate(abs, base.getBlock().defaultBlockState());
+        String dim = level.dimension().identifier().toString();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, abs);
+        st.clearCharge(key);
+        return key;
+    }
+
+    private static void removeFromColumn(GameTestHelper helper, String... keys) {
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        for (String key : keys) {
+            BlockPos pos = com.slimefun.fabric.electric.Electric.blockPos(key);
+            st.removeBlock(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
+            st.clearCharge(key);
+            st.clearMachineState(key);
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+        }
+    }
+
+    /** Upstream Network.discoverNeighbors: regulators, connectors and capacitors
+     *  reach offsets 1..7 along each axis. */
+    @GameTest(maxTicks = 40)
+    public void energyNetReachesSevenBlocksThroughConnectors(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "ENERGY_REGULATOR");
+        String cap = placeInColumn(helper, 0, 7, "SMALL_CAPACITOR");
+        String connector = placeInColumn(helper, 7, 7, "ENERGY_CONNECTOR");
+        String machine = placeInColumn(helper, 7, 14, "ELECTRIC_FURNACE");
+        String outOfRange = placeInColumn(helper, -8, 0, "ELECTRIC_FURNACE");
+        st.setCharge(cap, 50);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(st.charge(machine) == 50,
+                "machine three range-7 hops away should charge, got " + st.charge(machine));
+        helper.assertTrue(st.charge(outOfRange) == 0, "offset 8 is out of range");
+        removeFromColumn(helper, reg, cap, connector, machine, outOfRange);
+        helper.succeed();
+    }
+
+    /** Upstream EnergyNet.classifyLocation: consumers and generators are TERMINUS
+     *  nodes, so discovery never continues from them. */
+    @GameTest(maxTicks = 40)
+    public void energyNetEndpointsDoNotExtendTheNetwork(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "ENERGY_REGULATOR");
+        String cap = placeInColumn(helper, 1, 0, "SMALL_CAPACITOR");
+        String consumer = placeInColumn(helper, 0, 7, "ELECTRIC_FURNACE");
+        String pastConsumer = placeInColumn(helper, 0, 8, "ELECTRIC_FURNACE");
+        String generator = placeInColumn(helper, 0, -7, "COAL_GENERATOR");
+        String pastGenerator = placeInColumn(helper, 0, -8, "ELECTRIC_FURNACE");
+        st.setCharge(cap, 50);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(st.charge(consumer) == 50, "consumer in range charges, got " + st.charge(consumer));
+        helper.assertTrue(st.charge(pastConsumer) == 0, "a consumer must not extend the network");
+        helper.assertTrue(st.charge(pastGenerator) == 0, "a generator must not extend the network");
+        removeFromColumn(helper, reg, cap, consumer, pastConsumer, generator, pastGenerator);
+        helper.succeed();
+    }
+
+    /** A regulator inside an existing net is rejected without stopping that net;
+     *  nets that only share an endpoint both supply it but it works once per tick. */
+    @GameTest(maxTicks = 40)
+    public void energyNetRegulatorsConflictOnlyWhenInRange(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "ENERGY_REGULATOR");
+        String cap = placeInColumn(helper, -1, 0, "SMALL_CAPACITOR");
+        String machine = placeInColumn(helper, 0, 7, "ELECTRIC_FURNACE");
+        st.setCharge(cap, 40);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        String extra = placeInColumn(helper, 7, 0, "ENERGY_REGULATOR");
+        st.setCharge(cap, 20);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(st.charge(machine) == 60, "first net keeps running, got " + st.charge(machine));
+        String beyond = placeInColumn(helper, 14, 0, "ELECTRIC_FURNACE");
+        st.setCharge(cap, 20);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(st.charge(beyond) == 0, "the rejected regulator builds no network of its own");
+        removeFromColumn(helper, beyond);
+        removeFromColumn(helper, extra);
+
+        // out of the first regulator's sight, but sharing the machine
+        String other = placeInColumn(helper, 7, 7, "ENERGY_REGULATOR");
+        st.setCharge(machine, 0);
+        st.setCharge(cap, 128);
+        var container = new com.slimefun.fabric.electric.MachineContainer(st, machine);
+        container.setItem(0, new ItemStack(Blocks.IRON_ORE));
+        com.slimefun.fabric.electric.Electric.tick(server);
+        var cfg = com.slimefun.fabric.electric.Electric.machine("ELECTRIC_FURNACE");
+        int expected = Math.min(128, cfg.capacity()) - cfg.energy();
+        helper.assertTrue(st.charge(machine) == expected,
+                "shared machine draws one work step per tick: " + st.charge(machine) + " != " + expected);
+        removeFromColumn(helper, reg, other, cap, machine);
+        helper.succeed();
+    }
+
     /** LiteXpansion Converter: vanilla copper ingot converts to the slimefun
      *  copper ingot through the class-keyed electric recipe table. */
     @GameTest(maxTicks = 80)
