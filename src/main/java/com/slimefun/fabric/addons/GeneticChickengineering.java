@@ -27,6 +27,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -170,6 +171,13 @@ public final class GeneticChickengineering implements SlimefunAddon {
                                         StringArgumentType.getString(ctx, "dna")))))));
         UseEntityCallback.EVENT.register(GeneticChickengineering::captureChicken);
         UseBlockCallback.EVENT.register(GeneticChickengineering::useOnBlock);
+        // Upstream ResourceEgg cancels every right-click; the spawn egg base
+        // would otherwise spawn its mob when used on a fluid.
+        UseItemCallback.EVENT.register((player, level, hand) -> {
+            String id = SlimefunItems.idOf(player.getItemInHand(hand));
+            return !level.isClientSide() && (WATER_EGG.equals(id) || LAVA_EGG.equals(id))
+                    ? InteractionResult.FAIL : InteractionResult.PASS;
+        });
     }
 
     private static final List<String> DNA_NOTATIONS = dnaNotations();

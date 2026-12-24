@@ -84,6 +84,7 @@ public abstract class DispenserPlacerMixin {
                 String dim = level.dimension().identifier().toString();
                 SlimefunStorage.get(level.getServer())
                         .putBlock(dim, target.getX(), target.getY(), target.getZ(), itemSfId);
+                com.slimefun.fabric.CultivationMechanics.onSeedPlaced(level, target, itemSfId, stack);
             }
             stack.shrink(1);
             dispenser.setChanged();

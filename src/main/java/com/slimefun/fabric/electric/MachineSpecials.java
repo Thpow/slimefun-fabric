@@ -1,6 +1,7 @@
 package com.slimefun.fabric.electric;
 
 import com.slimefun.fabric.Addons;
+import com.slimefun.fabric.CultivationMechanics;
 import com.slimefun.fabric.GalactifunMechanics;
 import com.slimefun.fabric.GalactifunSpace;
 import com.slimefun.fabric.SlimefunItems;
@@ -1990,23 +1991,21 @@ public final class MachineSpecials {
      *  consumed); each tick with sufficient charge, rolls the plant's growth rate
      *  and on success produces one rolled harvest drop. */
     private static boolean gardenCloche(ServerLevel level, CompoundTag state) {
-        net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
-        for (int i = 0; i < inv.size(); i++) {
-            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
-            String sfId = com.slimefun.fabric.SlimefunItems.idOf(stack);
-            if (sfId == null) {
+        ListTag in = state.getListOrEmpty("in");
+        for (int i = 0; i < in.size(); i++) {
+            ItemStack seed = Electric.decodeStack(in.getCompoundOrEmpty(i));
+            if (!CultivationMechanics.isHarvestableSeed(seed)) {
                 continue;
             }
-            double rate = com.slimefun.fabric.CultivationMechanics.plantGrowthRate(sfId);
-            if (rate <= 0) {
-                continue;
+            List<ItemStack> produce = CultivationMechanics.rollClocheProduce(seed, level.getRandom());
+            if (produce.isEmpty()) {
+                return false;
             }
-            if (level.getRandom().nextDouble() >= rate) {
-                return true;
-            }
-            ItemStack produce = com.slimefun.fabric.CultivationMechanics.rollPlantProduce(sfId, level.getRandom());
-            if (produce != null) {
-                give(state, produce);
+            for (ItemStack stack : produce) {
+                give(state, stack);
+                if (GIVE_FAILED.get()) {
+                    return false;
+                }
             }
             return true;
         }

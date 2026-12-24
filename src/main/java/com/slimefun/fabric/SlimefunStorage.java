@@ -135,6 +135,37 @@ public final class SlimefunStorage extends SavedData {
         setDirty();
     }
 
+    // ---------------- Cultivation ----------------
+
+    boolean hasCultivationDiscovery(UUID player, String child) {
+        return data.getCompoundOrEmpty("cultivationDiscoveries").getCompoundOrEmpty(player.toString())
+                .getBooleanOr(child, false);
+    }
+
+    void recordCultivationDiscovery(UUID player, String child) {
+        CompoundTag discoveries = data.getCompoundOrEmpty("cultivationDiscoveries");
+        CompoundTag known = discoveries.getCompoundOrEmpty(player.toString());
+        known.putBoolean(child, true);
+        discoveries.put(player.toString(), known);
+        data.put("cultivationDiscoveries", discoveries);
+        setDirty();
+    }
+
+    long cultivationSatiatedUntil(UUID player) {
+        return data.getCompoundOrEmpty("cultivationSatiated").getLongOr(player.toString(), 0);
+    }
+
+    void setCultivationSatiatedUntil(UUID player, long timestamp) {
+        CompoundTag cooldowns = data.getCompoundOrEmpty("cultivationSatiated");
+        if (timestamp == 0) {
+            cooldowns.remove(player.toString());
+        } else {
+            cooldowns.putLong(player.toString(), timestamp);
+        }
+        data.put("cultivationSatiated", cooldowns);
+        setDirty();
+    }
+
     // ---------------- backpacks ----------------
 
     /**
