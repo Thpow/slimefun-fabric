@@ -1,7 +1,9 @@
 package com.slimefun.fabric;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
@@ -37,9 +39,10 @@ public final class TinkerTraitTick {
     private static final EquipmentSlot[] ARMOUR_SLOTS = {
         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
-    private static final Map<ServerLevel, Map<PoweredTarget, Long>> POWERED = new WeakHashMap<>();
+    private static final Map<ServerLevel, Map<PoweredTarget, PendingPower>> POWERED = new WeakHashMap<>();
 
     private record PoweredTarget(BlockPos pos, UUID wearer) {}
+    private record PendingPower(Set<BlockPos> blocks, long expiresAt) {}
 
     private TinkerTraitTick() {}
 
@@ -651,15 +654,17 @@ public final class TinkerTraitTick {
         if (!level.isLoaded(target) || !level.mayInteract(player, target)) {
             return;
         }
-        setPowerAround(level, target, true);
-        POWERED.computeIfAbsent(level, ignored -> new HashMap<>())
-                .putIfAbsent(new PoweredTarget(target, player.getUUID()), level.getGameTime() + 100);
-    }
-
-    private static void setPowerAround(ServerLevel level, BlockPos target, boolean powered) {
-        setPower(level, target, powered);
+        var pending = POWERED.computeIfAbsent(level, ignored -> new HashMap<>())
+                .computeIfAbsent(new PoweredTarget(target, player.getUUID()),
+                        ignored -> new PendingPower(new HashSet<>(), level.getGameTime() + 100));
+        setPower(level, target, true);
+        pending.blocks().add(target);
         for (Direction direction : Direction.values()) {
-            setPower(level, target.relative(direction), powered);
+            BlockPos pos = target.relative(direction);
+            if (level.isLoaded(pos) && level.mayInteract(player, pos)) {
+                setPower(level, pos, true);
+                pending.blocks().add(pos);
+            }
         }
     }
 
@@ -691,17 +696,20 @@ public final class TinkerTraitTick {
         while (iterator.hasNext()) {
             var entry = iterator.next();
             BlockPos pos = entry.getKey().pos();
-            if (now < entry.getValue() || !level.isLoaded(pos)) {
+            var power = entry.getValue();
+            if (now < power.expiresAt() || !level.isLoaded(pos)) {
                 continue;
             }
             var wearer = level.getPlayerByUUID(entry.getKey().wearer());
             if (wearer != null && Math.abs(wearer.getX() - pos.getX()) <= 1
                     && Math.abs(wearer.getY() - pos.getY()) <= 1
                     && Math.abs(wearer.getZ() - pos.getZ()) <= 1) {
-                entry.setValue(now + 100);
+                entry.setValue(new PendingPower(power.blocks(), now + 100));
                 continue;
             }
-            setPowerAround(level, pos, false);
+            for (BlockPos block : power.blocks()) {
+                setPower(level, block, false);
+            }
             iterator.remove();
         }
     }
