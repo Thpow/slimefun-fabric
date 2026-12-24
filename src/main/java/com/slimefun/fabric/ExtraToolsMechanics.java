@@ -118,7 +118,6 @@ public final class ExtraToolsMechanics implements ModInitializer {
 
     public static void tick(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
-        Map<String, String> blocks = storage.blockMap();
         for (String ck : storage.keysWithId("COBBLESTONE_GENERATOR")) {
                     if (!com.slimefun.fabric.ChunkGate.isLoaded(server, ck)) continue;
             var entry = java.util.Map.entry(ck, "COBBLESTONE_GENERATOR");
@@ -138,123 +137,17 @@ public final class ExtraToolsMechanics implements ModInitializer {
                 continue;
             }
 
-            List<String> capacitors = networkCapacitors(blocks, entry.getKey());
-            if (capacitors.isEmpty()) {
-                continue;
-            }
-
             CompoundTag state = storage.machineState(entry.getKey());
             int phase = state.getIntOr("extratools_cobble_phase", 0);
-            if (phase == 0 && canPushCobblestone(state)) {
-                int availableCharge = 0;
-                for (String capacitor : capacitors) {
-                    availableCharge += storage.charge(capacitor);
-                    if (availableCharge >= COBBLESTONE_GENERATOR_COST) {
-                        break;
-                    }
-                }
-                if (availableCharge >= COBBLESTONE_GENERATOR_COST) {
-                    int remaining = COBBLESTONE_GENERATOR_COST;
-                    for (String capacitor : capacitors) {
-                        int charge = storage.charge(capacitor);
-                        int used = Math.min(charge, remaining);
-                        if (used > 0) {
-                            storage.setCharge(capacitor, charge - used);
-                            remaining -= used;
-                        }
-                        if (remaining == 0) {
-                            pushCobblestone(state);
-                            storage.touchMachines();
-                            break;
-                        }
-                    }
-                }
+            int charge = storage.charge(entry.getKey());
+            if (phase == 0 && charge >= COBBLESTONE_GENERATOR_COST && canPushCobblestone(state)) {
+                storage.setCharge(entry.getKey(), charge - COBBLESTONE_GENERATOR_COST);
+                pushCobblestone(state);
+                storage.touchMachines();
             }
             state.putInt("extratools_cobble_phase", (phase + 1) % COBBLESTONE_GENERATOR_PERIOD);
             storage.touchMachines();
         }
-    }
-
-    /**
-     * Find capacitors in the generator's current EnergyNet component. Like
-     * Electric's network traversal this is six-directional and bounded to 200
-     * tracked electrical blocks; a regulator is required for a valid net.
-     */
-    static List<String> networkCapacitors(Map<String, String> blocks, String start) {
-        // perf: never prescan the full tracked-blocks map per generator per tick —
-        // lazily classify each node during the BFS instead (hot-loop fix)
-        Set<String> capacitors = new HashSet<>();
-        Set<String> seen = new HashSet<>();
-        Set<String> capacitorIds = capacitorIds();
-        ArrayDeque<String> queue = new ArrayDeque<>();
-        List<String> result = new ArrayList<>();
-        queue.add(start);
-        seen.add(start);
-        boolean hasRegulator = false;
-
-        while (!queue.isEmpty() && seen.size() <= MAX_NETWORK_SIZE) {
-            String current = queue.removeFirst();
-            String id = blocks.get(current);
-            if ("ENERGY_REGULATOR".equals(id)) {
-                hasRegulator = true;
-            }
-            if (capacitorIds.contains(id)) {
-                capacitors.add(current);
-            }
-            for (String neighbor : neighbors(current)) {
-                String neighborId = blocks.get(neighbor);
-                boolean traversable = neighborId != null
-                        && (Electric.isElectric(neighborId) || "COBBLESTONE_GENERATOR".equals(neighborId)
-                            || "ENERGY_REGULATOR".equals(neighborId) || capacitorIds.contains(neighborId));
-                if (traversable && seen.add(neighbor)) {
-                    queue.addLast(neighbor);
-                }
-            }
-        }
-
-        if (!hasRegulator || seen.size() > MAX_NETWORK_SIZE) {
-            return List.of();
-        }
-        result.addAll(capacitors);
-        return result;
-    }
-
-    private static volatile Set<String> capacitorIdsCache;
-
-    private static Set<String> capacitorIds() {
-        // perf: static config — cache a plain HashSet copy; gson's LinkedTreeMap-backed
-        // keySet is pathologically slow inside per-tick hot loops
-        Set<String> cached = capacitorIdsCache;
-        if (cached != null) {
-            return cached;
-        }
-        JsonObject electric = SlimefunData.electric;
-        if (electric == null || !electric.has("capacitors")) {
-            return Set.of();
-        }
-        cached = Set.copyOf(electric.getAsJsonObject("capacitors").keySet());
-        capacitorIdsCache = cached;
-        return cached;
-    }
-
-    private static String[] neighbors(String key) {
-        int separator = key.indexOf(';');
-        String dimension = key.substring(0, separator);
-        String[] coordinates = key.substring(separator + 1).split(";");
-        int x = Integer.parseInt(coordinates[0]);
-        int y = Integer.parseInt(coordinates[1]);
-        int z = Integer.parseInt(coordinates[2]);
-        int[][] offsets = {
-            {1, 0, 0}, {-1, 0, 0}, {0, 1, 0},
-            {0, -1, 0}, {0, 0, 1}, {0, 0, -1}
-        };
-        String[] result = new String[offsets.length];
-        for (int i = 0; i < offsets.length; i++) {
-            result[i] = Electric.posKey(
-                    dimension,
-                    new BlockPos(x + offsets[i][0], y + offsets[i][1], z + offsets[i][2]));
-        }
-        return result;
     }
 
     private static boolean canPushCobblestone(CompoundTag state) {
