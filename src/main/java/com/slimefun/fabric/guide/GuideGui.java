@@ -441,7 +441,7 @@ public final class GuideGui {
             if (locked) {
                 actions.put(slot, () -> {
                     Researches.tryUnlock(player, research);
-                    // Instant research (0 cost / creative) unlocks immediately —
+                    // Instant research (free creative / no animation) unlocks immediately —
                     // open the item page like upstream; otherwise refresh the list.
                     if (Researches.isUnlocked(player, research)) {
                         openRecipe(player, group, page, id, 0, cheat);
