@@ -126,7 +126,8 @@ public final class ExoticKitchen implements ModInitializer {
 
         ItemStack result = furnace.getItem(2);
         boolean canFit = result.isEmpty()
-                || (sameOutput(result, output) && result.getCount() + output.getCount() <= 64);
+                || (sameOutput(result, output) && result.getCount() >= output.getCount()
+                        && result.getCount() + output.getCount() <= 64);
         if (!canFit) {
             player.sendSystemMessage(Component.literal("This machine's inventory is full."));
             return InteractionResult.FAIL;

@@ -2896,6 +2896,53 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+
+    /** ExoticGarden Kitchen output merging inherits Slimefun's amount check:
+     *  a partial stack smaller than the recipe output is not similar enough to merge. */
+    @GameTest(maxTicks = 60)
+    public void exoticKitchenOutputMergeChecksOutputAmount(GameTestHelper helper) {
+        BlockPos trapdoor = new BlockPos(1, 2, 1);
+        helper.setBlock(trapdoor, Blocks.IRON_TRAPDOOR);
+        helper.setBlock(trapdoor.above(), Blocks.BRICK_STAIRS);
+        helper.setBlock(trapdoor.below(), Blocks.DISPENSER);
+
+        BlockPos north = trapdoor.north();
+        helper.setBlock(north, Blocks.STONE_PRESSURE_PLATE);
+        helper.setBlock(north.above(), Blocks.BRICK_STAIRS);
+        helper.setBlock(north.below(), Blocks.FURNACE);
+
+        BlockPos south = trapdoor.south();
+        helper.setBlock(south, Blocks.BOOKSHELF);
+        helper.setBlock(south.above(), Blocks.BRICKS);
+        helper.setBlock(south.below(), Blocks.CRAFTING_TABLE);
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(trapdoor.below(), DispenserBlockEntity.class);
+        dispenser.setItem(0, new ItemStack(Items.COOKED_PORKCHOP));
+        net.minecraft.world.level.block.entity.FurnaceBlockEntity furnace =
+                helper.getBlockEntity(north.below(),
+                        net.minecraft.world.level.block.entity.FurnaceBlockEntity.class);
+        furnace.setItem(2, SlimefunItems.stack("BACON"));
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        BlockPos absTrapdoor = helper.absolutePos(trapdoor);
+        ExoticKitchen.interact(player, helper.getLevel(), absTrapdoor);
+        helper.assertTrue(furnace.getItem(2).getCount() == 1
+                && !dispenser.getItem(0).isEmpty(),
+                "a single existing bacon must not merge with a three-bacon recipe output");
+
+        furnace.getItem(2).setCount(3);
+        ExoticKitchen.interact(player, helper.getLevel(), absTrapdoor);
+        helper.assertTrue("BACON".equals(SlimefunItems.idOf(furnace.getItem(2)))
+                && furnace.getItem(2).getCount() == 6,
+                "a three-bacon stack should merge the next three-bacon output");
+        helper.assertTrue(dispenser.getItem(0).isEmpty(),
+                "the cooked porkchop should be consumed once merging is allowed");
+        helper.succeed();
+    }
+
     /** ExoticGarden grass drops use one 6% roll, then one uniform pick from
      *  vanilla seeds/saplings plus every addon grass-drop entry. */
     @GameTest(maxTicks = 40)
