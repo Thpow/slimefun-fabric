@@ -882,6 +882,152 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** makeMockServerPlayerInLevel always reports creative; this one is survival. */
+    private static net.minecraft.server.level.ServerPlayer survivalPlayerInLevel(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "survival-mock"), false);
+        var player = new net.minecraft.server.level.ServerPlayer(
+                server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+        var connection = new net.minecraft.network.Connection(
+                net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        server.getPlayerList().placeNewPlayer(connection, player, cookie);
+        player.setGameMode(GameType.SURVIVAL);
+        return player;
+    }
+
+    /** Upstream unlockFromGuide ignores clicks while a research is running. */
+    @GameTest(maxTicks = 140)
+    public void researchReclickDoesNotChargeAgain(GameTestHelper helper) {
+        var player = survivalPlayerInLevel(helper);
+        var research = Researches.ofItem("GRANDMAS_WALKING_STICK");
+        var other = Researches.all().stream()
+                .filter(r -> !r.key().equals(research.key()) && r.cost() > 0)
+                .findFirst().orElseThrow();
+        player.giveExperienceLevels(200);
+
+        Researches.tryUnlock(player, research);
+        Researches.tryUnlock(player, research);
+        Researches.tryUnlock(player, other);
+
+        helper.assertValueEqual(player.experienceLevel, 200 - research.cost(), "level after reclicks");
+        helper.runAfterDelay(105, () -> {
+            helper.assertTrue(Researches.isUnlocked(player, research), "first research completes");
+            helper.assertFalse(Researches.isUnlocked(player, other), "ignored click stays locked");
+            Researches.tryUnlock(player, other);
+            helper.assertValueEqual(player.experienceLevel,
+                    200 - research.cost() - other.cost(), "next research is accepted");
+            helper.getLevel().getServer().getPlayerList().remove(player);
+            helper.succeed();
+        });
+    }
+
+    /** Upstream free-in-creative-mode (default on): no charge, no level needed. */
+    @GameTest(maxTicks = 40)
+    public void researchIsFreeInCreative(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.CREATIVE);
+        var research = Researches.ofItem("GRANDMAS_WALKING_STICK");
+
+        Researches.tryUnlock(player, research);
+        helper.assertTrue(Researches.isUnlocked(player, research), "creative unlocks without levels");
+
+        var other = Researches.all().stream()
+                .filter(r -> !r.key().equals(research.key()) && r.cost() > 0)
+                .findFirst().orElseThrow();
+        player.giveExperienceLevels(200);
+        Researches.tryUnlock(player, other);
+        helper.assertValueEqual(player.experienceLevel, 200, "creative level");
+        helper.assertTrue(Researches.isUnlocked(player, other), "creative unlock is instant");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    /** free-in-creative-mode off: creative pays and waits like survival. */
+    @GameTest(maxTicks = 40)
+    public void researchCreativePaysWhenNotFree(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.CREATIVE);
+        var research = Researches.ofItem("GRANDMAS_WALKING_STICK");
+        player.giveExperienceLevels(200);
+        var before = Researches.settings;
+        try {
+            Researches.settings = new Researches.Settings(false, true, false);
+            Researches.tryUnlock(player, research);
+        } finally {
+            Researches.settings = before;
+        }
+        helper.assertValueEqual(player.experienceLevel, 200 - research.cost(), "creative level");
+        helper.assertFalse(Researches.isUnlocked(player, research), "creative waits for animation");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    /** disable-learning-animation unlocks at once; enable-fireworks gates the rocket. */
+    @GameTest(maxTicks = 40)
+    public void researchAnimationAndFireworkSettings(GameTestHelper helper) {
+        var player = survivalPlayerInLevel(helper);
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
+        player.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        var research = Researches.ofItem("GRANDMAS_WALKING_STICK");
+        var other = Researches.all().stream()
+                .filter(r -> !r.key().equals(research.key()) && r.cost() > 0)
+                .findFirst().orElseThrow();
+        player.giveExperienceLevels(200);
+        java.util.function.IntSupplier rockets = () -> helper.getLevel().getEntitiesOfClass(
+                net.minecraft.world.entity.projectile.FireworkRocketEntity.class,
+                player.getBoundingBox().inflate(2),
+                e -> e.entityTags().contains("slimefun_research")).size();
+        var before = Researches.settings;
+        try {
+            Researches.settings = new Researches.Settings(true, false, true);
+            Researches.tryUnlock(player, research);
+            helper.assertTrue(Researches.isUnlocked(player, research), "no animation is instant");
+            helper.assertValueEqual(player.experienceLevel, 200 - research.cost(), "still charged");
+            helper.assertValueEqual(rockets.getAsInt(), 0, "rockets with fireworks off");
+
+            Researches.settings = new Researches.Settings(true, true, true);
+            Researches.tryUnlock(player, other);
+            helper.assertValueEqual(rockets.getAsInt(), 1, "rockets with fireworks on");
+        } finally {
+            Researches.settings = before;
+        }
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    /** researches.json is created with upstream defaults and read back. */
+    @GameTest(maxTicks = 20)
+    public void researchSettingsFile(GameTestHelper helper) {
+        var before = Researches.settings;
+        try {
+            var dir = java.nio.file.Files.createTempDirectory("sf-researches");
+            var file = dir.resolve("researches.json");
+            Researches.loadSettings(file);
+            helper.assertTrue(java.nio.file.Files.isRegularFile(file), "defaults written");
+            helper.assertValueEqual(Researches.settings,
+                    new Researches.Settings(true, true, false), "default settings");
+            java.nio.file.Files.writeString(file,
+                    "{\"free-in-creative-mode\": false, \"disable-learning-animation\": true}");
+            Researches.loadSettings(file);
+            helper.assertValueEqual(Researches.settings,
+                    new Researches.Settings(false, true, true), "settings from file");
+            java.nio.file.Files.writeString(file, "{\"free-in-creative-mode\": \"tru\", "
+                    + "\"enable-fireworks\": null, \"disable-learning-animation\": 1}");
+            Researches.loadSettings(file);
+            helper.assertValueEqual(Researches.settings,
+                    new Researches.Settings(true, true, false), "non-boolean values use defaults");
+            java.nio.file.Files.delete(file);
+            java.nio.file.Files.delete(dir);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        } finally {
+            Researches.settings = before;
+        }
+        helper.succeed();
+    }
+
     /** Backpack contents survive a write/read round trip in SlimefunStorage. */
     @GameTest(maxTicks = 20)
     public void backpackRoundTrip(GameTestHelper helper) {
