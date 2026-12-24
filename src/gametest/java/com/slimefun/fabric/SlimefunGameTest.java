@@ -3511,6 +3511,73 @@ public final class SlimefunGameTest {
         return slot < out.size() ? FluffyMachinesSpecialMachines.decodeStack(out.getCompoundOrEmpty(slot)) : ItemStack.EMPTY;
     }
 
+    /** Foundry parity: the multiblock structure registers on first click,
+     *  ignites with a lava bucket, melts dusts into storage and returns them
+     *  on empty-hand clicks. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesFoundry(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 4, 2));
+        // Upstream multiblock: netherite pillar columns north+south, glass then
+        // cauldron below the furnace.
+        for (int dy = 0; dy < 3; dy++) {
+            level.setBlockAndUpdate(pos.north().below(dy), Blocks.NETHERITE_BLOCK.defaultBlockState());
+        }
+        for (int dy = 1; dy < 3; dy++) {
+            level.setBlockAndUpdate(pos.south().below(dy), Blocks.NETHERITE_BLOCK.defaultBlockState());
+        }
+        level.setBlockAndUpdate(pos.below(), Blocks.GLASS.defaultBlockState());
+        level.setBlockAndUpdate(pos.below(2), Blocks.CAULDRON.defaultBlockState());
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "SUPERHEATED_FURNACE");
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, pos);
+        var state = storage.machineState(key);
+
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(state.getBooleanOr("foundry_accessible", false),
+                "first click should register the foundry");
+
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.LAVA_BUCKET));
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(state.getBooleanOr("foundry_ignited", false)
+                        && player.getMainHandItem().is(Items.BUCKET),
+                "lava bucket click should ignite the foundry and return the bucket");
+
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("IRON_DUST", 5));
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(state.getIntOr("foundry_stored", 0) == 5
+                        && player.getMainHandItem().isEmpty(),
+                "dust click should melt the held dusts into the foundry");
+
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(state.getIntOr("foundry_stored", -1) == 0
+                        && countSf(player, "IRON_DUST") == 5,
+                "empty-hand click should return the melted dusts");
+        storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+        storage.clearMachineState(key);
+        helper.succeed();
+    }
+
+    private static int countSf(net.minecraft.server.level.ServerPlayer player, String sfId) {
+        int total = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (sfId.equals(SlimefunItems.idOf(player.getInventory().getItem(i)))) {
+                total += player.getInventory().getItem(i).getCount();
+            }
+        }
+        return total;
+    }
+
     /** Warp Pad parity: sneak-click a destination pad with the configurator,
      *  bind an origin pad to it, then sneaking on the origin teleports the
      *  player above the destination. */
