@@ -58,7 +58,8 @@
     "BlockItemPlaceMixin",
     "PyroLavaMixin",
     "PyroFireMixin",
-    "EndermanHelmetMixin"
+    "EndermanHelmetMixin",
+    "ZombieVillagerInvoker"
   ],
   "injectors": {
     "defaultRequire": 1
