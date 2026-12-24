@@ -20,21 +20,10 @@ public abstract class TinkerCannotDropMixin {
             at = @At("HEAD"), cancellable = true)
     private void slimefun$blockTinkerDrop(ItemStack stack, boolean throwRandomly, net.minecraft.util.Prediction prediction,
             CallbackInfoReturnable<net.minecraft.world.entity.item.ItemEntity> ci) {
-        if (slimefun$cannotDrop(stack)) {
+        if (TinkerTools.cannotDrop(stack)) {
             ((ServerPlayer) (Object) this).sendSystemMessage(Component.literal("This cannot be dropped."));
             ci.setReturnValue(null);
         }
     }
 
-    private static boolean slimefun$cannotDrop(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return false;
-        }
-        String rod = TinkerTools.materialFromVisibleLore(stack, 'R');
-        if (rod != null) {
-            return rod.equals("SOLDER") || rod.equals("UNPATENTABLIUM");
-        }
-        String links = TinkerTools.materialFromVisibleLore(stack, 'L');
-        return links != null && links.equals("SOLDER");
-    }
 }

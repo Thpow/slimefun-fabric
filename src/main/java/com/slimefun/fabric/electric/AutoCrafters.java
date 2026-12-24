@@ -53,9 +53,6 @@ public final class AutoCrafters {
 
     private static final java.util.Set<String> CRAFTER_IDS = java.util.Set.of(
             "VANILLA_AUTO_CRAFTER", "ENHANCED_AUTO_CRAFTER", "ARMOR_AUTO_CRAFTER",
-            // FluffyMachines variants with different energy/speed stats in machineConfig.
-            "AUTO_CRAFTING_TABLE", "AUTO_ENHANCED_CRAFTING_TABLE", "AUTO_MAGIC_WORKBENCH",
-            "AUTO_ARMOR_FORGE", "AUTO_TABLE_SAW",
             // DynaTech kitchen auto crafter — same SlimefunAutoCrafter mechanic upstream,
             // bound to the ExoticGarden KITCHEN recipe type.
             "DYNATECH_KITCHEN_AUTO_CRAFTER");
@@ -63,10 +60,8 @@ public final class AutoCrafters {
     /** The slimefun recipe type a crafter id uses (null = vanilla recipes). */
     static String recipeTypeOf(String sfId) {
         return switch (sfId) {
-            case "ENHANCED_AUTO_CRAFTER", "AUTO_ENHANCED_CRAFTING_TABLE" -> "ENHANCED_CRAFTING_TABLE";
-            case "ARMOR_AUTO_CRAFTER", "AUTO_ARMOR_FORGE" -> "ARMOR_FORGE";
-            case "AUTO_MAGIC_WORKBENCH" -> "MAGIC_WORKBENCH";
-            case "AUTO_TABLE_SAW" -> "TABLE_SAW";
+            case "ENHANCED_AUTO_CRAFTER" -> "ENHANCED_CRAFTING_TABLE";
+            case "ARMOR_AUTO_CRAFTER" -> "ARMOR_FORGE";
             case "DYNATECH_KITCHEN_AUTO_CRAFTER" -> "KITCHEN";
             default -> null;
         };
