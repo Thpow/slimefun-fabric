@@ -3,6 +3,7 @@ package com.slimefun.fabric.mixin;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.Warfare;
 import com.slimefun.fabric.electric.Electric;
 import java.util.Iterator;
 import java.util.List;
@@ -35,6 +36,9 @@ public abstract class ExplosionMixin {
     @Final
     private ServerLevel level;
 
+    @Shadow
+    public abstract net.minecraft.world.entity.Entity getDirectSourceEntity();
+
     @Inject(method = "interactWithBlocks", at = @At("HEAD"))
     private void slimefun$explodeSlimefunBlocks(List<BlockPos> positions, CallbackInfo ci) {
         SlimefunStorage st = null;
@@ -48,6 +52,7 @@ public abstract class ExplosionMixin {
             it.remove();
             // Upstream ConcreteListener: Reinforced Concrete usually survives.
             if ("REINFORCED_CONCRETE".equals(id)
+                    && !Warfare.isNuke(getDirectSourceEntity())
                     && level.getRandom().nextInt(100) > CONCRETE_EXPLODE_CHANCE) {
                 continue;
             }
