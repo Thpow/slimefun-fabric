@@ -76,7 +76,10 @@ public final class Runes {
     /** A dropped rune older than ~1s attracts a compatible dropped item. */
     private static void scanLevel(net.minecraft.server.level.ServerLevel level, int tick) {
         for (Entity e : level.getAllEntities()) {
-            if (!(e instanceof ItemEntity rune) || rune.getAge() < 20) {
+            // Upstream schedules a single activation 20 ticks after the rune is
+            // dropped - if no compatible item is in range at that moment the
+            // ritual never happens (no continuous retries).
+            if (!(e instanceof ItemEntity rune) || rune.getAge() != 20) {
                 continue;
             }
             String id = SlimefunItems.idOf(rune.getItem());
@@ -148,11 +151,9 @@ public final class Runes {
                 ItemStack stack = item.getItem();
                 if (applyRandomEnchantment(level, stack)) {
                     item.discard();
-                    if (rune.getItem().getCount() > 1) {
-                        rune.getItem().shrink(1);
-                    } else {
-                        rune.discard();
-                    }
+                    // Upstream rune.remove() consumes the whole rune entity,
+                    // even if the player dropped a stack of several runes.
+                    rune.discard();
                     dropNaturally(level, stack, rune.getX(), rune.getY(), rune.getZ());
                     level.sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANTED_HIT,
                             rune.getX(), rune.getY() + 0.5, rune.getZ(), 8, 0.2, 0.2, 0.2, 0.02);

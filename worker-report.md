@@ -387,3 +387,25 @@ charge into supply (isChargeable = capacity>0), capacitors likewise; consumers
 fill waterfall-style in iteration order up to capacity; remaining energy writes
 back to capacitors first then generators, zeroing them when nothing remains.
 Fabric matches on all points.
+
+
+## Rune drop rituals (deviations fixed)
+
+Audited Runes.java against upstream SoulboundRune/EnchantmentRune/VillagerRune:
+
+1. FIXED - activation timing: upstream schedules a single activate() exactly 20
+   ticks after the rune is dropped; if no compatible item is in range at that
+   moment the ritual NEVER happens. Fabric scanned continuously for any rune
+   older than 20 ticks, so items arriving late still triggered the ritual.
+   Now one-shot at age exactly 20.
+2. FIXED - enchantment rune consumption: upstream rune.remove() consumes the
+   entire rune entity even when the player dropped a stack of multiple runes;
+   fabric consumed only one. Now consumes the whole entity.
+
+Verified matching: lightning-then-complete 10-tick completion delay, target
+exclusions (pickup delay, already-soulbound, other runes), single-item
+requirement, curse exclusion, existing/conflicting enchantment exclusion,
+uniform 1..maxLevel random level, soulbound zero-power explosion effect,
+VillagerRune profession/level/xp reset with creative non-consumption.
+NOT FIXED (reported): upstream canUse() protection-plugin check before
+activation has no fabric equivalent (no protection integration in scope).
