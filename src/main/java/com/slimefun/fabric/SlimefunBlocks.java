@@ -221,6 +221,12 @@ public final class SlimefunBlocks {
                         get(level).putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), sfId);
                         get(level).putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(),
                                 owner.toString());
+                        if ("CARGO_NODE_INPUT".equals(sfId) || "CARGO_NODE_OUTPUT_ADVANCED".equals(sfId)) {
+                            var cargo = get(level).machineState("cargo:" + key);
+                            cargo.putString("filter_type", "whitelist");
+                            cargo.putBoolean("filter_lore", true);
+                            get(level).touchMachines();
+                        }
                     }
                     if ("CT_PLANET_BASE_SIGNER".equals(sfId)) {
                         var placer = level.getServer().getPlayerList().getPlayer(owner);
