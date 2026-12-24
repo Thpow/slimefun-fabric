@@ -268,6 +268,36 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
+    public void oreCrusherRequiresEightCobblestone(GameTestHelper helper) {
+        var crusher = Machines.get("OreCrusher");
+        BlockPos fence = new BlockPos(1, 2, 1);
+        BlockPos below = fence.below();
+        helper.setBlock(fence, Blocks.NETHER_BRICK_FENCE);
+        helper.setBlock(below, Blocks.DISPENSER);
+        helper.setBlock(below.west(), Blocks.IRON_BARS);
+        helper.setBlock(below.east(), Blocks.IRON_BARS);
+        var dispenser = helper.getBlockEntity(below, DispenserBlockEntity.class);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos absFence = helper.absolutePos(fence);
+        helper.assertTrue(Machines.structureMatches(helper.getLevel(), crusher.center(absFence), crusher),
+                "fence and bars above and beside the dispenser should form an Ore Crusher");
+
+        dispenser.setItem(0, new ItemStack(Items.COBBLESTONE, 7));
+        Machines.interact(crusher, player, helper.getLevel(), absFence);
+        helper.assertTrue(dispenser.getItem(0).is(Items.COBBLESTONE)
+                && dispenser.getItem(0).getCount() == 7, "seven cobblestone must not be consumed");
+        for (int slot = 1; slot < dispenser.getContainerSize(); slot++) {
+            helper.assertTrue(dispenser.getItem(slot).isEmpty(), "seven cobblestone must not produce sand");
+        }
+
+        dispenser.setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+        Machines.interact(crusher, player, helper.getLevel(), absFence);
+        helper.assertTrue(dispenser.getItem(0).is(Items.SAND) && dispenser.getItem(0).getCount() == 1,
+                "eight cobblestone must become exactly one sand");
+        helper.succeed();
+    }
+
     private static ItemEntity dropInfinityRitualItem(GameTestHelper helper, ItemStack stack, Vec3 relativePos) {
         Vec3 pos = helper.absoluteVec(relativePos);
         var entity = new ItemEntity(helper.getLevel(), pos.x, pos.y, pos.z, stack);
@@ -3508,6 +3538,71 @@ public final class SlimefunGameTest {
         }
         helper.assertTrue(smelted, "electric furnace should smelt iron ore into iron ingots");
         helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void solarGeneratorPowersElectricFurnace(GameTestHelper helper) {
+        assertSolarPoweredRecipe(helper, "SOLAR_GENERATOR", "ELECTRIC_FURNACE",
+                new ItemStack(Items.RAW_IRON), Items.IRON_INGOT);
+    }
+
+    @GameTest(maxTicks = 100)
+    public void solarGeneratorPowersCarbonPressThree(GameTestHelper helper) {
+        assertSolarPoweredRecipe(helper, "SOLAR_GENERATOR_4", "CARBON_PRESS_3",
+                new ItemStack(Items.CHARCOAL, 4), Items.COAL);
+    }
+
+    private static void assertSolarPoweredRecipe(GameTestHelper helper, String generator, String machine,
+            ItemStack input, net.minecraft.world.item.Item output) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String panel = placeInColumn(helper, -2, 0, generator);
+        placeInColumn(helper, 0, 0, "ENERGY_REGULATOR");
+        String consumer = placeInColumn(helper, 4, 0, machine);
+        var inventory = new com.slimefun.fabric.electric.MachineContainer(storage, consumer);
+        inventory.setItem(0, input);
+        helper.assertTrue(storage.charge(consumer) == 0, "consumer must start without injected charge");
+        helper.succeedWhen(() -> {
+            var panelPos = Electric.blockPos(panel);
+            helper.assertTrue(level.getBrightness(LightLayer.SKY, panelPos.above()) == 15
+                    && level.getBrightness(LightLayer.SKY, panelPos) < 15,
+                    "test needs a fully lit solar panel above its opaque carrier");
+            var clock = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
+                    .getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+            long previousTime = level.getOverworldClockTime();
+            server.setWeatherParameters(6000, 0, false, false);
+            server.clockManager().setTotalTicks(clock, 1000);
+            try {
+                for (int i = 0; i < 20; i++) {
+                    Electric.tick(server);
+                }
+            } finally {
+                server.clockManager().setTotalTicks(clock, previousTime);
+            }
+            helper.assertTrue(inventory.getItem(0).isEmpty(), "solar-powered machine must consume its input");
+            helper.assertTrue(inventory.getItem(2).is(output) && inventory.getItem(2).getCount() == 1,
+                    "solar-powered machine must produce exactly one " + output);
+        });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void coveredSolarGeneratorProducesNoPower(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String covered = placeInColumn(helper, 0, 0, "SOLAR_GENERATOR_4");
+        String exposed = placeInColumn(helper, 4, 0, "SOLAR_GENERATOR_4");
+        BlockPos above = Electric.blockPos(covered).above();
+        level.setBlockAndUpdate(above, Blocks.STONE.defaultBlockState());
+        helper.succeedWhen(() -> {
+            helper.assertTrue(level.getBrightness(LightLayer.SKY, above) < 15
+                    && level.getBrightness(LightLayer.SKY, Electric.blockPos(exposed).above()) == 15,
+                    "wait for lighting at both panels");
+            helper.assertTrue(Electric.tickGenerator(storage, level, exposed, "SOLAR_GENERATOR_4") > 0,
+                    "an exposed tier IV panel produces power day and night");
+            helper.assertTrue(Electric.tickGenerator(storage, level, covered, "SOLAR_GENERATOR_4") == 0,
+                    "a solid cover must prevent solar generation");
+        });
     }
 
     @GameTest(maxTicks = 40)
@@ -13771,6 +13866,150 @@ public final class SlimefunGameTest {
 
     private static BlockHitResult fluffyBlockHit(BlockPos pos) {
         return new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+    }
+
+    private static ServerPlayer openFluffyBarrel(GameTestHelper helper, BlockPos pos) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 1.5);
+        UseBlockCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND,
+                fluffyBlockHit(pos));
+        helper.assertTrue(player.containerMenu != player.inventoryMenu
+                && player.containerMenu.getType() == net.minecraft.world.inventory.MenuType.GENERIC_9x5
+                && player.containerMenu.slots.size() == 45 + 36, "right-click must open a 45-slot barrel menu");
+        return player;
+    }
+
+    @GameTest(maxTicks = 60)
+    public void fluffyBarrelMenuRoundTrip(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        coreauditPlace(helper, pos, "SMALL_FLUFFY_BARREL");
+        var player = openFluffyBarrel(helper, pos);
+        var menu = player.containerMenu;
+        helper.assertTrue(!menu.getSlot(19).hasItem() && !menu.getSlot(20).hasItem()
+                && !menu.getSlot(24).hasItem() && !menu.getSlot(25).hasItem()
+                && menu.getSlot(22).hasItem() && menu.getSlot(31).getItem().is(Items.BARRIER),
+                "an empty barrel shows its status and has empty input and output buffers");
+
+        player.getInventory().setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+        menu.clicked(72, 0, ContainerInput.QUICK_MOVE, player);
+        helper.assertTrue(menu.getSlot(19).getItem().getCount() == 8 && player.getInventory().getItem(0).isEmpty()
+                && !menu.getSlot(24).hasItem(), "shift-click puts all eight items into the input buffer");
+        player.closeContainer();
+
+        helper.runAfterDelay(Electric.TICK_INTERVAL * 2, () -> {
+            UseBlockCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND,
+                    fluffyBlockHit(pos));
+            var reopened = player.containerMenu;
+            helper.assertTrue(reopened != player.inventoryMenu && !reopened.getSlot(19).hasItem()
+                    && reopened.getSlot(24).getItem().is(Items.COBBLESTONE)
+                    && reopened.getSlot(24).getItem().getCount() == 8, "closed barrel must tick and preserve its output");
+            reopened.clicked(24, 0, ContainerInput.PICKUP, player);
+            reopened.clicked(72, 0, ContainerInput.PICKUP, player);
+            helper.assertTrue(reopened.getCarried().isEmpty() && !reopened.getSlot(24).hasItem()
+                    && player.getInventory().getItem(0).is(Items.COBBLESTONE)
+                    && player.getInventory().getItem(0).getCount() == 8, "player must retrieve all eight from output");
+            player.closeContainer();
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60)
+    public void fluffyBarrelBreakDropsBuffersAndLegacyStorage(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        String key = coreauditPlace(helper, pos, "SMALL_FLUFFY_BARREL");
+        var player = openFluffyBarrel(helper, pos);
+        var storage = SlimefunStorage.get(level.getServer());
+        var state = storage.machineState(key);
+        var output = new net.minecraft.nbt.ListTag();
+        Electric.writeSlot(output, 1, new ItemStack(Items.SAND, 3));
+        state.put("out", output);
+        state.put("item", Electric.encodeStack(new ItemStack(Items.IRON_INGOT)));
+        state.putInt("stored", 7);
+        player.containerMenu.setCarried(new ItemStack(Items.COBBLESTONE, 5));
+        player.containerMenu.clicked(20, 0, ContainerInput.PICKUP, player);
+        player.closeContainer();
+        UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, fluffyBlockHit(pos));
+        helper.assertTrue(player.containerMenu.getSlot(20).getItem().getCount() == 5
+                && player.containerMenu.getSlot(25).getItem().getCount() == 3
+                && player.containerMenu.getSlot(31).getItem().is(Items.IRON_INGOT),
+                "reopening preserves both buffers and the legacy storage template");
+        player.closeContainer();
+        helper.assertTrue(player.gameMode.destroyBlock(pos), "the barrel must break");
+        var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2));
+        helper.assertTrue(drops.stream().filter(e -> e.getItem().is(Items.COBBLESTONE))
+                .mapToInt(e -> e.getItem().getCount()).sum() == 5, "break drops the input buffer");
+        helper.assertTrue(drops.stream().filter(e -> e.getItem().is(Items.SAND))
+                .mapToInt(e -> e.getItem().getCount()).sum() == 3, "break drops the output buffer");
+        helper.assertTrue(drops.stream().filter(e -> e.getItem().is(Items.IRON_INGOT))
+                .mapToInt(e -> e.getItem().getCount()).sum() == 7, "break drops the legacy stored stack");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void fluffyBarrelCargoUsesSeparateBuffers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        String manager = coreauditPlace(helper, center, "CARGO_MANAGER");
+        BlockPos chestPos = coreauditCargoTerminus(helper, center, Direction.WEST, 2,
+                Blocks.CHEST.defaultBlockState(), "CARGO_NODE_INPUT");
+        BlockPos barrelPos = coreauditCargoTerminus(helper, center, Direction.EAST, 2,
+                Blocks.BEEHIVE.defaultBlockState(), "CARGO_NODE_OUTPUT");
+        String key = coreauditPlace(helper, barrelPos, "SMALL_FLUFFY_BARREL");
+        var state = storage.machineState(key);
+        var chest = (Container) level.getBlockEntity(chestPos);
+        chest.setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+        coreauditCargoState(helper, center.west(2)).putString("filter_type", "blacklist");
+        com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        helper.assertTrue(chest.isEmpty() && Electric.decodeStack(
+                state.getListOrEmpty("in").getCompoundOrEmpty(0)).getCount() == 8
+                && state.getListOrEmpty("out").isEmpty(), "cargo inserts into the barrel's input only");
+
+        var inputNode = center.east(2);
+        coreauditPlace(helper, center.west(2), "CARGO_NODE_OUTPUT");
+        coreauditPlace(helper, inputNode, "CARGO_NODE_INPUT");
+        coreauditCargoState(helper, inputNode).putString("filter_type", "blacklist");
+        com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+        helper.assertTrue(chest.isEmpty(), "cargo cannot retrieve items from the barrel's input");
+        helper.succeedWhen(() -> {
+            com.slimefun.fabric.cargo.CargoNet.tickManager(storage, level.getServer(), manager);
+            helper.assertTrue(chest.getItem(0).is(Items.COBBLESTONE) && chest.getItem(0).getCount() == 8,
+                    "cargo retrieves the processed barrel output");
+        });
+    }
+
+    @GameTest(maxTicks = 60)
+    public void expDispenserDrainsFluffyBarrelBuffers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos dispenser = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos barrel = dispenser.east();
+        String key = coreauditPlace(helper, barrel, "SMALL_FLUFFY_BARREL");
+        var state = SlimefunStorage.get(level.getServer()).machineState(key);
+        state.put("item", Electric.encodeStack(new ItemStack(Items.EXPERIENCE_BOTTLE)));
+        state.putInt("stored", 2);
+        var inputs = new net.minecraft.nbt.ListTag();
+        Electric.writeSlot(inputs, 0, new ItemStack(Items.EXPERIENCE_BOTTLE, 3));
+        Electric.writeSlot(inputs, 1, new ItemStack(Items.COBBLESTONE));
+        state.put("in", inputs);
+        var outputs = new net.minecraft.nbt.ListTag();
+        Electric.writeSlot(outputs, 0, new ItemStack(Items.EXPERIENCE_BOTTLE, 4));
+        state.put("out", outputs);
+        level.setBlockAndUpdate(dispenser, Blocks.DISPENSER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DispenserBlock.FACING, Direction.EAST));
+        level.setBlockAndUpdate(dispenser.above(), Blocks.GRINDSTONE.defaultBlockState());
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        int before = player.totalExperience;
+        UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND,
+                fluffyBlockHit(dispenser.above()));
+        helper.assertTrue(player.totalExperience - before == 63 && state.getIntOr("stored", -1) == 0
+                && inputs.getCompoundOrEmpty(0).isEmpty() && outputs.getCompoundOrEmpty(0).isEmpty()
+                && Electric.decodeStack(inputs.getCompoundOrEmpty(1)).is(Items.COBBLESTONE),
+                "XP dispenser consumes bottles from bulk storage and both buffers, but leaves other items");
+        helper.succeed();
     }
 
     @GameTest(maxTicks = 40)

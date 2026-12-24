@@ -58,7 +58,7 @@ public record Ingredient(Item item, String sfId, int count, int weight) {
         return stack.getCount() >= count && matchesIgnoreCount(stack);
     }
 
-    /** Type/id match only — used by single-slot machines and smelteries. */
+    /** Type/id match only, ignoring the required count. */
     public boolean matchesIgnoreCount(ItemStack stack) {
         if (sfId != null) {
             return sfId.equals(SlimefunItems.idOf(stack));
