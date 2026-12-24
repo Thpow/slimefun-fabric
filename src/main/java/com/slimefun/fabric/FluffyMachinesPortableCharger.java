@@ -41,7 +41,7 @@ final class FluffyMachinesPortableCharger {
 
     static boolean open(ServerPlayer player, InteractionHand hand) {
         ItemStack charger = player.getItemInHand(hand);
-        if (!isCharger(charger) || !Addons.isEnabled("fluffymachines")) {
+        if (!isCharger(charger) || charger.getCount() != 1 || !Addons.isEnabled("fluffymachines")) {
             return false;
         }
         String id = SlimefunItems.idOf(charger);
@@ -200,7 +200,7 @@ final class FluffyMachinesPortableCharger {
 
         @Override
         public boolean stillValid(Player player) {
-            return player.isAlive() && player.getItemInHand(hand) == charger;
+            return player.isAlive() && charger.getCount() == 1 && player.getItemInHand(hand) == charger;
         }
 
         @Override

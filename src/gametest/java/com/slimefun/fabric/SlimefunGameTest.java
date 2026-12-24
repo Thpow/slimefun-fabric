@@ -8770,6 +8770,11 @@ public final class SlimefunGameTest {
         ItemStack charger = SlimefunItems.stack("SMALL_PORTABLE_CHARGER");
         Gadgets.setCharge(charger, 128, Gadgets.capacity(charger));
         creative.setItemInHand(InteractionHand.MAIN_HAND, charger);
+        charger.setCount(2);
+        UseItemCallback.EVENT.invoker().interact(creative, helper.getLevel(), InteractionHand.MAIN_HAND);
+        helper.assertTrue(creative.containerMenu == creative.inventoryMenu,
+                "a stack of chargers cannot open the charger menu");
+        charger.setCount(1);
         var result = UseItemCallback.EVENT.invoker().interact(creative, helper.getLevel(), InteractionHand.MAIN_HAND);
         helper.assertTrue(result != InteractionResult.PASS
                         && creative.containerMenu instanceof FluffyMachinesPortableCharger.ChargerMenu,
@@ -8792,6 +8797,16 @@ public final class SlimefunGameTest {
         ItemStack charged = device.copy();
         creative.closeContainer();
         helper.assertTrue(creative.getInventory().contains(charged), "closing returns the charged device");
+
+        FluffyMachinesPortableCharger.open(creative, InteractionHand.MAIN_HAND);
+        ItemStack uncharged = SlimefunItems.stack("PORTABLE_TELEPORTER");
+        creative.containerMenu.getSlot(15).set(uncharged);
+        charger.setCount(2);
+        FluffyMachinesPortableCharger.tick(creative);
+        helper.assertTrue(creative.containerMenu == creative.inventoryMenu
+                        && Gadgets.charge(uncharged) == 0 && Gadgets.charge(charger) == 128,
+                "a charger stacked after opening closes the menu without transferring charge");
+        charger.setCount(1);
 
         var level = helper.getLevel();
         String dim = level.dimension().identifier().toString();
