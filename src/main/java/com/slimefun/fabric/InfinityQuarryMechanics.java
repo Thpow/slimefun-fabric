@@ -36,7 +36,6 @@ public final class InfinityQuarryMechanics implements ModInitializer {
 
     private static final int SLIMEFUN_TICK = 10;
     private static final int OUTPUT_INTERVAL = 10;
-    private static final int MAX_NETWORK_SIZE = 200;
     private static final Map<String, Quarry> QUARRIES = new LinkedHashMap<>();
     private static final Map<String, Oscillator> OSCILLATORS = Map.of(
             "QUARRY_OSCILLATOR_DIAMOND", new Oscillator(Items.DIAMOND, 0.5),
@@ -89,7 +88,6 @@ public final class InfinityQuarryMechanics implements ModInitializer {
             return;
         }
         SlimefunStorage storage = SlimefunStorage.get(server);
-        Map<String, String> blocks = storage.blockMap();
         java.util.List<Map.Entry<String, String>> quarryBlocks = new java.util.ArrayList<>();
         for (String qid : QUARRIES.keySet()) {
             for (String key : storage.keysWithId(qid)) {
@@ -114,7 +112,7 @@ public final class InfinityQuarryMechanics implements ModInitializer {
             int phase = (state.getIntOr("infinity_quarry_phase", 0) + 1) % OUTPUT_INTERVAL;
             state.putInt("infinity_quarry_phase", phase);
             storage.touchMachines();
-            if (!consumeEnergy(storage, blocks, entry.getKey(), quarry.energy())) {
+            if (!consumeEnergy(storage, entry.getKey(), quarry.energy())) {
                 continue;
             }
             if (phase == 0) {
@@ -185,82 +183,13 @@ public final class InfinityQuarryMechanics implements ModInitializer {
         return item == Items.QUARTZ || item == Items.NETHERITE_INGOT || item == Items.NETHERRACK;
     }
 
-    public static boolean consumeEnergy(
-            SlimefunStorage storage, Map<String, String> blocks, String start, int amount) {
-        List<String> capacitors = networkCapacitors(blocks, start);
-        int available = capacitors.stream().mapToInt(storage::charge).sum();
-        if (available < amount) {
+    public static boolean consumeEnergy(SlimefunStorage storage, String key, int amount) {
+        int charge = storage.charge(key);
+        if (charge < amount) {
             return false;
         }
-        int remaining = amount;
-        for (String capacitor : capacitors) {
-            int charge = storage.charge(capacitor);
-            int used = Math.min(charge, remaining);
-            storage.setCharge(capacitor, charge - used);
-            remaining -= used;
-            if (remaining == 0) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static Set<String> cachedCapacitorIds;
-
-    private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
-        // capacitor ids are constant for the lifetime of the data — the full-map
-        // scan to discover them ran once per query per tick before caching
-        Set<String> capacitorIds = cachedCapacitorIds;
-        if (capacitorIds == null) {
-            capacitorIds = new java.util.HashSet<>();
-            for (Map.Entry<String, String> entry : blocks.entrySet()) {
-                if (Electric.isElectric(entry.getValue()) && Electric.machine(entry.getValue()) == null
-                        && Electric.generator(entry.getValue()) == null
-                        && !"ENERGY_REGULATOR".equals(entry.getValue())
-                        && !"ENERGY_CONNECTOR".equals(entry.getValue())) {
-                    capacitorIds.add(entry.getValue());
-                }
-            }
-            cachedCapacitorIds = capacitorIds;
-        }
-        ArrayDeque<String> queue = new ArrayDeque<>();
-        Set<String> seen = new java.util.HashSet<>();
-        List<String> capacitors = new ArrayList<>();
-        boolean regulator = false;
-        queue.add(start);
-        seen.add(start);
-        while (!queue.isEmpty() && seen.size() <= MAX_NETWORK_SIZE) {
-            String current = queue.removeFirst();
-            String id = blocks.get(current);
-            if ("ENERGY_REGULATOR".equals(id)) {
-                regulator = true;
-            }
-            if (capacitorIds.contains(id)) {
-                capacitors.add(current);
-            }
-            for (String next : neighbors(current)) {
-                String nextId = blocks.get(next);
-                if (nextId != null && (Electric.isElectric(nextId) || QUARRIES.containsKey(nextId)
-                        || "MOB_SIMULATION_CHAMBER".equals(nextId)) && seen.add(next)) {
-                    queue.add(next);
-                }
-            }
-        }
-        return regulator ? capacitors : List.of();
-    }
-
-    private static String[] neighbors(String key) {
-        String[] parts = key.split(";", 4);
-        int x = Integer.parseInt(parts[1]);
-        int y = Integer.parseInt(parts[2]);
-        int z = Integer.parseInt(parts[3]);
-        return new String[] {
-                parts[0] + ";" + (x + 1) + ";" + y + ";" + z,
-                parts[0] + ";" + (x - 1) + ";" + y + ";" + z,
-                parts[0] + ";" + x + ";" + (y + 1) + ";" + z,
-                parts[0] + ";" + x + ";" + (y - 1) + ";" + z,
-                parts[0] + ";" + x + ";" + y + ";" + (z + 1),
-                parts[0] + ";" + x + ";" + y + ";" + (z - 1)};
+        storage.setCharge(key, charge - amount);
+        return true;
     }
 
     private static ServerLevel levelFor(MinecraftServer server, String key) {

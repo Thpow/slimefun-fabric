@@ -1,7 +1,7 @@
 {
  "id": "dynatech",
  "name": "DynaTech",
- "description": "DynaTech: timed inventory Growth Chambers for Overworld, End, Nether and Ocean (both tiers), a Kitchen Auto Crafter, degrading wind/water/egg mills, weather and entity-effect machines, an External Heater and wireless item/energy transport. Water mills require waterlogged cobblestone or prismarine walls. The Durability Generator uses remaining durability of breakable equipment, and the Food Generator uses upstream vanilla fuel durations. Wireless Item Output checks its output can fit the whole stack before moving it and charging both endpoints. The Orechid uses Fabric's weighted stone/netherrack/deepslate conversions. Material Hive duplicates material with bees; mineralized apiaries, the experimental Petal Apothecary and optional upstream Growth Chamber and Food Generator addon integration recipes are not ported. Other mechanics include the Coal Coke Oven (shell-count validation), Dimensional Home (private barrier-walled chunks), Picnic Baskets, the Angel Gem, item bands, automation upgrades and the portable Liquid Tank.",
+ "description": "DynaTech: timed inventory Growth Chambers for Overworld, End, Nether and Ocean (both tiers), a Kitchen Auto Crafter, degrading wind/water/egg mills, weather and entity-effect machines, an External Heater and wireless item/energy transport (the Wireless Energy Bank is a capacitor; the Tesseract and Wireless Energy Point are energy providers). Water mills require waterlogged cobblestone or prismarine walls. The Durability Generator uses remaining durability of breakable equipment, and the Food Generator uses upstream vanilla fuel durations. Wireless Item Output checks its output can fit the whole stack before moving it and charging both endpoints. The Orechid uses Fabric's weighted stone/netherrack/deepslate conversions. Material Hive duplicates material with bees; mineralized apiaries, the experimental Petal Apothecary and optional upstream Growth Chamber and Food Generator addon integration recipes are not ported. Other mechanics include the Coal Coke Oven (shell-count validation), Dimensional Home (private barrier-walled chunks), Picnic Baskets, the Angel Gem, item bands, automation upgrades and the portable Liquid Tank.",
  "items": {
   "DYNATECH_WOOD_MACHINE_CORE": {
    "base": "MANGROVE_WOOD",
@@ -6401,12 +6401,6 @@
     "speed": 1,
     "class": "Orechid"
    },
-   "DYNATECH_WIRELESS_ENERGY_POINT": {
-    "capacity": 5120,
-    "energy": 1024,
-    "speed": 1,
-    "class": "WirelessEnergyPoint"
-   },
    "DYNATECH_WIRELESS_ITEM_INPUT": {
     "capacity": 1024,
     "energy": 8,
@@ -6481,6 +6475,14 @@
    }
   },
   "generators": {
+   "DYNATECH_WIRELESS_ENERGY_POINT": {
+    "kind": "buffer",
+    "capacity": 5120
+   },
+   "DYNATECH_TESSERACT": {
+    "kind": "buffer",
+    "capacity": 65535
+   },
    "DYNATECH_WATER_MILL": {
     "kind": "watermill",
     "production": 16,
@@ -6536,9 +6538,7 @@
    }
   },
   "capacitors": {
-   "DYNATECH_WIRELESS_ENERGY_BANK": 10240,
-   "DYNATECH_WIRELESS_ENERGY_POINT": 5120,
-   "DYNATECH_TESSERACT": 65535
+   "DYNATECH_WIRELESS_ENERGY_BANK": 10240
   },
   "fuels": {
    "CulinaryGenerator": [

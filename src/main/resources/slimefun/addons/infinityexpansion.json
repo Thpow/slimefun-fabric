@@ -7922,26 +7922,26 @@
     "class": "GEOMiner"
    },
    "BASIC_QUARRY": {
-    "capacity": 300,
+    "capacity": 600,
     "energy": 300,
     "speed": 1,
     "class": "GEOMiner"
    },
    "ADVANCED_QUARRY": {
-    "capacity": 900,
+    "capacity": 1800,
     "energy": 900,
     "speed": 2,
     "class": "GEOMiner"
    },
    "VOID_QUARRY": {
-    "capacity": 3600,
+    "capacity": 7200,
     "energy": 3600,
     "speed": 6,
     "class": "GEOMiner"
    },
    "INFINITY_QUARRY": {
-    "capacity": 12000,
-    "energy": 12000,
+    "capacity": 72000,
+    "energy": 36000,
     "speed": 10,
     "class": "GEOMiner"
    },
@@ -8030,8 +8030,8 @@
     "class": "SingularityConstructor"
    },
    "MOB_SIMULATION_CHAMBER": {
-    "capacity": 300,
-    "energy": 300,
+    "capacity": 9150,
+    "energy": 150,
     "speed": 1,
     "class": "ProduceCollector"
    },

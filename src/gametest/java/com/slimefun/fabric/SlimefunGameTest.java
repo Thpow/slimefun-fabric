@@ -664,7 +664,12 @@ public final class SlimefunGameTest {
      *  network tests must place for real. Returns the storage key. */
     private static String placePhysical(GameTestHelper helper, SlimefunStorage st,
             String dim, int x, int z, String id) {
-        BlockPos abs = helper.absolutePos(new BlockPos(x, 1, z));
+        return placePhysical(helper, st, dim, x, 1, z, id);
+    }
+
+    private static String placePhysical(GameTestHelper helper, SlimefunStorage st,
+            String dim, int x, int y, int z, String id) {
+        BlockPos abs = helper.absolutePos(new BlockPos(x, y, z));
         var def = SlimefunItems.get(id);
         if (def != null && def.base() instanceof net.minecraft.world.item.BlockItem bi) {
             helper.getLevel().setBlockAndUpdate(abs, bi.getBlock().defaultBlockState());
@@ -2167,6 +2172,41 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Crank cores are providers and quarries / wireless points use their own net buffers. */
+    @GameTest(maxTicks = 40)
+    public void addonEnergyUsesEnergyNetBuffers(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = helper.getLevel().dimension().identifier().toString();
+        String core = placePhysical(helper, storage, dim, 1, 1, "GENERATOR_CORE");
+        String cap = placePhysical(helper, storage, dim, 2, 1, "SMALL_CAPACITOR");
+        placePhysical(helper, storage, dim, 3, 1, "ENERGY_REGULATOR");
+        storage.setCharge(cap, 0);
+        storage.setCharge(core, 40);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(storage.charge(core) == 0 && storage.charge(cap) == 40, "net should draw the crank core");
+
+        String quarry = placePhysical(helper, storage, dim, 2, 2, "BASIC_QUARRY");
+        storage.setCharge(quarry, 0);
+        storage.setCharge(cap, 100);
+        helper.assertFalse(InfinityQuarryMechanics.consumeEnergy(storage, quarry, 300), "no direct capacitor drain");
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(storage.charge(quarry) == 100 && storage.charge(cap) == 0, "net should fill the quarry");
+
+        String bank = placePhysical(helper, storage, dim, 6, 6, "DYNATECH_WIRELESS_ENERGY_BANK");
+        String point = placePhysical(helper, storage, dim, 3, 2, "DYNATECH_WIRELESS_ENERGY_POINT");
+        BlockPos quarryPos = helper.absolutePos(new BlockPos(2, 1, 2));
+        storage.removeBlock(dim, quarryPos.getX(), quarryPos.getY(), quarryPos.getZ());
+        storage.setCharge(bank, 100);
+        storage.setCharge(point, 0);
+        storage.machineState(point).putString("wireless-location", bank);
+        DynaTechMechanics.tickMachines(server);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(storage.charge(point) == 0 && storage.charge(cap) == 100,
+                "wireless point should supply the net: point=" + storage.charge(point) + " cap=" + storage.charge(cap));
+        helper.succeed();
+    }
+
     /** Cobblestone generator consumes energy net charge to output cobblestone. */
     @GameTest(maxTicks = 60)
     public void cobblestoneGeneratorGenerates(GameTestHelper helper) {
@@ -2177,19 +2217,28 @@ public final class SlimefunGameTest {
         BlockPos regPos = helper.absolutePos(new BlockPos(1, 1, 2));
         BlockPos capPos = helper.absolutePos(new BlockPos(1, 1, 3));
 
-        helper.setBlock(new BlockPos(1, 1, 1), Blocks.DISPENSER);
-        helper.setBlock(new BlockPos(1, 1, 2), Blocks.DISPENSER);
-        helper.setBlock(new BlockPos(1, 1, 3), Blocks.DISPENSER);
+        placePhysical(helper, storage, dim, 1, 1, "COBBLESTONE_GENERATOR");
+        placePhysical(helper, storage, dim, 1, 2, "ENERGY_REGULATOR");
+        placePhysical(helper, storage, dim, 1, 3, "SMALL_CAPACITOR");
 
         storage.putBlock(dim, genPos.getX(), genPos.getY(), genPos.getZ(), "COBBLESTONE_GENERATOR");
         storage.putBlock(dim, regPos.getX(), regPos.getY(), regPos.getZ(), "ENERGY_REGULATOR");
         storage.putBlock(dim, capPos.getX(), capPos.getY(), capPos.getZ(), "SMALL_CAPACITOR");
         storage.setCharge(dim + ";" + capPos.getX() + ";" + capPos.getY() + ";" + capPos.getZ(), 100);
 
+        String genKey = dim + ";" + genPos.getX() + ";" + genPos.getY() + ";" + genPos.getZ();
+        ExtraToolsMechanics.tick(player.level().getServer());
+        helper.assertTrue(storage.machineState(genKey).getListOrEmpty("out").isEmpty(),
+                "Generator must not spend capacitor charge directly");
+
+        com.slimefun.fabric.electric.Electric.tick(player.level().getServer());
+        helper.assertTrue(storage.charge(genKey) == 100, "EnergyNet should fill the generator buffer");
+
         // Run multiple ticks to allow for generation
         for (int i = 0; i < 10; i++) {
             ExtraToolsMechanics.tick(player.level().getServer());
         }
+        helper.assertTrue(storage.charge(genKey) == 4, "32 J per cobblestone from the own buffer");
 
         net.minecraft.nbt.CompoundTag state = storage.machineState(dim + ";" + genPos.getX() + ";" + genPos.getY() + ";" + genPos.getZ());
         net.minecraft.nbt.ListTag output = state.getListOrEmpty("out");
@@ -5812,6 +5861,10 @@ public final class SlimefunGameTest {
         networksPlace(helper, 2, 1, "NTW_CELL");
         String cap = networksPlace(helper, 1, 2, "NTW_CAPACITOR_1");
         String source = networksPlace(helper, 1, 3, "SMALL_CAPACITOR");
+        String dim = helper.getLevel().dimension().identifier().toString();
+        placePhysical(helper, st, dim, 1, 2, "NTW_CAPACITOR_1");
+        placePhysical(helper, st, dim, 1, 3, "SMALL_CAPACITOR");
+        placePhysical(helper, st, dim, 1, 4, "ENERGY_REGULATOR");
         networksPlace(helper, 2, 2, "NTW_POWER_DISPLAY");
         String tx = networksPlace(helper, 3, 1, "NTW_NETWORK_WIRELESS_TRANSMITTER");
         String rx = networksPlace(helper, 5, 1, "NTW_NETWORK_WIRELESS_RECEIVER");
@@ -5827,6 +5880,9 @@ public final class SlimefunGameTest {
         var net = NetworksMechanics.discover(st, root, 200);
         NetworksMechanics.insert(st, net, stone);
         st.setCharge(source, 100);
+        NetworksMechanics.processNodes(server);
+        helper.assertTrue(st.charge(source) == 100 && st.charge(cap) == 0, "power node must not drain neighbours");
+        com.slimefun.fabric.electric.Electric.tick(server);
         NetworksMechanics.processNodes(server);
         helper.assertTrue(st.charge(source) == 0 && st.charge(cap) == 100
                 && NetworksMechanics.contents(st, net).getFirst().amount() == 9, "unpowered transfer or lost charge");
@@ -6876,7 +6932,11 @@ public final class SlimefunGameTest {
         String cap = com.slimefun.fabric.electric.Electric.posKey(dimKey, muffPos.east());
         storage.putBlock(dimKey, x+1, y, z, "SMALL_CAPACITOR");
         storage.putBlock(dimKey, x+2, y, z, "ENERGY_REGULATOR");
+        placePhysical(helper, storage, dimKey, 3, 2, 2, "SMALL_CAPACITOR");
+        placePhysical(helper, storage, dimKey, 4, 2, 2, "ENERGY_REGULATOR");
+        placePhysical(helper, storage, dimKey, 2, 2, 2, "SOUND_MUFFLER");
         storage.setCharge(cap, 24);
+        com.slimefun.fabric.electric.Electric.tick(level.getServer());
         SoundMufflerMechanics.rebuild(level.getServer(), true);
         helper.assertTrue(storage.charge(key) == 24 && storage.charge(cap) == 0, "disabled buffer charges without drain");
         storage.machineState(key).putBoolean("enabled", true);
@@ -10075,7 +10135,12 @@ public final class SlimefunGameTest {
         menu.set(37, com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ZOMBIE_DATA_CARD")));
         state.put("menu", menu);
         storage.touchMachines();
+        placePhysical(helper, storage, dim, 1, 0, "ENERGY_REGULATOR");
+        placePhysical(helper, storage, dim, 1, 1, "MOB_SIMULATION_CHAMBER");
+        placePhysical(helper, storage, dim, 1, 2, "SMALL_CAPACITOR");
         var blocks = storage.blockMap();
+        com.slimefun.fabric.electric.Electric.tick(level.getServer());
+        helper.assertTrue(storage.charge(chamberKey) == 9150, "EnergyNet should fill the chamber buffer");
         // no output before the 20-tick output interval completes
         for (int i = 0; i < 19; i++) {
             InfinityMobSimMechanics.tickChamber(storage, blocks, (net.minecraft.server.level.ServerLevel) level, chamberKey);
@@ -10100,9 +10165,9 @@ public final class SlimefunGameTest {
             }
         }
         helper.assertTrue(flesh, "zombie card should produce rotten flesh in output slots");
-        // energy consumed: capacitor charge must have dropped below the initial 100000
-        helper.assertTrue(storage.charge(capKey) < 100000,
-                "chamber consumed no energy: charge=" + storage.charge(capKey));
+        // zombie tier 300 J + chamber 150 J per tick, until the 9150 J buffer runs short
+        helper.assertTrue(storage.charge(chamberKey) == 9150 % 450,
+                "chamber should spend its own buffer: charge=" + storage.charge(chamberKey));
         helper.succeed();
     }
 
@@ -13887,6 +13952,24 @@ public final class SlimefunGameTest {
                 "Ion Exchange Separator output should be a rare-earth ingot, got " + SlimefunItems.idOf(out));
         helper.assertFalse(WarfareMachines.tickIonExchangeSeparator(storage, state, level.getRandom()),
                 "Ion Exchange Separator should stop when idle");
+
+        var blocked = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 6; i++) {
+            blocked.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COBBLESTONE, 64)));
+        }
+        state.put("out", blocked);
+        var monazite = new net.minecraft.nbt.ListTag();
+        monazite.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("MONAZITE")));
+        state.put("in", monazite);
+        state.putString("ion_result", "HOLMIUM_INGOT");
+        state.putInt("progress", WarfareMachines.ION_TOTAL_TICKS);
+        helper.assertFalse(WarfareMachines.tickIonExchangeSeparator(storage, state, level.getRandom()),
+                "a full separator should jam without spending energy");
+        state.remove("out");
+        helper.assertTrue(WarfareMachines.tickIonExchangeSeparator(storage, state, level.getRandom())
+                        && "HOLMIUM_INGOT".equals(SlimefunItems.idOf(com.slimefun.fabric.electric.Electric
+                                .decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0)))),
+                "the jammed ingot should be delivered once a slot frees up");
         var full = new net.minecraft.nbt.ListTag();
         for (int i = 0; i < 6; i++) {
             full.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COBBLESTONE, 64)));

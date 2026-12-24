@@ -51,8 +51,6 @@ import net.minecraft.world.phys.BlockHitResult;
  * volatile {@link #MUFFLERS} snapshot, so it is safe when {@code send()} runs
  * off the server thread; the snapshot is rebuilt from storage on the server
  * thread every {@link #REBUILD_TICKS} ticks.
- *
- * <p>Charge the local buffer from regulated capacitors before each machine tick.
  */
 public final class SoundMufflerMechanics implements ModInitializer {
 
@@ -152,15 +150,6 @@ public final class SoundMufflerMechanics implements ModInitializer {
             var cfg = Electric.machine(ITEM_ID);
             int charge = storage.charge(key);
             if (advance) {
-                if (charge < cfg.capacity()) {
-                    for (String cap : ExtraToolsMechanics.networkCapacitors(storage.blockMap(), key)) {
-                        int available = storage.charge(cap);
-                        int moved = Math.min(available, cfg.capacity() - charge);
-                        if (moved > 0) storage.setCharge(cap, available - moved);
-                        charge += moved;
-                        if (charge == cfg.capacity()) break;
-                    }
-                }
                 if (enabled && charge > cfg.energy()) charge -= cfg.energy();
                 if (charge != storage.charge(key)) storage.setCharge(key, charge);
             }

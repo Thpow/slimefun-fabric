@@ -77,7 +77,7 @@ public final class Electric {
             return true;
         }
         return switch (kind) {
-            case "solar", "hydro", "geothermal", "lunar", "infinity", "InfinityReactor",
+            case "buffer", "solar", "hydro", "geothermal", "lunar", "infinity", "InfinityReactor",
             "windmill", "watermill", "eggmill", "ChippingGenerator",
                     "BioGenerator", "CoalGenerator", "CombustionGenerator", "LavaGenerator",
                     "MagnesiumGenerator", "NetherStarReactor", "NuclearReactor" -> true;
@@ -131,6 +131,17 @@ public final class Electric {
     private static final Map<String, List<MRecipe>> TYPE_RECIPES = new HashMap<>();
 
     private static final Set<String> COMPONENTS = Set.of("ENERGY_REGULATOR", "ENERGY_CONNECTOR");
+
+    /** Addon consumers whose own ticker pays from the machine's buffer. */
+    private static final Set<String> SELF_TICKING = Set.of("COBBLESTONE_GENERATOR", "SOUND_MUFFLER",
+            "BASIC_QUARRY", "ADVANCED_QUARRY", "VOID_QUARRY", "INFINITY_QUARRY", "MOB_SIMULATION_CHAMBER",
+            "DYNATECH_WEATHER_CONTROLLER", "DYNATECH_ANTIGRAVITY_BUBBLE", "DYNATECH_POTION_SPRINKLER",
+            "DYNATECH_BARBED_WIRE", "DYNATECH_WIRELESS_CHARGER", "DYNATECH_BANDAID_MANAGER",
+            "DYNATECH_WIRELESS_ITEM_INPUT", "DYNATECH_WIRELESS_ITEM_OUTPUT",
+            "NTW_CAPACITOR_1", "NTW_CAPACITOR_2", "NTW_CAPACITOR_3", "NTW_CAPACITOR_4");
+    /** Electric blocks whose right-click belongs to their addon, or does nothing. */
+    private static final Set<String> NO_MENU = Set.of("GENERATOR_CORE",
+            "NTW_CAPACITOR_1", "NTW_CAPACITOR_2", "NTW_CAPACITOR_3", "NTW_CAPACITOR_4");
 
     public static void init() {
         JsonObject e = SlimefunData.electric;
@@ -407,6 +418,7 @@ public final class Electric {
             }
             if (id != null && !"CT_ROCKET_LAUNCHER".equals(id)
                     && !TranscendenceMachines.isConsumer(id)
+                    && !NO_MENU.contains(id)
                     && (MACHINES.containsKey(id) || GENERATORS.containsKey(id) || CAPACITORS.containsKey(id))) {
                 String key = posKey(dimKey(level), hit.getBlockPos());
                 var def = SlimefunItems.get(id);
@@ -828,7 +840,8 @@ public final class Electric {
 
     public static int tickGenerator(SlimefunStorage storage, ServerLevel level, String pos, String id) {
         GenCfg g = GENERATORS.get(id);
-        if (g == null) {
+        // upstream providers that only export their own stored charge
+        if (g == null || "buffer".equals(g.kind())) {
             return 0;
         }
         SupremeGeneration supreme = SupremeGeneration.forKind(g.kind());
@@ -1128,7 +1141,7 @@ public final class Electric {
     private static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
             MachineCfg cfg, boolean powered) {
         // These block tickers spend their local buffer independently of their EnergyNet.
-        if (TranscendenceMachines.isConsumer(id)) {
+        if (TranscendenceMachines.isConsumer(id) || SELF_TICKING.contains(id)) {
             return false;
         }
         CompoundTag state = storage.machineState(pos);
