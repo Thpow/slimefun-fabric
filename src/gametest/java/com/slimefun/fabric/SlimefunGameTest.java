@@ -14377,6 +14377,10 @@ public final class SlimefunGameTest {
         level.setBlockAndUpdate(pos.above(), Blocks.GLASS.defaultBlockState());
         player.gameMode.useItemOn(player, level, player.getMainHandItem(), hand, hit);
         helper.assertTrue(level.getBlockState(pos.above()).is(Blocks.GLASS), "lanthanum cannot replace blocks");
+        level.setBlockAndUpdate(pos.above(), Blocks.AIR.defaultBlockState());
+        player.getAbilities().mayBuild = false;
+        player.gameMode.useItemOn(player, level, player.getMainHandItem(), hand, hit);
+        helper.assertTrue(level.isEmptyBlock(pos.above()), "lanthanum cannot place fire without build permission");
         var box = new AABB(pos).inflate(2);
         WarfareMachinesItems.dropBorax(level, pos, Blocks.STONE.defaultBlockState(), 0.02);
         WarfareMachinesItems.dropBorax(level, pos, Blocks.GRANITE.defaultBlockState(), 0);

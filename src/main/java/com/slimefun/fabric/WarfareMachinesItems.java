@@ -320,6 +320,7 @@ public final class WarfareMachinesItems {
             return InteractionResult.SUCCESS;
         }
         if ("LANTHANUM_INGOT".equals(mainId)
+                && player.mayBuild()
                 && !SlimefunItems.disabledFor(serverLevel.getServer(), mainId)
                 && Researches.isUnlocked(player, mainId)) {
             BlockPos adjacent = hit.getBlockPos().relative(hit.getDirection());
