@@ -6674,6 +6674,23 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void claytechEmptySuitCanBreatheWithChargedOxygenSealer(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, SlimefunItems.stack("CT_SPACESUIT_HELMET"));
+        String key = coreauditPlace(helper, pos.east(), "GF_OXYGEN_SEALER");
+        var storage = SlimefunStorage.get(level.getServer());
+        storage.setCharge(key, 64);
+        float health = player.getHealth();
+        GalactifunSpace.tickPlayer(player, GalactifunSpace.planetById("the_moon"), false);
+        helper.assertTrue(player.getHealth() == health, "charged sealer must protect a player in a partial, empty suit");
+        helper.assertTrue(storage.charge(key) == 0, "sealer must spend its charge to supply air");
+        helper.succeed();
+    }
+
+    @GameTest
     public void claytechMoonOxygenDrainsEveryPieceThenSuffocates(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         var pieces = java.util.Map.of(

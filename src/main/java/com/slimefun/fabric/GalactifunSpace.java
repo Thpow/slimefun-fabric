@@ -1440,12 +1440,13 @@ public final class GalactifunSpace {
         // oxygen: one per second across the suit; doubling damage without.
         // upstream OxygenSealer: charged sealer within 1000 blocks supplies oxygen directly
         if (planet.oxygenRequired()) {
-            if ("the_moon".equals(planet.id()) && com.slimefun.fabric.addons.ClayTechOxygen.tickMoon(
-                    player, player.level().getServer().getTickCount())) {
+            if (oxygenSealed(player) || ("the_moon".equals(planet.id())
+                    && com.slimefun.fabric.addons.ClayTechOxygen.tickMoon(
+                            player, player.level().getServer().getTickCount()))) {
                 SUFFOCATION.remove(player.getUUID());
                 return;
             }
-            if (!oxygenSealed(player) && !consumeOxygen(player)) {
+            if (!consumeOxygen(player)) {
                 long damage = SUFFOCATION.merge(player.getUUID(), 2L, (a, b) -> a * b);
                 player.sendSystemMessage(Component.literal("You have run out of oxygen!"));
                 player.setHealth(Math.max(player.getHealth() - damage, 0));
