@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
@@ -216,7 +217,6 @@ public final class ExoticTrees implements ModInitializer {
         }
         removeTracked(level, pos);
         pasteSchematic(level, pos, tree, random);
-        level.levelEvent(2001, pos, Block.getId(Blocks.OAK_LEAVES.defaultBlockState()));
         return true;
     }
 
@@ -277,14 +277,47 @@ public final class ExoticTrees implements ModInitializer {
         return true;
     }
 
+    private static final Map<Class<?>, Boolean> INTERACTABLE_CLASSES = new HashMap<>();
+
     private static boolean canOverwrite(BlockState state) {
         if (state.isAir() || state.is(BlockTags.SAPLINGS)) {
             return true;
         }
-        // Bukkit tests non-solid && non-interactable. There is no direct modern
-        // interactable predicate; allowing non-solid blocks preserves the
-        // grass/flower/snow/water overwrite cases without breaking solid builds.
-        return !state.isSolid();
+        return !state.isSolid() && !isInteractable(state) && !isUnbreakableMaterial(state);
+    }
+
+    private static boolean isInteractable(BlockState state) {
+        return INTERACTABLE_CLASSES.computeIfAbsent(state.getBlock().getClass(),
+                ExoticTrees::computeInteractable);
+    }
+
+    private static boolean computeInteractable(Class<?> blockClass) {
+        for (Class<?> type = blockClass; type != null && type != BlockBehaviour.class;
+                type = type.getSuperclass()) {
+            try {
+                type.getDeclaredMethod("useWithoutItem", BlockState.class, Level.class,
+                        BlockPos.class, Player.class, BlockHitResult.class);
+                return true;
+            } catch (NoSuchMethodException ignored) {
+            }
+            try {
+                type.getDeclaredMethod("useItemOn", ItemStack.class, BlockState.class,
+                        Level.class, BlockPos.class, Player.class, InteractionHand.class,
+                        BlockHitResult.class);
+                return true;
+            } catch (NoSuchMethodException ignored) {
+            }
+        }
+        return false;
+    }
+
+    private static boolean isUnbreakableMaterial(BlockState state) {
+        return state.is(Blocks.COMMAND_BLOCK) || state.is(Blocks.CHAIN_COMMAND_BLOCK)
+                || state.is(Blocks.REPEATING_COMMAND_BLOCK) || state.is(Blocks.BEDROCK)
+                || state.is(Blocks.BARRIER) || state.is(Blocks.NETHER_PORTAL)
+                || state.is(Blocks.END_PORTAL) || state.is(Blocks.END_PORTAL_FRAME)
+                || state.is(Blocks.END_GATEWAY) || state.is(Blocks.STRUCTURE_BLOCK)
+                || state.is(Blocks.STRUCTURE_VOID) || state.is(Blocks.JIGSAW);
     }
 
     /** Exact Schematic.parseId legacy-id mapping used by upstream. */
@@ -312,8 +345,16 @@ public final class ExoticTrees implements ModInitializer {
                 case 2 -> Blocks.BIRCH_LEAVES;
                 default -> Blocks.JUNGLE_LEAVES;
             };
-            case 161 -> (type % 4) == 0 ? Blocks.ACACIA_LEAVES : Blocks.DARK_OAK_LEAVES;
-            case 162 -> (type % 4) == 0 ? Blocks.ACACIA_LOG : Blocks.DARK_OAK_LOG;
+            case 161 -> switch (type % 4) {
+                case 0 -> Blocks.ACACIA_LEAVES;
+                case 1 -> Blocks.DARK_OAK_LEAVES;
+                default -> null;
+            };
+            case 162 -> switch (type % 4) {
+                case 0 -> Blocks.ACACIA_LOG;
+                case 1 -> Blocks.DARK_OAK_LOG;
+                default -> null;
+            };
             case 144 -> Blocks.PLAYER_HEAD;
             default -> null;
         };

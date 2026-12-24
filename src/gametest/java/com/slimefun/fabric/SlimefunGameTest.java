@@ -3056,4 +3056,25 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest(maxTicks = 60)
+    public void exoticTreePastePreservesInteractableAndUnbreakableBlocks(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(2, 1, 2);
+        BlockPos abs = helper.absolutePos(rel);
+        helper.setBlock(rel.above(), Blocks.OAK_SIGN);
+        helper.setBlock(rel.offset(1, 1, 0), Blocks.END_PORTAL);
+
+        helper.assertTrue(ExoticTrees.pasteSchematic(helper.getLevel(), abs,
+                "DRAGON_FRUIT_SAPLING", net.minecraft.util.RandomSource.create(19)),
+                "dragon fruit schematic data should be pasteable");
+        helper.assertTrue(helper.getLevel().getBlockState(abs).is(Blocks.JUNGLE_LOG),
+                "unobstructed trunk positions should still paste");
+        helper.assertTrue(helper.getLevel().getBlockState(abs.above()).is(Blocks.OAK_SIGN),
+                "interactable non-solid blocks must not be overwritten, got "
+                        + helper.getLevel().getBlockState(abs.above()));
+        helper.assertTrue(helper.getLevel().getBlockState(abs.offset(1, 1, 0)).is(Blocks.END_PORTAL),
+                "unbreakable materials must not be overwritten");
+        helper.succeed();
+    }
+
 }
