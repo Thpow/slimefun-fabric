@@ -179,19 +179,42 @@ public final class AutoCrafters {
             List<ItemStack> icons, ItemStack result) { }
 
     /** Resolve the stored recipe for the crafter block. Null when unset/unresolvable. */
+    // recipe resolution is per-tick otherwise: the vanilla path alone does a
+    // registry lookup + predicate rebuild + dummy assemble every slimefun tick
+    // per crafter — the dominant machine-tick cost on a live server (/sf timings)
+    private static final java.util.Map<String, CrafterRecipe> RESOLVE_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Set<String> RESOLVE_NULLS =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     static CrafterRecipe resolve(SlimefunStorage st, ServerLevel level, CompoundTag state,
             String sfId) {
         String stored = state.getStringOr("recipe", "");
         if (stored.isEmpty()) {
             return null;
         }
+        String cacheKey = stored + "|" + sfId;
+        CrafterRecipe cached = RESOLVE_CACHE.get(cacheKey);
+        if (cached != null) {
+            return cached;
+        }
+        if (RESOLVE_NULLS.contains(cacheKey)) {
+            return null;
+        }
+        CrafterRecipe resolved;
         if (stored.startsWith("v:")) {
-            return resolveVanilla(level, stored.substring(2));
+            resolved = resolveVanilla(level, stored.substring(2));
+        } else if (stored.startsWith("sf:")) {
+            resolved = resolveSlimefun(stored.substring(3), recipeTypeOf(sfId));
+        } else {
+            resolved = null;
         }
-        if (stored.startsWith("sf:")) {
-            return resolveSlimefun(stored.substring(3), recipeTypeOf(sfId));
+        if (resolved != null) {
+            RESOLVE_CACHE.put(cacheKey, resolved);
+        } else {
+            RESOLVE_NULLS.add(cacheKey);
         }
-        return null;
+        return resolved;
     }
 
     private static CrafterRecipe resolveVanilla(ServerLevel level, String key) {
