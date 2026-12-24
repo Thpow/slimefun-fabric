@@ -6,17 +6,41 @@ import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.MachineMenu;
+import java.io.IOException;
+import java.nio.file.Files;
+import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.electric.MachineContainer;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public final class SlimefunGameTest {
 
@@ -2647,6 +2671,139 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
+    public void electricDustWasherSelectsBeforeProgress(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String key = placePhysical(helper, storage, dim, 2, 1, "ELECTRIC_DUST_WASHER");
+        var state = storage.machineState(key);
+        var inventory = new MachineContainer(storage, key);
+        int charge = Electric.machine("ELECTRIC_DUST_WASHER").capacity();
+        int energy = Electric.machine("ELECTRIC_DUST_WASHER").energy();
+        storage.setCharge(key, charge);
+        for (int i = 0; i < 10; i++) {
+            Electric.tick(server);
+        }
+        helper.assertTrue(storage.charge(key) == charge && state.getIntOr("progress", 0) == 0,
+                "empty washer must neither progress nor draw energy");
+        inventory.setItem(0, new ItemStack(Items.DIRT));
+        Electric.tick(server);
+        helper.assertTrue(storage.charge(key) == charge && !state.contains("special_operation"),
+                "an invalid input must not start an operation");
+
+        inventory.setItem(0, new ItemStack(Items.SAND));
+        for (int slot = 2; slot < 8; slot++) {
+            inventory.setItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).is(Items.SAND) && !state.contains("special_operation")
+                        && storage.charge(key) == charge && state.getIntOr("progress", 0) == 0,
+                "full outputs must prevent selection, input consumption and energy debit");
+        inventory.setItem(7, ItemStack.EMPTY);
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).isEmpty() && state.contains("special_operation")
+                        && storage.charge(key) == charge && state.getIntOr("progress", -1) == 0,
+                "selection must consume a single sand without progressing or drawing energy");
+        storage.setCharge(key, 0);
+        Electric.tick(server);
+        helper.assertTrue(state.getIntOr("progress", -1) == 0 && state.contains("special_operation"),
+                "loss of charge must pause, not discard, the selected operation");
+        storage.setCharge(key, charge);
+        for (int i = 0; i < 8; i++) {
+            Electric.tick(server);
+        }
+        helper.assertTrue(inventory.getItem(0).isEmpty() && inventory.getItem(7).isEmpty()
+                        && state.getIntOr("progress", -1) == 8 && storage.charge(key) == charge - 8 * energy,
+                "washer must finish eight powered progress ticks with no input and no early output");
+        Electric.tick(server);
+        helper.assertTrue("SALT".equals(SlimefunItems.idOf(inventory.getItem(7)))
+                        && !state.contains("special_operation") && storage.charge(key) == charge - 9 * energy,
+                "completion must emit the selected salt and clear the operation");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void electricDustWasherRetainsSelectedResultWhenJammed(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String key = placePhysical(helper, storage, dim, 2, 1, "ELECTRIC_DUST_WASHER");
+        var state = storage.machineState(key);
+        var inventory = new MachineContainer(storage, key);
+        storage.setCharge(key, Electric.machine("ELECTRIC_DUST_WASHER").capacity());
+        inventory.setItem(0, SlimefunItems.stack("SIFTED_ORE"));
+        Electric.tick(server);
+        var results = state.getCompoundOrEmpty("special_operation").getListOrEmpty("results").copy();
+        helper.assertTrue(inventory.getItem(0).isEmpty() && results.size() == 1,
+                "sifted ore must be consumed at selection and select only one dust");
+        ItemStack dust = Electric.decodeStack(results.getCompoundOrEmpty(0));
+        helper.assertTrue(!dust.isEmpty() && !"STONE_CHUNK".equals(SlimefunItems.idOf(dust)),
+                "electric washing must not select a stone chunk byproduct");
+
+        for (int slot = 2; slot < 8; slot++) {
+            inventory.setItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        for (int i = 0; i < 11; i++) {
+            Electric.tick(server);
+        }
+        helper.assertTrue(state.getIntOr("progress", 0) == 8
+                        && results.equals(state.getCompoundOrEmpty("special_operation").getListOrEmpty("results"))
+                        && inventory.getItem(7).is(Items.DIRT),
+                "blocked completion must retain the exact selected dust at full progress");
+        inventory.setItem(7, ItemStack.EMPTY);
+        Electric.tick(server);
+        ItemStack actual = inventory.getItem(7);
+        helper.assertTrue(ItemStack.isSameItemSameComponents(actual, dust) && actual.getCount() == dust.getCount()
+                        && !state.contains("special_operation"),
+                "unblocking must insert the selected dust exactly once");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void oilPumpReservesSupplyWithoutRunningGuideRecipe(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String key = placePhysical(helper, storage, dim, 2, 1, "OIL_PUMP");
+        BlockPos pos = Electric.blockPos(key);
+        var state = storage.machineState(key);
+        var inventory = new MachineContainer(storage, key);
+        int charge = Electric.machine("OIL_PUMP").capacity();
+        storage.setCharge(key, charge);
+        storage.setGeoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil", 0);
+        inventory.setItem(0, new ItemStack(Items.BUCKET));
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).isEmpty() && inventory.getItem(2).is(Items.BUCKET)
+                        && state.getIntOr("active", -1) == -1 && !state.contains("special_operation")
+                        && storage.charge(key) == charge,
+                "an exhausted pump must only return the bucket and not start the guide recipe");
+
+        inventory.setItem(2, ItemStack.EMPTY);
+        inventory.setItem(0, new ItemStack(Items.BUCKET));
+        storage.setGeoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil", 1);
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).isEmpty() && state.contains("special_operation")
+                        && state.getIntOr("progress_max", 0) == 52
+                        && storage.geoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil") == 0,
+                "selection must reserve the last unit of oil and consume the bucket immediately");
+        for (int i = 0; i < 53; i++) {
+            storage.setCharge(key, charge);
+            Electric.tick(server);
+        }
+        helper.assertTrue("BUCKET_OF_OIL".equals(SlimefunItems.idOf(inventory.getItem(2)))
+                        && !state.contains("special_operation")
+                        && storage.geoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil") == 0,
+                "the pump must complete with the reserved oil even after supply reaches zero");
+        helper.succeed();
+    }
+
     /** InfinityExpansion storage units must reject depositing a different item
      *  type — mixing corrupts the stored stock. */
     @GameTest(maxTicks = 40)
@@ -3270,6 +3427,50 @@ public final class SlimefunGameTest {
                     "extraheads: expected statistical head drops (mean 27 in 300 kills), got " + heads);
             helper.succeed();
         });
+    }
+
+    @GameTest
+    public void relicsDoNotDropFromMiningOutsideNether(GameTestHelper helper) {
+        var level = helper.getLevel();
+        helper.assertTrue(level.dimension() != net.minecraft.world.level.Level.NETHER,
+                "test must run outside the Nether");
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        player.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 1.5);
+        for (int i = 0; i < 1024; i++) {
+            level.setBlockAndUpdate(pos, Blocks.NETHERRACK.defaultBlockState());
+            helper.assertTrue(player.gameMode.destroyBlock(pos), "netherrack break should succeed");
+        }
+        helper.assertTrue(!hasRelicDropsNear(level, pos), "mining outside the Nether dropped a relic");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void relicsDoNotDropFromMobsOutsideNether(GameTestHelper helper) {
+        var level = helper.getLevel();
+        helper.assertTrue(level.dimension() != net.minecraft.world.level.Level.NETHER,
+                "test must run outside the Nether");
+        var player = helper.makeMockServerPlayerInLevel();
+        BlockPos pos = new BlockPos(2, 2, 2);
+        for (int i = 0; i < 12; i++) {
+            var piglin = helper.spawnWithNoFreeWill(
+                    net.minecraft.world.entity.EntityTypes.ZOMBIFIED_PIGLIN, pos);
+            piglin.hurtServer(level, player.damageSources().playerAttack(player), 1000.0f);
+            helper.assertTrue(piglin.isDeadOrDying(), "zombified piglin kill should succeed");
+        }
+        helper.assertTrue(!hasRelicDropsNear(level, helper.absolutePos(pos)),
+                "killing zombified piglins outside the Nether dropped a relic");
+        helper.succeed();
+    }
+
+    private static boolean hasRelicDropsNear(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+        return level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(4),
+                e -> com.slimefun.fabric.addons.RelicDrops.isRelic(SlimefunItems.idOf(e.getItem())))
+                .stream().findAny().isPresent();
     }
 
     /** RelicsOfCthonia mining: rolling the real mining-drop path across all 16 upstream
@@ -3912,6 +4113,201 @@ public final class SlimefunGameTest {
         player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2, 2, 2)).add(500, 0, 0));
         helper.assertTrue(true, "range check covered by distance comparison in useRemote");
         helper.succeed();
+    }
+
+    @GameTest
+    public void networksControllerScanLimit(GameTestHelper helper) throws IOException {
+        var dir = Files.createTempDirectory("slimefun-networks-config");
+        var file = dir.resolve("networks.json");
+        try {
+            helper.assertTrue(NetworksMechanics.loadMaxNodes(file) == 2_000, "missing config defaults to 2,000");
+            helper.assertTrue(Files.isRegularFile(file), "admins receive a default settings file");
+            helper.assertTrue(NetworksMechanics.loadMaxNodes(file) == 2_000, "default file must load successfully");
+            Files.writeString(file, "{}");
+            helper.assertTrue(NetworksMechanics.loadMaxNodes(file) == 2_000, "missing setting defaults to 2,000");
+            for (int value : new int[]{9, 10, 5_000, 5_001}) {
+                Files.writeString(file, "{\"NTW_CONTROLLER\":{\"max_nodes\":" + value + "}}");
+                int limit = NetworksMechanics.loadMaxNodes(file);
+                helper.assertTrue(limit == (value == 10 || value == 5_000 ? value : 2_000),
+                        "configured bound should be accepted or rejected, not clamped: " + value);
+            }
+            Files.writeString(file, "{\"NTW_CONTROLLER\":{\"max_nodes\":\"10\"}}");
+            helper.assertTrue(NetworksMechanics.loadMaxNodes(file) == 2_000, "noninteger configuration must be rejected");
+            Files.writeString(file, "{\"NTW_CONTROLLER\":{\"max_nodes\":10}}");
+            int configured = NetworksMechanics.loadMaxNodes(file);
+            var blocks = new HashMap<String, String>();
+            for (int x = 0; x < 10; x++) blocks.put("test;" + x + ";0;0", x == 0 ? "NTW_CONTROLLER" : "NTW_BRIDGE");
+            helper.assertTrue(NetworksMechanics.scanNetwork(blocks, "test", BlockPos.ZERO, configured).usable(),
+                    "exactly ten nodes including the controller must fit a ten-node limit");
+            blocks.put("test;10;0;0", "NTW_BRIDGE");
+            var overflow = NetworksMechanics.scanNetwork(blocks, "test", BlockPos.ZERO, configured);
+            helper.assertTrue(overflow.nodes().size() == 10 && overflow.overburdened() && !overflow.usable(),
+                    "the eleventh node must overburden a controller configured for ten");
+            for (int x = 11; x < 2_000; x++) blocks.put("test;" + x + ";0;0", "NTW_BRIDGE");
+            helper.assertTrue(NetworksMechanics.scanNetwork(blocks, "test", BlockPos.ZERO).usable(),
+                    "the active default scan must accept 2,000 nodes, not stop at 200");
+            blocks.put("test;2000;0;0", "NTW_BRIDGE");
+            helper.assertTrue(NetworksMechanics.scanNetwork(blocks, "test", BlockPos.ZERO).overburdened(),
+                    "2,001 nodes must overburden the default controller");
+        } finally {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(dir);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void networksRakesBreakAndSpendUses(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        player.setShiftKeyDown(true);
+        BlockPos controller = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 1, 1, "NTW_CONTROLLER"));
+        String importerKey = networksPlaceForClick(helper, 2, 1, "NTW_IMPORT");
+        BlockPos importer = com.slimefun.fabric.electric.Electric.blockPos(importerKey);
+        BlockPos bridge = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 3, 1, "NTW_BRIDGE"));
+        BlockPos pusher = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 4, 1, "NTW_PUSHER"));
+        NetworksMechanics.writeNodeSlot(storage, importerKey, 0, new ItemStack(Items.DIAMOND, 3));
+        String usesKey = "networks:rake_uses";
+        ItemStack rake = SlimefunItems.stack("NTW_RAKE_1");
+        player.setItemInHand(InteractionHand.MAIN_HAND, rake);
+        helper.assertTrue(networksClick(player, controller) == InteractionResult.FAIL
+                        && "NTW_CONTROLLER".equals(SlimefunBlocks.idAt(level, controller))
+                        && !rake.get(DataComponents.CUSTOM_DATA).copyTag().contains(usesKey),
+                "the rake must consume the interaction without breaking an ineligible controller or spending a use");
+        var adventurePlayer = helper.makeMockServerPlayerInLevel();
+        adventurePlayer.setGameMode(GameType.ADVENTURE);
+        ItemStack deniedRake = SlimefunItems.stack("NTW_RAKE_1");
+        adventurePlayer.setItemInHand(InteractionHand.MAIN_HAND, deniedRake);
+        networksClick(adventurePlayer, importer);
+        helper.assertTrue("NTW_IMPORT".equals(SlimefunBlocks.idAt(level, importer))
+                        && !deniedRake.get(DataComponents.CUSTOM_DATA).copyTag().contains(usesKey),
+                "a denied break must not remove the block or spend a use");
+        helper.assertTrue(networksClick(player, importer) == InteractionResult.FAIL && level.getBlockState(importer).isAir(),
+                "sneak-right-click with a rake must break an importer instead of placing vines");
+        var drops = level.getEntities(net.minecraft.world.entity.EntityTypes.ITEM, new AABB(importer).inflate(1), e -> true);
+        helper.assertTrue(drops.stream().filter(e -> "NTW_IMPORT".equals(SlimefunItems.idOf(e.getItem()))).count() == 1
+                        && drops.stream().anyMatch(e -> e.getItem().is(Items.DIAMOND) && e.getItem().getCount() == 3),
+                "a rake should drop one custom importer and its stored items; found "
+                        + drops.stream().map(e -> e.getItem().toString()).toList());
+        assertNetworksRakeUses(helper, rake, 249);
+
+        ItemStack stacked = SlimefunItems.stack("NTW_RAKE_2").copyWithCount(2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stacked);
+        networksClick(player, bridge);
+        helper.assertTrue(level.getBlockState(bridge).isAir() && stacked.getCount() == 1
+                        && !stacked.get(DataComponents.CUSTOM_DATA).copyTag().contains(usesKey),
+                "using a stack should leave the untouched rake in hand");
+        ItemStack used = ItemStack.EMPTY;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack item = player.getInventory().getItem(i);
+            if (item != stacked && "NTW_RAKE_2".equals(SlimefunItems.idOf(item))) used = item;
+        }
+        helper.assertTrue(!used.isEmpty() && used.getCount() == 1, "return the one used rake to inventory");
+        assertNetworksRakeUses(helper, used, 999);
+
+        ItemStack last = SlimefunItems.stack("NTW_RAKE_3");
+        player.setItemInHand(InteractionHand.MAIN_HAND, last);
+        networksClick(player, pusher);
+        assertNetworksRakeUses(helper, last, 9_998);
+        var data = last.get(DataComponents.CUSTOM_DATA).copyTag();
+        data.putInt(usesKey, 1);
+        last.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+        BlockPos monitor = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 4, 1, "NTW_MONITOR"));
+        player.setPos(Vec3.atCenterOf(monitor));
+        adventurePlayer.setPos(Vec3.atCenterOf(monitor));
+        var originalConnection = adventurePlayer.connection;
+        List<ClientboundSoundPacket> sounds = new ArrayList<>();
+        try {
+            new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), adventurePlayer,
+                    CommonListenerCookie.createInitial(adventurePlayer.getGameProfile(), false)) {
+                @Override
+                public void send(Packet<?> packet) {
+                    if (packet instanceof ClientboundSoundPacket sound) sounds.add(sound);
+                }
+            };
+            networksClick(player, monitor);
+        } finally {
+            adventurePlayer.connection = originalConnection;
+        }
+        helper.assertTrue(last.isEmpty() && level.getBlockState(monitor).isAir()
+                        && sounds.stream().anyMatch(sound -> sound.getSound().equals(SoundEvents.ITEM_BREAK)),
+                "the last use must break both the eligible block and the rake, and play the item break sound");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, rake);
+        int remaining = 249;
+        for (String id : List.of("NTW_EXPORT", "NTW_GRABBER", "NTW_VANILLA_GRABBER", "NTW_VANILLA_PUSHER",
+                "NTW_NETWORK_WIRELESS_TRANSMITTER", "NTW_NETWORK_WIRELESS_RECEIVER")) {
+            BlockPos target = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 4, 1, id));
+            helper.assertTrue(networksClick(player, target) == InteractionResult.FAIL && level.getBlockState(target).isAir(),
+                    "the rake must break " + id);
+            assertNetworksRakeUses(helper, rake, --remaining);
+        }
+        for (String id : List.of("NTW_CELL", "NTW_QUANTUM_STORAGE_1", "NTW_QUANTUM_WORKBENCH", "NTW_VACUUM")) {
+            BlockPos target = com.slimefun.fabric.electric.Electric.blockPos(networksPlaceForClick(helper, 4, 1, id));
+            helper.assertTrue(networksClick(player, target) == InteractionResult.FAIL
+                            && id.equals(SlimefunBlocks.idAt(level, target)),
+                    "the rake must not break " + id);
+            assertNetworksRakeUses(helper, rake, remaining);
+        }
+        helper.succeed();
+    }
+
+    private static void assertNetworksRakeUses(GameTestHelper helper, ItemStack stack, int uses) {
+        helper.assertTrue(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
+                        .copyTag().getIntOr("networks:rake_uses", -1) == uses
+                        && stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                                .anyMatch(line -> line.getString().equals(uses + " Uses left")),
+                "rake data and visible lore must both record " + uses + " uses");
+    }
+
+    @GameTest
+    public void networksAdminDebuggerRequiresOp(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        String nodeKey = networksPlaceForClick(helper, 1, 1, "NTW_VANILLA_GRABBER");
+        String storageKey = networksPlaceForClick(helper, 2, 1, "NTW_QUANTUM_STORAGE_1");
+        String benchKey = networksPlaceForClick(helper, 3, 1, "NTW_QUANTUM_WORKBENCH");
+        BlockPos node = com.slimefun.fabric.electric.Electric.blockPos(nodeKey);
+        String debugKey = "network_debugging";
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("NTW_DEBUG_STICK"));
+        helper.assertTrue(networksClick(player, node) == InteractionResult.FAIL
+                        && !storage.machineState(nodeKey).contains(debugKey),
+                "a non-op's interaction must be consumed without enabling debug");
+        var players = level.getServer().getPlayerList();
+        var profile = new NameAndId(player.getGameProfile());
+        players.op(profile);
+        try {
+            helper.assertTrue(networksClick(player, node) == InteractionResult.FAIL
+                            && storage.machineState(nodeKey).getBooleanOr(debugKey, false),
+                    "an op can enable debugging on a NetworkObject");
+            helper.assertTrue(networksClick(player, node) == InteractionResult.FAIL
+                            && !storage.machineState(nodeKey).getBooleanOr(debugKey, true),
+                    "a second op click disables debugging");
+            for (String key : List.of(storageKey, benchKey)) {
+                networksClick(player, com.slimefun.fabric.electric.Electric.blockPos(key));
+                helper.assertTrue(!storage.machineState(key).contains(debugKey),
+                        "quantum storage and the quantum workbench are not debuggable");
+            }
+        } finally {
+            players.deop(profile);
+        }
+        helper.succeed();
+    }
+
+    private static String networksPlaceForClick(GameTestHelper helper, int x, int z, String id) {
+        networksPlace(helper, x, z, id);
+        var level = helper.getLevel();
+        return placePhysical(helper, SlimefunStorage.get(level.getServer()), level.dimension().identifier().toString(),
+                x, z, id);
+    }
+
+    private static InteractionResult networksClick(ServerPlayer player, BlockPos pos) {
+        return UseBlockCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
     }
 
     @GameTest(maxTicks = 100)
@@ -5827,78 +6223,113 @@ public final class SlimefunGameTest {
 
     /** TranscEndence oscillator: End-only random quirp generation; inert in the overworld. */
     @GameTest(maxTicks = 400)
-    public void transcendenceOscillatorEndOnly(GameTestHelper helper) throws ReflectiveOperationException {
-        var electric = com.slimefun.fabric.electric.Electric.class;
-        var tick = electric.getDeclaredMethod("tickMachine", SlimefunStorage.class,
-                net.minecraft.server.level.ServerLevel.class, String.class, String.class,
-                com.slimefun.fabric.electric.Electric.MachineCfg.class);
-        tick.setAccessible(true);
-        var storage = SlimefunStorage.get(helper.getLevel().getServer());
-        storage.clearMachineState("QUIRP_OSCILLATOR");
-        var state = storage.machineState("QUIRP_OSCILLATOR");
-        var cfg = com.slimefun.fabric.electric.Electric.machine("QUIRP_OSCILLATOR");
-        helper.assertTrue(cfg != null, "oscillator machineConfig missing");
-        // overworld: must stay inert even after many ticks
-        for (int i = 0; i < 12; i++) {
-            tick.invoke(null, storage, helper.getLevel(), "QUIRP_OSCILLATOR", "QUIRP_OSCILLATOR", cfg);
-        }
-        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
-                "oscillator must not generate outside the End");
-        // end: produces a quirp within 6 machine ticks (5s cycle)
+    public void transcendenceOscillatorEndOnly(GameTestHelper helper) {
+        var storage = new SlimefunStorage();
         var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
         helper.assertTrue(end != null, "test server has no end dimension");
-        boolean produced = false;
-        for (int i = 0; i < 12 && !produced; i++) {
-            tick.invoke(null, storage, end, "QUIRP_OSCILLATOR", "QUIRP_OSCILLATOR", cfg);
-            produced = !state.getListOrEmpty("out").isEmpty();
-        }
-        helper.assertTrue(produced, "oscillator must generate quirps in the End");
-        var outStack = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0));
-        String outId = SlimefunItems.idOf(outStack);
-        helper.assertTrue(outId != null && outId.startsWith("QUIRP_"), "oscillator output must be a quirp, got " + outId);
+        String pos = TranscendenceMachines.key(end, helper.absolutePos(new BlockPos(1, 1, 1)));
+        var state = storage.machineState(pos);
+        var cfg = com.slimefun.fabric.electric.Electric.machine("QUIRP_OSCILLATOR");
+        helper.assertTrue(cfg != null, "oscillator machineConfig missing");
+        helper.assertTrue(cfg.energy() == 128, "oscillator must charge 128 J per quirp, got " + cfg.energy());
+
+        storage.setCharge(pos, 127);
+        TranscendenceMachines.tickOscillator(storage, end, pos, 10);
+        helper.assertTrue(storage.charge(pos) == 127 && state.getListOrEmpty("out").isEmpty(),
+                "oscillator must retain a partial buffer and not generate early");
+
+        storage.setCharge(pos, 512);
+        TranscendenceMachines.tickOscillator(storage, helper.getLevel(), pos, 10);
+        TranscendenceMachines.tickOscillator(storage, end, pos, 9);
+        helper.assertTrue(storage.charge(pos) == 512 && state.getListOrEmpty("out").isEmpty(),
+                "oscillator must not generate outside the End or outside its cadence");
+
+        TranscendenceMachines.writeSlot(state, "out", 0, new ItemStack(Items.STONE, 64));
+        TranscendenceMachines.writeSlot(state, "out", 1, new ItemStack(Items.STONE, 64));
+        TranscendenceMachines.tickOscillator(storage, end, pos, 10);
+        helper.assertTrue(storage.charge(pos) == 512, "blocked oscillator must not spend any energy");
+
+        TranscendenceMachines.writeSlot(state, "out", 0, ItemStack.EMPTY);
+        TranscendenceMachines.tickOscillator(storage, end, pos, 10);
+        String outId = SlimefunItems.idOf(TranscendenceMachines.slot(state, "out", 0));
+        helper.assertTrue(outId != null && outId.startsWith("QUIRP_"),
+                "oscillator output must be a quirp, got " + outId);
+        helper.assertTrue(storage.charge(pos) == 384, "oscillator must spend exactly 128 J from its stored buffer");
         helper.succeed();
     }
 
     /** TranscEndence zot overloader: matching-spin quirps cost 1 per charge point,
      *  off-spin cost 16; charge visible in lore; End-only. */
     @GameTest(maxTicks = 200)
-    public void transcendenceZotOverloaderCharges(GameTestHelper helper) throws ReflectiveOperationException {
-        var electric = com.slimefun.fabric.electric.Electric.class;
-        var tick = electric.getDeclaredMethod("tickMachine", SlimefunStorage.class,
-                net.minecraft.server.level.ServerLevel.class, String.class, String.class,
-                com.slimefun.fabric.electric.Electric.MachineCfg.class);
-        tick.setAccessible(true);
-        var storage = SlimefunStorage.get(helper.getLevel().getServer());
-        storage.clearMachineState("ZOT_OVERLOADER");
-        var state = storage.machineState("ZOT_OVERLOADER");
+    public void transcendenceZotOverloaderCharges(GameTestHelper helper) {
+        var storage = new SlimefunStorage();
         var cfg = com.slimefun.fabric.electric.Electric.machine("ZOT_OVERLOADER");
         helper.assertTrue(cfg != null, "zot overloader machineConfig missing");
+        helper.assertTrue(cfg.energy() == 1024, "overloader must charge 1024 J per charge point");
         var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
         helper.assertTrue(end != null, "test server has no end dimension");
-        // load: zot up (single) + 4 matching quirps
-        var in = new net.minecraft.nbt.ListTag();
-        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ZOT_UP")));
-        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("QUIRP_UP", 4)));
-        state.put("in", in);
-        // 2 ticks -> 2 charge points, 2 quirps consumed
-        tick.invoke(null, storage, end, "ZOT_OVERLOADER", "ZOT_OVERLOADER", cfg);
-        tick.invoke(null, storage, end, "ZOT_OVERLOADER", "ZOT_OVERLOADER", cfg);
-        var zotAfter = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(0));
-        int charge = com.slimefun.fabric.electric.MachineSpecialsZotAccess.charge(zotAfter);
-        helper.assertTrue(charge == 2, "zot charge should be 2 after 2 fed ticks, got " + charge);
-        var quirpsAfter = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(1));
-        helper.assertTrue(quirpsAfter.getCount() == 2, "2 quirps should be consumed, left " + quirpsAfter.getCount());
-        // overworld inert
-        storage.clearMachineState("ZOT_OVERLOADER");
-        var state2 = storage.machineState("ZOT_OVERLOADER");
-        var in2 = new net.minecraft.nbt.ListTag();
-        in2.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ZOT_UP")));
-        in2.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("QUIRP_UP", 4)));
-        state2.put("in", in2);
-        tick.invoke(null, storage, helper.getLevel(), "ZOT_OVERLOADER", "ZOT_OVERLOADER", cfg);
-        var zotOw = com.slimefun.fabric.electric.Electric.decodeStack(state2.getListOrEmpty("in").getCompoundOrEmpty(0));
-        helper.assertTrue(com.slimefun.fabric.electric.MachineSpecialsZotAccess.charge(zotOw) == 0,
+        String pos = TranscendenceMachines.key(end, helper.absolutePos(new BlockPos(1, 1, 1)));
+        var state = storage.machineState(pos);
+        TranscendenceMachines.writeSlot(state, "zot", 0, SlimefunItems.stack("ZOT_UP"));
+        TranscendenceMachines.writeSlot(state, "in", 0, SlimefunItems.stack("QUIRP_CYCLER"));
+        TranscendenceMachines.writeSlot(state, "in", 1, SlimefunItems.stack("QUIRP_DOWN", 15));
+        TranscendenceMachines.writeSlot(state, "in", 2, SlimefunItems.stack("QUIRP_UP", 4));
+
+        storage.setCharge(pos, 1023);
+        TranscendenceMachines.tickOverloader(storage, end, pos);
+        helper.assertTrue(storage.charge(pos) == 1023, "overloader must retain a partial buffer");
+        helper.assertTrue(TranscendenceMachines.zotCharge(TranscendenceMachines.slot(state, "zot", 0)) == 0,
+                "an underpowered overloader must not charge its zot");
+
+        storage.setCharge(pos, 2048);
+        TranscendenceMachines.tickOverloader(storage, end, pos);
+        helper.assertTrue(storage.charge(pos) == 2048, "overloader must stop at the first valid quirp stack");
+
+        TranscendenceMachines.writeSlot(state, "in", 1, SlimefunItems.stack("QUIRP_DOWN", 16));
+        TranscendenceMachines.tickOverloader(storage, helper.getLevel(), pos);
+        helper.assertTrue(storage.charge(pos) == 2048, "overloader must not spend energy outside the End");
+        helper.assertTrue(TranscendenceMachines.zotCharge(TranscendenceMachines.slot(state, "zot", 0)) == 0,
                 "overloader must be inert outside the End");
+
+        TranscendenceMachines.tickOverloader(storage, end, pos);
+        helper.assertTrue(TranscendenceMachines.slot(state, "in", 1).isEmpty(),
+                "off-spin quirps must cost 16; non-quirp machine items must be skipped");
+        helper.assertTrue(storage.charge(pos) == 1024, "first zot charge point must spend exactly 1024 J");
+        TranscendenceMachines.tickOverloader(storage, end, pos);
+        helper.assertTrue(storage.charge(pos) == 0, "a second successful operation must spend the remaining 1024 J");
+        helper.assertTrue(TranscendenceMachines.zotCharge(TranscendenceMachines.slot(state, "zot", 0)) == 2,
+                "zot lore must show 2 charge points after 2 fed ticks");
+        helper.assertTrue(TranscendenceMachines.slot(state, "in", 2).getCount() == 3,
+                "a matching-spin charge point must cost one quirp");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void transcendenceConsumersShareEnergyNetworkBuffers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String gen = placePhysical(helper, storage, dim, 2, 1, "COAL_GENERATOR");
+        String cap = placePhysical(helper, storage, dim, 3, 1, "LARGE_CAPACITOR");
+        String oscillator = placePhysical(helper, storage, dim, 4, 1, "QUIRP_OSCILLATOR");
+        String overloader = placePhysical(helper, storage, dim, 5, 1, "ZOT_OVERLOADER");
+
+        var fuel = new com.slimefun.fabric.electric.MachineContainer(storage, gen);
+        fuel.setItem(0, new ItemStack(Items.COAL));
+        com.slimefun.fabric.electric.Electric.tick(server);
+        int generated = com.slimefun.fabric.electric.Electric.generator("COAL_GENERATOR").production();
+        helper.assertTrue(generated > 0 && storage.charge(oscillator) + storage.charge(overloader) == generated,
+                "idle consumers outside the End must bank even partial generator output");
+        helper.assertTrue(storage.charge(cap) == 0, "partial generation should go to consumers before the capacitor");
+
+        storage.setCharge(cap, 3000);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(storage.charge(oscillator) == 512, "oscillator must cap its local buffer at 512 J");
+        helper.assertTrue(storage.charge(overloader) == 2048, "overloader must cap its local buffer at 2048 J");
+        helper.assertTrue(storage.charge(cap) == 3000 + generated * 2 - 512 - 2048,
+                "any power not stored by the two consumers must remain in the shared capacitor");
         helper.succeed();
     }
 
@@ -9169,6 +9600,7 @@ public final class SlimefunGameTest {
         dispenser.setItem(1, new ItemStack(Items.EGG));
         dispenser.setItem(2, new ItemStack(Items.SUGAR));
         dispenser.setItem(3, new ItemStack(Items.MILK_BUCKET));
+        dispenser.getItem(3).setCount(2);
         dispenser.setItem(4, SlimefunItems.stack("WHEAT_FLOUR"));
 
         BlockPos absTrapdoor = helper.absolutePos(new BlockPos(1, 3, 1));
@@ -9189,8 +9621,112 @@ public final class SlimefunGameTest {
         helper.assertTrue(
                 dispenser.getItem(3).is(Items.BUCKET),
                 "the milk bucket should become an empty bucket, got " + dispenser.getItem(3));
+        helper.assertTrue(dispenser.getItem(3).getCount() == 1, "stacked milk should still leave just one bucket");
         helper.assertTrue(dispenser.getItem(0).isEmpty(), "the grape should be consumed");
         helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void exoticKitchenCooksDrinksWhenSneakingWithMainHand(GameTestHelper helper) {
+        BlockPos trigger = buildExoticKitchenFacingNorth(helper);
+        var dispenser = helper.getBlockEntity(trigger.below(), DispenserBlockEntity.class);
+        var furnace = helper.getBlockEntity(trigger.below().north(),
+                net.minecraft.world.level.block.entity.FurnaceBlockEntity.class);
+        dispenser.setItem(0, SlimefunItems.stack("CHOCOLATE_BAR"));
+        dispenser.setItem(1, SlimefunItems.stack("HEAVY_CREAM"));
+
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setShiftKeyDown(true);
+        useExoticKitchen(helper, player, trigger, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(furnace.getItem(2).isEmpty() && !dispenser.getItem(0).isEmpty(),
+                "Kitchen research should be required even when sneaking");
+        Researches.unlockAll(player);
+        useExoticKitchen(helper, player, trigger, net.minecraft.world.InteractionHand.OFF_HAND);
+        helper.assertTrue(furnace.getItem(2).isEmpty() && !dispenser.getItem(0).isEmpty(),
+                "off-hand activation should not cook the drink");
+        useExoticKitchen(helper, player, trigger, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue("HOT_CHOCOLATE".equals(SlimefunItems.idOf(furnace.getItem(2))),
+                "sneaking main-hand activation should cook hot chocolate into the furnace");
+        helper.assertTrue(dispenser.getItem(0).isEmpty() && dispenser.getItem(1).isEmpty(),
+                "both drink ingredients should be consumed");
+        for (String id : List.of("SWEETENED_TEA", "HOT_CHOCOLATE", "PINACOLADA")) {
+            List<String> types = SlimefunRecipes.allGrid().stream()
+                    .filter(recipe -> id.equals(recipe.out().sfId()))
+                    .map(SlimefunRecipes.GridRecipe::type).toList();
+            helper.assertTrue(types.equals(List.of("KITCHEN")), id + " should be a Kitchen-only recipe");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void exoticKitchenMatchesItemTypeMetadataAndOutputAmount(GameTestHelper helper) {
+        BlockPos trigger = buildExoticKitchenFacingNorth(helper);
+        var dispenser = helper.getBlockEntity(trigger.below(), DispenserBlockEntity.class);
+        var furnace = helper.getBlockEntity(trigger.below().north(),
+                net.minecraft.world.level.block.entity.FurnaceBlockEntity.class);
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+
+        ItemStack namedPorkchop = new ItemStack(Items.COOKED_PORKCHOP);
+        namedPorkchop.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("Named porkchop"));
+        dispenser.setItem(0, namedPorkchop);
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).isEmpty() && !dispenser.getItem(0).isEmpty(),
+                "custom metadata should not match a plain vanilla ingredient");
+
+        dispenser.setItem(0, new ItemStack(Items.COOKED_PORKCHOP, 2));
+        ItemStack bacon = SlimefunItems.stack("BACON");
+        furnace.setItem(2, bacon.copy());
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).getCount() == 1 && dispenser.getItem(0).getCount() == 2,
+                "one bacon should not accept a batch of three");
+
+        ItemStack wrongBase = new ItemStack(Items.STICK, 3);
+        wrongBase.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                bacon.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA));
+        furnace.setItem(2, wrongBase);
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).is(Items.STICK) && furnace.getItem(2).getCount() == 3
+                        && dispenser.getItem(0).getCount() == 2,
+                "an output with the same Slimefun ID but a different base item should not merge");
+
+        ItemStack renamedBacon = bacon.copyWithCount(3);
+        renamedBacon.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("Breakfast"));
+        furnace.setItem(2, renamedBacon);
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).getCount() == 6
+                        && furnace.getItem(2).getHoverName().getString().equals("Breakfast")
+                        && dispenser.getItem(0).getCount() == 1,
+                "three matching bacon should merge with the new batch without losing existing metadata");
+        helper.succeed();
+    }
+
+    private static BlockPos buildExoticKitchenFacingNorth(GameTestHelper helper) {
+        BlockPos trigger = new BlockPos(1, 3, 1);
+        helper.setBlock(trigger.above().north(), Blocks.BRICK_STAIRS);
+        helper.setBlock(trigger.above(), Blocks.BRICK_STAIRS);
+        helper.setBlock(trigger.above().south(), Blocks.BRICKS);
+        helper.setBlock(trigger.north(), Blocks.STONE_PRESSURE_PLATE);
+        helper.setBlock(trigger, Blocks.IRON_TRAPDOOR);
+        helper.setBlock(trigger.south(), Blocks.BOOKSHELF);
+        helper.setBlock(trigger.below().north(), Blocks.FURNACE);
+        helper.setBlock(trigger.below(), Blocks.DISPENSER);
+        helper.setBlock(trigger.below().south(), Blocks.CRAFTING_TABLE);
+        return trigger;
+    }
+
+    private static void useExoticKitchen(GameTestHelper helper, Player player,
+            BlockPos trigger, net.minecraft.world.InteractionHand hand) {
+        BlockPos pos = helper.absolutePos(trigger);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, helper.getLevel(), hand, hit);
     }
 
     /**
@@ -9373,6 +9909,209 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 80)
+    public void crystamaeChroniclerUsesEffectiveTierAndCompletesStories(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(pos, Blocks.COBBLED_DEEPSLATE_SLAB.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, pos, "CRY_CHRONICLER_PANEL_1", player.getUUID());
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        var useBlock = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker();
+
+        ItemStack pickaxe = new ItemStack(Items.STONE_PICKAXE);
+        helper.assertTrue(CrystamaeMachines.canBeStoried(pickaxe, 2),
+                "default durability and enchantment components should not disqualify a vanilla pickaxe");
+        pickaxe.setDamageValue(1);
+        helper.assertTrue(!CrystamaeMachines.canBeStoried(pickaxe, 2),
+                "a damaged pickaxe should be ineligible");
+
+        player.setItemInHand(hand, new ItemStack(Items.DIAMOND_BLOCK));
+        helper.assertTrue(useBlock.interact(player, level, hand, hit)
+                        == net.minecraft.world.InteractionResult.FAIL
+                        && player.getMainHandItem().is(Items.DIAMOND_BLOCK),
+                "a tier-1 panel should reject a tier-4 block without taking it");
+
+        player.setItemInHand(hand, new ItemStack(Items.ARMOR_STAND));
+        helper.assertTrue(useBlock.interact(player, level, hand, hit).consumesAction()
+                        && player.getMainHandItem().isEmpty(),
+                "a tier-1 panel should accept a tier-2 armor stand");
+        for (int i = 0; i < 600; i++) {
+            CrystamaeMachines.processChronicler(level, pos, 1);
+        }
+        useBlock.interact(player, level, hand, hit);
+
+        ItemStack storied = ItemStack.EMPTY;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack candidate = player.getInventory().getItem(slot);
+            if (CrystamaeMachines.isStoried(candidate)) {
+                storied = candidate;
+                break;
+            }
+        }
+        helper.assertTrue(CrystamaeMachines.isFullyStoried(storied),
+                "the panel should return a fully storied armor stand");
+        helper.assertTrue(storied.getHoverName().getString().equals("Storied Armor Stand"),
+                "storied state should be visible in the name");
+        var lore = storied.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                net.minecraft.world.item.component.ItemLore.EMPTY).lines();
+        int chronicled = CrystamaeMachines.visibleStoryCount(storied);
+        helper.assertTrue((chronicled == 2 || chronicled == 3) && lore.stream().anyMatch(line ->
+                        line.getString().equals("Chronicled: " + chronicled + " / " + chronicled)),
+                "the completed count should be visible and exclude the unique story");
+        helper.assertTrue(lore.stream().anyMatch(line -> line.getString().contains("[UNIQUE] Boiling Resentment")),
+                "completion should award the armor stand's unique story");
+        helper.assertTrue(CrystamaeMachines.storiesUnlocked(level, player.getUUID()) > 0,
+                "completion should credit the panel owner");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void crystamaeChroniclerTierFivePicksUpAndEjectsBelow(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var center = net.minecraft.world.phys.Vec3.atCenterOf(pos);
+        var below = new net.minecraft.world.phys.AABB(pos.below());
+        var nearby = new net.minecraft.world.phys.AABB(pos).inflate(1.0);
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, nearby).isEmpty(),
+                "an empty tier-5 panel should not produce an item");
+
+        ItemStack finished = new ItemStack(Items.STONE, 2);
+        CrystamaeMachines.makeStoried(finished, level);
+        while (CrystamaeMachines.addNextStory(finished, level)) {
+        }
+        var drop = new net.minecraft.world.entity.item.ItemEntity(level, center.x, center.y, center.z, finished);
+        level.addFreshEntity(drop);
+        CrystamaeMachines.processChronicler(level, pos, 4);
+        helper.assertTrue(drop.getItem().getCount() == 2, "tier 4 should not pick up dropped items");
+
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        helper.assertTrue(drop.isAlive() && drop.getItem().getCount() == 1,
+                "tier 5 should take exactly one item from a drop");
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        var outputs = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, below);
+        helper.assertTrue(outputs.size() == 1 && outputs.getFirst().getItem().getCount() == 1
+                        && CrystamaeMachines.isFullyStoried(outputs.getFirst().getItem()),
+                "the finished item should be ejected below the panel");
+        drop.discard();
+
+        ItemStack named = new ItemStack(Items.STONE);
+        named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("Not for stories"));
+        var invalid = new net.minecraft.world.entity.item.ItemEntity(level, center.x, center.y, center.z, named);
+        level.addFreshEntity(invalid);
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        helper.assertTrue(!invalid.isAlive(), "the panel should take the drop before checking eligibility");
+        var rules = level.getGameRules();
+        var blockDrops = net.minecraft.world.level.gamerules.GameRules.BLOCK_DROPS;
+        boolean previous = rules.get(blockDrops);
+        try {
+            rules.set(blockDrops, false, level.getServer());
+            CrystamaeMachines.processChronicler(level, pos, 5);
+        } finally {
+            rules.set(blockDrops, previous, level.getServer());
+        }
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, nearby)
+                        .stream().anyMatch(entity -> entity.getItem().getHoverName().getString().equals("Not for stories")
+                                && !CrystamaeMachines.isStoried(entity.getItem())),
+                "an ineligible drop should be returned unchanged even with block drops disabled");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void crystamaeChroniclerPicksUpItemsOnTopSlab(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos support = pos.west();
+        level.setBlockAndUpdate(support, Blocks.STONE.defaultBlockState());
+        ItemStack panel = SlimefunItems.stack("CRY_CHRONICLER_PANEL_5");
+        player.setItemInHand(hand, panel);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                new net.minecraft.world.phys.Vec3(pos.getX(), pos.getY() + 0.75, pos.getZ() + 0.5),
+                net.minecraft.core.Direction.EAST, support, false);
+        var placement = new net.minecraft.world.item.context.BlockPlaceContext(player, hand, panel, hit);
+        helper.assertTrue(((net.minecraft.world.item.BlockItem) panel.getItem()).place(placement).consumesAction(),
+                "the tier-5 panel should place on the upper half of the support");
+        var state = level.getBlockState(pos);
+        var slabType = net.minecraft.world.level.block.SlabBlock.TYPE;
+        helper.assertTrue("CRY_CHRONICLER_PANEL_5".equals(SlimefunBlocks.idAt(level, pos))
+                        && state.hasProperty(slabType)
+                        && state.getValue(slabType) == net.minecraft.world.level.block.state.properties.SlabType.TOP,
+                "the placement should register a top-slab Chronicler Panel");
+
+        var drop = new net.minecraft.world.entity.item.ItemEntity(
+                level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(Items.STONE));
+        level.addFreshEntity(drop);
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        helper.assertTrue(!drop.isAlive(), "tier 5 should pick up an item resting on a top slab");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void crystamaeChroniclingProgressSurvivesStoryExtraction(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var level = helper.getLevel();
+        BlockPos altar = helper.absolutePos(new BlockPos(4, 2, 4));
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = level.dimension().identifier() + ";" + altar.getX() + ";" + altar.getY() + ";" + altar.getZ();
+        for (BlockPos base : BlockPos.betweenClosed(altar.offset(-3, -1, -3), altar.offset(3, -1, 3))) {
+            level.setBlockAndUpdate(base, Blocks.STONE.defaultBlockState());
+        }
+        ItemStack storied = new ItemStack(Items.STONE);
+        CrystamaeMachines.makeStoried(storied, level);
+        while (CrystamaeMachines.addNextStory(storied, level)) {
+        }
+        int chronicled = CrystamaeMachines.visibleStoryCount(storied);
+        player.setItemInHand(hand, storied);
+        helper.assertTrue(CrystamaeMachines.interactAltar(player, level, altar, 1).consumesAction(),
+                "a fully chronicled item should enter the altar");
+
+        boolean extracted = false;
+        for (int i = 0; i < 250 && !extracted; i++) {
+            CrystamaeMachines.processAltar(level, storage, key, altar, 1);
+            for (BlockPos pos : BlockPos.betweenClosed(altar.offset(-3, 0, -3), altar.offset(3, 0, 3))) {
+                if (level.getBlockState(pos).is(Blocks.SMALL_AMETHYST_BUD)) {
+                    extracted = true;
+                    break;
+                }
+            }
+        }
+        helper.assertTrue(extracted, "the altar should extract one regular story into a bud");
+        CrystamaeMachines.interactAltar(player, level, altar, 1);
+        ItemStack remaining = ItemStack.EMPTY;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack candidate = player.getInventory().getItem(slot);
+            if (CrystamaeMachines.isStoried(candidate)) {
+                remaining = candidate;
+                break;
+            }
+        }
+        helper.assertTrue(CrystamaeMachines.visibleStoryCount(remaining) == chronicled - 1
+                        && CrystamaeMachines.hasVisibleUniqueStory(remaining),
+                "only the extracted story should disappear from the item");
+        helper.assertTrue(CrystamaeMachines.isFullyStoried(remaining)
+                        && !CrystamaeMachines.addNextStory(remaining, level),
+                "extracting a story should not reopen a chronicling slot");
+        var lore = remaining.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                net.minecraft.world.item.component.ItemLore.EMPTY).lines();
+        helper.assertTrue(lore.stream().anyMatch(line ->
+                        line.getString().equals("Chronicled: " + chronicled + " / " + chronicled))
+                        && remaining.getOrDefault(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE,
+                                false),
+                "the chronicled count and completion glint should survive extraction");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 40)
     public void zzzzCrystamaeLiquefactionBasinCraftsPolychromaticCrystal(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -9494,6 +10233,72 @@ public final class SlimefunGameTest {
         String key = dim + ";" + finalPos.getX() + ";" + finalPos.getY() + ";" + finalPos.getZ();
         long t = storage.machineState("plant:" + key).getLongOr("t", -1);
         helper.assertTrue(t == 1L, "wild bush must spawn ripe (t=1), got " + t);
+        helper.succeed();
+    }
+
+    /** SMG generators run on the 10-tick Slimefun ticker, once per tick: a
+     *  cobblestone generator (rate 4) emits every 5 Slimefun ticks. */
+    @GameTest(maxTicks = 220)
+    public void materialGeneratorRunsOnSlimefunTicks(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos floor = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        ItemStack generator = SlimefunItems.stack("SMG_GENERATOR_COBBLESTONE");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, generator);
+        player.setPos(floor.getX() + 0.5, floor.getY() + 1.0, floor.getZ() + 2.5);
+        player.gameMode.useItemOn(player, level, generator, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(floor),
+                        net.minecraft.core.Direction.UP, floor, false));
+        helper.assertTrue("SMG_GENERATOR_COBBLESTONE".equals(SlimefunBlocks.idAt(level, floor.above())),
+                "generator should be placed");
+        level.setBlockAndUpdate(floor.above(2), Blocks.CHEST.defaultBlockState());
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity)
+                level.getBlockEntity(floor.above(2));
+
+        List<Integer> outputs = new ArrayList<>();
+        helper.onEachTick(() -> {
+            if (chest.countItem(Items.COBBLESTONE) > outputs.size()) {
+                outputs.add(level.getServer().getTickCount());
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(outputs.size() >= 3, "waiting for three outputs, got " + outputs.size());
+            int first = outputs.get(1) - outputs.get(0);
+            int second = outputs.get(2) - outputs.get(1);
+            helper.assertTrue(first == 50 && second == 50,
+                    "expected one cobblestone per 50 ticks, got intervals " + first + ", " + second);
+        });
+    }
+
+    /** The multiblock guide entry is a dummy: it can neither be placed nor used. */
+    @GameTest(maxTicks = 20)
+    public void materialGeneratorMultiblockIsADummy(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos floor = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        ItemStack dummy = SlimefunItems.stack("SMG_GENERATOR_MULTIBLOCK");
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        player.setItemInHand(hand, dummy);
+        player.setPos(floor.getX() + 0.5, floor.getY() + 1.0, floor.getZ() + 2.5);
+
+        var onBlock = player.gameMode.useItemOn(player, level, dummy, hand,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(floor),
+                        net.minecraft.core.Direction.UP, floor, false));
+        helper.assertTrue(level.getBlockState(floor.above()).isAir(), "dummy must not be placed");
+        helper.assertTrue(dummy.getCount() == 1, "dummy must not be consumed");
+        helper.assertTrue(onBlock == net.minecraft.world.InteractionResult.FAIL,
+                "block click must be cancelled, got " + onBlock);
+        var inAir = player.gameMode.useItem(player, level, dummy, hand);
+        helper.assertTrue(inAir == net.minecraft.world.InteractionResult.FAIL,
+                "air click must be cancelled, got " + inAir);
         helper.succeed();
     }
 
