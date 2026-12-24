@@ -9076,6 +9076,177 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 80)
+    public void crystamaeChroniclerUsesEffectiveTierAndCompletesStories(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(pos, Blocks.COBBLED_DEEPSLATE_SLAB.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, pos, "CRY_CHRONICLER_PANEL_1", player.getUUID());
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        var useBlock = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker();
+
+        ItemStack pickaxe = new ItemStack(Items.STONE_PICKAXE);
+        helper.assertTrue(CrystamaeMachines.canBeStoried(pickaxe, 2),
+                "default durability and enchantment components should not disqualify a vanilla pickaxe");
+        pickaxe.setDamageValue(1);
+        helper.assertTrue(!CrystamaeMachines.canBeStoried(pickaxe, 2),
+                "a damaged pickaxe should be ineligible");
+
+        player.setItemInHand(hand, new ItemStack(Items.DIAMOND_BLOCK));
+        helper.assertTrue(useBlock.interact(player, level, hand, hit)
+                        == net.minecraft.world.InteractionResult.FAIL
+                        && player.getMainHandItem().is(Items.DIAMOND_BLOCK),
+                "a tier-1 panel should reject a tier-4 block without taking it");
+
+        player.setItemInHand(hand, new ItemStack(Items.ARMOR_STAND));
+        helper.assertTrue(useBlock.interact(player, level, hand, hit).consumesAction()
+                        && player.getMainHandItem().isEmpty(),
+                "a tier-1 panel should accept a tier-2 armor stand");
+        for (int i = 0; i < 600; i++) {
+            CrystamaeMachines.processChronicler(level, pos, 1);
+        }
+        useBlock.interact(player, level, hand, hit);
+
+        ItemStack storied = ItemStack.EMPTY;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack candidate = player.getInventory().getItem(slot);
+            if (CrystamaeMachines.isStoried(candidate)) {
+                storied = candidate;
+                break;
+            }
+        }
+        helper.assertTrue(CrystamaeMachines.isFullyStoried(storied),
+                "the panel should return a fully storied armor stand");
+        helper.assertTrue(storied.getHoverName().getString().equals("Storied Armor Stand"),
+                "storied state should be visible in the name");
+        var lore = storied.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                net.minecraft.world.item.component.ItemLore.EMPTY).lines();
+        int chronicled = CrystamaeMachines.visibleStoryCount(storied);
+        helper.assertTrue((chronicled == 2 || chronicled == 3) && lore.stream().anyMatch(line ->
+                        line.getString().equals("Chronicled: " + chronicled + " / " + chronicled)),
+                "the completed count should be visible and exclude the unique story");
+        helper.assertTrue(lore.stream().anyMatch(line -> line.getString().contains("[UNIQUE] Boiling Resentment")),
+                "completion should award the armor stand's unique story");
+        helper.assertTrue(CrystamaeMachines.storiesUnlocked(level, player.getUUID()) > 0,
+                "completion should credit the panel owner");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void crystamaeChroniclerTierFivePicksUpAndEjectsBelow(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var center = net.minecraft.world.phys.Vec3.atCenterOf(pos);
+        var below = new net.minecraft.world.phys.AABB(pos.below());
+        var nearby = new net.minecraft.world.phys.AABB(pos).inflate(1.0);
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, nearby).isEmpty(),
+                "an empty tier-5 panel should not produce an item");
+
+        ItemStack finished = new ItemStack(Items.STONE, 2);
+        CrystamaeMachines.makeStoried(finished, level);
+        while (CrystamaeMachines.addNextStory(finished, level)) {
+        }
+        var drop = new net.minecraft.world.entity.item.ItemEntity(level, center.x, center.y, center.z, finished);
+        level.addFreshEntity(drop);
+        CrystamaeMachines.processChronicler(level, pos, 4);
+        helper.assertTrue(drop.getItem().getCount() == 2, "tier 4 should not pick up dropped items");
+
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        helper.assertTrue(drop.isAlive() && drop.getItem().getCount() == 1,
+                "tier 5 should take exactly one item from a drop");
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        var outputs = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, below);
+        helper.assertTrue(outputs.size() == 1 && outputs.getFirst().getItem().getCount() == 1
+                        && CrystamaeMachines.isFullyStoried(outputs.getFirst().getItem()),
+                "the finished item should be ejected below the panel");
+        drop.discard();
+
+        ItemStack named = new ItemStack(Items.STONE);
+        named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("Not for stories"));
+        var invalid = new net.minecraft.world.entity.item.ItemEntity(level, center.x, center.y, center.z, named);
+        level.addFreshEntity(invalid);
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        helper.assertTrue(!invalid.isAlive(), "the panel should take the drop before checking eligibility");
+        var rules = level.getGameRules();
+        var blockDrops = net.minecraft.world.level.gamerules.GameRules.BLOCK_DROPS;
+        boolean previous = rules.get(blockDrops);
+        try {
+            rules.set(blockDrops, false, level.getServer());
+            CrystamaeMachines.processChronicler(level, pos, 5);
+        } finally {
+            rules.set(blockDrops, previous, level.getServer());
+        }
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, nearby)
+                        .stream().anyMatch(entity -> entity.getItem().getHoverName().getString().equals("Not for stories")
+                                && !CrystamaeMachines.isStoried(entity.getItem())),
+                "an ineligible drop should be returned unchanged even with block drops disabled");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void crystamaeChroniclingProgressSurvivesStoryExtraction(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var level = helper.getLevel();
+        BlockPos altar = helper.absolutePos(new BlockPos(4, 2, 4));
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = level.dimension().identifier() + ";" + altar.getX() + ";" + altar.getY() + ";" + altar.getZ();
+        for (BlockPos base : BlockPos.betweenClosed(altar.offset(-3, -1, -3), altar.offset(3, -1, 3))) {
+            level.setBlockAndUpdate(base, Blocks.STONE.defaultBlockState());
+        }
+        ItemStack storied = new ItemStack(Items.STONE);
+        CrystamaeMachines.makeStoried(storied, level);
+        while (CrystamaeMachines.addNextStory(storied, level)) {
+        }
+        int chronicled = CrystamaeMachines.visibleStoryCount(storied);
+        player.setItemInHand(hand, storied);
+        helper.assertTrue(CrystamaeMachines.interactAltar(player, level, altar, 1).consumesAction(),
+                "a fully chronicled item should enter the altar");
+
+        boolean extracted = false;
+        for (int i = 0; i < 250 && !extracted; i++) {
+            CrystamaeMachines.processAltar(level, storage, key, altar, 1);
+            for (BlockPos pos : BlockPos.betweenClosed(altar.offset(-3, 0, -3), altar.offset(3, 0, 3))) {
+                if (level.getBlockState(pos).is(Blocks.SMALL_AMETHYST_BUD)) {
+                    extracted = true;
+                    break;
+                }
+            }
+        }
+        helper.assertTrue(extracted, "the altar should extract one regular story into a bud");
+        CrystamaeMachines.interactAltar(player, level, altar, 1);
+        ItemStack remaining = ItemStack.EMPTY;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack candidate = player.getInventory().getItem(slot);
+            if (CrystamaeMachines.isStoried(candidate)) {
+                remaining = candidate;
+                break;
+            }
+        }
+        helper.assertTrue(CrystamaeMachines.visibleStoryCount(remaining) == chronicled - 1
+                        && CrystamaeMachines.hasVisibleUniqueStory(remaining),
+                "only the extracted story should disappear from the item");
+        helper.assertTrue(CrystamaeMachines.isFullyStoried(remaining)
+                        && !CrystamaeMachines.addNextStory(remaining, level),
+                "extracting a story should not reopen a chronicling slot");
+        var lore = remaining.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                net.minecraft.world.item.component.ItemLore.EMPTY).lines();
+        helper.assertTrue(lore.stream().anyMatch(line ->
+                        line.getString().equals("Chronicled: " + chronicled + " / " + chronicled))
+                        && remaining.getOrDefault(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE,
+                                false),
+                "the chronicled count and completion glint should survive extraction");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 40)
     public void zzzzCrystamaeLiquefactionBasinCraftsPolychromaticCrystal(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
