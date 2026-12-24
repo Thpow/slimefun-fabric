@@ -628,6 +628,10 @@ public final class Electric {
         storage.removeBlock(dim, bp.getX(), bp.getY(), bp.getZ());
         storage.removeBlockOwner(dim, bp.getX(), bp.getY(), bp.getZ());
         storage.clearMachineState(pos);
+        // charge is keyed by position separately from machine state — without this
+        // a machine placed later at the same position inherits the phantom's stale
+        // charge, which is how consumer displays read over capacity (456/256)
+        storage.clearCharge(pos);
     }
 
     public static int tickGenerator(SlimefunStorage storage, ServerLevel level, String pos, String id) {
