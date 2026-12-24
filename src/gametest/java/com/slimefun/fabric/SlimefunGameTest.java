@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.io.IOException;
 import java.nio.file.Files;
 import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.MachineContainer;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,6 +41,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -87,6 +89,8 @@ import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -8527,6 +8531,144 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest(maxTicks = 40)
+    public void supremeGeneratorsUseAnimalsWithinTheirTierRange(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos relative = new BlockPos(2, 2, 2);
+        BlockPos pos = helper.absolutePos(relative);
+        String key = Electric.posKey(level.dimension().identifier().toString(), pos);
+        String[] tiers = {"SUPREME_GENERATOR_MOB_BASIC", "SUPREME_GENERATOR_MOB_MEDIUM",
+                "SUPREME_GENERATOR_MOB_ADVANCED"};
+        int[] production = {50, 200, 800};
+        int[] buffers = {1000, 4000, 16000};
+        var fuel = new net.minecraft.nbt.ListTag();
+        fuel.add(Electric.encodeStack(new ItemStack(Items.LAVA_BUCKET)));
+        storage.machineState(key).put("in", fuel);
+        storage.machineState(key).putInt("fuelLeft", 5);
+        var chicken = helper.spawn(EntityTypes.CHICKEN, relative.east());
+        var cow = helper.spawn(EntityTypes.COW, relative.east());
+        var sheep = helper.spawn(EntityTypes.SHEEP, relative.east());
+        var pig = helper.spawn(EntityTypes.PIG, relative.east());
+        try {
+            for (int i = 0; i < tiers.length; i++) {
+                String id = tiers[i];
+                int range = 3 * (i + 1);
+                storage.setCharge(key, buffers[i]);
+                helper.assertTrue(Electric.generator(id).capacity() == buffers[i], id + " buffer differs");
+                cow.setPos(pos.getX(), pos.getY() - range, pos.getZ() + 1);
+                sheep.setPos(pos.getX(), pos.getY() - range, pos.getZ() + 1);
+                pig.setPos(pos.getX(), pos.getY() - range, pos.getZ() + 1);
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, id) == 0,
+                        id + " must reject chickens and animals outside the spherical range");
+                var animal = switch (i) {
+                    case 0 -> cow;
+                    case 1 -> sheep;
+                    default -> pig;
+                };
+                animal.setPos(pos.getX(), pos.getY() - range, pos.getZ());
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, id) == production[i],
+                        id + " must generate at the inclusive range limit, even with a full buffer");
+            }
+            var mooshroom = helper.spawn(EntityTypes.MOOSHROOM, relative.east());
+            try {
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, tiers[0]) == production[0],
+                        "mooshrooms are cows in the upstream Bukkit API");
+            } finally {
+                mooshroom.discard();
+            }
+            helper.assertTrue(storage.machineState(key).getIntOr("fuelLeft", 0) == 5
+                            && ItemStack.matches(Electric.decodeStack(
+                                    storage.machineState(key).getListOrEmpty("in").getCompoundOrEmpty(0)),
+                                    new ItemStack(Items.LAVA_BUCKET)),
+                    "passive generators must neither run nor consume legacy fuel");
+        } finally {
+            chicken.discard();
+            cow.discard();
+            sheep.discard();
+            pig.discard();
+            storage.clearMachineState(key);
+            storage.clearCharge(key);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void supremeEnvironmentalGeneratorsUseTheirUpstreamConditions(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        String key = Electric.posKey(level.dimension().identifier().toString(), pos);
+        String[] tiers = {"BASIC_", ""};
+        for (String tier : tiers) {
+            var fire = "SUPREME_" + tier + "IGNIS_GENERATOR";
+            var water = "SUPREME_" + tier + "AQUA_GENERATOR";
+            var wind = "SUPREME_" + tier + "VENTUS_GENERATOR";
+            int rate = tier.isEmpty() ? 25000 : 2500;
+            level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, fire) == 0, fire + " needs heat below");
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, water) == 0, water + " needs water below");
+            level.setBlockAndUpdate(pos.below(), (tier.isEmpty() ? Blocks.WATER_CAULDRON : Blocks.WATER)
+                    .defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, water) == rate, water + " should generate");
+            level.setBlockAndUpdate(pos.below(), (tier.isEmpty() ? Blocks.SOUL_CAMPFIRE : Blocks.LAVA)
+                    .defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, fire) == rate, fire + " should generate");
+            level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+            for (int i = 0; i < 600; i++) {
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, fire) == rate,
+                        fire + " must retain a positive check for 600 calls");
+                Electric.tickGenerator(storage, level, key, water);
+            }
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, fire) == 0,
+                    fire + " must recheck after the positive cache expires");
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, water) == 0,
+                    water + " must recheck after the positive cache expires");
+
+            level.setBlockAndUpdate(pos.north(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos.south(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos.west(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos.east(), Blocks.CAVE_AIR.defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, wind) == 0,
+                    wind + " must require normal air at a side");
+            var end = level.getServer().getLevel(Level.END);
+            helper.assertTrue(end != null && Electric.tickGenerator(storage, end, key, wind) == 0,
+                    wind + " cannot generate in the End");
+            level.setBlockAndUpdate(pos.east(), Blocks.AIR.defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, wind) == rate,
+                    wind + " should generate with one open side");
+        }
+
+        helper.assertTrue(Electric.tickGenerator(storage, level, key, "SUPREME_THORNIUM_GENERATOR") == 1_000_000,
+                "Thornium must generate without fuel or an environmental condition");
+        helper.assertTrue(Electric.tickGenerator(storage, level, key, "SUPREME_SUPREME_GENERATOR") == 2_000_000,
+                "Supreme must generate without fuel or an environmental condition");
+
+        BlockPos skyProbe = pos.above();
+        BlockPos darkProbe = pos.west().above();
+        level.setBlockAndUpdate(skyProbe, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(darkProbe, Blocks.STONE.defaultBlockState());
+        helper.succeedWhen(() -> {
+            helper.assertTrue(level.getBrightness(LightLayer.SKY, skyProbe) == 15
+                            && level.getBrightness(LightLayer.SKY, darkProbe) < 15,
+                    "test needs open and blocked raw skylight probes");
+            String darkKey = Electric.posKey(level.dimension().identifier().toString(), pos.west());
+            for (String tier : tiers) {
+                var lux = "SUPREME_" + tier + "LUX_GENERATOR";
+                var lumium = "SUPREME_" + tier + "LUMIUM_GENERATOR";
+                helper.assertTrue(Electric.tickGenerator(storage, level, darkKey, lux) == 0,
+                        lux + " must not generate when skylight is blocked");
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, lumium) == 0,
+                        lumium + " must not generate in open skylight");
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, lux) == (tier.isEmpty() ? 25000 : 2500),
+                        lux + " should generate in full raw skylight");
+                helper.assertTrue(Electric.tickGenerator(storage, level, darkKey, lumium)
+                                == (tier.isEmpty() ? 75000 : 5000),
+                        lumium + " should generate when skylight is blocked");
+            }
+        });
+    }
 
     @GameTest(maxTicks = 60)
     public void privateStorageSafeOwnerLock(GameTestHelper helper) {
