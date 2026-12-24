@@ -108,7 +108,13 @@ final class FluffyMachinesFireproofRune {
         lore.add(MARKER);
         result.set(DataComponents.LORE, new ItemLore(lore));
         target.discard();
-        rune.discard();
+        ItemStack remainingRunes = rune.getItem().copy();
+        remainingRunes.shrink(1);
+        if (remainingRunes.isEmpty()) {
+            rune.discard();
+        } else {
+            rune.setItem(remainingRunes);
+        }
         level.explode(null, point.x, point.y, point.z, 0, Level.ExplosionInteraction.NONE);
         level.playSound(null, point.x, point.y, point.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.3f, 1);
         ItemEntity drop = new ItemEntity(level, point.x, point.y, point.z, result);

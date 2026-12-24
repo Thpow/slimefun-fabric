@@ -8609,7 +8609,7 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 90)
+    @GameTest(maxTicks = 120)
     public void fluffyMachinesFireproofRune(GameTestHelper helper) {
         var level = helper.getLevel();
         Vec3 at = Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
@@ -8652,7 +8652,18 @@ public final class SlimefunGameTest {
                 helper.assertTrue(secondRune.isAlive() && otherRune.isAlive() && output.isAlive()
                                 && stackOfTwo.isAlive() && stackOfTwo.getItem().getCount() == 2,
                         "an already protected drop, other runes, and multi-item drops cannot consume a rune");
-                helper.succeed();
+                stackOfTwo.discard();
+                ItemEntity single = fluffyRitualItem(helper, at, new ItemStack(Items.IRON_AXE));
+                ItemStack runes = SlimefunItems.stack("FIREPROOF_RUNE");
+                runes.setCount(3);
+                ItemEntity runeStack = player.drop(runes, true, Prediction.SERVER_ONLY);
+                pinFluffyRitualItem(runeStack, at.add(0.5, 0, 0));
+                helper.runAfterDelay(35, () -> {
+                    helper.assertTrue(single.isRemoved() && runeStack.isAlive()
+                                    && runeStack.getItem().getCount() == 2,
+                            "a successful ritual consumes only one rune from the stack");
+                    helper.succeed();
+                });
             });
         });
     }
