@@ -119,8 +119,8 @@ final class TinkerWorkbenchMenu extends AbstractContainerMenu {
         for (String type : List.of("ENHANCED_CRAFTING_TABLE", RECIPE_TYPE)) {
             for (var recipe : SlimefunRecipes.gridRecipes(type)) {
                 String id = recipe.out().sfId();
-                if (id == null || id.contains("BACKPACK")
-                        || SlimefunItems.disabledFor(container.level.getServer(), id)
+                if ((id != null && (id.contains("BACKPACK")
+                        || SlimefunItems.disabledFor(container.level.getServer(), id)))
                         || !matches(recipe.grid(), inputs)) {
                     continue;
                 }

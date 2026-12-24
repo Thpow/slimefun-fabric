@@ -3599,6 +3599,22 @@ public final class SlimefunGameTest {
         UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, hit);
         helper.assertTrue("PART_BINDING_STRING".equals(SlimefunItems.idOf(player.containerMenu.getSlot(output).getItem())),
                 "crafted output did not persist after closing");
+        menu = player.containerMenu;
+        menu.clicked(output, 0, ContainerInput.QUICK_MOVE, player);
+        menu.getSlot(10).set(ItemStack.EMPTY);
+        for (int slot : new int[] {10, 11, 12, 19, 21, 28, 29, 30}) {
+            menu.getSlot(slot).set(SlimefunItems.stack("DIRT_ESSENCE"));
+        }
+        menu.clicked(craft, 0, ContainerInput.PICKUP, player);
+        ItemStack dirt = menu.getSlot(output).getItem();
+        helper.assertTrue(dirt.is(Items.DIRT) && dirt.getCount() == 2 && SlimefunItems.idOf(dirt) == null,
+                "workbench did not craft a vanilla-output recipe");
+        menu.clicked(output, 0, ContainerInput.QUICK_MOVE, player);
+        for (int slot : new int[] {10, 12, 20, 28, 30}) {
+            menu.getSlot(slot).set(new ItemStack(Items.STRING));
+        }
+        menu.clicked(craft, 0, ContainerInput.PICKUP, player);
+        menu.getSlot(10).set(new ItemStack(Items.STRING));
         helper.assertTrue(player.gameMode.destroyBlock(pos), "could not break the workbench");
         var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1));
         helper.assertTrue(drops.stream().anyMatch(e -> e.getItem().is(Items.STRING))
