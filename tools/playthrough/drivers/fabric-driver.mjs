@@ -101,7 +101,7 @@ export class FabricDriver {
   clickSlot(slot, button = 0) { return this.rpc('clickSlot', slot, button); }
   moveItemToContainer(from, to, single = false) { return this.rpc('moveItemToContainer', from, to, single); }
   closeWindow() { return this.rpc('closeWindow'); }
-  getWindow() { return this.rpc('getWindow'); }
+  async getWindow() { return (await this.rpc('getWindow')) ?? null; }
   drainChat() { return this.rpc('drainChat'); }
   async waitTicks(ticks) { await delay(ticks * 50); }
   async disconnect() {

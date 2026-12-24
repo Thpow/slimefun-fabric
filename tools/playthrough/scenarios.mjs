@@ -67,7 +67,7 @@ class Scenario {
   async open(position, face) {
     await this.near(position);
     await this.emptyHand();
-    return this.bot.openBlock(position, face) ?? null;
+    return (await this.bot.openBlock(position, face)) ?? null;
   }
   async close() { await this.bot.closeWindow(); await this.bot.waitTicks(2); }
   async interact(position, face) {
