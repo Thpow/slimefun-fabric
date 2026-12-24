@@ -2876,6 +2876,16 @@ public final class SlimefunGameTest {
         helper.assertTrue(ExoticKitchen.matchRecipe(dispenser) != null,
                 "the exact oak apple pie ingredient grid should match");
 
+        ItemStack realApple = dispenser.getItem(0).copy();
+        ItemStack forgedApple = new ItemStack(Items.SLIME_BALL);
+        forgedApple.applyComponents(realApple.getComponents());
+        dispenser.setItem(0, forgedApple);
+        helper.assertTrue(ExoticKitchen.matchRecipe(dispenser) == null,
+                "upstream compares the vanilla material before accepting a slimefun id");
+        dispenser.setItem(0, realApple);
+        helper.assertTrue(ExoticKitchen.matchRecipe(dispenser) != null,
+                "the restored oak apple ingredient should match again");
+
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Researches.unlockAll(player);
         ExoticKitchen.interact(player, helper.getLevel(), absTrapdoor);

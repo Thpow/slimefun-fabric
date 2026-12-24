@@ -100,7 +100,7 @@ public final class ExoticKitchen implements ModInitializer {
     public static InteractionResult interact(Player player, Level level, BlockPos clicked) {
         if (!Researches.isUnlocked(player, "KITCHEN")) {
             player.sendSystemMessage(Component.literal(
-                    "You don't have the required research to use the Kitchen."));
+                    "You do not have enough knowledge to understand this. You will need to unlock \"Kitchen\""));
             return InteractionResult.FAIL;
         }
         if (!(level.getBlockEntity(clicked.below()) instanceof DispenserBlockEntity dispenser)) {
@@ -113,14 +113,14 @@ public final class ExoticKitchen implements ModInitializer {
 
         SlimefunRecipes.GridRecipe recipe = matchRecipe(dispenser);
         if (recipe == null) {
-            player.sendSystemMessage(Component.literal("Sorry, I don't know this recipe."));
+            player.sendSystemMessage(Component.literal("Sorry, I could not recognize this Recipe. Please place the Items in the correct pattern into the Dispenser."));
             return InteractionResult.FAIL;
         }
 
         ItemStack output = recipe.out().stack();
         String outputId = recipe.out().sfId();
         if (outputId != null && !Researches.isUnlocked(player, outputId)) {
-            player.sendSystemMessage(Component.literal("You have not researched this yet."));
+            player.sendSystemMessage(Component.literal("You do not have enough knowledge to understand this recipe."));
             return InteractionResult.FAIL;
         }
 
@@ -129,7 +129,7 @@ public final class ExoticKitchen implements ModInitializer {
                 || (sameOutput(result, output) && result.getCount() >= output.getCount()
                         && result.getCount() + output.getCount() <= 64);
         if (!canFit) {
-            player.sendSystemMessage(Component.literal("This machine's inventory is full."));
+            player.sendSystemMessage(Component.literal("Sorry, my inventory is too full!"));
             return InteractionResult.FAIL;
         }
 
@@ -203,16 +203,22 @@ public final class ExoticKitchen implements ModInitializer {
         if (!input.matches(slot)) {
             return false;
         }
+        if (input.sfId() != null) {
+            SlimefunItems.SfItem def = SlimefunItems.get(input.sfId());
+            return def == null || slot.getItem() == def.base();
+        }
         // Vanilla recipe inputs upstream are plain ItemStacks: added item
         // meta/components makes isItemSimilar reject them. Slimefun inputs are
         // compared by their slimefun id instead.
-        return input.sfId() != null || slot.getComponentsPatch().isEmpty();
+        return slot.getComponentsPatch().isEmpty();
     }
 
     private static boolean sameOutput(ItemStack result, ItemStack output) {
         String sf = SlimefunItems.idOf(output);
         if (sf != null) {
-            return sf.equals(SlimefunItems.idOf(result));
+            SlimefunItems.SfItem def = SlimefunItems.get(sf);
+            return sf.equals(SlimefunItems.idOf(result))
+                    && (def == null || result.getItem() == def.base());
         }
         return ItemStack.isSameItemSameComponents(result, output);
     }
