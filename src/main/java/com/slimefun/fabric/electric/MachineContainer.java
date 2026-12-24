@@ -32,6 +32,7 @@ public final class MachineContainer implements WorldlyContainer {
     private final boolean techGenerator;
     private final int[] inputs;
     private final int[] outputs;
+    private boolean deferRemovals;
 
     public MachineContainer(SlimefunStorage st, String key) {
         this(st, key, true);
@@ -104,6 +105,16 @@ public final class MachineContainer implements WorldlyContainer {
         st.touchMachines();
     }
 
+    /**
+     * View for a hopper pulling from the machine: a removal is saved by setChanged, because a
+     * hopper that cannot take the item restores the count on the stack it got from getItem.
+     */
+    public static MachineContainer forHopperSource(SlimefunStorage st, String key) {
+        MachineContainer container = new MachineContainer(st, key, false);
+        container.deferRemovals = true;
+        return container;
+    }
+
     // ---------------- WorldlyContainer ----------------
 
     @Override
@@ -152,6 +163,9 @@ public final class MachineContainer implements WorldlyContainer {
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
+        if (deferRemovals) {
+            return at(slot).split(amount);
+        }
         ItemStack cur = at(slot).copy();
         ItemStack removed = cur.split(amount);
         put(slot, cur);

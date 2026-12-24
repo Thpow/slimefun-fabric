@@ -9,7 +9,9 @@ import com.slimefun.fabric.electric.MachineContainer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.Hopper;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -47,6 +49,20 @@ public abstract class HopperContainerMixin {
                 default -> true;
             };
             cir.setReturnValue(new MachineContainer(st, key, insertable));
+        }
+    }
+
+    // hoppers pull through getSourceContainer, which skips the public getContainerAt
+    @Inject(method = "getSourceContainer", at = @At("RETURN"), cancellable = true)
+    private static void slimefun$fluffySource(Level level, Hopper hopper, BlockPos pos,
+            BlockState blockState, CallbackInfoReturnable<Container> cir) {
+        String id = SlimefunBlocks.idAt(level, pos);
+        if (id != null && (FluffyElectric.owns(id) || "ADVANCED_CHARGING_BENCH".equals(id)
+                || "ELECTRIC_DUST_FABRICATOR".equals(id) || "ELECTRIC_DUST_RECYCLER".equals(id))) {
+            String key = level.dimension().identifier().toString() + ";" + pos.getX()
+                    + ";" + pos.getY() + ";" + pos.getZ();
+            cir.setReturnValue(MachineContainer.forHopperSource(
+                    SlimefunStorage.get(level.getServer()), key));
         }
     }
 }

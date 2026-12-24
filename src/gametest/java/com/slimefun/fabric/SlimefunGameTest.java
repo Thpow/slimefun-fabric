@@ -13624,6 +13624,41 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void fluffyHopperPullsFactoryOutput(GameTestHelper helper) {
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos hopperPos = new BlockPos(2, 1, 2);
+        helper.setBlock(hopperPos, Blocks.HOPPER);
+        BlockPos above = helper.absolutePos(hopperPos.above());
+        helper.getLevel().setBlockAndUpdate(above, Blocks.SMOKER.defaultBlockState());
+        storage.putBlock(dim, above.getX(), above.getY(), above.getZ(), "SMART_FACTORY");
+        String key = dim + ";" + above.getX() + ";" + above.getY() + ";" + above.getZ();
+        storage.machineState(key).put("out", fluffyList(new ItemStack(Items.IRON_INGOT, 3)));
+        helper.succeedWhen(() -> {
+            var hopper = (net.minecraft.world.level.block.entity.HopperBlockEntity)
+                    helper.getLevel().getBlockEntity(helper.absolutePos(hopperPos));
+            helper.assertTrue(hopper.getItem(0).getCount() == 3
+                    && fluffySlot(storage.machineState(key), "out", 0).isEmpty(), "output moved once");
+        });
+    }
+
+    @GameTest
+    public void fluffyHopperSourceRestoresRejectedPull(GameTestHelper helper) {
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String key = placePhysical(helper, storage, helper.getLevel().dimension().identifier().toString(),
+                2, 2, "SMART_FACTORY");
+        var state = storage.machineState(key);
+        state.put("out", fluffyList(new ItemStack(Items.IRON_INGOT, 3)));
+        var container = MachineContainer.forHopperSource(storage, key);
+        int slot = container.getSlotsForFace(Direction.DOWN)[0];
+        ItemStack live = container.getItem(slot);
+        container.removeItem(slot, 1);
+        live.setCount(3);
+        helper.assertTrue(fluffySlot(state, "out", 0).getCount() == 3, "nothing lost");
+        helper.succeed();
+    }
+
     /** Auto Ancient Altar (fluffy upstream): 3x3 grid with the catalyst in the
      *  middle, disabled until toggled, crafts ANCIENT_ALTAR recipes, refusing to eat the last item of a
      *  stackable input. */
