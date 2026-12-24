@@ -114,7 +114,11 @@ public final class SfcalcMechanics {
         String target = id.toUpperCase(Locale.ROOT);
         GridRecipe recipe = RECIPES.get(target);
         Map<String, Long> ledger = new LinkedHashMap<>();
-        if (recipe == null || amount <= 0) return ledger;
+        if (amount <= 0) return ledger;
+        if (recipe == null) {
+            ledger.put("sf:" + target, amount);
+            return ledger;
+        }
 
         // The requested item bypasses the blacklist; only its ingredients are filtered.
         Set<String> terminal = new HashSet<>();

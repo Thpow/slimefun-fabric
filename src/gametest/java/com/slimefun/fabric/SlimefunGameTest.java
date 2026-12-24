@@ -5750,6 +5750,20 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void sfcalcTreatsTargetsWithoutGridRecipesAsRawMaterials(GameTestHelper helper) {
+        var fertilizer = SfcalcMechanics.calculate("WHEAT_FERTILIZER", 1);
+        helper.assertTrue(fertilizer.equals(java.util.Map.of("sf:WHEAT_FERTILIZER", 1L)),
+                "an unexpandable ID should remain a raw material: " + fertilizer);
+        var registered = SfcalcMechanics.calculate("FERTILIZER_WHEAT", 1);
+        helper.assertTrue(SlimefunItems.get("FERTILIZER_WHEAT") != null
+                        && registered.equals(java.util.Map.of("sf:FERTILIZER_WHEAT", 1L)),
+                "the registered electric-only item should remain a raw material: " + registered);
+        helper.assertTrue(SfcalcMechanics.calculate("WHEAT_FERTILIZER", 0).isEmpty(),
+                "zero requested quantity should not add raw materials");
+        helper.succeed();
+    }
+
+    @GameTest
     public void sfcalcCommandsUseUpstreamChatAndCompletion(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var commands = server.getCommands();
