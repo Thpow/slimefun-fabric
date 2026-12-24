@@ -148,10 +148,14 @@ public final class TinkerMods {
             newProgress = state.progress() + modInput.getCount();
         }
         states.put(definition.key(), new ModState(newLevel, newProgress));
+        List<Component> lines = modLines(states);
+        output.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                .filter(line -> line.getString().startsWith(TinkerTraitInteract.RECALL_LOCATION))
+                .forEach(lines::add);
         TinkerProgression.rewriteLore(output,
                 new TinkerProgression.Progress(progress.level(), progress.exp(),
                         progress.requiredExp(), freeSlots),
-                modLines(states));
+                lines);
         return new Result(output, leftover, null);
     }
 

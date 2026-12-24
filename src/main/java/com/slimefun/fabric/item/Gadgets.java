@@ -115,6 +115,10 @@ public final class Gadgets {
         return true;
     }
 
+    public static boolean isRechargeable(ItemStack stack) {
+        return gadgetOf(stack) != null;
+    }
+
     public static boolean addCharge(ItemStack stack, float amount) {
         Gadget g = gadgetOf(stack);
         if (g == null) {

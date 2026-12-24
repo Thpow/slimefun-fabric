@@ -54,6 +54,26 @@ public final class MachineMenu extends AbstractContainerMenu {
     private static final Layout EXCITATION_LAYOUT = new Layout(
             new int[] {4}, new int[] {37, 38, 39, 40, 41, 42, 43}, PROGRESS_SLOT, -1, null);
 
+    // FluffyMachines slot maps
+    private static final int[] FLUFFY_GRID = {19, 20, 21, 28, 29, 30, 37, 38, 39};
+    private static final Layout FLUFFY_CRAFTER_LAYOUT = new Layout(
+            FLUFFY_GRID, new int[] {33, 34}, -1, -1, null);
+    private static final Layout FLUFFY_TABLE_LAYOUT = new Layout(
+            FLUFFY_GRID, new int[] {42, 43}, -1, -1, null);
+    private static final Layout FLUFFY_SAW_LAYOUT = new Layout(
+            new int[] {29}, new int[] {33, 34}, -1, -1, null);
+    private static final Layout SMART_FACTORY_LAYOUT = new Layout(
+            new int[] {10, 11, 12, 19, 20, 21, 28, 29, 30, 37, 38, 39}, new int[] {24, 25}, 42, -1, null);
+    private static final Layout DISENCHANTER_LAYOUT = new Layout(
+            new int[] {19, 25}, new int[] {31, 40}, 13, -1, null);
+    private static final Layout SPRINKLER_LAYOUT = new Layout(
+            new int[0], new int[0], -1, -1, null);
+    private static final Layout CHARGING_LAYOUT = new Layout(
+            new int[] {19, 20}, new int[] {24, 25}, PROGRESS_SLOT, -1, null);
+
+    private static final Layout FOUNDRY_LAYOUT = new Layout(
+            new int[] {10}, new int[] {13, 16}, -1, -1, null);
+
     private record Layout(int[] inputs, int[] outputs, int progressSlot, int extraSlot,
             String extraSection) {
         Layout(int[] inputs, int[] outputs) {
@@ -89,7 +109,20 @@ public final class MachineMenu extends AbstractContainerMenu {
         if ("TechRobotic".equals(Electric.classOf(id))) return TECH_ROBOTIC_LAYOUT;
         if ("BACKPACK_LOADER".equals(id)) return LOADER_LAYOUT;
         if ("BACKPACK_UNLOADER".equals(id)) return UNLOADER_LAYOUT;
-        if ("AUTO_ANCIENT_ALTAR".equals(id) || "SMART_FACTORY".equals(id)) return FABRICATOR_LAYOUT;
+        if (id != null) {
+            switch (id) {
+                case "AUTO_CRAFTING_TABLE": return FLUFFY_TABLE_LAYOUT;
+                case "AUTO_ENHANCED_CRAFTING_TABLE", "AUTO_MAGIC_WORKBENCH", "AUTO_ARMOR_FORGE",
+                        "AUTO_ANCIENT_ALTAR": return FLUFFY_CRAFTER_LAYOUT;
+                case "AUTO_TABLE_SAW": return FLUFFY_SAW_LAYOUT;
+                case "SMART_FACTORY": return SMART_FACTORY_LAYOUT;
+                case "ADVANCED_AUTO_DISENCHANTER": return DISENCHANTER_LAYOUT;
+                case "WATER_SPRINKLER": return SPRINKLER_LAYOUT;
+                case "SUPERHEATED_FURNACE": return FOUNDRY_LAYOUT;
+                case "ADVANCED_CHARGING_BENCH": return CHARGING_LAYOUT;
+                default:
+            }
+        }
         if ("CHEMICAL_DISSOLVER".equals(id)) return DISSOLVER_LAYOUT;
         if ("CHEMICAL_COMBINER".equals(id)) return COMBINER_LAYOUT;
         if ("ELECTRIC_GOLD_REFINERY".equals(id)) return REFINERY_LAYOUT;
@@ -317,6 +350,11 @@ public final class MachineMenu extends AbstractContainerMenu {
                 recoverOverflow("out", layout.outputs().length);
             } else if (layout == EXCITATION_LAYOUT && state().getStringOr("gce_op", "").isEmpty()) {
                 recoverOverflow("in", layout.inputs().length);
+            } else if (this.storage.blockMap().get(key) != null
+                    && FluffyElectric.owns(this.storage.blockMap().get(key))) {
+                // machines placed before their upstream layout had more slots
+                recoverOverflow("in", layout.inputs().length);
+                recoverOverflow("out", layout.outputs().length);
             }
         }
 

@@ -287,7 +287,8 @@ public final class SlimefunBlocks {
         // the fluffy wrench / dolly own the click even on machines that would
         // otherwise open their menu
         String heldId = com.slimefun.fabric.SlimefunItems.idOf(player.getItemInHand(hand));
-        return heldId != null && (heldId.endsWith("FLUFFY_WRENCH") || heldId.endsWith("DOLLY"));
+        return heldId != null && (heldId.endsWith("FLUFFY_WRENCH") || heldId.endsWith("DOLLY")
+                || heldId.equals("ACB_UPGRADE_CARD"));
     }
 
     /** Directly record a slimefun block placement (used by mechanics that place

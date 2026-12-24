@@ -351,6 +351,13 @@ public final class DataLint {
                         error(e.getKey(), "electric", "machineConfig missing required field '" + field + "'");
                     }
                 }
+                // Fluffy* classes are dispatched by item id in FluffyElectric
+                var cls = e.getValue().getAsJsonObject().get("class");
+                if (cls != null && cls.getAsString().startsWith("Fluffy")
+                        && !"FluffyChargingBench".equals(cls.getAsString())
+                        && !com.slimefun.fabric.electric.FluffyElectric.owns(e.getKey())) {
+                    error(e.getKey(), "electric", "no FluffyElectric behaviour for class " + cls.getAsString());
+                }
             }
         }
         // machineRecipes ingredients: an "item" that is not a vanilla item resolves

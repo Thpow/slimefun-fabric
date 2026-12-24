@@ -4,6 +4,8 @@ out/
 run/
 *.iml
 .idea/
+.playthrough-cache/
+tools/playthrough/node_modules/
 
 nul
 nohup.out
