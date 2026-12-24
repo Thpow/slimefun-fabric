@@ -76,6 +76,8 @@ public final class MachineSpecials {
         ListTag outBeforeOp = state.getListOrEmpty("out").copy();
         GIVE_FAILED.set(Boolean.FALSE);
         boolean result = switch (kind) {
+            case "BackpackLoader" -> BackpackMachines.load(storage, level.getServer(), state);
+            case "BackpackUnloader" -> BackpackMachines.unload(storage, level.getServer(), state);
             case "ElectricFurnace" -> addonFurnace(level, state, cfg.speed());
             case "ElectricGoldPan" -> runUpstreamTimed(state,
                     hasInput(state, s -> s.is(Items.SOUL_SAND)) ? 4 : 3, cfg.speed(), () -> addonPan(state));
