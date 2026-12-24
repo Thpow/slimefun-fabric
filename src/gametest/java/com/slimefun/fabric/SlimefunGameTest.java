@@ -6776,6 +6776,33 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 35)
+    public void claytechAirlockOnlyOpensWhenPressurePlateFirstActivates(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        var plate = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(plate.below(), Blocks.STONE.defaultBlockState());
+        String key = coreauditPlace(helper, plate, "CT_CLAY_AIR_LOCK_PLATE");
+        SlimefunStorage.get(level.getServer()).machineState(key).putInt("wait-time", 1);
+        var panel = plate.north();
+        for (var pos : java.util.List.of(panel, panel.above(), panel.west(), panel.west().above())) {
+            coreauditPlace(helper, pos, "CT_CLAY_AIR_LOCK_BLOCK");
+        }
+        player.setPos(plate.getX() + 0.5, plate.getY(), plate.getZ() + 0.5);
+        var applier = net.minecraft.world.entity.InsideBlockEffectApplier.NOOP;
+        var powered = net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED;
+        level.getBlockState(plate).entityInside(level, plate, player, applier, false);
+        helper.assertTrue(level.getBlockState(plate).getValue(powered) && level.getBlockState(panel).isAir(),
+                "pressing the plate must power it and open the airlock");
+        helper.runAfterDelay(25, () -> {
+            helper.assertTrue(level.getBlockState(plate).getValue(powered), "the player must still hold the plate down");
+            level.getBlockState(plate).entityInside(level, plate, player, applier, false);
+            helper.assertTrue(level.getBlockState(panel).is(Blocks.IRON_BLOCK),
+                    "a held plate must not reopen the airlock");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 35)
     public void claytechAirlockRestoresPanelOverVanillaObstruction(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = helper.makeMockServerPlayerInLevel();
