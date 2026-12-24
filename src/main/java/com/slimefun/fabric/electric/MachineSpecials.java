@@ -88,6 +88,12 @@ final class MachineSpecials {
         if ("GEOMiner".equals(kind)) {
             return geoMineOp(state, cfg.speed(), level, pos, charged);
         }
+        // SF4 GPSTransmitter: online exactly on ticks where charge covers the
+        // consumption (updateTransmitter owner online/offline every tick).
+        if ("GPSTransmitter".equals(kind)) {
+            state.putBoolean("powered", charged);
+            return charged;
+        }
         // SF4: with insufficient charge, in-progress operations pause and
         // action-driven machines simply do not act; nothing else happens.
         if (!charged) {
@@ -118,10 +124,6 @@ final class MachineSpecials {
                             .getValue(net.minecraft.resources.Identifier
                                     .withDefaultNamespace("wither")));
             case "ChargingBench" -> chargeItems(state, cfg);
-            case "GPSTransmitter" -> {
-                state.putBoolean("powered", true);
-                yield true;
-            }
             case "CropGrowthAccelerator" -> cropAccelerate(level, pos, state, id);
             case "FluidPump" -> fluidPump(level, pos, state);
             case "ExpCollector" -> expCollector(level, pos, state);

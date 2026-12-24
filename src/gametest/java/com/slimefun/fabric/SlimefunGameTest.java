@@ -3650,6 +3650,36 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 60)
+    public void coreauditGpsTransmitterPowersWithCharge(GameTestHelper helper) {
+        // SF4 GPSTransmitter: capacity 4<<(2*tier), online exactly on ticks
+        // where charge covers the consumption - a powered transmitter counts
+        // toward GPS network complexity, an unpowered one does not.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        String gen = coreauditPlace(helper, center.west(), "COAL_GENERATOR");
+        storage.machineState(gen).putInt("fuelLeft", 1000);
+        String machine = coreauditPlace(helper, center.east(), "GPS_TRANSMITTER");
+        var state = storage.machineState(machine);
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(state.getBooleanOr("powered", false),
+                "a charged transmitter is online (capacity 16 buffers network charge)");
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(state.getBooleanOr("powered", false),
+                "the transmitter stays online while the generator feeds it");
+
+        // upstream: with insufficient charge the transmitter goes offline that tick
+        storage.machineState(gen).putInt("fuelLeft", 0);
+        storage.setCharge(machine, 0);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(!state.getBooleanOr("powered", false),
+                "an unpowered transmitter goes offline instead of staying stuck powered");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
     public void coreauditGeoMinerRequiresScan(GameTestHelper helper) {
         // SF4 GEOMiner: chunks must be GEO-scanned before anything mines;
         // there is no lazy generation upstream. Unscanned chunks idle the

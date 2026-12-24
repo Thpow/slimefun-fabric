@@ -358,3 +358,32 @@ PROCESSING_TIME=14, addProgress(getSpeed())), operations pause unpowered.
 KNOWN SMALL DEVIATION (reported, not fixed - needs break-hook wiring outside
 scope): upstream refunds the supply unit when the machine is broken mid-operation
 (GEOMiningOperation.onCancel); fabric clears the state on break, losing the unit.
+
+
+## GPS transmitters completely non-functional (major deviation, fixed)
+
+Two stacked bugs made the entire GPS system dead - and with it geo scanning
+(complexity 600 requirement) and therefore all geo machines:
+
+1. Upstream GPSTransmitter capacity is a class constant: 4 << (2*tier) =
+   16/64/256/1024 for tiers 1-4. Fabric had capacity 0 for all tiers, so no
+   charge could ever buffer and no transmitter could ever power on. (The
+   earlier registration-regex audit missed this because the capacity never
+   appears as a .setCapacity() call - same blind spot as the accelerators.)
+2. Upstream updates transmitter online/offline status EVERY tick
+   (updateTransmitter owner false when charge is short). Fabric set the
+   persisted "powered" flag true when charged but never reset it - once
+   powered, a transmitter counted toward complexity forever.
+
+Fixed: upstream capacities in electric.json; powered flag now mirrors upstream
+exactly (online iff charge covers consumption that tick). Tier multipliers
+(y, 4y+100, 16y+500, 64y+2100) and energy consumption (1/3/11/43) were already
+correct. New GameTest coreaudit_gps_transmitter_powers_with_charge.
+
+## Energy network distribution (audited line-by-line - no deviation)
+
+Verified against upstream EnergyNet.tick: generator buffers pool their stored
+charge into supply (isChargeable = capacity>0), capacitors likewise; consumers
+fill waterfall-style in iteration order up to capacity; remaining energy writes
+back to capacitors first then generators, zeroing them when nothing remains.
+Fabric matches on all points.
