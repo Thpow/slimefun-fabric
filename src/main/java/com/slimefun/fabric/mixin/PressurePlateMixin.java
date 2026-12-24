@@ -1,8 +1,10 @@
 package com.slimefun.fabric.mixin;
 
 import com.slimefun.fabric.SlimefunBlocks;
+import com.slimefun.fabric.addons.ClayTechAirlocks;
 import com.slimefun.fabric.gps.Gps;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.player.Player;
@@ -27,6 +29,9 @@ public abstract class PressurePlateMixin {
         String id = SlimefunBlocks.idAt(level, pos);
         if (id != null) {
             Gps.onPlateStep(player, level, pos, id);
+            if (level instanceof ServerLevel serverLevel) {
+                ClayTechAirlocks.step(serverLevel, pos, id);
+            }
         }
     }
 }

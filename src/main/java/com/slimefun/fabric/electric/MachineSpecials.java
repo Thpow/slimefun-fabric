@@ -1979,9 +1979,6 @@ public final class MachineSpecials {
         }
     }
 
-    private static final java.util.regex.Pattern OXYGEN_LORE = java.util.regex.Pattern.compile(
-            "^Oxygen: (\\d+)/(\\d+)$");
-
     private static boolean oxygenInject(ServerLevel level, String pos, CompoundTag state) {
         // upstream: a leaves block directly above the machine is required
         var center = com.slimefun.fabric.electric.Electric.blockPos(pos);
@@ -1992,31 +1989,17 @@ public final class MachineSpecials {
         }
         ListTag inv = state.getListOrEmpty("in");
         int suitSlot = -1;
-        int oxyNow = 0;
-        int oxyMax = 0;
+        com.slimefun.fabric.addons.ClayTechOxygen.Gauge gauge = null;
+        ItemStack suit = ItemStack.EMPTY;
         for (int i = 0; i < inv.size(); i++) {
-            ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(i));
-            if (stack.isEmpty()) {
-                continue;
-            }
-            var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
-            if (lore == null) {
-                continue;
-            }
-            for (var line : lore.lines()) {
-                var m = OXYGEN_LORE.matcher(line.getString());
-                if (m.matches()) {
-                    oxyNow = Integer.parseInt(m.group(1));
-                    oxyMax = Integer.parseInt(m.group(2));
-                    suitSlot = i;
-                    break;
-                }
-            }
-            if (suitSlot >= 0) {
+            suit = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            gauge = com.slimefun.fabric.addons.ClayTechOxygen.gauge(suit);
+            if (gauge != null) {
+                suitSlot = i;
                 break;
             }
         }
-        if (suitSlot < 0 || oxyNow >= oxyMax) {
+        if (gauge == null || gauge.current() >= gauge.capacity()) {
             state.putInt("specialProgress", 0);
             return false;
         }
@@ -2026,20 +2009,8 @@ public final class MachineSpecials {
             return true;
         }
         state.putInt("specialProgress", 0);
-        ItemStack suit = com.slimefun.fabric.electric.Electric.decodeStack(inv.getCompoundOrEmpty(suitSlot));
-        int newOxy = Math.min(oxyMax, oxyNow + 5);
-        var lore = suit.get(net.minecraft.core.component.DataComponents.LORE);
-        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
-        for (var line : lore.lines()) {
-            String text = line.getString();
-            if (OXYGEN_LORE.matcher(text).matches()) {
-                lines.add(net.minecraft.network.chat.Component.literal("Oxygen: " + newOxy + "/" + oxyMax));
-            } else {
-                lines.add(line);
-            }
-        }
-        suit.set(net.minecraft.core.component.DataComponents.LORE,
-                new net.minecraft.world.item.component.ItemLore(lines));
+        com.slimefun.fabric.addons.ClayTechOxygen.setOxygen(suit,
+                Math.min(gauge.capacity(), gauge.current() + 5), gauge.capacity());
         writeSlotDirect(inv, suitSlot, suit);
         state.put("in", inv);
         return true;

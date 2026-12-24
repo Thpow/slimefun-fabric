@@ -6621,6 +6621,89 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void claytechCoffeeRestoresHungerAndReturnsDirtyBottle(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        player.getFoodData().setFoodLevel(10);
+        player.setItemInHand(hand, SlimefunItems.stack("CT_CLAY_COFFEE"));
+        var result = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker()
+                .interact(player, helper.getLevel(), hand);
+        helper.assertTrue(result.consumesAction() && player.getFoodData().getFoodLevel() == 15,
+                "coffee must be consumed and restore five hunger");
+        var effect = player.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+        helper.assertTrue(effect != null && effect.getAmplifier() == 1 && effect.getDuration() == 3600,
+                "coffee must grant Night Vision II for 180 seconds");
+        var inventory = player.getInventory();
+        helper.assertTrue(java.util.stream.IntStream.range(0, inventory.getContainerSize())
+                .anyMatch(slot -> "CT_DIRTY_DRINK_BOTTLE".equals(SlimefunItems.idOf(inventory.getItem(slot)))),
+                "coffee must return a dirty drink bottle");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void claytechMoonOxygenDrainsEveryPieceThenSuffocates(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        var pieces = java.util.Map.of(
+                net.minecraft.world.entity.EquipmentSlot.HEAD, "CT_SPACESUIT_HELMET",
+                net.minecraft.world.entity.EquipmentSlot.CHEST, "CT_SPACESUIT_CHESTPLATE",
+                net.minecraft.world.entity.EquipmentSlot.LEGS, "CT_SPACESUIT_LEGGINGS",
+                net.minecraft.world.entity.EquipmentSlot.FEET, "CT_SPACESUIT_BOOTS");
+        pieces.forEach((slot, id) -> {
+            var piece = SlimefunItems.stack(id);
+            com.slimefun.fabric.addons.ClayTechOxygen.setOxygen(piece, 1, 40);
+            player.setItemSlot(slot, piece);
+        });
+        float health = player.getHealth();
+        helper.assertTrue(com.slimefun.fabric.addons.ClayTechOxygen.tickMoon(player, 0),
+                "ClayTech full suit must handle Moon oxygen");
+        com.slimefun.fabric.addons.ClayTechOxygen.tickMoon(player, 1199);
+        for (var slot : pieces.keySet()) {
+            helper.assertTrue(com.slimefun.fabric.addons.ClayTechOxygen.gauge(player.getItemBySlot(slot)).current() == 1,
+                    "oxygen must last 1200 ticks");
+        }
+        com.slimefun.fabric.addons.ClayTechOxygen.tickMoon(player, 1200);
+        for (var slot : pieces.keySet()) {
+            helper.assertTrue(com.slimefun.fabric.addons.ClayTechOxygen.gauge(player.getItemBySlot(slot)).current() == 0,
+                    "all four pieces must lose oxygen together");
+        }
+        helper.assertTrue(player.getHealth() == health, "no damage while breathing");
+        com.slimefun.fabric.addons.ClayTechOxygen.tickMoon(player, 1220);
+        helper.assertTrue(player.getHealth() == health - 5, "empty oxygen gauges must cause five damage");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 125)
+    public void claytechAirlockOpensAlignedPanelsAndRestoresThem(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        BlockPos plate = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(plate.below(), Blocks.STONE.defaultBlockState());
+        coreauditPlace(helper, plate, "CT_CLAY_AIR_LOCK_PLATE");
+        var panels = java.util.List.of(plate.north(), plate.north().above(),
+                plate.north().west(), plate.north().west().above());
+        for (BlockPos panel : panels) {
+            coreauditPlace(helper, panel, "CT_CLAY_AIR_LOCK_BLOCK");
+        }
+        BlockPos incomplete = plate.south();
+        coreauditPlace(helper, incomplete, "CT_CLAY_AIR_LOCK_BLOCK");
+        player.setPos(plate.getX() + 0.5, plate.getY(), plate.getZ() + 0.5);
+        level.getBlockState(plate).entityInside(level, plate, player,
+                net.minecraft.world.entity.InsideBlockEffectApplier.NOOP, false);
+        for (BlockPos panel : panels) {
+            helper.assertTrue(level.getBlockState(panel).isAir(), "aligned airlock panel did not open: " + panel);
+        }
+        helper.assertTrue(level.getBlockState(incomplete).is(Blocks.IRON_BLOCK), "single panel must not open");
+        player.setPos(plate.getX() + 1.5, plate.getY(), plate.getZ() + 0.5);
+        helper.runAfterDelay(105, () -> {
+            for (BlockPos panel : panels) {
+                helper.assertTrue(level.getBlockState(panel).is(Blocks.IRON_BLOCK), "airlock panel did not restore: " + panel);
+            }
+            helper.succeed();
+        });
+    }
+
     @GameTest(maxTicks = 30)
     public void claytechRocketLaunchStartsCountdownAndAbortsWithoutRocket(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -6646,6 +6729,46 @@ public final class SlimefunGameTest {
         // switch to empty hand and let the countdown tick abort the launch
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
         helper.assertTrue(true, "countdown abort path exercised");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void claytechRocketArrivalDeductsFuelAndReturnsClickedLauncher(GameTestHelper helper)
+            throws ReflectiveOperationException {
+        var player = helper.makeMockServerPlayerInLevel();
+        var level = helper.getLevel();
+        String dim = level.dimension().identifier().toString();
+        BlockPos launcher = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos decoy = launcher.east();
+        BlockPos signer = launcher.south(2);
+        coreauditPlace(helper, launcher, "CT_ROCKET_LAUNCHER");
+        coreauditPlace(helper, decoy, "CT_ROCKET_LAUNCHER");
+        var rocket = SlimefunItems.stack("CT_ROCKET_1");
+        rocket.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(List.of(
+                        net.minecraft.network.chat.Component.literal("Current Fuel Level: 125/125"))));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, rocket);
+        var behavior = com.slimefun.fabric.addons.ClayTechRockets.class;
+        com.slimefun.fabric.addons.ClayTechRockets.onSignerPlaced(player, level, signer);
+        // The GameTest world does not load the Moon datapack dimension.
+        var launchType = Class.forName(behavior.getName() + "$PendingLaunch");
+        var createLaunch = launchType.getDeclaredConstructor(java.util.UUID.class,
+                net.minecraft.server.level.ServerLevel.class, BlockPos.class, long.class, String.class, int.class);
+        createLaunch.setAccessible(true);
+        var launch = behavior.getDeclaredMethod("launch", net.minecraft.server.level.ServerPlayer.class,
+                ItemStack.class, launchType);
+        launch.setAccessible(true);
+        launch.invoke(null, player, rocket, createLaunch.newInstance(player.getUUID(), level, launcher, 0L, dim, 125));
+        helper.assertTrue(player.blockPosition().equals(signer.above(2)), "rocket must arrive at the saved base");
+        helper.assertTrue(level.getBlockState(launcher).isAir() && level.getBlockState(decoy).is(Blocks.IRON_BLOCK),
+                "only the clicked launcher must be consumed");
+        helper.assertTrue(SlimefunBlocks.idAt(level, launcher) == null, "consumed launcher must be untracked");
+        helper.assertTrue(rocket.get(net.minecraft.core.component.DataComponents.LORE).lines().stream()
+                .anyMatch(line -> line.getString().equals("Current Fuel Level: 0/125")), "rocket fuel must be deducted");
+        var inventory = player.getInventory();
+        helper.assertTrue(java.util.stream.IntStream.range(0, inventory.getContainerSize())
+                .anyMatch(slot -> "CT_ROCKET_LAUNCHER".equals(SlimefunItems.idOf(inventory.getItem(slot)))),
+                "clicked launcher must be returned to the player");
         helper.succeed();
     }
 
@@ -7671,6 +7794,38 @@ public final class SlimefunGameTest {
                 victim, attacker.damageSources().playerAttack(attacker), 5.0f, 5.0f, false);
         helper.assertTrue(victim.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS),
                 "Blind Sword should apply blindness to victim player");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void claytechBowSwordAndBootsApplyPlayerHitEffects(GameTestHelper helper) {
+        var attacker = helper.makeMockServerPlayerInLevel();
+        var victim = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(attacker);
+        Researches.unlockAll(victim);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        victim.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, SlimefunItems.stack("CT_ANTI_SLOWNESS_BOOTS"));
+        var damage = net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.invoker();
+        attacker.setItemInHand(hand, SlimefunItems.stack("CT_POISON_SWORD"));
+        damage.afterDamage(victim, attacker.damageSources().playerAttack(attacker), 5, 5, false);
+        var poison = victim.getEffect(net.minecraft.world.effect.MobEffects.POISON);
+        helper.assertTrue(poison != null && poison.getAmplifier() == 2 && poison.getDuration() == 40,
+                "Poison Sword must give the victim Poison III for two seconds");
+        var retaliation = attacker.getEffect(net.minecraft.world.effect.MobEffects.SLOWNESS);
+        helper.assertTrue(retaliation != null && retaliation.getAmplifier() == 2 && retaliation.getDuration() == 40,
+                "Anti Slowness Boots must give the attacker Slowness III for two seconds");
+
+        attacker.setItemInHand(hand, SlimefunItems.stack("CT_FOUR_BOW"));
+        var arrow = helper.spawn(net.minecraft.world.entity.EntityTypes.ARROW, new BlockPos(2, 2, 2));
+        victim.removeEffect(net.minecraft.world.effect.MobEffects.POISON);
+        damage.afterDamage(victim, attacker.damageSources().arrow(arrow, attacker), 5, 5, false);
+        for (var type : List.of(net.minecraft.world.effect.MobEffects.BLINDNESS,
+                net.minecraft.world.effect.MobEffects.SLOWNESS, net.minecraft.world.effect.MobEffects.NAUSEA)) {
+            var effect = victim.getEffect(type);
+            helper.assertTrue(effect != null && effect.getAmplifier() == 4 && effect.getDuration() == 100,
+                    "Four Bound Bow must apply level V effect for five seconds: " + type);
+        }
+        helper.assertTrue(victim.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "Four Bound Bow must poison");
         helper.succeed();
     }
 

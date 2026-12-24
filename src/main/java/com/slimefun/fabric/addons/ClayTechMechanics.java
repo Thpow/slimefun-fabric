@@ -10,11 +10,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 
 /**
- * Bounded port of ClayTech's Blind Sword hit effect.
+ * ClayTech player-versus-player equipment effects.
  *
  * <p>Like upstream, the wielder must have the Slimefun item in their main hand;
  * effects are applied only to player victims of player melee or arrow damage.
@@ -23,10 +24,14 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 public final class ClayTechMechanics implements ModInitializer {
 
     private static final String BLIND_SWORD = "CT_BLIND_SWORD";
+    private static final String ANTI_SLOWNESS_BOOTS = "CT_ANTI_SLOWNESS_BOOTS";
 
     @Override
     public void onInitialize() {
         ServerLivingEntityEvents.AFTER_DAMAGE.register(ClayTechMechanics::afterDamage);
+        ClayTechAirlocks.register();
+        ClayTechFood.register();
+        ClayTechOxygen.register();
     }
 
     private static void afterDamage(
@@ -34,15 +39,37 @@ public final class ClayTechMechanics implements ModInitializer {
         if (!(victim instanceof ServerPlayer target)
                 || !(source.getEntity() instanceof ServerPlayer attacker)
                 || !(source.getDirectEntity() == attacker
-                        || source.getDirectEntity() instanceof AbstractArrow)
-                || !isSupportedWeapon(attacker)
-                || SlimefunItems.disabledFor(attacker.level().getServer(), BLIND_SWORD)
-                || !Researches.isUnlocked(attacker, BLIND_SWORD)) {
+                        || source.getDirectEntity() instanceof AbstractArrow)) {
             return;
         }
 
-        target.addEffect(new MobEffectInstance(
-                MobEffects.BLINDNESS, configInt("duration", 100), configInt("amplifier", 4)));
+        String weapon = SlimefunItems.idOf(attacker.getMainHandItem());
+        if (weapon != null && allowed(attacker, weapon)) {
+            switch (weapon) {
+                case BLIND_SWORD -> {
+                    if (isSupportedWeapon(attacker)) {
+                        target.addEffect(new MobEffectInstance(
+                                MobEffects.BLINDNESS, configInt("duration", 100), configInt("amplifier", 4)));
+                    }
+                }
+                case "CT_POISON_SWORD" -> target.addEffect(new MobEffectInstance(MobEffects.POISON, 40, 2));
+                case "CT_FOUR_BOW" -> {
+                    target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 4));
+                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 4));
+                    target.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 100, 4));
+                    target.addEffect(new MobEffectInstance(MobEffects.POISON, 40, 2));
+                }
+                default -> { }
+            }
+        }
+        if (ANTI_SLOWNESS_BOOTS.equals(SlimefunItems.idOf(target.getItemBySlot(EquipmentSlot.FEET)))
+                && allowed(target, ANTI_SLOWNESS_BOOTS)) {
+            attacker.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 2));
+        }
+    }
+
+    private static boolean allowed(ServerPlayer player, String id) {
+        return !SlimefunItems.disabledFor(player.level().getServer(), id) && Researches.isUnlocked(player, id);
     }
 
     private static boolean isSupportedWeapon(ServerPlayer attacker) {
