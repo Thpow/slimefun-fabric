@@ -85,6 +85,7 @@ public final class CrystamaeMachines implements ModInitializer {
     private static final int PROCESS_INTERVAL = 10;
     private static final Map<UUID, BlockPos> BROKEN_ALTARS = new HashMap<>();
     private static final Map<UUID, Integer> BROKEN_GILDERS = new HashMap<>();
+    private static final Map<UUID, Integer> BROKEN_BASINS = new HashMap<>();
     private static final Set<String> SPELL_OUTPUTS = Set.of(
             "CRY_SPELL_PLATE_1", "CRY_CHARGED_PLATE_1", "CRY_SPELL_TROPHY",
             "CRY_STAVE_CONFIGURATOR");
@@ -889,8 +890,12 @@ public final class CrystamaeMachines implements ModInitializer {
     // Liquefaction Basin
     // ------------------------------------------------------------------
 
-    /** Consumes item entities over a basin. */
+    /** Consumes item entities over a basin (upstream LiquefactionBasinCache#consumeItems:
+     *  items are thrown into the cauldron, not clicked). Shares the interact path's
+     *  {@code cry_basin} state so crystals melted either way accumulate together. */
     public static void consumeBasinItems(ServerLevel level, BlockPos pos, int maxVolume) {
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String key = CrystamaeHistoriaMagic.basinKey(level, pos);
         for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, basinBox(pos), ItemEntity::isAlive)) {
             ItemStack stack = entity.getItem();
             CrystalPart crystal = crystalPart(SlimefunItems.idOf(stack));
@@ -900,27 +905,30 @@ public final class CrystamaeMachines implements ModInitializer {
                 rejectItem(entity);
             }
         }
-        CompoundTag state = machineState(level, pos);
-        if (fillLevel(state) > 0 && level.getRandom().nextInt(5) == 0) {
+        CompoundTag contents = storage.machineState(key);
+        if (basinFill(contents) > 0 && level.getRandom().nextInt(5) == 0) {
             spawnParticles(level, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
                     ParticleTypes.SMOKE, 1);
         }
     }
 
-    /** Directly melts one crystal entity. */
+    /** Directly melts one crystal entity. Upstream rejects the item when the
+     *  melt would exceed the basin's max volume. */
     public static boolean addCrystalToBasin(ServerLevel level, BlockPos pos, int maxVolume,
             ItemEntity entity, CrystalPart crystal) {
-        CompoundTag state = machineState(level, pos);
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        CompoundTag contents = storage.machineState(CrystamaeHistoriaMagic.basinKey(level, pos));
         int amount = CrystamaeMachinesData.CRYSTA_VALUES[crystal.rarity()] * entity.getItem().getCount();
-        if (fillLevel(state) + amount > maxVolume) {
+        if (basinFill(contents) + amount > maxVolume) {
             rejectItem(entity);
             return false;
         }
-        String key = "crysta_" + CrystamaeMachinesData.TYPES[crystal.type()];
-        state.putInt(key, state.getIntOr(key, 0) + amount);
+        String type = CrystamaeMachinesData.TYPES[crystal.type()];
+        contents.putInt(type, contents.getIntOr(type, 0) + amount);
         entity.discard();
         spawnParticles(level, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
                 ParticleTypes.CAMPFIRE_COSY_SMOKE, 1);
+        storage.touchMachines();
         touch(level);
         return true;
     }
@@ -943,10 +951,11 @@ public final class CrystamaeMachines implements ModInitializer {
     }
 
     private static boolean processBasinItem(ServerLevel level, BlockPos pos, ItemEntity entity) {
-        CompoundTag state = machineState(level, pos);
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        CompoundTag state = storage.machineState(CrystamaeHistoriaMagic.basinKey(level, pos));
         List<Map.Entry<String, Integer>> sorted = new ArrayList<>();
         for (String type : CrystamaeMachinesData.TYPES) {
-            int amount = state.getIntOr("crysta_" + type, 0);
+            int amount = state.getIntOr(type, 0);
             if (amount > 0) {
                 sorted.add(Map.entry(type, amount));
             }
@@ -997,26 +1006,30 @@ public final class CrystamaeMachines implements ModInitializer {
 
     private static void emptyBasin(CompoundTag state) {
         for (String type : CrystamaeMachinesData.TYPES) {
-            state.remove("crysta_" + type);
+            state.remove(type);
         }
     }
 
-    private static int fillLevel(CompoundTag state) {
+    /** Fill level of a {@code cry_basin} contents tag (bare element keys). */
+    public static int basinFill(CompoundTag contents) {
         int total = 0;
         for (String type : CrystamaeMachinesData.TYPES) {
-            total += state.getIntOr("crysta_" + type, 0);
+            total += contents.getIntOr(type, 0);
         }
         return total;
     }
 
     /** Test/inspection helper for one crysta type in a basin. */
     public static int basinAmount(Level level, BlockPos pos, String type) {
-        return machineState(level, pos).getIntOr("crysta_" + type, 0);
+        return SlimefunStorage.get(level.getServer())
+                .machineState(CrystamaeHistoriaMagic.basinKey(level, pos)).getIntOr(type, 0);
     }
 
     /** Test helper for directly setting basin contents. */
     public static void setBasinAmount(Level level, BlockPos pos, String type, int amount) {
-        machineState(level, pos).putInt("crysta_" + type, amount);
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        storage.machineState(CrystamaeHistoriaMagic.basinKey(level, pos)).putInt(type, amount);
+        storage.touchMachines();
         touch(level);
     }
 
@@ -1161,6 +1174,9 @@ public final class CrystamaeMachines implements ModInitializer {
             BROKEN_ALTARS.put(player.getUUID(), pos.immutable());
         } else if ("CRY_PRISMATIC_GILDER".equals(sfId)) {
             BROKEN_GILDERS.put(player.getUUID(), machineState(level, pos).getIntOr("fill", 0));
+        } else if (sfId != null && BASINS.containsKey(sfId)) {
+            BROKEN_BASINS.put(player.getUUID(), basinFill(SlimefunStorage.get(level.getServer())
+                    .machineState(CrystamaeHistoriaMagic.basinKey(level, pos))));
         }
         return true;
     }
@@ -1187,6 +1203,13 @@ public final class CrystamaeMachines implements ModInitializer {
         }
         Integer gilderFill = BROKEN_GILDERS.remove(player.getUUID());
         if (gilderFill != null && gilderFill > 0) {
+            level.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                    2.0f, true, Level.ExplosionInteraction.NONE);
+        }
+        // Upstream LiquefactionBasin#onBreak: breaking a filled basin punishes the
+        // player with a power-2 flaming explosion that does not damage blocks.
+        Integer basinFill = BROKEN_BASINS.remove(player.getUUID());
+        if (basinFill != null && basinFill > 0) {
             level.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                     2.0f, true, Level.ExplosionInteraction.NONE);
         }
