@@ -215,6 +215,41 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void infinityVeinMinerRespectsDomeProtection(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var origin = helper.absolutePos(new BlockPos(1, 1, 1));
+        var protectedOre = origin.east();
+        var center = origin.west(30);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = dim + ";" + center.getX() + ";" + center.getY() + ";" + center.getZ();
+        storage.putBlock(dim, center.getX(), center.getY(), center.getZ(), "FORCEFIELD_DOME");
+        storage.machineState(key).putBoolean("foxy_active", true);
+        try {
+            for (var pos : List.of(origin, origin.west(), protectedOre)) {
+                level.setBlockAndUpdate(pos, Blocks.IRON_ORE.defaultBlockState());
+            }
+            var player = helper.makeMockServerPlayerInLevel();
+            player.setGameMode(GameType.SURVIVAL);
+            forceClientLoaded(player);
+            player.setShiftKeyDown(true);
+            var pickaxe = new ItemStack(Items.IRON_PICKAXE);
+            pickaxe.set(DataComponents.LORE, new ItemLore(List.of(
+                    net.minecraft.network.chat.Component.literal("Veinminer - Crouch to use"))));
+            player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+
+            helper.assertTrue(player.gameMode.destroyBlock(origin), "the ore inside the dome can be broken");
+            helper.assertTrue(level.getBlockState(origin.west()).isAir(), "vein mining still breaks unprotected ore");
+            helper.assertTrue(level.getBlockState(protectedOre).is(Blocks.IRON_ORE),
+                    "vein mining must leave ore protected by the dome intact");
+        } finally {
+            storage.removeBlock(dim, center.getX(), center.getY(), center.getZ());
+            storage.clearMachineState(key);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
     public void infinityArmorAndGearMatchUpstreamDefaults(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
