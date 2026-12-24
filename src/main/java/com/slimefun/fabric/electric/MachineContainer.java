@@ -12,12 +12,14 @@ import net.minecraft.world.item.ItemStack;
  * Hopper-facing view of a machine's state-backed inventory. Slots 0-1 map to
  * the "in" list, 2-7 to "out" (matching MachineMenu's two input / six output
  * slots). Inserts go to input slots, extracts come from output slots —
- * SF4's getSlotsAccessedByItemTransport for standard machines.
+ * SF4's getSlotsAccessedByItemTransport for standard machines. The backpack
+ * loader and unloader expose their own input/output counts instead.
  */
 public final class MachineContainer implements WorldlyContainer {
 
-    private static final int[] IN = {0, 1};
-    private static final int[] OUT = {2, 3, 4, 5, 6, 7};
+    private final int inputs;
+    private final int[] in;
+    private final int[] out;
 
     private final SlimefunStorage st;
     private final String key;
@@ -31,6 +33,12 @@ public final class MachineContainer implements WorldlyContainer {
         this.st = st;
         this.key = key;
         this.insertable = insertable;
+        String id = st.blockMap().get(key);
+        boolean backpackMachine = "BACKPACK_LOADER".equals(id) || "BACKPACK_UNLOADER".equals(id);
+        this.inputs = backpackMachine ? MachineMenu.inputSlotsFor(id) : 2;
+        int outputs = backpackMachine ? MachineMenu.outputSlotsFor(id) : 6;
+        this.in = java.util.stream.IntStream.range(0, inputs).toArray();
+        this.out = java.util.stream.IntStream.range(inputs, inputs + outputs).toArray();
     }
 
     // broadcastChanges queries every slot of every open menu every tick; NBT-decoding
@@ -42,8 +50,8 @@ public final class MachineContainer implements WorldlyContainer {
 
     private ItemStack at(int slot) {
         CompoundTag state = st.machineState(key);
-        String list = slot < 2 ? "in" : "out";
-        int i = slot < 2 ? slot : slot - 2;
+        String list = slot < inputs ? "in" : "out";
+        int i = slot < inputs ? slot : slot - inputs;
         ListTag inv = state.getListOrEmpty(list);
         if (i >= inv.size()) {
             return ItemStack.EMPTY;
@@ -60,8 +68,8 @@ public final class MachineContainer implements WorldlyContainer {
 
     private void put(int slot, ItemStack stack) {
         CompoundTag state = st.machineState(key);
-        String list = slot < 2 ? "in" : "out";
-        int i = slot < 2 ? slot : slot - 2;
+        String list = slot < inputs ? "in" : "out";
+        int i = slot < inputs ? slot : slot - inputs;
         ListTag inv = state.getListOrEmpty(list);
         while (inv.size() <= i) {
             inv.add(new CompoundTag());
@@ -76,29 +84,29 @@ public final class MachineContainer implements WorldlyContainer {
     @Override
     public int[] getSlotsForFace(Direction side) {
         // hoppers below pull products; everything else feeds inputs
-        return side == Direction.DOWN ? OUT : IN;
+        return side == Direction.DOWN ? out : in;
     }
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction dir) {
-        return insertable && slot < 2;
+        return insertable && slot < inputs;
     }
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction dir) {
-        return slot >= 2;
+        return slot >= inputs;
     }
 
     // ---------------- Container ----------------
 
     @Override
     public int getContainerSize() {
-        return 8;
+        return inputs + out.length;
     }
 
     @Override
     public boolean isEmpty() {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < getContainerSize(); i++) {
             if (!at(i).isEmpty()) {
                 return false;
             }
@@ -143,7 +151,7 @@ public final class MachineContainer implements WorldlyContainer {
 
     @Override
     public void clearContent() {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < getContainerSize(); i++) {
             put(i, ItemStack.EMPTY);
         }
     }
