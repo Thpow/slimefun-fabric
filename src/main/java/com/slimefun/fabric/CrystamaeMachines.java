@@ -84,6 +84,8 @@ public final class CrystamaeMachines implements ModInitializer {
     private static final String MACHINE_PREFIX = "crystamach_machine;";
     private static final String ALTAR_PREFIX = "crystamach_altar;";
     private static final String BUD_INDEX = "crystamach_bud_index";
+    private static final String LEGACY_ALTAR_PREFIX = "crystamae_altar:";
+    private static final String LEGACY_BUD_INDEX = "crystamae_buds";
     private static final String PLAYER_PREFIX = "crystamach_player;";
     private static final int PROCESS_INTERVAL = 10;
     private static final Map<UUID, BlockPos> BROKEN_ALTARS = new HashMap<>();
@@ -840,6 +842,7 @@ public final class CrystamaeMachines implements ModInitializer {
     /** One Realisation Altar growth/process pass. */
     public static void processAltar(ServerLevel level, SlimefunStorage st, String blockKey,
             BlockPos altarPos, int altarTier) {
+        migrateLegacyAltar(st, blockKey);
         growBuds(level, st, ALTAR_PREFIX + blockKey);
         CompoundTag state = machineState(level, altarPos);
         ItemStack input = Electric.decodeStack(state.getCompoundOrEmpty("input"));
@@ -942,6 +945,10 @@ public final class CrystamaeMachines implements ModInitializer {
             BlockPos pos = unposKey(key);
             if (pos == null || !index.contains(key)) {
                 changed = true;
+                continue;
+            }
+            if (!level.hasChunkAt(pos)) {
+                kept.add(tag);
                 continue;
             }
             var state = level.getBlockState(pos);
@@ -1338,7 +1345,7 @@ public final class CrystamaeMachines implements ModInitializer {
         SlimefunStorage st = SlimefunStorage.get(level.getServer());
         if (state.is(Blocks.SMALL_AMETHYST_BUD) || state.is(Blocks.MEDIUM_AMETHYST_BUD)) {
             String key = posKey(dimKey(level), pos);
-            CompoundTag bud = st.machineState(BUD_INDEX).getCompoundOrEmpty(key);
+            CompoundTag bud = findBud(st, key);
             if (!bud.isEmpty()) {
                 st.machineState(BUD_INDEX).remove(key);
                 removeBudFromAltar(st, bud.getStringOr("a", ""), key);
@@ -1359,17 +1366,23 @@ public final class CrystamaeMachines implements ModInitializer {
     /** Harvests a realised large bud. Returns false when it was only a vanilla bud. */
     public static boolean harvestLargeBud(Level level, BlockPos pos, boolean manual) {
         SlimefunStorage st = SlimefunStorage.get(level.getServer());
-        CompoundTag index = st.machineState(BUD_INDEX);
         String key = posKey(dimKey(level), pos);
-        CompoundTag bud = index.getCompoundOrEmpty(key);
+        CompoundTag bud = findBud(st, key);
         if (bud.isEmpty()) {
             return false;
         }
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-        dropShardProfile(level, pos, bud.getIntOr("r", 0), bud.getIntOr("t", 0),
-                bud.getBooleanOr("u", false), bud.getStringOr("m", ""),
-                bud.getBooleanOr("g", false) && manual);
-        index.remove(key);
+        int rarity = bud.getIntOr("r", 0);
+        if (bud.contains("e")) {
+            String element = CrystamaeMachinesData.TYPES[bud.getIntOr("e", 0)];
+            Block.popResource(level, pos,
+                    SlimefunItems.stack("CRY_CRYSTAL_" + CrystamaeMachinesData.RARITIES[rarity] + "_" + element));
+        } else {
+            dropShardProfile(level, pos, rarity, bud.getIntOr("t", 0),
+                    bud.getBooleanOr("u", false), bud.getStringOr("m", ""),
+                    bud.getBooleanOr("g", false) && manual);
+        }
+        st.machineState(BUD_INDEX).remove(key);
         removeBudFromAltar(st, bud.getStringOr("a", ""), key);
         st.touchMachines();
         return true;
@@ -1417,6 +1430,7 @@ public final class CrystamaeMachines implements ModInitializer {
     }
 
     private static void killAltar(Level level, SlimefunStorage st, String blockKey) {
+        migrateLegacyAltar(st, blockKey);
         String altarKey = ALTAR_PREFIX + blockKey;
         CompoundTag altarState = st.machineState(altarKey);
         CompoundTag index = st.machineState(BUD_INDEX);
@@ -1435,6 +1449,48 @@ public final class CrystamaeMachines implements ModInitializer {
         st.clearMachineState(altarKey);
         st.clearMachineState(MACHINE_PREFIX + blockKey);
         st.touchMachines();
+    }
+
+    private static CompoundTag findBud(SlimefunStorage st, String key) {
+        CompoundTag index = st.machineState(BUD_INDEX);
+        if (!index.contains(key)) {
+            CompoundTag legacy = st.machineStateOrNull(LEGACY_BUD_INDEX);
+            String altar = legacy == null ? "" : legacy.getCompoundOrEmpty(key).getStringOr("a", "");
+            if (!altar.isEmpty()) {
+                migrateLegacyAltar(st, altar);
+            }
+        }
+        return index.getCompoundOrEmpty(key);
+    }
+
+    private static void migrateLegacyAltar(SlimefunStorage st, String blockKey) {
+        String legacyKey = LEGACY_ALTAR_PREFIX + blockKey;
+        CompoundTag legacyAltar = st.machineStateOrNull(legacyKey);
+        if (legacyAltar == null) {
+            return;
+        }
+        CompoundTag legacyIndex = st.machineStateOrNull(LEGACY_BUD_INDEX);
+        if (legacyIndex != null) {
+            String altarKey = ALTAR_PREFIX + blockKey;
+            CompoundTag altar = st.machineState(altarKey);
+            ListTag buds = altar.getListOrEmpty("buds");
+            CompoundTag index = st.machineState(BUD_INDEX);
+            for (Tag tag : legacyAltar.getListOrEmpty("buds")) {
+                String key = tag.asString().orElse("");
+                CompoundTag bud = legacyIndex.getCompoundOrEmpty(key);
+                if (!blockKey.equals(bud.getStringOr("a", ""))) {
+                    continue;
+                }
+                if (!index.contains(key)) {
+                    bud.putString("a", altarKey);
+                    index.put(key, bud);
+                    buds.add(tag);
+                }
+                legacyIndex.remove(key);
+            }
+            altar.put("buds", buds);
+        }
+        st.clearMachineState(legacyKey);
     }
 
     private static void removeBudFromAltar(SlimefunStorage st, String altarKey, String budKey) {

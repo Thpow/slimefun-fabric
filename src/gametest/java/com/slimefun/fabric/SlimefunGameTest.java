@@ -10372,6 +10372,53 @@ public final class SlimefunGameTest {
         });
     }
 
+    @GameTest
+    public void crystamaeLegacyAltarBudsStillGrowAndDropCrystals(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos altar = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos mature = altar.west();
+        BlockPos growing = altar.east();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String altarKey = dim + ";" + altar.getX() + ";" + altar.getY() + ";" + altar.getZ();
+        var buds = new net.minecraft.nbt.ListTag();
+        level.setBlockAndUpdate(altar, Blocks.STONE_SLAB.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, altar, "CRY_REALISATION_ALTAR_1", player.getUUID());
+        for (BlockPos pos : List.of(mature, growing)) {
+            level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos, (pos.equals(mature) ? Blocks.LARGE_AMETHYST_BUD
+                    : Blocks.SMALL_AMETHYST_BUD).defaultBlockState());
+            String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+            var legacy = new net.minecraft.nbt.CompoundTag();
+            legacy.putString("a", altarKey);
+            legacy.putInt("r", 2);
+            legacy.putInt("e", 8);
+            storage.machineState("crystamae_buds").put(key, legacy);
+            buds.add(net.minecraft.nbt.StringTag.valueOf(key));
+        }
+        storage.machineState("crystamae_altar:" + altarKey).put("buds", buds);
+        storage.touchMachines();
+
+        player.gameMode.destroyBlock(mature);
+        helper.assertTrue(level.getBlockState(mature).isAir(), "breaking a legacy bud should remove it");
+        for (int i = 0; i < 500 && !level.getBlockState(growing).is(Blocks.LARGE_AMETHYST_BUD); i++) {
+            CrystamaeMachines.processAltar(level, storage, altarKey, altar, 1);
+        }
+        helper.assertTrue(level.getBlockState(growing).is(Blocks.LARGE_AMETHYST_BUD),
+                "legacy buds should continue growing on altar ticks");
+        player.gameMode.destroyBlock(growing);
+        var crystals = level.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(3),
+                item -> "CRY_CRYSTAL_RARE_PHILOSOPHICAL".equals(SlimefunItems.idOf(item.getItem())));
+        helper.assertTrue(crystals.stream().mapToInt(item -> item.getItem().getCount()).sum() == 2,
+                "each legacy bud should drop its original crystal");
+        helper.assertTrue(storage.machineStateOrNull("crystamae_altar:" + altarKey) == null
+                        && storage.machineState("crystamae_buds").isEmpty(),
+                "migrated buds should not leave legacy entries behind");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 30)
     public void crystamaeEscapeRopeFixedCostAndTeleport(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
