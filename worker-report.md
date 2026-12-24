@@ -310,3 +310,18 @@ expCollector behavior in MachineSpecials is dormant until the item is ported.
   existed in the machine scan area. Fixed to direct level access.
 - coreaudit_oil_pump: diagnostics enriched; the actual implementation bugs were
   the charge gating + display-recipe hijack documented above.
+
+
+## Altar recipe matching (audited line-by-line - no deviation)
+
+Verified against upstream AncientAltarListener + AltarRecipe:
+- AltarRecipe reorders the 3x3 grid ring into pedestal order [0,1,2,5,8,7,6,3];
+  fabric's ring constant is identical.
+- Pedestal scan order (world offsets (2,0,-2),(3,0,0),(2,0,2),(0,0,3),(-2,0,2),
+  (-3,0,0),(-2,0,-2),(0,0,-3)) is the same sequence in both implementations.
+- Upstream rotates the input ring against a fixed recipe; fabric rotates the
+  recipe ring against fixed inputs - provably the same 8 rotation alignments
+  (rot = -i mod 8), so asymmetric recipes match identically.
+- All 8 pedestals must hold an item in both (upstream: empty pedestals shrink
+  the inputs list below 8; fabric: explicit anyMatch(isEmpty) rejection).
+- Catalyst match + research gate + broken-spawner entity-type special case match.
