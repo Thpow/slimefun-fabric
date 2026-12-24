@@ -9972,6 +9972,17 @@ public final class SlimefunGameTest {
                         && menu.getSlot(43).getItem().getCount() == 2,
                 "base and cloning output must fill in upstream slot order, including partial stacks");
         helper.assertTrue(!menu.getSlot(10).getItem().isEmpty(), "catalyst must remain in the menu");
+        state.put("out", new net.minecraft.nbt.ListTag());
+        menu.getSlot(10).set(SlimefunItems.stack("SUPREME_CARD_HONEY_BOTTLE"));
+        menu.getSlot(13).set(ItemStack.EMPTY);
+        Electric.tick(level.getServer());
+        state.putInt("supreme_card_progress", 0);
+        Electric.tick(level.getServer());
+        for (int slot = 40; slot <= 43; slot++) {
+            ItemStack bottles = menu.getSlot(slot).getItem();
+            helper.assertTrue(bottles.is(Items.HONEY_BOTTLE) && bottles.getCount() == 16,
+                    "64 honey bottles must occupy four legal stacks of 16");
+        }
         helper.succeed();
     }
 

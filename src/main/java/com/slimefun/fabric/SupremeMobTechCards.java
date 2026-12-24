@@ -838,13 +838,11 @@ public final class SupremeMobTechCards implements ModInitializer {
                 out.add(new CompoundTag());
             }
             if (cur.isEmpty()) {
-                ItemStack inserted = stack.copy();
-                inserted.setCount(remaining);
-                out.set(i, Electric.encodeStack(inserted));
+                int moved = Math.min(remaining, stack.getMaxStackSize());
+                out.set(i, Electric.encodeStack(stack.copyWithCount(moved)));
+                remaining -= moved;
                 state.put("out", out);
-                return true;
-            }
-            if (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() < cur.getMaxStackSize()) {
+            } else if (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() < cur.getMaxStackSize()) {
                 int moved = Math.min(remaining, cur.getMaxStackSize() - cur.getCount());
                 cur.grow(moved);
                 remaining -= moved;
@@ -860,14 +858,16 @@ public final class SupremeMobTechCards implements ModInitializer {
             return false;
         }
         ListTag out = state.getListOrEmpty("out");
-        for (int i = 0; i < slots; i++) {
+        int remaining = stack.getCount();
+        for (int i = 0; i < slots && remaining > 0; i++) {
             ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
-            if (cur.isEmpty() || (ItemStack.isSameItemSameComponents(cur, stack)
-                    && cur.getCount() + stack.getCount() <= cur.getMaxStackSize())) {
-                return true;
+            if (cur.isEmpty()) {
+                remaining -= stack.getMaxStackSize();
+            } else if (ItemStack.isSameItemSameComponents(cur, stack)) {
+                remaining -= Math.max(0, cur.getMaxStackSize() - cur.getCount());
             }
         }
-        return false;
+        return remaining <= 0;
     }
 
     /** Test/integration helper: expose an output slot from machine state. */
