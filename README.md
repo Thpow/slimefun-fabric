@@ -21,7 +21,7 @@ plug-together semantics while you only ever install one mod.
 
 ## Playing: quickstart
 
-You spawn with the **Slimefun Guide** book (or `/sf guide` for a new one) — right-click it to browse every machine, item and addon. Most content is research-gated: click entries in the guide to unlock them with XP levels, or `/sf research all` to cheat everything open.
+You spawn with the **Slimefun Guide** book (or `/sf guide` for a new one) — right-click it to browse every machine, item and addon. Most content is research-gated: click entries in the guide to unlock them with XP levels, or `/sf research all` to cheat everything open. Server-wide research settings (free in creative, fireworks, learning animation) live in `config/slimefun/researches.json`.
 
 **First power network** — everything electric needs a network, and every network needs exactly one core:
 

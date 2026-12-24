@@ -1,11 +1,17 @@
 package com.slimefun.fabric;
 
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -14,10 +20,18 @@ public final class Researches {
 
     public record Research(String key, int id, String name, int cost, List<String> items) {}
 
+    /** Upstream config.yml {@code researches.*}. */
+    public record Settings(boolean freeInCreativeMode, boolean enableFireworks,
+            boolean disableLearningAnimation) {}
+
+    public static Settings settings = new Settings(true, true, false);
+
     private static final Map<String, Research> BY_KEY = new HashMap<>();
     private static final Map<String, Research> BY_ITEM = new HashMap<>();
 
     public static void init() {
+        loadSettings(FabricLoader.getInstance().getConfigDir()
+                .resolve("slimefun").resolve("researches.json"));
         for (JsonElement el : SlimefunData.researches) {
             JsonObject r = el.getAsJsonObject();
             List<String> items = new ArrayList<>();
@@ -35,6 +49,33 @@ public final class Researches {
                 BY_ITEM.put(item, research);
             }
         }
+    }
+
+    /** Reads the research settings, writing the defaults if the file is missing. */
+    public static void loadSettings(Path file) {
+        try {
+            if (Files.isRegularFile(file)) {
+                JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                settings = new Settings(
+                        flag(root, "free-in-creative-mode", true),
+                        flag(root, "enable-fireworks", true),
+                        flag(root, "disable-learning-animation", false));
+                return;
+            }
+            settings = new Settings(true, true, false);
+            JsonObject root = new JsonObject();
+            root.addProperty("free-in-creative-mode", settings.freeInCreativeMode());
+            root.addProperty("enable-fireworks", settings.enableFireworks());
+            root.addProperty("disable-learning-animation", settings.disableLearningAnimation());
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, new GsonBuilder().setPrettyPrinting().create().toJson(root));
+        } catch (IOException | RuntimeException e) {
+            SlimefunMod.LOGGER.warn("Failed to load {}", file, e);
+        }
+    }
+
+    private static boolean flag(JsonObject root, String key, boolean fallback) {
+        return root.has(key) ? root.get(key).getAsBoolean() : fallback;
     }
 
     /** @return the research gating this item, or null if freely usable. */
@@ -67,24 +108,32 @@ public final class Researches {
     }
 
     /** SF4 PlayerResearchTask: levels are deducted up front, the research
-     * completes after 5s with progress messages (creative skips the delay). */
+     * completes after 5s with progress messages (free creative research and a
+     * disabled learning animation skip the delay). */
     private record PendingResearch(String key, String name, int ticksLeft) {}
 
     private static final Map<java.util.UUID, PendingResearch> PENDING = new HashMap<>();
     private static final int[] PROGRESS = {23, 44, 57, 92};
 
-    /** Attempts to unlock a research, spending XP levels. */
+    /** Attempts to unlock a research, spending XP levels. Ignored while the
+     * player is already researching. */
     public static boolean tryUnlock(ServerPlayer player, Research r) {
+        if (PENDING.containsKey(player.getUUID())) {
+            return false;
+        }
         if (isUnlocked(player, r)) {
             return true;
         }
-        if (player.experienceLevel < r.cost()) {
+        boolean free = player.isCreative() && settings.freeInCreativeMode();
+        if (!free && player.experienceLevel < r.cost()) {
             player.sendSystemMessage(Component.literal(
                     "You need " + r.cost() + " experience levels to research: " + r.name()));
             return false;
         }
-        player.giveExperienceLevels(-r.cost());
-        if (player.isCreative()) {
+        if (!free) {
+            player.giveExperienceLevels(-r.cost());
+        }
+        if (free || settings.disableLearningAnimation()) {
             finish(player, r.key(), r.name());
             return true;
         }
@@ -131,7 +180,9 @@ public final class Researches {
     private static void finish(ServerPlayer player, String key, String name) {
         SlimefunStorage.get(player.level().getServer()).unlock(player.getUUID(), key);
         player.sendSystemMessage(Component.literal("Researched: " + name));
-        launchResearchFirework(player);
+        if (settings.enableFireworks()) {
+            launchResearchFirework(player);
+        }
     }
 
     /** SF4's cosmetic research firework — tagged so it explodes harmlessly. */
