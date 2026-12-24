@@ -1091,6 +1091,11 @@ public final class Electric {
             return false;
         }
         CompoundTag state = storage.machineState(pos);
+        if (com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(id)) {
+            return !com.slimefun.fabric.SlimefunItems.disabledFor(level.getServer(), id)
+                    && com.slimefun.fabric.addons.GeneticChickengineering.tickMachine(
+                    storage, level, blockPos(pos), id, cfg, state);
+        }
         if (com.slimefun.fabric.ChemReactions.isMachine(id)) {
             return com.slimefun.fabric.ChemReactions.tick(id, state, level.getRandom());
         }

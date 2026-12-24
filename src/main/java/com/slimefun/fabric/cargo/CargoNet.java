@@ -443,7 +443,7 @@ public final class CargoNet {
                     machineState.put("out", outList);
                 } else {
                     int limit = MachineMenu.outputSlotsFor(attachedMachineId);
-                    if (sourceKind == null) {
+                    if (sourceKind == null && !com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(attachedMachineId)) {
                         limit = Math.max(6, limit);
                     }
                     back = Electric.insertIntoMachineList(machineState, "out", moving, limit);

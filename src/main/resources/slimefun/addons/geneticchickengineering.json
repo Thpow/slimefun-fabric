@@ -1,7 +1,7 @@
 {
  "id": "geneticchickengineering",
  "name": "GeneticChickengineering",
- "description": "Capture vanilla chickens with the Chicken Net, sequence Pocket Chicken DNA, breed adult parents in the Private Coop, and passively produce the imported resource recipe output in the Excitation Chamber. Right-click a machine with a Pocket Chicken to load it; sneak-right-click empty-handed to retrieve stored chickens. Genetics, machine timing, and product mapping follow verified upstream defaults. Full machine GUIs, preservation of original chicken health/name/other metadata, configurable pain/failure/growth chambers, and optional Restoration/Growth Chambers are not implemented.",
+ "description": "Capture and release vanilla chickens with preserved metadata. The Genetic Sequencer, Private Coop, Excitation Chambers and Restoration Chamber use vanilla-compatible menus with upstream input and output slots and progress icons. The Restoration Chamber heals chickens with seeds; the imported Growth Chamber grows chicks. Configure production, mutation, naming, pain, healing and Nether water via config/slimefun-gce.json using the upstream option names as top-level JSON keys. Use /gce calculatechance to check inheritance odds or /gce makechicken (operator only) to create a learned adult. The imported third Excitation tier and Restoration Chamber remain available even where the original release did not register them; Bukkit protection and mob-stacking integrations are not ported.",
  "items": {
   "GCE_POCKET_CHICKEN": {
    "base": "PLAYER_HEAD",
@@ -7153,7 +7153,7 @@
      "count": 1
     },
     {
-     "item": "clay_ball",
+     "item": "clay",
      "count": 1
     },
     null,

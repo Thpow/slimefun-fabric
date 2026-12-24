@@ -1,8 +1,10 @@
 package com.slimefun.fabric.electric;
 
-import com.slimefun.fabric.SupremeMobTechMenu;
-
+import com.slimefun.fabric.ComputerGui;
+import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.SupremeMobTechMenu;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -42,6 +44,11 @@ public final class MachineMenu extends AbstractContainerMenu {
             new int[] {15, 16, 17, 24, 25, 26, 33, 34, 35});
     private static final int PROGRESS_SLOT = 22;
 
+    private static final Layout CHICKEN_LAYOUT = new Layout(
+            new int[] {19, 20}, new int[] {24, 25}, PROGRESS_SLOT, -1, null);
+    private static final Layout EXCITATION_LAYOUT = new Layout(
+            new int[] {4}, new int[] {37, 38, 39, 40, 41, 42, 43}, PROGRESS_SLOT, -1, null);
+
     private record Layout(int[] inputs, int[] outputs, int progressSlot, int extraSlot,
             String extraSection) {
         Layout(int[] inputs, int[] outputs) {
@@ -79,6 +86,10 @@ public final class MachineMenu extends AbstractContainerMenu {
         if ("CHEMICAL_DISSOLVER".equals(id)) return DISSOLVER_LAYOUT;
         if ("CHEMICAL_COMBINER".equals(id)) return COMBINER_LAYOUT;
         if ("CYCLOTRON".equals(id)) return CYCLOTRON_LAYOUT;
+        if ("GCE_EXCITATION_CHAMBER".equals(id) || "GCE_EXCITATION_CHAMBER_2".equals(id)
+                || "GCE_EXCITATION_CHAMBER_3".equals(id)) return EXCITATION_LAYOUT;
+        if ("GCE_GENETIC_SEQUENCER".equals(id) || "GCE_PRIVATE_COOP".equals(id)
+                || "GCE_RESTORATION_CHAMBER".equals(id)) return CHICKEN_LAYOUT;
         if ("RTG_1".equals(id) || "RTG_2".equals(id)) return RTG_LAYOUT;
         if (id.startsWith("SUPREME_ELECTRIC_CORE") || id.startsWith("SUPREME_ELECTRIC_MAGICAL")
                 || id.startsWith("SUPREME_ELECTRIC_GEAR")) return FABRICATOR_LAYOUT;
@@ -282,6 +293,26 @@ public final class MachineMenu extends AbstractContainerMenu {
             this.player = player;
             this.storage = SlimefunStorage.get(player.level().getServer());
             this.layout = layoutFor(this.storage.blockMap().get(key));
+            if (layout == CHICKEN_LAYOUT) {
+                recoverOverflow("out", layout.outputs().length);
+            } else if (layout == EXCITATION_LAYOUT && state().getStringOr("gce_op", "").isEmpty()) {
+                recoverOverflow("in", layout.inputs().length);
+            }
+        }
+
+        private void recoverOverflow(String section, int size) {
+            CompoundTag state = state();
+            ListTag inv = state.getListOrEmpty(section);
+            for (int i = size; i < inv.size(); i++) {
+                ItemStack overflow = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+                if (!overflow.isEmpty()) {
+                    ItemStack remaining = Electric.insertIntoMachineList(state, section, overflow, size);
+                    if (remaining.getCount() != overflow.getCount()) {
+                        Electric.writeSlot(inv, i, remaining);
+                        storage.touchMachines();
+                    }
+                }
+            }
         }
 
         /** Computer-screen chrome: row 0 = status lamp + title chip on black bezel,
@@ -371,13 +402,32 @@ public final class MachineMenu extends AbstractContainerMenu {
         @Override
         public ItemStack getItem(int slot) {
             if (slot == layout.progressSlot()) {
-                int progress = state().getIntOr("progress", 0);
-                int max = state().getIntOr("progress_max", 0);
-                if (progress <= 0 || max <= 0) {
-                    return com.slimefun.fabric.ComputerGui.idleProgress();
+                CompoundTag machineState = state();
+                int progress = machineState.getIntOr("progress", 0);
+                int max = machineState.getIntOr("progress_max", 0);
+                if (layout == EXCITATION_LAYOUT || layout == CHICKEN_LAYOUT) {
+                    if (machineState.getStringOr("gce_op", "").isEmpty()) {
+                        return ComputerGui.bezel();
+                    }
+                    ItemStack icon = Electric.decodeStack(machineState.getCompoundOrEmpty("gce_icon"));
+                    if (icon.isEmpty() && layout == EXCITATION_LAYOUT) {
+                        ItemStack output = Electric.decodeStack(machineState.getCompoundOrEmpty("gce_output"));
+                        if (!output.is(Items.EGG)) {
+                            icon = output;
+                        }
+                    }
+                    if (icon.isEmpty()) {
+                        icon = SlimefunItems.stack("GCE_POCKET_CHICKEN");
+                    }
+                    double fraction = max <= 0 ? 1.0 : Math.min(1.0, (double) progress / max);
+                    icon.set(DataComponents.CUSTOM_NAME, icon.getHoverName().copy().append(
+                            Component.literal(" " + ComputerGui.bar(fraction, 8) + " §f" + Math.round(fraction * 100) + "%")));
+                    return icon;
                 }
-                return com.slimefun.fabric.ComputerGui.progress(
-                        Math.min(1.0, (double) progress / max));
+                if (progress <= 0 || max <= 0) {
+                    return ComputerGui.idleProgress();
+                }
+                return ComputerGui.progress(Math.min(1.0, (double) progress / max));
             }
             String section = section(slot);
             if (section == null) {
