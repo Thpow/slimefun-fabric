@@ -28,6 +28,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 
@@ -505,7 +506,7 @@ public final class Electric {
             }
             String id = electric.get(pos);
             int generated = tickGenerator(storage, level, pos, id);
-            if (id.equals(com.slimefun.fabric.SlimefunBlocks.idAt(level, blockPos(pos)))) {
+            if (physicallyPresent(level, blockPos(pos), id)) {
                 providers.add(pos);
                 supply += generated;
                 if (GENERATORS.get(id).capacity() > 0) supply += storage.charge(pos);
@@ -516,9 +517,21 @@ public final class Electric {
 
         // EnergyNet fills local buffers even when machines are idle or stalled.
         long demand = 0;
-        for (String pos : net.consumers()) {
+        for (String pos : new ArrayList<>(net.consumers())) {
             ServerLevel level = levelFor(server, pos);
             if (level == null || !level.isLoaded(blockPos(pos))) {
+                continue;
+            }
+            // Phantom reconciliation: blocks removed without a break event (/fill,
+            // explosions, pistons) leave registrations that otherwise act as
+            // permanent energy sinks — round-45: a phantom cyclotron starved an
+            // entire player-visible network. Upstream cBrokenBlocks reconciles the
+            // same way. Only checked for loaded positions; unloaded machinery is
+            // left untouched.
+            String registered = electric.get(pos);
+            if (!physicallyPresent(level, blockPos(pos), registered)) {
+                reconcilePhantom(storage, pos);
+                net.consumers().remove(pos);
                 continue;
             }
             MachineCfg cfg = MACHINES.get(electric.get(pos));
@@ -557,7 +570,14 @@ public final class Electric {
         }
 
         // EnergyNet.storeRemainingEnergy fills capacitors before providers.
-        for (String cap : net.capacitors()) {
+        for (String cap : new ArrayList<>(net.capacitors())) {
+            ServerLevel capLevel = levelFor(server, cap);
+            if (capLevel != null && capLevel.isLoaded(blockPos(cap))
+                    && !physicallyPresent(capLevel, blockPos(cap), electric.get(cap))) {
+                reconcilePhantom(storage, cap);
+                net.capacitors().remove(cap);
+                continue;
+            }
             int capMax = CAPACITORS.get(electric.get(cap));
             int storedCharge = Math.min(capMax, remaining);
             storage.setCharge(cap, storedCharge);
@@ -588,6 +608,26 @@ public final class Electric {
                         Component.literal(text));
             }
         }
+    }
+
+    /** Physical verification for network positions: the registered item's base
+     *  block (wall-head variant counts for skulls) must actually occupy the
+     *  position — otherwise the registration is a phantom left by /fill,
+     *  explosions or pistons and must be reconciled away. */
+    private static boolean physicallyPresent(ServerLevel level, BlockPos bp, String registered) {
+        var phys = level.getBlockState(bp);
+        var def = com.slimefun.fabric.SlimefunItems.get(registered);
+        return def != null && def.base() instanceof net.minecraft.world.item.BlockItem bi
+                && (phys.is(bi.getBlock())
+                        || (bi.getBlock() == Blocks.PLAYER_HEAD && phys.is(Blocks.PLAYER_WALL_HEAD)));
+    }
+
+    private static void reconcilePhantom(SlimefunStorage storage, String pos) {
+        String dim = pos.substring(0, pos.indexOf(';'));
+        BlockPos bp = blockPos(pos);
+        storage.removeBlock(dim, bp.getX(), bp.getY(), bp.getZ());
+        storage.removeBlockOwner(dim, bp.getX(), bp.getY(), bp.getZ());
+        storage.clearMachineState(pos);
     }
 
     public static int tickGenerator(SlimefunStorage storage, ServerLevel level, String pos, String id) {

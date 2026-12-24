@@ -18,6 +18,20 @@ import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 
 public final class SlimefunGameTest {
 
+    /** Place the sf item's physical base block AND register it — energy-network
+     *  reconciliation drops registrations whose physical block is missing, so
+     *  network tests must place for real. Returns the storage key. */
+    private static String placePhysical(GameTestHelper helper, SlimefunStorage st,
+            String dim, int x, int z, String id) {
+        BlockPos abs = helper.absolutePos(new BlockPos(x, 1, z));
+        var def = SlimefunItems.get(id);
+        if (def != null && def.base() instanceof net.minecraft.world.item.BlockItem bi) {
+            helper.getLevel().setBlockAndUpdate(abs, bi.getBlock().defaultBlockState());
+        }
+        st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+        return dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
+    }
+
     /**
      * Builds the real multiblock (dispenser below, crafting table on top),
      * loads the three-log pattern, and crafts Grandma's Walking Stick
@@ -2485,11 +2499,8 @@ public final class SlimefunGameTest {
         var st = SlimefunStorage.get(server);
         String dim = level.dimension().identifier().toString();
         // linear chain at y=1: regulator(1) generator(2) capacitor(3) furnace-machine(4)
-        java.util.function.BiFunction<int[], String, String> place = (xz, id) -> {
-            BlockPos abs = helper.absolutePos(new BlockPos(xz[0], 1, xz[1]));
-            st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
-            return dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
-        };
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) ->
+                placePhysical(helper, st, dim, xz[0], xz[1], id);
         String reg = place.apply(new int[]{1, 1}, "ENERGY_REGULATOR");
         String gen = place.apply(new int[]{2, 1}, "COAL_GENERATOR");
         String cap = place.apply(new int[]{3, 1}, "SMALL_CAPACITOR");
@@ -2523,11 +2534,8 @@ public final class SlimefunGameTest {
         var server = level.getServer();
         var st = SlimefunStorage.get(server);
         String dim = level.dimension().identifier().toString();
-        java.util.function.BiFunction<int[], String, String> place = (xz, id) -> {
-            BlockPos abs = helper.absolutePos(new BlockPos(xz[0], 1, xz[1]));
-            st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
-            return dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
-        };
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) ->
+                placePhysical(helper, st, dim, xz[0], xz[1], id);
         place.apply(new int[]{1, 1}, "ENERGY_REGULATOR");
         String gen = place.apply(new int[]{2, 1}, "COAL_GENERATOR");
         String machine = place.apply(new int[]{3, 1}, "CONVER");
@@ -2564,11 +2572,8 @@ public final class SlimefunGameTest {
         var server = level.getServer();
         var st = SlimefunStorage.get(server);
         String dim = level.dimension().identifier().toString();
-        java.util.function.BiFunction<int[], String, String> place = (xz, id) -> {
-            BlockPos abs = helper.absolutePos(new BlockPos(xz[0], 1, xz[1]));
-            st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
-            return dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
-        };
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) ->
+                placePhysical(helper, st, dim, xz[0], xz[1], id);
         place.apply(new int[]{1, 1}, "ENERGY_REGULATOR");
         place.apply(new int[]{2, 1}, "COAL_GENERATOR");
         String machine = place.apply(new int[]{3, 1}, "CONVER");
@@ -2619,11 +2624,8 @@ public final class SlimefunGameTest {
         var server = level.getServer();
         var st = SlimefunStorage.get(server);
         String dim = level.dimension().identifier().toString();
-        java.util.function.BiFunction<int[], String, String> place = (xz, id) -> {
-            BlockPos abs = helper.absolutePos(new BlockPos(xz[0], 1, xz[1]));
-            st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
-            return dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
-        };
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) ->
+                placePhysical(helper, st, dim, xz[0], xz[1], id);
         place.apply(new int[]{1, 1}, "ENERGY_REGULATOR");
         place.apply(new int[]{2, 1}, "COAL_GENERATOR");
         String machine = place.apply(new int[]{3, 1}, "ELECTRIC_FURNACE");
@@ -2801,11 +2803,8 @@ public final class SlimefunGameTest {
         var server = level.getServer();
         var st = SlimefunStorage.get(server);
         String dim = level.dimension().identifier().toString();
-        java.util.function.BiFunction<int[], String, String> place = (xz, id) -> {
-            BlockPos abs = helper.absolutePos(new BlockPos(xz[0], 1, xz[1]));
-            st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
-            return dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
-        };
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) ->
+                placePhysical(helper, st, dim, xz[0], xz[1], id);
         String reg = place.apply(new int[]{1, 1}, "ENERGY_REGULATOR");
         String gen = place.apply(new int[]{2, 1}, "COAL_GENERATOR");
         String link = place.apply(new int[]{3, 1}, "ENERGY_CONNECTOR");
@@ -4103,6 +4102,43 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    // Energy distribution invariants (round-45 defect): consumer charge must never
+    // exceed capacity, and supply must reach consumers past the first in line.
+    @GameTest(maxTicks = 200)
+    public void energyDistributionCapsAndReachesDownstream(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos cap = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos reg = helper.absolutePos(new BlockPos(2, 1, 1));
+        BlockPos m1 = helper.absolutePos(new BlockPos(3, 1, 1));
+        BlockPos m2 = helper.absolutePos(new BlockPos(4, 1, 1));
+        int xi = 1;
+        for (String id : new String[] {"LARGE_CAPACITOR", "ENERGY_REGULATOR", "VAPORIZER", "GOLD_TRANSMUTER"}) {
+            placePhysical(helper, storage, dim, xi, 1, id);
+            xi++;
+        }
+        String capKey = dim + ";" + cap.getX() + ";" + cap.getY() + ";" + cap.getZ();
+        String m1Key = dim + ";" + m1.getX() + ";" + m1.getY() + ";" + m1.getZ();
+        String m2Key = dim + ";" + m2.getX() + ";" + m2.getY() + ";" + m2.getZ();
+        storage.setCharge(capKey, 2000);
+        for (int i = 0; i < 20; i++) {
+            com.slimefun.fabric.electric.Electric.tick(level.getServer());
+        }
+        int c1 = storage.charge(m1Key);
+        int c2 = storage.charge(m2Key);
+        int capLeft = storage.charge(capKey);
+        int cap1 = com.slimefun.fabric.electric.Electric.machine("VAPORIZER").capacity();
+        int cap2 = com.slimefun.fabric.electric.Electric.machine("GOLD_TRANSMUTER").capacity();
+        helper.assertTrue(c1 <= cap1, "vaporizer overcharged: " + c1 + "/" + cap1);
+        helper.assertTrue(c2 <= cap2, "transmuter overcharged: " + c2 + "/" + cap2);
+        helper.assertTrue(c2 > 0, "downstream machine never received energy: m1=" + c1 + " m2=" + c2);
+        // energy the machines did not consume in work stays conserved in the network
+        helper.assertTrue(c1 + c2 + capLeft <= 2000, "energy duplicated: total "
+                + (c1 + c2 + capLeft) + " from 2000");
+        helper.succeed();
+    }
+
     // InfinityExpansion MaterialGenerator.process: speed items pushed per slimefun
     // tick while outputs fit; stalls when full. Tiers are speed 1/4/64.
     @GameTest(maxTicks = 100)
@@ -4526,6 +4562,13 @@ public final class SlimefunGameTest {
     private static String coreauditPlace(GameTestHelper helper, BlockPos pos, String id) {
         var level = helper.getLevel();
         String dim = level.dimension().identifier().toString();
+        // energy-network reconciliation drops registrations without the physical
+        // block — place the item's base block unless the test already placed its own
+        var def = SlimefunItems.get(id);
+        if (def != null && def.base() instanceof net.minecraft.world.item.BlockItem bi
+                && level.getBlockState(pos).isAir()) {
+            level.setBlockAndUpdate(pos, bi.getBlock().defaultBlockState());
+        }
         SlimefunStorage.get(level.getServer()).putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), id);
         return com.slimefun.fabric.electric.Electric.posKey(dim, pos);
     }
@@ -6600,6 +6643,10 @@ public final class SlimefunGameTest {
         var line = List.of("AV_PLANT_INFUSION_CHAMBER", "ENERGY_REGULATOR", "LARGE_CAPACITOR");
         for (int i = 0; i < line.size(); i++) {
             var pos = chamber.east(i);
+            var def = SlimefunItems.get(line.get(i));
+            if (def != null && def.base() instanceof net.minecraft.world.item.BlockItem bi) {
+                level.setBlockAndUpdate(pos, bi.getBlock().defaultBlockState());
+            }
             storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), line.get(i));
         }
         storage.setCharge(com.slimefun.fabric.electric.Electric.posKey(dim, chamber.east(2)), 8192);
@@ -6639,6 +6686,10 @@ public final class SlimefunGameTest {
         var line = List.of("AV_EXP_CRYSTALLIZER", "ENERGY_REGULATOR", "LARGE_CAPACITOR");
         for (int i = 0; i < line.size(); i++) {
             var pos = machine.east(i);
+            var def = SlimefunItems.get(line.get(i));
+            if (def != null && def.base() instanceof net.minecraft.world.item.BlockItem bi) {
+                level.setBlockAndUpdate(pos, bi.getBlock().defaultBlockState());
+            }
             storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), line.get(i));
         }
         storage.setCharge(com.slimefun.fabric.electric.Electric.posKey(dim, machine.east(2)), 8192);
