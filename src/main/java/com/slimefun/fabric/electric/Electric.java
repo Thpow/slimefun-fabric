@@ -1092,6 +1092,9 @@ public final class Electric {
             return false;
         }
         CompoundTag state = storage.machineState(pos);
+        if ("ELECTRIC_GOLD_REFINERY".equals(id)) {
+            return com.slimefun.fabric.FoxyProduction.tickRefinery(storage, state, powered);
+        }
         if (SupremeMechanics.isQuarry(id)) {
             return SupremeMechanics.tick(storage, level, pos, id);
         }

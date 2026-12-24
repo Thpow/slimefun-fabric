@@ -44,6 +44,18 @@ public final class SlimefunStorage extends SavedData {
         return server.getDataStorage().computeIfAbsent(TYPE);
     }
 
+    String foxyQuest(UUID player) {
+        return data.getCompoundOrEmpty("foxy_quests").getStringOr(player.toString(), "");
+    }
+
+    void setFoxyQuest(UUID player, String target) {
+        var quests = data.getCompoundOrEmpty("foxy_quests");
+        if (target.isEmpty()) quests.remove(player.toString());
+        else quests.putString(player.toString(), target);
+        data.put("foxy_quests", quests);
+        setDirty();
+    }
+
     // ---------------- researches ----------------
 
     public Set<String> unlocked(UUID player) {

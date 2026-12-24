@@ -23,10 +23,19 @@ public abstract class BlockItemPlaceMixin {
     // which makes the stack "empty" and unreadable — snapshot identity at HEAD.
     private static final ThreadLocal<net.minecraft.world.item.ItemStack> SNAPSHOT = new ThreadLocal<>();
 
-    @Inject(method = "place", at = @At("HEAD"))
+    @Inject(method = "place", at = @At("HEAD"), cancellable = true)
     private void slimefun$snapshot(BlockPlaceContext context,
             CallbackInfoReturnable<InteractionResult> cir) {
-        SNAPSHOT.set(context.getItemInHand().copy());
+        var stack = context.getItemInHand();
+        if (stack.is(net.minecraft.world.item.Items.BEACON)
+                && "CHUNK_LOADER".equals(SlimefunItems.idOf(stack))
+                && context.getLevel() instanceof net.minecraft.server.level.ServerLevel level
+                && (!(context.getPlayer() instanceof net.minecraft.server.level.ServerPlayer player)
+                || !com.slimefun.fabric.FoxyChunk.canPlace(player, level, context.getClickedPos()))) {
+            cir.setReturnValue(InteractionResult.FAIL);
+            return;
+        }
+        SNAPSHOT.set(stack.copy());
     }
 
     @Inject(method = "place", at = @At("RETURN"))
@@ -49,5 +58,8 @@ public abstract class BlockItemPlaceMixin {
                 player != null ? player.getYRot() : 0f,
                 com.slimefun.fabric.Consumables.spawnerEntity(stack),
                 com.slimefun.fabric.InfinityStorageMechanics.contentsOf(stack));
+        if ("CHUNK_LOADER".equals(id) && context.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+            com.slimefun.fabric.FoxyChunk.onPlaced(level, context.getClickedPos());
+        }
     }
 }

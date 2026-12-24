@@ -1,7 +1,7 @@
 {
  "id": "foxymachines",
  "name": "FoxyMachines",
- "description": "Machines, tools, and weapons. This server-side port supports the staffs, healing bow, Acri Arcum, berry trimmer, fill/sponge wands, position selector, improvement forge, potion mixer, gold refinery, forcefield dome, remote controller, sword effects, and sacrificial altar drops. Ghost blocks and upstream custom mob/boss AI are omitted. Chunk loaders use vanilla force-loaded chunks. Some custom machine UI controls are simplified; deviations are documented in worker-report.md.",
+ "description": "Machines, tools, and weapons. The gold refinery has manual carat selection; Ghost Blocks use vanilla non-solid falling-block visuals; Poseidon's rod can catch blessings; boosted rails raise the vanilla minecart speed cap; and Chunk Loaders use vanilla force-loaded chunks and upstream default GPS and ownership limits (operator bypass). Boss eggs use vanilla mob compositions and grant custom rewards, but boss bars, phase AI, summons and mount damage forwarding are not ported. Sword quests and sacrificial altar rewards use upstream defaults. Protection uses the Fabric server's vanilla interaction checks rather than Bukkit protection plugins.",
  "items": {
   "ELECTRIC_WIND_STAFF": {
    "base": "BLAZE_ROD",
@@ -2666,7 +2666,7 @@
    ]
   },
   {
-   "type": "GOLD_PAN",
+   "type": "FOXY_FISHING",
    "group": "foxy_tools",
    "out": "POSEIDONS_BLESSING",
    "outCount": 1,
@@ -3088,7 +3088,7 @@
    "chance": 0.1
   },
   {
-   "type": "ANCIENT_ALTAR",
+   "type": "FOXY_SWORD_QUEST",
    "group": "foxy_materials",
    "out": "CURSED_SHARD",
    "outCount": 1,
@@ -3108,7 +3108,7 @@
    ]
   },
   {
-   "type": "ANCIENT_ALTAR",
+   "type": "FOXY_SWORD_QUEST",
    "group": "foxy_materials",
    "out": "CELESTIAL_SHARD",
    "outCount": 1,
