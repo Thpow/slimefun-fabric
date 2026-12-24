@@ -61,8 +61,10 @@ public final class SlimefunBlocks {
                     String droppedId = get(level).blockId(dim, pos.getX(), pos.getY(), pos.getZ());
                     var def = SlimefunItems.get(droppedId);
                     if (def != null) {
+                        var machineState = get(level).machineStateOrNull(
+                                dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
                         net.minecraft.world.level.block.Block.popResource(level, pos,
-                                SlimefunItems.stack(droppedId));
+                                CultivationMechanics.blockDrop(droppedId, machineState));
                     }
                 }
                 // pedestals drop their displayed item (SF4 VanillaInventoryDropHandler)
@@ -287,7 +289,8 @@ public final class SlimefunBlocks {
         // the fluffy wrench / dolly own the click even on machines that would
         // otherwise open their menu
         String heldId = com.slimefun.fabric.SlimefunItems.idOf(player.getItemInHand(hand));
-        return heldId != null && (heldId.endsWith("FLUFFY_WRENCH") || heldId.endsWith("DOLLY"));
+        return heldId != null && (heldId.endsWith("FLUFFY_WRENCH") || heldId.endsWith("DOLLY")
+                || heldId.equals("ACB_UPGRADE_CARD"));
     }
 
     /** Directly record a slimefun block placement (used by mechanics that place
