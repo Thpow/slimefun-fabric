@@ -367,6 +367,7 @@ public final class SlimefunGameTest {
         Researches.tryUnlock(player, other);
         helper.assertValueEqual(player.experienceLevel, 200, "creative level");
         helper.assertTrue(Researches.isUnlocked(player, other), "creative unlock is instant");
+        helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
     }
 
@@ -386,6 +387,7 @@ public final class SlimefunGameTest {
         }
         helper.assertValueEqual(player.experienceLevel, 200 - research.cost(), "creative level");
         helper.assertFalse(Researches.isUnlocked(player, research), "creative waits for animation");
+        helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
     }
 
@@ -438,6 +440,11 @@ public final class SlimefunGameTest {
             Researches.loadSettings(file);
             helper.assertValueEqual(Researches.settings,
                     new Researches.Settings(false, true, true), "settings from file");
+            java.nio.file.Files.writeString(file, "{\"free-in-creative-mode\": \"tru\", "
+                    + "\"enable-fireworks\": null, \"disable-learning-animation\": 1}");
+            Researches.loadSettings(file);
+            helper.assertValueEqual(Researches.settings,
+                    new Researches.Settings(true, true, false), "non-boolean values use defaults");
             java.nio.file.Files.delete(file);
             java.nio.file.Files.delete(dir);
         } catch (java.io.IOException e) {

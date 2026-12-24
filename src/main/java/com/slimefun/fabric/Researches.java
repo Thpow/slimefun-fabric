@@ -4,6 +4,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -75,7 +76,8 @@ public final class Researches {
     }
 
     private static boolean flag(JsonObject root, String key, boolean fallback) {
-        return root.has(key) ? root.get(key).getAsBoolean() : fallback;
+        return root.get(key) instanceof JsonPrimitive value && value.isBoolean()
+                ? value.getAsBoolean() : fallback;
     }
 
     /** @return the research gating this item, or null if freely usable. */
