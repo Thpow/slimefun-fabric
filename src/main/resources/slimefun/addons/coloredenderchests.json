@@ -1,7 +1,7 @@
 {
  "id": "coloredenderchests",
  "name": "ColoredEnderChests",
- "description": "Colored Ender Chests: all 4096 ordered three-dye combinations in small (27-slot) and big (54-slot) variants, matching upstream registration. Each placed chest has a persistent per-block inventory (not a global ender inventory), shows the three wool color indicators, exposes every inventory slot to item transport/cargo, and is crafted on the Ancient Altar; big chests use the matching small chest, wither-proof obsidian and 24-carat gold. Upstream armor-stand color indicators are represented server-side for vanilla clients.",
+ "description": "Colored Ender Chests: all 4096 ordered three-dye combinations in small (27-slot) and big (54-slot) variants, matching upstream registration. Each placed chest has a persistent per-block inventory (not a global ender inventory), shows the three wool color indicators, exposes every inventory slot to item transport/cargo, and is crafted on the Ancient Altar; big chests use the matching small chest, wither-proof obsidian and 24-carat gold. Vanilla armor stands display the colors on first open rather than on placement, refresh on reopen, and are removed when the chest is broken.",
  "items": {
   "COLORED_ENDER_CHEST_SMALL_0_0_0": {
    "base": "ENDER_CHEST",

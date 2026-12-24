@@ -8,6 +8,8 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Rotations;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -16,15 +18,17 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
@@ -86,23 +90,46 @@ public final class ColoredEnderChestsMechanics implements ModInitializer {
             Items.WOOL.lightGray(), Items.WOOL.cyan(), Items.WOOL.purple(), Items.WOOL.blue(),
             Items.WOOL.brown(), Items.WOOL.green(), Items.WOOL.red(), Items.WOOL.black()};
 
-    private static final String INDICATOR_TAG = "colored_ender_chest_indicator";
+    private static final String INDICATOR_TAG_PREFIX = "colored_ender_chest_indicator:";
 
-    /**
-     * Upstream ColorIndicator.updateIndicator: three small invisible armor
-     * stands holding the chest's wools poke out of the chest. Vanilla clients
-     * render equipment of invisible armor stands, so no hidden state is needed.
-     * Spawned lazily on first open (upstream also refreshes in canOpen).
-     */
-    // deviation: upstream armor-stand color indicators are not implemented —
-    // the wip implementation targeted a pre-26.3 armor-stand API (setSmall private,
-    // no setArms/ArmPose). The chest inventory sharing itself is fully functional.
+    /** Upstream ColorIndicator.updateIndicator, first run on open rather than placement. */
     private static void updateIndicators(ServerLevel level, BlockPos pos, Chest chest) {
+        removeIndicators(level, pos);
+        Direction facing = level.getBlockState(pos).getValueOrElse(BlockStateProperties.HORIZONTAL_FACING,
+                Direction.SOUTH);
+        Direction line = facing.getCounterClockWise();
+        float yaw = facing.toYRot() + 45F;
+        String tag = indicatorTag(pos);
+        int[] colors = {chest.first(), chest.second(), chest.third()};
+        for (int i = 0; i < colors.length; i++) {
+            double offset = 0.275 * i;
+            ArmorStand stand = new ArmorStand(EntityTypes.ARMOR_STAND, level);
+            stand.snapTo(pos.getX() + 0.5 + line.getStepX() * offset, pos.getY() + 0.42,
+                    pos.getZ() + 0.5 + line.getStepZ() * offset, yaw, 0F);
+            stand.setInvisible(true);
+            stand.setSilent(true);
+            stand.setNoGravity(true);
+            stand.setNoBasePlate(true);
+            stand.setShowArms(true);
+            var data = stand.getEntityData();
+            data.set(ArmorStand.DATA_CLIENT_FLAGS, (byte) (data.get(ArmorStand.DATA_CLIENT_FLAGS)
+                    | ArmorStand.CLIENT_FLAG_SMALL | ArmorStand.CLIENT_FLAG_MARKER));
+            stand.setRightArmPose(new Rotations(345F, 0F, 0F));
+            stand.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(WOOLS[colors[i]]));
+            stand.addTag(tag);
+            level.addFreshEntity(stand);
+        }
     }
 
     private static void removeIndicators(ServerLevel level, BlockPos pos) {
+        String tag = indicatorTag(pos);
+        level.getEntitiesOfClass(ArmorStand.class, new AABB(pos).inflate(0.25),
+                stand -> stand.entityTags().contains(tag)).forEach(ArmorStand::discard);
     }
 
+    private static String indicatorTag(BlockPos pos) {
+        return INDICATOR_TAG_PREFIX + pos.asLong();
+    }
 
     private static InteractionResult onUseBlock(
             Player player, Level level, InteractionHand hand, BlockHitResult hit) {
