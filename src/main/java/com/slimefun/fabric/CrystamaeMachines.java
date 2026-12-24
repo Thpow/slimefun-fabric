@@ -1001,7 +1001,7 @@ public final class CrystamaeMachines implements ModInitializer {
                 } else if ("CRY_CHARGED_PLATE_1".equals(id)) {
                     entity.setItem(charged);
                 } else {
-                    Block.popResource(level, entity.blockPosition(), charged);
+                    spawnMachineDrop(level, entity.position(), charged);
                     consumeBasinInput(entity);
                 }
             } else if (craftBasinItem(level, pos, state, stack, entity.blockPosition())) {
@@ -1137,7 +1137,7 @@ public final class CrystamaeMachines implements ModInitializer {
                     || !meetsRequirement(recipe.requirement(), level, pos, owner)) {
                 continue;
             }
-            Block.popResource(level, outputPos, recipe.output().stack());
+            spawnMachineDrop(level, Vec3.atCenterOf(outputPos), recipe.output().stack());
             emptyBasin(state);
             spawnParticles(level, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
                     ParticleTypes.WITCH, 20);

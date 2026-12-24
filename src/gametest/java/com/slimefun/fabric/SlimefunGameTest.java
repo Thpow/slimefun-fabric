@@ -10298,6 +10298,55 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void crystamaeBasinOutputsIgnoreBlockDropsGamerule(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        BlockPos basin = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, basin, "CRY_LIQUEFACTION_BASIN_1", player.getUUID());
+        Vec3 center = Vec3.atCenterOf(basin);
+        var drops = new AABB(basin).inflate(2);
+        var rules = level.getGameRules();
+        var blockDrops = net.minecraft.world.level.gamerules.GameRules.BLOCK_DROPS;
+        boolean previous = rules.get(blockDrops);
+        try {
+            rules.set(blockDrops, false, level.getServer());
+            fillCrystamaeBlankPlateRecipe(level, basin);
+            ItemEntity reinforced = crystamaeDrop(helper, center, SlimefunItems.stack("REINFORCED_PLATE"));
+            CrystamaeMachines.consumeBasinItems(level, basin, 500);
+            helper.assertTrue(reinforced.isRemoved(), "the dropped craft input should be consumed");
+
+            fillCrystamaeBlankPlateRecipe(level, basin);
+            player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("REINFORCED_PLATE"));
+            var hit = new BlockHitResult(center, Direction.UP, basin, false);
+            var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                    .interact(player, level, InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(result.consumesAction() && player.getMainHandItem().isEmpty(),
+                    "the held craft input should be consumed");
+            var blanks = level.getEntitiesOfClass(ItemEntity.class, drops,
+                    item -> "CRY_SPELL_PLATE_1".equals(SlimefunItems.idOf(item.getItem())));
+            helper.assertTrue(blanks.size() == 2, "both crafting paths should spawn outputs with block drops off");
+            blanks.forEach(ItemEntity::discard);
+
+            for (String type : List.of("MECHANICAL", "CELESTIAL", "VOID")) {
+                CrystamaeMachines.setBasinAmount(level, basin, type, 10);
+            }
+            ItemEntity blank = crystamaeDrop(helper, center, SlimefunItems.stack("CRY_SPELL_PLATE_1"));
+            CrystamaeMachines.consumeBasinItems(level, basin, 500);
+            var charged = level.getEntitiesOfClass(ItemEntity.class, drops,
+                    item -> "CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(item.getItem())));
+            helper.assertTrue(blank.isRemoved() && charged.size() == 1,
+                    "charging should spawn its output with block drops off");
+            assertCrystamaePlate(helper, charged.getFirst().getItem(), 30);
+        } finally {
+            rules.set(blockDrops, previous, level.getServer());
+        }
+        helper.succeed();
+    }
+
     private static void fillCrystamaeBlankPlateRecipe(net.minecraft.server.level.ServerLevel level, BlockPos basin) {
         for (String type : List.of("ELEMENTAL", "HUMAN", "PHILOSOPHICAL")) {
             CrystamaeMachines.setBasinAmount(level, basin, type, 10);
