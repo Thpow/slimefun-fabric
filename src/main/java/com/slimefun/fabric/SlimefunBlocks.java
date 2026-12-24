@@ -61,8 +61,10 @@ public final class SlimefunBlocks {
                     String droppedId = get(level).blockId(dim, pos.getX(), pos.getY(), pos.getZ());
                     var def = SlimefunItems.get(droppedId);
                     if (def != null) {
+                        var machineState = get(level).machineStateOrNull(
+                                dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
                         net.minecraft.world.level.block.Block.popResource(level, pos,
-                                SlimefunItems.stack(droppedId));
+                                CultivationMechanics.blockDrop(droppedId, machineState));
                     }
                 }
                 // pedestals drop their displayed item (SF4 VanillaInventoryDropHandler)

@@ -19,6 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Display;
@@ -72,7 +73,7 @@ import java.util.UUID;
  * the seed head for a display-entity plant at stage 1; here the PLAYER_HEAD
  * stays and growth is shown with item displays (a sprout above the head, then
  * the rolled produce hovering over it) plus theme-coloured dust particles.
- * Genetics (level/speed/strength profiles), seed-pack UI and recipe-unlock
+ * Seed-pack UI and recipe-unlock
  * discovery are not implemented (documented in the addon JSON description).
  */
 public final class CultivationMechanics implements ModInitializer {
@@ -137,6 +138,10 @@ public final class CultivationMechanics implements ModInitializer {
     private record PlantInfo(double rate, int color, List<Drop> drops) {}
 
     private record Breed(String mother, String father, String child) {}
+
+    private enum BreedType { CROSS, MUTATE, INCOMPATIBLE, FAILED }
+
+    private record BreedResult(BreedType type, String child) {}
 
     private static Drop drop(String itemId, int amount, int weight) {
         return new Drop(itemId, amount, weight);
@@ -335,6 +340,9 @@ public final class CultivationMechanics implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        CultivationBreedingDocuments.register();
+        CultivationFood.register();
+        CultivationSeedPack.register();
         UseBlockCallback.EVENT.register(CultivationMechanics::onUseBlock);
         // Capture the sf id + display uuids BEFORE the break completes; the
         // generic AFTER handler in SlimefunBlocks clears the block data first.
@@ -368,7 +376,27 @@ public final class CultivationMechanics implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(CultivationMechanics::onTick);
     }
 
+    static List<String> breedingChildren() {
+        return BREEDS.stream().map(Breed::child).toList();
+    }
+
     // ---------------- interaction ----------------
+
+    public static void onSeedPlaced(Level level, BlockPos pos, String id, ItemStack seed) {
+        if (PLANTS.containsKey(id)) {
+            SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+            CultivationProfile.fromSeed(seed).save(storage.machineState(posKey(dimKey(level), pos)));
+            storage.touchMachines();
+        }
+    }
+
+    static boolean isSeed(String id) {
+        return id != null && PLANTS.containsKey(id);
+    }
+
+    public static ItemStack blockDrop(String id, CompoundTag state) {
+        return PLANTS.containsKey(id) ? CultivationProfile.fromState(state).seed(id) : SlimefunItems.stack(id);
+    }
 
     private static InteractionResult onUseBlock(
             Player player, Level level, InteractionHand hand,
@@ -403,13 +431,19 @@ public final class CultivationMechanics implements ModInitializer {
             return InteractionResult.SUCCESS;
         }
 
-        // PlantAnalyser: shift right-click shows the plant name and state.
-        if (ANALYSER.equals(heldId) && info != null
-                && player.isShiftKeyDown()) {
-            CompoundTag st = SlimefunStorage.get(level.getServer())
-                    .machineState(posKey(dimKey(level), pos));
+        if (ANALYSER.equals(heldId) && info != null) {
+            SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+            CompoundTag st = storage.machineState(posKey(dimKey(level), pos));
             SlimefunItems.SfItem def = SlimefunItems.get(clickedId);
             String name = def != null ? def.name().getString() : clickedId;
+            if (!player.isShiftKeyDown()) {
+                CultivationProfile profile = CultivationProfile.fromState(st).analyze();
+                profile.save(st);
+                storage.touchMachines();
+                player.sendSystemMessage(Component.literal(name));
+                profile.stats().forEach(player::sendSystemMessage);
+                return InteractionResult.SUCCESS;
+            }
             int stage = st.getIntOr(K_STAGE, 0);
             int sticks = st.getIntOr(K_STICKS, 0);
             String stickState = sticks >= 2 ? "cross-cropped"
@@ -480,13 +514,10 @@ public final class CultivationMechanics implements ModInitializer {
             SlimefunStorage storage) {
         String dropId = st.getStringOr(K_DROP, "");
         if (!dropId.isEmpty()) {
-            Item item = BuiltInRegistries.ITEM
-                    .getValue(Identifier.withDefaultNamespace(dropId));
-            if (item != null && item != Items.AIR) {
-                // Upstream FloraLevelProfile.getDropAmount(level, amt) has no
-                // genetics here, so level = 1 -> the rolled amount as-is.
-                int amount = st.getIntOr(K_DROP + "_amount", 1);
-                Block.popResource(level, pos.above(), new ItemStack(item, amount));
+            int amount = CultivationProfile.fromState(st).yield(st.getIntOr(K_DROP + "_amount", 1));
+            ItemStack drop = produceStack(dropId, amount);
+            if (!drop.isEmpty()) {
+                Block.popResource(level, pos.above(), drop);
             }
         }
         discardUuid(level, st, K_DROP_DISPLAY);
@@ -570,7 +601,7 @@ public final class CultivationMechanics implements ModInitializer {
         int sticks = st.getIntOr(K_STICKS, 0);
         if (stage >= MAX_STAGE) {
             if (sticks >= 2) {
-                tryBreed(level, pos, id, storage);
+                tryBreed(level, pos, id, storage, level.getRandom());
             }
             return;
         }
@@ -578,8 +609,7 @@ public final class CultivationMechanics implements ModInitializer {
         if (sticks < 1) {
             return;
         }
-        // CultivationFloraItem: random < growthRate * level (level always 1).
-        if (level.getRandom().nextDouble() >= info.rate()) {
+        if (level.getRandom().nextDouble() > CultivationProfile.fromState(st).growthRate(info.rate())) {
             return;
         }
         stage++;
@@ -609,8 +639,7 @@ public final class CultivationMechanics implements ModInitializer {
         storage.removeBlock(dimKey(level), pos.getX(), pos.getY(), pos.getZ());
         storage.removeBlockOwner(dimKey(level), pos.getX(), pos.getY(), pos.getZ());
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-        ItemStack seed = SlimefunItems.stack(id);
-        Block.popResource(level, pos, seed);
+        Block.popResource(level, pos, blockDrop(id, st));
     }
 
     // ---------------- breeding ----------------
@@ -620,8 +649,13 @@ public final class CultivationMechanics implements ModInitializer {
      * directions for [air][mature cross-cropped father] and plants the result
      * in the air gap.
      */
-    private static void tryBreed(ServerLevel level, BlockPos pos,
-            String motherId, SlimefunStorage storage) {
+    static void tryBreed(ServerLevel level, BlockPos pos, String motherId,
+            SlimefunStorage storage, RandomSource random) {
+        if (random.nextDouble() > PLANTS.get(motherId).rate()) {
+            return;
+        }
+        CultivationProfile mother = CultivationProfile.fromState(
+                storage.machineStateOrNull(posKey(dimKey(level), pos)));
         for (Direction dir : BREEDING_DIRECTIONS) {
             BlockPos middle = pos.relative(dir);
             BlockPos fatherPos = pos.relative(dir, 2);
@@ -640,23 +674,22 @@ public final class CultivationMechanics implements ModInitializer {
                     || fatherState.getIntOr(K_STICKS, 0) < 2) {
                 continue;
             }
-            String result = evaluateBreed(motherId, fatherId,
-                    level.getRandom());
-            if (result.isEmpty()) {
-                return; // FAIL: a pair matched but rolled nothing this tick.
+            BreedResult result = evaluateBreed(motherId, fatherId, random);
+            if (result.type() == BreedType.FAILED) {
+                continue;
             }
-            if ("NO_PAIRS".equals(result)) {
-                // breedInvalidDisplay: black dust over the mother.
-                dust(level, pos.getX() + 0.5, pos.getY() + 0.7,
-                        pos.getZ() + 0.5, 0x1A1A1A, 6);
-                return;
+            if (result.type() == BreedType.INCOMPATIBLE) {
+                dust(level, middle.getX() + 0.5, middle.getY() + 0.5,
+                        middle.getZ() + 0.5, 0x1A1A1A, 6);
+                continue;
             }
-            // SUCCESS (result = child id) or SPREAD (result = mother id).
-            plantSeed(level, middle, result, storage);
+            CultivationProfile offspring = result.type() == BreedType.MUTATE
+                    ? mother.mutate(CultivationProfile.fromState(fatherState), random)
+                    : CultivationProfile.DEFAULT;
+            plantSeed(level, middle, result.child(), offspring, storage);
             level.sendParticles(ParticleTypes.ITEM_SLIME,
                     middle.getX() + 0.5, middle.getY() + 0.3,
                     middle.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.0);
-            return;
         }
     }
 
@@ -664,35 +697,33 @@ public final class CultivationMechanics implements ModInitializer {
      * Registry.getBreedResult: each matching pair rolls breedChance for the
      * child, then spreadChance; matching-but-failed pairs -&gt; FAIL; identical
      * unmatched parents -&gt; SPREAD; otherwise NO_PAIRS.
-     *
-     * @return child sf id, mother id (spread), "NO_PAIRS" or "" (fail)
      */
-    private static String evaluateBreed(String mother, String father,
-            net.minecraft.util.RandomSource random) {
-        int matches = 0;
+    private static BreedResult evaluateBreed(String mother, String father, RandomSource random) {
+        boolean matched = false;
         for (Breed b : BREEDS) {
             if (!(b.mother().equals(mother) && b.father().equals(father))
                     && !(b.mother().equals(father) && b.father().equals(mother))) {
                 continue;
             }
-            matches++;
+            matched = true;
             double r = random.nextDouble();
             if (r <= BREED_CHANCE) {
-                return b.child();
+                return new BreedResult(BreedType.CROSS, b.child());
             }
             if (r <= SPREAD_CHANCE) {
-                return mother;
+                return new BreedResult(BreedType.MUTATE, mother);
             }
         }
-        if (matches == 0) {
-            return mother.equals(father) ? mother : "NO_PAIRS";
+        if (!matched) {
+            return mother.equals(father) ? new BreedResult(BreedType.MUTATE, mother)
+                    : new BreedResult(BreedType.INCOMPATIBLE, null);
         }
-        return "";
+        return new BreedResult(BreedType.FAILED, null);
     }
 
     /** CultivationPlant.trySetChildSeed: a fresh stage-0 seed head. */
     private static void plantSeed(ServerLevel level, BlockPos pos, String id,
-            SlimefunStorage storage) {
+            CultivationProfile profile, SlimefunStorage storage) {
         level.setBlock(pos, Blocks.PLAYER_HEAD.defaultBlockState(), 3);
         ItemStack stack = SlimefunItems.stack(id);
         BlockEntity be = level.getBlockEntity(pos);
@@ -707,6 +738,7 @@ public final class CultivationMechanics implements ModInitializer {
         storage.putBlock(dimKey(level), pos.getX(), pos.getY(), pos.getZ(), id);
         CompoundTag state = storage.machineState(posKey(dimKey(level), pos));
         state.putInt(K_STAGE, 0);
+        profile.save(state);
         storage.touchMachines();
     }
 
@@ -768,12 +800,11 @@ public final class CultivationMechanics implements ModInitializer {
 
     private static void spawnDropDisplay(ServerLevel level, BlockPos pos,
             CompoundTag st, String dropId) {
-        Item item = BuiltInRegistries.ITEM
-                .getValue(Identifier.withDefaultNamespace(dropId));
-        if (item == null || item == Items.AIR) {
+        ItemStack drop = produceStack(dropId, 1);
+        if (drop.isEmpty()) {
             return;
         }
-        Display.ItemDisplay d = spawnDisplay(level, new ItemStack(item),
+        Display.ItemDisplay d = spawnDisplay(level, drop,
                 pos.getX() + 0.5, pos.getY() + 1.15, pos.getZ() + 0.5,
                 new Quaternionf(), 0.3f);
         st.putString(K_DROP_DISPLAY, d.getUUID().toString());
@@ -851,39 +882,37 @@ public final class CultivationMechanics implements ModInitializer {
 
     // ---------------- helpers ----------------
 
-    /** Garden cloche support: growth rate for a plant seed id, or 0 if not a plant. */
-    public static double plantGrowthRate(String sfId) {
-        PlantInfo info = PLANTS.get(sfId);
-        return info == null ? 0 : info.rate();
+    private static PlantInfo harvestablePlant(ItemStack seed) {
+        String id = SlimefunItems.idOf(seed);
+        PlantInfo info = id == null ? null : PLANTS.get(id);
+        return info == null || info.drops().isEmpty() ? null : info;
     }
 
-    /** Garden cloche support: roll one harvest drop for a plant seed id (null if none). */
-    public static net.minecraft.world.item.ItemStack rollPlantProduce(String sfId,
-            net.minecraft.util.RandomSource random) {
-        PlantInfo info = PLANTS.get(sfId);
-        if (info == null || info.drops().isEmpty()) {
-            return null;
+    public static boolean isHarvestableSeed(ItemStack seed) {
+        return harvestablePlant(seed) != null;
+    }
+
+    public static ItemStack rollClocheProduce(ItemStack seed, RandomSource random) {
+        PlantInfo info = harvestablePlant(seed);
+        if (info == null) {
+            return ItemStack.EMPTY;
+        }
+        CultivationProfile profile = CultivationProfile.fromSeed(seed);
+        if (random.nextDouble() >= profile.growthRate(info.rate())) {
+            return ItemStack.EMPTY;
         }
         Drop d = rollDrop(info, random);
-        if (d == null) {
-            return null;
+        return d == null ? ItemStack.EMPTY : produceStack(d.itemId(), profile.yield(d.amount()));
+    }
+
+    private static ItemStack produceStack(String id, int amount) {
+        if (SlimefunItems.get(id) != null) {
+            ItemStack stack = SlimefunItems.stack(id);
+            stack.setCount(amount);
+            return stack;
         }
-        net.minecraft.world.item.ItemStack stack = net.minecraft.world.item.ItemStack.EMPTY;
-        if (SlimefunItems.get(d.itemId()) != null) {
-            stack = SlimefunItems.stack(d.itemId());
-        }
-        if (stack.isEmpty()) {
-            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
-                    net.minecraft.resources.Identifier.withDefaultNamespace(d.itemId()));
-            if (item != null) {
-                stack = new net.minecraft.world.item.ItemStack(item);
-            }
-        }
-        if (stack.isEmpty()) {
-            return null;
-        }
-        stack.setCount(d.amount());
-        return stack;
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id));
+        return item == null || item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item, amount);
     }
 
     private static Drop rollDrop(PlantInfo info,
