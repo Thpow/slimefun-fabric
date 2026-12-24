@@ -157,7 +157,8 @@ public final class Radiation {
     }
 
     public static boolean hasRadiationProtection(ServerPlayer p) {
-        return hasHazmat(p) || com.slimefun.fabric.InfinityGearMechanics.wearsInfinityArmor(p);
+        return hasHazmat(p) || com.slimefun.fabric.InfinityGearMechanics.wearsInfinityArmor(p)
+                || com.slimefun.fabric.PowerSuitMechanics.wearsFullSuit(p);
     }
 
     /** Full-set radiation protection: SCUBA_HELMET + HAZMAT_CHESTPLATE/LEGGINGS/BOOTS. */

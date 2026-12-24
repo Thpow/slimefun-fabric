@@ -1,5 +1,6 @@
 package com.slimefun.fabric.electric;
 
+import com.slimefun.fabric.FluffyMachinesMechanics;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.SupremeMobTechCards;
 import net.minecraft.core.Direction;
@@ -19,6 +20,7 @@ public final class MachineContainer implements WorldlyContainer {
 
     private static final int[] IN = {0, 1};
     private static final int[] OUT = {2, 3, 4, 5, 6, 7};
+    private static final int[] BARREL_OUT = {2, 3};
     private static final int[] TECH_GENERATOR_IN = {0, 1, 2, 3, 4};
     private static final int[] TECH_GENERATOR_OUT = {5, 6, 7, 8, 9, 10, 11, 12, 13, 14};
     private static final int[] TECH_ROBOTIC_IN = {0};
@@ -32,6 +34,7 @@ public final class MachineContainer implements WorldlyContainer {
     private final boolean techGenerator;
     private final int[] inputs;
     private final int[] outputs;
+    private boolean deferRemovals;
 
     public MachineContainer(SlimefunStorage st, String key) {
         this(st, key, true);
@@ -44,7 +47,13 @@ public final class MachineContainer implements WorldlyContainer {
         String id = st.blockMap().get(key);
         String cls = Electric.classOf(id);
         techGenerator = "TechGenerator".equals(cls);
-        if ("BACKPACK_LOADER".equals(id) || "BACKPACK_UNLOADER".equals(id)) {
+        if (FluffyMachinesMechanics.isBarrel(id)) {
+            inputs = IN;
+            outputs = BARREL_OUT;
+            return;
+        }
+        if ("BACKPACK_LOADER".equals(id) || "BACKPACK_UNLOADER".equals(id)
+                || FluffyElectric.owns(id) || "ADVANCED_CHARGING_BENCH".equals(id)) {
             int inputCount = MachineMenu.inputSlotsFor(id);
             inputs = java.util.stream.IntStream.range(0, inputCount).toArray();
             outputs = java.util.stream.IntStream.range(inputCount,
@@ -103,6 +112,16 @@ public final class MachineContainer implements WorldlyContainer {
         st.touchMachines();
     }
 
+    /**
+     * View for a hopper pulling from the machine: a removal is saved by setChanged, because a
+     * hopper that cannot take the item restores the count on the stack it got from getItem.
+     */
+    public static MachineContainer forHopperSource(SlimefunStorage st, String key) {
+        MachineContainer container = new MachineContainer(st, key, false);
+        container.deferRemovals = true;
+        return container;
+    }
+
     // ---------------- WorldlyContainer ----------------
 
     @Override
@@ -113,7 +132,12 @@ public final class MachineContainer implements WorldlyContainer {
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction dir) {
-        return insertable && slot < inputs.length
+        if (!insertable || slot >= inputs.length) {
+            return false;
+        }
+        String id = st.blockMap().get(key);
+        int[] route = FluffyElectric.inputRoute(id, st.machineState(key), stack);
+        return (route == null || java.util.Arrays.stream(route).anyMatch(i -> i == slot))
                 && (!techGenerator || SupremeMobTechCards.canInsertGeneratorInput(slot, stack));
     }
 
@@ -146,6 +170,9 @@ public final class MachineContainer implements WorldlyContainer {
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
+        if (deferRemovals) {
+            return at(slot).split(amount);
+        }
         ItemStack cur = at(slot).copy();
         ItemStack removed = cur.split(amount);
         put(slot, cur);
@@ -166,6 +193,17 @@ public final class MachineContainer implements WorldlyContainer {
 
     @Override
     public void setChanged() {
+        // hoppers merge into the stack returned by getItem and only then call setChanged
+        for (var cached : slotTags.entrySet()) {
+            int slot = cached.getKey();
+            ItemStack stack = slotStacks.get(slot);
+            String list = slot < inputs.length ? "in" : "out";
+            int i = slot < inputs.length ? slot : slot - inputs.length;
+            if (st.machineState(key).getListOrEmpty(list).getCompoundOrEmpty(i) == cached.getValue()
+                    && !ItemStack.matches(Electric.decodeStack(cached.getValue()), stack)) {
+                put(slot, stack);
+            }
+        }
         st.touchMachines();
     }
 

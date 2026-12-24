@@ -1,12 +1,14 @@
 package com.slimefun.fabric.cargo;
 
 import com.slimefun.fabric.SupremeMobTechMenu;
+import com.slimefun.fabric.FluffyMachinesMechanics;
 import com.slimefun.fabric.electric.MachineMenu;
 
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.electric.FluffyElectric;
 import com.slimefun.fabric.item.Backpacks;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -392,7 +394,10 @@ public final class CargoNet {
         if (sourceGenerator != null && generatorOutputs == 0) {
             return;
         }
-        boolean srcIsMachine = generatorOutputs > 0 || Electric.machine(attachedMachineId) != null;
+        boolean srcIsBarrel = FluffyMachinesMechanics.isBarrel(attachedMachineId)
+                && Electric.physicallyPresent(level, attachedPos, attachedMachineId);
+        boolean srcIsMachine = srcIsBarrel || generatorOutputs > 0 || Electric.machine(attachedMachineId) != null
+                || attachedMachineId != null && FluffyElectric.owns(attachedMachineId);
         String machineKey = level.dimension().identifier().toString() + ";" + attachedPos.getX()
                 + ";" + attachedPos.getY() + ";" + attachedPos.getZ();
         Container src = srcIsMachine ? null : containerAt(storage, level, attachedPos);
@@ -407,7 +412,8 @@ public final class CargoNet {
         if (srcIsMachine) {
             machineState = storage.machineState(machineKey);
             var outList = machineState.getListOrEmpty("out");
-            int limit = generatorOutputs > 0 ? Math.min(outList.size(), generatorOutputs)
+            int limit = srcIsBarrel ? FluffyMachinesMechanics.BARREL_BUFFER_SIZE
+                    : generatorOutputs > 0 ? Math.min(outList.size(), generatorOutputs)
                     : sourceKind == null ? outList.size()
                     : Math.min(outList.size(), MachineMenu.outputSlotsFor(attachedMachineId));
             for (int i = 0; i < limit; i++) {
@@ -478,13 +484,22 @@ public final class CargoNet {
                     moving = cargo.insert(storage.machineState(key), attachedId, moving);
                     storage.touchMachines();
                 }
-            } else if (Electric.machine(attachedId) != null) {
+            } else if (FluffyMachinesMechanics.isBarrel(attachedId)
+                    && Electric.physicallyPresent(level, outPos, attachedId)) {
+                String key = Electric.posKey(level.dimension().identifier().toString(), outPos);
+                moving = Electric.insertIntoMachine(storage.machineState(key), moving,
+                        FluffyMachinesMechanics.BARREL_BUFFER_SIZE);
+                storage.touchMachines();
+            } else if (Electric.machine(attachedId) != null
+                    || attachedId != null && FluffyElectric.owns(attachedId)) {
                 // upstream cargo inserts into machine input slots directly
                 String mkey = level.dimension().identifier().toString() + ";" + outPos.getX()
                         + ";" + outPos.getY() + ";" + outPos.getZ();
                 CompoundTag ms = storage.machineState(mkey);
                 var kind = SupremeMobTechMenu.kindOf(attachedId);
-                moving = kind == null ? Electric.insertIntoMachine(ms, moving, MachineMenu.inputSlotsFor(attachedId))
+                ItemStack routed = FluffyElectric.insert(attachedId, ms, moving);
+                moving = routed != null ? routed
+                        : kind == null ? Electric.insertIntoMachine(ms, moving, MachineMenu.inputSlotsFor(attachedId))
                         : SupremeMobTechMenu.insertInput(ms, kind, moving);
                 storage.touchMachines();
             } else if (level.getBlockEntity(outPos) instanceof Container dst) {
@@ -510,8 +525,9 @@ public final class CargoNet {
                     Electric.writeSlot(outList, srcSlot, moving);
                     machineState.put("out", outList);
                 } else {
-                    int limit = generatorOutputs > 0 ? generatorOutputs : MachineMenu.outputSlotsFor(attachedMachineId);
-                    if (generatorOutputs == 0 && sourceKind == null
+                    int limit = srcIsBarrel ? FluffyMachinesMechanics.BARREL_BUFFER_SIZE
+                            : generatorOutputs > 0 ? generatorOutputs : MachineMenu.outputSlotsFor(attachedMachineId);
+                    if (!srcIsBarrel && generatorOutputs == 0 && sourceKind == null
                             && !com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(attachedMachineId)) {
                         limit = Math.max(6, limit);
                     }

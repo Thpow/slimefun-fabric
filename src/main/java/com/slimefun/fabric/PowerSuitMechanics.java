@@ -150,6 +150,13 @@ public final class PowerSuitMechanics {
         return module != null && (module.allowedSlot() == null || module.allowedSlot() == suitSlot);
     }
 
+    public static boolean wearsFullSuit(ServerPlayer player) {
+        return suitSlot(SlimefunItems.idOf(player.getItemBySlot(EquipmentSlot.HEAD))) == EquipmentSlot.HEAD
+                && suitSlot(SlimefunItems.idOf(player.getItemBySlot(EquipmentSlot.CHEST))) == EquipmentSlot.CHEST
+                && suitSlot(SlimefunItems.idOf(player.getItemBySlot(EquipmentSlot.LEGS))) == EquipmentSlot.LEGS
+                && suitSlot(SlimefunItems.idOf(player.getItemBySlot(EquipmentSlot.FEET))) == EquipmentSlot.FEET;
+    }
+
     private static void processPiece(ServerPlayer player, EquipmentSlot slot, ItemStack suit) {
         if (suitSlot(SlimefunItems.idOf(suit)) != slot) {
             return;

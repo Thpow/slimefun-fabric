@@ -92,6 +92,8 @@ public final class FoxyMachinesMechanics implements ModInitializer {
         FoxyWands.register();
         FoxyField.register();
         FoxyCombat.register();
+        FoxyGhostBlocks.register();
+        FoxyQuests.register();
         UseItemCallback.EVENT.register(FoxyMachinesMechanics::onUseItem);
         UseBlockCallback.EVENT.register(FoxyMachinesMechanics::onUseBlock);
         UseEntityCallback.EVENT.register(FoxyMachinesMechanics::onUseEntity);

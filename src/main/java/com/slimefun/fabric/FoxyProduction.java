@@ -22,7 +22,7 @@ public final class FoxyProduction {
 
     public static boolean handles(String id) {
         return switch (id) {
-            case "IMPROVEMENT_FORGE", "POTION_MIXER", "ELECTRIC_GOLD_REFINERY", "FORCEFIELD_DOME" -> true;
+            case "IMPROVEMENT_FORGE", "POTION_MIXER", "FORCEFIELD_DOME" -> true;
             default -> false;
         };
     }
@@ -36,7 +36,6 @@ public final class FoxyProduction {
         Job job = switch (id) {
             case "IMPROVEMENT_FORGE" -> forge(a,b);
             case "POTION_MIXER" -> mix(a,b);
-            case "ELECTRIC_GOLD_REFINERY" -> refine(a,b,state.getIntOr("goldTier", -1));
             default -> null;
         };
         // Keep inputs in their real slots until completion so breaking a stalled machine refunds them.
@@ -102,7 +101,61 @@ public final class FoxyProduction {
         int first = "GOLD_DUST".equals(SlimefunItems.idOf(a)) ? Math.min(a.getCount(), tier+1) : 0;
         int second = tier + 1 - first;
         if (second > 0 && (!"GOLD_DUST".equals(SlimefunItems.idOf(b)) || b.getCount() < second)) return null;
-        return new Job(SlimefunItems.stack("GOLD_" + (4 + tier*2) + "K"), 3 + tier/2, first, second);
+        return new Job(refineryOption(tier), 2 * (3 + tier/2), first, second);
+    }
+
+    public static ItemStack refineryOption(int tier) {
+        if (tier >= 0 && tier < 11) return SlimefunItems.stack("GOLD_" + (4 + tier * 2) + "K");
+        ItemStack none = new ItemStack(Items.STAINED_GLASS_PANE.red());
+        none.set(DataComponents.CUSTOM_NAME, Component.literal("None"));
+        return none;
+    }
+
+    public static boolean tickRefinery(SlimefunStorage storage, CompoundTag state, boolean powered) {
+        ItemStack pending = Electric.decodeStack(state.getCompoundOrEmpty("refineryOutput"));
+        if (!pending.isEmpty()) {
+            int progress = state.getIntOr("progress", 0);
+            if (progress >= state.getIntOr("progress_max", 0)) {
+                if (Electric.insertIntoMachineList(state, "out", pending, 2).isEmpty()) {
+                    state.remove("refineryOutput");
+                    state.putInt("progress", 0);
+                    state.putInt("progress_max", 0);
+                    storage.touchMachines();
+                }
+                return false;
+            }
+            if (powered) {
+                state.putInt("progress", progress + 1);
+                storage.touchMachines();
+            }
+            return powered;
+        }
+        ListTag in = state.getListOrEmpty("in");
+        ItemStack a = Electric.decodeStack(in.getCompoundOrEmpty(0));
+        ItemStack b = Electric.decodeStack(in.getCompoundOrEmpty(1));
+        Job job = refine(a, b, state.getIntOr("goldTier", -1));
+        if (job == null) return false;
+        boolean fits = false;
+        for (int i = 0; i < 2; i++) {
+            ItemStack slot = Electric.decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(i));
+            fits |= slot.isEmpty() || ItemStack.isSameItemSameComponents(slot, job.output())
+                    && slot.getCount() < slot.getMaxStackSize();
+        }
+        if (!fits) return false;
+        a.shrink(job.first());
+        b.shrink(job.second());
+        if (!in.isEmpty()) in.set(0, Electric.encodeStack(a));
+        if (in.size() > 1) in.set(1, Electric.encodeStack(b));
+        state.put("refineryOutput", Electric.encodeStack(job.output()));
+        state.putInt("progress", 0);
+        state.putInt("progress_max", job.ticks());
+        storage.touchMachines();
+        return false;
+    }
+
+    public static boolean refineryReady(CompoundTag state) {
+        return state.contains("refineryOutput")
+                && state.getIntOr("progress", 0) >= state.getIntOr("progress_max", 0);
     }
 
     private static Job mix(ItemStack a, ItemStack b) {
