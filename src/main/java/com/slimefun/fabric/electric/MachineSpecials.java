@@ -64,7 +64,7 @@ public final class MachineSpecials {
             case "ElectricFurnace" -> furnace(level, state);
             case "ElectricGoldPan" -> runTimedTicks(state, 3, () -> pan(state));
             case "ElectricDustWasher" -> runTimedTicks(state, 4, () -> dustWash(state));
-            case "AutoDrier" -> runTimedTicks(state, 12, () -> drier(state));
+            case "AutoDrier" -> runTimedTicks(state, 6, () -> drier(state));
             case "AutoEnchanter" -> enchantOp(state, true, cfg.speed());
             case "AutoDisenchanter" -> enchantOp(state, false, cfg.speed());
             case "BookBinder" -> bookBindOp(state, cfg.speed());
