@@ -6622,6 +6622,37 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void claytechHighSpeedRailMovesMinecartAtThreeTimesVanilla(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var start = new BlockPos(2, 2, 2);
+        var railState = Blocks.POWERED_RAIL.defaultBlockState().setValue(
+                net.minecraft.world.level.block.PoweredRailBlock.SHAPE,
+                net.minecraft.world.level.block.state.properties.RailShape.EAST_WEST);
+        for (int offset = -1; offset <= 3; offset++) {
+            var pos = helper.absolutePos(start.east(offset));
+            level.setBlockAndUpdate(pos.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+            level.setBlockAndUpdate(pos, railState);
+        }
+        coreauditPlace(helper, helper.absolutePos(start), "CT_CLAY_HIGHSPEED_RAILWAY");
+        var cart = helper.spawn(net.minecraft.world.entity.EntityTypes.MINECART, start);
+        var pos = helper.absolutePos(start);
+        cart.snapTo(pos.getX() + 0.5, pos.getY() + 0.0625, pos.getZ() + 0.5);
+        cart.setDeltaMovement(2, 0, 0);
+        double x = cart.getX();
+        cart.tick();
+        double clayTravel = cart.getX() - x;
+        helper.assertTrue(Math.abs(clayTravel - 1.2) < 1.0e-6,
+                "ClayTech high-speed rail must move the cart 1.2 blocks/tick, moved " + clayTravel);
+
+        x = cart.getX();
+        cart.tick();
+        double vanillaTravel = cart.getX() - x;
+        helper.assertTrue(Math.abs(vanillaTravel - 0.4) < 1.0e-6,
+                "the same cart must return to 0.4 blocks/tick on ordinary powered rail, moved " + vanillaTravel);
+        helper.succeed();
+    }
+
+    @GameTest
     public void claytechCoffeeRestoresHungerAndReturnsDirtyBottle(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         Researches.unlockAll(player);

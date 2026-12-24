@@ -10,6 +10,7 @@
     "BrewingSlotGuardMixin",
     "BrewingStandGuardMixin",
     "CartographyGuardMixin",
+    "ClayTechMinecartSpeedMixin",
     "ConsumeItemMixin",
     "CraftingGuardMixin",
     "DispenserBucketMixin",
