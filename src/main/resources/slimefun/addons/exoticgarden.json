@@ -1,7 +1,7 @@
 {
  "id": "exoticgarden",
  "name": "ExoticGarden",
- "description": "Exotic Garden: berries, plants, fruit trees, juices, food and magical resource plants. The Kitchen multiblock executes its source-defined dispenser-input/furnace-output cooking loop. Plant/harvest mechanics are represented as INTERACT entries (grass breaking, bush/tree harvesting, essence harvest) and are guide documentation only.",
+ "description": "Exotic Garden: berries, plants, fruit trees, juices, food and magical resource plants. Right-click the Kitchen's iron trapdoor with your main hand, standing or sneaking, to cook matching dispenser ingredients into the furnace output slot. The Kitchen also makes Sweetened Tea, Hot Chocolate and Pinacolada. Plant/harvest mechanics are represented as INTERACT entries (grass breaking, bush/tree harvesting, essence harvest) and are guide documentation only.",
  "items": {
   "KITCHEN": {
    "base": "CAULDRON",
@@ -13164,7 +13164,7 @@
    "outCount": 1
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "KITCHEN",
    "group": "exotic_drinks",
    "grid": [
     {
@@ -13187,7 +13187,7 @@
    "outCount": 1
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "KITCHEN",
    "group": "exotic_drinks",
    "grid": [
     {
@@ -13210,7 +13210,7 @@
    "outCount": 1
   },
   {
-   "type": "ENHANCED_CRAFTING_TABLE",
+   "type": "KITCHEN",
    "group": "exotic_drinks",
    "grid": [
     {
@@ -19444,78 +19444,6 @@
    ],
    "out": "STUFFED_RED_BELL_PEPPER",
    "outCount": 1
-  },
-  {
-   "type": "KITCHEN",
-   "out": "SWEETENED_TEA",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "TEA_LEAF",
-     "count": 1
-    },
-    {
-     "item": "SUGAR",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ],
-   "group": "exotic_food"
-  },
-  {
-   "type": "KITCHEN",
-   "out": "HOT_CHOCOLATE",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "CHOCOLATE_BAR",
-     "count": 1
-    },
-    {
-     "sf": "HEAVY_CREAM",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ],
-   "group": "exotic_food"
-  },
-  {
-   "type": "KITCHEN",
-   "out": "PINACOLADA",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "PINEAPPLE",
-     "count": 1
-    },
-    {
-     "sf": "ICE_CUBE",
-     "count": 1
-    },
-    {
-     "sf": "COCONUT_MILK",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ],
-   "group": "exotic_food"
   }
  ],
  "researches": [
