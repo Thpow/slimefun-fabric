@@ -4103,21 +4103,41 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    // upstream OxygenFiller.addOxygen: energy-only — no canister item is consumed;
+    // each slimefun tick adds processingSpeed oxygen, full suits push to output.
+    // Exercises the LIVE dispatch path (MachineSpecials.oxygenFill).
     @GameTest(maxTicks = 100)
     public void galactifunOxygenFiller(GameTestHelper helper) {
         var storage = SlimefunStorage.get(helper.getLevel().getServer());
         String key = "gf-filler:" + helper.absolutePos(BlockPos.ZERO);
-        var inv = new com.slimefun.fabric.electric.MachineContainer(storage, key);
+        var state = storage.machineState(key);
+        var cfg = com.slimefun.fabric.electric.Electric.machine("GF_OXYGEN_FILLER");
         var suit = SlimefunItems.stack("GF_SPACE_SUIT_CHEST");
         GalactifunMechanics.setOxygen(suit, 3598);
-        inv.setItem(1, suit);
-        helper.assertTrue(!GalactifunMachines.tick(storage, key, "GF_OXYGEN_FILLER"), "filled without oxygen");
-        inv.setItem(0, SlimefunItems.stack("GF_ATMOSPHERIC_GAS_OXYGEN", 3));
-        helper.assertTrue(GalactifunMachines.tick(storage, key, "GF_OXYGEN_FILLER")
-                && GalactifunMechanics.oxygen(inv.getItem(1)) == 3599, "wrong oxygen rate");
-        GalactifunMachines.tick(storage, key, "GF_OXYGEN_FILLER");
-        helper.assertTrue(GalactifunMechanics.oxygen(inv.getItem(2)) == 3600 && inv.getItem(0).getCount() == 1
-                && inv.getItem(1).isEmpty(), "full suit or remaining gas lost");
+        net.minecraft.nbt.ListTag inv = new net.minecraft.nbt.ListTag();
+        com.slimefun.fabric.electric.Electric.writeSlot(inv, 0, suit);
+        state.put("in", inv);
+        helper.assertTrue(com.slimefun.fabric.electric.MachineSpecials.tick(storage, helper.getLevel(),
+                key, "GF_OXYGEN_FILLER", cfg, state), "fill tick should do work");
+        var after = com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty("in").getCompoundOrEmpty(0));
+        helper.assertTrue(GalactifunMechanics.oxygen(after) == 3599,
+                "wrong oxygen rate: " + GalactifunMechanics.oxygen(after));
+        // tick to 3600, then once more: upstream pushes only once the suit is already full
+        com.slimefun.fabric.electric.MachineSpecials.tick(storage, helper.getLevel(),
+                key, "GF_OXYGEN_FILLER", cfg, state);
+        com.slimefun.fabric.electric.MachineSpecials.tick(storage, helper.getLevel(),
+                key, "GF_OXYGEN_FILLER", cfg, state);
+        var outList = state.getListOrEmpty("out");
+        boolean pushed = false;
+        for (int i = 0; i < outList.size(); i++) {
+            var o = com.slimefun.fabric.electric.Electric.decodeStack(outList.getCompoundOrEmpty(i));
+            if (!o.isEmpty() && GalactifunMechanics.oxygen(o) == 3600) pushed = true;
+        }
+        helper.assertTrue(pushed, "full suit should be pushed to output");
+        helper.assertTrue(com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty("in").getCompoundOrEmpty(0)).isEmpty(),
+                "input slot should be vacated after push");
         storage.clearMachineState(key);
         helper.succeed();
     }
