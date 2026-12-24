@@ -19213,8 +19213,11 @@ public final class SlimefunGameTest {
                 .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
         player.setItemInHand(InteractionHand.MAIN_HAND, tool);
         player.gameMode.destroyBlock(abs);
-        helper.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.animal.bee.Bee.class,
-                new net.minecraft.world.phys.AABB(abs).inflate(2)).isEmpty(), "the stored bee must survive");
+        var bees = level.getEntitiesOfClass(net.minecraft.world.entity.animal.bee.Bee.class,
+                new net.minecraft.world.phys.AABB(abs).inflate(2));
+        helper.assertTrue(!bees.isEmpty(), "the stored bee must survive");
+        helper.assertTrue(bees.stream().allMatch(bee -> bee.getTarget() == null),
+                "Silk Touch must not turn the bee on the breaker");
         helper.succeed();
     }
 

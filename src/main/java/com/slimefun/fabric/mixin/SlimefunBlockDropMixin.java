@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
@@ -74,8 +73,8 @@ public abstract class SlimefunBlockDropMixin {
             // vanilla keeps Silk-Touched bees in the block item this drop replaces
             if (blockEntity instanceof BeehiveBlockEntity hive
                     && EnchantmentHelper.hasTag(tool, EnchantmentTags.PREVENTS_BEE_SPAWNS_WHEN_MINING)) {
-                hive.emptyAllLivingFromHive(entity instanceof Player player ? player : null, state,
-                        BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
+                // a null player releases them without making them attack the breaker
+                hive.emptyAllLivingFromHive(null, state, BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
             }
         }
         ci.cancel();
