@@ -11452,6 +11452,21 @@ public final class SlimefunGameTest {
                 "Ion Exchange Separator output should be a rare-earth ingot, got " + SlimefunItems.idOf(out));
         helper.assertFalse(WarfareMachines.tickIonExchangeSeparator(storage, state, level.getRandom()),
                 "Ion Exchange Separator should stop when idle");
+
+        var full = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 6; i++) {
+            full.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COBBLESTONE, 64)));
+        }
+        state.put("out", full);
+        state.putString("ion_result", "HOLMIUM_INGOT");
+        state.putInt("progress", WarfareMachines.ION_TOTAL_TICKS);
+        helper.assertFalse(WarfareMachines.tickIonExchangeSeparator(storage, state, level.getRandom()),
+                "a full separator should jam without spending energy");
+        state.remove("out");
+        helper.assertTrue(WarfareMachines.tickIonExchangeSeparator(storage, state, level.getRandom())
+                        && "HOLMIUM_INGOT".equals(SlimefunItems.idOf(com.slimefun.fabric.electric.Electric
+                                .decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0)))),
+                "the jammed ingot should be delivered once a slot frees up");
         helper.succeed();
     }
 

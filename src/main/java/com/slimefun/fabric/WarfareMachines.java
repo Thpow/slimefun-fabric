@@ -315,8 +315,8 @@ public final class WarfareMachines implements ModInitializer {
             if (progress >= ION_TOTAL_TICKS) {
                 ItemStack output = SlimefunItems.get(pendingResult) != null
                         ? SlimefunItems.stack(pendingResult) : ItemStack.EMPTY;
-                if (!output.isEmpty()) {
-                    pushOutput(state, output);
+                if (!output.isEmpty() && !pushOutput(state, output)) {
+                    return false;
                 }
                 state.remove(ION_RESULT_KEY);
                 state.putInt("progress", 0);
@@ -365,22 +365,23 @@ public final class WarfareMachines implements ModInitializer {
         return pool;
     }
 
-    private static void pushOutput(CompoundTag state, ItemStack stack) {
+    private static boolean pushOutput(CompoundTag state, ItemStack stack) {
         ListTag out = state.getListOrEmpty("out");
         for (int i = 0; i < 6; i++) {
             ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
             if (cur.isEmpty()) {
                 writeSlot(out, i, stack);
                 state.put("out", out);
-                return;
+                return true;
             }
             if (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= 64) {
                 cur.grow(stack.getCount());
                 writeSlot(out, i, cur);
                 state.put("out", out);
-                return;
+                return true;
             }
         }
+        return false;
     }
 
     private static void writeSlot(ListTag list, int i, ItemStack stack) {
