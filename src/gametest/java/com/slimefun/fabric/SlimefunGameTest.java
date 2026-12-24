@@ -2903,6 +2903,22 @@ public final class SlimefunGameTest {
         ExoticKitchen.interact(player, helper.getLevel(), absTrapdoor);
         helper.assertTrue("HOT_CHOCOLATE".equals(SlimefunItems.idOf(furnace.getItem(2))),
                 "upstream drink-category CustomFood recipes are still Kitchen recipes");
+
+        for (int slot = 0; slot < 9; slot++) {
+            dispenser.setItem(slot, ItemStack.EMPTY);
+        }
+        furnace.setItem(2, ItemStack.EMPTY);
+        dispenser.setItem(0, SlimefunItems.stack("CHOCOLATE_BAR"));
+        dispenser.setItem(1, SlimefunItems.stack("HEAVY_CREAM"));
+        player.setShiftKeyDown(true);
+        net.minecraft.world.InteractionResult useResult = ExoticKitchen.onUse(
+                player, helper.getLevel(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(absTrapdoor),
+                        net.minecraft.core.Direction.UP, absTrapdoor, false));
+        helper.assertTrue(useResult != net.minecraft.world.InteractionResult.PASS
+                && "HOT_CHOCOLATE".equals(SlimefunItems.idOf(furnace.getItem(2))),
+                "upstream multiblock interaction should still work while sneaking");
         helper.succeed();
     }
 

@@ -53,9 +53,9 @@ public final class ExoticKitchen implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> tickSounds());
     }
 
-    private static InteractionResult onUse(Player player, Level level,
+    static InteractionResult onUse(Player player, Level level,
             InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide() || player.isShiftKeyDown()) {
+        if (level.isClientSide()) {
             return InteractionResult.PASS;
         }
         Machines.MachineDef machine = machine();
