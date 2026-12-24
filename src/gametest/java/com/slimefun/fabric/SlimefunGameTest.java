@@ -8726,15 +8726,16 @@ public final class SlimefunGameTest {
         attack.interact(player, level, InteractionHand.MAIN_HAND, Electric.blockPos(different), Direction.UP);
         helper.assertValueEqual(differentState.getIntOr("channel", 0), 9, "mismatched node remains unchanged");
 
-        player.setGameMode(GameType.SPECTATOR);
-        attack.interact(player, level, InteractionHand.MAIN_HAND, to, Direction.UP);
-        player.setShiftKeyDown(true);
-        use.interact(player, level, InteractionHand.MAIN_HAND, fluffyBlockHit(from));
-        helper.assertTrue(sourceState.getIntOr("channel", -1) == 3
-                        && targetState.getIntOr("channel", -1) == 1,
+        var spectator = (ServerPlayer) helper.makeMockServerPlayer(GameType.SPECTATOR);
+        Researches.unlockAll(spectator);
+        spectator.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("CARGO_MANIPULATOR"));
+        helper.assertTrue(attack.interact(spectator, level, InteractionHand.MAIN_HAND, to, Direction.UP)
+                        == InteractionResult.PASS,
+                "spectators cannot dispatch a cargo paste");
+        spectator.setShiftKeyDown(true);
+        helper.assertTrue(!FluffyMachinesCargoManipulator.use(spectator, level, from, false)
+                        && sourceState.getIntOr("channel", -1) == 3,
                 "spectators cannot paste or reset cargo node settings");
-        player.setShiftKeyDown(false);
-        player.setGameMode(GameType.SURVIVAL);
 
         attack.interact(player, level, InteractionHand.MAIN_HAND, to, Direction.UP);
         var pasted = targetState.getListOrEmpty("filter");
