@@ -156,7 +156,6 @@ public final class SlimefunMod implements ModInitializer {
         SfcalcMechanics.register();
         CoreOreChunkMechanics.register();
         new ExtraHeadsMechanics().onInitialize();
-        new FoxyMobs().onInitialize();
         new FoxyDome().onInitialize();
         new FoxyChunk().onInitialize();
         new FoxyAltar().onInitialize();
@@ -187,7 +186,6 @@ public final class SlimefunMod implements ModInitializer {
         new SoundMufflerMechanics().onInitialize();
         new NetworksMechanics().onInitialize();
         new WarfareMachines().onInitialize();
-        new FoxyAltarRitual().onInitialize();
         new FoxyChunkForceLoader().onInitialize();
         new FoxyMobsEntities().onInitialize();
         new SupremeGearAbilities().onInitialize();

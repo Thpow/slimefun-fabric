@@ -40,6 +40,8 @@ public final class MachineMenu extends AbstractContainerMenu {
     private static final Layout TECH_GENERATOR_LAYOUT = new Layout(
             new int[] {10, 13, 14, 15, 16}, new int[] {40, 41, 42, 43, 44, 49, 50, 51, 52, 53});
     private static final Layout TECH_ROBOTIC_LAYOUT = new Layout(new int[] {10}, new int[] {43});
+    private static final Layout REFINERY_LAYOUT = new Layout(new int[] {21, 30}, new int[] {25, 34}, 23, -1, null);
+    private static final int[] REFINERY_OPTIONS = {0, 9, 18, 27, 36, 45, 1, 10, 19, 28, 37, 46};
     private static final Layout RTG_LAYOUT = new Layout(
             new int[] {19, 20}, new int[] {15, 16, 17, 24, 25, 26, 33, 34, 35});
     private static final Layout FABRICATOR_LAYOUT = new Layout(
@@ -123,6 +125,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         }
         if ("CHEMICAL_DISSOLVER".equals(id)) return DISSOLVER_LAYOUT;
         if ("CHEMICAL_COMBINER".equals(id)) return COMBINER_LAYOUT;
+        if ("ELECTRIC_GOLD_REFINERY".equals(id)) return REFINERY_LAYOUT;
         if ("CYCLOTRON".equals(id)) return CYCLOTRON_LAYOUT;
         if ("GCE_EXCITATION_CHAMBER".equals(id) || "GCE_EXCITATION_CHAMBER_2".equals(id)
                 || "GCE_EXCITATION_CHAMBER_3".equals(id)) return EXCITATION_LAYOUT;
@@ -223,6 +226,17 @@ public final class MachineMenu extends AbstractContainerMenu {
     @Override
     public void clicked(int slotId, int button, net.minecraft.world.inventory.ContainerInput type,
             Player player) {
+        if (layout == REFINERY_LAYOUT && type == net.minecraft.world.inventory.ContainerInput.PICKUP
+                && stillValid(player) && slots.getFirst().container instanceof MachineContainer machine
+                && "ELECTRIC_GOLD_REFINERY".equals(machine.storage.blockMap().get(posKey))) {
+            for (int i = 0; i < REFINERY_OPTIONS.length; i++) {
+                if (slotId != REFINERY_OPTIONS[i]) continue;
+                machine.state().putInt("goldTier", i);
+                machine.storage.touchMachines();
+                sendAllDataToRemote();
+                return;
+            }
+        }
         if (buttons != null && slotId >= 0 && slotId < 54
                 && player instanceof net.minecraft.server.level.ServerPlayer sp
                 && buttons.onButton(slotId, button, type, sp, posKey)) {
@@ -305,6 +319,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         }
         // the window textures draw the standard slot wells, which don't fit these layouts
         Component windowTitle = container.layout == LOADER_LAYOUT || container.layout == UNLOADER_LAYOUT
+                || container.layout == REFINERY_LAYOUT
                 ? Component.literal(title)
                 : com.slimefun.fabric.ComputerGui.windowTitle(title, com.slimefun.fabric.ComputerGui.familyFor(title));
         player.openMenu(new net.minecraft.world.SimpleMenuProvider(
@@ -362,6 +377,24 @@ public final class MachineMenu extends AbstractContainerMenu {
          *  interior dead space = light screen surface, bottom row = energy gauge. */
         private ItemStack deco(int slot) {
             String id = storage.blockMap().get(key);
+            if (layout == REFINERY_LAYOUT) {
+                for (int i = 0; i < REFINERY_OPTIONS.length; i++) {
+                    if (slot == REFINERY_OPTIONS[i]) return com.slimefun.fabric.FoxyProduction.refineryOption(i);
+                }
+                if (slot == 32) {
+                    ItemStack current = com.slimefun.fabric.FoxyProduction.refineryOption(state().getIntOr("goldTier", -1));
+                    current.set(DataComponents.CUSTOM_NAME,
+                            Component.literal("Current Recipe: ").append(current.getHoverName()));
+                    return current;
+                }
+                var pane = slot == 11 || slot == 12 || slot == 13 || slot == 20 || slot == 22
+                        || slot == 29 || slot == 31 || slot == 38 || slot == 39 || slot == 40
+                        ? Items.STAINED_GLASS_PANE.cyan()
+                        : slot == 15 || slot == 16 || slot == 17 || slot == 24 || slot == 26
+                        || slot == 33 || slot == 35 || slot == 42 || slot == 43 || slot == 44
+                        ? Items.STAINED_GLASS_PANE.orange() : Items.STAINED_GLASS_PANE.gray();
+                return new ItemStack(pane);
+            }
             if (layout == LOADER_LAYOUT || layout == UNLOADER_LAYOUT) {
                 return backpackBorder(layout, slot);
             }
