@@ -1,5 +1,6 @@
 package com.slimefun.fabric.electric;
 
+import com.slimefun.fabric.FluffyMachinesMechanics;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.SupremeMobTechCards;
 import net.minecraft.core.Direction;
@@ -19,6 +20,7 @@ public final class MachineContainer implements WorldlyContainer {
 
     private static final int[] IN = {0, 1};
     private static final int[] OUT = {2, 3, 4, 5, 6, 7};
+    private static final int[] BARREL_OUT = {2, 3};
     private static final int[] TECH_GENERATOR_IN = {0, 1, 2, 3, 4};
     private static final int[] TECH_GENERATOR_OUT = {5, 6, 7, 8, 9, 10, 11, 12, 13, 14};
     private static final int[] TECH_ROBOTIC_IN = {0};
@@ -45,6 +47,11 @@ public final class MachineContainer implements WorldlyContainer {
         String id = st.blockMap().get(key);
         String cls = Electric.classOf(id);
         techGenerator = "TechGenerator".equals(cls);
+        if (FluffyMachinesMechanics.isBarrel(id)) {
+            inputs = IN;
+            outputs = BARREL_OUT;
+            return;
+        }
         if ("BACKPACK_LOADER".equals(id) || "BACKPACK_UNLOADER".equals(id)
                 || FluffyElectric.owns(id) || "ADVANCED_CHARGING_BENCH".equals(id)) {
             int inputCount = MachineMenu.inputSlotsFor(id);

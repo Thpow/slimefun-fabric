@@ -14981,6 +14981,49 @@ public final class SlimefunGameTest {
         });
     }
 
+    @GameTest(maxTicks = 100)
+    public void fluffyBarrelHoppersUseBuffersInsteadOfVanillaCarriers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var feeders = new ArrayList<Container>();
+        var receivers = new ArrayList<Container>();
+        var carriers = new ArrayList<Container>();
+        int x = 1;
+        for (String id : List.of("MEDIUM_FLUFFY_BARREL", "BIG_FLUFFY_BARREL")) {
+            BlockPos pos = helper.absolutePos(new BlockPos(x, 2, 2));
+            String key = coreauditPlace(helper, pos, id);
+            helper.assertTrue(level.getBlockEntity(pos) instanceof Container,
+                    id + " must use a vanilla inventory carrier for this regression");
+            var carrier = (Container) level.getBlockEntity(pos);
+            carriers.add(carrier);
+            var inventory = net.minecraft.world.level.block.entity.HopperBlockEntity.getContainerAt(level, pos);
+            helper.assertTrue(inventory instanceof MachineContainer && inventory.getContainerSize() == 4
+                    && inventory.isEmpty(), id + " must expose two empty inputs and two empty outputs");
+
+            level.setBlockAndUpdate(pos.above(), Blocks.HOPPER.defaultBlockState());
+            level.setBlockAndUpdate(pos.below(), Blocks.HOPPER.defaultBlockState());
+            var feeder = (Container) level.getBlockEntity(pos.above());
+            var receiver = (Container) level.getBlockEntity(pos.below());
+            feeders.add(feeder);
+            receivers.add(receiver);
+            feeder.setItem(0, new ItemStack(Items.COBBLESTONE, 2));
+            carrier.setItem(2, new ItemStack(Items.SAND));
+            helper.assertTrue(storage.machineState(key).getListOrEmpty("out").isEmpty(),
+                    "vanilla carrier output must be separate from barrel output");
+            x += 2;
+        }
+        helper.succeedWhen(() -> {
+            for (int i = 0; i < feeders.size(); i++) {
+                helper.assertTrue(feeders.get(i).isEmpty() && receivers.get(i).countItem(Items.COBBLESTONE) == 2,
+                        "both cobblestone must pass through the barrel's state-backed buffers");
+                helper.assertTrue(receivers.get(i).countItem(Items.SAND) == 0
+                        && carriers.get(i).countItem(Items.SAND) == 1
+                        && carriers.get(i).countItem(Items.COBBLESTONE) == 0,
+                        "neither hopper may use the vanilla carrier inventory");
+            }
+        });
+    }
+
     @GameTest(maxTicks = 60)
     public void expDispenserDrainsFluffyBarrelBuffers(GameTestHelper helper) {
         var level = helper.getLevel();
