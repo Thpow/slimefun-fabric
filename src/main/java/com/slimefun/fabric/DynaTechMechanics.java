@@ -2,6 +2,7 @@ package com.slimefun.fabric;
 
 import com.google.gson.JsonObject;
 import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.electric.MachineMenu;
 import com.slimefun.fabric.item.Backpacks;
 import com.slimefun.fabric.item.Gadgets;
 import java.math.BigDecimal;
@@ -849,7 +850,15 @@ public final class DynaTechMechanics implements ModInitializer {
     private static void tickWeather(SlimefunStorage storage, String key, ServerLevel level, CompoundTag state) {
         int cost = Electric.machine(WEATHER_CONTROLLER).energy();
         if (!takeTickerCharge(storage, key, state, cost) || storage.charge(key) < cost) return;
-        ItemStack catalyst = Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(0));
+        ListTag inv = state.getListOrEmpty("in");
+        ItemStack catalyst = ItemStack.EMPTY;
+        for (int slot = 0; slot < MachineMenu.inputSlotsFor(WEATHER_CONTROLLER); slot++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(slot));
+            if (stack.is(Items.SUNFLOWER) || stack.is(Items.LILAC) || stack.is(Items.CREEPER_HEAD)) {
+                catalyst = stack;
+                break;
+            }
+        }
         WeatherData weather = level.getWeatherData();
         if (catalyst.is(Items.SUNFLOWER) && (weather.isRaining() || weather.isThundering())) {
             weather.setClearWeatherTime(1200);
@@ -926,9 +935,10 @@ public final class DynaTechMechanics implements ModInitializer {
         Set<UUID> applied = SPRINKLERS.computeIfAbsent(key, k -> new HashSet<>());
 
         ListTag inv = state.getListOrEmpty("in");
-        ItemStack potion = Electric.decodeStack(inv.getCompoundOrEmpty(0));
-        var base = potion.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion();
-        if (potion.is(Items.POTION) && base.isPresent() && !base.get().value().getEffects().isEmpty()) {
+        for (int slot = 0; slot < MachineMenu.inputSlotsFor(POTION_SPRINKLER); slot++) {
+            ItemStack potion = Electric.decodeStack(inv.getCompoundOrEmpty(slot));
+            var base = potion.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion();
+            if (!potion.is(Items.POTION) || base.isEmpty() || base.get().value().getEffects().isEmpty()) continue;
             var type = base.get();
             var effect = type.value().getEffects().getFirst().getEffect();
             int amplifier = hasPotionVariant(type, "strong_") ? 0 : 1;
@@ -942,10 +952,11 @@ public final class DynaTechMechanics implements ModInitializer {
             }
             if (sprinklerApplications > 8) {
                 potion.shrink(1);
-                writeSlot(inv, 0, potion);
+                writeSlot(inv, slot, potion);
                 state.put("in", inv);
                 sprinklerApplications = 0;
             }
+            break;
         }
         // Upstream drops entities from the set once their effects wear off.
         for (UUID uuid : new HashSet<>(applied)) {

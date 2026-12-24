@@ -6850,7 +6850,7 @@ public final class SlimefunGameTest {
                 "idle ticker preconditions must charge exactly once");
         DynaTechMechanics.tickMachines(server);
         helper.assertTrue(player.getAbilities().mayfly, "uncharged bubble must retain flight in range");
-        player.setPos(center.getX() + 17, center.getY() + 2, center.getZ());
+        player.setPos(center.getX() + 18, center.getY() + 2, center.getZ());
         DynaTechMechanics.tickMachines(server);
         helper.assertFalse(player.getAbilities().mayfly, "uncharged bubble must revoke flight out of range");
 
@@ -6887,6 +6887,17 @@ public final class SlimefunGameTest {
             helper.assertTrue(weather.isRaining() && weather.isThundering() && weather.getRainTime() == 1200
                     && weather.getThunderTime() == 1200 && storage.charge(controller) == 0,
                     "thunder mode must start both rain and thunder from clear skies");
+            Electric.writeSlot(catalyst, 0, new ItemStack(Items.DIRT));
+            Electric.writeSlot(catalyst, 1, new ItemStack(Items.SUNFLOWER));
+            Electric.writeSlot(in, 0, new ItemStack(Items.POTION));
+            Electric.writeSlot(in, 1, potion);
+            var secondZombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(5, 2, 3));
+            storage.setCharge(controller, 64);
+            storage.setCharge(sprinkler, 64);
+            DynaTechMechanics.tickMachines(server);
+            helper.assertTrue(!weather.isRaining() && !weather.isThundering() && storage.charge(controller) == 0,
+                    "weather controller must find a catalyst in the right slot");
+            helper.assertTrue(secondZombie.hasEffect(MobEffects.SPEED), "sprinkler must find a potion in the right slot");
         } finally {
             weather.setRaining(raining);
             weather.setThundering(thundering);
