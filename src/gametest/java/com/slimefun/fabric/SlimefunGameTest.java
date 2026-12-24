@@ -4107,7 +4107,7 @@ public final class SlimefunGameTest {
         var tool = tinkerParityTool("IRON", "METAL_SINGULARITY");
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
         BlockPos ore = helper.absolutePos(new BlockPos(2, 3, 2));
-        level.setBlockAndUpdate(ore, Blocks.COAL_ORE.defaultBlockState());
+        level.setBlockAndUpdate(ore, Blocks.NETHER_QUARTZ_ORE.defaultBlockState());
         helper.assertTrue(player.gameMode.destroyBlock(ore), "the ore should break");
         helper.assertTrue(TinkerProgression.progress(tool).exp() == 2,
                 "Conductor must add converted ore XP to normal block-break XP");
