@@ -8063,6 +8063,12 @@ public final class SlimefunGameTest {
                     "valid placement must immediately force the chunk");
             helper.assertTrue(!place.apply(duplicate).consumesAction() && item.getCount() == 1,
                     "another loader cannot be placed in the same forced chunk");
+            level.explode(null, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5,
+                    4.0f, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+            helper.assertTrue(level.getBlockState(pos).is(Blocks.BEACON)
+                            && "CHUNK_LOADER".equals(SlimefunBlocks.idAt(level, pos))
+                            && level.getChunkSource().getForceLoadedChunks().contains(ChunkPos.pack(pos)),
+                    "an explosion must leave the Chunk Loader and its ticket intact");
             player.gameMode.destroyBlock(pos);
             helper.assertTrue(level.getBlockState(pos).is(Blocks.GLASS)
                             && !level.getChunkSource().getForceLoadedChunks().contains(ChunkPos.pack(pos)),
