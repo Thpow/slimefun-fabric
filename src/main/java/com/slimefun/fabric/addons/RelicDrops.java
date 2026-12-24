@@ -1,22 +1,36 @@
 package com.slimefun.fabric.addons;
 
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.slimefun.fabric.Addons;
 import com.slimefun.fabric.SlimefunItems;
+import com.slimefun.fabric.TinkerPlacedBlocks;
 import com.slimefun.fabric.api.SlimefunAddon;
 import com.slimefun.fabric.api.SlimefunAddonRegistry;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,8 +39,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -37,6 +53,10 @@ import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Relics of Cthonia relic acquisition system, ported from upstream:
@@ -55,11 +75,12 @@ import net.minecraft.world.level.block.Blocks;
  * <p>Each relic item carries its condition (1-99) in visible lore exactly like upstream
  * ("&lt;condition&gt;%") — mirrored in custom_data for machine reads only.
  *
- * <p>Deviations: upstream randomizes per-server relic source/reward tables on first install and
- * persists them in config; this port derives them deterministically from the overworld world seed
- * (same randomized-table behavior class, stable per world). The spawner-mob exclusion and
- * placed-block anti-farm tracking are in-memory rather than metadata-persistent, so they reset
- * on server restart (documented). The piglin does not visually hold the relic during barter.
+ * <p>Per-relic drop chance, reward amount, source and reward tables live in
+ * {@code config/slimefun/relic-settings.json} (upstream relic-settings.yml).
+ *
+ * <p>Deviations: upstream randomizes the default source/reward tables on first install; this
+ * port derives those defaults from the overworld world seed. Placed-block tracking is in-memory
+ * (as is upstream's block metadata). The piglin does not visually hold the relic during barter.
  */
 public final class RelicDrops implements SlimefunAddon {
 
@@ -67,7 +88,7 @@ public final class RelicDrops implements SlimefunAddon {
     private static final Map<String, double[]> RELICS = new HashMap<>();
 
     static {
-        // values verified against upstream core/Items.java constructor arguments
+        // defaults verified against upstream core/Items.java constructor arguments
         relic("COMMON_RELIC_CTHONIAN_PEARL", 12.57, 3, 3, 0);
         relic("COMMON_RELIC_FISHING_SACK", 12.28, 3, 3, 0);
         relic("COMMON_RELIC_HEALING_POTION", 12.32, 3, 3, 0);
@@ -131,6 +152,16 @@ public final class RelicDrops implements SlimefunAddon {
     };
 
     private static final String CONDITION_KEY = "relic_condition";
+    private static final String SPAWNER_MOB_TAG = "slimefun.relics_spawner_mob";
+    private static final Logger LOGGER = LoggerFactory.getLogger("slimefun/relics");
+
+    private static final Set<GlobalPos> PLACER_PLACED = new HashSet<>();
+    private static final Set<GlobalPos> PLACED_BREAKS = new HashSet<>();
+
+    private static Map<String, Settings> settings;
+
+    private record Settings(double dropChance, int rewardAmount, List<String> materials,
+            List<String> mobs, List<String> rewards) {}
     /** Vanilla barter admire time is 119 ticks (PiglinAi.BARTER_ADMIRE_DURATION approximation). */
     private static final int BARTER_TICKS = 119;
 
@@ -140,8 +171,11 @@ public final class RelicDrops implements SlimefunAddon {
 
     @Override
     public void onSlimefunRegister(SlimefunAddonRegistry registry) {
+        PlayerBlockBreakEvents.BEFORE.register(RelicDrops::beforeBreak);
         PlayerBlockBreakEvents.AFTER.register(RelicDrops::afterBreak);
         ServerLivingEntityEvents.AFTER_DEATH.register(RelicDrops::onDeath);
+        ServerLivingEntityEvents.AFTER_DAMAGE.register(RelicDrops::onDamage);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> reloadSettings());
         UseEntityCallback.EVENT.register(RelicDrops::onUseEntity);
         ServerTickEvents.END_SERVER_TICK.register(RelicDrops::tickTrades);
     }
@@ -150,55 +184,129 @@ public final class RelicDrops implements SlimefunAddon {
         return id != null && RELICS.containsKey(id);
     }
 
-    // ---------- seed-deterministic per-relic tables ----------
+    // ---------- per-relic settings (upstream relic-settings.yml) ----------
+
+    public static Path settingsFile() {
+        return FabricLoader.getInstance().getConfigDir().resolve("slimefun").resolve("relic-settings.json");
+    }
+
+    public static void reloadSettings() {
+        settings = null;
+    }
 
     private static Random seededRandom(ServerLevel level, String relicId, String salt) {
         long seed = level.getServer().overworld().getSeed();
         return new Random(seed ^ relicId.hashCode() ^ salt.hashCode());
     }
 
-    /** Materials (block ids) this relic drops from, upstream-style randomized subset.
-     *  Upstream initDefaultWhereToDrop makes exactly defaultDropSize random ATTEMPTS
-     *  with dedupe — collisions shrink the subset below defaultDropSize. */
-    static List<String> sourceMaterials(ServerLevel level, String relicId) {
-        int size = (int) RELICS.get(relicId)[2];
-        Random r = seededRandom(level, relicId, "materials");
+    /** Upstream initDefault*: defaultDropSize random ATTEMPTS with dedupe, so
+     *  collisions shrink the subset below defaultDropSize. */
+    private static List<String> randomSubset(Random random, String[] pool, int attempts) {
         List<String> out = new ArrayList<>();
-        for (int i = 0; i < size; i++) {
-            String m = BLOCK_SOURCES[r.nextInt(BLOCK_SOURCES.length)];
-            if (!out.contains(m)) {
-                out.add(m);
+        for (int i = 0; i < attempts; i++) {
+            String pick = pool[random.nextInt(pool.length)];
+            if (!out.contains(pick)) {
+                out.add(pick);
             }
         }
         return out;
     }
 
-    static List<String> sourceMobs(ServerLevel level, String relicId) {
-        int size = (int) RELICS.get(relicId)[2];
-        Random r = seededRandom(level, relicId, "mobs");
-        List<String> out = new ArrayList<>();
-        for (int i = 0; i < size; i++) {
-            String m = NETHER_MOBS[r.nextInt(NETHER_MOBS.length)];
-            if (!out.contains(m)) {
-                out.add(m);
+    /** Loads the settings file, writing defaults for any missing entry. */
+    private static Settings settings(ServerLevel level, String relicId) {
+        if (settings == null) {
+            settings = loadSettings(level);
+        }
+        return settings.get(relicId);
+    }
+
+    private static Map<String, Settings> loadSettings(ServerLevel level) {
+        Path file = settingsFile();
+        JsonObject root = new JsonObject();
+        boolean writable = true;
+        if (Files.exists(file)) {
+            try {
+                root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            } catch (IOException | RuntimeException e) {
+                LOGGER.warn("Unreadable {}, using default relic settings", file, e);
+                writable = false;
             }
+        }
+        boolean changed = false;
+        Map<String, Settings> loaded = new HashMap<>();
+        for (var relic : RELICS.entrySet()) {
+            String id = relic.getKey();
+            double[] cfg = relic.getValue();
+            int size = (int) cfg[2];
+            JsonObject defaults = new JsonObject();
+            defaults.addProperty("drop-chance", cfg[0]);
+            defaults.addProperty("piglin-reward-amount", (int) cfg[1]);
+            defaults.add("drops-on-mob", jsonArray(
+                    randomSubset(seededRandom(level, id, "mobs"), NETHER_MOBS, size)));
+            defaults.add("drops-on-material", jsonArray(
+                    randomSubset(seededRandom(level, id, "materials"), BLOCK_SOURCES, size)));
+            defaults.add("piglin-barter-rewards", jsonArray(randomSubset(
+                    seededRandom(level, id, "rewards"), BARTER_REWARDS[(int) cfg[3]], size)));
+
+            if (!root.has(id)) {
+                root.add(id, new JsonObject());
+                changed = true;
+            }
+            JsonObject section = root.get(id).isJsonObject() ? root.getAsJsonObject(id) : defaults;
+            for (var entry : defaults.entrySet()) {
+                if (!section.has(entry.getKey())) {
+                    section.add(entry.getKey(), entry.getValue());
+                    changed = true;
+                }
+            }
+            try {
+                loaded.put(id, parseSettings(section));
+            } catch (RuntimeException e) {
+                LOGGER.warn("Invalid settings for {} in {}, using defaults", id, file, e);
+                loaded.put(id, parseSettings(defaults));
+            }
+        }
+        if (changed && writable) {
+            try {
+                Files.createDirectories(file.getParent());
+                Files.writeString(file, new GsonBuilder().setPrettyPrinting().create().toJson(root));
+            } catch (IOException e) {
+                LOGGER.warn("Could not write {}", file, e);
+            }
+        }
+        return loaded;
+    }
+
+    private static Settings parseSettings(JsonObject section) {
+        return new Settings(
+                section.get("drop-chance").getAsDouble(),
+                section.get("piglin-reward-amount").getAsInt(),
+                strings(section, "drops-on-material", String::toLowerCase),
+                strings(section, "drops-on-mob", String::toLowerCase),
+                strings(section, "piglin-barter-rewards", String::toUpperCase).stream()
+                        .filter(id -> {
+                            boolean known = !rewardStack(id, 1).isEmpty();
+                            if (!known) {
+                                LOGGER.warn("Unknown piglin barter reward '{}'", id);
+                            }
+                            return known;
+                        })
+                        .toList());
+    }
+
+    private static List<String> strings(JsonObject section, String key,
+            java.util.function.BiFunction<String, Locale, String> normalize) {
+        List<String> out = new ArrayList<>();
+        for (JsonElement element : section.getAsJsonArray(key)) {
+            out.add(normalize.apply(element.getAsString(), Locale.ROOT));
         }
         return out;
     }
 
-    static List<String> rewardList(ServerLevel level, String relicId) {
-        double[] cfg = RELICS.get(relicId);
-        int size = (int) cfg[2];
-        int tier = (int) cfg[3];
-        Random r = seededRandom(level, relicId, "rewards");
-        List<String> out = new ArrayList<>();
-        for (int i = 0; i < size; i++) {
-            String rw = BARTER_REWARDS[tier][r.nextInt(BARTER_REWARDS[tier].length)];
-            if (!out.contains(rw)) {
-                out.add(rw);
-            }
-        }
-        return out;
+    private static JsonArray jsonArray(List<String> values) {
+        JsonArray array = new JsonArray();
+        values.forEach(array::add);
+        return array;
     }
 
     // ---------- relic stack creation with visible condition ----------
@@ -237,17 +345,39 @@ public final class RelicDrops implements SlimefunAddon {
 
     // ---------- mining drops ----------
 
-    private static void afterBreak(
-            net.minecraft.world.level.Level level, Player player, BlockPos pos,
-            net.minecraft.world.level.block.state.BlockState state,
-            net.minecraft.world.level.block.entity.BlockEntity blockEntity) {
-        if (!(level instanceof ServerLevel serverLevel)
-                || level.dimension() != Level.NETHER
-                || !Addons.isEnabled("relicsofcthonia")) {
+    /** Block placers bypass BlockItem.place (upstream BlockPlacerPlaceEvent). */
+    public static void markPlacerPlaced(Level level, BlockPos pos) {
+        PLACER_PLACED.add(GlobalPos.of(level.dimension(), pos.immutable()));
+    }
+
+    // the placed marker is read before the break, while nothing has cleared it yet
+    private static boolean beforeBreak(Level level, Player player, BlockPos pos,
+            BlockState state, BlockEntity blockEntity) {
+        if (level instanceof ServerLevel) {
+            GlobalPos key = GlobalPos.of(level.dimension(), pos.immutable());
+            if (TinkerPlacedBlocks.isPlaced(level, pos) || PLACER_PLACED.contains(key)) {
+                PLACED_BREAKS.add(key);
+            } else {
+                PLACED_BREAKS.remove(key);
+            }
+        }
+        return true;
+    }
+
+    private static void afterBreak(Level level, Player player, BlockPos pos,
+            BlockState state, BlockEntity blockEntity) {
+        if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        if (com.slimefun.fabric.TinkerPlacedBlocks.isPlaced(level, pos)) {
-            return; // player-placed: no relics, upstream anti-farm (shared placement tracking)
+        GlobalPos key = GlobalPos.of(level.dimension(), pos.immutable());
+        boolean placed = PLACED_BREAKS.remove(key);
+        PLACER_PLACED.remove(key);
+        if (placed) {
+            TinkerPlacedBlocks.unmark(level, pos);
+            return; // player-placed: no relics, upstream anti-farm
+        }
+        if (level.dimension() != Level.NETHER || !Addons.isEnabled("relicsofcthonia")) {
+            return;
         }
         rollMiningDrop(serverLevel, pos, state.getBlock());
     }
@@ -259,10 +389,11 @@ public final class RelicDrops implements SlimefunAddon {
         int dropped = 0;
         List<String> relicIds = shuffledRelicIds(serverLevel);
         for (String relicId : relicIds) {
-            if (!sourceMaterials(serverLevel, relicId).contains(blockId)) {
+            Settings cfg = settings(serverLevel, relicId);
+            if (!cfg.materials().contains(blockId)) {
                 continue;
             }
-            double chance = RELICS.get(relicId)[0] / 100.0;
+            double chance = cfg.dropChance() / 100.0;
             if (serverLevel.getRandom().nextDouble() < chance) {
                 ItemStack drop = randomRelic(relicId, serverLevel.getRandom());
                 if (!drop.isEmpty()) {
@@ -278,15 +409,23 @@ public final class RelicDrops implements SlimefunAddon {
 
     // ---------- mob drops ----------
 
-    private static void onDeath(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
+    private static void onDeath(LivingEntity entity, DamageSource source) {
         if (!(entity.level() instanceof ServerLevel serverLevel)
                 || entity instanceof Player
                 || serverLevel.dimension() != Level.NETHER
                 || !(entity.getKillCredit() instanceof Player)
+                || entity.entityTags().contains(SPAWNER_MOB_TAG)
                 || !Addons.isEnabled("relicsofcthonia")) {
             return;
         }
         rollMobDrop(serverLevel, entity);
+    }
+
+    /** Upstream MobListener#onMobSpawn: nether spawner mobs never drop relics. */
+    public static void markSpawnerMob(Entity entity) {
+        if (entity.level().dimension() == Level.NETHER) {
+            entity.getSelfAndPassengers().forEach(e -> e.addTag(SPAWNER_MOB_TAG));
+        }
     }
 
     /** Core mob-drop roll minus the dimension gate (test-visible). */
@@ -294,10 +433,11 @@ public final class RelicDrops implements SlimefunAddon {
         String mobId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath();
         int dropped = 0;
         for (String relicId : shuffledRelicIds(serverLevel)) {
-            if (!sourceMobs(serverLevel, relicId).contains(mobId)) {
+            Settings cfg = settings(serverLevel, relicId);
+            if (!cfg.mobs().contains(mobId)) {
                 continue;
             }
-            double chance = RELICS.get(relicId)[0] / 100.0;
+            double chance = cfg.dropChance() / 100.0;
             if (serverLevel.getRandom().nextDouble() < chance) {
                 ItemStack drop = randomRelic(relicId, serverLevel.getRandom());
                 if (!drop.isEmpty()) {
@@ -330,21 +470,36 @@ public final class RelicDrops implements SlimefunAddon {
                 || !Addons.isEnabled("relicsofcthonia")) {
             return InteractionResult.PASS;
         }
+        // upstream cancels every interaction with a piglin that is trading a relic
+        if (PENDING_TRADES.containsKey(piglin.getUUID())) {
+            return InteractionResult.FAIL;
+        }
         ItemStack held = player.getItemInHand(hand);
         String relicId = SlimefunItems.idOf(held);
-        if (!isRelic(relicId) || PENDING_TRADES.containsKey(piglin.getUUID())) {
+        // vanilla PiglinAi#canAdmire: not while admiring or after being hurt
+        if (!isRelic(relicId)
+                || piglin.getBrain().hasMemoryValue(MemoryModuleType.ADMIRING_ITEM)
+                || piglin.getBrain().hasMemoryValue(MemoryModuleType.ADMIRING_DISABLED)) {
             return InteractionResult.PASS;
         }
         startTrade(serverLevel, piglin, held, relicId);
         return InteractionResult.CONSUME;
     }
 
+    /** Upstream PiglinMainListener#onDamage: being hit by an entity cancels the trade and,
+     *  as with a vanilla barter, the relic is not returned. */
+    private static void onDamage(LivingEntity entity, DamageSource source,
+            float baseDamage, float damageTaken, boolean blocked) {
+        if (source.getEntity() != null || source.getDirectEntity() != null) {
+            PENDING_TRADES.remove(entity.getUUID());
+        }
+    }
+
     /** Barter start minus interact-event plumbing (test-visible). Consumes one relic item. */
     public static void startTrade(ServerLevel serverLevel, Piglin piglin, ItemStack held, String relicId) {
         int condition = conditionOf(held);
-        double[] cfg = RELICS.get(relicId);
-        int amount = (int) cfg[1];
-        List<String> rewards = rewardList(serverLevel, relicId);
+        Settings cfg = settings(serverLevel, relicId);
+        List<String> rewards = cfg.rewards();
         if (rewards.isEmpty()) {
             return;
         }
@@ -352,7 +507,7 @@ public final class RelicDrops implements SlimefunAddon {
         // consume the relic up front (upstream: piglin takes it as barter input)
         held.shrink(1);
         PENDING_TRADES.put(piglin.getUUID(),
-                new PendingTrade(relicId, condition, BARTER_TICKS, rewardId, amount));
+                new PendingTrade(relicId, condition, BARTER_TICKS, rewardId, cfg.rewardAmount()));
         piglin.getNavigation().stop();
     }
 

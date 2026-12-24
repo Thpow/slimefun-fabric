@@ -55,7 +55,10 @@
     "ExoticTreesLeavesMixin",
     "ExoticTreesSaplingMixin",
     "NoteBlockCarrierMixin",
-    "BlockItemPlaceMixin"
+    "BlockItemPlaceMixin",
+    "RelicSpawnerMobMixin",
+    "RelicVoiderPickupMixin",
+    "RelicVoiderScrollMixin"
   ],
   "injectors": {
     "defaultRequire": 1
