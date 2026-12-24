@@ -1107,7 +1107,7 @@ public final class Electric {
         if (MachineSpecials.isCoreTimed(id) && active < 0) {
             return MachineSpecials.tickCoreTimed(storage, level, pos, id, cls, cfg.speed(), state, powered);
         }
-        if (SupremeMobTechCards.isSupremeMachine(id)) {
+        if (SupremeMobTechCards.isSupremeMachine(id) && active < 0) {
             return (powered || !SupremeMobTechCards.requiresPower(id, state))
                     && MachineSpecials.tick(storage, level, pos, id, cfg, state);
         }
@@ -1177,11 +1177,13 @@ public final class Electric {
                 // instead of crafting — pushOutput has no overflow behavior, so
                 // producing here voided every output that didn't fit (ore-grinder
                 // eating lead ore while full of other dusts)
-                if (!canFitOutputs(state, results)) {
+                var mobTechKind = SupremeMobTechMenu.kindOf(id);
+                int outputSlots = mobTechKind == null ? 6 : SupremeMobTechMenu.outputCount(mobTechKind);
+                if (!canFitOutputs(state, results, outputSlots)) {
                     return true; // stay active at full progress; re-checked next tick
                 }
                 for (ItemStack res : results) {
-                    pushOutput(state, res);
+                    pushOutput(state, res, outputSlots);
                 }
                 state.putInt("progress", 0);
                 state.putInt("active", -1);
@@ -1283,10 +1285,10 @@ public final class Electric {
     }
 
     /** Simulates merging every stack into the output slots; true only if all fit. */
-    private static boolean canFitOutputs(CompoundTag state, List<ItemStack> stacks) {
+    private static boolean canFitOutputs(CompoundTag state, List<ItemStack> stacks, int outputSlots) {
         ListTag out = state.getListOrEmpty("out");
-        ItemStack[] slots = new ItemStack[6];
-        for (int i = 0; i < 6; i++) {
+        ItemStack[] slots = new ItemStack[outputSlots];
+        for (int i = 0; i < slots.length; i++) {
             slots[i] = i < out.size() ? decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
             if (!slots[i].isEmpty()) {
                 slots[i] = slots[i].copy();
@@ -1294,7 +1296,7 @@ public final class Electric {
         }
         for (ItemStack stack : stacks) {
             int remaining = stack.getCount();
-            for (int i = 0; i < 6 && remaining > 0; i++) {
+            for (int i = 0; i < slots.length && remaining > 0; i++) {
                 if (!slots[i].isEmpty() && ItemStack.isSameItemSameComponents(slots[i], stack)
                         && slots[i].getCount() < stack.getMaxStackSize()) {
                     int take = Math.min(remaining, stack.getMaxStackSize() - slots[i].getCount());
@@ -1302,7 +1304,7 @@ public final class Electric {
                     remaining -= take;
                 }
             }
-            for (int i = 0; i < 6 && remaining > 0; i++) {
+            for (int i = 0; i < slots.length && remaining > 0; i++) {
                 if (slots[i].isEmpty()) {
                     slots[i] = stack.copyWithCount(remaining);
                     remaining = 0;
@@ -1316,8 +1318,12 @@ public final class Electric {
     }
 
     private static void pushOutput(CompoundTag state, ItemStack stack) {
+        pushOutput(state, stack, 6);
+    }
+
+    private static void pushOutput(CompoundTag state, ItemStack stack, int outputSlots) {
         ListTag out = state.getListOrEmpty("out");
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < outputSlots; i++) {
             ItemStack cur = i < out.size() ? decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
             if (cur.isEmpty()) {
                 writeSlot(out, i, stack);

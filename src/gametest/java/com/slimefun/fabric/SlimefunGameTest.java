@@ -10170,6 +10170,48 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void supremeMachinesFinishSavedLegacyJobs(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var origin = new BlockPos(2, 2, 2);
+        for (String id : List.of(SupremeMobTechCards.TECH_GENERATOR, SupremeMobTechCards.TECH_ROBOTIC_I)) {
+            var pos = helper.absolutePos(origin);
+            String key = coreauditPlace(helper, pos, id);
+            coreauditPlace(helper, pos.below(), "ENERGY_REGULATOR");
+            var state = storage.machineState(key);
+            var oldRecipe = Electric.recipesFor(id).getFirst();
+            state.putInt("active", 0);
+            state.putInt("progress", oldRecipe.seconds() * 2 - 1);
+            Electric.tick(level.getServer());
+            helper.assertTrue(state.getIntOr("active", -1) == 0 && SupremeMobTechCards.output(state, 0).isEmpty(),
+                    "a saved recipe waits for power without looking for already-consumed inputs");
+            storage.setCharge(key, Electric.machine(id).energy());
+            Electric.tick(level.getServer());
+            helper.assertTrue(state.getIntOr("active", 0) == -1
+                            && ItemStack.isSameItemSameComponents(
+                                    SupremeMobTechCards.output(state, 0), oldRecipe.out().getFirst().stack()),
+                    "the saved recipe completes through the original recipe table");
+            origin = origin.east();
+        }
+        var pos = helper.absolutePos(origin);
+        String id = SupremeMobTechCards.COLLECTOR_I;
+        String key = coreauditPlace(helper, pos, id);
+        coreauditPlace(helper, pos.below(), "ENERGY_REGULATOR");
+        var state = storage.machineState(key);
+        var bee = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.BEE, origin.above());
+        state.putString("mt_producing", "SUPREME_SIMPLE_BEE");
+        state.putInt("progress", 29);
+        Electric.tick(level.getServer());
+        helper.assertTrue(!bee.isRemoved(), "a saved capture must wait for power");
+        storage.setCharge(key, Electric.machine(id).energy());
+        Electric.tick(level.getServer());
+        helper.assertTrue(bee.isRemoved() && !state.contains("mt_producing")
+                        && "SUPREME_SIMPLE_BEE".equals(SlimefunItems.idOf(SupremeMobTechCards.output(state, 0))),
+                "the saved collector job finishes with one capture without asking for a second capsule");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void supremeMenuRecoversLegacySecondInput(GameTestHelper helper) {
         var level = helper.getLevel();
         var storage = SlimefunStorage.get(level.getServer());

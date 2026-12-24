@@ -21,8 +21,6 @@ import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Item;
@@ -260,7 +258,8 @@ public final class SupremeMobTechCards implements ModInitializer {
 
     public static boolean requiresPower(String id, CompoundTag state) {
         return switch (SupremeMobTechMenu.kindOf(id)) {
-            case MOB_COLLECTOR -> !state.getStringOr("supreme_collect_type", "").isEmpty();
+            case MOB_COLLECTOR -> !state.getStringOr("supreme_collect_type", "").isEmpty()
+                    || !state.getStringOr("mt_producing", "").isEmpty();
             case TECH_ROBOTIC -> !state.getCompoundOrEmpty("supreme_robotic_output").isEmpty()
                     && state.getIntOr("supreme_robotic_progress", 120) > 0;
             case TECH_GENERATOR -> {
@@ -276,6 +275,10 @@ public final class SupremeMobTechCards implements ModInitializer {
 
     /** GenericMachine takes a second capsule on its first powered tick. */
     public static boolean tickCollector(ServerLevel level, String pos, String id, CompoundTag state) {
+        String legacyOutput = state.getStringOr("mt_producing", "");
+        if (!legacyOutput.isEmpty()) {
+            return finishLegacyCollector(level, pos, id, state, legacyOutput);
+        }
         String active = state.getStringOr("supreme_collect_type", "");
         if (active.isEmpty()) {
             ItemStack capsule = input(state, 0);
@@ -286,13 +289,11 @@ public final class SupremeMobTechCards implements ModInitializer {
             int range = collectorRange(id);
             AABB scan = new AABB(center.getX() - range, center.getY() - range, center.getZ() - range,
                     center.getX() + range, center.getY() + range, center.getZ() + range);
-            for (var type : List.of(EntityTypes.BEE, EntityTypes.IRON_GOLEM, EntityTypes.ZOMBIE)) {
-                String outputId = type == EntityTypes.BEE ? "SUPREME_SIMPLE_BEE"
-                        : type == EntityTypes.IRON_GOLEM ? "SUPREME_SIMPLE_GOLEM" : "SUPREME_SIMPLE_ZOMBIE";
+            for (String outputId : List.of("SUPREME_SIMPLE_BEE", "SUPREME_SIMPLE_GOLEM", "SUPREME_SIMPLE_ZOMBIE")) {
                 if (!canPushOutput(state, collectorOutput(outputId), 36)) {
                     continue;
                 }
-                var mobs = level.getEntitiesOfClass(LivingEntity.class, scan, mob -> matchesCollector(type, mob));
+                var mobs = level.getEntitiesOfClass(LivingEntity.class, scan, mob -> matchesCollector(outputId, mob));
                 if (mobs.isEmpty()) {
                     continue;
                 }
@@ -337,9 +338,35 @@ public final class SupremeMobTechCards implements ModInitializer {
         return COLLECTOR_III.equals(id) ? 9 : COLLECTOR_II.equals(id) ? 6 : 3;
     }
 
-    private static boolean matchesCollector(EntityType<?> type, LivingEntity mob) {
-        return type == EntityTypes.BEE ? mob instanceof Bee
-                : type == EntityTypes.IRON_GOLEM ? mob instanceof IronGolem : mob instanceof Zombie;
+    private static boolean matchesCollector(String outputId, LivingEntity mob) {
+        return switch (outputId) {
+            case "SUPREME_SIMPLE_BEE" -> mob instanceof Bee;
+            case "SUPREME_SIMPLE_GOLEM" -> mob instanceof IronGolem;
+            case "SUPREME_SIMPLE_ZOMBIE" -> mob instanceof Zombie;
+            default -> false;
+        };
+    }
+
+    private static boolean finishLegacyCollector(ServerLevel level, String pos, String id, CompoundTag state,
+            String outputId) {
+        int progress = state.getIntOr("progress", 0) + 1;
+        if (progress < 30) {
+            state.putInt("progress", progress);
+            return true;
+        }
+        var scan = new AABB(Electric.blockPos(pos)).inflate(collectorRange(id));
+        var mobs = level.getEntitiesOfClass(LivingEntity.class, scan, mob -> matchesCollector(outputId, mob));
+        if (!mobs.isEmpty()) {
+            ItemStack output = collectorOutput(outputId);
+            if (!canPushOutput(state, output, 36)) {
+                return true;
+            }
+            mobs.getFirst().discard();
+            pushOutput(state, output, 36);
+        }
+        state.remove("mt_producing");
+        state.putInt("progress", 0);
+        return true;
     }
 
     private static ItemStack collectorOutput(String id) {
