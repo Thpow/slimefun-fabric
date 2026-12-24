@@ -6696,6 +6696,25 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 30)
+    public void claytechCoffeeStillFeedsFromDynaTechPicnicBasket(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var basket = SlimefunItems.stack("DYNATECH_PICNIC_BASKET");
+        var contents = com.slimefun.fabric.item.Backpacks.storage(player, basket);
+        contents.setItem(0, SlimefunItems.stack("CT_CLAY_COFFEE"));
+        com.slimefun.fabric.item.Backpacks.saveBackpack(player, basket, contents);
+        player.getInventory().setItem(0, basket);
+        player.getFoodData().setFoodLevel(10);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(player.getFoodData().getFoodLevel() == 11,
+                    "the picnic basket must still use coffee's food properties");
+            helper.assertTrue(com.slimefun.fabric.item.Backpacks.storage(player, basket).getItem(0).isEmpty(),
+                    "the picnic basket must consume the coffee");
+        });
+    }
+
     @GameTest
     public void claytechEmptySuitCanBreatheWithChargedOxygenSealer(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
