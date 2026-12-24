@@ -5741,6 +5741,29 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosiveToolPreservesLastUseForOrigin(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.SURVIVAL);
+        var tool = player.getMainHandItem();
+        tool.setDamageValue(tool.getMaxDamage() - 2);
+        var origin = new BlockPos(3, 4, 3);
+        var first = origin.west(2);
+        var later = origin.east(2);
+        for (var pos : List.of(origin, first, later)) {
+            helper.setBlock(pos, Blocks.IRON_ORE);
+        }
+        player.setYRot(0);
+        player.setXRot(0);
+        helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "explosive origin should break");
+        helper.assertBlockPresent(Blocks.AIR, first);
+        helper.assertBlockPresent(Blocks.IRON_ORE, later);
+        helper.assertItemEntityPresent(Items.RAW_IRON, first, 1);
+        helper.assertItemEntityPresent(Items.RAW_IRON, origin, 1);
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "vanilla must consume the last use on the origin");
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
     public void fluffyAreaToolsExplosiveVerticalPitch(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.SURVIVAL);
