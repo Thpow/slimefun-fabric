@@ -55,7 +55,9 @@
     "ExoticTreesLeavesMixin",
     "ExoticTreesSaplingMixin",
     "NoteBlockCarrierMixin",
-    "BlockItemPlaceMixin"
+    "BlockItemPlaceMixin",
+    "HotbarPetArmorSlotMixin",
+    "HotbarPetArrowMixin"
   ],
   "injectors": {
     "defaultRequire": 1

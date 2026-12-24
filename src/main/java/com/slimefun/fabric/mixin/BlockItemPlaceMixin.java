@@ -1,5 +1,6 @@
 package com.slimefun.fabric.mixin;
 
+import com.slimefun.fabric.HotbarPetMechanics;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import net.minecraft.world.item.BlockItem;
@@ -22,6 +23,19 @@ public abstract class BlockItemPlaceMixin {
     // placing the final item of a stack zeroes its count before place() returns,
     // which makes the stack "empty" and unreadable — snapshot identity at HEAD.
     private static final ThreadLocal<net.minecraft.world.item.ItemStack> SNAPSHOT = new ThreadLocal<>();
+
+    // upstream HotbarPets GeneralListener: pet heads cannot be placed
+    @Inject(method = "place", at = @At("HEAD"), cancellable = true)
+    private void slimefun$keepPets(BlockPlaceContext context,
+            CallbackInfoReturnable<InteractionResult> cir) {
+        if (HotbarPetMechanics.isPet(context.getItemInHand())) {
+            if (context.getPlayer() != null) {
+                // the client predicted the placement and consumed the head
+                context.getPlayer().containerMenu.sendAllDataToRemote();
+            }
+            cir.setReturnValue(InteractionResult.FAIL);
+        }
+    }
 
     @Inject(method = "place", at = @At("HEAD"))
     private void slimefun$snapshot(BlockPlaceContext context,

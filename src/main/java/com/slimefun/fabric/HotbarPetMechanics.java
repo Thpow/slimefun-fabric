@@ -7,17 +7,24 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.cow.CowSoundVariants;
+import net.minecraft.world.entity.animal.pig.PigSoundVariants;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -48,6 +55,7 @@ public final class HotbarPetMechanics implements ModInitializer {
     private static final Map<UUID, Boolean> MEAL_STARTED = new HashMap<>();
     private static final Map<UUID, Long> FOOD_WARNING_TICKS = new HashMap<>();
     private static final String ID_KEY = "slimefun_id";
+    public static final String PROJECTILE_TAG = "sf_hotbarpets_projectile";
 
     @Override
     public void onInitialize() {
@@ -66,7 +74,17 @@ public final class HotbarPetMechanics implements ModInitializer {
                 return InteractionResult.FAIL;
             }
             applyAction(serverPlayer, level, behavior);
+            playPetSound(serverPlayer, id);
             return InteractionResult.CONSUME;
+        });
+        // A block click places the head without ever reaching the item callback.
+        // PASS keeps the clicked block usable; BlockItemPlaceMixin stops the placement.
+        // Without build rights the client sends the item use itself.
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (!level.isClientSide() && player.mayBuild() && isPet(player.getItemInHand(hand))) {
+                UseItemCallback.EVENT.invoker().interact(player, level, hand);
+            }
+            return InteractionResult.PASS;
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             // throttled: pet inventory scans per player per tick were a measurable
@@ -197,6 +215,7 @@ public final class HotbarPetMechanics implements ModInitializer {
                     var foodData = player.getFoodData();
                     foodData.setSaturation(foodData.getSaturationLevel() + 8.0F);
                     player.removeEffect(MobEffects.POISON);
+                    playPetSound(player, "HOTBAR_PET_PIG");
                 }
             } else {
                 player.removeEffect(MobEffects.HUNGER);
@@ -268,11 +287,14 @@ public final class HotbarPetMechanics implements ModInitializer {
                         : createProjectile(player, arrowType, 2.5);
                 if (arrowEntity instanceof Arrow arrow) {
                     arrow.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 10, 0));
+                    arrow.addTag(PROJECTILE_TAG);
                 }
             }
-            case "explode" -> level.explode(
-                    player, player.getX(), player.getY(), player.getZ(), 4.0F,
-                    Level.ExplosionInteraction.MOB);
+            case "explode" -> {
+                PrimedTnt tnt = new PrimedTnt(level, player.getX(), player.getY(), player.getZ(), null);
+                tnt.setFuse(0);
+                level.addFreshEntity(tnt);
+            }
             case "sleep" -> {
                 ServerLevel serverLevel = (ServerLevel) player.level();
                 var clockKey = net.minecraft.world.clock.WorldClocks.OVERWORLD;
@@ -334,6 +356,42 @@ public final class HotbarPetMechanics implements ModInitializer {
         return entity;
     }
 
+    public static boolean isPet(ItemStack stack) {
+        String id = SlimefunItems.idOf(stack);
+        return id != null && id.startsWith("HOTBAR_PET_");
+    }
+
+    static void playPetSound(net.minecraft.world.entity.player.Player player, String petId) {
+        SoundEvent sound = switch (petId) {
+            case "HOTBAR_PET_COW", "HOTBAR_PET_PURPLICIOUS_COW", "HOTBAR_PET_MOOSHROOM",
+                    "HOTBAR_PET_GOLDEN_COW" -> SoundEvents.COW_SOUNDS
+                    .get(CowSoundVariants.SoundSet.CLASSIC).ambientSound().value();
+            case "HOTBAR_PET_PIG" -> SoundEvents.PIG_SOUNDS
+                    .get(PigSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound().value();
+            case "HOTBAR_PET_CHICKEN" -> SoundEvents.CHICKEN_EGG;
+            case "HOTBAR_PET_FISH" -> SoundEvents.WATER_AMBIENT;
+            case "HOTBAR_PET_CREEPER" -> SoundEvents.CREEPER_PRIMED;
+            case "HOTBAR_PET_ENDER_CHEST" -> SoundEvents.ENDERMAN_TELEPORT;
+            case "HOTBAR_PET_ENDER_MAN" -> SoundEvents.ENDERMAN_AMBIENT;
+            case "HOTBAR_PET_DRAGON" -> SoundEvents.ENDER_DRAGON_AMBIENT;
+            case "HOTBAR_PET_IRON_GOLEM" -> SoundEvents.IRON_GOLEM_STEP;
+            case "HOTBAR_PET_PHANTOM" -> SoundEvents.PHANTOM_AMBIENT;
+            case "HOTBAR_PET_SHULKER" -> SoundEvents.SHULKER_AMBIENT;
+            case "HOTBAR_PET_SPIDER" -> SoundEvents.SPIDER_AMBIENT;
+            case "HOTBAR_PET_PATRIOT" -> SoundEvents.ZOMBIE_CONVERTED_TO_DROWNED;
+            case "HOTBAR_PET_WORKBENCH" -> SoundEvents.WOODEN_BUTTON_CLICK_ON;
+            case "HOTBAR_PET_MRCOOKIESLIME", "HOTBAR_PET_SLIME" -> SoundEvents.SLIME_BLOCK_STEP;
+            case "HOTBAR_PET_MAGMA_CUBE" -> SoundEvents.MAGMA_CUBE_JUMP;
+            case "HOTBAR_PET_WITHER" -> SoundEvents.WITHER_AMBIENT;
+            case "HOTBAR_PET_BLAZE" -> SoundEvents.BLAZE_AMBIENT;
+            default -> null;
+        };
+        if (sound != null) {
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound,
+                    SoundSource.PLAYERS, "HOTBAR_PET_GOLDEN_COW".equals(petId) ? 0.8F : 1.0F, 2.0F);
+        }
+    }
+
     private static boolean allowDamage(LivingEntity entity, DamageSource source) {
         if (!(entity instanceof ServerPlayer player)) {
             return true;
@@ -362,6 +420,12 @@ public final class HotbarPetMechanics implements ModInitializer {
             if (player.getRandom().nextFloat() < behavior.consumeChance()) {
                 consumeFood(player, behavior.food());
             }
+            if ("wither".equals(cause)) {
+                player.removeEffect(MobEffects.WITHER);
+            } else if ("fire".equals(cause)) {
+                player.clearFire();
+            }
+            playPetSound(player, pet.getKey());
             return false;
         }
         return true;

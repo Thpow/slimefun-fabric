@@ -728,6 +728,7 @@ public final class Mechanics {
                 return false;
             }
         }
+        HotbarPetMechanics.playPetSound(player, id);
         return true;
     }
 
@@ -748,6 +749,7 @@ public final class Mechanics {
             if (!player.getInventory().add(out)) {
                 player.drop(out, false, net.minecraft.util.Prediction.SERVER_ONLY);
             }
+            HotbarPetMechanics.playPetSound(player, id);
         }
     }
 

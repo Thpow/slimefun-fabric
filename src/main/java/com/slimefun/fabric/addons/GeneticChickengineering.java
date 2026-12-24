@@ -24,7 +24,9 @@ import java.util.Set;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
@@ -42,6 +44,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 
@@ -61,6 +64,8 @@ import net.minecraft.world.phys.EntityHitResult;
 public final class GeneticChickengineering implements SlimefunAddon {
 
     private static final String CHICKEN_NET = "GCE_CHICKEN_NET";
+    private static final String WATER_EGG = "GCE_WATER_EGG";
+    private static final String LAVA_EGG = "GCE_LAVA_EGG";
     private static final String SEQUENCER = "GCE_GENETIC_SEQUENCER";
     private static final String PRIVATE_COOP = "GCE_PRIVATE_COOP";
     private static final String EXCITATION_CHAMBER = "GCE_EXCITATION_CHAMBER";
@@ -94,6 +99,11 @@ public final class GeneticChickengineering implements SlimefunAddon {
         loadProducts();
         UseEntityCallback.EVENT.register(GeneticChickengineering::captureChicken);
         UseBlockCallback.EVENT.register(GeneticChickengineering::useOnBlock);
+        // Upstream ResourceEgg cancels every right-click; the spawn egg base
+        // would otherwise spawn its mob when used on a fluid.
+        UseItemCallback.EVENT.register((player, level, hand) ->
+                !level.isClientSide() && isResourceEgg(SlimefunItems.idOf(player.getItemInHand(hand)))
+                        ? InteractionResult.FAIL : InteractionResult.PASS);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % Electric.TICK_INTERVAL == 0) {
                 tickMachines(server);
@@ -179,7 +189,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
             return Addons.isEnabled("geneticchickengineering")
                     ? InteractionResult.FAIL : InteractionResult.FAIL;
         }
-        if (!PocketChickens.ITEM_ID.equals(heldId)) {
+        if (!isResourceEgg(heldId) && !PocketChickens.ITEM_ID.equals(heldId)) {
             return InteractionResult.PASS;
         }
         if (!Addons.isEnabled("geneticchickengineering")
@@ -189,9 +199,39 @@ public final class GeneticChickengineering implements SlimefunAddon {
         }
 
         BlockPos spawnPos = hit.getBlockPos().relative(hit.getDirection());
+        if (isResourceEgg(heldId)) {
+            return useResourceEgg((ServerPlayer) player, serverLevel, spawnPos, hit, held,
+                    WATER_EGG.equals(heldId));
+        }
         Chicken chicken = PocketChickens.spawn(serverLevel, held, spawnPos);
         if (chicken == null || !serverLevel.addFreshEntity(chicken)) {
             return InteractionResult.FAIL;
+        }
+        if (!player.isCreative()) {
+            held.shrink(1);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    private static boolean isResourceEgg(String id) {
+        return WATER_EGG.equals(id) || LAVA_EGG.equals(id);
+    }
+
+    /** Upstream ResourceEgg: place the fluid against the clicked face, or let
+     *  water evaporate in the Nether (default allow-nether-water: false). */
+    private static InteractionResult useResourceEgg(ServerPlayer player, ServerLevel level,
+            BlockPos pos, BlockHitResult hit, ItemStack held, boolean water) {
+        if (level.isOutsideBuildHeight(pos) || !level.mayInteract(player, pos)
+                || !player.mayUseItemAt(pos, hit.getDirection(), held)
+                || !level.getBlockState(pos).canBeReplaced()) {
+            return InteractionResult.FAIL;
+        }
+        if (water && level.dimension() == Level.NETHER) {
+            level.sendParticles(ParticleTypes.CLOUD,
+                    pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 5, 0.0, 0.0, 0.0, 0.0);
+            level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.0F);
+        } else {
+            level.setBlockAndUpdate(pos, (water ? Blocks.WATER : Blocks.LAVA).defaultBlockState());
         }
         if (!player.isCreative()) {
             held.shrink(1);
