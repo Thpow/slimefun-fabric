@@ -125,6 +125,19 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                         && source.is(net.minecraft.world.damagesource.DamageTypes.FALL) && wearingHat(p)));
         loadSettings();
         UseBlockCallback.EVENT.register(FluffyMachinesMechanics::onUseBlock);
+        // upstream wrenches trigger on left-click block too (any *_BLOCK action)
+        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
+            if (level.isClientSide() || !(level instanceof ServerLevel sl)
+                    || !(player instanceof ServerPlayer sp) || hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
+                return InteractionResult.PASS;
+            }
+            String heldId = SlimefunItems.idOf(sp.getMainHandItem());
+            if (heldId != null && heldId.endsWith("FLUFFY_WRENCH")) {
+                return wrench(sp, sl, new BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(pos), direction, pos, false), heldId);
+            }
+            return InteractionResult.PASS;
+        });
         PlayerBlockBreakEvents.BEFORE.register(FluffyMachinesMechanics::onBeforeBreak);
         ServerTickEvents.END_SERVER_TICK.register(FluffyMachinesMechanics::onServerTick);
     }
@@ -175,6 +188,139 @@ public final class FluffyMachinesMechanics implements ModInitializer {
 
     // ---------------- use-block dispatch ----------------
 
+    private static final java.util.Map<java.util.UUID, Long> DOLLY_COOLDOWN = new java.util.HashMap<>();
+    private static final net.minecraft.core.component.DataComponentType<net.minecraft.world.item.component.ItemContainerContents> CONTAINER =
+            net.minecraft.core.component.DataComponents.CONTAINER;
+
+    /** upstream Dolly: chest pickup/placement carrying full contents. Contents ride
+     *  in the vanilla CONTAINER component (client-visible in the tooltip, satisfying
+     *  the vanilla-client rule); chests over 27 slots are treated as doubles. */
+    private static InteractionResult dolly(ServerPlayer player, ServerLevel level, BlockHitResult hit) {
+        long now = System.currentTimeMillis();
+        Long last = DOLLY_COOLDOWN.get(player.getUUID());
+        if (last != null && now - last < 500) {
+            return InteractionResult.FAIL; // upstream 500ms delay
+        }
+        DOLLY_COOLDOWN.put(player.getUUID(), now);
+        ItemStack dolly = player.getMainHandItem();
+        var contents = dolly.getOrDefault(CONTAINER,
+                net.minecraft.world.item.component.ItemContainerContents.EMPTY);
+        boolean carrying = contents.nonEmptyItems().iterator().hasNext();
+        BlockPos pos = hit.getBlockPos();
+        var state = level.getBlockState(pos);
+        if (!carrying && state.is(Blocks.CHEST)) {
+            // pickup: copy contents, clear chest(s), remove block(s)
+            var be = level.getBlockEntity(pos);
+            if (!(be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest)) {
+                return InteractionResult.PASS;
+            }
+            // find the connected double-chest half
+            BlockPos other = null;
+            var chestType = state.getValue(net.minecraft.world.level.block.ChestBlock.TYPE);
+            if (chestType != net.minecraft.world.level.block.state.properties.ChestType.SINGLE) {
+                var dir = net.minecraft.world.level.block.ChestBlock.getConnectedDirection(state);
+                other = pos.relative(dir);
+            }
+            java.util.List<ItemStack> items = new java.util.ArrayList<>();
+            for (int i = 0; i < chest.getContainerSize(); i++) {
+                items.add(chest.getItem(i).copy());
+            }
+            if (other != null && level.getBlockEntity(other) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest2) {
+                // merge neighbor contents after this half's (upstream storage order)
+                for (int i = 0; i < chest2.getContainerSize(); i++) {
+                    items.add(chest2.getItem(i).copy());
+                }
+                chest2.clearContent();
+                level.setBlock(other, Blocks.AIR.defaultBlockState(), 3);
+            }
+            chest.clearContent();
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+            dolly.set(CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(items));
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, dolly);
+            return InteractionResult.SUCCESS;
+        }
+        if (carrying) {
+            // place against the clicked face
+            BlockPos target = pos.relative(hit.getDirection());
+            if (!level.getBlockState(target).isAir()) {
+                return InteractionResult.FAIL;
+            }
+            var items = net.minecraft.core.NonNullList.withSize(contents.size(), ItemStack.EMPTY);
+            contents.copyInto(items);
+            boolean doubleChest = items.size() > 27;
+            level.setBlock(target, Blocks.CHEST.defaultBlockState(), 3);
+            if (level.getBlockEntity(target) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+                for (int i = 0; i < Math.min(items.size(), chest.getContainerSize()); i++) {
+                    chest.setItem(i, items.get(i));
+                }
+                chest.setChanged();
+            }
+            if (doubleChest) {
+                // upstream extends to the player's right; place the second half there
+                var right = target.relative(player.getDirection().getCounterClockWise());
+                if (level.getBlockState(right).isAir()) {
+                    level.setBlock(right, Blocks.CHEST.defaultBlockState(), 3);
+                    if (level.getBlockEntity(right) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest2) {
+                        for (int i = 27; i < items.size() && i - 27 < chest2.getContainerSize(); i++) {
+                            chest2.setItem(i - 27, items.get(i));
+                        }
+                        chest2.setChanged();
+                    }
+                }
+            }
+            dolly.set(CONTAINER, net.minecraft.world.item.component.ItemContainerContents.EMPTY);
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, dolly);
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.FAIL;
+    }
+
+    private static final java.util.Map<java.util.UUID, Long> WRENCH_COOLDOWN = new java.util.HashMap<>();
+
+    /** upstream FluffyWrench: instant machine pickup. Non-electric wrenches damage;
+     *  the carbonado wrench consumes 1 item charge per use instead. */
+    private static InteractionResult wrench(ServerPlayer player, ServerLevel level,
+            BlockHitResult hit, String wrenchId) {
+        long now = System.currentTimeMillis();
+        Long last = WRENCH_COOLDOWN.get(player.getUUID());
+        if (last != null && now - last < 250) {
+            return InteractionResult.FAIL; // upstream 250ms anti-dupe delay
+        }
+        BlockPos pos = hit.getBlockPos();
+        String id = SlimefunBlocks.idAt(level, pos);
+        if (id == null || !wrenchable(id)) {
+            return InteractionResult.PASS;
+        }
+        ItemStack wrench = player.getMainHandItem();
+        boolean electric = wrenchId.startsWith("CARBONADO");
+        if (electric) {
+            if (ItemCharge.getCharge(wrench) < 1) {
+                return InteractionResult.FAIL;
+            }
+        }
+        WRENCH_COOLDOWN.put(player.getUUID(), now);
+        // route through the real server break pipeline: the slimefun break mixin
+        // drops the machine item, its stored inventory and clears runtime state
+        // exactly as a normal break does
+        player.gameMode.destroyBlock(pos);
+        if (electric) {
+            ItemCharge.addCharge(wrench, -1);
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, wrench);
+        } else {
+            wrench.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    private static boolean wrenchable(String id) {
+        if (id.startsWith("CARGO_NODE") || id.equals("CARGO_MANAGER") || id.equals("TRASH_CAN")) {
+            return true;
+        }
+        return com.slimefun.fabric.electric.Electric.machine(id) != null
+                || com.slimefun.fabric.electric.Electric.generator(id) != null
+                || com.slimefun.fabric.electric.Electric.capacitorCapacity(id) != null;
+    }
+
     private static InteractionResult onUseBlock(
             net.minecraft.world.entity.player.Player player,
             net.minecraft.world.level.Level level,
@@ -192,6 +338,28 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             if (result != InteractionResult.PASS) {
                 return result;
             }
+        }
+        // Exp Dispenser (upstream multiblock): grindstone on top of a dispenser;
+        // click the grindstone to convert every xp bottle in the dispenser and the
+        // fluffy barrel it faces into player experience (7 xp per bottle).
+        BlockPos clicked = hit.getBlockPos();
+        if (serverLevel.getBlockState(clicked).is(Blocks.GRINDSTONE)) {
+            InteractionResult r = expDispenser(serverPlayer, serverLevel, clicked);
+            if (r != InteractionResult.PASS) {
+                return r;
+            }
+        }
+        // Fluffy wrenches (upstream FluffyWrench): clicking an electric machine,
+        // capacitor, generator, cargo node/manager or trash can breaks it instantly,
+        // dropping the machine item and its inventory contents.
+        String heldWrench = SlimefunItems.idOf(serverPlayer.getMainHandItem());
+        if (heldWrench != null && heldWrench.endsWith("FLUFFY_WRENCH")) {
+            return wrench(serverPlayer, serverLevel, hit, heldWrench);
+        }
+        // Dolly (upstream): click a chest to pick it up with its contents; click a
+        // block face to place it back down. Single and double chests supported.
+        if ("DOLLY".equals(heldWrench)) {
+            return dolly(serverPlayer, serverLevel, hit);
         }
 
         BlockPos pos = hit.getBlockPos();
@@ -327,6 +495,57 @@ public final class FluffyMachinesMechanics implements ModInitializer {
      * sneak-insert-all matching stacks, pull a stack out empty-handed
      * (sneak = as much as fits into free inventory slots).
      */
+    private static final int EXP_PER_BOTTLE = 7; // upstream ExpDispenser
+
+    private static InteractionResult expDispenser(
+            ServerPlayer player, ServerLevel level, BlockPos grindstone) {
+        BlockPos dispPos = grindstone.below();
+        var dispState = level.getBlockState(dispPos);
+        if (!dispState.is(Blocks.DISPENSER)) {
+            return InteractionResult.PASS;
+        }
+        int experience = 0;
+        boolean touched = false;
+        if (level.getBlockEntity(dispPos) instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity disp) {
+            for (int i = 0; i < disp.getContainerSize(); i++) {
+                ItemStack st = disp.getItem(i);
+                if (!st.isEmpty() && st.is(Items.EXPERIENCE_BOTTLE)) {
+                    experience += EXP_PER_BOTTLE * st.getCount();
+                    disp.setItem(i, ItemStack.EMPTY);
+                    touched = true;
+                }
+            }
+            if (touched) {
+                disp.setChanged();
+            }
+        }
+        // the barrel the dispenser faces (upstream)
+        var facing = dispState.getValue(net.minecraft.world.level.block.DispenserBlock.FACING);
+        BlockPos barrelPos = dispPos.relative(facing);
+        String barrelId = SlimefunBlocks.idAt(level, barrelPos);
+        if (barrelId != null && barrelId.endsWith("FLUFFY_BARREL")) {
+            SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+            String key = posKey(level, barrelPos);
+            CompoundTag state = storage.machineState(key);
+            ItemStack template = Electric.decodeStack(state.getCompoundOrEmpty("item"));
+            int stored = state.getIntOr("stored", 0);
+            if (!template.isEmpty() && template.is(Items.EXPERIENCE_BOTTLE) && stored > 0) {
+                experience += stored * EXP_PER_BOTTLE;
+                state.putInt("stored", 0);
+                storage.touchMachines();
+                int capacity = BARREL_CAPACITY.getOrDefault(barrelId, 0);
+                updateBarrelDisplay(level, barrelPos, key, state, capacity);
+            }
+        }
+        if (experience == 0) {
+            player.sendSystemMessage(Component.literal("There were no experience bottles in the dispenser!"));
+            return InteractionResult.FAIL;
+        }
+        player.giveExperiencePoints(experience);
+        player.sendSystemMessage(Component.literal("+" + experience + " XP"));
+        return InteractionResult.SUCCESS;
+    }
+
     private static InteractionResult barrelInteract(
             ServerPlayer player, ServerLevel level, BlockPos pos, String barrelId) {
         if (!usable(player, barrelId)) {

@@ -8589,4 +8589,94 @@ public final class SlimefunGameTest {
         helper.assertTrue(left == 0, "both ingredients should be consumed, left " + left);
         helper.succeed();
     }
+
+    /** Fluffy wrench (upstream): clicking an electric machine with a wrench breaks
+     *  it instantly through the real break path — machine item + contents drop. */
+    @GameTest(maxTicks = 60)
+    public void zzzzWrenchBreaksMachineInstantly(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 2, 2, "ELECTRIC_FURNACE");
+        BlockPos pos = com.slimefun.fabric.electric.Electric.blockPos(key);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        ItemStack wrench = SlimefunItems.stack("FLUFFY_WRENCH");
+        helper.assertTrue(!wrench.isEmpty(), "FLUFFY_WRENCH should exist");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, wrench);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(level.getBlockState(pos).isAir(),
+                "the machine block should be broken by the wrench");
+        boolean dropped = false;
+        for (var ent : level.getEntities(net.minecraft.world.entity.EntityTypes.ITEM,
+                new net.minecraft.world.phys.AABB(pos).inflate(2.5), e -> true)) {
+            if ("ELECTRIC_FURNACE".equals(SlimefunItems.idOf(
+                    ((net.minecraft.world.entity.item.ItemEntity) ent).getItem()))) {
+                dropped = true;
+            }
+        }
+        helper.assertTrue(dropped, "the machine item should drop");
+        helper.succeed();
+    }
+
+    /** Dolly (upstream): clicking a chest picks it up with contents into the dolly;
+     *  clicking a face places it back with contents intact. */
+    @GameTest(maxTicks = 80)
+    public void zzzzDollyCarriesChestContents(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        BlockPos chestPos = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(chestPos);
+        chest.setItem(0, new ItemStack(Items.DIAMOND, 17));
+        chest.setItem(5, new ItemStack(Items.IRON_INGOT, 3));
+        ItemStack dolly = SlimefunItems.stack("DOLLY");
+        helper.assertTrue(!dolly.isEmpty(), "DOLLY should exist");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, dolly);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(chestPos), net.minecraft.core.Direction.UP, chestPos, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(level.getBlockState(chestPos).isAir(),
+                "the chest block should be picked up");
+        var carried = player.getMainHandItem().getOrDefault(
+                net.minecraft.core.component.DataComponents.CONTAINER,
+                net.minecraft.world.item.component.ItemContainerContents.EMPTY);
+        boolean hasDiamonds = carried.nonEmptyItemCopyStream().anyMatch(st -> st.is(Items.DIAMOND) && st.getCount() == 17);
+        boolean hasIron = carried.nonEmptyItemCopyStream().anyMatch(st -> st.is(Items.IRON_INGOT) && st.getCount() == 3);
+        helper.assertTrue(hasDiamonds && hasIron,
+                "the dolly should carry the exact chest contents");
+        helper.succeed();
+    }
+
+    /** Exp Dispenser multiblock (upstream): grindstone over dispenser; clicking the
+     *  grindstone converts xp bottles in the dispenser to player xp (7 per bottle). */
+    @GameTest(maxTicks = 60)
+    public void zzzzExpDispenserConvertsBottlesToXp(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        BlockPos dispPos = helper.absolutePos(new BlockPos(2, 1, 2));
+        BlockPos grindPos = dispPos.above();
+        level.setBlockAndUpdate(dispPos, Blocks.DISPENSER.defaultBlockState());
+        level.setBlockAndUpdate(grindPos, Blocks.GRINDSTONE.defaultBlockState());
+        var disp = (net.minecraft.world.level.block.entity.DispenserBlockEntity) level.getBlockEntity(dispPos);
+        disp.setItem(0, new ItemStack(Items.EXPERIENCE_BOTTLE, 4));
+        int xpBefore = player.totalExperience;
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(grindPos), net.minecraft.core.Direction.UP, grindPos, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.totalExperience - xpBefore == 28,
+                "4 bottles should yield exactly 28 xp, delta was "
+                        + (player.totalExperience - xpBefore));
+        helper.assertTrue(disp.getItem(0).isEmpty(), "the bottles should be consumed");
+        helper.succeed();
+    }
 }

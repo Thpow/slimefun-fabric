@@ -273,8 +273,15 @@ public final class SlimefunBlocks {
      *  can ever be placed on machines, launch pads, rockets, etc. */
     public static boolean bypassesInteraction(net.minecraft.world.entity.player.Player player,
             net.minecraft.world.InteractionHand hand) {
-        return player.isCrouching()
-                && player.getItemInHand(hand).getItem() instanceof BlockItem;
+        if (player.isCrouching()
+                && player.getItemInHand(hand).getItem() instanceof BlockItem) {
+            return true;
+        }
+        // upstream slimefun runs item-use handlers BEFORE block handlers: tools like
+        // the fluffy wrench / dolly own the click even on machines that would
+        // otherwise open their menu
+        String heldId = com.slimefun.fabric.SlimefunItems.idOf(player.getItemInHand(hand));
+        return heldId != null && (heldId.endsWith("FLUFFY_WRENCH") || heldId.endsWith("DOLLY"));
     }
 
     /** Directly record a slimefun block placement (used by mechanics that place
