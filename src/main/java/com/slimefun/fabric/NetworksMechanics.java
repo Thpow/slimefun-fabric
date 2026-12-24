@@ -1,11 +1,15 @@
 package com.slimefun.fabric;
 
+import com.google.gson.JsonParser;
 import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.MachineContainer;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -17,9 +21,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -32,7 +39,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -97,8 +109,10 @@ public final class NetworksMechanics implements ModInitializer {
     public static final int DEFAULT_MAX_NODES = 2_000;
     public static final int MIN_MAX_NODES = 10;
     public static final int MAX_MAX_NODES = 5_000;
-    /** Interactive scans use the house-style 200-block bound. */
-    private static final int SCAN_CAP = 200;
+    private static final int ELECTRIC_SCAN_CAP = 200;
+    private static final String DEBUG_KEY = "network_debugging";
+    private static final String RAKE_USES_KEY = "networks:rake_uses";
+    private static int maxNodes = DEFAULT_MAX_NODES;
     private static final int CELL_SIZE = 54;
     private static final String CELL_STATE_PREFIX = "networks:cell:";
     private static final String NODE_STATE_PREFIX = "networks:node:";
@@ -160,6 +174,12 @@ public final class NetworksMechanics implements ModInitializer {
             "NTW_AUTO_CRAFTER_WITHHOLDING",
             "NTW_QUANTUM_WORKBENCH");
 
+    private static final Map<String, Integer> RAKE_USES = Map.of(
+            "NTW_RAKE_1", 250, "NTW_RAKE_2", 1_000, "NTW_RAKE_3", 9_999);
+    private static final Set<String> RAKE_TARGETS = Set.of(
+            "NTW_BRIDGE", "NTW_MONITOR", "NTW_PUSHER", "NTW_GRABBER", "NTW_IMPORT", "NTW_EXPORT",
+            "NTW_VANILLA_GRABBER", "NTW_VANILLA_PUSHER", TX, RX);
+
     /** sf id of a block being broken, captured in BEFORE for the AFTER handler. */
     private static final Map<UUID, String> BROKEN_NTW = new HashMap<>();
 
@@ -171,6 +191,10 @@ public final class NetworksMechanics implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        maxNodes = loadMaxNodes(FabricLoader.getInstance().getConfigDir().resolve("slimefun/networks.json"));
+        var toolPhase = Identifier.fromNamespaceAndPath("slimefun", "networks_tools");
+        UseBlockCallback.EVENT.addPhaseOrdering(toolPhase, Event.DEFAULT_PHASE);
+        UseBlockCallback.EVENT.register(toolPhase, NetworksMechanics::onToolUse);
         UseBlockCallback.EVENT.register(NetworksMechanics::onUseBlock);
         net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
             InteractionResult r = useRemote(player, level, player.getItemInHand(hand), null);
@@ -198,14 +222,63 @@ public final class NetworksMechanics implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(NetworksMechanics::tick);
     }
 
+    static int loadMaxNodes(Path file) {
+        try {
+            if (Files.notExists(file)) {
+                Files.createDirectories(file.getParent());
+                Files.writeString(file, """
+                        {
+                          "NTW_CONTROLLER": {
+                            "max_nodes": %d
+                          }
+                        }
+                        """.formatted(DEFAULT_MAX_NODES));
+                return DEFAULT_MAX_NODES;
+            }
+            try (var reader = Files.newBufferedReader(file)) {
+                var controller = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("NTW_CONTROLLER");
+                if (controller == null || !controller.has("max_nodes")) return DEFAULT_MAX_NODES;
+                var value = controller.get("max_nodes").getAsJsonPrimitive();
+                if (value.isNumber()) {
+                    int limit = value.getAsBigDecimal().intValueExact();
+                    if (limit >= MIN_MAX_NODES && limit <= MAX_MAX_NODES) return limit;
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            SlimefunMod.LOGGER.warn("Could not read NTW_CONTROLLER.max_nodes in {}; using {}", file, DEFAULT_MAX_NODES, e);
+            return DEFAULT_MAX_NODES;
+        }
+        SlimefunMod.LOGGER.warn("NTW_CONTROLLER.max_nodes in {} must be an integer from {} to {}; using {}",
+                file, MIN_MAX_NODES, MAX_MAX_NODES, DEFAULT_MAX_NODES);
+        return DEFAULT_MAX_NODES;
+    }
+
     // =====================================================================
     // Right-click interactions
     // =====================================================================
 
-    private static InteractionResult onUseBlock(Player player, Level level,
-            net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide()
-                || !(level instanceof ServerLevel serverLevel)
+    private static InteractionResult onToolUse(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        if (!(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel)
+                || !Addons.isEnabled("networks") || player.isSpectator()) {
+            return InteractionResult.PASS;
+        }
+        ItemStack heldTool = player.getItemInHand(hand);
+        String heldToolId = SlimefunItems.idOf(heldTool);
+        if (heldToolId == null) return InteractionResult.PASS;
+        BlockPos pos = hit.getBlockPos();
+        Integer uses = RAKE_USES.get(heldToolId);
+        if (uses != null) {
+            useRake(serverPlayer, serverLevel, pos, SlimefunBlocks.idAt(level, pos), heldTool, uses);
+            return InteractionResult.FAIL;
+        }
+        if ("NTW_DEBUG_STICK".equals(heldToolId)) {
+            return useDebugger(serverPlayer, serverLevel, pos, SlimefunBlocks.idAt(level, pos));
+        }
+        return InteractionResult.PASS;
+    }
+
+    private static InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        if (!(level instanceof ServerLevel serverLevel)
                 || !Addons.isEnabled("networks")) {
             return InteractionResult.PASS;
         }
@@ -238,7 +311,8 @@ public final class NetworksMechanics implements ModInitializer {
                     counts.merge(nodeId, 1, Integer::sum);
                 }
             }
-            player.sendSystemMessage(Component.literal("Network probe — " + scan.nodes().size() + " nodes:"));
+            player.sendSystemMessage(Component.literal("Network probe — " + scan.nodes().size() + " nodes"
+                    + (scan.overburdened() ? " (" + overburdenedStatus() + ")" : "") + ":"));
             counts.entrySet().stream().sorted(java.util.Map.Entry.<String, Integer>comparingByValue().reversed())
                     .forEach(en -> player.sendSystemMessage(Component.literal(
                             "  " + en.getKey() + ": " + en.getValue())));
@@ -343,6 +417,66 @@ public final class NetworksMechanics implements ModInitializer {
         }
     }
 
+    private static void useRake(ServerPlayer player, ServerLevel level, BlockPos pos, String id,
+            ItemStack rake, int maxUses) {
+        if (id == null || !RAKE_TARGETS.contains(id) || !level.mayInteract(player, pos)) return;
+        BlockState before = level.getBlockState(pos);
+        boolean needsSelfDrop = !player.preventsBlockDrops() && !player.hasCorrectToolForDrops(before);
+        if (!player.gameMode.destroyBlock(pos) || level.getBlockState(pos) == before) return;
+        if (needsSelfDrop) {
+            BreakDropCapture.consume(level, pos);
+            BreakDropCapture.consumeState(level, pos);
+            Block.popResource(level, pos, SlimefunItems.stack(id));
+        }
+
+        CompoundTag data = rake.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        int remaining = data.getIntOr(RAKE_USES_KEY, maxUses) - 1;
+        if (remaining <= 0) {
+            rake.shrink(1);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 1f, 1f);
+            return;
+        }
+        ItemStack used = rake.getCount() > 1 ? rake.split(1) : rake;
+        data.putInt(RAKE_USES_KEY, remaining);
+        used.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+        List<Component> lore = new ArrayList<>(used.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+        Component line = Component.literal(remaining + " Uses ").withStyle(ChatFormatting.YELLOW)
+                .append(Component.literal("left").withStyle(ChatFormatting.GRAY));
+        for (int i = 0; i < lore.size(); i++) {
+            if (lore.get(i).getString().endsWith(" Uses left")) {
+                lore.set(i, line);
+                line = null;
+                break;
+            }
+        }
+        if (line != null) lore.add(line);
+        used.set(DataComponents.LORE, new ItemLore(lore));
+        if (used != rake) {
+            player.getInventory().placeItemBackInInventory(used, false, Prediction.SERVER_ONLY);
+        }
+    }
+
+    private static InteractionResult useDebugger(ServerPlayer player, ServerLevel level, BlockPos pos, String id) {
+        if (!level.getServer().getPlayerList().isOp(new NameAndId(player.getGameProfile()))) {
+            player.sendSystemMessage(Component.literal("You can only use this tool as an op'd player."));
+            return InteractionResult.FAIL;
+        }
+        if (id == null || !NETWORK_NODES.contains(id) || "NTW_QUANTUM_WORKBENCH".equals(id)) {
+            return InteractionResult.PASS;
+        }
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        var state = storage.machineState(blockKey(level, pos));
+        boolean enabled = !state.getBooleanOr(DEBUG_KEY, false);
+        state.putBoolean(DEBUG_KEY, enabled);
+        storage.touchMachines();
+        player.sendSystemMessage(Component.literal("Debugging for this block has been set to: " + enabled + "."));
+        if (enabled) {
+            player.sendSystemMessage(Component.literal("It will last until a restart or you toggle it off."));
+        }
+        return InteractionResult.FAIL;
+    }
+
     // =====================================================================
     // Break cleanup: drop stored items, wipe node/cell state
     // =====================================================================
@@ -379,7 +513,10 @@ public final class NetworksMechanics implements ModInitializer {
             "NTW_REMOTE_ULTIMATE", -1);
 
     static void bindRemote(ItemStack remote, String key) {
-        var lore = new java.util.ArrayList<Component>();
+        var lore = new java.util.ArrayList<>(remote.getOrDefault(
+                net.minecraft.core.component.DataComponents.LORE,
+                net.minecraft.world.item.component.ItemLore.EMPTY).lines());
+        lore.removeIf(line -> line.getString().startsWith("Bound: "));
         lore.add(Component.literal("Bound: " + key));
         remote.set(net.minecraft.core.component.DataComponents.LORE,
                 new net.minecraft.world.item.component.ItemLore(lore));
@@ -409,24 +546,29 @@ public final class NetworksMechanics implements ModInitializer {
         if (player.isShiftKeyDown()) {
             return null; // sneak-clicks are for binding, handled in the block path
         }
-        String key = remoteBinding(held);
+        openBoundGrid(player, serverLevel, held, range);
+        return InteractionResult.FAIL;
+    }
+
+    static void openBoundGrid(Player player, ServerLevel serverLevel, ItemStack remote, int range) {
+        String key = remoteBinding(remote);
         if (key == null) {
             player.sendSystemMessage(Component.literal("Remote is not bound to a grid."));
-            return InteractionResult.FAIL;
+            return;
         }
         BlockPos pos = parseKey(key);
         if (pos == null) {
             player.sendSystemMessage(Component.literal("The bound grid can no longer be found."));
-            return InteractionResult.FAIL;
+            return;
         }
         boolean sameDimension = dimensionOf(key).equals(serverLevel.dimension().identifier().toString());
         if (!sameDimension && range != -1) {
             player.sendSystemMessage(Component.literal("The bound grid is not within reach."));
-            return InteractionResult.FAIL;
+            return;
         }
         if (range > 0 && sameDimension && player.blockPosition().distSqr(pos) > (double) range * range) {
             player.sendSystemMessage(Component.literal("The bound grid is not within reach."));
-            return InteractionResult.FAIL;
+            return;
         }
         ServerLevel gridLevel = null;
         for (ServerLevel l : serverLevel.getServer().getAllLevels()) {
@@ -437,15 +579,14 @@ public final class NetworksMechanics implements ModInitializer {
         }
         if (gridLevel == null || !gridLevel.isLoaded(pos)) {
             player.sendSystemMessage(Component.literal("The bound grid is not loaded."));
-            return InteractionResult.FAIL;
+            return;
         }
         if (!"NTW_GRID".equals(SlimefunStorage.get(serverLevel.getServer()).blockId(
                 dimensionOf(key), pos.getX(), pos.getY(), pos.getZ()))) {
             player.sendSystemMessage(Component.literal("The bound grid can no longer be found."));
-            return InteractionResult.FAIL;
+            return;
         }
         GridMenu.open(player, gridLevel, key, "Network Grid (remote)");
-        return InteractionResult.FAIL;
     }
 
     // =====================================================================
@@ -531,7 +672,7 @@ public final class NetworksMechanics implements ModInitializer {
         var queue = new ArrayDeque<BlockPos>();
         var seen = new HashSet<BlockPos>();
         queue.add(pos);
-        while (!queue.isEmpty() && seen.size() < SCAN_CAP) {
+        while (!queue.isEmpty() && seen.size() < ELECTRIC_SCAN_CAP) {
             BlockPos current = queue.removeFirst();
             for (Direction face : Direction.values()) {
                 BlockPos next = current.relative(face);
@@ -622,7 +763,7 @@ public final class NetworksMechanics implements ModInitializer {
             Container inventory = state.getBlock() instanceof ChestBlock chest
                     ? ChestBlock.getContainer(chest, state, level, target, true)
                     : level.getBlockEntity(target) instanceof Container c ? c : null;
-            if (inventory != null) vanillaTransfer(storage, key, inventory, grab);
+            if (inventory != null) vanillaTransfer(storage, level, pos, key, inventory, grab);
             return;
         }
         if (targetId == null) return;
@@ -673,9 +814,17 @@ public final class NetworksMechanics implements ModInitializer {
         return true;
     }
 
-    private static void vanillaTransfer(SlimefunStorage storage, String key, Container target, boolean grab) {
+    private static void vanillaTransfer(SlimefunStorage storage, ServerLevel level, BlockPos pos,
+            String key, Container target, boolean grab) {
         ItemStack buffer = nodeSlot(storage, key, BUFFER);
         if (grab != buffer.isEmpty()) return;
+        var state = storage.machineStateOrNull(key);
+        boolean debug = state != null && state.getBooleanOr(DEBUG_KEY, false);
+        if (debug) {
+            logDebug(level, pos, "WildChests detected: false");
+            logDebug(level, pos, "Block detected as chest: false");
+            if (grab) logDebug(level, pos, "WildChest test passed.");
+        }
         boolean furnace = target instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
         boolean brewer = target instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
         if (grab) {
@@ -708,9 +857,15 @@ public final class NetworksMechanics implements ModInitializer {
             }
         }
         if (!buffer.isEmpty()) return;
+        if (debug && !furnace && !brewer) logDebug(level, pos, "WildChest test passed.");
         changes.forEach(target::setItem);
         target.setChanged();
         writeNodeSlot(storage, key, BUFFER, ItemStack.EMPTY);
+    }
+
+    private static void logDebug(ServerLevel level, BlockPos pos, String message) {
+        SlimefunMod.LOGGER.info("W[{}] X[{}] Y[{}] Z[{}] - {}",
+                level.dimension().identifier(), pos.getX(), pos.getY(), pos.getZ(), message);
     }
 
     /** Floating status text, mirroring the cargo manager readout. */
@@ -719,7 +874,7 @@ public final class NetworksMechanics implements ModInitializer {
         if (scan.controllers() > 1) {
             status = "Found multiple Controllers";
         } else if (scan.overburdened()) {
-            status = "Network overburdened (200+ nodes)";
+            status = overburdenedStatus();
         } else if (scan.nodes().size() <= 1) {
             status = "No Network Objects found";
         } else {
@@ -811,7 +966,7 @@ public final class NetworksMechanics implements ModInitializer {
      * six faces). The network is usable when exactly one controller is found;
      * upstream deletes extras, here the scan is flagged instead.
      */
-    private record Scan(Set<String> nodes, List<String> cells, List<String> monitors,
+    record Scan(Set<String> nodes, List<String> cells, List<String> monitors,
             List<String> greedies, List<String> capacitors, List<String> withholding,
             int controllers, boolean overburdened) {
         boolean usable() {
@@ -819,7 +974,15 @@ public final class NetworksMechanics implements ModInitializer {
         }
     }
 
-    private static Scan scanNetwork(Map<String, String> blocks, String dim, BlockPos start) {
+    private static String overburdenedStatus() {
+        return "Network overburdened (" + maxNodes + "+ nodes)";
+    }
+
+    static Scan scanNetwork(Map<String, String> blocks, String dim, BlockPos start) {
+        return scanNetwork(blocks, dim, start, maxNodes);
+    }
+
+    static Scan scanNetwork(Map<String, String> blocks, String dim, BlockPos start, int limit) {
         ArrayDeque<String> queue = new ArrayDeque<>();
         Set<String> visited = new HashSet<>();
         List<String> cells = new ArrayList<>();
@@ -859,7 +1022,7 @@ public final class NetworksMechanics implements ModInitializer {
                         || visited.contains(neighborKey)) {
                     continue;
                 }
-                if (visited.size() >= SCAN_CAP) {
+                if (visited.size() >= limit) {
                     overburdened = true;
                     queue.clear();
                     break;

@@ -1,30 +1,18 @@
 package com.slimefun.fabric;
 
-import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Recipe-backed subset of SlimeTinker's Smeltery flow.
- *
- * The upstream addon uses a fueled, multiblock GUI with a persistent molten
- * metal tank, alloying, and casts. Here the controller performs a single
- * source-defined melting recipe on the held item, while the Spout applies an
- * exact source-defined liquid-and-cast recipe from the two hands. The Tool
- * Table uses the upstream slot layout and assembles material-specific parts
- * into a visible-composition Tinker's tool. Other SlimeTinker stations are
- * intentionally left without fabricated behavior pending their own ports.
+ * Registration and workstation dispatch for SlimeTinker.
  */
 public final class Tinker {
 
@@ -41,6 +29,8 @@ public final class Tinker {
     public static void register() {
         TinkerProgression.register();
         TinkerModifierEffects.register();
+        CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) ->
+                TinkerCommands.register(dispatcher));
         UseBlockCallback.EVENT.register(Tinker::onUseBlock);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
                 TinkerSmeltery::tick);
@@ -91,8 +81,10 @@ public final class Tinker {
         if (com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
             return InteractionResult.PASS;
         }
-        ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
         switch (blockId) {
+            case TinkerWorkbenchMenu.BLOCK_ID:
+                TinkerWorkbenchMenu.open(sp, sl, hit.getBlockPos());
+                return InteractionResult.SUCCESS;
             case "SMELTERY_CONTROLLER":
                 if (!TinkerSmeltery.validMultiblock(sl, hit.getBlockPos())) {
                     sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(

@@ -45,6 +45,7 @@
     "TalismanXpMixin",
     "WitherProofMixin",
     "TinkerAttackMixin",
+    "TinkerPunchMixin",
     "TinkerBlockDropMixin",
     "TinkerDurabilityMixin",
     "TinkerKillXpMixin",
@@ -55,7 +56,11 @@
     "ExoticTreesLeavesMixin",
     "ExoticTreesSaplingMixin",
     "NoteBlockCarrierMixin",
-    "BlockItemPlaceMixin"
+    "BlockItemPlaceMixin",
+    "PyroLavaMixin",
+    "PyroFireMixin",
+    "EndermanHelmetMixin",
+    "ZombieVillagerInvoker"
   ],
   "injectors": {
     "defaultRequire": 1

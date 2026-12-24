@@ -6,10 +6,12 @@ import com.slimefun.fabric.SlimefunData;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunMod;
 import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.TranscendenceMachines;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -18,6 +20,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
@@ -33,8 +36,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Slimefun's EnergyNet: slimefun-id'd placed blocks adjacent to each other
- * form networks around an {@code ENERGY_REGULATOR}. Capacitors pool charge,
+ * Slimefun's EnergyNet: each {@code ENERGY_REGULATOR} discovers the blocks
+ * in line with it, and connectors and capacitors relay that reach. Capacitors pool charge,
  * generators produce, {@link AContainer}-style machines consume while a
  * recipe is running. Data comes from {@code electric.json} (extracted from
  * the Slimefun4 sources) plus the {@code PostSetup} recipe copies.
@@ -42,6 +45,7 @@ import net.minecraft.world.item.ItemStack;
 public final class Electric {
 
     public static final int TICK_INTERVAL = 10; // one "Slimefun tick" = 0.5s
+    private static final int RANGE = 6; // upstream EnergyNet.RANGE: nodes reach RANGE + 1 blocks
 
     public record MachineCfg(int capacity, int energy, int speed, String cls) {}
 
@@ -49,7 +53,7 @@ public final class Electric {
      *  dead generator (silent inactivity bug class). Fuel-based kinds generate by
      *  burning their CLASS_FUELS entries; the rest are explicitly handled. */
     public static boolean isSupportedGeneratorKind(String kind) {
-        if (com.slimefun.fabric.ChemReactions.isRtgKind(kind)) {
+        if (SupremeGeneration.forKind(kind) != null || com.slimefun.fabric.ChemReactions.isRtgKind(kind)) {
             return true;
         }
         // any kind with configured fuels runs through the generic fuel-burning path
@@ -66,7 +70,18 @@ public final class Electric {
     }
 
     public record GenCfg(int production, int capacity, String kind, int day, int night, boolean litexDims,
-        int minRate, int durability) {}
+        int minRate, int durability, int mobRange) {}
+
+    public static int parseGeneratorMobRange(JsonObject generator) {
+        JsonElement value = generator.get("mobRange");
+        if (value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()) {
+            try {
+                return Math.max(0, value.getAsBigDecimal().intValueExact());
+            } catch (ArithmeticException | NumberFormatException ignored) {
+            }
+        }
+        return 0;
+    }
 
     /** Upstream TechMutation upgradeLuck: tier I x1, II x2, III x4 (from machine lore). */
     private static int luckOf(String id) {
@@ -122,7 +137,8 @@ public final class Electric {
                     g.has("night") ? g.get("night").getAsInt() : 0,
                     "litex".equals(g.has("dims") ? g.get("dims").getAsString() : ""),
                     g.has("min") ? g.get("min").getAsInt() : 0,
-                    g.has("durability") ? g.get("durability").getAsInt() : 0));
+                    g.has("durability") ? g.get("durability").getAsInt() : 0,
+                    parseGeneratorMobRange(g)));
         }
         for (var en : e.getAsJsonObject("capacitors").entrySet()) {
             CAPACITORS.put(en.getKey(), en.getValue().getAsInt());
@@ -292,7 +308,7 @@ public final class Electric {
         ListTag inv = state.getListOrEmpty(listKey);
         ItemStack rest = stack.copy();
         // merge pass
-        for (int i = 0; i < inv.size() && !rest.isEmpty(); i++) {
+        for (int i = 0; i < Math.min(inv.size(), maxSlots) && !rest.isEmpty(); i++) {
             ItemStack cur = decodeStack(inv.getCompoundOrEmpty(i));
             if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, rest)
                     && cur.getCount() < cur.getMaxStackSize()) {
@@ -362,6 +378,7 @@ public final class Electric {
                 return net.minecraft.world.InteractionResult.PASS;
             }
             if (id != null && !"CT_ROCKET_LAUNCHER".equals(id)
+                    && !TranscendenceMachines.isConsumer(id)
                     && (MACHINES.containsKey(id) || GENERATORS.containsKey(id) || CAPACITORS.containsKey(id))) {
                 String key = posKey(dimKey(level), hit.getBlockPos());
                 var def = SlimefunItems.get(id);
@@ -395,6 +412,8 @@ public final class Electric {
                 tick(server);
             }
         });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(
+                server -> SupremeGeneration.clear());
     }
 
     private static String dimKey(net.minecraft.world.level.Level level) {
@@ -403,23 +422,32 @@ public final class Electric {
 
     // ---------------- ticking ----------------
 
-    private record Net(List<String> positions, List<String> capacitors, List<String> generators,
-            List<String> consumers) {}
+    private record Net(String regulator, List<String> positions, List<String> capacitors,
+            List<String> generators, List<String> consumers) {}
 
     private static long cachedTopologyVersion = -1;
     private static Map<String, String> cachedElectric = null;
     private static List<Net> cachedNets = null;
+    private static List<String> cachedRejectedRegulators = null;
 
     public static void tick(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
         // topology (the electric index + network partition) only changes when a
         // block is placed/broken — rebuild on version change, not every tick.
-        if (cachedNets != null && storage.blockVersion() == cachedTopologyVersion) {
-            for (Net net : cachedNets) {
-                tickNet(server, storage, cachedElectric, net);
-            }
-            return;
+        if (cachedNets == null || storage.blockVersion() != cachedTopologyVersion) {
+            rebuildTopology(storage);
         }
+        // a machine shared by several nets is powered by each but works once
+        Set<String> worked = new HashSet<>();
+        for (Net net : cachedNets) {
+            tickNet(server, storage, cachedElectric, net, worked);
+        }
+        for (String regulator : cachedRejectedRegulators) {
+            showStatus(server, regulator, "Found more than one Energy Regulator");
+        }
+    }
+
+    private static void rebuildTopology(SlimefunStorage storage) {
         // indexed lookups per electric id — scanning the full block map every machine
         // tick is O(all placed blocks in the world) and dominates tick cost once
         // thousands of blocks accumulate (jstack-verified in gametest runs)
@@ -444,64 +472,81 @@ public final class Electric {
                 electric.put(key, id);
             }
         }
-        if (electric.isEmpty()) {
-            return;
-        }
 
-        // Partition positions into networks via 6-adjacency.
-        Map<String, Set<String>> byDim = new HashMap<>();
-        for (String key : electric.keySet()) {
-            byDim.computeIfAbsent(key.substring(0, key.indexOf(';')), k -> new HashSet<>()).add(key);
+        // established regulators go first so a newly placed one can't take over their net
+        Set<String> established = new HashSet<>();
+        if (cachedNets != null) {
+            cachedNets.forEach(net -> established.add(net.regulator()));
         }
+        List<String> regulators = new ArrayList<>(storage.keysWithId("ENERGY_REGULATOR"));
+        regulators.sort(Comparator.<String, Boolean>comparing(r -> !established.contains(r))
+                .thenComparing(Comparator.naturalOrder()));
 
         List<Net> nets = new ArrayList<>();
-        Set<String> seen = new HashSet<>();
-        for (var dimEntry : byDim.entrySet()) {
-            for (String start : dimEntry.getValue()) {
-                if (!seen.add(start)) {
-                    continue;
-                }
-                List<String> net = new ArrayList<>();
-                Deque<String> queue = new ArrayDeque<>(List.of(start));
-                while (!queue.isEmpty()) {
-                    if (net.size() >= 200) {
-                        break; // networks.max-size
-                    }
-                    String cur = queue.poll();
-                    net.add(cur);
-                    for (String adj : neighbors(cur)) {
-                        if (electric.containsKey(adj) && seen.add(adj)) {
-                            queue.add(adj);
-                        }
-                    }
-                }
-                List<String> caps = new ArrayList<>(), gens = new ArrayList<>(), cons = new ArrayList<>();
-                for (String p : net) {
-                    String id = electric.get(p);
-                    if (CAPACITORS.containsKey(id)) caps.add(p);
-                    if (GENERATORS.containsKey(id)) gens.add(p);
-                    if (MACHINES.containsKey(id)) cons.add(p);
-                }
-                nets.add(new Net(net, caps, gens, cons));
+        List<String> rejected = new ArrayList<>();
+        Set<String> claimed = new HashSet<>();
+        for (String regulator : regulators) {
+            if (claimed.contains(regulator)) {
+                rejected.add(regulator);
+            } else {
+                nets.add(discover(electric, regulator, claimed));
             }
         }
 
         cachedElectric = electric;
         cachedNets = nets;
+        cachedRejectedRegulators = rejected;
         cachedTopologyVersion = storage.blockVersion();
-        for (Net net : nets) {
-            tickNet(server, storage, electric, net);
+    }
+
+    /** Upstream Network discovery: the regulator, connectors and capacitors scan
+     *  offsets 1..RANGE+1 in all six directions; generators and consumers are
+     *  endpoints. Every scanned position is added to {@code claimed}. */
+    private static Net discover(Map<String, String> electric, String regulator, Set<String> claimed) {
+        String dim = regulator.substring(0, regulator.indexOf(';'));
+        Net net = new Net(regulator, new ArrayList<>(List.of(regulator)), new ArrayList<>(),
+                new ArrayList<>(), new ArrayList<>());
+        Set<String> scanned = new HashSet<>(Set.of(regulator));
+        Deque<String> queue = new ArrayDeque<>(List.of(regulator));
+        while (!queue.isEmpty()) {
+            BlockPos from = blockPos(queue.poll());
+            for (Direction direction : Direction.values()) {
+                for (int i = 1; i <= RANGE + 1; i++) {
+                    String pos = posKey(dim, from.relative(direction, i));
+                    String id = electric.get(pos);
+                    if (!scanned.add(pos) || id == null) {
+                        continue;
+                    }
+                    if (CAPACITORS.containsKey(id)) {
+                        net.capacitors().add(pos);
+                        queue.add(pos);
+                    } else if ("ENERGY_CONNECTOR".equals(id)) {
+                        queue.add(pos);
+                    } else if (GENERATORS.containsKey(id)) {
+                        net.generators().add(pos);
+                    } else if (MACHINES.containsKey(id)) {
+                        net.consumers().add(pos);
+                    } else {
+                        continue; // another regulator is not a node
+                    }
+                    net.positions().add(pos);
+                }
+            }
+        }
+        claimed.addAll(scanned);
+        return net;
+    }
+
+    private static void showStatus(MinecraftServer server, String regulator, String text) {
+        ServerLevel level = levelFor(server, regulator);
+        if (level != null && level.isLoaded(blockPos(regulator))) {
+            com.slimefun.fabric.Holograms.setText(level, blockPos(regulator), regulator,
+                    Component.literal(text));
         }
     }
 
     private static void tickNet(MinecraftServer server, SlimefunStorage storage,
-            Map<String, String> electric, Net net) {
-        List<String> regulators = net.positions().stream()
-                .filter(p -> "ENERGY_REGULATOR".equals(electric.get(p))).toList();
-        if (regulators.isEmpty()) {
-            return;
-        }
-
+            Map<String, String> electric, Net net, Set<String> worked) {
         long supply = 0;
         for (String cap : new ArrayList<>(net.capacitors())) {
             supply += storage.charge(cap);
@@ -552,7 +597,7 @@ public final class Electric {
                 net.consumers().remove(pos);
                 continue;
             }
-            MachineCfg cfg = MACHINES.get(electric.get(pos));
+            MachineCfg cfg = MACHINES.get(registered);
             int charge = storage.charge(pos);
             int space = Math.max(0, cfg.capacity() - charge);
             demand = Math.min(Integer.MAX_VALUE, demand + space);
@@ -560,11 +605,16 @@ public final class Electric {
             remaining -= transfer;
             charge += transfer;
             if (transfer > 0) storage.setCharge(pos, charge);
-            if (charge < cfg.energy()) {
-                storage.machineState(pos).putBoolean("powered", false);
-                continue; // stalled
+            if (worked.contains(pos)) {
+                continue;
             }
-            if (storage.machineStateOrNull(pos) != null
+            boolean powered = charge >= cfg.energy();
+            if (!powered) {
+                storage.machineState(pos).putBoolean("powered", false);
+                if (!MachineSpecials.isCoreTimed(registered)) {
+                    continue; // stalled
+                }
+            } else if (storage.machineStateOrNull(pos) != null
                     && storage.machineStateOrNull(pos).getBooleanOr("powered", true) == false) {
                 storage.machineState(pos).putBoolean("powered", true);
             }
@@ -580,8 +630,9 @@ public final class Electric {
             if ("UU_CRAFTER".equals(electric.get(pos))) {
                 continue;
             }
+            worked.add(pos);
             long t0 = System.nanoTime();
-            if (tickMachine(storage, level, pos, electric.get(pos), cfg)) {
+            if (tickMachine(storage, level, pos, registered, cfg, powered)) {
                 storage.setCharge(pos, charge - cfg.energy());
             }
             TICK_TIMINGS.merge(electric.get(pos), System.nanoTime() - t0, Long::sum);
@@ -610,29 +661,21 @@ public final class Electric {
 
         // SF4 HologramOwner on EnergyRegulator: floating net-status readout.
         String text;
-        if (regulators.size() > 1) {
-            text = "Found more than one Energy Regulator";
-        } else if (net.positions().size() <= 1) {
+        if (net.positions().size() <= 1) {
             text = "Unable to find an Energy Net";
         } else if (demand > supply) {
             text = "- " + (demand - supply) + " J ⚡";
         } else {
             text = "+ " + (supply - demand) + " J ⚡";
         }
-        for (String reg : regulators) {
-            ServerLevel level = levelFor(server, reg);
-            if (level != null && level.isLoaded(blockPos(reg))) {
-                com.slimefun.fabric.Holograms.setText(level, blockPos(reg), reg,
-                        Component.literal(text));
-            }
-        }
+        showStatus(server, net.regulator(), text);
     }
 
     /** Physical verification for network positions: the registered item's base
      *  block (wall-head variant counts for skulls) must actually occupy the
      *  position — otherwise the registration is a phantom left by /fill,
      *  explosions or pistons and must be reconciled away. */
-    private static boolean physicallyPresent(ServerLevel level, BlockPos bp, String registered) {
+    public static boolean physicallyPresent(ServerLevel level, BlockPos bp, String registered) {
         var phys = level.getBlockState(bp);
         var def = com.slimefun.fabric.SlimefunItems.get(registered);
         return def != null && def.base() instanceof net.minecraft.world.item.BlockItem bi
@@ -752,6 +795,10 @@ public final class Electric {
         GenCfg g = GENERATORS.get(id);
         if (g == null) {
             return 0;
+        }
+        SupremeGeneration supreme = SupremeGeneration.forKind(g.kind());
+        if (supreme != null) {
+            return supreme.output(level, blockPos(pos), id, g);
         }
         if ("windmill".equals(g.kind()) || "watermill".equals(g.kind()) || "eggmill".equals(g.kind())) {
             return dynatechMill(storage, level, pos, g);
@@ -1028,18 +1075,40 @@ public final class Electric {
 
     public static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
             MachineCfg cfg) {
+        return tickMachine(storage, level, pos, id, cfg, true);
+    }
+
+    private static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
+            MachineCfg cfg, boolean powered) {
+        // These block tickers spend their local buffer independently of their EnergyNet.
+        if (TranscendenceMachines.isConsumer(id)) {
+            return false;
+        }
         CompoundTag state = storage.machineState(pos);
+        if (com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(id)) {
+            return !com.slimefun.fabric.SlimefunItems.disabledFor(level.getServer(), id)
+                    && com.slimefun.fabric.addons.GeneticChickengineering.tickMachine(
+                    storage, level, blockPos(pos), id, cfg, state);
+        }
         if (com.slimefun.fabric.ChemReactions.isMachine(id)) {
             return com.slimefun.fabric.ChemReactions.tick(id, state, level.getRandom());
         }
         // Upstream-special-only machines are not recipe-driven; their typed
         // recipes in data are guide displays. Matching them as machine recipes
-        // would consume inputs before the special logic (zot charging) runs.
+        // would consume inputs before the special logic runs.
         String cls = classOf(id);
+        int active = state.getIntOr("active", -1);
+        if (MachineSpecials.isCoreTimed(id) && active < 0) {
+            return MachineSpecials.tickCoreTimed(storage, level, pos, id, cls, cfg.speed(), state, powered);
+        }
+        if (!powered) {
+            return false;
+        }
         // MaterialGenerator passive recipes in data are guide displays — upstream
         // generates speed items PER SLIMEFUN TICK, not count-1 per recipe cycle,
         // so the recipe engine must not intercept them.
-        if ("ZotOverloader".equals(cls) || cls.startsWith("MaterialGenerator")
+        if (cls.startsWith("MaterialGenerator")
+                || "AtmosphericHarvester".equals(cls)
                 // ClayTech water pump: the typed bucket->water_bucket recipe in data
                 // is the guide display of the hardcoded upstream MachineRecipe(5,...) —
                 // the special must run instead (facing check + source drain)
@@ -1047,7 +1116,6 @@ public final class Electric {
             return MachineSpecials.tick(storage, level, pos, id, cfg, state);
         }
 
-        int active = state.getIntOr("active", -1);
         if (active >= 0) {
             List<MRecipe> recipes = recipesFor(id);
             if (active >= recipes.size()) {
@@ -1256,19 +1324,6 @@ public final class Electric {
     }
 
     // ---------------- helpers ----------------
-
-    private static String[] neighbors(String key) {
-        int s = key.indexOf(';');
-        String dim = key.substring(0, s);
-        String[] p = key.substring(s + 1).split(";");
-        int x = Integer.parseInt(p[0]), y = Integer.parseInt(p[1]), z = Integer.parseInt(p[2]);
-        String[] out = new String[6];
-        int[][] d = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-        for (int i = 0; i < 6; i++) {
-            out[i] = dim + ";" + (x + d[i][0]) + ";" + (y + d[i][1]) + ";" + (z + d[i][2]);
-        }
-        return out;
-    }
 
     public static BlockPos blockPos(String key) {
         String[] p = key.substring(key.indexOf(';') + 1).split(";");

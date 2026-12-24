@@ -1,7 +1,7 @@
 {
  "id": "galactifun",
  "name": "Galactifun",
- "description": "Galactifun: rockets, space suits, gases and planetary machinery. World-gen resources are geo-mineable and the Atmospheric Harvester uses catalyst blocks instead of planetary gas composition. The space-travel core loop is ported: eight planet dimensions (data-driven noise generation with per-planet surface blocks), per-planet gravity (jump boost/slow falling), cold/heat/radiation atmospheric effects reduced by suit upgrade stats, suit oxygen drain with doubling suffocation damage, launch pad fuel+cargo loading, rocket tier fuel capacities/efficiencies matching upstream exactly, world selection with chat coordinate input, the 200-tick launch countdown, entity carry-over within 5 blocks and the landing chest with remaining fuel/rocket/cargo. Deviations: planetary terrain uses patched overworld noise instead of upstream custom worldgen; distances are static orbit values instead of live orbital positions; the launch armor-stand animation, knowledge levels, stargates, relic structures and protection hooks are not yet ported. Use the powered Assembly Table book for exact 6x6 patterns instead of guide thumbnails; items return on close. The Oxygen Filler uses one supplied oxygen gas per unit instead of checking breathable air. The Electrolyzer splits materials; the Chemical Reactor reverses gas and bucket conversions (legacy recipe previews may show splitting). Processing requires consecutive matching inputs over powered ticks, with no idle draw. Space suit upgrader machine + oxygen filler machine upstream-verified (5s upgrade craft reusing visible-lore install logic; filler refills oxygen lore while charged, full suits move to output). Deviation: oxygen filler vacuum lockout omitted (no vacuum dimensions).",
+ "description": "Galactifun: rockets, space suits, gases and planetary machinery. World-gen resources are geo-mineable. The Atmospheric Harvester produces gas canisters according to planetary pressure and composition, without catalyst blocks. The space-travel core loop is ported: eight planet dimensions with per-world terrain generators, per-planet gravity (jump boost/slow falling), cold/heat/radiation atmospheric effects reduced by suit upgrade stats, suit oxygen drain with doubling suffocation damage, launch pad fuel+cargo loading, rocket tier fuel capacities/efficiencies matching upstream exactly, world selection with chat coordinate input, the 200-tick launch countdown, entity carry-over within 5 blocks and the landing chest with remaining fuel/rocket/cargo. Enceladus enables the upstream schematic and water-pocket populator recovered from the Fabric worker branch. Deviations: ClayTech ores are also generated on the Moon; distances are static orbit values instead of live orbital positions; the launch armor-stand animation, knowledge levels, stargates, relic structures and protection hooks are not yet ported. Use the powered Assembly Table book for exact 6x6 patterns instead of guide thumbnails; items return on close. The Electrolyzer splits materials; the Chemical Reactor reverses gas and bucket conversions (legacy recipe previews may show splitting). Processing requires consecutive matching inputs over powered ticks, with no idle draw. The Space Suit Upgrader installs upgrades in 5s. The Oxygen Filler tops up suit oxygen using energy only and requires sealed oxygen at an adjacent position on oxygen-poor worlds. Full suits move to output without spending energy.",
  "items": {
   "GF_MOON_DUST": {
    "base": "LIGHT_GRAY_CONCRETE_POWDER",
@@ -4091,9 +4091,7 @@
     null,
     null,
     null,
-    {
-     "item": "OAK_LEAVES"
-    },
+    null,
     null,
     null,
     null,
@@ -4109,9 +4107,7 @@
     null,
     null,
     null,
-    {
-     "item": "DIRT"
-    },
+    null,
     null,
     null,
     null,
@@ -4127,9 +4123,7 @@
     null,
     null,
     null,
-    {
-     "item": "COAL"
-    },
+    null,
     null,
     null,
     null,
@@ -4145,9 +4139,7 @@
     null,
     null,
     null,
-    {
-     "item": "ICE"
-    },
+    null,
     null,
     null,
     null,
@@ -4163,9 +4155,7 @@
     null,
     null,
     null,
-    {
-     "item": "STONE"
-    },
+    null,
     null,
     null,
     null,
@@ -4181,27 +4171,7 @@
     null,
     null,
     null,
-    {
-     "item": "END_STONE"
-    },
     null,
-    null,
-    null,
-    null
-   ],
-   "out": "GF_ATMOSPHERIC_GAS_HELIUM"
-  },
-  {
-   "type": "GF_ATMOSPHERIC_HARVESTER",
-   "group": "gf_items",
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "SLIME_BALL"
-    },
     null,
     null,
     null,
@@ -4217,9 +4187,7 @@
     null,
     null,
     null,
-    {
-     "sf": "BUCKET_OF_OIL"
-    },
+    null,
     null,
     null,
     null,
@@ -4235,33 +4203,13 @@
     null,
     null,
     null,
-    {
-     "item": "KELP"
-    },
+    null,
     null,
     null,
     null,
     null
    ],
    "out": "GF_ATMOSPHERIC_GAS_HYDROGEN"
-  },
-  {
-   "type": "GF_ATMOSPHERIC_HARVESTER",
-   "group": "gf_items",
-   "grid": [
-    null,
-    null,
-    null,
-    null,
-    {
-     "item": "ROTTEN_FLESH"
-    },
-    null,
-    null,
-    null,
-    null
-   ],
-   "out": "GF_ATMOSPHERIC_GAS_AMMONIA"
   },
   {
    "type": "ARMOR_FORGE",
@@ -6665,138 +6613,6 @@
       },
       {
        "sf": "BASIC_CIRCUIT_BOARD"
-      }
-     ]
-    }
-   ],
-   "AtmosphericHarvester": [
-    {
-     "seconds": 10,
-     "in": [
-      {
-       "item": "OAK_LEAVES"
-      }
-     ],
-     "out": [
-      {
-       "sf": "GF_ATMOSPHERIC_GAS_OXYGEN"
-      }
-     ]
-    },
-    {
-     "seconds": 10,
-     "in": [
-      {
-       "item": "DIRT"
-      }
-     ],
-     "out": [
-      {
-       "sf": "GF_ATMOSPHERIC_GAS_NITROGEN"
-      }
-     ]
-    },
-    {
-     "seconds": 10,
-     "in": [
-      {
-       "item": "COAL"
-      }
-     ],
-     "out": [
-      {
-       "sf": "GF_ATMOSPHERIC_GAS_CARBON_DIOXIDE"
-      }
-     ]
-    },
-    {
-     "seconds": 10,
-     "in": [
-      {
-       "item": "ICE"
-      }
-     ],
-     "out": [
-      {
-       "sf": "GF_ATMOSPHERIC_GAS_WATER"
-      }
-     ]
-    },
-    {
-     "seconds": 10,
-     "in": [
-      {
-       "item": "STONE"
-      }
-     ],
-     "out": [
-      {
-       "sf": "GF_ATMOSPHERIC_GAS_ARGON"
-      }
-     ]
-    },
-    {
-     "seconds": 10,
-     "in": [
-      {
-       "item": "END_STONE"
-      }
-     ],
-     "out": [
-      {
-       "sf": "GF_ATMOSPHERIC_GAS_HELIUM"
-      }
-     ]
-    },
-    {
-     "seconds": 10,
-     "in": [
-      {
-       "item": "SLIME_BALL"
-      }
-     ],
-     "out": [
-      {
-       "sf": "GF_ATMOSPHERIC_GAS_METHANE"
-      }
-     ]
-    },
-    {
-     "seconds": 10,
-     "in": [
-      {
-       "sf": "BUCKET_OF_OIL"
-      }
-     ],
-     "out": [
-      {
-       "sf": "GF_ATMOSPHERIC_GAS_HYDROCARBONS"
-      }
-     ]
-    },
-    {
-     "seconds": 10,
-     "in": [
-      {
-       "item": "KELP"
-      }
-     ],
-     "out": [
-      {
-       "sf": "GF_ATMOSPHERIC_GAS_HYDROGEN"
-      }
-     ]
-    },
-    {
-     "seconds": 10,
-     "in": [
-      {
-       "item": "ROTTEN_FLESH"
-      }
-     ],
-     "out": [
-      {
-       "sf": "GF_ATMOSPHERIC_GAS_AMMONIA"
       }
      ]
     }

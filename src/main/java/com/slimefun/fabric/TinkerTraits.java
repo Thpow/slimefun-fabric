@@ -56,6 +56,8 @@ public final class TinkerTraits {
 
     public static final int TICK_RATE = 40; // upstream RUNNABLE_TICK_RATE
 
+    public enum Interaction { RIGHT, LEFT_BLOCK, LEFT_AIR }
+
     /** Upstream EventFriend: mutable per-event context shared by all trait handlers. */
     public static final class Friend {
         public final ServerPlayer player;
@@ -64,6 +66,7 @@ public final class TinkerTraits {
         public ItemStack activeStack;
         public net.minecraft.world.level.block.state.BlockState blockState;
         public net.minecraft.core.BlockPos blockPos;
+        public Interaction interaction = Interaction.RIGHT;
         public List<ItemStack> drops = new ArrayList<>();
         public List<ItemStack> addDrops = new ArrayList<>();
         public List<ItemStack> removeDrops = new ArrayList<>();
@@ -85,7 +88,7 @@ public final class TinkerTraits {
         public int hyperbolic;
         public int gravity;
         public int anniversary;
-        public int daxiPlatesSeen;
+        public int daxiPlateMask;
         public int infinity;
         public int hypercube;
         public int manners;
@@ -250,6 +253,37 @@ public final class TinkerTraits {
         if (traitId != null) {
             runTrait(traitId, event, friend);
         }
+    }
+
+    private static final String INFINITY_CHARGE = "Infinite Capacity: ";
+
+    static double infinityCharge(ItemStack armour) {
+        var lore = armour.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                net.minecraft.world.item.component.ItemLore.EMPTY);
+        for (var line : lore.lines()) {
+            String value = line.getString();
+            if (value.startsWith(INFINITY_CHARGE)) {
+                try {
+                    return Double.parseDouble(value.substring(INFINITY_CHARGE.length()));
+                } catch (NumberFormatException ignored) {
+                    return 0;
+                }
+            }
+        }
+        return 0;
+    }
+
+    static void setInfinityCharge(ItemStack armour, double amount) {
+        var lore = armour.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                net.minecraft.world.item.component.ItemLore.EMPTY);
+        var lines = new ArrayList<>(lore.lines());
+        lines.removeIf(line -> line.getString().startsWith(INFINITY_CHARGE));
+        if (amount > 0) {
+            lines.add(net.minecraft.network.chat.Component.literal(INFINITY_CHARGE + amount)
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+        armour.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lines));
     }
 
     /** Upstream EntityUtils.increaseEffect (default +1). */

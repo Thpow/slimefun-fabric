@@ -40,7 +40,9 @@ public final class GuideGui {
 
     private static final Map<String, String> TYPE_MACHINE_ITEM = Map.ofEntries(
             Map.entry("ENHANCED_CRAFTING_TABLE", "ENHANCED_CRAFTING_TABLE"),
+            Map.entry("TINKERS_WORKBENCH", "TINKERS_WORKBENCH"),
             Map.entry("ARMOR_FORGE", "ARMOR_FORGE"),
+            Map.entry("METEOR_ATTRACTOR", "METEOR_ATTRACTOR"),
             Map.entry("MAGIC_WORKBENCH", "MAGIC_WORKBENCH"),
             Map.entry("SMELTERY", "SMELTERY"),
             Map.entry("GRIND_STONE", "GRIND_STONE"),
@@ -440,7 +442,7 @@ public final class GuideGui {
             if (locked) {
                 actions.put(slot, () -> {
                     Researches.tryUnlock(player, research);
-                    // Instant research (0 cost / creative) unlocks immediately —
+                    // Instant research (free creative / no animation) unlocks immediately —
                     // open the item page like upstream; otherwise refresh the list.
                     if (Researches.isUnlocked(player, research)) {
                         openRecipe(player, group, page, id, 0, cheat);
