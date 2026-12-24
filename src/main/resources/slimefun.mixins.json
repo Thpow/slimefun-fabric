@@ -58,7 +58,8 @@
     "BlockItemPlaceMixin",
     "RelicSpawnerMobMixin",
     "RelicVoiderPickupMixin",
-    "RelicVoiderScrollMixin"
+    "RelicVoiderScrollMixin",
+    "ZombieVillagerInvoker"
   ],
   "injectors": {
     "defaultRequire": 1
