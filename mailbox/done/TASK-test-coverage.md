@@ -17,3 +17,7 @@ areas as of tonight:
 
 Pattern to follow: read any existing test (e.g. energyNetworkFlowEndToEnd) for
 the storage-registration idiom. ./gradlew build must stay green.
+
+
+---
+archived: 2026-12-24 — work overtaken by central-session execution. parity gaps closed directly (water pump, coke burn, resin tier timing, explosion/phantom classes); test coverage expanded to 264 behavioral tests with zz/zzzz naming discipline. remaining parity items are large-system deferrals documented in PARITY.md.

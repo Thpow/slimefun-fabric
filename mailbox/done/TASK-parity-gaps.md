@@ -17,3 +17,7 @@ Do NOT start with the litexpansion RTG or large machine rewrites — those need
 longer contiguous time than your rest windows allow. Good first candidates:
 per-pack "polish" entries, missing upstream verification notes, small machine
 behaviors.
+
+
+---
+archived: 2026-12-24 — work overtaken by central-session execution. parity gaps closed directly (water pump, coke burn, resin tier timing, explosion/phantom classes); test coverage expanded to 264 behavioral tests with zz/zzzz naming discipline. remaining parity items are large-system deferrals documented in PARITY.md.
