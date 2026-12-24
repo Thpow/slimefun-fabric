@@ -5838,6 +5838,32 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void fluffyAreaToolsBannedPaxelUsesBaseTool(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "PAXEL", GameType.SURVIVAL);
+        var paxel = player.getMainHandItem();
+        var dirt = Blocks.DIRT.defaultBlockState();
+        var pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(pos, dirt);
+        player.setPos(Vec3.atBottomCenterOf(pos.south(2)));
+        float baseSpeed = new ItemStack(paxel.getItem()).getDestroySpeed(dirt);
+        helper.assertTrue(paxel.getDestroySpeed(dirt) > baseSpeed, "Paxel should start with its enhanced tool");
+
+        var storage = SlimefunStorage.get(level.getServer());
+        boolean wasBanned = storage.isBanned("PAXEL");
+        storage.setBanned("PAXEL", true);
+        try {
+            player.gameMode.handleBlockBreakAction(pos, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,
+                    Direction.SOUTH, level.getMaxY(), 0);
+            helper.assertTrue(paxel.getDestroySpeed(dirt) == baseSpeed,
+                    "a banned Paxel must revert to its base tool on attack");
+        } finally {
+            storage.setBanned("PAXEL", wasBanned);
+        }
+        helper.succeed();
+    }
+
     private static ServerPlayer fluffyToolPlayer(GameTestHelper helper, String id, GameType mode) {
         var player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(mode);

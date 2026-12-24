@@ -133,9 +133,7 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 return InteractionResult.PASS;
             }
             String heldId = SlimefunItems.idOf(sp.getMainHandItem());
-            if ("PAXEL".equals(heldId) && usable(sp, heldId)) {
-                FluffyMachinesTools.configurePaxel(sp.getMainHandItem());
-            }
+            updatePaxel(sp, heldId);
             if (heldId != null && heldId.endsWith("FLUFFY_WRENCH")) {
                 return wrench(sp, sl, new BlockHitResult(
                         net.minecraft.world.phys.Vec3.atCenterOf(pos), direction, pos, false), heldId);
@@ -429,6 +427,18 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         return Addons.isEnabled("fluffymachines")
                 && !SlimefunItems.disabledFor(player.level().getServer(), sfId)
                 && Researches.isUnlocked(player, sfId);
+    }
+
+    private static void updatePaxel(ServerPlayer player, String heldId) {
+        if (!"PAXEL".equals(heldId)) {
+            return;
+        }
+        var stack = player.getMainHandItem();
+        if (usable(player, heldId)) {
+            FluffyMachinesTools.configurePaxel(stack);
+        } else {
+            stack.set(DataComponents.TOOL, stack.getItem().components().get(DataComponents.TOOL));
+        }
     }
 
     // ---------------- warp pads (existing) ----------------
@@ -1363,6 +1373,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             net.minecraft.world.level.block.entity.BlockEntity blockEntity) {
         if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) {
             return true;
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+            updatePaxel(serverPlayer, SlimefunItems.idOf(serverPlayer.getMainHandItem()));
         }
         String id = SlimefunBlocks.idAt(level, pos);
         if (id == null || !Addons.isEnabled("fluffymachines")) {
