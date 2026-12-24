@@ -2,17 +2,22 @@ package com.slimefun.fabric.crafting;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.slimefun.fabric.Addons;
 import com.slimefun.fabric.Researches;
 import com.slimefun.fabric.SlimefunData;
+import com.slimefun.fabric.SlimefunItems;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -25,6 +30,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -72,6 +78,12 @@ public final class Machines {
     }
 
     private static final List<MachineDef> MACHINES = new ArrayList<>();
+    private static final Direction[] KITCHEN_FURNACE_ORDER = {
+            Direction.EAST, Direction.WEST, Direction.NORTH, Direction.SOUTH
+    };
+    private static final List<KitchenSound> KITCHEN_SOUNDS = new ArrayList<>();
+
+    private record KitchenSound(Level level, BlockPos pos, SoundEvent sound, float volume, int tick) {}
 
     private static final Map<String, String[]> MODES = Map.ofEntries(
             Map.entry("EnhancedCraftingTable", new String[] {"GRID", "ENHANCED_CRAFTING_TABLE"}),
@@ -139,6 +151,15 @@ public final class Machines {
 
     public static void register() {
         UseBlockCallback.EVENT.register(Machines::onUse);
+        ServerTickEvents.END_SERVER_TICK.register(server -> KITCHEN_SOUNDS.removeIf(sound -> {
+            if (sound.level().getServer() != server || sound.tick() > server.getTickCount()) {
+                return false;
+            }
+            sound.level().playSound(null, sound.pos(), sound.sound(), SoundSource.BLOCKS, sound.volume(), 1.0f);
+            return true;
+        }));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server ->
+                KITCHEN_SOUNDS.removeIf(sound -> sound.level().getServer() == server));
     }
 
     private static InteractionResult onUse(
@@ -146,13 +167,16 @@ public final class Machines {
         // one physical click must craft at most once: without the hand guard the
         // interaction chain can re-fire for the other hand and a single click
         // double-crafts (steel ingot instantly remelted into liquid in-game).
-        if (level.isClientSide() || player.isShiftKeyDown()
-                || hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
+        if (level.isClientSide() || hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
 
         BlockPos clicked = hitResult.getBlockPos();
         for (MachineDef machine : MACHINES) {
+            boolean kitchen = "KITCHEN".equals(machine.recipeType());
+            if (kitchen ? !canUseKitchen(player) : player.isShiftKeyDown()) {
+                continue;
+            }
             if (!structureMatches(level, machine.center(clicked), machine)) {
                 continue;
             }
@@ -232,6 +256,9 @@ public final class Machines {
 
     public static InteractionResult interact(
             MachineDef machine, Player player, Level level, BlockPos clicked) {
+        if ("KITCHEN".equals(machine.recipeType())) {
+            return canUseKitchen(player) ? kitchenInteract(machine, player, level, clicked) : InteractionResult.PASS;
+        }
         // upstream ElementForge.onInteract: the piston above the forge must face
         // down with air beneath it, or the craft is refused entirely.
         if ("ElementForge".equals(machine.name())) {
@@ -291,9 +318,6 @@ public final class Machines {
         }
 
         ItemStack output = recipe.out().stack();
-        if ("KITCHEN".equals(machine.recipeType())) {
-            return kitchenCraft(player, level, dispenser, output);
-        }
         // upstream: backpack upgrades keep their contents — the uuid binding IS
         // the storage, so copy it from the consumed backpack ingredient before
         // shrinking (a fresh uuid orphaned the old contents in storage).
@@ -346,18 +370,23 @@ public final class Machines {
         return InteractionResult.FAIL;
     }
 
-    /**
-     * ExoticGarden kitchen (upstream Kitchen.java): positional grid match in the
-     * dispenser, output goes to the result slot of the furnace east/west of the
-     * dispenser, milk buckets are consumed into empty buckets.
-     */
-    private static InteractionResult kitchenCraft(
-            Player player, Level level, DispenserBlockEntity dispenser, ItemStack output) {
+    private static boolean canUseKitchen(Player player) {
+        return !player.isSpectator() && Addons.isEnabled("exoticgarden");
+    }
+
+    private static InteractionResult kitchenInteract(
+            MachineDef machine, Player player, Level level, BlockPos clicked) {
+        if (!kitchenResearchUnlocked(player, "KITCHEN", "Kitchen")) {
+            return InteractionResult.FAIL;
+        }
+        DispenserBlockEntity dispenser = dispenserAt(machine, player, level, clicked);
+        if (dispenser == null) {
+            return InteractionResult.FAIL;
+        }
         BlockPos pos = dispenser.getBlockPos();
-        net.minecraft.world.level.block.entity.FurnaceBlockEntity furnace = null;
-        for (Direction d : new Direction[] {Direction.EAST, Direction.WEST}) {
-            if (level.getBlockEntity(pos.relative(d))
-                    instanceof net.minecraft.world.level.block.entity.FurnaceBlockEntity f) {
+        FurnaceBlockEntity furnace = null;
+        for (Direction d : KITCHEN_FURNACE_ORDER) {
+            if (level.getBlockEntity(pos.relative(d)) instanceof FurnaceBlockEntity f) {
                 furnace = f;
                 break;
             }
@@ -366,11 +395,24 @@ public final class Machines {
             player.sendSystemMessage(Component.literal("The kitchen has no furnace to cook with."));
             return InteractionResult.FAIL;
         }
+        SlimefunRecipes.GridRecipe recipe = matchKitchenRecipe(dispenser);
+        if (recipe == null) {
+            player.sendSystemMessage(Component.literal(
+                    "Sorry, I could not recognize this Recipe. Please place the Items in the correct pattern into the Dispenser."));
+            return InteractionResult.FAIL;
+        }
+        ItemStack output = recipe.out().stack();
+        String outputId = recipe.out().sfId();
+        if (outputId != null && !kitchenResearchUnlocked(player, outputId, output.getHoverName().getString())) {
+            return InteractionResult.FAIL;
+        }
         ItemStack result = furnace.getItem(2);
         if (!result.isEmpty()
-                && (!ItemStack.isSameItemSameComponents(result, output)
+                && (result.getCount() < output.getCount() || result.getItem() != output.getItem()
+                        || (outputId == null ? !ItemStack.isSameItemSameComponents(result, output)
+                                : !outputId.equals(SlimefunItems.idOf(result)))
                         || result.getCount() + output.getCount() > 64)) {
-            player.sendSystemMessage(Component.literal("The machine inventory is full."));
+            player.sendSystemMessage(Component.literal("Sorry, my inventory is too full!"));
             return InteractionResult.FAIL;
         }
         for (int i = 0; i < dispenser.getContainerSize(); i++) {
@@ -391,8 +433,55 @@ public final class Machines {
         }
         dispenser.setChanged();
         furnace.setChanged();
-        level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0f, 1.2f);
-        return InteractionResult.FAIL;
+        int tick = level.getServer().getTickCount();
+        for (int delay = 5; delay <= 30; delay += 5) {
+            KITCHEN_SOUNDS.add(new KitchenSound(level, furnace.getBlockPos(), SoundEvents.METAL_PLACE, 7.0f, tick + delay));
+        }
+        KITCHEN_SOUNDS.add(new KitchenSound(level, furnace.getBlockPos(), SoundEvents.LAVA_EXTINGUISH, 1.0f, tick + 55));
+        return InteractionResult.SUCCESS;
+    }
+
+    private static boolean kitchenResearchUnlocked(Player player, String id, String name) {
+        if (Researches.isUnlocked(player, id)) {
+            return true;
+        }
+        player.sendSystemMessage(Component.literal(
+                "You do not have enough knowledge to understand this. You will need to unlock \"" + name + "\""));
+        return false;
+    }
+
+    private static SlimefunRecipes.GridRecipe matchKitchenRecipe(DispenserBlockEntity dispenser) {
+        recipe: for (SlimefunRecipes.GridRecipe recipe : SlimefunRecipes.gridRecipes("KITCHEN")) {
+            boolean hasInput = false;
+            for (int i = 0; i < dispenser.getContainerSize(); i++) {
+                Ingredient ingredient = recipe.grid()[i];
+                ItemStack stack = dispenser.getItem(i);
+                if (ingredient == null) {
+                    if (!stack.isEmpty()) {
+                        continue recipe;
+                    }
+                } else {
+                    hasInput = true;
+                    if (!ingredient.matches(stack)) {
+                        continue recipe;
+                    }
+                    if (ingredient.sfId() == null) {
+                        if (!stack.getComponentsPatch().isEmpty()) {
+                            continue recipe;
+                        }
+                    } else {
+                        SlimefunItems.SfItem def = SlimefunItems.get(ingredient.sfId());
+                        if (def == null || stack.getItem() != def.base()) {
+                            continue recipe;
+                        }
+                    }
+                }
+            }
+            if (hasInput) {
+                return recipe;
+            }
+        }
+        return null;
     }
 
     /**
