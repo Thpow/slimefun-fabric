@@ -9389,6 +9389,57 @@ public final class SlimefunGameTest {
     }
 
 
+    /** TranscEndence QuirpScatterer: 678 J per tick into a 65536 J buffer; a condensate
+     *  burns 8s (16 ticks), each quirp 1s (2 ticks). */
+    @GameTest(maxTicks = 60)
+    public void transcendenceQuirpScattererBurnsQuirps(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String gen = placePhysical(helper, st, dim, 1, 1, "QUIRP_SCATTERER");
+        var container = new com.slimefun.fabric.electric.MachineContainer(st, gen);
+        String[] fuels = {"QUIRPCONDENSATE", "QUIRP_UP", "QUIRP_DOWN", "QUIRP_LEFT", "QUIRP_RIGHT"};
+        for (String fuel : fuels) {
+            st.clearMachineState(gen);
+            container.setItem(0, SlimefunItems.stack(fuel));
+            int burn = "QUIRPCONDENSATE".equals(fuel) ? 16 : 2;
+            for (int i = 0; i < burn; i++) {
+                int produced = com.slimefun.fabric.electric.Electric.tickGenerator(
+                        st, level, gen, "QUIRP_SCATTERER");
+                helper.assertTrue(produced == 678, fuel + " tick " + i + " must give 678, got " + produced);
+            }
+            helper.assertTrue(container.getItem(0).isEmpty(), fuel + " must be consumed");
+            int after = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
+            helper.assertTrue(after == 0, fuel + " must burn out after " + burn + " ticks, got " + after);
+        }
+
+        st.clearMachineState(gen);
+        container.setItem(0, new ItemStack(Items.COAL, 4));
+        int coal = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
+        helper.assertTrue(coal == 0 && container.getItem(0).getCount() == 4, "coal is not a fuel");
+
+        st.clearMachineState(gen);
+        container.setItem(0, SlimefunItems.stack("QUIRPCONDENSATE"));
+        st.setCharge(gen, 65536 - 677);
+        int full = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
+        helper.assertTrue(full == 0 && !container.getItem(0).isEmpty(),
+                "a buffer without room for 678 J must not consume fuel");
+        st.setCharge(gen, 65536 - 678);
+        int room = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
+        helper.assertTrue(room == 678 && container.getItem(0).isEmpty(), "65536 J buffer must accept 678 J");
+
+        st.setCharge(gen, 0);
+        st.clearMachineState(gen);
+        placePhysical(helper, st, dim, 2, 1, "ENERGY_REGULATOR");
+        String cap = placePhysical(helper, st, dim, 3, 1, "BIG_CAPACITOR");
+        container.setItem(0, SlimefunItems.stack("QUIRP_UP"));
+        com.slimefun.fabric.electric.Electric.tick(level.getServer());
+        com.slimefun.fabric.electric.Electric.tick(level.getServer());
+        int banked = st.charge(cap) + st.charge(gen);
+        helper.assertTrue(banked == 1356, "one quirp must deliver 1356 J to the network, got " + banked);
+        helper.succeed();
+    }
+
     /** TranscEndence oscillator: End-only random quirp generation; inert in the overworld. */
     @GameTest(maxTicks = 400)
     public void transcendenceOscillatorEndOnly(GameTestHelper helper) {
