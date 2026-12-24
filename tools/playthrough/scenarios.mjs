@@ -173,7 +173,8 @@ async function electricity(s, { generator = 'SOLAR_GENERATOR', machine = 'ELECTR
   await s.bot.waitTicks(30);
   const drops = (await s.bot.getInventory()).filter(item => item.name === machineItem.name || output(item));
   s.evidence.break = { remaining, drops };
-  return Boolean(result) && drops.some(item => item.name === machineItem.name);
+  const gotOutput = Boolean(result) || Boolean(s.evidence.finished?.slots.some(output)) || drops.some(output);
+  return gotOutput && drops.some(item => item.name === machineItem.name);
 }
 
 async function waitForOutput(s, predicate, maxTicks) {
