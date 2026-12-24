@@ -4932,6 +4932,18 @@ public final class SlimefunGameTest {
         filterState.putBoolean("filter_lore", false);
         assertCargoFilter(helper, source, target, filterState, route, template, candidate, false, "distinctive backpack lore");
         assertCargoFilter(helper, source, target, filterState, route, template, template, true, "matching Slimefun ID and lore");
+
+        template = SlimefunItems.stack("TIN_DUST");
+        candidate = template.copy();
+        SlimefunItems.setId(candidate, "SILVER_DUST");
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false,
+                "distinct Slimefun IDs with matching base item and metadata");
+        candidate.remove(DataComponents.CUSTOM_DATA);
+        assertCargoFilter(helper, source, target, filterState, route, template, candidate, false,
+                "Slimefun filter does not match a vanilla item");
+        assertCargoFilter(helper, source, target, filterState, route, candidate, template, false,
+                "vanilla filter does not match a Slimefun item");
+
         helper.succeed();
     }
 

@@ -218,9 +218,11 @@ public final class CargoNet {
         if (!ItemStack.isSameItem(filter, stack)) {
             return false;
         }
-        String id = SlimefunItems.idOf(filter);
-        if (id != null && id.equals(SlimefunItems.idOf(stack))) {
-            return Backpacks.sizeOf(id) == null || loreMatches(filter, stack);
+        String filterId = SlimefunItems.idOf(filter);
+        String stackId = SlimefunItems.idOf(stack);
+        if (filterId != null || stackId != null) {
+            return Objects.equals(filterId, stackId)
+                    && (Backpacks.sizeOf(filterId) == null || loreMatches(filter, stack));
         }
         return filter.getComponentsPatch().isEmpty() == stack.getComponentsPatch().isEmpty()
                 && Objects.equals(filter.get(DataComponents.CUSTOM_NAME), stack.get(DataComponents.CUSTOM_NAME))
