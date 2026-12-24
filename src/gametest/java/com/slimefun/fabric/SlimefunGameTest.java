@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionSet;
@@ -3703,6 +3704,14 @@ public final class SlimefunGameTest {
         helper.assertTrue(player.containerMenu == player.inventoryMenu, "a block punch opened the remote");
         player.setShiftKeyDown(false);
         player.absSnapRotationTo(0, -90);
+        BlockPos torch = player.blockPosition().east().above();
+        level.setBlockAndUpdate(torch.below(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(torch, Blocks.TORCH.defaultBlockState());
+        player.connection.handlePlayerAction(new ServerboundPlayerActionPacket(
+                ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, torch, Direction.WEST));
+        helper.assertTrue(level.getBlockState(torch).isAir(), "packet did not break the torch");
+        player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+        helper.assertTrue(player.containerMenu == player.inventoryMenu, "breaking a torch opened the remote");
         player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
         helper.assertTrue(player.containerMenu != player.inventoryMenu
                         && player.containerMenu.slots.size() == 90,

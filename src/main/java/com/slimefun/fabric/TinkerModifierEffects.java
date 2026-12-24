@@ -81,9 +81,13 @@ public final class TinkerModifierEffects {
 
    }
 
-    public static void onPunch(ServerPlayer player) {
+    public static void onPunch(ServerPlayer player, BlockPos brokenTarget) {
         if (player.isSpectator() || player.containerMenu != player.inventoryMenu
                 || (!TinkerProgression.isTool(player.getMainHandItem()) && !hasTinkerArmour(player))) {
+            return;
+        }
+        if (brokenTarget != null) {
+            runInteractTraits(player, TinkerTraits.Interaction.LEFT_BLOCK, brokenTarget);
             return;
         }
         var eye = player.getEyePosition();
