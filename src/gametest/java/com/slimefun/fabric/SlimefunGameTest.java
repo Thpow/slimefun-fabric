@@ -133,6 +133,40 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void villagerUtilKeepsCharmAfterRejectedDestination(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var inventory = player.getInventory();
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("VU_TRANSPORT_WAND"));
+        inventory.setItem(1, SlimefunItems.stack("VU_TOKEN"));
+        var villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+        var link = UseEntityCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND,
+                villager, new EntityHitResult(villager));
+        var charm = inventory.getItem(2);
+        helper.assertTrue(link == InteractionResult.SUCCESS_SERVER && "VU_TRANSPORT_CHARM".equals(SlimefunItems.idOf(charm))
+                && inventory.getItem(1).isEmpty(), "The wand must link a charm and spend one token");
+        inventory.setItem(2, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.MAIN_HAND, charm);
+
+        var floor = helper.absolutePos(new BlockPos(3, 0, 3));
+        level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        var side = new BlockHitResult(Vec3.atCenterOf(floor).add(0.5, 0, 0), Direction.EAST, floor, false);
+        var result = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, side);
+        helper.assertTrue(result == InteractionResult.FAIL, "Clicking the side of a block must fail transport");
+        helper.assertTrue(player.getMainHandItem() == charm && charm.getCount() == 1,
+                "A rejected destination must leave the linked charm in hand");
+        helper.assertTrue(inventory.getItem(1).isEmpty(), "A rejected destination must not refund a token");
+
+        var top = new BlockHitResult(Vec3.atBottomCenterOf(floor.above()), Direction.UP, floor, false);
+        result = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, top);
+        helper.assertTrue(result == InteractionResult.SUCCESS_SERVER && villager.blockPosition().equals(floor.above()),
+                "The same charm must still transport the villager to a safe spot");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void villagerUtilCureStartsConversionForPlayer(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = helper.makeMockServerPlayerInLevel();

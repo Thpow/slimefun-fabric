@@ -227,7 +227,7 @@ public final class VillagerUtilMechanics implements ModInitializer {
         }
         if (!(level instanceof ServerLevel serverLevel)
                 || !dimension.equals(level.dimension().identifier().toString())) {
-            return failTransport(serverPlayer, charm, "This charm only works in the villager's dimension.");
+            return fail(serverPlayer, "This charm only works in the villager's dimension.");
         }
 
         UUID uuid;
@@ -245,7 +245,7 @@ public final class VillagerUtilMechanics implements ModInitializer {
         // supported block above it. This rejects walls, ceilings, unloaded edges,
         // fluid, hazards, and destinations with insufficient collision clearance.
         if (hit.getDirection() != Direction.UP) {
-            return failTransport(serverPlayer, charm, "Use the charm on the top of a safe block.");
+            return fail(serverPlayer, "Use the charm on the top of a safe block.");
         }
         BlockPos destination = hit.getBlockPos().above();
         BlockPos floor = hit.getBlockPos();
@@ -257,7 +257,7 @@ public final class VillagerUtilMechanics implements ModInitializer {
                 || !serverLevel.getBlockState(destination.above()).isAir()
                 || !serverLevel.getFluidState(destination).isEmpty()
                 || !serverLevel.getFluidState(destination.above()).isEmpty()) {
-            return failTransport(serverPlayer, charm, "That is not a safe place for the villager.");
+            return fail(serverPlayer, "That is not a safe place for the villager.");
         }
 
         double x = destination.getX() + 0.5;
@@ -266,12 +266,12 @@ public final class VillagerUtilMechanics implements ModInitializer {
         AABB targetBox = villager.getBoundingBox().move(
                 x - villager.getX(), y - villager.getY(), z - villager.getZ());
         if (!serverLevel.noCollision(villager, targetBox)) {
-            return failTransport(serverPlayer, charm, "There isn't enough room for the villager there.");
+            return fail(serverPlayer, "There isn't enough room for the villager there.");
         }
 
         if (!villager.teleportTo(serverLevel, x, y, z, Set.of(),
                 villager.getYRot(), villager.getXRot(), true)) {
-            return failTransport(serverPlayer, charm, "The villager could not be teleported.");
+            return fail(serverPlayer, "The villager could not be teleported.");
         }
         charm.shrink(1);
         return InteractionResult.SUCCESS_SERVER;
