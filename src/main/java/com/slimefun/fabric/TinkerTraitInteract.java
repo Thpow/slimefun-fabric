@@ -122,9 +122,10 @@ public final class TinkerTraitInteract {
             return;
         }
         ServerLevel level = friend.player.level();
+        var damageSource = level.damageSources().playerAttack(friend.player);
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class,
                 friend.player.getBoundingBox().inflate(3), entity -> entity != friend.player)) {
-            entity.hurtServer(level, level.damageSources().generic(), (float) Math.floor(charge));
+            entity.hurtServer(level, damageSource, (float) Math.floor(charge));
             level.sendParticles(ParticleTypes.CLOUD, entity.getX(), entity.getY(), entity.getZ(),
                     4, 0, 0, 0, 0);
         }

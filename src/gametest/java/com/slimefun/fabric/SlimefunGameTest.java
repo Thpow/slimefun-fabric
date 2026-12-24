@@ -3617,9 +3617,24 @@ public final class SlimefunGameTest {
             player.hurtServer(level, level.damageSources().fall(), 9);
         }
         helper.assertTrue(TinkerTraits.infinityCharge(chest) == 5, "Infinity charge should cap at five");
+        ServerPlayer teammate = helper.makeMockServerPlayerInLevel();
+        teammate.setGameMode(GameType.SURVIVAL);
+        teammate.snapTo(helper.absolutePos(new BlockPos(2, 2, 3)), 0, 0);
+        clearInvulnerability(teammate);
+        var scoreboard = level.getScoreboard();
+        var team = scoreboard.addPlayerTeam("infinity_plate_" + player.getUUID());
+        team.setAllowFriendlyFire(false);
+        scoreboard.addPlayerToTeam(player.getScoreboardName(), team);
+        scoreboard.addPlayerToTeam(teammate.getScoreboardName(), team);
         float playerHealth = player.getHealth();
-        player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+        float teammateHealth = teammate.getHealth();
+        try {
+            player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+        } finally {
+            scoreboard.removePlayerTeam(team);
+        }
         helper.assertTrue(nearby.getHealth() == fullHealth - 5, "charged plate did not deal five damage");
+        helper.assertTrue(teammate.getHealth() == teammateHealth, "charged plate bypassed friendly fire");
         helper.assertTrue(player.getHealth() == playerHealth && distant.getHealth() == fullHealth,
                 "charged plate damaged its wearer or a distant entity");
         helper.assertTrue(TinkerTraits.infinityCharge(chest) == 0, "discharging did not reset the plate");
