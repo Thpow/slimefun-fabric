@@ -1,0 +1,7 @@
+{
+  "name": "slimefun-playthrough",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": { "mineflayer": "4.39.1" }
+}
