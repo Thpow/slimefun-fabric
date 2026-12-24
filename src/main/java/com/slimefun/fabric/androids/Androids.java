@@ -22,19 +22,16 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Programmable androids (Slimefun4 port, faithful-lite): an android head
@@ -45,7 +42,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Androids {
 
-    private static final int ACTION_DELAY = 40; // ticks between actions
+    private static final int ACTION_DELAY = 10; // ticks between actions
 
     private Androids() {}
 
@@ -56,26 +53,26 @@ public final class Androids {
         String id = SlimefunItems.idOf(s);
         return switch (kind) {
             case SOLID -> {
-                if (s.is(Items.COAL_BLOCK)) yield 80;
-                if (s.is(Items.BLAZE_ROD)) yield 45;
-                if (s.is(Items.DRIED_KELP_BLOCK)) yield 70;
-                if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) yield 8;
-                if (s.is(Items.BAMBOO)) yield 1;
-                if (s.is(net.minecraft.tags.ItemTags.LOGS)) yield 2;
-                if (s.is(net.minecraft.tags.ItemTags.PLANKS)) yield 1;
+                if (s.is(Items.COAL_BLOCK)) yield 160;
+                if (s.is(Items.BLAZE_ROD)) yield 90;
+                if (s.is(Items.DRIED_KELP_BLOCK)) yield 140;
+                if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) yield 16;
+                if (s.is(Items.BAMBOO)) yield 2;
+                if (s.is(net.minecraft.tags.ItemTags.LOGS)) yield 4;
+                if (s.is(net.minecraft.tags.ItemTags.PLANKS)) yield 2;
                 yield 0;
             }
             case LIQUID -> {
-                if (s.is(Items.LAVA_BUCKET)) yield 100;
-                if ("BUCKET_OF_OIL".equals(id)) yield 200;
-                if ("BUCKET_OF_FUEL".equals(id)) yield 500;
+                if (s.is(Items.LAVA_BUCKET)) yield 200;
+                if ("BUCKET_OF_OIL".equals(id)) yield 400;
+                if ("BUCKET_OF_FUEL".equals(id)) yield 1000;
                 yield 0;
             }
             case NUCLEAR -> switch (id) {
-                case "URANIUM" -> 2500;
-                case "NEPTUNIUM" -> 1200;
-                case "BOOSTED_URANIUM" -> 3000;
-                default -> 0;
+                case "URANIUM" -> 5000;
+                case "NEPTUNIUM" -> 2400;
+                case "BOOSTED_URANIUM" -> 6000;
+                case null, default -> 0;
             };
         };
     }
@@ -111,11 +108,11 @@ public final class Androids {
                 return;
             }
             SlimefunStorage st = SlimefunStorage.get(server);
-            for (Map.Entry<String, String> e : st.blockMap().entrySet()) {
-                if (!e.getValue().startsWith("PROGRAMMABLE_ANDROID")
-                        || com.slimefun.fabric.SlimefunCommands.tickSkipped(e.getKey())) {
-                    continue;
-                }
+            List<Map.Entry<String, String>> androids = st.blockMap().entrySet().stream()
+                    .filter(e -> e.getValue().startsWith("PROGRAMMABLE_ANDROID")
+                            && !com.slimefun.fabric.SlimefunCommands.tickSkipped(e.getKey()))
+                    .toList();
+            for (var e : androids) {
                 tick(st, server, e.getKey(), e.getValue());
             }
         });
@@ -136,53 +133,55 @@ public final class Androids {
         CompoundTag state = st.machineState(key);
         Fuel kind = fuelSource(sfId);
 
-        // consume fuel -> action ticks
-        if (state.getIntOr("fuel", 0) <= 0) {
-            ListTag inv = state.getListOrEmpty("in");
-            for (int i = 0; i < inv.size(); i++) {
-                ItemStack s = Electric.decodeStack(inv.getCompoundOrEmpty(i));
-                int ticks = s.isEmpty() ? 0 : fuelTicks(kind, s);
-                if (ticks > 0) {
-                    s.shrink(1);
-                    writeSlot(inv, i, s, state, "in");
-                    state.putInt("fuel", ticks);
-                    break;
-                }
-            }
-        }
-        if (state.getIntOr("fuel", 0) <= 0) {
-            return;
-        }
-
         if (state.getBooleanOr("paused", true)) {
             // SF4 places androids paused — the owner resumes via the GUI.
             state.putBoolean("paused", true);
             return;
         }
 
-        // Script interpreter — ProgrammableAndroid.tick port. One instruction
-        // per action tick; fuel-1 per executed instruction; index wraps to 0.
+        int fuel = state.getIntOr("fuel", 0);
+        if (fuel <= 0) {
+            if (consumeFuel(state, kind)) {
+                st.touchMachines();
+            }
+            return;
+        }
+
         String[] script = Instructions.parse(
                 state.getStringOr("script", Instructions.DEFAULT_SCRIPT));
         int index = state.getIntOr("index", 0) + 1;
-        if (index >= script.length) {
+        if (index < 0 || index >= script.length) {
             index = 0;
         }
+        state.putInt("fuel", fuel - 1);
         Instructions ins = Instructions.byName(script[index]);
-        if (ins == null) {
-            state.putInt("index", index);
+        if (ins == null || !Instructions.androidType(sfId).allows(ins.type())) {
+            st.touchMachines();
             return;
-        }
-        if (!Instructions.androidType(sfId).allows(ins.type())) {
-            state.putInt("index", index);
-            return; // instruction not supported — skip but advance
         }
         Direction facing = storedFacing(level, pos, state);
         // write position state before executing so move() carries it over
         state.putInt("index", index);
-        state.putInt("fuel", state.getIntOr("fuel", 0) - 1);
         execute(ins, st, level, pos, key, state, facing, kind);
         st.touchMachines();
+    }
+
+    private static boolean consumeFuel(CompoundTag state, Fuel kind) {
+        ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            int ticks = stack.isEmpty() ? 0 : fuelTicks(kind, stack);
+            if (ticks > 0) {
+                stack.shrink(1);
+                writeSlot(inv, i, stack, state, "in");
+                state.putInt("fuel", ticks);
+                if (kind == Fuel.LIQUID) {
+                    pushOut(state, new ItemStack(Items.BUCKET));
+                }
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -230,14 +229,14 @@ public final class Androids {
             case GO_FORWARD -> moveOnly(st, level, pos, front, key, state, facing);
             case GO_UP -> moveOnly(st, level, pos, pos.above(), key, state, facing);
             case GO_DOWN -> moveOnly(st, level, pos, pos.below(), key, state, facing);
-            case DIG_FORWARD -> dig(st, level, front, state);
-            case DIG_UP -> dig(st, level, pos.above(), state);
-            case DIG_DOWN -> dig(st, level, pos.below(), state);
-            case MOVE_AND_DIG_FORWARD -> digAndMove(st, level, pos, front, key, state, facing, false);
-            case MOVE_AND_DIG_UP -> digAndMove(st, level, pos, pos.above(), key, state, facing, false);
-            case MOVE_AND_DIG_DOWN -> digAndMove(st, level, pos, pos.below(), key, state, facing, false);
+            case DIG_FORWARD -> dig(level, front, state);
+            case DIG_UP -> dig(level, pos.above(), state);
+            case DIG_DOWN -> dig(level, pos.below(), state);
+            case MOVE_AND_DIG_FORWARD -> digAndMove(st, level, pos, front, key, state, facing);
+            case MOVE_AND_DIG_UP -> digAndMove(st, level, pos, pos.above(), key, state, facing);
+            case MOVE_AND_DIG_DOWN -> digAndMove(st, level, pos, pos.below(), key, state, facing);
             case CHOP_TREE -> chop(st, level, front, state);
-            case CATCH_FISH -> fish(level, pos, state);
+            case CATCH_FISH -> fish(level, pos, state, kind);
             case FARM_FORWARD, FARM_EXOTIC_FORWARD -> harvestAt(level, front, state);
             case FARM_DOWN, FARM_EXOTIC_DOWN -> harvestAt(level, pos.below(), state);
             case ATTACK_MOBS_ANIMALS -> attack(level, front, state, e -> true);
@@ -266,19 +265,20 @@ public final class Androids {
         }
     }
 
-    private static void dig(SlimefunStorage st, ServerLevel level, BlockPos target,
-            CompoundTag state) {
+    private static void dig(ServerLevel level, BlockPos target, CompoundTag state) {
         BlockState bs = level.getBlockState(target);
-        if (bs.isAir() || bs.getDestroySpeed(level, target) < 0) {
+        if (bs.isAir() || bs.getDestroySpeed(level, target) < 0
+                || !level.getWorldBorder().isWithinBounds(target)
+                || SlimefunBlocks.idAt(level, target) != null) {
             return;
         }
-        String sfId = SlimefunBlocks.idAt(level, target);
-        if (sfId != null && (sfId.startsWith("PROGRAMMABLE_ANDROID")
-                || sfId.contains("AUTO_CRAFTER") || sfId.endsWith("_ASSEMBLER")
-                || "GPS_TRANSMITTER".equals(sfId))) {
-            return; // BlockBreakHandler(allowAndroids=false) upstream
+        List<ItemStack> drops = Block.getDrops(bs, level, target, level.getBlockEntity(target),
+                null, new ItemStack(Items.DIAMOND_PICKAXE));
+        if (!drops.isEmpty() && level.destroyBlock(target, false)) {
+            for (ItemStack drop : drops) {
+                pushOut(state, drop);
+            }
         }
-        breakInto(st, level, target, state);
     }
 
     private static void chop(SlimefunStorage st, ServerLevel level, BlockPos front,
@@ -331,18 +331,34 @@ public final class Androids {
         }
     }
 
-    private static boolean harvestAt(ServerLevel level, BlockPos p, CompoundTag state) {
-        BlockState s = level.getBlockState(p);
-        if (s.getBlock() instanceof CropBlock crop && crop.isMaxAge(s)) {
-            var drops = net.minecraft.world.level.block.Block.getDrops(s, level, p,
-                    level.getBlockEntity(p));
-            level.setBlock(p, crop.getStateForAge(0), 3);
-            for (ItemStack d : drops) {
-                pushOut(state, d);
-            }
-            return true;
+    private static void harvestAt(ServerLevel level, BlockPos p, CompoundTag state) {
+        if (!level.getWorldBorder().isWithinBounds(p)) {
+            return;
         }
-        return false;
+        BlockState crop = level.getBlockState(p);
+        Item produce;
+        IntegerProperty age;
+        int maxAge;
+        if (crop.is(Blocks.WHEAT) || crop.is(Blocks.POTATOES) || crop.is(Blocks.CARROTS)) {
+            produce = crop.is(Blocks.WHEAT) ? Items.WHEAT : crop.is(Blocks.POTATOES) ? Items.POTATO : Items.CARROT;
+            age = BlockStateProperties.AGE_7;
+            maxAge = 7;
+        } else if (crop.is(Blocks.COCOA)) {
+            produce = Items.COCOA_BEANS;
+            age = BlockStateProperties.AGE_2;
+            maxAge = 2;
+        } else if (crop.is(Blocks.BEETROOTS) || crop.is(Blocks.NETHER_WART) || crop.is(Blocks.SWEET_BERRY_BUSH)) {
+            produce = crop.is(Blocks.BEETROOTS) ? Items.BEETROOT
+                    : crop.is(Blocks.NETHER_WART) ? Items.NETHER_WART : Items.SWEET_BERRIES;
+            age = BlockStateProperties.AGE_3;
+            maxAge = 3;
+        } else {
+            return;
+        }
+        if (crop.getValue(age) == maxAge
+                && pushOut(state, new ItemStack(produce, 1 + level.getRandom().nextInt(produce == Items.WHEAT ? 2 : 3)))) {
+            level.setBlock(p, crop.setValue(age, 0), 3);
+        }
     }
 
     /**
@@ -380,7 +396,8 @@ public final class Androids {
     }
 
     private static void depositItems(ServerLevel level, BlockPos faced, CompoundTag state) {
-        if (!(level.getBlockEntity(faced) instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity disp)) {
+        if (!"ANDROID_INTERFACE_ITEMS".equals(SlimefunBlocks.idAt(level, faced))
+                || !(level.getBlockEntity(faced) instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity disp)) {
             return;
         }
         ListTag out = state.getListOrEmpty("out");
@@ -408,7 +425,8 @@ public final class Androids {
     }
 
     private static void refuel(ServerLevel level, BlockPos faced, CompoundTag state, Fuel kind) {
-        if (!(level.getBlockEntity(faced) instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity disp)) {
+        if (!"ANDROID_INTERFACE_FUEL".equals(SlimefunBlocks.idAt(level, faced))
+                || !(level.getBlockEntity(faced) instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity disp)) {
             return;
         }
         ListTag inv = state.getListOrEmpty("in");
@@ -443,31 +461,10 @@ public final class Androids {
 
         // ---------------- actions ----------------
 
-    private static boolean digAndMove(SlimefunStorage st, ServerLevel level, BlockPos pos,
-            BlockPos front, String key, CompoundTag state, Direction facing, boolean logsOnly) {
-        BlockState target = level.getBlockState(front);
-        if (target.isAir()) {
-            return false;
-        }
-        String sfTarget = SlimefunBlocks.idAt(level, front);
-        if (sfTarget != null && (sfTarget.startsWith("PROGRAMMABLE_ANDROID")
-                || sfTarget.contains("AUTO_CRAFTER") || sfTarget.endsWith("_ASSEMBLER")
-                || "GPS_TRANSMITTER".equals(sfTarget))) {
-            return false; // BlockBreakHandler(allowAndroids=false) upstream
-        }
-        if (target.getDestroySpeed(level, front) < 0) {
-            return false; // bedrock/barrier — SlimefunTag.UNBREAKABLE_MATERIALS
-        }
-        if (logsOnly && !target.is(BlockTags.LOGS)) {
-            return false;
-        }
-        if (logsOnly) {
-            // chop the contiguous trunk (up to 24 logs)
-            collectTree(st, level, front, state);
-        } else {
-            breakInto(st, level, front, state);
-        }
-        return move(st, level, pos, front, key, state, facing);
+    private static void digAndMove(SlimefunStorage st, ServerLevel level, BlockPos pos,
+            BlockPos front, String key, CompoundTag state, Direction facing) {
+        dig(level, front, state);
+        move(st, level, pos, front, key, state, facing);
     }
 
     private static void collectTree(SlimefunStorage st, ServerLevel level, BlockPos start,
@@ -613,14 +610,22 @@ public final class Androids {
     /** Move the android head into the target position (Slimefun4 move semantics). */
     private static boolean move(SlimefunStorage st, ServerLevel level, BlockPos from, BlockPos to,
             String key, CompoundTag state, Direction facing) {
+        if (to.getY() <= level.getMinY() || to.getY() > level.getMaxY()
+                || !level.getWorldBorder().isWithinBounds(to) || !level.getBlockState(to).isAir()
+                || SlimefunBlocks.idAt(level, to) != null) {
+            return false;
+        }
         String dim = level.dimension().identifier().toString();
         String owner = st.blockOwner(dim, from.getX(), from.getY(), from.getZ());
         String sfId = st.blockId(dim, from.getX(), from.getY(), from.getZ());
-        level.setBlock(to, Blocks.PLAYER_HEAD.defaultBlockState()
+        if (!level.setBlock(to, Blocks.PLAYER_HEAD.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.SkullBlock.ROTATION,
-                        rotationOf(facing)), 3);
-        level.destroyBlock(from, false);
+                        rotationOf(facing)), 3)) {
+            return false;
+        }
+        level.setBlock(from, Blocks.AIR.defaultBlockState(), 3);
         st.removeBlock(dim, from.getX(), from.getY(), from.getZ());
+        st.removeBlockOwner(dim, from.getX(), from.getY(), from.getZ());
         st.putBlock(dim, to.getX(), to.getY(), to.getZ(), sfId);
         st.putBlockOwner(dim, to.getX(), to.getY(), to.getZ(), owner);
         String newKey = dim + ";" + to.getX() + ";" + to.getY() + ";" + to.getZ();
@@ -642,50 +647,60 @@ public final class Androids {
     }
 
 
-    private static boolean fish(ServerLevel level, BlockPos pos, CompoundTag state) {
-        boolean water = false;
-        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
-            if (level.getBlockState(p).getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
-                water = true;
-                break;
+    private record FishingDrop(Item item, int weight) {}
+
+    private static final List<FishingDrop> FISHING_LOOT = List.of(
+            new FishingDrop(Items.COD, 25), new FishingDrop(Items.SALMON, 25),
+            new FishingDrop(Items.PUFFERFISH, 25), new FishingDrop(Items.TROPICAL_FISH, 25),
+            new FishingDrop(Items.BONE, 10), new FishingDrop(Items.STRING, 10),
+            new FishingDrop(Items.INK_SAC, 8), new FishingDrop(Items.KELP, 6),
+            new FishingDrop(Items.STICK, 5), new FishingDrop(Items.ROTTEN_FLESH, 3),
+            new FishingDrop(Items.LEATHER, 2), new FishingDrop(Items.BAMBOO, 3),
+            new FishingDrop(Items.SADDLE, 1), new FishingDrop(Items.NAME_TAG, 1),
+            new FishingDrop(Items.NAUTILUS_SHELL, 1));
+    private static final int FISHING_WEIGHT = FISHING_LOOT.stream().mapToInt(FishingDrop::weight).sum();
+
+    private static void fish(ServerLevel level, BlockPos pos, CompoundTag state, Fuel kind) {
+        int tier = switch (kind) {
+            case SOLID -> 1;
+            case LIQUID -> 2;
+            case NUCLEAR -> 3;
+        };
+        if (!level.getBlockState(pos.below()).is(Blocks.WATER)
+                || level.getRandom().nextInt(100) >= 10 * tier) {
+            return;
+        }
+        int roll = level.getRandom().nextInt(FISHING_WEIGHT);
+        for (FishingDrop drop : FISHING_LOOT) {
+            roll -= drop.weight();
+            if (roll < 0) {
+                pushOut(state, new ItemStack(drop.item()));
+                return;
             }
         }
-        if (!water) {
-            return false;
-        }
-        LootParams params = new LootParams.Builder(level)
-                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
-                .withParameter(LootContextParams.TOOL, new ItemStack(Items.FISHING_ROD))
-                .create(LootContextParamSets.FISHING);
-        var table = level.getServer().reloadableRegistries().getLootTable(
-                net.minecraft.world.level.storage.loot.BuiltInLootTables.FISHING);
-        List<ItemStack> loot = table.getRandomItems(params);
-        for (ItemStack d : loot) {
-            pushOut(state, d);
-        }
-        return !loot.isEmpty();
     }
 
 
     // ---------------- inventory helpers ----------------
 
-    private static void pushOut(CompoundTag state, ItemStack stack) {
+    private static boolean pushOut(CompoundTag state, ItemStack stack) {
         ListTag out = state.getListOrEmpty("out");
-        for (int i = 0; i < 6; i++) {
+        int remaining = stack.getCount();
+        for (int i = 0; i < 6 && remaining > 0; i++) {
             ItemStack cur = i < out.size()
                     ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
             if (cur.isEmpty()) {
-                writeSlot(out, i, stack, state, "out");
-                return;
-            }
-            if (ItemStack.isSameItemSameComponents(cur, stack)
-                    && cur.getCount() + stack.getCount() <= 64) {
-                ItemStack merged = cur.copy();
-                merged.grow(stack.getCount());
-                writeSlot(out, i, merged, state, "out");
-                return;
+                int moved = Math.min(remaining, stack.getMaxStackSize());
+                writeSlot(out, i, stack.copyWithCount(moved), state, "out");
+                remaining -= moved;
+            } else if (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() < cur.getMaxStackSize()) {
+                int moved = Math.min(remaining, cur.getMaxStackSize() - cur.getCount());
+                cur.grow(moved);
+                writeSlot(out, i, cur, state, "out");
+                remaining -= moved;
             }
         }
+        return remaining == 0;
     }
 
     private static void writeSlot(ListTag inv, int i, ItemStack s, CompoundTag state, String key) {

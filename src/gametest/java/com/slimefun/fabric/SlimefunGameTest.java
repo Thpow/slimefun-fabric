@@ -1,20 +1,27 @@
 package com.slimefun.fabric;
 
+import com.slimefun.fabric.androids.Androids;
 import com.slimefun.fabric.crafting.AncientAltar;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.electric.Electric;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public final class SlimefunGameTest {
 
@@ -4814,6 +4821,308 @@ public final class SlimefunGameTest {
         helper.assertTrue(dst.getItem(0).is(Items.DIAMOND) && dst.getItem(0).getCount() == 3
                 && src.getItem(0).is(Items.DIRT), "ignoring lore must still compare vanilla materials");
         helper.succeed();
+    }
+
+    @GameTest(maxTicks = 30)
+    public void androidRefuelsSeparatelyAndTicksEveryTenTicks(GameTestHelper helper) {
+        String id = "PROGRAMMABLE_ANDROID_2";
+        String key = placeParityAndroid(helper, id, "START-TURN_RIGHT-REPEAT", 0);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var state = storage.machineState(key);
+        setAndroidSlots(state, "in", new ItemStack(Items.LAVA_BUCKET));
+        state.putBoolean("paused", true);
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue(state.getIntOr("fuel", 0) == 0 && androidSlot(state, "in").is(Items.LAVA_BUCKET),
+                "a paused android must not refuel");
+        state.putBoolean("paused", false);
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue(state.getIntOr("fuel", 0) == 200 && androidSlot(state, "in").isEmpty()
+                && androidSlot(state, "out").is(Items.BUCKET), "liquid fuel must return an empty bucket");
+        helper.assertTrue(state.getIntOr("index", 0) == 0 && state.getStringOr("rotation", "").equals("EAST"),
+                "refuelling must take the whole action");
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(state.getIntOr("fuel", 0) == 199 && state.getIntOr("index", 0) == 1
+                    && state.getStringOr("rotation", "").equals("SOUTH"),
+                    "the server ticker must execute one instruction in ten ticks");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 20)
+    public void androidInvalidAndUnsupportedInstructionsSpendFuelWithoutAdvancing(GameTestHelper helper) {
+        String id = "PROGRAMMABLE_ANDROID_BUTCHER";
+        String key = placeParityAndroid(helper, id, "START-NOT_AN_INSTRUCTION-REPEAT", 8);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var state = storage.machineState(key);
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue(state.getIntOr("fuel", 0) == 7 && state.getIntOr("index", 0) == 0,
+                "an invalid instruction must spend fuel without advancing");
+        for (String movement : List.of("GO_FORWARD", "GO_UP", "GO_DOWN")) {
+            state.putString("script", "START-" + movement + "-REPEAT");
+            Androids.tick(storage, level.getServer(), key, id);
+            helper.assertTrue(state.getIntOr("index", 0) == 0, "butchers cannot execute " + movement);
+        }
+        helper.assertTrue(state.getIntOr("fuel", 0) == 4, "unsupported instructions must each spend fuel");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void androidInterfacesRequireMatchingSlimefunBlocks(GameTestHelper helper) {
+        String id = "PROGRAMMABLE_ANDROID_BUTCHER";
+        String key = placeParityAndroid(helper, id, "START-INTERFACE_ITEMS-REPEAT", 8);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var state = storage.machineState(key);
+        BlockPos front = helper.absolutePos(new BlockPos(2, 2, 1));
+        level.setBlockAndUpdate(front, Blocks.DISPENSER.defaultBlockState());
+        var dispenser = (DispenserBlockEntity) level.getBlockEntity(front);
+        setAndroidSlots(state, "out", new ItemStack(Items.DIAMOND));
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue(dispenser.isEmpty() && androidSlot(state, "out").is(Items.DIAMOND),
+                "a plain dispenser is not an item interface");
+        coreauditPlace(helper, front, "ANDROID_INTERFACE_ITEMS");
+        state.putInt("index", 0);
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue(dispenser.getItem(0).is(Items.DIAMOND) && androidSlot(state, "out").isEmpty(),
+                "a butcher can deposit into an item interface");
+        dispenser.setItem(0, new ItemStack(Items.COAL));
+        setAndroidSlots(state, "in", ItemStack.EMPTY);
+        state.putString("script", "START-INTERFACE_FUEL-REPEAT");
+        state.putInt("index", 0);
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue(androidSlot(state, "in").isEmpty(), "an item interface cannot provide fuel");
+        coreauditPlace(helper, front, "ANDROID_INTERFACE_FUEL");
+        state.putInt("index", 0);
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue(dispenser.isEmpty() && androidSlot(state, "in").is(Items.COAL),
+                "a butcher can refuel through the matching interface");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void androidMinerMovesThroughAirAndDigsOnlyVanillaTargets(GameTestHelper helper) {
+        String id = "PROGRAMMABLE_ANDROID_MINER";
+        String key = placeParityAndroid(helper, id, "START-MOVE_AND_DIG_FORWARD-REPEAT", 10);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos dest = helper.absolutePos(new BlockPos(2, 2, 1));
+        level.setBlockAndUpdate(dest, Blocks.AIR.defaultBlockState());
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue(id.equals(SlimefunBlocks.idAt(level, dest)), "move-and-dig must move through air");
+        String newKey = Electric.posKey(level.dimension().identifier().toString(), dest);
+        var state = storage.machineState(newKey);
+        helper.assertTrue(state.getIntOr("index", 0) == 1, "the running script must move with the android");
+        state.putString("script", "START-DIG_FORWARD-REPEAT");
+        BlockPos target = dest.east();
+        level.setBlockAndUpdate(target, Blocks.DIAMOND_ORE.defaultBlockState());
+        state.putInt("index", 0);
+        Androids.tick(storage, level.getServer(), newKey, id);
+        ItemStack mined = androidSlot(state, "out");
+        helper.assertTrue(level.getBlockState(target).isAir() && mined.is(Items.DIAMOND) && mined.getCount() == 1,
+                "mining must collect the diamond-pickaxe drop");
+        level.setBlockAndUpdate(target, Blocks.DISPENSER.defaultBlockState());
+        coreauditPlace(helper, target, "ANDROID_INTERFACE_FUEL");
+        state.putString("script", "START-MOVE_AND_DIG_FORWARD-REPEAT");
+        state.putInt("index", 0);
+        Androids.tick(storage, level.getServer(), newKey, id);
+        helper.assertTrue(id.equals(SlimefunBlocks.idAt(level, dest))
+                && "ANDROID_INTERFACE_FUEL".equals(SlimefunBlocks.idAt(level, target)),
+                "move-and-dig must not break a Slimefun block or move into it");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void androidFarmerNeedsRipeCropAndOutputSpace(GameTestHelper helper) {
+        String id = "PROGRAMMABLE_ANDROID_FARMER";
+        String key = placeParityAndroid(helper, id, "START-FARM_FORWARD-REPEAT", 10);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var state = storage.machineState(key);
+        BlockPos crop = helper.absolutePos(new BlockPos(2, 2, 1));
+        level.setBlockAndUpdate(crop.below(), Blocks.FARMLAND.defaultBlockState());
+        level.setBlockAndUpdate(crop, Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 1));
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue(androidSlot(state, "out").isEmpty()
+                && level.getBlockState(crop).getValue(BlockStateProperties.AGE_7) == 1, "immature wheat is ignored");
+        level.setBlockAndUpdate(crop, Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7));
+        var full = new ItemStack(Items.COBBLESTONE, 64);
+        setAndroidSlots(state, "out", full, full, full, full, full, full);
+        state.putInt("index", 0);
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue(level.getBlockState(crop).getValue(BlockStateProperties.AGE_7) == 7,
+                "ripe wheat must stay ripe when none of the produce fits");
+        state.remove("out");
+        state.putInt("index", 0);
+        Androids.tick(storage, level.getServer(), key, id);
+        ItemStack result = androidSlot(state, "out");
+        helper.assertTrue(result.is(Items.WHEAT) && result.getCount() >= 1 && result.getCount() <= 2
+                && state.getListOrEmpty("out").size() == 1, "ripe wheat produces only one or two wheat, no seeds");
+        helper.assertTrue(level.getBlockState(crop).getValue(BlockStateProperties.AGE_7) == 0,
+                "a successful harvest resets crop age");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void androidFishermanUsesWaterBelowAndOwnLootTable(GameTestHelper helper) {
+        String id = "PROGRAMMABLE_ANDROID_3_FISHERMAN";
+        String key = placeParityAndroid(helper, id, "START-CATCH_FISH-REPEAT", 150);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var state = storage.machineState(key);
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(pos.east(), Blocks.WATER.defaultBlockState());
+        for (int i = 0; i < 10; i++) {
+            state.putInt("index", 0);
+            Androids.tick(storage, level.getServer(), key, id);
+        }
+        helper.assertTrue(androidSlot(state, "out").isEmpty(), "adjacent water does not count");
+        level.setBlockAndUpdate(pos.below(), Blocks.WATER.defaultBlockState());
+        var loot = List.of(Items.COD, Items.SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH, Items.BONE,
+                Items.STRING, Items.INK_SAC, Items.KELP, Items.STICK, Items.ROTTEN_FLESH, Items.LEATHER,
+                Items.BAMBOO, Items.SADDLE, Items.NAME_TAG, Items.NAUTILUS_SHELL);
+        int caught = 0;
+        for (int i = 0; i < 120; i++) {
+            state.putInt("index", 0);
+            Androids.tick(storage, level.getServer(), key, id);
+            ItemStack result = androidSlot(state, "out");
+            if (!result.isEmpty()) {
+                helper.assertTrue(loot.contains(result.getItem()) && result.getCount() == 1,
+                        "each catch must be one item from the Android loot table");
+                caught++;
+                state.remove("out");
+            }
+        }
+        helper.assertTrue(caught > 0 && caught < 120, "with water below, some but not all actions catch loot");
+        helper.succeed();
+    }
+
+    private static String placeParityAndroid(GameTestHelper helper, String id, String script, int fuel) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(pos, Blocks.PLAYER_HEAD.defaultBlockState());
+        String key = coreauditPlace(helper, pos, id);
+        var state = SlimefunStorage.get(level.getServer()).machineState(key);
+        state.putString("script", script);
+        state.putString("rotation", "EAST");
+        state.putInt("fuel", fuel);
+        state.putBoolean("paused", false);
+        return key;
+    }
+
+    private static void setAndroidSlots(CompoundTag state, String key, ItemStack... stacks) {
+        var slots = new ListTag();
+        for (ItemStack stack : stacks) {
+            slots.add(Electric.encodeStack(stack));
+        }
+        state.put(key, slots);
+    }
+
+    private static ItemStack androidSlot(CompoundTag state, String key) {
+        return Electric.decodeStack(state.getListOrEmpty(key).getCompoundOrEmpty(0));
+    }
+
+    @GameTest(maxTicks = 330)
+    public void creativeAltarKeepsOfferingsAndCatalystInHand(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockPlayer(GameType.CREATIVE);
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos altar = helper.absolutePos(new BlockPos(4, 2, 4));
+        level.setBlockAndUpdate(altar, Blocks.ENCHANTING_TABLE.defaultBlockState());
+        coreauditPlace(helper, altar, "ANCIENT_ALTAR");
+        var recipe = SlimefunRecipes.gridRecipes("ANCIENT_ALTAR").stream()
+                .filter(r -> "REINFORCED_SPAWNER".equals(r.out().sfId())).findFirst().orElseThrow();
+        int[] ring = {0, 1, 2, 5, 8, 7, 6, 3};
+        int[][] offsets = {{2,-2},{3,0},{2,2},{0,3},{-2,2},{-3,0},{-2,-2},{0,-3}};
+        for (int i = 0; i < offsets.length; i++) {
+            BlockPos pedestal = altar.offset(offsets[i][0], 0, offsets[i][1]);
+            level.setBlockAndUpdate(pedestal, Blocks.DISPENSER.defaultBlockState());
+            coreauditPlace(helper, pedestal, "ANCIENT_PEDESTAL");
+            ItemStack offering = recipe.grid()[ring[i]].stack();
+            player.setItemInHand(InteractionHand.MAIN_HAND, offering.copy());
+            useParityAltarBlock(helper, player, pedestal);
+            helper.assertTrue(player.getMainHandItem().getCount() == offering.getCount()
+                    && storage.pedestalItem(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ()).getCount() == 1,
+                    "creative must keep the held offering and still place a single copy");
+        }
+        ItemStack catalyst = recipe.grid()[4].stack();
+        player.setItemInHand(InteractionHand.MAIN_HAND, catalyst.copy());
+        useParityAltarBlock(helper, player, altar);
+        helper.assertTrue(player.getMainHandItem().getCount() == catalyst.getCount(),
+                "creative must keep the catalyst");
+        helper.runAfterDelay(300, () -> {
+            helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(altar).inflate(4)).stream()
+                    .anyMatch(item -> "REINFORCED_SPAWNER".equals(SlimefunItems.idOf(item.getItem()))),
+                    "the ritual must still complete without consuming the creative catalyst");
+            helper.succeed();
+        });
+    }
+
+    private static void useParityAltarBlock(GameTestHelper helper, Player player, BlockPos pos) {
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, helper.getLevel(), InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
+    }
+
+    @GameTest(maxTicks = 20)
+    public void creativeVillagerRuneResetsWithoutConsumption(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockPlayer(GameType.CREATIVE);
+        var villager = new net.minecraft.world.entity.npc.villager.Villager(
+                net.minecraft.world.entity.EntityTypes.VILLAGER, level);
+        var professions = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.VILLAGER_PROFESSION);
+        var farmer = net.minecraft.world.entity.npc.villager.VillagerProfession.FARMER;
+        var unemployed = net.minecraft.world.entity.npc.villager.VillagerProfession.NONE;
+        villager.setVillagerData(villager.getVillagerData().withProfession(professions.getOrThrow(farmer)).withLevel(3));
+        villager.setVillagerXp(50);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("ANCIENT_RUNE_VILLAGERS"));
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(
+                player, level, InteractionHand.MAIN_HAND, villager, null);
+        helper.assertTrue(player.getMainHandItem().getCount() == 1, "creative must keep the villager rune");
+        helper.assertTrue(villager.getVillagerData().profession().is(unemployed)
+                && villager.getVillagerData().level() == 1 && villager.getVillagerXp() == 0,
+                "a creative villager rune must still reset profession, level, and XP");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 90)
+    public void soulboundRuneWaitsForTargetPickupDelay(GameTestHelper helper) {
+        ItemEntity target = spawnRuneTestItem(helper, new BlockPos(1, 2, 1), new ItemStack(Items.IRON_SWORD));
+        ItemEntity rune = spawnRuneTestItem(helper, new BlockPos(2, 2, 1), SlimefunItems.stack("ANCIENT_RUNE_SOULBOUND"));
+        helper.runAfterDelay(45, () -> {
+            helper.assertTrue(!rune.isRemoved() && !target.isRemoved(), "pickup delay must block the soulbound ritual");
+            target.setPickUpDelay(0);
+        });
+        helper.runAfterDelay(75, () -> {
+            helper.assertTrue(rune.isRemoved() && target.isRemoved(), "the soulbound ritual completes when delay expires");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60)
+    public void enchantmentRuneIgnoresTargetPickupDelay(GameTestHelper helper) {
+        ItemEntity target = spawnRuneTestItem(helper, new BlockPos(1, 2, 1), new ItemStack(Items.IRON_SWORD));
+        ItemEntity rune = spawnRuneTestItem(helper, new BlockPos(2, 2, 1), SlimefunItems.stack("ANCIENT_RUNE_ENCHANTMENT"));
+        helper.runAfterDelay(45, () -> {
+            helper.assertTrue(rune.isRemoved() && target.isRemoved(), "enchantment must complete despite pickup delay");
+            helper.succeed();
+        });
+    }
+
+    private static ItemEntity spawnRuneTestItem(GameTestHelper helper, BlockPos relative, ItemStack stack) {
+        BlockPos pos = helper.absolutePos(relative);
+        var level = helper.getLevel();
+        var item = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
+        item.setPickUpDelay(200);
+        item.setNoGravity(true);
+        item.setDeltaMovement(0, 0, 0);
+        level.addFreshEntity(item);
+        return item;
     }
 
     @GameTest(maxTicks = 330)
