@@ -1,7 +1,7 @@
 {
  "id": "transcendence",
  "name": "TranscEndence",
- "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). Machine processing, per-unit charge handling, oscillator probabilities, and the Zot Overloader inventory interface are exposed by TranscendenceMachines but require integrator wiring. Overloader/polarizer config values use the upstream defaults; the source plugin's custom dimension is represented by vanilla The End. Port note: quirp oscillator/zot overloader/cycler/annihilator/stabilizer activated upstream-verified (End-only generation, 1:1/16:1 spin costs, 1000-charge zot upgrade); polarizer sits in machine input rather than a dedicated slot (menu-less deviation); oscillator energy averaged per-tick.",
+ "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). Machine processing, per-unit charge handling, oscillator probabilities, and the Zot Overloader inventory interface are exposed by TranscendenceMachines but require integrator wiring. Overloader/polarizer config values use the upstream defaults; the source plugin's custom dimension is represented by vanilla The End. Port note: quirp oscillator/zot overloader/cycler/annihilator/stabilizer activated upstream-verified (End-only generation, 1:1/16:1 spin costs, 1000-charge zot upgrade); polarizer sits in machine input rather than a dedicated slot (menu-less deviation); oscillator energy averaged per-tick. Quirp Scatterer generates 678 J per Slimefun tick into a 65536 J buffer, burning a Quirp Condensate for 8s or a single Quirp for 1s (upstream QuirpScatterer).",
  "items": {
   "TE_INFO": {
    "base": "WRITTEN_BOOK",
@@ -2470,6 +2470,42 @@
        "count": 1
       }
      ]
+    }
+   ]
+  },
+  "generators": {
+   "QUIRP_SCATTERER": {
+    "production": 678,
+    "capacity": 65536,
+    "kind": "QuirpScatterer"
+   }
+  },
+  "fuels": {
+   "QuirpScatterer": [
+    {
+     "sf": "QUIRPCONDENSATE",
+     "count": 1,
+     "seconds": 8
+    },
+    {
+     "sf": "QUIRP_UP",
+     "count": 1,
+     "seconds": 1
+    },
+    {
+     "sf": "QUIRP_DOWN",
+     "count": 1,
+     "seconds": 1
+    },
+    {
+     "sf": "QUIRP_LEFT",
+     "count": 1,
+     "seconds": 1
+    },
+    {
+     "sf": "QUIRP_RIGHT",
+     "count": 1,
+     "seconds": 1
     }
    ]
   }
