@@ -2919,6 +2919,21 @@ public final class SlimefunGameTest {
         helper.assertTrue(useResult != net.minecraft.world.InteractionResult.PASS
                 && "HOT_CHOCOLATE".equals(SlimefunItems.idOf(furnace.getItem(2))),
                 "upstream multiblock interaction should still work while sneaking");
+
+        for (int slot = 0; slot < 9; slot++) {
+            dispenser.setItem(slot, ItemStack.EMPTY);
+        }
+        furnace.setItem(2, ItemStack.EMPTY);
+        dispenser.setItem(0, SlimefunItems.stack("CHOCOLATE_BAR"));
+        dispenser.setItem(1, SlimefunItems.stack("HEAVY_CREAM"));
+        net.minecraft.world.InteractionResult offhandResult = ExoticKitchen.onUse(
+                player, helper.getLevel(), net.minecraft.world.InteractionHand.OFF_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(absTrapdoor),
+                        net.minecraft.core.Direction.UP, absTrapdoor, false));
+        helper.assertTrue(offhandResult == net.minecraft.world.InteractionResult.PASS
+                && furnace.getItem(2).isEmpty() && !dispenser.getItem(0).isEmpty(),
+                "upstream multiblock interaction must ignore the off hand");
         helper.succeed();
     }
 

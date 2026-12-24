@@ -55,7 +55,7 @@ public final class ExoticKitchen implements ModInitializer {
 
     static InteractionResult onUse(Player player, Level level,
             InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide()) {
+        if (level.isClientSide() || hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
         Machines.MachineDef machine = machine();
