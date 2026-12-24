@@ -8439,13 +8439,14 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
-    public void cultivationMerchantsRemoveBannedOffersAndBlockOpenMenuSales(GameTestHelper helper) {
+    public void cultivationMerchantsKeepBannedOffersAndBlockOpenMenuSales(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = survivalPlayerInLevel(helper);
         var trader = helper.spawn(EntityTypes.WANDERING_TRADER, new BlockPos(1, 1, 1));
         trader.setTradingPlayer(player);
         var offers = trader.getOffers();
-        var document = cultivationOffers(offers).getFirst();
+        var stock = cultivationOffers(offers);
+        var document = stock.getFirst();
         String id = SlimefunItems.idOf(document.getResult());
         var menu = new net.minecraft.world.inventory.MerchantMenu(1, player.getInventory(), trader);
         menu.setSelectionHint(offers.indexOf(document));
@@ -8466,12 +8467,50 @@ public final class SlimefunGameTest {
             helper.assertTrue(menu.getSlot(2).getItem().isEmpty() && menu.getCarried().isEmpty()
                             && menu.getSlot(0).getItem().getCount() == 64 && document.getUses() == 0,
                     "A ban must prevent taking the cached output or consuming its payment");
-            helper.assertTrue(cultivationOffers(trader.getOffers()).size() == 1
-                            && !trader.getOffers().contains(document),
-                    "The banned offer must be removed without being regenerated or removing the other offer");
+            helper.assertTrue(cultivationOffers(trader.getOffers()).equals(stock),
+                    "Opening trades during the ban must preserve the saved offers");
         } finally {
             storage.setBanned(id, false);
         }
+        helper.assertTrue(ItemStack.isSameItemSameComponents(menu.getSlot(2).getItem(), document.getResult()),
+                "Unbanning must make the same cached offer available again");
+        menu.clicked(2, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+        helper.assertTrue(!menu.getCarried().isEmpty() && document.isOutOfStock(),
+                "Completing the trade must exhaust the document offer");
+        try {
+            storage.setBanned(id, true);
+            helper.assertTrue(cultivationOffers(trader.getOffers()).equals(stock) && document.isOutOfStock(),
+                    "Reading offers under a ban must preserve an exhausted document offer");
+        } finally {
+            storage.setBanned(id, false);
+        }
+        helper.assertTrue(cultivationOffers(trader.getOffers()).equals(stock) && document.isOutOfStock(),
+                "Unbanning must not regenerate or restock an exhausted document offer");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationClericKeepsByproductStockAcrossItemBan(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var cleric = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+        var profession = level.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION)
+                .getOrThrow(VillagerProfession.CLERIC);
+        cleric.setVillagerData(cleric.getVillagerData().withProfession(profession));
+        var stock = cultivationOffers(cleric.getOffers());
+        helper.assertTrue(stock.size() == 3, "The cleric must start with three byproduct offers");
+        var byproduct = stock.getFirst();
+        byproduct.increaseUses();
+        String id = SlimefunItems.idOf(byproduct.getResult());
+        var storage = SlimefunStorage.get(level.getServer());
+        try {
+            storage.setBanned(id, true);
+            helper.assertTrue(cultivationOffers(cleric.getOffers()).equals(stock),
+                    "Opening the cleric's trades during a ban must not discard any byproduct offers");
+        } finally {
+            storage.setBanned(id, false);
+        }
+        helper.assertTrue(cultivationOffers(cleric.getOffers()).equals(stock) && byproduct.getUses() == 1,
+                "Unbanning must preserve all three offers and the used stock count");
         helper.succeed();
     }
 

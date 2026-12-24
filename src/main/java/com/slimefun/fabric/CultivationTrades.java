@@ -31,7 +31,6 @@ public final class CultivationTrades {
             return;
         }
         var server = level.getServer();
-        offers.removeIf(offer -> isDisabledResult(server, offer.getResult()));
         var random = merchant.getRandom();
         if (merchant instanceof WanderingTrader) {
             String document = CultivationBreedingDocuments.ID;
