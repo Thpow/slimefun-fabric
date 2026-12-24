@@ -150,8 +150,6 @@ public final class MachineSpecials {
                 }
                 yield debit;
             }
-            case "TechRobotic", "TechGenerator" ->
-                    SupremeMobTechCards.tickMachine(level, pos, id, state);
             // DynaTech MaterialHive: 64-stack of a whitelisted material + bees ->
             // duplicates the material (1 per craft). Base 1800s minus each bee's speed
             // multiplier x its count; two matching full 64-stacks of one bee type fix the

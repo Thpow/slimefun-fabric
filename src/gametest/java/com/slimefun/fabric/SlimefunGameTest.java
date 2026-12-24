@@ -8744,15 +8744,20 @@ public final class SlimefunGameTest {
     public void supremeQuarryRequiresSpaceBelow(GameTestHelper helper) {
         var rig = new SupremeRig(helper);
         String machine = "SUPREME_STONE_QUARRY";
-        helper.assertTrue(rig.run(machine, 3) == 0, "missing container must not cost energy");
+        var cfg = com.slimefun.fabric.electric.Electric.machine(machine);
+        java.util.function.BooleanSupplier tick = () ->
+                com.slimefun.fabric.electric.Electric.tickMachine(rig.storage, rig.level, rig.key, machine, cfg);
+        for (int i = 0; i < 3; i++) helper.assertFalse(tick.getAsBoolean(), "missing container must not cost energy");
         var below = new BlockPos(1, 1, 1);
         helper.setBlock(below, Blocks.BARREL);
         var barrel = helper.getBlockEntity(below, net.minecraft.world.level.block.entity.BarrelBlockEntity.class);
-        helper.assertTrue(rig.run(machine, 2) == 0 && barrel.isEmpty(), "quarry skipped its delay");
-        helper.assertTrue(rig.run(machine, 1) == 1 && (barrel.getItem(0).is(Items.COBBLESTONE)
+        helper.assertTrue(!tick.getAsBoolean() && !tick.getAsBoolean() && barrel.isEmpty(), "quarry skipped its delay");
+        helper.assertTrue(tick.getAsBoolean() && (barrel.getItem(0).is(Items.COBBLESTONE)
                 || barrel.getItem(0).is(Items.STONE)), "stone quarry did not deposit its roll");
+        helper.assertTrue(rig.inv.getItem(2).isEmpty(), "quarry must not fill the old internal output");
         for (int i = 0; i < barrel.getContainerSize(); i++) barrel.setItem(i, new ItemStack(Items.STONE));
-        helper.assertTrue(rig.run(machine, 3) == 0, "quarry requires an empty slot even when items stack");
+        for (int i = 0; i < 3; i++) helper.assertFalse(tick.getAsBoolean(),
+                "quarry requires an empty slot even when items stack");
         rig.finish(helper);
     }
 
@@ -8777,11 +8782,17 @@ public final class SlimefunGameTest {
     public void supremeRoboticUpgradeAndGenerator(GameTestHelper helper) {
         var rig = new SupremeRig(helper);
         rig.inv.setItem(0, SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 16));
-        helper.assertTrue(rig.run("SUPREME_TECH_ROBOTIC_II", 1) == 0 && rig.inv.getItem(0).getCount() == 16,
+        var roboticII = "SUPREME_TECH_ROBOTIC_II";
+        var roboticIII = "SUPREME_TECH_ROBOTIC_III";
+        helper.assertTrue(!com.slimefun.fabric.electric.Electric.tickMachine(rig.storage, rig.level, rig.key,
+                roboticII, com.slimefun.fabric.electric.Electric.machine(roboticII)) && rig.inv.getItem(0).getCount() == 16,
                 "tier II must require 32 inputs");
-        rig.run("SUPREME_TECH_ROBOTIC_III", 122);
-        var tech = rig.inv.removeItem(2, 1);
-        helper.assertTrue(SupremeTech.tier(tech) == 2 && rig.inv.getItem(0).isEmpty(), "missing visible tier II upgrade");
+        rig.run(roboticIII, 122);
+        var tech = rig.inv.removeItem(rig.inv.getSlotsForFace(net.minecraft.core.Direction.DOWN)[0], 1);
+        helper.assertTrue("SUPREME_ACCELERATION_BEE_II".equals(SlimefunItems.idOf(tech))
+                && rig.inv.getItem(0).isEmpty(), "missing registered tier II upgrade");
+        helper.assertTrue(SupremeMobTechCards.generatorEnergyUse(rig.storage.machineState(rig.key), 2000) == 2000,
+                "an empty upgrade inventory must use the base energy");
         rig.inv.setItem(1, tech.copyWithCount(64));
         rig.inv.setItem(0, SlimefunItems.stack("SUPREME_CARD_STONE"));
         var state = rig.storage.machineState(rig.key);
@@ -8791,10 +8802,182 @@ public final class SlimefunGameTest {
         helper.assertTrue(state.getIntOr("progress", 0) == 4, "wrong acceleration");
         state.putInt("supreme_card_progress", 4);
         rig.run("SUPREME_TECH_GENERATOR", 2);
-        helper.assertTrue(rig.inv.getItem(2).is(Items.COBBLESTONE) && rig.inv.getItem(2).getCount() == 64
+        helper.assertTrue(SupremeMobTechCards.output(state, 0).is(Items.COBBLESTONE)
+                && SupremeMobTechCards.output(state, 0).getCount() == 64
                 && !rig.inv.getItem(0).isEmpty(), "stone card must be reusable and produce cobblestone");
         for (var def : SlimefunItems.all()) if (def.id().startsWith("SUPREME_CARD_"))
             helper.assertTrue(!SupremeMobTechCards.outputForCard(def.id(), 1).isEmpty(), "missing product for " + def.id());
+        rig.finish(helper);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeTechResumesLegacyJobsWithoutRefunding(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String regulator = placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String generator = placePhysical(helper, storage, dim, 2, 1, SupremeMobTechCards.TECH_GENERATOR);
+        String robotic = placePhysical(helper, storage, dim, 3, 1, SupremeMobTechCards.TECH_ROBOTIC_I);
+        var generatorState = storage.machineState(generator);
+        var roboticState = storage.machineState(robotic);
+        ItemStack upgrade = SlimefunItems.stack("SUPREME_ACCELERATION_BEE_II", 64);
+        SupremeMobTechCards.input(generatorState, 1, upgrade);
+        SupremeMobTechCards.input(roboticState, 0, upgrade);
+        try {
+            for (String key : List.of(generator, robotic)) {
+                String id = key.equals(generator) ? SupremeMobTechCards.TECH_GENERATOR : SupremeMobTechCards.TECH_ROBOTIC_I;
+                var state = storage.machineState(key);
+                var recipe = Electric.recipesFor(id).getFirst();
+                state.putInt("active", 0);
+                state.putInt("progress", recipe.seconds() * 2 - 1);
+            }
+            Electric.tick(level.getServer());
+            for (String key : List.of(generator, robotic)) {
+                var state = storage.machineState(key);
+                helper.assertTrue(state.getIntOr("active", -1) == 0 && SupremeMobTechCards.output(state, 0).isEmpty(),
+                        "a saved job must wait for power, not refund or start another recipe");
+                storage.setCharge(key, Electric.machine(key.equals(generator)
+                        ? SupremeMobTechCards.TECH_GENERATOR : SupremeMobTechCards.TECH_ROBOTIC_I).energy());
+            }
+            Electric.tick(level.getServer());
+            for (String key : List.of(generator, robotic)) {
+                String id = key.equals(generator) ? SupremeMobTechCards.TECH_GENERATOR : SupremeMobTechCards.TECH_ROBOTIC_I;
+                var state = storage.machineState(key);
+                var recipe = Electric.recipesFor(id).getFirst();
+                helper.assertTrue(state.getIntOr("active", 0) == -1 && storage.charge(key) == 0
+                                && ItemStack.matches(SupremeMobTechCards.output(state, 0), recipe.out().getFirst().stack()),
+                        "the saved job must finish once at its original base power cost");
+            }
+            helper.assertTrue(SupremeMobTechCards.input(generatorState, 0).isEmpty()
+                            && ItemStack.matches(SupremeMobTechCards.input(generatorState, 1), upgrade)
+                            && ItemStack.matches(SupremeMobTechCards.input(roboticState, 0), upgrade),
+                    "resumption must neither refund nor replace current inputs");
+        } finally {
+            for (String placed : List.of(regulator, generator, robotic)) {
+                var pos = Electric.blockPos(placed);
+                storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+                storage.clearMachineState(placed);
+                storage.setCharge(placed, 0);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeTechGeneratorUsesAdjustedNetworkCharge(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String regulator = placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String id = SupremeMobTechCards.TECH_GENERATOR;
+        String key = placePhysical(helper, storage, dim, 2, 1, id);
+        var inv = new com.slimefun.fabric.electric.MachineContainer(storage, key);
+        var state = storage.machineState(key);
+        try {
+            inv.setItem(0, SlimefunItems.stack("SUPREME_CARD_STONE"));
+            inv.setItem(4, SlimefunItems.stack("SUPREME_ACCELERATION_BEE_II", 64));
+            storage.setCharge(key, 2599);
+            com.slimefun.fabric.electric.Electric.tick(level.getServer());
+            helper.assertTrue(state.getIntOr("supreme_card_progress", -1) == 3600, "setup must start without energy");
+            com.slimefun.fabric.electric.Electric.tick(level.getServer());
+            helper.assertTrue(storage.charge(key) == 2599 && state.getIntOr("progress", 0) == 0,
+                    "must not advance when charge only covers the base price");
+            storage.setCharge(key, 2600);
+            com.slimefun.fabric.electric.Electric.tick(level.getServer());
+            helper.assertTrue(storage.charge(key) == 0 && state.getIntOr("progress", 0) == 4,
+                    "fourth upgrade slot must affect both progress and energy");
+            state.putInt("supreme_card_progress", 1);
+            storage.setCharge(key, 2600);
+            com.slimefun.fabric.electric.Electric.tick(level.getServer());
+            helper.assertTrue(inv.getItem(5).isEmpty() && storage.charge(key) == 0, "last progress tick must draw power");
+            com.slimefun.fabric.electric.Electric.tick(level.getServer());
+            helper.assertTrue(inv.getItem(5).is(Items.COBBLESTONE) && inv.getItem(5).getCount() == 64
+                    && "SUPREME_CARD_STONE".equals(SlimefunItems.idOf(inv.getItem(0))),
+                    "stone card must be reusable and produce cobblestone without charging twice");
+        } finally {
+            for (String placed : List.of(regulator, key)) {
+                var pos = com.slimefun.fabric.electric.Electric.blockPos(placed);
+                storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+                storage.clearMachineState(placed);
+                storage.setCharge(placed, 0);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeTechGeneratorHopperReservesCardSlot(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 1, 1, SupremeMobTechCards.TECH_GENERATOR);
+        var pos = com.slimefun.fabric.electric.Electric.blockPos(key);
+        try {
+            var inv = net.minecraft.world.level.block.entity.HopperBlockEntity.getContainerAt(level, pos);
+            var side = net.minecraft.core.Direction.WEST;
+            ItemStack upgrade = SlimefunItems.stack("SUPREME_ACCELERATION_BEE_II");
+            helper.assertTrue(net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(
+                    null, inv, upgrade, side).isEmpty(), "hopper should accept MobTech");
+            helper.assertTrue(inv.getItem(0).isEmpty() && "SUPREME_ACCELERATION_BEE_II".equals(
+                    SlimefunItems.idOf(inv.getItem(1))), "MobTech must leave the card slot free");
+            ItemStack card = SlimefunItems.stack("SUPREME_CARD_COAL");
+            helper.assertTrue(net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(
+                    null, inv, card, side).isEmpty(), "hopper should accept a production card");
+            ItemStack secondCard = SlimefunItems.stack("SUPREME_CARD_STONE");
+            helper.assertTrue(!net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(
+                    null, inv, secondCard, side).isEmpty(), "a different card must not spill into an upgrade slot");
+            helper.assertTrue("SUPREME_CARD_COAL".equals(SlimefunItems.idOf(inv.getItem(0))) && inv.getItem(2).isEmpty(),
+                    "only the first production card belongs in the machine");
+        } finally {
+            storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+            storage.clearMachineState(key);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeElectricCrafterUsesFixedRecipeTable(GameTestHelper helper) {
+        var rig = new SupremeRig(helper);
+        for (String tier : List.of("I", "II", "III")) {
+            String id = "SUPREME_ELECTRIC_CRAFTER_" + tier;
+            var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+            java.util.function.BooleanSupplier tick = () ->
+                    com.slimefun.fabric.electric.Electric.tickMachine(rig.storage, rig.level, rig.key, id, cfg);
+            helper.assertTrue(com.slimefun.fabric.electric.Electric.recipesFor(id).size() == 11,
+                    "all three tiers must use the same 11 upstream recipes");
+            rig.inv.setItem(0, new ItemStack(Items.OAK_LOG));
+            helper.assertFalse(tick.getAsBoolean(), "ordinary vanilla crafting recipe must not match");
+            rig.inv.setItem(0, new ItemStack(Items.GLASS, 2));
+            helper.assertFalse(tick.getAsBoolean(), "two glass are not enough");
+            rig.inv.setItem(1, new ItemStack(Items.GLASS));
+            helper.assertTrue(tick.getAsBoolean(), "three glass should start the recipe across input slots");
+            int processTicks = 30 / cfg.speed();
+            for (int i = 1; i < processTicks; i++) helper.assertTrue(tick.getAsBoolean(), "crafter stopped early");
+            helper.assertTrue(rig.inv.getItem(2).isEmpty(), "crafter finished early for tier " + tier);
+            helper.assertTrue(tick.getAsBoolean() && rig.inv.getItem(0).isEmpty() && rig.inv.getItem(1).isEmpty(),
+                    "crafter did not use exactly three glass");
+            var result = rig.inv.removeItem(2, 3);
+            helper.assertTrue(result.is(Items.GLASS_BOTTLE) && result.getCount() == 3, "expected three glass bottles");
+        }
+        rig.finish(helper);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void supremeElectricCrafterSplitsBatchesAcrossOutputStacks(GameTestHelper helper) {
+        var rig = new SupremeRig(helper);
+        String id = "SUPREME_ELECTRIC_CRAFTER_III";
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        var state = rig.storage.machineState(rig.key);
+        for (int slot = 2; slot < 8; slot++) rig.inv.setItem(slot, new ItemStack(Items.GLASS_BOTTLE, 63));
+        rig.inv.setItem(0, new ItemStack(Items.GLASS, 3));
+        for (int i = 0; i < 3; i++) {
+            helper.assertTrue(com.slimefun.fabric.electric.Electric.tickMachine(
+                    rig.storage, rig.level, rig.key, id, cfg), "crafter should process its glass batch");
+        }
+        int bottles = 0;
+        for (int slot = 2; slot < 8; slot++) bottles += rig.inv.getItem(slot).getCount();
+        helper.assertTrue(bottles == 6 * 63 + 3 && rig.inv.getItem(0).isEmpty()
+                && state.getIntOr("active", -1) == -1, "three bottles must fit across three partial output stacks");
         rig.finish(helper);
     }
 
@@ -10547,23 +10730,23 @@ public final class SlimefunGameTest {
         var state = new net.minecraft.nbt.CompoundTag();
         SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_CARD_COAL"));
         SupremeMobTechCards.input(state, 1, SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 64));
-        helper.assertTrue(!SupremeMobTechCards.tickTechGenerator(state),
+        helper.assertTrue(!SupremeMobTechCards.tickTechMachine(SupremeMobTechCards.TECH_GENERATOR, state, true),
                 "the setup tick only starts generation and does not consume energy");
         helper.assertTrue("SUPREME_CARD_COAL".equals(
                         SlimefunItems.idOf(SupremeMobTechCards.input(state, 0))),
                 "the card input is a catalyst and must remain in slot zero");
 
-        helper.assertTrue(SupremeMobTechCards.tickTechGenerator(state),
+        helper.assertTrue(SupremeMobTechCards.tickTechMachine(SupremeMobTechCards.TECH_GENERATOR, state, true),
                 "first active tick should consume energy");
         int remaining = state.getIntOr("supreme_card_progress", -1);
         helper.assertTrue(remaining == 3597,
                 "speed should be 1 base + tier I acceleration bonus 2, got remaining " + remaining);
 
         state.putInt("supreme_card_progress", 1);
-        helper.assertTrue(SupremeMobTechCards.tickTechGenerator(state),
-                "last processing tick should consume energy");
-        helper.assertTrue(!SupremeMobTechCards.tickTechGenerator(state),
-                "completion tick should not consume energy");
+        helper.assertTrue(SupremeMobTechCards.tickTechMachine(SupremeMobTechCards.TECH_GENERATOR, state, true),
+                "last progress tick should consume energy");
+        helper.assertFalse(SupremeMobTechCards.tickTechMachine(SupremeMobTechCards.TECH_GENERATOR, state, false),
+                "output tick requires no energy");
         ItemStack out = SupremeMobTechCards.output(state, 0);
         helper.assertTrue(out.is(net.minecraft.world.item.Items.COAL) && out.getCount() == 64,
                 "coal card should produce 64 coal, got " + out);
@@ -10579,18 +10762,18 @@ public final class SlimefunGameTest {
     public void supremegearTechRoboticUpgradesMobTechTier(GameTestHelper helper) {
         var state = new net.minecraft.nbt.CompoundTag();
         SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 64));
-        helper.assertTrue(!SupremeMobTechCards.tickTechRobotic(
-                        SupremeMobTechCards.TECH_ROBOTIC_I, state),
+        helper.assertTrue(!SupremeMobTechCards.tickTechMachine(
+                        SupremeMobTechCards.TECH_ROBOTIC_I, state, true),
                 "the setup tick only starts the upgrade and does not consume energy");
         helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty(),
                 "Tech Robotic I should consume all 64 tier-I inputs");
         for (int i = 0; i < 120; i++) {
-            helper.assertTrue(SupremeMobTechCards.tickTechRobotic(
-                            SupremeMobTechCards.TECH_ROBOTIC_I, state),
+            helper.assertTrue(SupremeMobTechCards.tickTechMachine(
+                            SupremeMobTechCards.TECH_ROBOTIC_I, state, true),
                     "active robotic tick " + i + " should consume energy");
         }
-        helper.assertTrue(!SupremeMobTechCards.tickTechRobotic(SupremeMobTechCards.TECH_ROBOTIC_I, state),
-                "robotic completion should not consume energy");
+        helper.assertFalse(SupremeMobTechCards.tickTechMachine(SupremeMobTechCards.TECH_ROBOTIC_I, state, false),
+                "output tick requires no energy");
         ItemStack out = SupremeMobTechCards.output(state, 0);
         helper.assertTrue("SUPREME_ACCELERATION_BEE_II".equals(SlimefunItems.idOf(out)),
                 "robotic output should keep the same MobTech family, got " + out);
@@ -11508,31 +11691,26 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 60)
-    public void supremeQuarryWeightedPassiveOutput(GameTestHelper helper) throws ReflectiveOperationException {
+    public void supremeQuarryWeightedPassiveOutput(GameTestHelper helper) {
         // upstream: quarries produce one weighted-random item per cycle with no input;
         // stone quarry table is cobblestone 80 / stone 20 (config.yml quarry-custom-output)
-        var level = helper.getLevel();
-        var storage = SlimefunStorage.get(level.getServer());
+        var rig = new SupremeRig(helper);
         String id = "SUPREME_STONE_QUARRY";
-        var tick = com.slimefun.fabric.electric.Electric.class.getDeclaredMethod("tickMachine",
-                SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class, String.class,
-                com.slimefun.fabric.electric.Electric.MachineCfg.class);
-        tick.setAccessible(true);
-        storage.clearMachineState(id);
-        var state = storage.machineState(id);
         var cfg = com.slimefun.fabric.electric.Electric.machine(id);
         helper.assertTrue(cfg != null, "quarry machineConfig");
+        var below = new BlockPos(1, 1, 1);
+        helper.setBlock(below, Blocks.TRAPPED_CHEST);
+        var chest = helper.getBlockEntity(below, net.minecraft.world.level.block.entity.ChestBlockEntity.class);
         for (int i = 0; i < 4; i++) {
-            tick.invoke(null, storage, level, id, id, cfg);
+            com.slimefun.fabric.electric.Electric.tickMachine(rig.storage, rig.level, rig.key, id, cfg);
         }
-        var outs = state.getListOrEmpty("out");
-        helper.assertTrue(!outs.isEmpty(), "passive quarry should produce within 2s of ticks");
-        var output = com.slimefun.fabric.electric.Electric.decodeStack(outs.getCompoundOrEmpty(0));
+        helper.assertTrue(!chest.isEmpty(), "passive quarry should fill the chest below within 2s of ticks");
+        var output = chest.getItem(0);
         String outId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(output.getItem())
                 .getPath().toUpperCase(java.util.Locale.ROOT);
         helper.assertTrue(outId.equals("COBBLESTONE") || outId.equals("STONE"),
                 "stone quarry output must be weighted table item, got " + outId);
-        helper.succeed();
+        rig.finish(helper);
     }
 
     @GameTest(maxTicks = 60)
@@ -11568,15 +11746,57 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 60)
     public void supremeTechGeneratorMaterializesCards(GameTestHelper helper) {
         var rig = new SupremeRig(helper);
+        String id = SupremeMobTechCards.TECH_GENERATOR;
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        var state = rig.storage.machineState(rig.key);
         rig.inv.setItem(0, SlimefunItems.stack("SUPREME_CARD_SOLDER"));
-        helper.assertTrue(rig.run(SupremeMobTechCards.TECH_GENERATOR, 3602) == 3600,
-                "Solder card requires 1800 seconds of powered processing");
-        ItemStack output = SupremeMobTechCards.output(rig.storage.machineState(rig.key), 0);
-        helper.assertTrue("SOLDER_INGOT".equals(SlimefunItems.idOf(output)) && output.getCount() == 64,
-                "the live Tech Generator must materialize 64 solder");
+        SupremeMobTechCards.input(state, 3, SlimefunItems.stack("SUPREME_CLONING_ZOMBIE_IV", 16));
+        java.util.function.BooleanSupplier tick = () ->
+                com.slimefun.fabric.electric.Electric.tickMachine(rig.storage, rig.level, rig.key, id, cfg);
+        helper.assertFalse(tick.getAsBoolean(), "card setup must not charge");
+        helper.assertTrue(state.getIntOr("supreme_card_progress", -1) == 3600, "default time is 1800 seconds");
+        state.putInt("supreme_card_progress", 1);
+        helper.assertTrue(tick.getAsBoolean() && !tick.getAsBoolean(), "only progress draws energy");
+        for (int i = 0; i < 3; i++) {
+            ItemStack result = SupremeMobTechCards.output(state, i);
+            helper.assertTrue("SOLDER_INGOT".equals(SlimefunItems.idOf(result)) && result.getCount() == 64,
+                    "tier IV cloning should add two stacks to the base solder output");
+        }
+        helper.assertTrue(!rig.inv.getItem(0).isEmpty() && SupremeMobTechCards.input(state, 3).getCount() == 16,
+                "materialization must retain the card and MobTech");
         rig.finish(helper);
     }
 
+
+    @GameTest(maxTicks = 60)
+    public void supremeTechGeneratorRetainsOverflowUntilSpaceIsAvailable(GameTestHelper helper) {
+        var rig = new SupremeRig(helper);
+        String id = SupremeMobTechCards.TECH_GENERATOR;
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        var state = rig.storage.machineState(rig.key);
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_CARD_COAL"));
+        SupremeMobTechCards.input(state, 4, SlimefunItems.stack("SUPREME_CLONING_ZOMBIE_IV", 16));
+        var out = new net.minecraft.nbt.ListTag();
+        for (int slot = 0; slot < 10; slot++) {
+            com.slimefun.fabric.electric.Electric.writeSlot(out, slot, new ItemStack(Items.STONE, 64));
+        }
+        state.put("out", out);
+        java.util.function.BooleanSupplier tick = () ->
+                com.slimefun.fabric.electric.Electric.tickMachine(rig.storage, rig.level, rig.key, id, cfg);
+        helper.assertFalse(tick.getAsBoolean(), "card setup must not charge");
+        state.putInt("supreme_card_progress", 1);
+        helper.assertTrue(tick.getAsBoolean() && !tick.getAsBoolean(), "progress charges once and blocked output does not");
+        helper.assertTrue(SupremeMobTechCards.output(state, 9).is(Items.STONE), "blocked output must not overwrite items");
+        SupremeMobTechCards.input(state, 4, ItemStack.EMPTY);
+        for (int slot = 7; slot < 10; slot++) {
+            com.slimefun.fabric.electric.Electric.writeSlot(out, slot, ItemStack.EMPTY);
+            helper.assertFalse(tick.getAsBoolean(), "draining a completed batch must not charge");
+            ItemStack product = SupremeMobTechCards.output(state, slot);
+            helper.assertTrue(product.is(Items.COAL) && product.getCount() == 64, "each free slot gets one pending stack");
+        }
+        helper.assertFalse(state.contains("supreme_card_output"), "batch must finish exactly once");
+        rig.finish(helper);
+    }
 
     @GameTest(maxTicks = 60)
     public void supremeForgeIngotCompressesDusts(GameTestHelper helper) throws ReflectiveOperationException {

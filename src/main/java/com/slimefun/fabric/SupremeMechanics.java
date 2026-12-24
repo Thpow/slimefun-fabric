@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.*;
 
 public final class SupremeMechanics {
@@ -80,7 +81,7 @@ public final class SupremeMechanics {
         var inv = new MachineContainer(storage, key);
         var state = storage.machineState(key);
         BlockPos pos = Electric.blockPos(key);
-        if (id.endsWith("_QUARRY")) return quarry(level, pos, id, state);
+        if (isQuarry(id)) return quarry(level, pos, id, state);
         if (id.startsWith("SUPREME_TECH_MUTATION_")) return SupremeTech.process(inv, state, level, id);
         if (id.startsWith("SUPREME_ELECTRIC_CORE_") || id.startsWith("SUPREME_ELECTRIC_GEAR_")
                 || id.startsWith("SUPREME_ELECTRIC_MAGICAL_"))
@@ -93,6 +94,10 @@ public final class SupremeMechanics {
         state.putInt("progress_max", total);
         state.putInt("progress", progress >= total ? 0 : progress);
         return progress >= total;
+    }
+
+    public static boolean isQuarry(String id) {
+        return QUARRIES.containsKey(id);
     }
 
     // Preflight the whole batch, including products with a vanilla stack limit below 64.
@@ -137,10 +142,14 @@ public final class SupremeMechanics {
                     new Drop(60, Items.COAL_BLOCK), new Drop(80, Items.IRON_BLOCK), new Drop(100, Items.GOLD_BLOCK)));
 
     private static boolean quarry(ServerLevel level, BlockPos pos, String id, CompoundTag state) {
-        var block = level.getBlockEntity(pos.below());
+        var target = pos.below();
+        var block = level.getBlockEntity(target);
         if (!(block instanceof ChestBlockEntity || block instanceof BarrelBlockEntity || block instanceof ShulkerBoxBlockEntity)
                 || !advance(state, 1, 3)) return false;
-        var inv = (Container) block;
+        var targetState = level.getBlockState(target);
+        Container inv = targetState.getBlock() instanceof ChestBlock chest
+                ? ChestBlock.getContainer(chest, targetState, level, target, true) : (Container) block;
+        if (inv == null) return false;
         for (int i = 0; i < inv.getContainerSize(); i++) {
             if (!inv.getItem(i).isEmpty()) continue;
             int roll = level.getRandom().nextInt(100);
