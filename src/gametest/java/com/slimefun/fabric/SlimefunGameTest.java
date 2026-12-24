@@ -4,11 +4,13 @@ import com.slimefun.fabric.crafting.AncientAltar;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.electric.Electric;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -2831,4 +2833,353 @@ public final class SlimefunGameTest {
                 "sneak-interact with a smithium rod should activate Haste Burst");
         helper.succeed();
     }
+    /** LiteXpansion solar panels: exact upstream tier rates, 13000 night cutoff,
+     *  sky-access requirement, and Nether/End dimensional rules. */
+    @GameTest(maxTicks = 40)
+    public void liteXSolarTiersUseUpstreamSkyAndTimeRules(GameTestHelper helper) {
+        var level = helper.getLevel();
+        level.setRainLevel(0.0f);
+        level.setThunderLevel(0.0f);
+        liteXSetOverworldTime(level, 1000L);
+        BlockPos panel = helper.absolutePos(new BlockPos(2, 2, 2));
+
+        helper.assertTrue(LiteXGen.solarRate(level, panel, LiteXGen.ADVANCED) == 80,
+                "advanced day rate should be 80");
+        helper.assertTrue(LiteXGen.solarRate(level, panel, LiteXGen.HYBRID) == 640,
+                "hybrid day rate should be 640");
+        helper.assertTrue(LiteXGen.solarRate(level, panel, LiteXGen.ULTIMATE) == 5120,
+                "ultimate day rate should be 5120");
+
+        level.setBlockAndUpdate(panel.above(), Blocks.STONE.defaultBlockState());
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(LiteXGen.solarRate(level, panel, LiteXGen.ADVANCED) == 10,
+                    "blocked sky should select advanced night rate");
+            helper.assertTrue(LiteXGen.solarRate(level, panel, LiteXGen.HYBRID) == 80,
+                    "blocked sky should select hybrid night rate");
+            helper.assertTrue(LiteXGen.solarRate(level, panel, LiteXGen.ULTIMATE) == 640,
+                    "blocked sky should select ultimate night rate");
+            level.removeBlock(panel.above(), false);
+
+            helper.runAfterDelay(2, () -> {
+                liteXSetOverworldTime(level, 13000L);
+                helper.assertTrue(LiteXGen.solarRate(level, panel, LiteXGen.ADVANCED) == 10,
+                        "time 13000 must already be night upstream");
+                liteXSetOverworldTime(level, 12999L);
+                helper.assertTrue(LiteXGen.solarRate(level, panel, LiteXGen.ADVANCED) == 80,
+                        "time 12999 must still be day upstream");
+
+                var server = level.getServer();
+                var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+                var end = server.getLevel(net.minecraft.world.level.Level.END);
+                helper.assertTrue(nether != null && LiteXGen.solarRate(nether, panel, LiteXGen.HYBRID) == 640,
+                        "Nether always uses the day rate upstream");
+                helper.assertTrue(end != null && LiteXGen.solarRate(end, panel, LiteXGen.HYBRID) == 80,
+                        "End always uses the night rate upstream");
+                liteXSetOverworldTime(level, 1000L);
+                helper.succeed();
+            });
+        });
+    }
+
+    /** A solar panel on a regulated network really charges the network's capacitors. */
+    @GameTest(maxTicks = 40)
+    public void liteXSolarGeneratorChargesNetworkCapacitor(GameTestHelper helper) {
+        var level = helper.getLevel();
+        level.setRainLevel(0.0f);
+        level.setThunderLevel(0.0f);
+        liteXSetOverworldTime(level, 1000L);
+        var server = level.getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        liteXTrack(helper, new BlockPos(1, 1, 1), Blocks.IRON_BLOCK, "ENERGY_REGULATOR");
+        String cap = liteXTrack(helper, new BlockPos(2, 1, 1), Blocks.IRON_BLOCK,
+                "MULTI_FUNCTIONAL_ELECTRIC_STORAGE_UNIT");
+        liteXTrack(helper, new BlockPos(3, 1, 1), Blocks.OBSIDIAN,
+                LiteXGen.ADVANCED);
+
+        LiteXGen.tick(server);
+        helper.assertTrue(storage.charge(cap) == 80,
+                "one day generation tick should store 80 J in the MFE, got " + storage.charge(cap));
+        helper.succeed();
+    }
+
+    /** The LiteXpansion fuel Generator starts without producing, burns coal for
+     *  exactly 8 seconds (16 Slimefun ticks), then ends without a bonus tick. */
+    @GameTest(maxTicks = 40)
+    public void liteXFuelGeneratorBurnsCoalForUpstreamDuration(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        liteXTrack(helper, new BlockPos(1, 1, 1), Blocks.IRON_BLOCK, "ENERGY_REGULATOR");
+        String cap = liteXTrack(helper, new BlockPos(2, 1, 1), Blocks.IRON_BLOCK,
+                "MULTI_FUNCTIONAL_ELECTRIC_STORAGE_UNIT");
+        String generator = liteXTrack(helper, new BlockPos(3, 1, 1), Blocks.IRON_BLOCK,
+                LiteXGen.GENERATOR);
+        liteXSetInput(storage, generator, 0, new ItemStack(Items.COAL, 1));
+
+        LiteXGen.tick(server);
+        helper.assertTrue(liteXInput(storage, generator, 0).isEmpty(),
+                "the first tick should consume the coal without producing energy");
+        for (int i = 0; i < 17; i++) {
+            LiteXGen.tick(server);
+        }
+        helper.assertTrue(storage.charge(cap) == 160,
+                "coal should produce 10 J for exactly 16 ticks (160 J), got " + storage.charge(cap));
+        helper.succeed();
+    }
+
+    /** Lava uses the inherited AGenerator bucket return on the completion tick. */
+    @GameTest(maxTicks = 40)
+    public void liteXFuelGeneratorReturnsLavaBucket(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        liteXTrack(helper, new BlockPos(1, 1, 1), Blocks.IRON_BLOCK, "ENERGY_REGULATOR");
+        String cap = liteXTrack(helper, new BlockPos(2, 1, 1), Blocks.IRON_BLOCK,
+                "MULTI_FUNCTIONAL_ELECTRIC_STORAGE_UNIT");
+        String generator = liteXTrack(helper, new BlockPos(3, 1, 1), Blocks.IRON_BLOCK,
+                LiteXGen.GENERATOR);
+        liteXSetInput(storage, generator, 0, new ItemStack(Items.LAVA_BUCKET, 1));
+
+        for (int i = 0; i < 202; i++) {
+            LiteXGen.tick(server);
+        }
+        helper.assertTrue(storage.charge(cap) == 2000,
+                "lava should produce 10 J for 200 ticks, got " + storage.charge(cap));
+        helper.assertTrue(liteXOutput(storage, generator, 0).is(Items.BUCKET),
+                "completion should return an empty bucket to the output slot");
+        helper.succeed();
+    }
+
+    /** Inherited CoalGenerator tag fuels are part of the LiteXpansion fuel table:
+     *  a boat burns for five seconds (ten producing Slimefun ticks). */
+    @GameTest(maxTicks = 40)
+    public void liteXFuelGeneratorAcceptsInheritedTagFuels(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        liteXTrack(helper, new BlockPos(1, 1, 1), Blocks.IRON_BLOCK, "ENERGY_REGULATOR");
+        String cap = liteXTrack(helper, new BlockPos(2, 1, 1), Blocks.IRON_BLOCK,
+                "MULTI_FUNCTIONAL_ELECTRIC_STORAGE_UNIT");
+        String generator = liteXTrack(helper, new BlockPos(3, 1, 1), Blocks.IRON_BLOCK,
+                LiteXGen.GENERATOR);
+        liteXSetInput(storage, generator, 0, new ItemStack(Items.OAK_BOAT, 1));
+
+        for (int i = 0; i < 12; i++) {
+            LiteXGen.tick(server);
+        }
+        helper.assertTrue(storage.charge(cap) == 100,
+                "an oak boat should produce 10 J for exactly 10 ticks, got " + storage.charge(cap));
+        helper.succeed();
+    }
+
+    /** Machine buffers receive network energy before capacitors, matching upstream's
+     *  machine-then-capacitor distribution order. */
+    @GameTest(maxTicks = 40)
+    public void liteXEnergyNetChargesMachineBuffersBeforeCapacitors(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        liteXTrack(helper, new BlockPos(1, 1, 1), Blocks.IRON_BLOCK, "ENERGY_REGULATOR");
+        String cap = liteXTrack(helper, new BlockPos(2, 1, 1), Blocks.IRON_BLOCK,
+                "MULTI_FUNCTIONAL_ELECTRIC_STORAGE_UNIT");
+        String machine = liteXTrack(helper, new BlockPos(3, 1, 1), Blocks.IRON_BLOCK,
+                "SCRAP_MACHINE");
+        storage.setCharge(cap, 1000);
+
+        LiteXGen.tick(server);
+        helper.assertTrue(storage.charge(machine) == 600,
+                "the machine internal buffer should fill to its upstream 600 J capacity first");
+        helper.assertTrue(storage.charge(cap) == 400,
+                "only the excess 400 J should remain in the capacitor");
+        helper.succeed();
+    }
+
+    /** Recycler accepts any item, takes one tick to fill the 10-operation progress
+     *  bar, then consumes energy for exactly 10 upstream operations. */
+    @GameTest(maxTicks = 40)
+    public void liteXRecyclerTurnsAnyItemIntoScrapWithUpstreamTiming(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        String machine = liteXTrack(helper, new BlockPos(1, 1, 1), Blocks.IRON_BLOCK, "SCRAP_MACHINE");
+        storage.setCharge(machine, 4800);
+        liteXSetInput(storage, machine, 0, new ItemStack(Items.COBBLESTONE, 2));
+
+        for (int i = 0; i < 12; i++) {
+            liteXTickMachine(helper, new BlockPos(1, 1, 1));
+        }
+        ItemStack out = liteXOutput(storage, machine, 0);
+        helper.assertTrue("SCRAP".equals(SlimefunItems.idOf(out)),
+                "recycler output should be LiteXpansion SCRAP, got " + SlimefunItems.idOf(out));
+        helper.assertTrue(out.getCount() == 1, "one operation should yield exactly one scrap");
+        helper.assertTrue(liteXInput(storage, machine, 0).getCount() == 1,
+                "upstream requires a second input item to remain present while progress advances");
+        helper.assertTrue(storage.charge(machine) == 0,
+                "10 powered operations at the doubled 400 J rate should consume 4000 J after the initial charge");
+        helper.succeed();
+    }
+
+    /** Mass fabricator consumes one scrap per tick for exactly 200 ticks. Upstream
+     *  preserves that count across operations; when no scrap is present the bar is
+     *  full but no UU-matter is produced until one more scrap is supplied. */
+    @GameTest(maxTicks = 40)
+    public void liteXMassFabricatorNeedsTwoHundredScrapBeforeUuMatter(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        BlockPos machinePos = helper.absolutePos(new BlockPos(1, 1, 1));
+        String machine = liteXTrack(helper, new BlockPos(1, 1, 1), Blocks.IRON_BLOCK,
+                "MASS_FABRICATOR_MACHINE");
+        storage.setCharge(machine, 7_000_000);
+        liteXSetInput(storage, machine, 0, SlimefunItems.stack("SCRAP", 64));
+        liteXSetInput(storage, machine, 1, SlimefunItems.stack("SCRAP", 64));
+
+        for (int i = 0; i < 128; i++) {
+            liteXTickMachine(helper, new BlockPos(1, 1, 1));
+        }
+        liteXSetInput(storage, machine, 0, SlimefunItems.stack("SCRAP", 64));
+        liteXSetInput(storage, machine, 1, SlimefunItems.stack("SCRAP", 8));
+        for (int i = 0; i < 72; i++) {
+            liteXTickMachine(helper, new BlockPos(1, 1, 1));
+        }
+
+        helper.assertTrue(storage.machineState(machine).getIntOr("lx_progress", 0) == 200,
+                "the fabricator should reach exactly 200 scrap progress");
+        helper.assertTrue(liteXOutput(storage, machine, 0).isEmpty(),
+                "upstream produces no UU-matter while no scrap input is present");
+        helper.assertTrue(storage.charge(machine) == 333_600,
+                "reaching 200 progress should consume exactly 200 x doubled 33,332 J");
+
+        liteXSetInput(storage, machine, 0, SlimefunItems.stack("SCRAP", 1));
+        liteXTickMachine(helper, new BlockPos(1, 1, 1));
+        ItemStack out = liteXOutput(storage, machine, 0);
+        helper.assertTrue("UU_MATTER".equals(SlimefunItems.idOf(out)),
+                "the next scrap after 200 progress should complete UU_MATTER");
+        helper.assertTrue(liteXInput(storage, machine, 0).getCount() == 1,
+                "the extra scrap satisfying the completion gate should remain unconsumed");
+        helper.assertTrue(storage.machineState(machine).getIntOr("lx_progress", 0) == 0,
+                "progress should reset after UU-matter is produced");
+        helper.succeed();
+    }
+
+    /** Macerator and converter use upstream AContainer timing: start consumes the
+     *  input, 10 subsequent operations are powered, and the eleventh operation
+     *  completes without drawing power. */
+    @GameTest(maxTicks = 40)
+    public void liteXAContainerMachinesUseUpstreamOperationTiming(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        String macerator = liteXTrack(helper, new BlockPos(1, 1, 1), Blocks.IRON_BLOCK,
+                "MACERATOR");
+        BlockPos maceratorPos = helper.absolutePos(new BlockPos(1, 1, 1));
+        storage.setCharge(macerator, 20_000);
+        liteXSetInput(storage, macerator, 0, new ItemStack(Items.STONE, 1));
+        for (int i = 0; i < 12; i++) {
+            liteXTickMachine(helper, new BlockPos(1, 1, 1));
+        }
+        helper.assertTrue(liteXOutput(storage, macerator, 0).is(Items.COBBLESTONE),
+                "macerating stone should produce cobblestone");
+        helper.assertTrue(storage.charge(macerator) == 3_082,
+                "macerator should draw doubled 1,538 J for exactly 11 operations");
+
+        String converter = liteXTrack(helper, new BlockPos(3, 1, 1), Blocks.IRON_BLOCK,
+                "CONVER");
+        BlockPos converterPos = helper.absolutePos(new BlockPos(3, 1, 1));
+        storage.setCharge(converter, 20_000);
+        liteXSetInput(storage, converter, 0, SlimefunItems.stack("GOLD_4K", 1));
+        for (int i = 0; i < 12; i++) {
+            liteXTickMachine(helper, new BlockPos(3, 1, 1));
+        }
+        helper.assertTrue(liteXOutput(storage, converter, 0).is(Items.GOLD_INGOT),
+                "4 karat gold should convert back to a vanilla gold ingot");
+        helper.assertTrue(SlimefunItems.idOf(liteXOutput(storage, converter, 0)) == null,
+                "converter output should be a vanilla item, not a Slimefun item");
+        helper.assertTrue(storage.charge(converter) == 3_082,
+                "converter should use the same 11 powered operations as upstream");
+        helper.succeed();
+    }
+
+    /** Rubber synthesizer is a 13-second operation and returns both eight rubber
+     *  and the empty bucket on completion. */
+    @GameTest(maxTicks = 40)
+    public void liteXRubberSynthesizerYieldsEightRubberAndBucket(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        String machine = liteXTrack(helper, new BlockPos(1, 1, 1), Blocks.IRON_BLOCK,
+                "RUBBER_SYNTHESIZER");
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        storage.setCharge(machine, 50_000);
+        liteXSetInput(storage, machine, 0, SlimefunItems.stack("BUCKET_OF_OIL", 1));
+
+        for (int i = 0; i < 28; i++) {
+            liteXTickMachine(helper, new BlockPos(1, 1, 1));
+        }
+        ItemStack rubber = liteXOutput(storage, machine, 0);
+        helper.assertTrue("RUBBER".equals(SlimefunItems.idOf(rubber)),
+                "rubber synthesizer should output LiteXpansion RUBBER");
+        helper.assertTrue(rubber.getCount() == 8,
+                "upstream yields eight rubber, got " + rubber.getCount());
+        helper.assertTrue(liteXOutput(storage, machine, 1).is(Items.BUCKET),
+                "upstream also returns the empty bucket");
+        helper.assertTrue(storage.charge(machine) == 8_474,
+                "27 powered operations at doubled 1,538 J should remain after processing");
+        helper.succeed();
+    }
+
+    /** These machines are custom upstream mechanics and must not be double-processed
+     *  by the generic electric runtime through recipe-type collisions. */
+    @GameTest(maxTicks = 20)
+    public void liteXCustomMachinesAreNotHandledByGenericRuntime(GameTestHelper helper) {
+        for (String id : new String[]{"SCRAP_MACHINE", "MASS_FABRICATOR_MACHINE", "MACERATOR",
+                "CONVER", "RUBBER_SYNTHESIZER"}) {
+            helper.assertTrue(Electric.recipesFor(id).isEmpty(),
+                    id + " should have no generic runtime recipe-type collision");
+        }
+        helper.assertTrue(LiteXMachines.recipeCount("LiteXMacerator") == 44,
+                "LiteXMacerator should expose the upstream 44-recipe table");
+        helper.assertTrue(LiteXMachines.recipeCount("LiteXConverter") == 14,
+                "LiteXConverter should expose the upstream 14-recipe table");
+        helper.assertTrue(LiteXMachines.recipeCount("LiteXRubberSynthesizer") == 1,
+                "LiteXRubberSynthesizer should expose the upstream oil recipe");
+        helper.succeed();
+    }
+
+    private static void liteXSetOverworldTime(ServerLevel level, long ticks) {
+        var clock = level.getServer().registryAccess()
+                .lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
+                .getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+        level.getServer().overworld().clockManager().setTotalTicks(clock, ticks);
+    }
+
+    private static String liteXTrack(GameTestHelper helper, BlockPos relative,
+            net.minecraft.world.level.block.Block block, String id) {
+        BlockPos pos = helper.absolutePos(relative);
+        ServerLevel level = helper.getLevel();
+        level.setBlockAndUpdate(pos, block.defaultBlockState());
+        String dim = level.dimension().identifier().toString();
+        SlimefunStorage.get(level.getServer()).putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), id);
+        return Electric.posKey(dim, pos);
+    }
+
+
+    private static void liteXTickMachine(GameTestHelper helper, BlockPos relative) {
+        ServerLevel level = helper.getLevel();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        BlockPos pos = helper.absolutePos(relative);
+        String key = Electric.posKey(level.dimension().identifier().toString(), pos);
+        String id = storage.blockMap().get(key);
+        helper.assertTrue(id != null, "tracked LiteXpansion machine should exist");
+        LiteXMachines.tickMachine(storage, key, id);
+    }
+
+    private static void liteXSetInput(SlimefunStorage storage, String machine,
+            int slot, ItemStack stack) {
+        var state = storage.machineState(machine);
+        var inv = state.getListOrEmpty("in");
+        LiteXGen.writeSlot(inv, slot, stack);
+        state.put("in", inv);
+    }
+
+    private static ItemStack liteXInput(SlimefunStorage storage, String machine, int slot) {
+        return LiteXGen.readSlot(storage.machineState(machine).getListOrEmpty("in"), slot);
+    }
+
+    private static ItemStack liteXOutput(SlimefunStorage storage, String machine, int slot) {
+        return LiteXGen.readSlot(storage.machineState(machine).getListOrEmpty("out"), slot);
+    }
+
 }
