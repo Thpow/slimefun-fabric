@@ -55,7 +55,7 @@ public final class GalactifunSpace {
 
     private static final double KM_PER_FUEL = 2_000_000;
 
-    public record Planet(String id, String dimension, String display, net.minecraft.world.item.Item icon,
+    public static record Planet(String id, String dimension, String display, net.minecraft.world.item.Item icon,
             double gravityRatio, int cold, int heat, int radiation, boolean oxygenRequired, long distKm,
             double orbitKm, double orbitDays, String parent) {
         /** Upstream Orbit#position: angle advances in real time. */
@@ -1394,19 +1394,28 @@ public final class GalactifunSpace {
     /** Upstream OxygenSealer: range 1000, energy 64 per slimefun tick, supplies oxygen
      *  to every player in range while charged. */
     static boolean oxygenSealed(ServerPlayer player) {
-        var storage = com.slimefun.fabric.SlimefunStorage.get(player.level().getServer());
+        return oxygenSealedAt(player.level().getServer(), player.level().dimension().identifier().toString(),
+                player.getBlockX(), player.getBlockY(), player.getBlockZ());
+    }
+
+    public static Planet planetForDim(String dim) {
+        return BY_DIM.get(dim);
+    }
+
+    /** Position-based variant shared with machine logic (oxygen filler lockout). */
+    public static boolean oxygenSealedAt(net.minecraft.server.MinecraftServer server, String dim, long x, long y, long z) {
+        var storage = com.slimefun.fabric.SlimefunStorage.get(server);
         if (storage == null) return false;
-        String dim = player.level().dimension().identifier().toString();
         for (String key : storage.keysWithId("GF_OXYGEN_SEALER")) {
-                    if (!com.slimefun.fabric.ChunkGate.isLoaded(player.level().getServer(), key)) continue;
+                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
             String[] parts = key.split(";");
             if (parts.length != 4 || !parts[0].equals(dim)) continue;
-            long dx = Long.parseLong(parts[1]) - player.getBlockX();
-            long dy = Long.parseLong(parts[2]) - player.getBlockY();
-            long dz = Long.parseLong(parts[3]) - player.getBlockZ();
+            long dx = Long.parseLong(parts[1]) - x;
+            long dy = Long.parseLong(parts[2]) - y;
+            long dz = Long.parseLong(parts[3]) - z;
             if (dx * dx + dy * dy + dz * dz > 1000L * 1000L) continue;
             var state = storage.machineState(key);
-            long now = player.level().getServer().getTickCount();
+            long now = server.getTickCount();
             if (state.getLongOr("gf_prot_paid", -1L) == now) return true;
             int charge = storage.charge(key);
             if (charge >= 64) {

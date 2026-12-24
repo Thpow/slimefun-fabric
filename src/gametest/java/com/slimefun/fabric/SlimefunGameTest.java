@@ -8292,4 +8292,259 @@ public final class SlimefunGameTest {
         }
         return n;
     }
+
+    /** Galactifun OxygenFiller upstream tick(): the filler does not operate on
+     *  oxygen-requiring worlds unless a charged sealer covers the position.
+     *  Datapack dimensions do not exist in the test harness, so the three halves
+     *  are verified separately: moon-unsealed lockout, sealer-scan logic in the
+     *  overworld, and the fill path itself. */
+    @GameTest(maxTicks = 60)
+    public void zzzzOxygenFillerVacuumLockout(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String moonDim = "slimefun:the_moon";
+        var planet = com.slimefun.fabric.GalactifunSpace.planetForDim(moonDim);
+        helper.assertTrue(planet != null && planet.oxygenRequired(),
+                "moon should be an oxygen-requiring world");
+        var cfg = com.slimefun.fabric.electric.Electric.machine("GF_OXYGEN_FILLER");
+
+        // Part A: unsealed filler on the moon does nothing
+        String fillerKey = moonDim + ";100;64;100";
+        ItemStack suit = SlimefunItems.stack("GF_SPACE_SUIT_CHEST");
+        helper.assertTrue(!suit.isEmpty(), "space suit chestplate should exist");
+        var invA = new net.minecraft.nbt.ListTag();
+        invA.add(com.slimefun.fabric.electric.Electric.encodeStack(suit));
+        st.machineState(fillerKey).put("in", invA);
+        int before = com.slimefun.fabric.GalactifunMechanics.oxygen(suit);
+        boolean workedA = com.slimefun.fabric.electric.MachineSpecials.tick(st, level, fillerKey,
+                "GF_OXYGEN_FILLER", cfg, st.machineState(fillerKey));
+        var afterA = com.slimefun.fabric.electric.Electric.decodeStack(
+                st.machineState(fillerKey).getListOrEmpty("in").getCompoundOrEmpty(0));
+        helper.assertTrue(!workedA || com.slimefun.fabric.GalactifunMechanics.oxygen(afterA) == before,
+                "unsealed filler on the moon must not fill oxygen");
+
+        // Part B: sealer scan logic — charged sealer in range seals, uncharged does not
+        String dim = level.dimension().identifier().toString();
+        BlockPos sealerAbs = helper.absolutePos(new BlockPos(3, 1, 3));
+        st.putBlock(dim, sealerAbs.getX(), sealerAbs.getY(), sealerAbs.getZ(), "GF_OXYGEN_SEALER");
+        helper.assertTrue(!com.slimefun.fabric.GalactifunSpace.oxygenSealedAt(server, dim,
+                        sealerAbs.getX(), sealerAbs.getY(), sealerAbs.getZ()),
+                "uncharged sealer must not seal");
+        st.setCharge(dim + ";" + sealerAbs.getX() + ";" + sealerAbs.getY() + ";" + sealerAbs.getZ(), 1024);
+        helper.assertTrue(com.slimefun.fabric.GalactifunSpace.oxygenSealedAt(server, dim,
+                        sealerAbs.getX(), sealerAbs.getY(), sealerAbs.getZ()),
+                "charged sealer in range must seal");
+        st.removeBlock(dim, sealerAbs.getX(), sealerAbs.getY(), sealerAbs.getZ());
+
+        // Part C: filler in a non-oxygen world fills +1 per tick
+        BlockPos fillAbs = helper.absolutePos(new BlockPos(5, 1, 3));
+        String fillKey = dim + ";" + fillAbs.getX() + ";" + fillAbs.getY() + ";" + fillAbs.getZ();
+        var invC = new net.minecraft.nbt.ListTag();
+        invC.add(com.slimefun.fabric.electric.Electric.encodeStack(suit));
+        st.machineState(fillKey).put("in", invC);
+        boolean workedC = com.slimefun.fabric.electric.MachineSpecials.tick(st, level, fillKey,
+                "GF_OXYGEN_FILLER", cfg, st.machineState(fillKey));
+        var afterC = com.slimefun.fabric.electric.Electric.decodeStack(
+                st.machineState(fillKey).getListOrEmpty("in").getCompoundOrEmpty(0));
+        helper.assertTrue(workedC && com.slimefun.fabric.GalactifunMechanics.oxygen(afterC) == before + 1,
+                "filler in a non-oxygen world should add 1 oxygen per tick (worked=" + workedC
+                + " before=" + before + " after=" + com.slimefun.fabric.GalactifunMechanics.oxygen(afterC) + ")");
+        helper.succeed();
+    }
+
+    /** CropGrowthAccelerator upstream grow(): one growth pulse costs one FERTILIZER;
+     *  no fertilizer in the inputs means no growth (the machine is not free). */
+    @GameTest(maxTicks = 60)
+    public void zzzzCropAcceleratorConsumesFertilizer(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, st, dim, 1, 1, "ENERGY_REGULATOR");
+        placePhysical(helper, st, dim, 2, 1, "COAL_GENERATOR");
+        String accel = placePhysical(helper, st, dim, 3, 1, "CROP_GROWTH_ACCELERATOR");
+        // wheat crop at same Y within radius 3
+        BlockPos cropAbs = helper.absolutePos(new BlockPos(5, 1, 1));
+        level.setBlockAndUpdate(cropAbs.below(), Blocks.FARMLAND.defaultBlockState());
+        level.setBlockAndUpdate(cropAbs, Blocks.WHEAT.defaultBlockState());
+        var cropState = level.getBlockState(cropAbs);
+        var ageProp = net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7;
+        // no fertilizer: tick must not grow
+        var cfg = com.slimefun.fabric.electric.Electric.machine("CROP_GROWTH_ACCELERATOR");
+        com.slimefun.fabric.electric.MachineSpecials.tick(st, level, accel, "CROP_GROWTH_ACCELERATOR",
+                cfg, st.machineState(accel));
+        helper.assertTrue(level.getBlockState(cropAbs).getValue(ageProp) == 0,
+                "without fertilizer the crop must not grow");
+        // with fertilizer: one tick grows the crop one stage and consumes one fertilizer
+        var inv = new net.minecraft.nbt.ListTag();
+        ItemStack fert = SlimefunItems.stack("FERTILIZER");
+        helper.assertTrue(!fert.isEmpty(), "FERTILIZER item should exist");
+        inv.add(com.slimefun.fabric.electric.Electric.encodeStack(fert));
+        st.machineState(accel).put("in", inv);
+        boolean worked = com.slimefun.fabric.electric.MachineSpecials.tick(st, level, accel,
+                "CROP_GROWTH_ACCELERATOR", cfg, st.machineState(accel));
+        helper.assertTrue(worked, "fertilizer present: machine should work");
+        helper.assertTrue(level.getBlockState(cropAbs).getValue(ageProp) == 1,
+                "crop should advance exactly one age per pulse");
+        var remaining = com.slimefun.fabric.electric.Electric.decodeStack(
+                st.machineState(accel).getListOrEmpty("in").getCompoundOrEmpty(0));
+        helper.assertTrue(remaining.isEmpty(), "the fertilizer should be consumed");
+        helper.succeed();
+    }
+
+    /** FluidPump upstream: containers are consumed only when a drainable source exists
+     *  (water must be a source block directly below; lava vein-scans for a source). */
+    @GameTest(maxTicks = 60)
+    public void zzzzFluidPumpValidatesBeforeConsuming(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        var cfg = com.slimefun.fabric.electric.Electric.machine("FLUID_PUMP");
+
+        // Case 1: flowing (non-source) water below — no work, bucket not consumed
+        String pumpKey = placePhysical(helper, st, dim, 3, 1, "FLUID_PUMP");
+        BlockPos pumpAbs = com.slimefun.fabric.electric.Electric.blockPos(pumpKey);
+        level.setBlockAndUpdate(pumpAbs.below(), Blocks.WATER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 4));
+        var inv = new net.minecraft.nbt.ListTag();
+        inv.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.BUCKET)));
+        st.machineState(pumpKey).put("in", inv);
+        boolean worked1 = com.slimefun.fabric.electric.MachineSpecials.tick(st, level, pumpKey,
+                "FLUID_PUMP", cfg, st.machineState(pumpKey));
+        var afterInput = com.slimefun.fabric.electric.Electric.decodeStack(
+                st.machineState(pumpKey).getListOrEmpty("in").getCompoundOrEmpty(0));
+        helper.assertTrue(!worked1, "flowing water must not pump");
+        helper.assertTrue(afterInput.is(Items.BUCKET),
+                "the bucket must not be consumed without a source");
+
+        // Case 2: source water below — bucket consumed, water bucket produced, source drained
+        level.setBlockAndUpdate(pumpAbs.below(), Blocks.WATER.defaultBlockState());
+        boolean worked2 = com.slimefun.fabric.electric.MachineSpecials.tick(st, level, pumpKey,
+                "FLUID_PUMP", cfg, st.machineState(pumpKey));
+        helper.assertTrue(worked2, "source water should pump");
+        boolean foundWaterBucket = false;
+        for (int i = 0; i < 6; i++) {
+            if (com.slimefun.fabric.electric.Electric.decodeStack(
+                    st.machineState(pumpKey).getListOrEmpty("out").getCompoundOrEmpty(i)).is(Items.WATER_BUCKET)) {
+                foundWaterBucket = true;
+            }
+        }
+        helper.assertTrue(foundWaterBucket, "a water bucket should be produced");
+        helper.assertTrue(!level.getFluidState(pumpAbs.below()).isSource(),
+                "the water source should be drained");
+        helper.succeed();
+    }
+
+    /** Composter upstream getOutput: the held stack must cover the recipe count —
+     *  a single leaf must be rejected, 8 leaves compost into dirt. */
+    @GameTest(maxTicks = 60)
+    public void zzzzComposterValidatesInputCount(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        BlockPos abs = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlockAndUpdate(abs, Blocks.CAULDRON.defaultBlockState());
+        st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), "COMPOSTER");
+        var player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(abs), net.minecraft.core.Direction.UP, abs, false);
+        // one leaf: rejected, nothing consumed. The rejection path sends a chat
+        // message — the mock player has no client connection, so the NPE from
+        // the packet send is expected and ignored; validation happens before it.
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new ItemStack(Items.OAK_LEAVES, 1));
+        try {
+            net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                    player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        } catch (NullPointerException ignored) {
+        }
+        helper.assertTrue(player.getMainHandItem().getCount() == 1,
+                "a single leaf must not be consumed");
+        // eight leaves: consumed for one dirt after the compost delay
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new ItemStack(Items.OAK_LEAVES, 8));
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.getMainHandItem().isEmpty(),
+                "8 leaves should be consumed by the compost operation");
+        helper.succeed();
+    }
+
+    /** Reverse-orphan wiring: XP_COLLECTOR / AUTO_BREEDER / ANIMAL/TREE growth
+     *  accelerators must resolve in machineConfig so they actually tick (upstream
+     *  registers them outside AContainer — the extractor never saw them).
+     *  Animal-growth spot-check: a baby cow in range with organic food ages up. */
+    @GameTest(maxTicks = 80)
+    public void zzzzEntityMachinesWiredAndAnimalGrows(GameTestHelper helper) {
+        for (String id : new String[] {"XP_COLLECTOR", "AUTO_BREEDER",
+                "ANIMAL_GROWTH_ACCELERATOR", "TREE_GROWTH_ACCELERATOR"}) {
+            helper.assertTrue(com.slimefun.fabric.electric.Electric.machine(id) != null,
+                    id + " must resolve in machineConfig");
+        }
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        String accel = placePhysical(helper, storage, dim, 2, 2, "ANIMAL_GROWTH_ACCELERATOR");
+        BlockPos pos = com.slimefun.fabric.electric.Electric.blockPos(accel);
+        var inv = new net.minecraft.nbt.ListTag();
+        ItemStack food = SlimefunItems.stack("ORGANIC_FOOD");
+        helper.assertTrue(!food.isEmpty(), "ORGANIC_FOOD item should exist");
+        inv.add(com.slimefun.fabric.electric.Electric.encodeStack(food));
+        storage.machineState(accel).put("in", inv);
+        storage.touchMachines();
+        var cow = (net.minecraft.world.entity.animal.cow.Cow) net.minecraft.world.entity.EntityTypes.COW
+                .create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        cow.setPos(pos.getX() + 1.5, pos.getY(), pos.getZ() + 1.5);
+        cow.setAge(-24000);
+        level.addFreshEntity(cow);
+        int before = cow.getAge();
+        var cfg = com.slimefun.fabric.electric.Electric.machine("ANIMAL_GROWTH_ACCELERATOR");
+        boolean worked = com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, accel,
+                "ANIMAL_GROWTH_ACCELERATOR", cfg, storage.machineState(accel));
+        helper.assertTrue(worked, "with organic food the accelerator should work");
+        helper.assertTrue(cow.getAge() > before,
+                "animal growth accelerator should age a fed baby animal");
+        helper.succeed();
+    }
+
+    /** Cultivation kitchen counters (upstream RightClickKitchenMachine): clicking
+     *  a chopping counter with produce consumes one and drops the byproduct.
+     *  CLT produce inputs and vanilla inputs both resolve mechanically. */
+    @GameTest(maxTicks = 60)
+    public void zzzzKitchenCounterProcessesProduce(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        String counterKey = placePhysical(helper, st, dim, 2, 2, "CLT_COUNTER_CHOPPING");
+        BlockPos pos = com.slimefun.fabric.electric.Electric.blockPos(counterKey);
+        var player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        // cultivation produce: CLT_BANANA -> CLT_CHOPPED_BANANA
+        ItemStack banana = SlimefunItems.stack("CLT_BANANA");
+        helper.assertTrue(!banana.isEmpty(), "CLT_BANANA should exist");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, banana);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.getMainHandItem().getCount() == banana.getCount() - 1
+                || player.getMainHandItem().isEmpty(),
+                "the banana should be consumed");
+        boolean found = false;
+        for (var ent : level.getEntities(net.minecraft.world.entity.EntityTypes.ITEM,
+                new net.minecraft.world.phys.AABB(pos).inflate(2.0), e -> true)) {
+            if ("CLT_CHOPPED_BANANA".equals(SlimefunItems.idOf(
+                    ((net.minecraft.world.entity.item.ItemEntity) ent).getItem()))) {
+                found = true;
+            }
+        }
+        helper.assertTrue(found, "chopped banana should drop on the counter");
+        helper.succeed();
+    }
 }

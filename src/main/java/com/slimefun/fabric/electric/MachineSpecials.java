@@ -60,7 +60,14 @@ public final class MachineSpecials {
     public static boolean tick(com.slimefun.fabric.SlimefunStorage storage, ServerLevel level, String pos, String id,
             Electric.MachineCfg cfg, CompoundTag state) {
         String kind = Electric.classOf(id);
-        return switch (kind) {
+        // systemic jam guard for untimed ops: timed ops roll themselves back via
+        // runTimedTicks; direct cases (pumps, collectors, assemblers) historically
+        // consumed inputs before discovering a full output — voiding the craft.
+        // Snapshot both inventories; if any give() overflowed, restore exactly.
+        ListTag inBeforeOp = state.getListOrEmpty("in").copy();
+        ListTag outBeforeOp = state.getListOrEmpty("out").copy();
+        GIVE_FAILED.set(Boolean.FALSE);
+        boolean result = switch (kind) {
             case "ElectricFurnace" -> furnace(level, state, cfg.speed());
             case "ElectricGoldPan" -> runUpstreamTimed(state, panHasNetherInput(state) ? 4 : 3, cfg.speed(), () -> pan(state));
             case "ElectricDustWasher" -> runUpstreamTimed(state, 4, cfg.speed(), () -> dustWash(state));
@@ -92,7 +99,7 @@ public final class MachineSpecials {
                 state.putBoolean("powered", true);
                 yield true;
             }
-            case "CropGrowthAccelerator" -> grow(level, pos);
+            case "CropGrowthAccelerator" -> grow(level, pos, id, state);
             case "GardenCloche" -> gardenCloche(level, state);
             case "FurnaceController" -> externalHeater(level, pos);
             case "FluidPump" -> fluidPump(level, pos, state);
@@ -106,6 +113,7 @@ public final class MachineSpecials {
             case "TreeGrowthAccelerator" -> treeGrowth(level, pos, state);
             case "AnimalGrowthAccelerator" -> animalGrowth(level, pos, state);
             case "AutoBreeder" -> autoBreed(level, pos, state);
+            case "KitchenPowered" -> kitchenPowered(state, id);
             case "AutoBrewer" -> runUpstreamTimed(state, 30, cfg.speed(), () -> brew(level, state));
             // ClayTech cobblestone generator: no input, continuous cobblestone
             // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
@@ -169,9 +177,9 @@ public final class MachineSpecials {
             case "SpaceSuitUpgrader" -> runUpstreamTimed(state, 5, cfg.speed(), () -> suitUpgrade(state));
             // Galactifun OxygenFiller: refills a suit piece's visible oxygen lore by the
             // machine speed per tick while charged (upstream OxygenFiller.addOxygen);
-            // full suits are pushed to the output. Deviation: the unsealed-vacuum lockout
-            // is omitted — planetary vacuum worlds don't exist as dimensions here.
-            case "OxygenFiller" -> oxygenFill(state);
+            // full suits are pushed to the output. Upstream tick(): on oxygen-requiring
+            // worlds the filler does not run unless a charged sealer covers it.
+            case "OxygenFiller" -> oxygenFill(level, pos, state);
             // SlimefunWarfare IonExchangeSeparator: consumes monazite, outputs one
             // weighted-random rare-earth ingot. Upstream Operation.getTotalTicks() = 60*5*2
             // = 600 slimefun ticks (5 minutes); addProgress(1) per tick.
@@ -191,6 +199,12 @@ public final class MachineSpecials {
             case "ElectricDustFabricator" -> runUpstreamTimed(state, 4, cfg.speed(), () -> dustFabricate(state));
             default -> false;
         };
+        if (GIVE_FAILED.get()) {
+            state.put("in", inBeforeOp);
+            state.put("out", outBeforeOp);
+            GIVE_FAILED.set(Boolean.FALSE);
+        }
+        return result;
     }
 
     // ---------------- action-driven machines ----------------
@@ -209,63 +223,78 @@ public final class MachineSpecials {
         if (!water && !lava) {
             return false;
         }
-        // bucket fill
-        if (!take(state, s -> s.is(Items.BUCKET), 1).isEmpty()) {
+        // upstream findNextFluid validates a drainable source BEFORE any item is
+        // consumed: water must be a source directly below; lava vein-scans up to
+        // 42 connected blocks for a source. No source, no work, no consumption.
+        BlockPos lavaSource = null;
+        if (water) {
+            if (!below.getFluidState().isSource()) {
+                return false;
+            }
+        } else {
+            lavaSource = findVeinSource(level, p.below(), below.getBlock());
+            if (lavaSource == null) {
+                return false;
+            }
+        }
+        // bucket fill — upstream validates output space before consuming the
+        // empty bucket: full-output pumps hold the fluid, never void the bucket
+        {
             ItemStack filled = lava ? new ItemStack(Items.LAVA_BUCKET)
                     : new ItemStack(Items.WATER_BUCKET);
+            if (canFit(state, filled) && !take(state, s -> s.is(Items.BUCKET), 1).isEmpty()) {
             give(state, filled);
-            drainFluid(level, p.below(), below, false);
+            level.setBlock(water ? p.below() : lavaSource,
+                    net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
             return true;
+            }
         }
-        // bottle fill (water only)
-        if (water && !take(state, s -> s.is(Items.GLASS_BOTTLE), 1).isEmpty()) {
+        // bottle fill (water only) — same validate-first ordering as buckets:
+        // a full output must not void the glass bottle or drain the source
+        if (water) {
             ItemStack bottle = new ItemStack(Items.POTION);
             bottle.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
                     net.minecraft.world.item.alchemy.PotionContents.EMPTY
                             .withPotion(net.minecraft.core.Holder.direct(
                                     net.minecraft.world.item.alchemy.Potions.WATER.value())));
-            give(state, bottle);
-            if (level.getRandom().nextInt(100) < 30) {
-                drainFluid(level, p.below(), below, true);
+            if (canFit(state, bottle) && !take(state, s -> s.is(Items.GLASS_BOTTLE), 1).isEmpty()) {
+                give(state, bottle);
+                // upstream: bottles drain the source only 30% of the time
+                if (level.getRandom().nextInt(100) < 30) {
+                    level.setBlock(p.below(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                }
+                return true;
             }
-            return true;
         }
         return false;
     }
 
-    private static void drainFluid(ServerLevel level, BlockPos first, BlockState type, boolean bottle) {
-        if (type.is(net.minecraft.world.level.block.Blocks.WATER)
-                || type.is(net.minecraft.world.level.block.Blocks.BUBBLE_COLUMN)) {
-            if (type.getFluidState().isSource()) {
-                level.setBlock(first, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-            }
-            return;
-        }
-        // Lava: scan a vein of matching fluid for a source block (range 4).
+    /** Upstream FluidPump vein scan: breadth-first through connected blocks of the
+     *  same fluid, up to 42 scanned, draining the furthest source found. */
+    private static BlockPos findVeinSource(ServerLevel level, BlockPos first,
+            net.minecraft.world.level.block.Block fluid) {
         java.util.Set<BlockPos> seen = new java.util.HashSet<>();
         java.util.Deque<BlockPos> queue = new java.util.ArrayDeque<>();
         queue.add(first);
         seen.add(first);
         BlockPos last = null;
-        while (!queue.isEmpty() && seen.size() < 4) {
-            BlockPos p = queue.poll();
-            BlockState s = level.getBlockState(p);
-            if (s.getBlock() != type.getBlock()) {
+        while (!queue.isEmpty() && seen.size() < 42) {
+            BlockPos pos = queue.poll();
+            BlockState st = level.getBlockState(pos);
+            if (st.getBlock() != fluid) {
                 continue;
             }
-            if (s.getFluidState().isSource()) {
-                last = p;
+            if (st.getFluidState().isSource()) {
+                last = pos;
             }
             for (BlockPos n : new BlockPos[] {
-                    p.north(), p.south(), p.east(), p.west(), p.above(), p.below()}) {
+                    pos.north(), pos.south(), pos.east(), pos.west(), pos.above(), pos.below()}) {
                 if (seen.add(n)) {
                     queue.add(n);
                 }
             }
         }
-        if (last != null) {
-            level.setBlock(last, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-        }
+        return last;
     }
 
     /** ExpCollector: absorbs one XP orb per tick, stores exp, produces filled flasks. */
@@ -277,6 +306,11 @@ public final class MachineSpecials {
             ItemStack flask = SlimefunItems.get("FILLED_FLASK_OF_KNOWLEDGE") != null
                     ? SlimefunItems.stack("FILLED_FLASK_OF_KNOWLEDGE") : ItemStack.EMPTY;
             if (flask.isEmpty()) {
+                break;
+            }
+            // upstream produceFlasks: only convert while the output can hold the
+            // flask — otherwise the machine holds the charge (no voiding)
+            if (!canFit(state, flask)) {
                 break;
             }
             give(state, flask);
@@ -808,6 +842,44 @@ public final class MachineSpecials {
         return false;
     }
 
+    /** Cultivation fryer/grill (upstream PoweredKitchenMachineSimple): one input
+     *  produce item converts to its FRIED/GRILLED byproduct per operation at a
+     *  flat power cost (100/150). Conversion upstream is instant on button press;
+     *  here it converts one item per slimefun tick — same throughput bound. */
+    private static boolean kitchenPowered(CompoundTag state, String id) {
+        String process = id.contains("FRYING") ? "FRIED" : "GRILLED";
+        ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack input = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (input.isEmpty()) {
+                continue;
+            }
+            String sfId = com.slimefun.fabric.SlimefunItems.idOf(input);
+            String base;
+            if (sfId != null && sfId.startsWith("CLT_")) {
+                base = sfId.substring(4);
+            } else if (sfId == null) {
+                base = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(input.getItem())
+                        .toString().replace("minecraft:", "").toUpperCase(java.util.Locale.ROOT);
+            } else {
+                continue;
+            }
+            String resultId = "CLT_" + process + "_" + base;
+            if (com.slimefun.fabric.SlimefunItems.get(resultId) == null) {
+                continue;
+            }
+            ItemStack result = com.slimefun.fabric.SlimefunItems.stack(resultId);
+            if (result.isEmpty() || !canFit(state, result)) {
+                continue;
+            }
+            input.shrink(1);
+            write(inv, i, input, state, "in");
+            give(state, result);
+            return true;
+        }
+        return false;
+    }
+
     /** AutoAnvil: damaged item + DUCT_TAPE -> item repaired by repairPercent% of max durability. */
     private static void autoAnvil(CompoundTag state, int repairPercent) {
         ListTag inv = state.getListOrEmpty("in");
@@ -1100,9 +1172,17 @@ public final class MachineSpecials {
         return false;
     }
 
-    private static boolean grow(ServerLevel level, String pos) {
+    private static boolean grow(ServerLevel level, String pos, String id, CompoundTag mstate) {
+        // upstream CropGrowthAccelerator.grow: one growth pulse costs one organic
+        // FERTILIZER from the inputs (no fertilizer, no work — the machine is not free)
+        // upstream matches any organic-fertilizer variant (non-DistinctiveItem visual match)
+        if (take(mstate, MachineSpecials::isFertilizer, 1).isEmpty()) {
+            return false;
+        }
+        // upstream radii: tier1 3, tier2 4; only crops at the machine's own Y level
+        int radius = id.endsWith("_2") ? 4 : 3;
         BlockPos center = Electric.blockPos(pos);
-        for (BlockPos p : BlockPos.betweenClosed(center.offset(-4, 0, -4), center.offset(4, 2, 4))) {
+        for (BlockPos p : BlockPos.betweenClosed(center.offset(-radius, 0, -radius), center.offset(radius, 0, radius))) {
             var state = level.getBlockState(p);
             if (!isAcceleratorCrop(state)) {
                 continue;
@@ -1741,7 +1821,18 @@ public final class MachineSpecials {
         return true;
     }
 
-    private static boolean oxygenFill(CompoundTag state) {
+    private static boolean oxygenFill(ServerLevel level, String pos, CompoundTag state) {
+        // upstream OxygenFiller.tick: no operation unsealed on worlds whose
+        // atmosphere requires oxygen tanks
+        String dim = pos.split(";")[0];
+        var planet = com.slimefun.fabric.GalactifunSpace.planetForDim(dim);
+        if (planet != null && planet.oxygenRequired()) {
+            String[] parts = pos.split(";");
+            if (!com.slimefun.fabric.GalactifunSpace.oxygenSealedAt(level.getServer(), dim,
+                    Long.parseLong(parts[1]), Long.parseLong(parts[2]), Long.parseLong(parts[3]))) {
+                return false;
+            }
+        }
         net.minecraft.nbt.ListTag inv = state.getListOrEmpty("in");
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = Electric.decodeStack(inv.getCompoundOrEmpty(i));

@@ -72,3 +72,15 @@ placement, and broken-spawner unplaceability now match upstream through visible
   invoked from `SlimefunMod.onInitialize` — check there before assuming unregistered.
 - **Resource pack**: 24 addon namespaces have no item models (they use skull/fallback
   rendering). Merging more upstream packs requires per-pack license/compat review.
+
+## v0.2.22 additions
+
+- Kitchen counters (Cultivation): chopping/slicing/mashing/grinding/blending/boiling are right-click
+  counters exact to upstream RightClickKitchenMachine (consume 1, drop byproduct on the counter).
+  Fryer/grill are powered machines upstream (capacity 2500, power 100/150 per craft, instant conversion
+  on button press) — wired as electric machines converting one item per slimefun tick at the same
+  per-craft energy cost. Deviation: auto-conversion replaces the manual cook button; throughput is
+  bounded at 2 crafts/sec vs click-rate upstream. Oven + finishing counter (multi-input crafting
+  grids) are NOT yet implemented — tracked gap.
+- Kitchen recipe derivation is mechanical upstream (produce CLT_X or vanilla X -> CLT_<TYPE>_X),
+  so no extraction table is needed; byproduct existence is the recipe test.

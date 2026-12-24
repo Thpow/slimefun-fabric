@@ -80,6 +80,14 @@ public final class CultivationMechanics implements ModInitializer {
     private static final String ADDON = "cultivation";
     private static final String CROP_STICKS = "CLT_CROP_STICKS";
     private static final String ANALYSER = "CLT_PLANT_ANALYSER";
+    /** upstream simple kitchen counters: counter id -> byproduct type prefix. */
+    private static final java.util.Map<String, String> KITCHEN_COUNTERS = java.util.Map.of(
+            "CLT_COUNTER_CHOPPING", "CHOPPED",
+            "CLT_COUNTER_SLICING", "SLICED",
+            "CLT_COUNTER_MASHER", "MASHED",
+            "CLT_COUNTER_GRINDER", "GROUND",
+            "CLT_COUNTER_BLENDER", "BLENDED",
+            "CLT_COUNTER_BOILING", "BOILED");
 
     /** SF4 default custom-ticker delay (CultivationFloraItem BlockTicker). */
     private static final int TICK_PERIOD = 10;
@@ -412,6 +420,48 @@ public final class CultivationMechanics implements ModInitializer {
             return InteractionResult.SUCCESS;
         }
 
+        // Kitchen counters (upstream RightClickKitchenMachine): clicking a counter
+        // with a processable item consumes one and drops the byproduct on top.
+        // The recipe table is mechanical upstream — every produce item CLT_X (or
+        // vanilla material X) processes into CLT_<TYPE>_X — so existence of the
+        // byproduct item is the recipe test; no extraction table is needed.
+        if (clickedId != null && clickedId.startsWith("CLT_COUNTER_") && info == null) {
+            String process = KITCHEN_COUNTERS.get(clickedId);
+            if (process != null && !player.isShiftKeyDown()) {
+                ItemStack held = player.getItemInHand(hand);
+                if (!held.isEmpty()) {
+                    String inputBase = heldId != null && heldId.startsWith("CLT_")
+                            ? heldId.substring(4)
+                            : (heldId == null
+                                    ? BuiltInRegistries.ITEM.getKey(held.getItem()).toString()
+                                            .replace("minecraft:", "").toUpperCase(java.util.Locale.ROOT)
+                                    : null);
+                    if (inputBase != null) {
+                        // upstream: input key is the slimefun id or vanilla material
+                        // name; the byproduct id derives from it mechanically and its
+                        // existence is the recipe test
+                        String resultId = "CLT_" + process + "_" + inputBase;
+                        {
+                            ItemStack result = SlimefunItems.get(resultId) != null
+                                    ? SlimefunItems.stack(resultId) : ItemStack.EMPTY;
+                            if (!result.isEmpty()) {
+                                if (!player.isCreative()) {
+                                    held.shrink(1);
+                                    player.setItemInHand(hand, held.isEmpty() ? ItemStack.EMPTY : held);
+                                }
+                                var dropPos = net.minecraft.world.phys.Vec3.atCenterOf(pos.above());
+                                var drop = new net.minecraft.world.entity.item.ItemEntity(
+                                        sl, dropPos.x, dropPos.y, dropPos.z, result);
+                                drop.setDefaultPickUpDelay();
+                                sl.addFreshEntity(drop);
+                                return InteractionResult.SUCCESS;
+                            }
+                        }
+                    }
+                }
+                return InteractionResult.FAIL;
+            }
+        }
         // HarvestablePlant.harvest: right-click a mature plant for produce.
         // NothingPlants (empty drop table) have no harvest upstream.
         if (info != null && !info.drops().isEmpty()
