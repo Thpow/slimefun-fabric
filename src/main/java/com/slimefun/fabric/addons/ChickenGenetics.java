@@ -27,22 +27,20 @@ final class ChickenGenetics {
         "WATER", "FEATHER"
     };
 
-    private static final int MAX_MUTATION = 2;
-    private static final int MUTATION_RATE = 30;
-
     private ChickenGenetics() {}
 
     /** Upstream DNA(): exactly max-mutation distinct candidate loci, each with
      *  a mutation-rate percent chance of becoming heterozygous. */
     static String randomState() {
+        var settings = GeneticChickengineering.settings();
         int[] mutations = ThreadLocalRandom.current().ints(0, 6)
-                .distinct().limit(MAX_MUTATION).toArray();
+                .distinct().limit(settings.maxMutation()).toArray();
         int[] state = new int[7];
         for (int i = 0; i < 6; i++) {
             state[i] = 3;
         }
         for (int mutation : mutations) {
-            if (ThreadLocalRandom.current().nextInt(100) < MUTATION_RATE) {
+            if (ThreadLocalRandom.current().nextInt(100) < settings.mutationRate()) {
                 state[mutation] = 1;
             }
         }
@@ -117,6 +115,28 @@ final class ChickenGenetics {
         return validState(state) && digit(state, 6) == 1;
     }
 
+    static double offspringChance(String first, String second, String child) {
+        double chance = 1.0;
+        for (int locus = 0; locus < ALLELES.length; locus++) {
+            int matches = 0;
+            for (int a = 0; a < 2; a++) {
+                for (int b = 0; b < 2; b++) {
+                    if (gene(alleleAt(first, locus, a), alleleAt(second, locus, b)) == digit(child, locus)) {
+                        matches++;
+                    }
+                }
+            }
+            chance *= matches * 0.25;
+        }
+        return chance;
+    }
+
+    private static int gene(char first, char second) {
+        boolean a = Character.isUpperCase(first);
+        boolean b = Character.isUpperCase(second);
+        return a && b ? 3 : a || b ? 1 : 0;
+    }
+
     /** Upstream DNA(parent1.split(), parent2.split()): one random allele from
      *  each parent at every locus; alleles are canonically sorted uppercase first. */
     static String breed(String first, String second) {
@@ -127,9 +147,7 @@ final class ChickenGenetics {
         for (int locus = 0; locus < 6; locus++) {
             char a = alleleAt(first, locus, ThreadLocalRandom.current().nextInt(2));
             char b = alleleAt(second, locus, ThreadLocalRandom.current().nextInt(2));
-            boolean upperFirst = Character.isUpperCase(a);
-            boolean upperSecond = Character.isUpperCase(b);
-            child[locus] = upperFirst && upperSecond ? 3 : upperFirst || upperSecond ? 1 : 0;
+            child[locus] = gene(a, b);
         }
         return encode(child, false);
     }

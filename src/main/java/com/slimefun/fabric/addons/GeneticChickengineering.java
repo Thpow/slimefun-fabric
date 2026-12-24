@@ -2,10 +2,11 @@ package com.slimefun.fabric.addons;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.slimefun.fabric.Addons;
 import com.slimefun.fabric.Researches;
-import com.slimefun.fabric.SlimefunBlocks;
-import com.slimefun.fabric.SlimefunCommands;
 import com.slimefun.fabric.SlimefunData;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
@@ -13,41 +14,50 @@ import com.slimefun.fabric.api.SlimefunAddon;
 import com.slimefun.fabric.api.SlimefunAddonRegistry;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.electric.Electric;
-import java.util.ArrayDeque;
+import com.slimefun.fabric.electric.MachineMenu;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import java.util.concurrent.ThreadLocalRandom;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.animal.chicken.ChickenSoundVariants;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import org.slf4j.LoggerFactory;
 
 /**
- * GeneticChickengineering-Reborn mechanics, ported against the upstream source
- * in {@code upstream/geneticchickengineering}.
+ * GeneticChickengineering mechanics, checked against SlimeTraditionalTranslation's
+ * preservation of the original source at 9ae9307.
  *
  * <p>Machines use the port's vanilla-compatible machine inventory rather than
  * invented click-to-load storage: the sequencer learns unseen DNA in 30 s,
@@ -55,8 +65,7 @@ import net.minecraft.world.phys.EntityHitResult;
  * excitation chambers keep their chicken and emit its typing's resource at the
  * upstream DNA-dependent rate divided by machine speed, and the restoration
  * chamber consumes seeds to heal 0.25 health per seed at the default 2 s rate.
- * Work is paid for from the surrounding EnergyNet capacitor pool each Slimefun
- * machine tick, like upstream AContainer machines.
+ * Work is paid for by the shared EnergyNet consumer tick.
  */
 public final class GeneticChickengineering implements SlimefunAddon {
 
@@ -72,33 +81,172 @@ public final class GeneticChickengineering implements SlimefunAddon {
     private static final Set<String> MACHINE_IDS = Set.of(
             SEQUENCER, PRIVATE_COOP, EXCITATION_CHAMBER,
             EXCITATION_CHAMBER_2, EXCITATION_CHAMBER_3, RESTORATION_CHAMBER, GROWTH_CHAMBER);
-    private static final Set<String> EXCITERS = Set.of(
-            EXCITATION_CHAMBER, EXCITATION_CHAMBER_2, EXCITATION_CHAMBER_3);
 
-    // Upstream default config.yml values. There is no per-addon config surface
-    // in this port; configurable pain, resource failure, growth chamber, and
-    // non-default rates are intentionally outside this slice.
-    private static final int RESOURCE_BASE_TIME_SECONDS = 14;
-    private static final int RESOURCE_FAIL_RATE = 0;
-    private static final int HEAL_RATE_SECONDS = 2;
-    private static final int MAX_NETWORK_SIZE = 200;
+    private static final String WATER_EGG = "GCE_WATER_EGG";
+    private static final String LAVA_EGG = "GCE_LAVA_EGG";
+
+    public record Settings(int mutationRate, int maxMutation, int resourceFailRate, int resourceBaseTime,
+            boolean displayResourceInName, boolean enablePain, double painChance, boolean painKills,
+            int healRate, boolean allowNetherWater) {
+        public Settings {
+            mutationRate = Math.clamp(mutationRate, 1, 100);
+            maxMutation = Math.clamp(maxMutation, 1, 6);
+            resourceFailRate = Math.clamp(resourceFailRate, 0, 100);
+            resourceBaseTime = Math.clamp(resourceBaseTime, 14, 100);
+            painChance = Double.isNaN(painChance) ? 2.0 : Math.clamp(painChance, 0.0, 100.0);
+            healRate = Math.clamp(healRate, 1, 120);
+        }
+    }
+
+    private static final Settings DEFAULT_SETTINGS = new Settings(30, 2, 0, 14, true, false, 2.0, false, 2, false);
+    private static Settings configuredSettings = DEFAULT_SETTINGS;
+    private static volatile Settings settings = DEFAULT_SETTINGS;
+
+    public static Settings settings() {
+        return settings;
+    }
+
+    public static void setSettings(Settings override) {
+        settings = Objects.requireNonNull(override);
+    }
+
+    public static void resetSettings() {
+        settings = configuredSettings;
+    }
+
+    private static Settings loadSettings() {
+        var path = FabricLoader.getInstance().getConfigDir().resolve("slimefun-gce.json");
+        if (!Files.exists(path)) {
+            return DEFAULT_SETTINGS;
+        }
+        try (var reader = Files.newBufferedReader(path)) {
+            JsonObject values = JsonParser.parseReader(reader).getAsJsonObject();
+            Settings d = DEFAULT_SETTINGS;
+            return new Settings(
+                    values.has("mutation-rate") ? values.get("mutation-rate").getAsInt() : d.mutationRate(),
+                    values.has("max-mutation") ? values.get("max-mutation").getAsInt() : d.maxMutation(),
+                    values.has("resource-fail-rate") ? values.get("resource-fail-rate").getAsInt() : d.resourceFailRate(),
+                    values.has("resource-base-time") ? values.get("resource-base-time").getAsInt() : d.resourceBaseTime(),
+                    values.has("display-resource-in-name") ? values.get("display-resource-in-name").getAsBoolean() : d.displayResourceInName(),
+                    values.has("enable-pain") ? values.get("enable-pain").getAsBoolean() : d.enablePain(),
+                    values.has("pain-chance") ? values.get("pain-chance").getAsDouble() : d.painChance(),
+                    values.has("pain-kills") ? values.get("pain-kills").getAsBoolean() : d.painKills(),
+                    values.has("heal-rate") ? values.get("heal-rate").getAsInt() : d.healRate(),
+                    values.has("allow-nether-water") ? values.get("allow-nether-water").getAsBoolean() : d.allowNetherWater());
+        } catch (IOException | RuntimeException e) {
+            LoggerFactory.getLogger(GeneticChickengineering.class)
+                    .warn("Could not load {}; using GeneticChickengineering defaults", path, e);
+            return DEFAULT_SETTINGS;
+        }
+    }
 
     private static final Map<Integer, Ingredient> PRODUCTS = new HashMap<>();
     private static final Map<String, Integer> TYPE_BY_CHICKEN_ID = new HashMap<>();
 
     private record Operation(String kind, int totalTicks, ItemStack output,
-            Map<Integer, Integer> consume) {}
+            Map<Integer, Integer> consume, ItemStack icon) {
+        Operation(String kind, int totalTicks, ItemStack output, Map<Integer, Integer> consume) {
+            this(kind, totalTicks, output, consume, ItemStack.EMPTY);
+        }
+    }
 
     @Override
     public void onSlimefunRegister(SlimefunAddonRegistry registry) {
+        configuredSettings = loadSettings();
+        resetSettings();
         loadProducts();
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) ->
+                dispatcher.register(Commands.literal("gce")
+                        .requires(source -> Addons.isEnabled("geneticchickengineering"))
+                        .then(Commands.literal("calculatechance")
+                                .then(dnaArgument("parent1").then(dnaArgument("parent2").then(dnaArgument("child")
+                                        .executes(ctx -> calculateChanceCommand(ctx.getSource(),
+                                                StringArgumentType.getString(ctx, "parent1"),
+                                                StringArgumentType.getString(ctx, "parent2"),
+                                                StringArgumentType.getString(ctx, "child")))))))
+                        .then(Commands.literal("makechicken")
+                                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                                .then(dnaArgument("dna").executes(ctx -> makeChicken(ctx.getSource(),
+                                        StringArgumentType.getString(ctx, "dna")))))));
         UseEntityCallback.EVENT.register(GeneticChickengineering::captureChicken);
         UseBlockCallback.EVENT.register(GeneticChickengineering::useOnBlock);
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTickCount() % Electric.TICK_INTERVAL == 0) {
-                tickMachines(server);
+    }
+
+    private static final List<String> DNA_NOTATIONS = dnaNotations();
+
+    private static List<String> dnaNotations() {
+        List<String> notations = new ArrayList<>();
+        for (int n = 728; n >= 0; n--) {
+            int remaining = n;
+            char[] state = "0000001".toCharArray();
+            for (int locus = 5; locus >= 0; locus--) {
+                state[locus] = "013".charAt(remaining % 3);
+                remaining /= 3;
             }
+            notations.add(ChickenGenetics.notation(new String(state)));
+        }
+        return List.copyOf(notations);
+    }
+
+    private static RequiredArgumentBuilder<CommandSourceStack, String> dnaArgument(String name) {
+        return Commands.argument(name, StringArgumentType.word()).suggests((ctx, builder) -> {
+            for (String notation : DNA_NOTATIONS) {
+                if (notation.startsWith(builder.getRemaining())) {
+                    builder.suggest(notation);
+                }
+            }
+            return builder.buildFuture();
         });
+    }
+
+    public static double calculateChance(String parent1, String parent2, String child) {
+        String first = ChickenGenetics.stateFromNotation(parent1, true);
+        String second = ChickenGenetics.stateFromNotation(parent2, true);
+        String target = ChickenGenetics.stateFromNotation(child, true);
+        return first == null || second == null || target == null ? -1
+                : ChickenGenetics.offspringChance(first, second, target);
+    }
+
+    private static int calculateChanceCommand(CommandSourceStack source, String parent1, String parent2, String child) {
+        for (String notation : List.of(parent1, parent2, child)) {
+            if (!ChickenGenetics.validNotation(notation)) {
+                source.sendFailure(Component.literal("DNA notation invalid for " + notation));
+                return 0;
+            }
+        }
+        if (source.getPlayer() == null) {
+            source.sendFailure(Component.literal("Command must be executed by a player with permission"));
+            return 0;
+        }
+        double chance = calculateChance(parent1, parent2, child);
+        String odds = chance > 0 ? "(roughly 1 in " + Math.round(1 / chance) + " odds) " : "";
+        source.sendSuccess(() -> Component.literal("There is a " + Math.round(chance * 100) + "% chance " + odds
+                + "that (" + canonicalNotation(parent1) + ") and (" + canonicalNotation(parent2)
+                + ") will produce a (" + canonicalNotation(child) + ") child"), false);
+        return 1;
+    }
+
+    private static String canonicalNotation(String notation) {
+        return ChickenGenetics.notation(ChickenGenetics.stateFromNotation(notation, true));
+    }
+
+    private static int makeChicken(CommandSourceStack source, String notation) {
+        String dna = ChickenGenetics.stateFromNotation(notation, true);
+        if (dna == null) {
+            source.sendFailure(Component.literal("DNA notation invalid for " + notation));
+            return 0;
+        }
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            source.sendFailure(Component.literal("Command must be executed by a player with permission"));
+            return 0;
+        }
+        ItemStack stack = PocketChickens.fromDna(dna, false);
+        player.getInventory().add(stack);
+        if (!stack.isEmpty()) {
+            player.drop(stack, false, Prediction.SERVER_ONLY);
+        }
+        return 1;
     }
 
     /** Product table extracted from the pack's upstream-generated chicken
@@ -179,7 +327,9 @@ public final class GeneticChickengineering implements SlimefunAddon {
             return Addons.isEnabled("geneticchickengineering")
                     ? InteractionResult.FAIL : InteractionResult.FAIL;
         }
-        if (!PocketChickens.ITEM_ID.equals(heldId)) {
+        boolean waterEgg = WATER_EGG.equals(heldId);
+        boolean resourceEgg = waterEgg || LAVA_EGG.equals(heldId);
+        if (!PocketChickens.ITEM_ID.equals(heldId) && !resourceEgg) {
             return InteractionResult.PASS;
         }
         if (!Addons.isEnabled("geneticchickengineering")
@@ -189,6 +339,26 @@ public final class GeneticChickengineering implements SlimefunAddon {
         }
 
         BlockPos spawnPos = hit.getBlockPos().relative(hit.getDirection());
+        if (resourceEgg) {
+            if (serverLevel.getBlockState(spawnPos).canBeReplaced()
+                    && serverLevel.mayInteract(player, spawnPos)
+                    && player.mayUseItemAt(spawnPos, hit.getDirection(), held)) {
+                if (waterEgg && Level.NETHER.equals(level.dimension()) && !settings().allowNetherWater()) {
+                    serverLevel.sendParticles(ParticleTypes.CLOUD,
+                            spawnPos.getX() + 0.5, spawnPos.getY() + 0.5, spawnPos.getZ() + 0.5,
+                            5, 0, 0, 0, 0);
+                    serverLevel.playSound(null, spawnPos, SoundEvents.LAVA_EXTINGUISH,
+                            SoundSource.BLOCKS, 1.0f, 1.0f);
+                } else if (!serverLevel.setBlockAndUpdate(spawnPos,
+                        (waterEgg ? Blocks.WATER : Blocks.LAVA).defaultBlockState())) {
+                    return InteractionResult.FAIL;
+                }
+                if (!player.isCreative()) {
+                    held.shrink(1);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
         Chicken chicken = PocketChickens.spawn(serverLevel, held, spawnPos);
         if (chicken == null || !serverLevel.addFreshEntity(chicken)) {
             return InteractionResult.FAIL;
@@ -199,51 +369,17 @@ public final class GeneticChickengineering implements SlimefunAddon {
         return InteractionResult.SUCCESS;
     }
 
-    /** Public for behavioral GameTests; normally invoked every 0.5 seconds by
-     *  the server tick callback registered above. */
-    public static void tickMachines(MinecraftServer server) {
-        if (!Addons.isEnabled("geneticchickengineering")) {
-            return;
-        }
-        SlimefunStorage storage = SlimefunStorage.get(server);
-        Map<String, String> blocks = storage.blockMap();
-        java.util.List<Map.Entry<String, String>> machineBlocks = new java.util.ArrayList<>();
-        for (String mid : MACHINE_IDS) {
-            for (String key : storage.keysWithId(mid)) {
-                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
-                machineBlocks.add(Map.entry(key, mid));
-            }
-        }
-        for (Map.Entry<String, String> entry : machineBlocks) {
-            String id = entry.getValue();
-            if (SlimefunItems.disabledFor(server, id)
-                    || SlimefunCommands.tickSkipped(entry.getKey())) {
-                continue;
-            }
-            ServerLevel level = levelFor(server, entry.getKey());
-            if (level == null) {
-                continue;
-            }
-            BlockPos pos = Electric.blockPos(entry.getKey());
-            if (!level.hasChunkAt(pos) || !id.equals(SlimefunBlocks.idAt(level, pos))) {
-                continue;
-            }
-            CompoundTag state = storage.machineState(entry.getKey());
-            Electric.MachineCfg cfg = Electric.machine(id);
-            if (cfg != null && tickMachine(storage, blocks, entry.getKey(), level, pos, id, cfg, state)) {
-                storage.touchMachines();
-            }
-        }
+    public static boolean ownsMachine(String id) {
+        return MACHINE_IDS.contains(id);
     }
 
-    private static boolean tickMachine(SlimefunStorage storage, Map<String, String> blocks,
-            String key, ServerLevel level, BlockPos pos, String id,
-            Electric.MachineCfg cfg, CompoundTag state) {
+    public static boolean tickMachine(SlimefunStorage storage, ServerLevel level, BlockPos pos,
+            String id, Electric.MachineCfg cfg, CompoundTag state) {
+        int outputSlots = MachineMenu.outputSlotsFor(id);
         String active = state.getStringOr("gce_op", "");
         if (active.isEmpty()) {
-            Operation next = findOperation(id, state, cfg);
-            if (next == null || next.output().isEmpty() || !fitsOutput(state, next.output())) {
-                state.putBoolean("powered", false);
+            Operation next = findOperation(id, state, cfg, outputSlots, level, pos);
+            if (next == null) {
                 return false;
             }
             for (Map.Entry<Integer, Integer> consumption : next.consume().entrySet()) {
@@ -251,9 +387,13 @@ public final class GeneticChickengineering implements SlimefunAddon {
             }
             state.putString("gce_op", next.kind());
             state.put("gce_output", Electric.encodeStack(next.output()));
+            if (!next.icon().isEmpty()) {
+                state.put("gce_icon", Electric.encodeStack(next.icon()));
+            }
             state.putInt("progress", 0);
             state.putInt("progress_max", next.totalTicks());
-            return true;
+            storage.touchMachines();
+            return false;
         }
 
         if ("coop".equals(active) && level.getRandom().nextDouble() < 0.25) {
@@ -263,63 +403,66 @@ public final class GeneticChickengineering implements SlimefunAddon {
         }
         if (!activeInputValid(active, state)) {
             clearOperation(state);
-            state.putBoolean("powered", false);
-            return true;
+            storage.touchMachines();
+            return false;
         }
-        if (!drain(storage, blocks, key, cfg.energy())) {
-            state.putBoolean("powered", false);
-            return true;
-        }
-        state.putBoolean("powered", true);
-
         int total = state.getIntOr("progress_max", 0);
         int progress = state.getIntOr("progress", 0);
         if (progress < total) {
             // AContainer's CraftingOperation adds one per machine tick. The
             // excitation speed tier was already applied to the recipe length.
             state.putInt("progress", progress + 1);
+            if ("excitation".equals(active) && !applyInputPain(state, 0, input(state, 0), level, pos)) {
+                clearOperation(state);
+            }
+            storage.touchMachines();
             return true;
         }
 
-        ItemStack output = Electric.decodeStack(state.getCompound("gce_output").orElse(new CompoundTag()));
+        ItemStack output = Electric.decodeStack(state.getCompoundOrEmpty("gce_output"));
+        if (!fitsOutput(state, output, outputSlots)) {
+            return false;
+        }
         if (!output.isEmpty()) {
-            pushOutput(state, output);
+            pushOutput(state, output, outputSlots);
         }
         clearOperation(state);
+        storage.touchMachines();
         return true;
     }
 
-    private static Operation findOperation(String id, CompoundTag state, Electric.MachineCfg cfg) {
-        if (SEQUENCER.equals(id)) {
-            return findSequencerOperation(state);
-        }
-        if (PRIVATE_COOP.equals(id)) {
-            return findCoopOperation(state);
-        }
-        if (EXCITERS.contains(id)) {
-            return findExcitationOperation(state, cfg);
-        }
-        if (RESTORATION_CHAMBER.equals(id)) {
-            return findRestorationOperation(state);
-        }
-        if (GROWTH_CHAMBER.equals(id)) {
-            return findGrowthOperation(state);
-        }
-        return null;
+    private static Operation findOperation(String id, CompoundTag state, Electric.MachineCfg cfg,
+            int outputSlots, ServerLevel level, BlockPos pos) {
+        Operation next = switch (id) {
+            case SEQUENCER -> findSequencerOperation(state, outputSlots, level, pos);
+            case PRIVATE_COOP -> findCoopOperation(state, outputSlots, level, pos);
+            case EXCITATION_CHAMBER, EXCITATION_CHAMBER_2, EXCITATION_CHAMBER_3 ->
+                    findExcitationOperation(state, cfg, outputSlots, level, pos);
+            case RESTORATION_CHAMBER -> findRestorationOperation(state);
+            case GROWTH_CHAMBER -> findGrowthOperation(state);
+            default -> null;
+        };
+        return next != null && fitsOutput(state, next.output(), outputSlots) ? next : null;
     }
 
     /** Upstream GeneticSequencer: one unlearned Pocket Chicken, 30 seconds,
      *  input consumed at operation start, learned copy as output. */
-    private static Operation findSequencerOperation(CompoundTag state) {
+    private static Operation findSequencerOperation(CompoundTag state, int outputSlots,
+            ServerLevel level, BlockPos pos) {
         for (int slot = 0; slot < 2; slot++) {
             ItemStack input = input(state, slot);
             if (!PocketChickens.isPocketChicken(input) || PocketChickens.isLearned(input)) {
                 continue;
             }
-            ItemStack output = PocketChickens.learn(input);
-            if (!output.isEmpty()) {
-                return new Operation("sequencer", 30 * 2, output, Map.of(slot, 1));
+            ItemStack output = applyPain(PocketChickens.learn(input));
+            if (output.isEmpty() || !fitsOutput(state, output, outputSlots)) {
+                continue;
             }
+            if (settings().enablePain() && PocketChickens.health(output) == 0.0) {
+                chickenDeath(state, slot, level, pos);
+                continue;
+            }
+            return new Operation("sequencer", 30 * 2, output, Map.of(slot, 1));
         }
         return null;
     }
@@ -327,46 +470,92 @@ public final class GeneticChickengineering implements SlimefunAddon {
     /** Upstream PrivateCoop: both input slots must contain adult Pocket
      *  Chickens; parents stay in the machine and a freshly generated baby is
      *  produced every 60 seconds. */
-    private static Operation findCoopOperation(CompoundTag state) {
+    private static Operation findCoopOperation(CompoundTag state, int outputSlots,
+            ServerLevel level, BlockPos pos) {
         ItemStack first = input(state, 0);
         ItemStack second = input(state, 1);
         if (!PocketChickens.isAdult(first) || !PocketChickens.isAdult(second)) {
             return null;
         }
         ItemStack baby = PocketChickens.breed(first, second);
-        return baby.isEmpty() ? null
-                : new Operation("coop", 60 * 2, baby, Map.of());
+        if (baby.isEmpty() || !fitsOutput(state, baby, outputSlots)) {
+            return null;
+        }
+        if (settings().enablePain() && !settings().painKills()
+                && (PocketChickens.health(first) <= 0.25 || PocketChickens.health(second) <= 0.25)) {
+            return null;
+        }
+        if (!applyInputPain(state, 0, first, level, pos)
+                || !applyInputPain(state, 1, second, level, pos)) {
+            return null;
+        }
+        return new Operation("coop", 60 * 2, baby, Map.of());
     }
 
     /** Upstream ExcitationChamber: an adult chicken remains inserted and its
      *  resource is produced after (base + tier - 2*strength) / machine speed
      *  seconds. DNA strength is the number of homozygous dominant pairs. */
-    private static Operation findExcitationOperation(CompoundTag state, Electric.MachineCfg cfg) {
-        for (int slot = 0; slot < 2; slot++) {
-            ItemStack chicken = input(state, slot);
-            if (!PocketChickens.isAdult(chicken)) {
-                continue;
-            }
-            String dna = PocketChickens.dnaOf(chicken);
-            Ingredient product = PRODUCTS.get(ChickenGenetics.typing(dna));
-            if (product == null) {
-                continue;
-            }
-            ItemStack output;
-            if (RESOURCE_FAIL_RATE > 0
-                    && levelRandom().nextInt(100) < RESOURCE_FAIL_RATE) {
-                output = new ItemStack(Items.EGG);
-            } else {
-                output = product.stack();
-            }
-            if (output.isEmpty() || output.getItem() == Items.BARRIER) {
-                continue;
-            }
-            int seconds = (RESOURCE_BASE_TIME_SECONDS + ChickenGenetics.tier(dna)
-                    - 2 * ChickenGenetics.strength(dna)) / Math.max(1, cfg.speed());
-            return new Operation("excitation", Math.max(0, seconds) * 2, output, Map.of());
+    private static Operation findExcitationOperation(CompoundTag state, Electric.MachineCfg cfg,
+            int outputSlots, ServerLevel level, BlockPos pos) {
+        ItemStack chicken = input(state, 0);
+        if (!PocketChickens.isAdult(chicken)) {
+            return null;
         }
-        return null;
+        String dna = PocketChickens.dnaOf(chicken);
+        ItemStack icon = productForTyping(ChickenGenetics.typing(dna));
+        if (icon.isEmpty() || icon.is(Items.BARRIER)) {
+            return null;
+        }
+        ItemStack output = ThreadLocalRandom.current().nextInt(100) < settings().resourceFailRate()
+                ? new ItemStack(Items.EGG) : icon;
+        if (!fitsOutput(state, output, outputSlots) || !applyInputPain(state, 0, chicken, level, pos)) {
+            return null;
+        }
+        int seconds = (settings().resourceBaseTime() + ChickenGenetics.tier(dna)
+                - 2 * ChickenGenetics.strength(dna)) / Math.max(1, cfg.speed());
+        return new Operation("excitation", seconds * 2, output, Map.of(), icon);
+    }
+
+    private static ItemStack applyPain(ItemStack chicken) {
+        Settings configured = settings();
+        if (!configured.enablePain() || chicken.isEmpty()) {
+            return chicken;
+        }
+        double health = PocketChickens.health(chicken);
+        if (health <= 0.25 && !configured.painKills()) {
+            return ItemStack.EMPTY;
+        }
+        return ThreadLocalRandom.current().nextDouble(100) < configured.painChance()
+                ? PocketChickens.withHealth(chicken, health - 0.25) : chicken;
+    }
+
+    private static boolean applyInputPain(CompoundTag state, int slot, ItemStack chicken,
+            ServerLevel level, BlockPos pos) {
+        if (!settings().enablePain()) {
+            return true;
+        }
+        ItemStack hurt = applyPain(chicken);
+        if (hurt.isEmpty()) {
+            return false;
+        }
+        if (PocketChickens.health(hurt) == 0.0) {
+            chickenDeath(state, slot, level, pos);
+            return false;
+        }
+        if (hurt != chicken) {
+            ListTag in = state.getListOrEmpty("in");
+            writeSlot(in, slot, hurt.copyWithCount(chicken.getCount()));
+            state.put("in", in);
+            SlimefunStorage.get(level.getServer()).touchMachines();
+        }
+        return true;
+    }
+
+    private static void chickenDeath(CompoundTag state, int slot, ServerLevel level, BlockPos pos) {
+        consumeInput(state, slot, 1);
+        SlimefunStorage.get(level.getServer()).touchMachines();
+        var sound = SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().deathSound();
+        level.playSound(null, pos, sound.value(), SoundSource.BLOCKS, 1.0f, 1.0f);
     }
 
     /** Upstream GrowthChamber: a baby Pocket Chicken plus a FULL stack of seeds
@@ -440,7 +629,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
         Map<Integer, Integer> inputs = new HashMap<>();
         inputs.put(chickenSlot, 1);
         inputs.put(seedSlot, consume);
-        return new Operation("restoration", HEAL_RATE_SECONDS * consume * 2,
+        return new Operation("restoration", settings().healRate() * consume * 2,
                 output, inputs);
     }
 
@@ -450,8 +639,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
         return switch (active) {
             case "coop" -> PocketChickens.isAdult(input(state, 0))
                     && PocketChickens.isAdult(input(state, 1));
-            case "excitation" -> PocketChickens.isAdult(input(state, 0))
-                    || PocketChickens.isAdult(input(state, 1));
+            case "excitation" -> PocketChickens.isAdult(input(state, 0));
             default -> true;
         };
     }
@@ -459,6 +647,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
     private static void clearOperation(CompoundTag state) {
         state.remove("gce_op");
         state.remove("gce_output");
+        state.remove("gce_icon");
         state.putInt("progress", 0);
         state.putInt("progress_max", 0);
     }
@@ -490,9 +679,9 @@ public final class GeneticChickengineering implements SlimefunAddon {
         state.put("in", inv);
     }
 
-    private static boolean fitsOutput(CompoundTag state, ItemStack stack) {
+    private static boolean fitsOutput(CompoundTag state, ItemStack stack, int outputSlots) {
         ListTag out = state.getListOrEmpty("out");
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < outputSlots; i++) {
             ItemStack current = i < out.size()
                     ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
             if (current.isEmpty()) {
@@ -506,9 +695,9 @@ public final class GeneticChickengineering implements SlimefunAddon {
         return false;
     }
 
-    private static void pushOutput(CompoundTag state, ItemStack stack) {
+    private static void pushOutput(CompoundTag state, ItemStack stack, int outputSlots) {
         ListTag out = state.getListOrEmpty("out");
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < outputSlots; i++) {
             ItemStack current = i < out.size()
                     ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
             if (!current.isEmpty() && ItemStack.isSameItemSameComponents(current, stack)
@@ -519,7 +708,7 @@ public final class GeneticChickengineering implements SlimefunAddon {
                 return;
             }
         }
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < outputSlots; i++) {
             ItemStack current = i < out.size()
                     ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
             if (current.isEmpty()) {
@@ -535,102 +724,6 @@ public final class GeneticChickengineering implements SlimefunAddon {
             inv.add(new CompoundTag());
         }
         inv.set(slot, Electric.encodeStack(stack));
-    }
-
-    // ---------------- EnergyNet pool access ----------------
-
-    /** Same bounded six-directional capacitor-pool drain used by the other
-     *  addon-owned machine runtimes (upstream AContainer consume-per-tick). */
-    private static boolean drain(SlimefunStorage storage, Map<String, String> blocks,
-            String pos, int amount) {
-        if (amount <= 0) {
-            return true;
-        }
-        List<String> capacitors = networkCapacitors(blocks, pos);
-        int available = 0;
-        for (String cap : capacitors) {
-            available += storage.charge(cap);
-            if (available >= amount) {
-                break;
-            }
-        }
-        if (available < amount) {
-            return false;
-        }
-        int remaining = amount;
-        for (String cap : capacitors) {
-            int charge = storage.charge(cap);
-            int used = Math.min(charge, remaining);
-            if (used > 0) {
-                storage.setCharge(cap, charge - used);
-                remaining -= used;
-            }
-            if (remaining == 0) {
-                break;
-            }
-        }
-        return true;
-    }
-
-    private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
-        Set<String> electrical = new HashSet<>();
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            if (Electric.isElectric(entry.getValue())) {
-                electrical.add(entry.getKey());
-            }
-        }
-        Set<String> capacitorIds = SlimefunData.electric.getAsJsonObject("capacitors").keySet();
-        Set<String> seen = new HashSet<>();
-        List<String> result = new ArrayList<>();
-        Deque<String> queue = new ArrayDeque<>(List.of(start));
-        seen.add(start);
-        boolean hasRegulator = false;
-        while (!queue.isEmpty() && seen.size() <= MAX_NETWORK_SIZE) {
-            String current = queue.removeFirst();
-            String id = blocks.get(current);
-            if ("ENERGY_REGULATOR".equals(id)) {
-                hasRegulator = true;
-            }
-            if (capacitorIds.contains(id)) {
-                result.add(current);
-            }
-            for (String neighbor : neighbors(current)) {
-                if (electrical.contains(neighbor) && seen.add(neighbor)) {
-                    queue.addLast(neighbor);
-                }
-            }
-        }
-        return hasRegulator && seen.size() <= MAX_NETWORK_SIZE ? result : List.of();
-    }
-
-    private static String[] neighbors(String key) {
-        int split = key.indexOf(';');
-        String dim = key.substring(0, split);
-        String[] p = key.substring(split + 1).split(";");
-        int x = Integer.parseInt(p[0]);
-        int y = Integer.parseInt(p[1]);
-        int z = Integer.parseInt(p[2]);
-        String[] out = new String[6];
-        int[][] directions = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-        for (int i = 0; i < 6; i++) {
-            out[i] = Electric.posKey(dim, new BlockPos(
-                    x + directions[i][0], y + directions[i][1], z + directions[i][2]));
-        }
-        return out;
-    }
-
-    private static ServerLevel levelFor(MinecraftServer server, String key) {
-        String dim = key.substring(0, key.indexOf(';'));
-        ResourceKey<Level> resourceKey = ResourceKey.create(
-                net.minecraft.core.registries.Registries.DIMENSION, Identifier.parse(dim));
-        return server.getLevel(resourceKey);
-    }
-
-    // RESOURCE_FAIL_RATE is an upstream config constant in this slice. This
-    // indirection keeps the exact upstream expression obvious without adding a
-    // static mutable random source.
-    private static java.util.concurrent.ThreadLocalRandom levelRandom() {
-        return java.util.concurrent.ThreadLocalRandom.current();
     }
 
     // ---------------- test/introspection helpers ----------------
