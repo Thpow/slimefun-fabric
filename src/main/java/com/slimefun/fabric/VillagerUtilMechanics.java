@@ -1,5 +1,6 @@
 package com.slimefun.fabric;
 
+import com.slimefun.fabric.mixin.ZombieVillagerInvoker;
 import java.util.ArrayList;
 import java.util.Set;
 import java.util.UUID;
@@ -64,9 +65,6 @@ public final class VillagerUtilMechanics implements ModInitializer {
                                 })));
     }
 
-    /** Upstream TradeWand#resetLockedTrades: resolve the pending villager,
-     *  verify level/xp lock state is still present, then wipe and re-add the
-     *  profession exactly as the unlocked path does. */
     private static int confirmReset(ServerPlayer player) {
         UUID villagerId = PENDING_RESETS.remove(player.getUUID());
         if (villagerId == null) {
@@ -88,7 +86,8 @@ public final class VillagerUtilMechanics implements ModInitializer {
         var professions = player.level().registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION);
         var none = professions.getOrThrow(VillagerProfession.NONE);
         villager.setVillagerData(villager.getVillagerData().withProfession(none));
-        villager.setVillagerData(villager.getVillagerData().withProfession(profession));
+        villager.setVillagerXp(0);
+        villager.setVillagerData(villager.getVillagerData().withProfession(profession).withLevel(1));
         consumeToken(player);
         player.level().playSound(null, villager.blockPosition(),
                 SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.NEUTRAL, 1.0f, 1.0f);
@@ -192,10 +191,8 @@ public final class VillagerUtilMechanics implements ModInitializer {
             if (!hasToken(player)) {
                 return fail(serverPlayer, "You need a Villager Token.");
             }
-            zombie.setVillagerConversionTime(1);
+            ((ZombieVillagerInvoker) zombie).slimefun$startConverting(player.getUUID(), 1);
             consumeToken(player);
-            level.playSound(null, zombie.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_CURE,
-                    SoundSource.NEUTRAL, 0.3f, 1.0f);
             return InteractionResult.SUCCESS_SERVER;
         }
 
@@ -226,29 +223,29 @@ public final class VillagerUtilMechanics implements ModInitializer {
         String rawUuid = tag.getStringOr(CHARM_UUID, "");
         String dimension = tag.getStringOr(CHARM_DIMENSION, "");
         if (rawUuid.isEmpty() || dimension.isEmpty()) {
-            return fail(serverPlayer, "There is no villager linked to this charm.");
+            return failTransport(serverPlayer, charm, "There is no villager linked to this charm.");
         }
         if (!(level instanceof ServerLevel serverLevel)
                 || !dimension.equals(level.dimension().identifier().toString())) {
-            return fail(serverPlayer, "This charm only works in the villager's dimension.");
+            return failTransport(serverPlayer, charm, "This charm only works in the villager's dimension.");
         }
 
         UUID uuid;
         try {
             uuid = UUID.fromString(rawUuid);
         } catch (IllegalArgumentException exception) {
-            return fail(serverPlayer, "This charm has an invalid villager link.");
+            return failTransport(serverPlayer, charm, "This charm has an invalid villager link.");
         }
         Entity linked = serverLevel.getEntity(uuid);
         if (!(linked instanceof Villager villager) || !villager.isAlive() || villager.isRemoved()) {
-            return fail(serverPlayer, "The linked villager is not loaded or no longer exists.");
+            return failTransport(serverPlayer, charm, "The linked villager is not loaded or no longer exists.");
         }
 
         // Restrict use to clicking the top of a block and teleporting onto the
         // supported block above it. This rejects walls, ceilings, unloaded edges,
         // fluid, hazards, and destinations with insufficient collision clearance.
         if (hit.getDirection() != Direction.UP) {
-            return fail(serverPlayer, "Use the charm on the top of a safe block.");
+            return failTransport(serverPlayer, charm, "Use the charm on the top of a safe block.");
         }
         BlockPos destination = hit.getBlockPos().above();
         BlockPos floor = hit.getBlockPos();
@@ -260,7 +257,7 @@ public final class VillagerUtilMechanics implements ModInitializer {
                 || !serverLevel.getBlockState(destination.above()).isAir()
                 || !serverLevel.getFluidState(destination).isEmpty()
                 || !serverLevel.getFluidState(destination.above()).isEmpty()) {
-            return fail(serverPlayer, "That is not a safe place for the villager.");
+            return failTransport(serverPlayer, charm, "That is not a safe place for the villager.");
         }
 
         double x = destination.getX() + 0.5;
@@ -269,13 +266,22 @@ public final class VillagerUtilMechanics implements ModInitializer {
         AABB targetBox = villager.getBoundingBox().move(
                 x - villager.getX(), y - villager.getY(), z - villager.getZ());
         if (!serverLevel.noCollision(villager, targetBox)) {
-            return fail(serverPlayer, "There isn't enough room for the villager there.");
+            return failTransport(serverPlayer, charm, "There isn't enough room for the villager there.");
         }
 
-        villager.teleportTo(serverLevel, x, y, z, Set.of(),
-                villager.getYRot(), villager.getXRot(), true);
+        if (!villager.teleportTo(serverLevel, x, y, z, Set.of(),
+                villager.getYRot(), villager.getXRot(), true)) {
+            return failTransport(serverPlayer, charm, "The villager could not be teleported.");
+        }
         charm.shrink(1);
         return InteractionResult.SUCCESS_SERVER;
+    }
+
+    private static InteractionResult failTransport(ServerPlayer player, ItemStack charm, String message) {
+        if (player.getAbilities().instabuild || player.getInventory().add(SlimefunItems.stack(TOKEN))) {
+            charm.shrink(1);
+        }
+        return fail(player, message);
     }
 
     private static boolean isWand(String id) {
