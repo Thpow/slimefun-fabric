@@ -3548,6 +3548,47 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** MobTech cards carry the exact upstream intrinsic display names and
+     *  radiation/type/process lore; because tiered upstream ids are flattened in
+     *  this pack, tier I remains visible as a name suffix instead. */
+    @GameTest(maxTicks = 20)
+    public void supremegearMobTechDisplayMatchesUpstream(GameTestHelper helper) {
+        ItemStack robotic = SlimefunItems.stack("SUPREME_ACCELERATION_BEE");
+        SupremeMobTechCards.normalizeMobTech(robotic);
+        helper.assertTrue("Robotic Bee Accelerator I".equals(robotic.getHoverName().getString()),
+                "tier-I robotic MobTech should show the upstream suffix, got "
+                        + robotic.getHoverName().getString());
+        List<String> lines = robotic.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                .map(net.minecraft.network.chat.Component::getString).toList();
+        List<String> expected = List.of("", "☢ Radiation level: HIGH",
+                "2x increase speed 20% increase energy",
+                "Value process (2 * amount stack * 0.15625)", "", "Supreme Component");
+        helper.assertTrue(lines.equals(expected),
+                "robotic MobTech lore should match upstream exactly, got " + lines);
+
+        ItemStack simple = SlimefunItems.stack("SUPREME_SIMPLE_BEE");
+        SupremeMobTechCards.normalizeMobTech(simple);
+        List<String> simpleLines = simple.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                .map(net.minecraft.network.chat.Component::getString).toList();
+        helper.assertTrue("Common Bee".equals(simple.getHoverName().getString())
+                        && simpleLines.equals(List.of("", "☢ Radiation level: LOW",
+                                "Increases processing speed", "Value process (amount stack * 0.15625)",
+                                "", "Supreme Component")),
+                "simple MobTech display should match upstream tier zero, got "
+                        + simple.getHoverName().getString() + " / " + simpleLines);
+
+        ItemStack intelligence = SlimefunItems.stack("SUPREME_INTELLIGENCE_BEE");
+        SupremeMobTechCards.normalizeMobTech(intelligence);
+        List<String> mutationLines = intelligence.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                .map(net.minecraft.network.chat.Component::getString).toList();
+        helper.assertTrue(mutationLines.get(1).equals("☢ Radiation level: VERY DEADLY"),
+                "intelligence mutation is very deadly upstream, got " + mutationLines);
+        helper.succeed();
+    }
+
     private static int supremegearEnchantLevel(ItemStack stack, String path) {
         var enchantments = stack.get(net.minecraft.core.component.DataComponents.ENCHANTMENTS);
         if (enchantments == null) {

@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -161,6 +162,13 @@ public final class SupremeMobTechCards implements ModInitializer {
         registered = true;
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
                 captureWithTool(player, level, hand, entity));
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                    normalizeMobTech(player.getInventory().getItem(i));
+                }
+            }
+        });
     }
 
     // ------------------------------------------------------------------
@@ -200,6 +208,7 @@ public final class SupremeMobTechCards implements ModInitializer {
             return InteractionResult.PASS;
         }
         ItemStack drop = SlimefunItems.stack(simpleId);
+        normalizeMobTech(drop);
         // World#dropItemNaturally only randomizes the spawn position (it does
         // not add random velocity): +/-0.25 horizontally and +/-0.25 minus
         // half the item entity height vertically, then applies the default
@@ -284,6 +293,7 @@ public final class SupremeMobTechCards implements ModInitializer {
             }
             String outputId = simpleIdFor(victim);
             ItemStack output = SlimefunItems.stack(outputId);
+            normalizeMobTech(output);
             // Upstream checks output fit before consuming the first capsule or mob.
             if (output.isEmpty() || !canPushOutput(state, output, 36)) {
                 return false;
@@ -494,19 +504,11 @@ public final class SupremeMobTechCards implements ModInitializer {
         }
         out.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
                 net.minecraft.network.chat.Component.literal(baseName + " " + roman(newTier))
-                        .withStyle(tierColor(newTier)));
+                        .setStyle(net.minecraft.network.chat.Style.EMPTY
+                                .withColor(tierColor(newTier)).withItalic(false)));
 
-        java.util.List<net.minecraft.network.chat.Component> lore = new java.util.ArrayList<>();
-        lore.add(net.minecraft.network.chat.Component.literal(radioactivityLore(info.type()))
-                .withStyle(net.minecraft.ChatFormatting.GRAY));
-        lore.add(net.minecraft.network.chat.Component.literal(typeLore(info.type(), newTier))
-                .withStyle(net.minecraft.ChatFormatting.GRAY));
-        lore.add(net.minecraft.network.chat.Component.literal(amountLore(info.type(), newTier))
-                .withStyle(net.minecraft.ChatFormatting.GRAY));
-        lore.add(net.minecraft.network.chat.Component.literal("Supreme Component")
-                .withStyle(net.minecraft.ChatFormatting.DARK_AQUA));
         out.set(net.minecraft.core.component.DataComponents.LORE,
-                new net.minecraft.world.item.component.ItemLore(lore));
+                new net.minecraft.world.item.component.ItemLore(upstreamLore(info.type(), newTier)));
 
         var data = out.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
                 net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
@@ -540,32 +542,116 @@ public final class SupremeMobTechCards implements ModInitializer {
         };
     }
 
-    private static String radioactivityLore(MobTechType type) {
+    /**
+     * Applies the intrinsic upstream MobTech display name and lore. Tiered
+     * upstream ids are flattened in this pack, so the tier remains authoritative
+     * in the visible custom name while these lore lines mirror
+     * ItemUtil.buildItemFromMobTechDTO exactly, including blank lore rows and
+     * section colors.
+     */
+    public static void normalizeMobTech(ItemStack stack) {
+        MobTechInfo info = mobTechInfo(stack);
+        if (info == null) {
+            return;
+        }
+        int tier = info.tier();
+        String baseName = stack.getHoverName().getString();
+        for (int t = 9; t >= 1; t--) {
+            String suffix = " " + roman(t);
+            if (baseName.endsWith(suffix)) {
+                baseName = baseName.substring(0, baseName.length() - suffix.length());
+                break;
+            }
+        }
+        String expectedName = info.type() == MobTechType.SIMPLE
+                ? baseName : baseName + " " + roman(tier);
+        net.minecraft.ChatFormatting nameColor = info.type() == MobTechType.SIMPLE
+                ? net.minecraft.ChatFormatting.DARK_GRAY : tierColor(tier);
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal(expectedName)
+                        .setStyle(net.minecraft.network.chat.Style.EMPTY
+                                .withColor(nameColor).withItalic(false)));
+        stack.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(upstreamLore(info.type(), tier)));
+    }
+
+    private static java.util.List<net.minecraft.network.chat.Component> upstreamLore(
+            MobTechType type, int tier) {
+        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+        lines.add(lorePart("", net.minecraft.ChatFormatting.GRAY));
+        lines.add(loreLine(
+                lorePart("☢", net.minecraft.ChatFormatting.GREEN),
+                lorePart(" Radiation level: ", net.minecraft.ChatFormatting.GRAY),
+                lorePart(radioactivityName(type), radioactivityColor(type))));
+        lines.add(typeLore(type, tier));
+        lines.add(amountLore(type, tier));
+        lines.add(lorePart("", net.minecraft.ChatFormatting.GRAY));
+        lines.add(lorePart("Supreme Component", net.minecraft.ChatFormatting.DARK_AQUA));
+        return lines;
+    }
+
+    private static net.minecraft.network.chat.Component lorePart(
+            String text, net.minecraft.ChatFormatting color) {
+        return net.minecraft.network.chat.Component.literal(text)
+                .setStyle(net.minecraft.network.chat.Style.EMPTY.withColor(color).withItalic(false));
+    }
+
+    private static net.minecraft.network.chat.Component loreLine(
+            net.minecraft.network.chat.Component... parts) {
+        var line = net.minecraft.network.chat.Component.empty();
+        for (var part : parts) {
+            line.append(part);
+        }
+        return line;
+    }
+
+    private static String radioactivityName(MobTechType type) {
         return switch (type) {
-            case MUTATION_BERSERK, MUTATION_LUCK -> "Very deadly";
-            case ROBOTIC_CLONING, ROBOTIC_ACCELERATION, ROBOTIC_EFFICIENCY -> "High";
-            default -> "Low";
+            case MUTATION_INTELLIGENCE, MUTATION_BERSERK, MUTATION_LUCK -> "VERY DEADLY";
+            case ROBOTIC_CLONING, ROBOTIC_ACCELERATION, ROBOTIC_EFFICIENCY -> "HIGH";
+            default -> "LOW";
         };
     }
 
-    private static String typeLore(MobTechType type, int tier) {
+    private static net.minecraft.ChatFormatting radioactivityColor(MobTechType type) {
         return switch (type) {
-            case MUTATION_BERSERK, ROBOTIC_ACCELERATION ->
-                    (tier + 1) + "x increase speed " + (tier + 1) + "0% increase energy";
-            case MUTATION_LUCK, ROBOTIC_CLONING ->
-                    "+" + (tier >= 9 ? 4 : tier >= 6 ? 3 : tier >= 4 ? 2 : 1) + " stack clone";
-            case MUTATION_INTELLIGENCE, ROBOTIC_EFFICIENCY -> (tier + 1) + "0% decrease energy";
-            default -> "Increases processing speed";
+            case MUTATION_INTELLIGENCE, MUTATION_BERSERK, MUTATION_LUCK ->
+                    net.minecraft.ChatFormatting.DARK_RED;
+            case ROBOTIC_CLONING, ROBOTIC_ACCELERATION, ROBOTIC_EFFICIENCY ->
+                    net.minecraft.ChatFormatting.GOLD;
+            default -> net.minecraft.ChatFormatting.YELLOW;
         };
     }
 
-    private static String amountLore(MobTechType type, int tier) {
+    private static net.minecraft.network.chat.Component typeLore(MobTechType type, int tier) {
+        String tierString = String.valueOf(tier + 1);
         return switch (type) {
+            case MUTATION_BERSERK, ROBOTIC_ACCELERATION -> loreLine(
+                    lorePart(tierString + "x ", net.minecraft.ChatFormatting.GREEN),
+                    lorePart("increase speed ", net.minecraft.ChatFormatting.GRAY),
+                    lorePart(tierString + "0%", net.minecraft.ChatFormatting.RED),
+                    lorePart(" increase energy", net.minecraft.ChatFormatting.GRAY));
+            case MUTATION_LUCK, ROBOTIC_CLONING -> loreLine(
+                    lorePart("+" + (tier >= 9 ? 4 : tier >= 6 ? 3 : tier >= 4 ? 2 : 1)
+                            + " stack", net.minecraft.ChatFormatting.GREEN),
+                    lorePart(" clone", net.minecraft.ChatFormatting.GRAY));
+            case MUTATION_INTELLIGENCE, ROBOTIC_EFFICIENCY -> loreLine(
+                    lorePart(tierString + "0% ", net.minecraft.ChatFormatting.GREEN),
+                    lorePart(" decrease energy", net.minecraft.ChatFormatting.GRAY));
+            default -> lorePart("Increases processing speed", net.minecraft.ChatFormatting.GRAY);
+        };
+    }
+
+    private static net.minecraft.network.chat.Component amountLore(MobTechType type, int tier) {
+        String value = switch (type) {
             case MUTATION_BERSERK, ROBOTIC_ACCELERATION, MUTATION_INTELLIGENCE, ROBOTIC_EFFICIENCY ->
-                    "Value process (" + (tier + 1) + " * amount stack * 0.15625)";
-            case MUTATION_LUCK, ROBOTIC_CLONING -> "Value process (64x per stack)";
-            default -> "Value process (amount stack * 0.15625)";
+                    "(" + (tier + 1) + " * amount stack * 0.15625)";
+            case MUTATION_LUCK, ROBOTIC_CLONING -> "(64x per stack)";
+            default -> "(amount stack * 0.15625)";
         };
+        return loreLine(
+                lorePart("Value process ", net.minecraft.ChatFormatting.GRAY),
+                lorePart(value, net.minecraft.ChatFormatting.YELLOW));
     }
 
     // ------------------------------------------------------------------
