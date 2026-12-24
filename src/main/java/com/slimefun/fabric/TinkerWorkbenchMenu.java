@@ -38,32 +38,11 @@ final class TinkerWorkbenchMenu extends AbstractContainerMenu {
         for (int i = 0; i < SIZE; i++) {
             final int index = i;
             addSlot(new Slot(container, i, 8 + i % 9 * 18, 18 + i / 9 * 18) {
-                private ItemStack lastRead = ItemStack.EMPTY;
-
-                @Override
-                public ItemStack getItem() {
-                    lastRead = super.getItem();
-                    return lastRead;
-                }
-
                 @Override
                 public void setChanged() {
                     if (isStoredSlot(index)) {
-                        container.setItem(index, lastRead);
+                        container.setItem(index, getItem());
                     }
-                }
-
-                @Override
-                public void set(ItemStack stack) {
-                    lastRead = stack;
-                    super.set(stack);
-                }
-
-                @Override
-                public ItemStack remove(int amount) {
-                    ItemStack removed = super.remove(amount);
-                    lastRead = container.getItem(index);
-                    return removed;
                 }
 
                 @Override
@@ -193,6 +172,8 @@ final class TinkerWorkbenchMenu extends AbstractContainerMenu {
         private final BlockPos pos;
         private final SlimefunStorage storage;
         private final String key;
+        private final CompoundTag[] cachedTags = new CompoundTag[SIZE];
+        private final ItemStack[] cachedStacks = new ItemStack[SIZE];
         private final ItemStack border = new ItemStack(Items.STAINED_GLASS_PANE.gray());
         private final ItemStack button = new ItemStack(Items.STAINED_GLASS_PANE.lime());
 
@@ -221,8 +202,18 @@ final class TinkerWorkbenchMenu extends AbstractContainerMenu {
                 return (slot == CRAFT_BUTTON ? button : border).copy();
             }
             CompoundTag state = storage.machineStateOrNull(key);
-            return state == null ? ItemStack.EMPTY : Electric.decodeStack(state.getListOrEmpty(ITEMS_KEY)
-                    .getCompoundOrEmpty(slot));
+            CompoundTag tag = state == null ? null : state.getListOrEmpty(ITEMS_KEY)
+                    .getCompound(slot).orElse(null);
+            if (tag == null) {
+                cachedTags[slot] = null;
+                cachedStacks[slot] = null;
+                return ItemStack.EMPTY;
+            }
+            if (cachedTags[slot] != tag) {
+                cachedTags[slot] = tag;
+                cachedStacks[slot] = Electric.decodeStack(tag);
+            }
+            return cachedStacks[slot];
         }
 
         @Override
@@ -250,6 +241,8 @@ final class TinkerWorkbenchMenu extends AbstractContainerMenu {
             ListTag items = state.getListOrEmpty(ITEMS_KEY);
             Electric.writeSlot(items, slot, stack);
             state.put(ITEMS_KEY, items);
+            cachedTags[slot] = items.getCompoundOrEmpty(slot);
+            cachedStacks[slot] = stack;
             setChanged();
         }
 

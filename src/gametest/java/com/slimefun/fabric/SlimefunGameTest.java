@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -3558,6 +3559,20 @@ public final class SlimefunGameTest {
         menu.getSlot(10).set(new ItemStack(Items.OAK_LOG));
         menu.clicked(45, 0, ContainerInput.QUICK_MOVE, player);
         helper.assertTrue(menu.getSlot(10).getItem().getCount() == 2, "shift-click did not merge logs");
+        menu.getSlot(10).set(new ItemStack(Items.BUNDLE));
+        menu.setCarried(new ItemStack(Items.STRING, 3));
+        menu.clicked(10, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(menu.getCarried().isEmpty(), "bundle did not take the cursor stack");
+        player.closeContainer();
+        UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, hit);
+        menu = player.containerMenu;
+        helper.assertTrue(!menu.getSlot(10).getItem().get(DataComponents.BUNDLE_CONTENTS).isEmpty(),
+                "bundle contents did not persist after closing");
+        menu.clicked(10, 1, ContainerInput.PICKUP, player);
+        helper.assertTrue(menu.getCarried().is(Items.STRING) && menu.getCarried().getCount() == 3
+                        && menu.getSlot(10).getItem().get(DataComponents.BUNDLE_CONTENTS).isEmpty(),
+                "removing items from the bundle did not persist");
+        menu.setCarried(ItemStack.EMPTY);
         menu.getSlot(10).set(ItemStack.EMPTY);
         for (int slot : new int[] {11, 20, 29}) {
             menu.getSlot(slot).set(new ItemStack(Items.OAK_LOG, 2));
