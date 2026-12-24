@@ -250,6 +250,32 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void infinityVeinMinerRespectsOreHarvestTier(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var origin = helper.absolutePos(new BlockPos(1, 1, 1));
+        var adjacent = origin.east();
+        var ore = Blocks.DIAMOND_ORE.defaultBlockState();
+        level.setBlockAndUpdate(origin, ore);
+        level.setBlockAndUpdate(adjacent, ore);
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.setShiftKeyDown(true);
+        var pickaxe = new ItemStack(Items.STONE_PICKAXE);
+        pickaxe.set(DataComponents.LORE, new ItemLore(List.of(
+                net.minecraft.network.chat.Component.literal("Veinminer - Crouch to use"))));
+        player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+
+        helper.assertFalse(player.hasCorrectToolForDrops(ore), "stone is below diamond ore's harvest tier");
+        helper.assertTrue(player.gameMode.destroyBlock(origin), "the tool should still break the ore");
+        helper.assertTrue(level.getBlockState(adjacent).isAir(), "vein mining should break the adjacent ore");
+        helper.assertFalse(level.getEntitiesOfClass(ItemEntity.class, new AABB(origin).inflate(2)).stream()
+                .anyMatch(item -> item.getItem().is(Items.DIAMOND)),
+                "neither block should drop diamonds with this tool");
+        helper.succeed();
+    }
+
+    @GameTest
     public void infinityArmorAndGearMatchUpstreamDefaults(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
