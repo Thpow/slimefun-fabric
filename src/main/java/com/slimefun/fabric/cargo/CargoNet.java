@@ -414,7 +414,9 @@ public final class CargoNet {
         // target (ItemSpawnReason.CARGO_OVERFLOW, delete-excess-items=false).
         ItemStack back;
         if (srcIsMachine && machineState != null) {
-            back = com.slimefun.fabric.electric.Electric.insertIntoMachineList(machineState, "out", moving, 6);
+            int outputSlots = com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(attachedMachineId)
+                    ? com.slimefun.fabric.electric.MachineMenu.outputSlotsFor(attachedMachineId) : 6;
+            back = com.slimefun.fabric.electric.Electric.insertIntoMachineList(machineState, "out", moving, outputSlots);
             storage.touchMachines();
         } else {
             back = insert(src, moving, false);

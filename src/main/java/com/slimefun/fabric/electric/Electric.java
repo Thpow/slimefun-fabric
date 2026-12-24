@@ -292,7 +292,7 @@ public final class Electric {
         ListTag inv = state.getListOrEmpty(listKey);
         ItemStack rest = stack.copy();
         // merge pass
-        for (int i = 0; i < inv.size() && !rest.isEmpty(); i++) {
+        for (int i = 0; i < Math.min(inv.size(), maxSlots) && !rest.isEmpty(); i++) {
             ItemStack cur = decodeStack(inv.getCompoundOrEmpty(i));
             if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, rest)
                     && cur.getCount() < cur.getMaxStackSize()) {
@@ -1029,6 +1029,11 @@ public final class Electric {
     public static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
             MachineCfg cfg) {
         CompoundTag state = storage.machineState(pos);
+        if (com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(id)) {
+            return !com.slimefun.fabric.SlimefunItems.disabledFor(level.getServer(), id)
+                    && com.slimefun.fabric.addons.GeneticChickengineering.tickMachine(
+                    storage, level, blockPos(pos), id, cfg, state);
+        }
         if (com.slimefun.fabric.ChemReactions.isMachine(id)) {
             return com.slimefun.fabric.ChemReactions.tick(id, state, level.getRandom());
         }
