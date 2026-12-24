@@ -7,9 +7,12 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(AbstractFurnaceBlockEntity.class)
 public interface FurnaceLitAccessor {
 
+    @Accessor("cookingTotalTime")
+    int slimefun$getCookingTotalTime();
+
+    @Accessor("litTimeRemaining")
+    int slimefun$getLitTimeRemaining();
+
     @Accessor("litTimeRemaining")
     void slimefun$setLitTimeRemaining(int ticks);
-
-    @Accessor("litTotalTime")
-    void slimefun$setLitTotalTime(int ticks);
 }

@@ -1,7 +1,7 @@
 {
  "id": "slimefunwarfare",
  "name": "SlimefunWarfare",
- "description": "Guns, explosives, power suits and exotic materials. Bullet Press, Air Liquefier, Explosive Synthesizer, Boominator 9000, Ion Exchange Separator, Element Forge and Elemental Reactor follow upstream recipes/durations (with existing core crafting alternatives kept); Guns fire llama-spit/shulker-bullet projectiles; Arsenic and Monazite follow upstream GEO rules; Reinforced Concrete resists explosions, dropped Pyro Powder explodes in fire or lava and the Power Suit Helmet hides stares from Endermen. Meteor Attractor drops Osmium/Segganesson Meteors with Silk Touch/Fortune drops; Radio encrypts chat using visible-lore keys; Power Suit modules (all 11 incl. Nanofiber Cushion, Mini Jets, Reaction Wheels) and Module Manipulator work; Dummy and Energy Blade work. Deviations: protection hooks omitted (no Bukkit region plugins); Element Forge uses Netherite corners (legacy iron config false); Nuke uses power 4 TNT blast; BORAX is crushed from stone; rare earths also retain Enhanced Crafting Table recipes.",
+ "description": "Guns, explosives, power suits and exotic materials. Mine stone for Borax, use Lanthanum to light adjacent air, and use the Armor Forge to craft unbreakable Power Suit pieces with full-set protection. Guns fire physical projectiles and autoshoot while crouching on foot; grenades detonate at impact, and primed Nuclear Bombs bypass Reinforced Concrete resistance. Radioactive items contribute to radiation exposure. The Ion Exchange Separator selects among eight rare earths plus Cerium when available; the Meteor Attractor and DynaTech Orechid produce tracked Osmium and Segganesson meteors. Power Suit modules, the Module Manipulator, Element Forge, Elemental Reactor, training Dummy and Radio are supported. Fabric uses upstream default settings, including Netherite Element Forge corners; Bukkit region protection and TownyFlight are not available. The Module Manipulator uses a temporary menu without cargo; visible lore stores suit/module and Radio state. Existing rare-earth crafting alternatives remain available.",
  "items": {
   "PYRO_POWDER": {
    "base": "REDSTONE",
@@ -167,6 +167,7 @@
    ]
   },
   "ENRICHED_URANIUM": {
+   "radioactive": 5,
    "base": "PLAYER_HEAD",
    "name": {
     "text": "Enriched Uranium",
@@ -284,8 +285,7 @@
     }
    ],
    "grenade": {
-    "explosion_power": 7,
-    "fire": true
+    "explosion_power": 7
    }
   },
   "ARSENIC_GRENADE": {
@@ -346,8 +346,7 @@
     }
    ],
    "grenade": {
-    "explosion_power": 4,
-    "fire": true
+    "explosion_power": 4
    }
   },
   "THIOACETONE_GRENADE": {
@@ -442,6 +441,7 @@
    ]
   },
   "NUCLEAR_BOMB": {
+   "radioactive": 5,
    "base": "TNT",
    "name": {
     "text": "Nuclear Bomb",
@@ -1698,6 +1698,7 @@
    "group": "warfare_general"
   },
   "POWER_SUIT_HELMET": {
+   "unbreakable": true,
    "base": "PLAYER_HEAD",
    "name": {
     "text": "Power Suit Helmet",
@@ -1756,6 +1757,7 @@
    "class": "SlimefunArmorPiece"
   },
   "POWER_SUIT_CHESTPLATE": {
+   "unbreakable": true,
    "base": "LEATHER_CHESTPLATE",
    "name": {
     "text": "Power Suit Chestplate",
@@ -1813,6 +1815,7 @@
    "class": "SlimefunArmorPiece"
   },
   "POWER_SUIT_LEGGINGS": {
+   "unbreakable": true,
    "base": "LEATHER_LEGGINGS",
    "name": {
     "text": "Power Suit Leggings",
@@ -1870,6 +1873,7 @@
    "class": "SlimefunArmorPiece"
   },
   "POWER_SUIT_BOOTS": {
+   "unbreakable": true,
    "base": "LEATHER_BOOTS",
    "name": {
     "text": "Power Suit Boots",
@@ -2543,7 +2547,7 @@
     "damage": 8.0,
     "range": 40,
     "min_range": 5,
-    "cooldown_ticks": 2
+    "cooldown_ticks": 0
    }
   },
   "GUN_RIFLE": {
@@ -2804,6 +2808,7 @@
    "charge_capacity": 2500
   },
   "ENERGY_BLADE": {
+   "unbreakable": true,
    "base": "DIAMOND_SWORD",
    "charge_capacity": 2500,
    "name": {
@@ -3068,6 +3073,38 @@
     },
     null,
     null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_resources",
+   "out": {"item": "SLIME_BALL", "count": 1},
+   "grid": [
+    {"sf": "BORAX", "count": 1},
+    {"item": "BONE_MEAL", "count": 1},
+    {"item": "WATER_BUCKET", "count": 1},
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "warfare_explosives",
+   "out": {"item": "GUNPOWDER", "count": 1},
+   "grid": [
+    {"sf": "SULFATE", "count": 1},
+    {"item": "BONE_MEAL", "count": 1},
+    {"item": "CHARCOAL", "count": 1},
     null,
     null,
     null,

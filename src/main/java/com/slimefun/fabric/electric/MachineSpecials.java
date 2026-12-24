@@ -1,11 +1,13 @@
 package com.slimefun.fabric.electric;
 
+import com.slimefun.fabric.Addons;
 import com.slimefun.fabric.CultivationMechanics;
 import com.slimefun.fabric.GalactifunMechanics;
 import com.slimefun.fabric.GalactifunSpace;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.SupremeMobTechCards;
+import com.slimefun.fabric.WarfareMachines;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import com.slimefun.fabric.gps.GeoResources;
@@ -21,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -183,7 +186,8 @@ public final class MachineSpecials {
             // SlimefunWarfare IonExchangeSeparator: consumes monazite, outputs one
             // weighted-random rare-earth ingot. Upstream Operation.getTotalTicks() = 60*5*2
             // = 600 slimefun ticks (5 minutes); addProgress(1) per tick.
-            case "IonExchangeSeparator" -> runTimedTicks(state, 600, () -> ionSeparate(state));
+            case "IonExchangeSeparator" -> WarfareMachines.tickIonExchangeSeparator(
+                    storage, state, level.getRandom());
             case "SingularityConstructor" -> singularityConstruct(state, id);
             // InfinityExpansion MaterialGenerator.process: every slimefun tick pushes
             // speed items of the material into the output when they fit (energy cost
@@ -2102,24 +2106,26 @@ public final class MachineSpecials {
         return item.isPresent() ? new ItemStack(item.get()) : ItemStack.EMPTY;
     }
 
-    /** Upstream DynaTech FurnaceController (external heater): every horizontal
-     *  neighbor furnace/blast/smoker with an active recipe is kept burning
-     *  forever — burn time reset to 1600 ticks each machine tick. */
+    /** Upstream DynaTech FurnaceController refreshes the burn time of nearby furnaces with cook time. */
     private static boolean externalHeater(ServerLevel level, String pos) {
         BlockPos center = Electric.blockPos(pos);
-        boolean any = false;
-        int[][] faces = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        for (int[] f : faces) {
-            var rel = center.offset(f[0], 0, f[1]);
-            var be = level.getBlockEntity(rel);
-            if (be instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
-                    && be instanceof com.slimefun.fabric.mixin.FurnaceLitAccessor accessor) {
-                accessor.slimefun$setLitTimeRemaining(1600);
-                accessor.slimefun$setLitTotalTime(1600);
-                any = true;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                BlockPos neighbor = center.offset(dx, 0, dz);
+                var be = level.getBlockEntity(neighbor);
+                if (be instanceof com.slimefun.fabric.mixin.FurnaceLitAccessor accessor
+                        && accessor.slimefun$getCookingTotalTime() > 0) {
+                    accessor.slimefun$setLitTimeRemaining(1600);
+                    BlockState furnace = level.getBlockState(neighbor);
+                    if (!furnace.getValue(BlockStateProperties.LIT)) {
+                        level.setBlockAndUpdate(neighbor, furnace.setValue(BlockStateProperties.LIT, true));
+                    }
+                    be.setChanged();
+                }
             }
         }
-        return any;
+        return true;
     }
 
     /** Upstream Cultivation GardenCloche: a plant seed sits in the input (never
@@ -2298,14 +2304,6 @@ public final class MachineSpecials {
         return room >= stack.getCount();
     }
 
-    private static boolean ionSeparate(CompoundTag state) {
-        if (!takeOneOf(state, "MONAZITE")) return false;
-        String[] results = {"HOLMIUM_INGOT", "ERBIUM_INGOT", "YTTERBIUM_INGOT"};
-        String pick = results[new java.util.Random().nextInt(results.length)];
-        give(state, com.slimefun.fabric.SlimefunItems.stack(pick));
-        return true;
-    }
-
     // InfinityExpansion SingularityConstructor / InfinityConstructor (upstream-verified):
     // whitelisted input materials accumulate into a progress counter at machine speed
     // (1 item/tick for the constructor, 64/tick for the infinity constructor); at the
@@ -2471,6 +2469,15 @@ public final class MachineSpecials {
                 if (dx == 0 && dz == 0) continue;
                 BlockPos rel = p.offset(dx, 0, dz);
                 BlockState bs = level.getBlockState(rel);
+                if (bs.is(Blocks.CUT_COPPER_STAIRS.waxed().weathered())
+                        && Addons.isEnabled("slimefunwarfare")
+                        && com.slimefun.fabric.SlimefunBlocks.idAt(level, rel) == null) {
+                    String meteor = random.nextInt(100) < WarfareMachines.SEGGANESSON_CHANCE_PERCENT
+                            ? "SEGGANESSON_METEOR" : "OSMIUM_METEOR";
+                    WarfareMachines.placeMeteorBlock(level, rel, meteor);
+                    any = true;
+                    continue;
+                }
                 String blockId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(bs.getBlock()).getPath()
                         .toUpperCase();
                 java.util.List<Object[]> entries = ORECHID_ORES.get(blockId);
