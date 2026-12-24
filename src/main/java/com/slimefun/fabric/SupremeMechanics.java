@@ -28,7 +28,7 @@ public final class SupremeMechanics {
     public static void register() {
         SupremeGear.register();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTickCount() % 200 != 0) return;
+            if (server.getTickCount() % 20 != 0) return;
             for (ServerPlayer player : server.getPlayerList().getPlayers()) applyArmor(player);
         });
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
@@ -58,7 +58,6 @@ public final class SupremeMechanics {
                 var type = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT
                         .get(net.minecraft.resources.Identifier.withDefaultNamespace(effect.id())).orElse(null);
                 if (type != null) {
-                    player.removeEffect(type);
                     player.addEffect(new MobEffectInstance(type, effect.duration(),
                             effect.level() - 1, false, false, false));
                 }
