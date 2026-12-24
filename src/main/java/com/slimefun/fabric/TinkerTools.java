@@ -147,6 +147,14 @@ public final class TinkerTools {
         return lore;
     }
 
+    public static boolean cannotDrop(ItemStack stack) {
+        if (TinkerProgression.isTool(stack)) {
+            String rod = materialFromVisibleLore(stack, 'R');
+            return "SOLDER".equals(rod) || "UNPATENTABLIUM".equals(rod);
+        }
+        return TinkerProgression.isArmour(stack) && "SOLDER".equals(materialFromVisibleLore(stack, 'L'));
+    }
+
     /** Build the assembled tool exactly as upstream ToolTable#getTool does. */
     public static ItemStack buildTool(ItemStack head, ItemStack binding, ItemStack rod) {
         Part headPart = headPart(head);

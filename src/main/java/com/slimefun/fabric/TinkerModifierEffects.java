@@ -27,7 +27,7 @@ import net.minecraft.world.phys.HitResult;
  * redstone haste ticking, lapis bonus block drops, quartz bonus damage
  * (via TinkerAttackMixin), diamond damage reflection, emerald bonus XP
  * (in TinkerProgression) and reinforced plate durability protection
- * (via TinkerDurabilityMixin). Lapis bonus entity drops are not yet ported.
+ * (via TinkerDurabilityMixin).
  */
 public final class TinkerModifierEffects {
 
