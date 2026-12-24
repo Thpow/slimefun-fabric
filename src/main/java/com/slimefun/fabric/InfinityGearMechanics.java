@@ -315,6 +315,7 @@ public final class InfinityGearMechanics implements ModInitializer {
                 List<ItemStack> drops = !state.requiresCorrectToolForDrops() || player.hasCorrectToolForDrops(state)
                         ? Block.getDrops(state, level, next, blockEntity, player, tool) : List.of();
                 if (level.removeBlock(next, false)) {
+                    PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(level, player, next, state, blockEntity);
                     drops.forEach(drop -> Block.popResource(level, origin, drop));
                     if (++mined == MAX_VEIN) {
                         return mined;

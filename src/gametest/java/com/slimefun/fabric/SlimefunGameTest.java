@@ -218,15 +218,17 @@ public final class SlimefunGameTest {
     public void infinityVeinMinerRespectsDomeProtection(GameTestHelper helper) {
         var level = helper.getLevel();
         var origin = helper.absolutePos(new BlockPos(1, 1, 1));
+        var unprotectedOre = origin.west();
         var protectedOre = origin.east();
         var center = origin.west(30);
         var storage = SlimefunStorage.get(level.getServer());
         String dim = level.dimension().identifier().toString();
         String key = dim + ";" + center.getX() + ";" + center.getY() + ";" + center.getZ();
+        String oreKey = dim + ";" + unprotectedOre.getX() + ";" + unprotectedOre.getY() + ";" + unprotectedOre.getZ();
         storage.putBlock(dim, center.getX(), center.getY(), center.getZ(), "FORCEFIELD_DOME");
         storage.machineState(key).putBoolean("foxy_active", true);
         try {
-            for (var pos : List.of(origin, origin.west(), protectedOre)) {
+            for (var pos : List.of(origin, unprotectedOre, protectedOre)) {
                 level.setBlockAndUpdate(pos, Blocks.IRON_ORE.defaultBlockState());
             }
             var player = helper.makeMockServerPlayerInLevel();
@@ -238,8 +240,11 @@ public final class SlimefunGameTest {
                     net.minecraft.network.chat.Component.literal("Veinminer - Crouch to use"))));
             player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
 
+            helper.assertTrue(storage.machineStateOrNull(oreKey) == null, "untracked ore must start without machine state");
             helper.assertTrue(player.gameMode.destroyBlock(origin), "the ore inside the dome can be broken");
-            helper.assertTrue(level.getBlockState(origin.west()).isAir(), "vein mining still breaks unprotected ore");
+            helper.assertTrue(level.getBlockState(unprotectedOre).isAir(), "vein mining still breaks unprotected ore");
+            helper.assertTrue(storage.machineStateOrNull(oreKey) == null,
+                    "the after-break event must clear machine state created by the stargate protection check");
             helper.assertTrue(level.getBlockState(protectedOre).is(Blocks.IRON_ORE),
                     "vein mining must leave ore protected by the dome intact");
         } finally {
