@@ -8255,4 +8255,41 @@ public final class SlimefunGameTest {
                 "tier2 recipe should be 6s upstream, got " + t2.get(0).seconds());
         helper.succeed();
     }
+
+    /** InfinityExpansion MaterialGenerator.process parity: speed items of the material
+     *  pushed every slimefun tick (no recipe timing). Infinity tier 64/tick, basic 1/tick. */
+    @GameTest(maxTicks = 60)
+    public void zzzzMaterialGeneratorRatesUpstreamExact(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, st, dim, 1, 1, "ENERGY_REGULATOR");
+        placePhysical(helper, st, dim, 2, 1, "COAL_GENERATOR");
+        String inf = placePhysical(helper, st, dim, 3, 1, "INFINITY_COBBLE_GEN");
+        String basic = placePhysical(helper, st, dim, 4, 1, "BASIC_COBBLE_GEN");
+        var infInv = new com.slimefun.fabric.electric.MachineContainer(st, inf);
+        var basicInv = new com.slimefun.fabric.electric.MachineContainer(st, basic);
+        int infBefore = countCobble(infInv);
+        int basicBefore = countCobble(basicInv);
+        st.setCharge(inf, 800);
+        st.setCharge(basic, 24);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        int infGain = countCobble(infInv) - infBefore;
+        int basicGain = countCobble(basicInv) - basicBefore;
+        helper.assertTrue(infGain == 64,
+                "infinity cobble gen should produce exactly 64 per slimefun tick, got " + infGain);
+        helper.assertTrue(basicGain == 1,
+                "basic cobble gen should produce exactly 1 per slimefun tick, got " + basicGain);
+        helper.succeed();
+    }
+
+    private static int countCobble(com.slimefun.fabric.electric.MachineContainer inv) {
+        int n = 0;
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            var stack = inv.getItem(i);
+            if (stack.is(net.minecraft.world.level.block.Blocks.COBBLESTONE.asItem())) n += stack.getCount();
+        }
+        return n;
+    }
 }
