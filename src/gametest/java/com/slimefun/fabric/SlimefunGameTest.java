@@ -576,6 +576,69 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Generator fuel chain: coal written into machine state must ignite, burn at
+     *  production rate, and decrement fuelLeft — isolates round-32 voiding. */
+    @GameTest(maxTicks = 30)
+    public void zzCoalGeneratorBurnsFuel(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "COAL_GENERATOR");
+        storage.putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(), player.getUUID().toString());
+
+        // write 4 coal into the input state exactly as the machine menu does
+        var state = storage.machineState(key);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COAL, 4)));
+        state.put("in", in);
+        storage.touchMachines();
+
+        // persistence check: the write must be readable back (catches copy-semantics)
+        var readBack = storage.machineState(key).getListOrEmpty("in");
+        helper.assertTrue(readBack.size() == 1, "input write must persist, got size " + readBack.size());
+        ItemStack decoded = com.slimefun.fabric.electric.Electric.decodeStack(readBack.getCompoundOrEmpty(0));
+        helper.assertTrue(decoded.is(Items.COAL) && decoded.getCount() == 4,
+                "input must roundtrip 4 coal, got " + decoded);
+
+        // fuel must ignite on first tick: production returned, fuelLeft positive
+        int produced = com.slimefun.fabric.electric.Electric.tickGenerator(
+                storage, player.level().getServer().getLevel(helper.getLevel().dimension()), key, "COAL_GENERATOR");
+        int fuelLeft = storage.machineState(key).getIntOr("fuelLeft", 0);
+        int remaining = 0;
+        for (var t : storage.machineState(key).getListOrEmpty("in")) {
+            ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(t.asCompound().orElse(new net.minecraft.nbt.CompoundTag()));
+            if (s.is(Items.COAL)) remaining += s.getCount();
+        }
+        helper.assertTrue(produced == 8, "coal generator should produce 8 while burning, got " + produced);
+        helper.assertTrue(fuelLeft > 0, "fuelLeft must be positive after ignition, got " + fuelLeft);
+        helper.assertTrue(remaining == 3, "exactly one coal should be consumed at ignition, left " + remaining);
+
+        // saturated buffer must pause ignition WITHOUT consuming fuel (round-32 void)
+        String key2 = dim + ";" + (pos.getX() + 4) + ";" + pos.getY() + ";" + pos.getZ();
+        storage.putBlock(dim, pos.getX() + 4, pos.getY(), pos.getZ(), "COAL_GENERATOR");
+        storage.putBlockOwner(dim, pos.getX() + 4, pos.getY(), pos.getZ(), player.getUUID().toString());
+        var state2 = storage.machineState(key2);
+        var in2 = new net.minecraft.nbt.ListTag();
+        in2.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COAL, 4)));
+        state2.put("in", in2);
+        storage.touchMachines();
+        storage.setCharge(key2, 64); // capacity — no room for 8 more
+        int produced2 = com.slimefun.fabric.electric.Electric.tickGenerator(
+                storage, player.level().getServer().getLevel(helper.getLevel().dimension()), key2, "COAL_GENERATOR");
+        int remaining2 = 0;
+        for (var t : storage.machineState(key2).getListOrEmpty("in")) {
+            ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(t.asCompound().orElse(new net.minecraft.nbt.CompoundTag()));
+            if (s.is(Items.COAL)) remaining2 += s.getCount();
+        }
+        helper.assertTrue(produced2 == 0, "saturated generator should not produce, got " + produced2);
+        helper.assertTrue(remaining2 == 4, "saturated generator must not consume fuel, left " + remaining2);
+        helper.assertTrue(storage.machineState(key2).getIntOr("fuelLeft", 0) == 0,
+                "saturated generator must not ignite");
+        helper.succeed();
+    }
+
     /** Cyclotron: two carbons fuse to magnesium over 8 stages, inputs consumed exactly. */
     @GameTest(maxTicks = 30)
     public void zzCyclotronFusesCarbonToMagnesium(GameTestHelper helper) {

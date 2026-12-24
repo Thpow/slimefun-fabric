@@ -623,6 +623,13 @@ public final class Electric {
         boolean reactor = "NuclearReactor".equals(g.kind()) || "NetherStarReactor".equals(g.kind());
         int fuelLeft = state.getIntOr("fuelLeft", 0);
         if (fuelLeft <= 0) {
+            // buffer-room check must precede fuel consumption — findFuel shrinks
+            // the input stack, and returning early after that voided the fuel
+            // with no generation (round-32 release blocker)
+            int headroom = storage.charge(pos);
+            if (g.capacity() - headroom < g.production()) {
+                return 0;
+            }
             Fuel fuel = findFuel(state, id);
             if (fuel == null) {
                 return 0;
