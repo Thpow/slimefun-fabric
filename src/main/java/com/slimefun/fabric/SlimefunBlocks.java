@@ -129,6 +129,16 @@ public final class SlimefunBlocks {
         return id.isEmpty() ? null : id;
     }
 
+    /** Placement pre-state: for skull items the wall-head variant counts as present
+     *  too — otherwise clicking an existing wall-mounted node with another node item
+     *  in hand looks like a fresh placement and silently RE-REGISTERS the block as the
+     *  held item (round-42 defect: output node silently became an input). */
+    private static boolean presentAtClick(Level level, BlockPos pos, BlockItem blockItem) {
+        var state = level.getBlockState(pos);
+        return state.is(blockItem.getBlock())
+                || (blockItem.getBlock() == Blocks.PLAYER_HEAD && state.is(Blocks.PLAYER_WALL_HEAD));
+    }
+
     private static InteractionResult onUse(
             net.minecraft.world.entity.player.Player player, Level level,
             net.minecraft.world.InteractionHand hand, BlockHitResult hitResult) {
@@ -181,8 +191,8 @@ public final class SlimefunBlocks {
                 level.dimension(), posA, posB,
                 id, blockItem.getBlock(), Consumables.spawnerEntity(stack), player.getUUID(),
                 custom != null ? custom.getString() : null, player.getYRot(),
-                level.getBlockState(posA).is(blockItem.getBlock()),
-                level.getBlockState(posB).is(blockItem.getBlock()),
+                presentAtClick(level, posA, blockItem),
+                presentAtClick(level, posB, blockItem),
                 com.slimefun.fabric.InfinityStorageMechanics.contentsOf(stack)));
         return InteractionResult.PASS;
     }
@@ -199,7 +209,7 @@ public final class SlimefunBlocks {
             for (BlockPos pos : List.of(p.b(), p.a())) {
                 boolean wasCheck = pos.equals(p.b()) ? p.bWasCheck() : p.aWasCheck();
                 boolean head = p.check() == Blocks.PLAYER_HEAD
-                        && level.getBlockState(pos).is(Blocks.PLAYER_WALL_HEAD);
+                        && level.getBlockState(pos).is(Blocks.PLAYER_WALL_HEAD) && !wasCheck;
                 if ((level.getBlockState(pos).is(p.check()) && !wasCheck) || head) {
                     var placed = level.getBlockState(pos);
                     if (placed.is(Blocks.PLAYER_HEAD)) {
