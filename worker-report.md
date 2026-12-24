@@ -157,10 +157,23 @@ so their in-recipe `/getSpeed()` division (integer, in seconds) is the only scal
   fabric was flat 6s.** No practical change today (single tier, speed 1).
 - **FIXED: special-machine output merging (`give`) hardcoded a 64 ceiling** instead
   of the item max stack size (same deviation class as the pushOutput fix).
-- NOTE: most runTimed special machines (oil pump, produce collector, auto anvil)
-  still draw power while idle because the port's runTimed always reports busy;
-  upstream only takes charge while an operation is active. Recorded as a known
-  minor deviation; the input-gated machines (pan, washer, geo miner) are fixed.
+- **FIXED: idle power draw on special machines.** Upstream `AContainer`/`OilPump`/
+  `GEOMiner` only take charge while an operation actually exists. Fabric's runTimed
+  machines reported busy unconditionally, draining energy with empty inputs. Now
+  input-gated with upstream-verified conditions: auto anvil needs a damaged
+  damageable item + duct tape, auto drier needs a dryable input, auto brewer needs
+  a valid potion+reagent pair, geo miner needs minable supplies, gold pan and dust
+  washer need valid inputs (previous commit), and the oil pump needs a bucket plus
+  remaining oil.
+- **FIXED: oil pump bucket-eject.** Upstream anti-lag measure: when the chunk has
+  no oil left, the empty bucket is moved to the output slots instead of rescanning
+  every tick. Fabric kept it in input forever. GameTest:
+  `coreauditOilPumpEjectsBucketWhenChunkHasNoOil`.
+- NOTE: upstream consumes recipe inputs at operation START and outputs at END;
+  the port consumes at completion atomically. Net effect differs only when a
+  machine is broken mid-operation (upstream voids the inputs). Recorded as a known
+  structural deviation; aligning it would require persistent mid-operation input
+  tracking and is deliberately deferred.
 
 GameTests: `coreauditDustWasherUsesUpstreamSandCostAndTiming`.
 
@@ -185,3 +198,115 @@ speed 1 where upstream relies on the default of 1. No deviations.
   slimefun tick (no progress timer) when a valid enabled recipe is selected, a
   chest is below, and energy suffices — consuming energy per craft. Fabric's
   `AutoCrafters.tick` matches exactly. Verified.
+
+
+## Crop growth accelerator
+
+- **FIXED: machine could never run — electric.json had capacity 0** for both
+  tiers (upstream hardcodes 1024 in `CropGrowthAccelerator.getCapacity()`),
+  and speed values were wrong (upstream overrides are speed 3/4 for the two
+  tiers, energy 25/30 was already correct). Corrected in electric.json.
+- **FIXED: crops grew for free.** Upstream consumes one organic fertilizer item
+  per growth stage; fabric consumed nothing. Now consumes one `FERTILIZER` per
+  stage and grows nothing without it.
+- **FIXED: scan geometry.** Upstream scans only the machine's own Y level in a
+  horizontal square of the tier radius (tier 1: 3, tier 2: 4); fabric scanned a
+  fixed 9x3x9 box regardless of tier.
+- GameTest: `coreauditCropAcceleratorNeedsFertilizer`.
+
+
+## Missing machine registrations (machines that could never run)
+
+machineConfig/classes entries added to electric.json for machines whose Java
+behavior existed but had no energy registration — they could never join a network:
+
+- TREE_GROWTH_ACCELERATOR (upstream class constants: capacity 1024, energy 24)
+- ANIMAL_GROWTH_ACCELERATOR (capacity 1024, energy 14)
+- AUTO_BREEDER (capacity 1024, energy 60)
+- EXP_COLLECTOR (capacity 1024, energy 10)
+- FLUID_PUMP (capacity 512 per class override, energy 32 per class constant)
+
+Also verified: tree/animal accelerator behavior (radius 9/3, fertilizer/organic-food
+per growth, same-Y horizontal scan for trees) matches upstream; generator production
+values audit: all 7 registration-comparable generators match upstream exactly.
+
+
+## Machine charge gating architecture (major deviation, fixed)
+
+Upstream AContainer.tick: when no operation is in progress, findNextRecipe runs
+UNCONDITIONALLY every tick - inputs are consumed and operations start even with
+zero charge; charge is drawn per-tick only while an operation progresses, and an
+operation PAUSES (never cancels, never loses inputs) when charge runs short.
+
+Fabric deviated: machines with charge < energyConsumption were never ticked at
+all - no recipe start, no input consumption, and (critically) the oil pump's
+anti-lag bucket eject never ran. Fixed in Electric.tickMachine:
+- recipe finding/starting runs regardless of charge (upstream-verified)
+- in-progress operations pause when charge < energy, resume when charged
+- continuous/action machines (accelerators, fluid pump, charging bench...) act
+  only when charged, matching upstream's getCharge < energy early-return
+
+## Display recipes hijacking special machines (major deviation, fixed)
+
+recipes.json contains type-tagged recipes for special machines (e.g.
+type:OIL_PUMP bucket->BUCKET_OF_OIL) which upstream uses purely as GUIDE DISPLAY
+entries (OilPump.getDisplayRecipes). Fabric's TYPE_RECIPES fed them into
+recipesFor, so the generic table-recipe path matched them BEFORE the special
+machine logic: a powered oil pump would craft oil buckets without draining chunk
+supply, and the no-oil bucket eject could never run. Fixed: machines whose class
+is special-handled (MachineSpecials.handles) bypass the table path entirely -
+upstream never consults the table for them since they override findNextRecipe
+or are not AContainers at all.
+
+## Oil pump start-time semantics (fixed to upstream)
+
+Upstream OilPump.findNextRecipe consumes the empty bucket AND decrements the
+chunk oil supply when the operation STARTS (not at completion); the 26-second
+timer then produces the oil bucket. Fabric consumed both at completion and
+re-checked supply every tick (so a mid-operation dry chunk would abort the
+operation and eject). Rewritten: start consumes bucket+supply, completion
+delivers BUCKET_OF_OIL; the dry-chunk eject only happens while idle.
+
+## Altar ritual (audited - no deviation)
+
+Verified against AncientAltarTask: catalyst consumed at ritual start, pedestal
+consumption at stages 4..32 (pedestal index stage/4-1), output at stage 36,
+8-tick step delay, abort when locked display items move/vanish, no refund of
+consumed items on abort. Fabric matches on all points.
+
+## Solar generators (audited - no deviation)
+
+Day/night generation values (2/0, 8/0, 32/0, 128/64) match upstream exactly;
+no capacity buffer upstream; overworld-only, skylight 15 requirement,
+day window time<12300||time>23850 with no storm - all match.
+
+
+## Accelerator input matching (fixed)
+
+Upstream TreeGrowthAccelerator.isFertilizer / AnimalGrowthAccelerator accept only
+the exact base SlimefunItems.FERTILIZER / ORGANIC_FOOD items (SlimefunUtils.isItemSimilar
+against the wrapped base item); the crop-specific FERTILIZER_APPLE / ORGANIC_FOOD_*
+variants are inputs for other machines and are not accepted. Fabric's prefix match
+(startsWith FERTILIZER_ / ORGANIC_FOOD_) was a deviation - now exact-only.
+
+## Crop growth accelerator registration (fixed)
+
+CROP_GROWTH_ACCELERATOR had capacity 0 in machineConfig (could never buffer charge,
+effectively dead) and wrong speed/energy; corrected to upstream tier values
+(cap 1024, energy 25/30, speed 3/4). Missing machineConfig/classes entries added for
+TREE_GROWTH_ACCELERATOR (cap 1024, energy 24), ANIMAL_GROWTH_ACCELERATOR (1024, 14),
+AUTO_BREEDER (1024, 60), FLUID_PUMP (512 capacity per class override, energy 32 per
+class constant) - these machines' behavior existed but they could never join a network.
+
+NOTE: EXP_COLLECTOR is upstream content but the ITEM itself does not exist in the
+port's items.json (unported content, not a mechanic deviation); no machineConfig
+entry was added since DataLint correctly rejects configs for unknown items. The
+expCollector behavior in MachineSpecials is dormant until the item is ported.
+
+## GameTest fixes (test-side bugs, not implementation)
+
+- coreaudit_crop_accelerator_needs_fertilizer: helper.setBlock was called with
+  absolute positions though it expects structure-relative ones; the crop never
+  existed in the machine scan area. Fixed to direct level access.
+- coreaudit_oil_pump: diagnostics enriched; the actual implementation bugs were
+  the charge gating + display-recipe hijack documented above.

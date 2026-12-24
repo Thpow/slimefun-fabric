@@ -435,18 +435,19 @@ public final class Electric {
             remaining -= transfer;
             charge += transfer;
             if (transfer > 0) storage.setCharge(pos, charge);
-            if (charge < cfg.energy()) {
-                storage.machineState(pos).putBoolean("powered", false);
-                continue; // stalled
-            }
             // SF4 /sf tick: frozen machines still draw demand but do not tick.
             // Disabled-addon machines also stop ticking.
             if (com.slimefun.fabric.SlimefunCommands.tickSkipped(pos)
                     || com.slimefun.fabric.Addons.disabled(electric.get(pos))) {
                 continue;
             }
+            // SF4 AContainer: findNextRecipe runs regardless of charge (inputs
+            // are consumed and operations start even unpowered); charge is only
+            // drawn per tick while an operation is in progress, and an operation
+            // pauses - never cancels - when charge runs short.
+            boolean charged = charge >= cfg.energy();
             long t0 = System.nanoTime();
-            if (tickMachine(storage, level, pos, electric.get(pos), cfg)) {
+            if (tickMachine(storage, level, pos, electric.get(pos), cfg, charged)) {
                 storage.setCharge(pos, charge - cfg.energy());
             }
             TICK_TIMINGS.merge(electric.get(pos), System.nanoTime() - t0, Long::sum);
@@ -621,11 +622,25 @@ public final class Electric {
             new java.util.concurrent.ConcurrentHashMap<>();
 
     private static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
-            MachineCfg cfg) {
+            MachineCfg cfg, boolean charged) {
         CompoundTag state = storage.machineState(pos);
+
+        // SF4: machines whose class overrides recipe handling never consult
+        // the recipe table operationally (the type-tagged recipes in data are
+        // guide display entries). Letting them match as table recipes hijacks
+        // the machine - e.g. an oil pump would craft oil without draining the
+        // chunk, and the anti-lag bucket eject would never run.
+        if (MachineSpecials.handles(classOf(id))) {
+            return MachineSpecials.tick(storage, level, pos, id, cfg, state, charged);
+        }
 
         int active = state.getIntOr("active", -1);
         if (active >= 0) {
+            if (!charged) {
+                // SF4: the operation pauses while charge is short.
+                storage.machineState(pos).putBoolean("powered", false);
+                return false;
+            }
             List<MRecipe> recipes = recipesFor(id);
             if (active >= recipes.size()) {
                 state.putInt("active", -1);
@@ -657,12 +672,15 @@ public final class Electric {
                 consumeInputs(state, recipes.get(r).in());
                 state.putInt("active", r);
                 state.putInt("progress", 0);
-                return true;
+                // Upstream draws charge on the completion-output tick instead of
+                // the finding tick; either way the per-operation total is
+                // totalTicks+1, so draw on start when charged to match the total.
+                return charged;
             }
         }
 
         // Machines whose recipes aren't in tables.
-        return MachineSpecials.tick(storage, level, pos, id, cfg, state);
+        return MachineSpecials.tick(storage, level, pos, id, cfg, state, charged);
     }
 
     public static boolean matchesMultiset(List<Ingredient> want, List<ItemStack> have) {

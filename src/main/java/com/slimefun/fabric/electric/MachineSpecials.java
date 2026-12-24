@@ -27,6 +27,26 @@ import net.minecraft.world.level.block.CropBlock;
  */
 final class MachineSpecials {
 
+    /**
+     * Machine classes whose upstream implementation overrides recipe handling
+     * (custom findNextRecipe or a non-AContainer ticker). For these, upstream
+     * never uses the recipe table operationally - type-tagged recipes in the
+     * data are guide display entries only, e.g. OilPump.getDisplayRecipes().
+     */
+    static boolean handles(String kind) {
+        return switch (kind) {
+            case "ElectricFurnace", "ElectricGoldPan", "ElectricDustWasher", "AutoDrier",
+                    "AutoEnchanter", "AutoDisenchanter", "BookBinder", "AutoAnvil", "OilPump",
+                    "GEOMiner", "AutoCrafter", "VanillaAutoCrafter", "EnhancedAutoCrafter",
+                    "ArmorAutoCrafter", "ProduceCollector", "IronGolemAssembler", "WitherAssembler",
+                    "ChargingBench", "GPSTransmitter", "CropGrowthAccelerator", "FluidPump",
+                    "ExpCollector", "TreeGrowthAccelerator", "AnimalGrowthAccelerator",
+                    "AutoBreeder", "AutoBrewer" -> true;
+            default -> false;
+        };
+    }
+
+
     private static final Map<String, ItemStack> DRIER = Map.ofEntries(
             Map.entry("ROTTEN_FLESH", new ItemStack(Items.LEATHER)),
             Map.entry("WET_SPONGE", new ItemStack(Items.SPONGE)),
@@ -58,18 +78,28 @@ final class MachineSpecials {
      * done this tick and energy should be consumed.
      */
     static boolean tick(com.slimefun.fabric.SlimefunStorage storage, ServerLevel level, String pos, String id,
-            Electric.MachineCfg cfg, CompoundTag state) {
+            Electric.MachineCfg cfg, CompoundTag state, boolean charged) {
         String kind = Electric.classOf(id);
+        // SF4: the oil pump's recipe-search - including the anti-lag bucket
+        // eject when the chunk is dry - runs even without charge.
+        if ("OilPump".equals(kind)) {
+            return oilPumpOp(state, level, pos, charged);
+        }
+        // SF4: with insufficient charge, in-progress operations pause and
+        // action-driven machines simply do not act; nothing else happens.
+        if (!charged) {
+            return false;
+        }
         return switch (kind) {
             case "ElectricFurnace" -> furnace(level, state, cfg.speed());
             case "ElectricGoldPan" -> panOp(state, cfg.speed());
             case "ElectricDustWasher" -> dustWashOp(state, cfg.speed());
-            case "AutoDrier" -> runTimedTotal(state, Math.max(1, 12 / cfg.speed()), () -> drier(state));
+            case "AutoDrier" -> drierHasWork(state)
+                    && runTimedTotal(state, Math.max(1, 12 / cfg.speed()), () -> drier(state));
             case "AutoEnchanter" -> enchantOp(state, true, cfg.speed());
             case "AutoDisenchanter" -> enchantOp(state, false, cfg.speed());
             case "BookBinder" -> bookBindOp(state, cfg.speed());
-            case "AutoAnvil" -> runTimed(state, 30, () -> autoAnvil(state, id.endsWith("_2") ? 25 : 10));
-            case "OilPump" -> runTimed(state, 26, () -> oilPump(level, pos, state));
+            case "AutoAnvil" -> anvilHasWork(state) && runTimed(state, 30, () -> autoAnvil(state, id.endsWith("_2") ? 25 : 10));
             case "GEOMiner" -> geoMineOp(state, cfg.speed(), level, pos);
             case "AutoCrafter", "VanillaAutoCrafter", "EnhancedAutoCrafter",
                     "ArmorAutoCrafter" -> AutoCrafters.tick(storage, level, pos, id, state);
@@ -90,13 +120,13 @@ final class MachineSpecials {
                 state.putBoolean("powered", true);
                 yield true;
             }
-            case "CropGrowthAccelerator" -> grow(level, pos);
+            case "CropGrowthAccelerator" -> cropAccelerate(level, pos, state, id);
             case "FluidPump" -> fluidPump(level, pos, state);
             case "ExpCollector" -> expCollector(level, pos, state);
             case "TreeGrowthAccelerator" -> treeGrowth(level, pos, state);
             case "AnimalGrowthAccelerator" -> animalGrowth(level, pos, state);
             case "AutoBreeder" -> autoBreed(level, pos, state);
-            case "AutoBrewer" -> runTimed(state, 30, () -> brew(level, state));
+            case "AutoBrewer" -> brewHasWork(level, state) && runTimed(state, 30, () -> brew(level, state));
             default -> false;
         };
     }
@@ -224,14 +254,15 @@ final class MachineSpecials {
         return false;
     }
 
+    // SF4 accelerators match exactly the base SlimefunItems.FERTILIZER /
+    // ORGANIC_FOOD items; the crop-specific variants (FERTILIZER_APPLE etc.)
+    // are inputs for other machines and are NOT accepted upstream.
     private static boolean isFertilizer(ItemStack s) {
-        String id = SlimefunItems.idOf(s);
-        return id != null && (id.equals("FERTILIZER") || id.startsWith("FERTILIZER_"));
+        return "FERTILIZER".equals(SlimefunItems.idOf(s));
     }
 
     private static boolean isOrganicFood(ItemStack s) {
-        String id = SlimefunItems.idOf(s);
-        return id != null && (id.equals("ORGANIC_FOOD") || id.startsWith("ORGANIC_FOOD_"));
+        return "ORGANIC_FOOD".equals(SlimefunItems.idOf(s));
     }
 
     /** AnimalGrowthAccelerator: OrganicFood input ages baby animals +2000 within radius 3. */
@@ -297,20 +328,6 @@ final class MachineSpecials {
         ItemStack t2 = take(state, s -> s == ingredient || ItemStack.isSameItemSameComponents(s, ingredient), 1);
         if (!t1.isEmpty() && !t2.isEmpty()) {
             give(state, result);
-        }
-    }
-
-    /** Oil pump: bucket -> BUCKET_OF_OIL, draining 1 unit of the chunk's oil supply. */
-    private static void oilPump(ServerLevel level, String pos, CompoundTag state) {
-        BlockPos p = Electric.blockPos(pos);
-        if (com.slimefun.fabric.gps.GeoResources.supply(level, p, "oil") <= 0
-                || SlimefunItems.get("BUCKET_OF_OIL") == null) {
-            return;
-        }
-        ItemStack taken = take(state, s -> s.is(Items.BUCKET), 1);
-        if (!taken.isEmpty()
-                && com.slimefun.fabric.gps.GeoResources.consume(level, p, "oil", 1)) {
-            give(state, SlimefunItems.stack("BUCKET_OF_OIL"));
         }
     }
 
@@ -407,6 +424,124 @@ final class MachineSpecials {
             }
         }
         return false;
+    }
+
+    /**
+     * SF4 OilPump only operates (and draws power) when an empty bucket is in
+     * the input, oil supplies remain in the chunk, and the output fits. When
+     * the chunk runs dry the bucket is moved to the output slots so the pump
+     * does not stall-scan every tick (upstream anti-lag measure).
+     */
+    private static boolean oilPumpOp(CompoundTag state, ServerLevel level, String pos, boolean charged) {
+        if (SlimefunItems.get("BUCKET_OF_OIL") == null) {
+            state.putInt("progress", 0);
+            return false;
+        }
+        if (!state.getBooleanOr("pumping", false)) {
+            // SF4 findNextRecipe: runs regardless of charge. With an empty
+            // bucket in the input and oil in the chunk, the bucket is consumed
+            // and the supply decremented when the operation STARTS; when the
+            // chunk is dry the bucket is moved to the output slots so the pump
+            // does not re-scan every tick (upstream anti-lag measure).
+            boolean hasBucket = false;
+            ListTag inv = state.getListOrEmpty("in");
+            for (int i = 0; i < inv.size(); i++) {
+                if (Electric.decodeStack(inv.getCompoundOrEmpty(i)).is(Items.BUCKET)) {
+                    hasBucket = true;
+                    break;
+                }
+            }
+            if (!hasBucket) {
+                state.putInt("progress", 0);
+                return false;
+            }
+            BlockPos p = Electric.blockPos(pos);
+            if (com.slimefun.fabric.gps.GeoResources.supply(level, p, "oil") <= 0) {
+                ItemStack taken = take(state, s -> s.is(Items.BUCKET), 1);
+                if (!taken.isEmpty()) {
+                    give(state, taken);
+                }
+                state.putInt("progress", 0);
+                return false;
+            }
+            if (!com.slimefun.fabric.gps.GeoResources.consume(level, p, "oil", 1)) {
+                return false;
+            }
+            take(state, s -> s.is(Items.BUCKET), 1);
+            state.putBoolean("pumping", true);
+            state.putInt("progress", 0);
+            return charged;
+        }
+        if (!charged) {
+            return false; // SF4: the operation pauses while charge is short
+        }
+        int progress = state.getIntOr("progress", 0) + 1;
+        if (progress >= 52) { // upstream MachineRecipe(26 seconds) doubled to ticks
+            state.putInt("progress", 0);
+            state.putBoolean("pumping", false);
+            give(state, SlimefunItems.stack("BUCKET_OF_OIL"));
+        } else {
+            state.putInt("progress", progress);
+        }
+        return true;
+    }
+
+    /** SF4 AutoAnvil operates only with a damaged damageable item plus duct tape. */
+    private static boolean anvilHasWork(CompoundTag state) {
+        ListTag inv = state.getListOrEmpty("in");
+        boolean tape = false, damaged = false;
+        for (int i = 0; i < inv.size() && i < 2; i++) {
+            ItemStack st = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (st.isEmpty()) {
+                continue;
+            }
+            if ("DUCT_TAPE".equals(com.slimefun.fabric.SlimefunItems.idOf(st))) {
+                tape = true;
+            } else if (st.getMaxDamage() > 0 && st.getDamageValue() > 0) {
+                damaged = true;
+            }
+        }
+        return tape && damaged;
+    }
+
+    /** SF4 table-recipe machines idle when no input matches a recipe. */
+    private static boolean drierHasWork(CompoundTag state) {
+        for (ItemStack s : inputs(state)) {
+            String key = BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().toUpperCase();
+            if (DRIER.containsKey(key)
+                    || s.is(net.minecraft.tags.ItemTags.SAPLINGS)
+                    || s.is(net.minecraft.tags.ItemTags.LEAVES)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * SF4 AutoBrewer only operates with exactly one potion and one reagent
+     * that produces a valid brewing output.
+     */
+    private static boolean brewHasWork(ServerLevel level, CompoundTag state) {
+        List<ItemStack> ins = inputs(state);
+        if (ins.size() < 2) {
+            return false;
+        }
+        ItemStack a = ins.get(0);
+        ItemStack b = ins.get(1);
+        boolean aPotion = a.is(Items.POTION) || a.is(Items.SPLASH_POTION) || a.is(Items.LINGERING_POTION);
+        boolean bPotion = b.is(Items.POTION) || b.is(Items.SPLASH_POTION) || b.is(Items.LINGERING_POTION);
+        if (aPotion == bPotion) {
+            // two potions: the redundant one is pushed through (still work)
+            return aPotion && bPotion;
+        }
+        ItemStack potion = aPotion ? a : b;
+        ItemStack ingredient = aPotion ? b : a;
+        if (SlimefunItems.idOf(ingredient) != null || !ingredient.getComponentsPatch().isEmpty()) {
+            return false;
+        }
+        return level.getServer().getRecipeManager().getRecipeFor(
+                net.minecraft.world.item.crafting.RecipeType.BREWING,
+                new net.minecraft.world.item.crafting.BrewingInput(potion, ingredient), level).isPresent();
     }
 
     /** Progress in exact machine ticks, +1 per tick (SF4 table-recipe style). */
@@ -877,35 +1012,68 @@ final class MachineSpecials {
         return false;
     }
 
-    private static boolean grow(ServerLevel level, String pos) {
+    /**
+     * SF4 CropGrowthAccelerator: scans the machine's own Y level in a square of
+     * the tier radius (3 / 4 for tier 2), grows at most one crop per tick and
+     * only when an organic fertilizer item is consumed from the input.
+     */
+    private static boolean cropAccelerate(ServerLevel level, String pos, CompoundTag machineState, String id) {
+        int radius = id.endsWith("_2") ? 4 : 3;
         BlockPos center = Electric.blockPos(pos);
-        for (BlockPos p : BlockPos.betweenClosed(center.offset(-4, 0, -4), center.offset(4, 2, 4))) {
-            var state = level.getBlockState(p);
-            if (!isAcceleratorCrop(state)) {
+        for (BlockPos p : BlockPos.betweenClosed(
+                center.offset(-radius, 0, -radius), center.offset(radius, 0, radius))) {
+            if (!canGrowOneStage(level, p)) {
                 continue;
             }
-            var ageProp = net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_1;
-            for (var prop : new net.minecraft.world.level.block.state.properties.IntegerProperty[] {
-                    net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_1,
-                    net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_2,
-                    net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_3,
-                    net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7,
-                    net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_15,
-                    net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_25}) {
-                if (state.hasProperty(prop)) {
-                    ageProp = prop;
-                    break;
-                }
+            ItemStack fert = take(machineState,
+                    s -> "FERTILIZER".equals(SlimefunItems.idOf(s)), 1);
+            if (fert.isEmpty()) {
+                return false;
             }
-            int age = state.getValue(ageProp);
-            int max = ageProp.getPossibleValues().stream().mapToInt(Integer::intValue).max().orElse(0);
-            if (age < max) {
-                level.setBlock(p, state.setValue(ageProp, age + 1), 3);
-                level.levelEvent(2005, p, 0);
-                return true;
-            }
+            growOneStage(level, p);
+            return true;
         }
         return false;
+    }
+
+    private static boolean canGrowOneStage(ServerLevel level, BlockPos p) {
+        var state = level.getBlockState(p);
+        if (!isAcceleratorCrop(state)) {
+            return false;
+        }
+        var prop = agePropertyOf(state);
+        if (prop == null) {
+            return false;
+        }
+        int age = state.getValue(prop);
+        int max = prop.getPossibleValues().stream().mapToInt(Integer::intValue).max().orElse(0);
+        return age < max;
+    }
+
+    private static void growOneStage(ServerLevel level, BlockPos p) {
+        var state = level.getBlockState(p);
+        var prop = agePropertyOf(state);
+        if (prop == null) {
+            return;
+        }
+        level.setBlock(p, state.setValue(prop, state.getValue(prop) + 1), 3);
+        level.levelEvent(2005, p, 0);
+    }
+
+    private static net.minecraft.world.level.block.state.properties.IntegerProperty agePropertyOf(
+            net.minecraft.world.level.block.state.BlockState state) {
+        for (var prop : new net.minecraft.world.level.block.state.properties.IntegerProperty[] {
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_1,
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_2,
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_3,
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7,
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_15,
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_25}) {
+            if (state.hasProperty(prop)) {
+                return prop;
+            }
+        }
+        return null;
     }
 
     /**

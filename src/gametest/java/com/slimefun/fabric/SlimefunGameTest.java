@@ -3542,11 +3542,13 @@ public final class SlimefunGameTest {
         in.add(com.slimefun.fabric.electric.Electric.encodeStack(book));
         state.put("in", in);
 
-        ItemStack roundtrip = com.slimefun.fabric.electric.Electric.decodeStack(
-                com.slimefun.fabric.electric.Electric.encodeStack(book));
+        com.slimefun.fabric.electric.Electric.captureRegistries(server.registryAccess());
+        var encodedBook = com.slimefun.fabric.electric.Electric.encodeStack(book);
+        ItemStack roundtrip = com.slimefun.fabric.electric.Electric.decodeStack(encodedBook);
         helper.assertTrue(roundtrip.is(Items.ENCHANTED_BOOK)
                         && roundtrip.has(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS),
-                "enchanted books survive machine-storage encode/decode, got " + roundtrip);
+                "enchanted books survive machine-storage encode/decode, got " + roundtrip
+                        + " encoded=" + encodedBook);
         for (int i = 0; i < 149; i++) {
             com.slimefun.fabric.electric.Electric.tick(server);
         }
@@ -3586,7 +3588,10 @@ public final class SlimefunGameTest {
         }
         helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
                 "salt must not finish before 8 machine ticks");
-        com.slimefun.fabric.electric.Electric.tick(server);
+        // charge accrues 8 J/tick and the pump needs 14 J before it can tick
+        for (int i = 0; i < 3; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
         var out = state.getListOrEmpty("out");
         helper.assertTrue(!out.isEmpty(), "the wash completes on the 8th machine tick");
         ItemStack result = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
@@ -3598,6 +3603,104 @@ public final class SlimefunGameTest {
                 state.getListOrEmpty("in").getCompoundOrEmpty(0));
         helper.assertTrue(remainingSand.isEmpty(),
                 "exactly one sand is consumed per wash, remaining " + remainingSand);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void coreauditOilPumpEjectsBucketWhenChunkHasNoOil(GameTestHelper helper) {
+        // SF4 OilPump anti-lag measure: with a bucket in the input but no oil in
+        // the chunk, the bucket is moved to the output slots immediately instead
+        // of stalling the machine scan every tick.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        String gen = coreauditPlace(helper, center.west(), "COAL_GENERATOR");
+        storage.machineState(gen).putInt("fuelLeft", 1000);
+        String machine = coreauditPlace(helper, center.east(), "OIL_PUMP");
+        var state = storage.machineState(machine);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.BUCKET)));
+        state.put("in", in);
+        // chunk supplies are lazily generated from the biome; force this chunk dry
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos mp = center.east();
+        storage.setGeoSupply(dim, mp.getX() >> 4, mp.getZ() >> 4, "oil", 0);
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        var out = state.getListOrEmpty("out");
+        int oilSupply = com.slimefun.fabric.gps.GeoResources.supply(
+                helper.getLevel(), com.slimefun.fabric.electric.Electric.blockPos(machine), "oil");
+        String oilDiag = " [charge=" + storage.charge(machine)
+                + " progress=" + state.getIntOr("progress", -1)
+                + " supply=" + oilSupply
+                + " in0=" + com.slimefun.fabric.electric.Electric.decodeStack(
+                        state.getListOrEmpty("in").getCompoundOrEmpty(0))
+                + " out0=" + com.slimefun.fabric.electric.Electric.decodeStack(
+                        out.getCompoundOrEmpty(0))
+                + " state=" + state.toString().substring(0, Math.min(300, state.toString().length()))
+                + " storedGeo=" + storage.geoSupply(dim, mp.getX() >> 4, mp.getZ() >> 4, "oil")
+                + "]";
+        helper.assertTrue(!out.isEmpty()
+                        && com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0)).is(Items.BUCKET),
+                "the bucket is ejected to the output slots when the chunk has no oil" + oilDiag);
+        helper.assertTrue(state.getIntOr("progress", 0) == 0,
+                "no operation starts without oil supplies");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void coreauditCropAcceleratorNeedsFertilizer(GameTestHelper helper) {
+        // SF4 CropGrowthAccelerator consumes one organic fertilizer per growth
+        // stage; without fertilizer nothing grows even when powered.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        for (var dir : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.NORTH)) {
+            String gen = coreauditPlace(helper, center.relative(dir), "COAL_GENERATOR");
+            storage.machineState(gen).putInt("fuelLeft", 1000);
+        }
+        BlockPos machinePos = center.east();
+        String machine = coreauditPlace(helper, machinePos, "CROP_GROWTH_ACCELERATOR");
+        var state = storage.machineState(machine);
+        // upstream scans the machine's own Y level, so the crop sits beside the
+        // machine on farmland
+        // machine positions are absolute; use direct level access since
+        // helper.setBlock expects structure-relative coordinates
+        var lvl = helper.getLevel();
+        BlockPos scanPos = machinePos.east();
+        lvl.setBlockAndUpdate(scanPos.below(), net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState());
+        lvl.setBlockAndUpdate(scanPos, net.minecraft.world.level.block.Blocks.WHEAT.defaultBlockState());
+        int age0 = lvl.getBlockState(scanPos).getValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7);
+
+        for (int i = 0; i < 6; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        int ageNoFert = lvl.getBlockState(scanPos).getValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7);
+        helper.assertTrue(ageNoFert == age0,
+                "crops do not grow without fertilizer, age went " + age0 + " -> " + ageNoFert);
+
+        ItemStack fert = com.slimefun.fabric.SlimefunItems.stack("FERTILIZER");
+        helper.assertTrue(fert != null && !fert.isEmpty(), "organic fertilizer item exists");
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(fert));
+        state.put("in", in);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        int ageFert = lvl.getBlockState(scanPos).getValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7);
+        String cropDiag = " [charge=" + storage.charge(machine)
+                + " in0=" + com.slimefun.fabric.electric.Electric.decodeStack(
+                        state.getListOrEmpty("in").getCompoundOrEmpty(0))
+                + " fertEncEmpty=" + com.slimefun.fabric.electric.Electric.encodeStack(fert).isEmpty() + "]";
+        helper.assertTrue(ageFert == age0 + 1,
+                "one fertilizer grows exactly one stage, age went " + age0 + " -> " + ageFert + cropDiag);
+        helper.assertTrue(state.getListOrEmpty("in").stream()
+                        .map(t -> com.slimefun.fabric.electric.Electric.decodeStack((net.minecraft.nbt.CompoundTag) t))
+                        .allMatch(ItemStack::isEmpty),
+                "the fertilizer is consumed");
         helper.succeed();
     }
 

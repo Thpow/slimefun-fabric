@@ -265,15 +265,15 @@
    "class": "FoodComposter"
   },
   "CROP_GROWTH_ACCELERATOR": {
-   "capacity": 0,
+   "capacity": 1024,
    "energy": 25,
-   "speed": 1,
+   "speed": 3,
    "class": "CropGrowthAccelerator"
   },
   "CROP_GROWTH_ACCELERATOR_2": {
-   "capacity": 0,
+   "capacity": 1024,
    "energy": 30,
-   "speed": 1,
+   "speed": 4,
    "class": "CropGrowthAccelerator"
   },
   "FREEZER": {
@@ -359,6 +359,30 @@
    "energy": 4096,
    "speed": 1,
    "class": "WitherAssembler"
+  },
+  "TREE_GROWTH_ACCELERATOR": {
+   "capacity": 1024,
+   "energy": 24,
+   "speed": 1,
+   "class": "TreeGrowthAccelerator"
+  },
+  "ANIMAL_GROWTH_ACCELERATOR": {
+   "capacity": 1024,
+   "energy": 14,
+   "speed": 1,
+   "class": "AnimalGrowthAccelerator"
+  },
+  "AUTO_BREEDER": {
+   "capacity": 1024,
+   "energy": 60,
+   "speed": 1,
+   "class": "AutoBreeder"
+  },
+  "FLUID_PUMP": {
+   "capacity": 512,
+   "energy": 32,
+   "speed": 1,
+   "class": "FluidPump"
   }
  },
  "generators": {
@@ -2551,7 +2575,11 @@
   "ARMOR_AUTO_CRAFTER": "ArmorAutoCrafter",
   "PRODUCE_COLLECTOR": "ProduceCollector",
   "IRON_GOLEM_ASSEMBLER": "IronGolemAssembler",
-  "WITHER_ASSEMBLER": "WitherAssembler"
+  "WITHER_ASSEMBLER": "WitherAssembler",
+  "TREE_GROWTH_ACCELERATOR": "TreeGrowthAccelerator",
+  "ANIMAL_GROWTH_ACCELERATOR": "AnimalGrowthAccelerator",
+  "AUTO_BREEDER": "AutoBreeder",
+  "FLUID_PUMP": "FluidPump"
  },
  "gadgets": {
   "DURALUMIN_JETPACK": {
