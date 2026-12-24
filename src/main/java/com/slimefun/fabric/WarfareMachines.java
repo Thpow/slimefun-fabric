@@ -1,17 +1,13 @@
 package com.slimefun.fabric;
 
-import com.google.gson.JsonObject;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import com.slimefun.fabric.electric.Electric;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -89,9 +85,7 @@ public final class WarfareMachines implements ModInitializer {
     };
 
     // ---- Ion Exchange Separator constants (IonExchangeSeparator.java) ----
-    public static final int ION_ENERGY_PER_TICK = 128;
     public static final int ION_TOTAL_TICKS = 60 * 5 * 2; // 600 SF ticks = 300s
-    private static final int MAX_NETWORK_SIZE = 200;
     private static final String ION_RESULT_KEY = "ion_result";
     public static final List<String> RARE_EARTH_IDS = List.of(
             "LANTHANUM_INGOT",
@@ -304,46 +298,45 @@ public final class WarfareMachines implements ModInitializer {
     /**
      * Advances one Ion Exchange Separator block by one Slimefun tick.
      *
-     * @return true when work was done and {@link #ION_ENERGY_PER_TICK} J should
-     *         be drawn from the network.
+     * @return true when work was done and the machine should draw energy.
      */
     public static boolean tickIonExchangeSeparator(
             SlimefunStorage storage, CompoundTag state, RandomSource random) {
         String pendingResult = state.getStringOr(ION_RESULT_KEY, "");
-        if (!pendingResult.isEmpty()) {
-            int progress = state.getIntOr("progress", 0);
-            if (progress >= ION_TOTAL_TICKS) {
-                ItemStack output = SlimefunItems.get(pendingResult) != null
-                        ? SlimefunItems.stack(pendingResult) : ItemStack.EMPTY;
-                if (!output.isEmpty()) {
-                    pushOutput(state, output);
-                }
-                state.remove(ION_RESULT_KEY);
-                state.putInt("progress", 0);
-                state.putInt("progress_max", 0);
-                storage.touchMachines();
-            } else {
-                state.putInt("progress", progress + 1);
-                state.putInt("progress_max", ION_TOTAL_TICKS);
-                storage.touchMachines();
-            }
-            return true;
-        }
-
         ListTag inv = state.getListOrEmpty("in");
         for (int i = 0; i < inv.size(); i++) {
             ItemStack slot = Electric.decodeStack(inv.getCompoundOrEmpty(i));
             if (!slot.isEmpty() && "MONAZITE".equals(SlimefunItems.idOf(slot))) {
-                List<String> pool = rareEarthPool();
-                if (pool.isEmpty()) {
-                    return false;
+                if (pendingResult.isEmpty()) {
+                    List<String> pool = rareEarthPool();
+                    if (pool.isEmpty()) {
+                        return false;
+                    }
+                    String result = pool.get(random.nextInt(pool.size()));
+                    if (outputSlot(state, SlimefunItems.stack(result)) < 0) {
+                        return false;
+                    }
+                    state.putString(ION_RESULT_KEY, result);
+                    state.putInt("progress", 0);
+                    state.putInt("progress_max", ION_TOTAL_TICKS);
+                } else {
+                    int progress = state.getIntOr("progress", 0);
+                    if (progress < ION_TOTAL_TICKS) {
+                        state.putInt("progress", progress + 1);
+                    } else {
+                        ItemStack output = SlimefunItems.get(pendingResult) != null
+                                ? SlimefunItems.stack(pendingResult) : ItemStack.EMPTY;
+                        if (output.isEmpty() || !pushOutput(state, output)) {
+                            return false;
+                        }
+                        slot.shrink(1);
+                        writeSlot(inv, i, slot);
+                        state.put("in", inv);
+                        state.remove(ION_RESULT_KEY);
+                        state.putInt("progress", 0);
+                        state.putInt("progress_max", 0);
+                    }
                 }
-                slot.shrink(1);
-                writeSlot(inv, i, slot);
-                state.put("in", inv);
-                state.putString(ION_RESULT_KEY, pool.get(random.nextInt(pool.size())));
-                state.putInt("progress", 0);
-                state.putInt("progress_max", ION_TOTAL_TICKS);
                 storage.touchMachines();
                 return true;
             }
@@ -365,122 +358,28 @@ public final class WarfareMachines implements ModInitializer {
         return pool;
     }
 
-    private static void tickAllIonExchangeSeparators(MinecraftServer server) {
-        SlimefunStorage storage = SlimefunStorage.get(server);
-        Map<String, String> blocks = storage.blockMap();
-        if (blocks.isEmpty()) {
-            return;
-        }
-        for (Map.Entry<String, String> entry : blocks.entrySet()) {
-            if (!"ION_EXCHANGE_SEPARATOR".equals(entry.getValue())) {
-                continue;
-            }
-            String key = entry.getKey();
-            if (SlimefunCommands.tickSkipped(key) || Addons.disabled("ION_EXCHANGE_SEPARATOR")) {
-                continue;
-            }
-            ServerLevel level = levelForKey(server, key);
-            if (level == null || !level.isLoaded(Electric.blockPos(key))) {
-                continue;
-            }
-            List<String> capacitors = networkCapacitors(blocks, key);
-            if (capacitors.isEmpty()) {
-                continue;
-            }
-            int available = 0;
-            for (String cap : capacitors) {
-                available += storage.charge(cap);
-            }
-            CompoundTag state = storage.machineState(key);
-            if (available < ION_ENERGY_PER_TICK) {
-                state.putBoolean("powered", false);
-                continue;
-            }
-            if (tickIonExchangeSeparator(storage, state, level.getRandom())) {
-                drainCapacitors(storage, capacitors, ION_ENERGY_PER_TICK);
-                state.putBoolean("powered", true);
-            }
-        }
-    }
-
-    private static List<String> networkCapacitors(Map<String, String> blocks, String start) {
-        JsonObject electric = SlimefunData.electric;
-        Set<String> capacitorIds = electric != null && electric.has("capacitors")
-                ? electric.getAsJsonObject("capacitors").keySet()
-                : Set.of();
-        ArrayDeque<String> queue = new ArrayDeque<>();
-        Set<String> seen = new HashSet<>();
-        List<String> capacitors = new ArrayList<>();
-        queue.add(start);
-        seen.add(start);
-        boolean hasRegulator = false;
-
-        while (!queue.isEmpty() && seen.size() <= MAX_NETWORK_SIZE) {
-            String cur = queue.removeFirst();
-            String id = blocks.get(cur);
-            if ("ENERGY_REGULATOR".equals(id)) {
-                hasRegulator = true;
-            }
-            if (capacitorIds.contains(id)) {
-                capacitors.add(cur);
-            }
-            for (String neighbor : neighbors(cur)) {
-                String nid = blocks.get(neighbor);
-                if (nid != null && Electric.isElectric(nid) && seen.add(neighbor)) {
-                    queue.addLast(neighbor);
-                }
-            }
-        }
-        return hasRegulator && seen.size() <= MAX_NETWORK_SIZE ? capacitors : List.of();
-    }
-
-    private static void drainCapacitors(SlimefunStorage storage, List<String> capacitors, int amount) {
-        int remaining = amount;
-        for (String cap : capacitors) {
-            if (remaining <= 0) {
-                break;
-            }
-            int stored = storage.charge(cap);
-            int take = Math.min(stored, remaining);
-            if (take > 0) {
-                storage.setCharge(cap, stored - take);
-                remaining -= take;
-            }
-        }
-    }
-
-    private static String[] neighbors(String key) {
-        int s = key.indexOf(';');
-        String dim = key.substring(0, s);
-        String[] p = key.substring(s + 1).split(";");
-        int x = Integer.parseInt(p[0]);
-        int y = Integer.parseInt(p[1]);
-        int z = Integer.parseInt(p[2]);
-        int[][] offsets = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-        String[] out = new String[offsets.length];
-        for (int i = 0; i < offsets.length; i++) {
-            out[i] = Electric.posKey(dim,
-                    new BlockPos(x + offsets[i][0], y + offsets[i][1], z + offsets[i][2]));
-        }
-        return out;
-    }
-
-    private static void pushOutput(CompoundTag state, ItemStack stack) {
+    private static int outputSlot(CompoundTag state, ItemStack stack) {
         ListTag out = state.getListOrEmpty("out");
         for (int i = 0; i < 6; i++) {
             ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
-            if (cur.isEmpty()) {
-                writeSlot(out, i, stack);
-                state.put("out", out);
-                return;
-            }
-            if (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= 64) {
-                cur.grow(stack.getCount());
-                writeSlot(out, i, cur);
-                state.put("out", out);
-                return;
+            if (cur.isEmpty() || (ItemStack.isSameItemSameComponents(cur, stack)
+                    && cur.getCount() + stack.getCount() <= cur.getMaxStackSize())) {
+                return i;
             }
         }
+        return -1;
+    }
+
+    private static boolean pushOutput(CompoundTag state, ItemStack stack) {
+        int slot = outputSlot(state, stack);
+        if (slot < 0) {
+            return false;
+        }
+        ListTag out = state.getListOrEmpty("out");
+        ItemStack current = Electric.decodeStack(out.getCompoundOrEmpty(slot));
+        writeSlot(out, slot, stack.copyWithCount(current.getCount() + stack.getCount()));
+        state.put("out", out);
+        return true;
     }
 
     private static void writeSlot(ListTag list, int i, ItemStack stack) {
@@ -488,12 +387,6 @@ public final class WarfareMachines implements ModInitializer {
             list.add(new CompoundTag());
         }
         list.set(i, Electric.encodeStack(stack));
-    }
-
-    private static ServerLevel levelForKey(MinecraftServer server, String key) {
-        String dim = key.substring(0, key.indexOf(';'));
-        ResourceKey<Level> rk = ResourceKey.create(Registries.DIMENSION, Identifier.parse(dim));
-        return server.getLevel(rk);
     }
 
     // ---------------- Meteor Attractor (MeteorAttractor.java) ----------------
@@ -555,12 +448,16 @@ public final class WarfareMachines implements ModInitializer {
         if (!level.getBlockState(landing).isAir() && !level.getBlockState(landing).canBeReplaced()) {
             landing = landing.above();
         }
+        placeMeteorBlock(level, landing, meteorId);
+        return landing;
+    }
+
+    public static void placeMeteorBlock(ServerLevel level, BlockPos pos, String meteorId) {
         Block block = "SEGGANESSON_METEOR".equals(meteorId) ? Blocks.DIAMOND_ORE : Blocks.IRON_ORE;
-        level.setBlock(landing, block.defaultBlockState(), 3);
+        level.setBlock(pos, block.defaultBlockState(), 3);
         String dim = level.dimension().identifier().toString();
         SlimefunStorage.get(level.getServer()).putBlock(
-                dim, landing.getX(), landing.getY(), landing.getZ(), meteorId);
-        return landing;
+                dim, pos.getX(), pos.getY(), pos.getZ(), meteorId);
     }
 
     // ---------------- Meteor drops (Meteor.java) ----------------
@@ -643,9 +540,6 @@ public final class WarfareMachines implements ModInitializer {
                     action.run();
                 }
             }
-        }
-        if (now % Electric.TICK_INTERVAL == 0) {
-            tickAllIonExchangeSeparators(server);
         }
     }
 }

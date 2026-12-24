@@ -1,7 +1,7 @@
 {
  "id": "dynatech",
  "name": "DynaTech",
- "description": "DynaTech: machine cores, mills, growth chambers, wireless energy/item transport and automation tools. Growth chambers use the CropGrowthAccelerator behavior; the Orechid converts stone/netherrack/deepslate into ores (first matching recipe wins per input). Mills are mapped onto the solar generator kind, producing their listed output when the sky is visible, and do not degrade. Tesseract, Wireless Energy Bank and Wireless Energy Point act as capacitors. Implemented upstream mechanics: the Picnic Basket (and soulbound variant) is a 27-slot backpack that automatically feeds the holder from its last non-empty slot when hungry; the Angel Gem grants creative flight (right-click cycles flight speed 0.1->1.0, sneak+click resets, state kept in item lore, flight revoked once the gem leaves the inventory); the Dimensional Home binds a home position in item lore (first/sneak right-click binds, right-click teleports there and back to the respawn point); the Bandaid Manager machine applies/removes item bands to equipment as visible lore and banded armor/hand items grant Haste II or Health Boost II; the Weather Controller changes weather from SUNFLOWER/LILAC/CREEPER_HEAD key items; the Antigravity Bubble grants flight within 16 blocks while powered; the Potion Sprinkler applies a contained potion's effect to nearby living entities; Barbed Wire yanks hostile entities toward it; the Wireless Charger charges gadgets of nearby players; the Wireless Energy Point pulls charge from a Wireless Energy Bank and the Wireless Item Output pulls item stacks from a Wireless Item Input (bind by left-clicking the bank/input while holding the item; the bound location is stored as item lore). Still representational only: material hive apiaries, mob data cards, bees and other unlisted mechanics. Material Hive upstream-verified: 64-stack key material + bees duplicate the material 1-per-craft (base 1800s minus bee speed multipliers 2/7/11 per bee; matching 64+64 bee pairs fix times to 1500/900/300 by tier). Deviation: per-material mineralized apiary machine variants not ported.",
+ "description": "DynaTech: timed inventory Growth Chambers for Overworld, End, Nether and Ocean (both tiers), a Kitchen Auto Crafter, degrading wind/water/egg mills, weather and entity-effect machines, an External Heater and wireless item/energy transport. Water mills require waterlogged cobblestone or prismarine walls. The Durability Generator uses remaining durability of breakable equipment, and the Food Generator uses upstream vanilla fuel durations. Wireless Item Output checks its output can fit the whole stack before moving it and charging both endpoints. The Orechid uses Fabric's weighted stone/netherrack/deepslate conversions. Material Hive duplicates material with bees; mineralized apiaries, the experimental Petal Apothecary and optional upstream Growth Chamber and Food Generator addon integration recipes are not ported. Other mechanics include the Coal Coke Oven (shell-count validation), Dimensional Home (private barrier-walled chunks), Picnic Baskets, the Angel Gem, item bands, automation upgrades and the portable Liquid Tank.",
  "items": {
   "DYNATECH_WOOD_MACHINE_CORE": {
    "base": "MANGROVE_WOOD",
@@ -6435,49 +6435,49 @@
     "capacity": 512,
     "energy": 32,
     "speed": 1,
-    "class": "CropGrowthAccelerator"
+    "class": "DynaTechGrowthChamber"
    },
    "DYNATECH_GROWTH_CHAMBER_OCEAN": {
     "capacity": 512,
     "energy": 32,
     "speed": 1,
-    "class": "CropGrowthAccelerator"
+    "class": "DynaTechGrowthChamber"
    },
    "DYNATECH_GROWTH_CHAMBER_NETHER": {
     "capacity": 512,
     "energy": 32,
     "speed": 1,
-    "class": "CropGrowthAccelerator"
+    "class": "DynaTechGrowthChamber"
    },
    "DYNATECH_GROWTH_CHAMBER_END": {
     "capacity": 512,
     "energy": 32,
     "speed": 1,
-    "class": "CropGrowthAccelerator"
+    "class": "DynaTechGrowthChamber"
    },
    "DYNATECH_GROWTH_CHAMBER_MK2": {
     "capacity": 1024,
     "energy": 128,
     "speed": 3,
-    "class": "CropGrowthAccelerator"
+    "class": "DynaTechGrowthChamber"
    },
    "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN": {
     "capacity": 1024,
     "energy": 128,
     "speed": 3,
-    "class": "CropGrowthAccelerator"
+    "class": "DynaTechGrowthChamber"
    },
    "DYNATECH_GROWTH_CHAMBER_MK2_NETHER": {
     "capacity": 1024,
     "energy": 128,
     "speed": 3,
-    "class": "CropGrowthAccelerator"
+    "class": "DynaTechGrowthChamber"
    },
    "DYNATECH_GROWTH_CHAMBER_MK2_END": {
     "capacity": 1024,
     "energy": 128,
     "speed": 3,
-    "class": "CropGrowthAccelerator"
+    "class": "DynaTechGrowthChamber"
    }
   },
   "generators": {
@@ -6541,193 +6541,37 @@
    "DYNATECH_TESSERACT": 65535
   },
   "fuels": {
-   "ChippingGenerator": [
-    {
-     "item": "WOODEN_SWORD",
-     "seconds": 4
-    },
-    {
-     "item": "WOODEN_PICKAXE",
-     "seconds": 4
-    },
-    {
-     "item": "WOODEN_AXE",
-     "seconds": 4
-    },
-    {
-     "item": "STONE_SWORD",
-     "seconds": 8
-    },
-    {
-     "item": "STONE_PICKAXE",
-     "seconds": 8
-    },
-    {
-     "item": "STONE_AXE",
-     "seconds": 8
-    },
-    {
-     "item": "IRON_SWORD",
-     "seconds": 15
-    },
-    {
-     "item": "IRON_PICKAXE",
-     "seconds": 15
-    },
-    {
-     "item": "IRON_AXE",
-     "seconds": 15
-    },
-    {
-     "item": "GOLDEN_SWORD",
-     "seconds": 10
-    },
-    {
-     "item": "GOLDEN_PICKAXE",
-     "seconds": 10
-    },
-    {
-     "item": "GOLDEN_AXE",
-     "seconds": 10
-    },
-    {
-     "item": "DIAMOND_SWORD",
-     "seconds": 40
-    },
-    {
-     "item": "DIAMOND_PICKAXE",
-     "seconds": 40
-    },
-    {
-     "item": "DIAMOND_AXE",
-     "seconds": 40
-    },
-    {
-     "item": "NETHERITE_SWORD",
-     "seconds": 80
-    },
-    {
-     "item": "NETHERITE_PICKAXE",
-     "seconds": 80
-    },
-    {
-     "item": "NETHERITE_AXE",
-     "seconds": 80
-    },
-    {
-     "item": "BOW",
-     "seconds": 15
-    },
-    {
-     "item": "FISHING_ROD",
-     "seconds": 15
-    },
-    {
-     "item": "SHEARS",
-     "seconds": 8
-    },
-    {
-     "item": "FLINT_AND_STEEL",
-     "seconds": 8
-    }
-   ],
    "CulinaryGenerator": [
-    {
-     "item": "APPLE",
-     "seconds": 2
-    },
-    {
-     "item": "BREAD",
-     "seconds": 4
-    },
-    {
-     "item": "COOKED_BEEF",
-     "seconds": 8
-    },
-    {
-     "item": "COOKED_PORKCHOP",
-     "seconds": 8
-    },
-    {
-     "item": "COOKED_CHICKEN",
-     "seconds": 6
-    },
-    {
-     "item": "COOKED_MUTTON",
-     "seconds": 6
-    },
-    {
-     "item": "COOKED_COD",
-     "seconds": 5
-    },
-    {
-     "item": "COOKED_SALMON",
-     "seconds": 5
-    },
-    {
-     "item": "CARROT",
-     "seconds": 2
-    },
-    {
-     "item": "POTATO",
-     "seconds": 2
-    },
-    {
-     "item": "BAKED_POTATO",
-     "seconds": 5
-    },
-    {
-     "item": "BEETROOT",
-     "seconds": 2
-    },
-    {
-     "item": "BEETROOT_SOUP",
-     "seconds": 6
-    },
-    {
-     "item": "MUSHROOM_STEW",
-     "seconds": 6
-    },
-    {
-     "item": "PUMPKIN_PIE",
-     "seconds": 8
-    },
-    {
-     "item": "COOKIE",
-     "seconds": 2
-    },
-    {
-     "item": "MELON_SLICE",
-     "seconds": 2
-    },
-    {
-     "item": "GOLDEN_CARROT",
-     "seconds": 20
-    },
-    {
-     "item": "GOLDEN_APPLE",
-     "seconds": 40
-    },
-    {
-     "item": "ROTTEN_FLESH",
-     "seconds": 3
-    },
-    {
-     "item": "SWEET_BERRIES",
-     "seconds": 2
-    },
-    {
-     "item": "HONEY_BOTTLE",
-     "seconds": 6
-    },
-    {
-     "item": "DRIED_KELP",
-     "seconds": 1
-    },
-    {
-     "item": "CHORUS_FRUIT",
-     "seconds": 4
-    }
+    {"item": "BEETROOT", "seconds": 2},
+    {"item": "DRIED_KELP", "seconds": 2},
+    {"item": "POTATO", "seconds": 2},
+    {"item": "TROPICAL_FISH", "seconds": 2},
+    {"item": "COOKIE", "seconds": 4},
+    {"item": "MELON_SLICE", "seconds": 4},
+    {"item": "CHICKEN", "seconds": 4},
+    {"item": "COD", "seconds": 4},
+    {"item": "MUTTON", "seconds": 4},
+    {"item": "SWEET_BERRIES", "seconds": 4},
+    {"item": "SALMON", "seconds": 4},
+    {"item": "CARROT", "seconds": 6},
+    {"item": "BEEF", "seconds": 6},
+    {"item": "PORKCHOP", "seconds": 6},
+    {"item": "RABBIT", "seconds": 6},
+    {"item": "APPLE", "seconds": 10},
+    {"item": "GOLDEN_APPLE", "seconds": 10},
+    {"item": "ENCHANTED_GOLDEN_APPLE", "seconds": 10},
+    {"item": "CHORUS_FRUIT", "seconds": 10},
+    {"item": "BAKED_POTATO", "seconds": 18},
+    {"item": "COOKED_RABBIT", "seconds": 18},
+    {"item": "COOKED_COD", "seconds": 18},
+    {"item": "BREAD", "seconds": 18},
+    {"item": "COOKED_MUTTON", "seconds": 24},
+    {"item": "COOKED_CHICKEN", "seconds": 24},
+    {"item": "COOKED_SALMON", "seconds": 24},
+    {"item": "GOLDEN_CARROT", "seconds": 24},
+    {"item": "COOKED_PORKCHOP", "seconds": 36},
+    {"item": "COOKED_BEEF", "seconds": 36},
+    {"item": "PUMPKIN_PIE", "seconds": 36}
    ],
    "StardustReactor": [
     {
@@ -6737,6 +6581,198 @@
    ]
   },
   "machineRecipes": {
+   "DYNATECH_GROWTH_CHAMBER": [
+    {"seconds": 9,"in": [{"item": "COCOA_BEANS"}],"out": [{"item": "COCOA_BEANS","count": 3}]},
+    {"seconds": 15,"in": [{"item": "MELON_SEEDS"}],"out": [{"item": "MELON","count": 1},{"item": "MELON_SEEDS","count": 1}]},
+    {"seconds": 15,"in": [{"item": "PUMPKIN_SEEDS"}],"out": [{"item": "PUMPKIN","count": 1},{"item": "PUMPKIN_SEEDS","count": 1}]},
+    {"seconds": 15,"in": [{"item": "BEETROOT_SEEDS"}],"out": [{"item": "BEETROOT","count": 3},{"item": "BEETROOT_SEEDS","count": 2}]},
+    {"seconds": 12,"in": [{"item": "WHEAT_SEEDS"}],"out": [{"item": "WHEAT","count": 3},{"item": "WHEAT_SEEDS","count": 2}]},
+    {"seconds": 9,"in": [{"item": "APPLE"}],"out": [{"item": "APPLE","count": 3}]},
+    {"seconds": 9,"in": [{"item": "BROWN_MUSHROOM"}],"out": [{"item": "BROWN_MUSHROOM","count": 3}]},
+    {"seconds": 9,"in": [{"item": "RED_MUSHROOM"}],"out": [{"item": "RED_MUSHROOM","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DEAD_BUSH"}],"out": [{"item": "DEAD_BUSH","count": 3},{"item": "STICK","count": 2}]},
+    {"seconds": 9,"in": [{"item": "SHORT_GRASS"}],"out": [{"item": "SHORT_GRASS","count": 3}]},
+    {"seconds": 12,"in": [{"item": "TALL_GRASS"}],"out": [{"item": "TALL_GRASS","count": 3}]},
+    {"seconds": 9,"in": [{"item": "FERN"}],"out": [{"item": "FERN","count": 3}]},
+    {"seconds": 12,"in": [{"item": "LARGE_FERN"}],"out": [{"item": "LARGE_FERN","count": 3}]},
+    {"seconds": 9,"in": [{"item": "VINE"}],"out": [{"item": "VINE","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DANDELION"}],"out": [{"item": "DANDELION","count": 3}]},
+    {"seconds": 9,"in": [{"item": "POPPY"}],"out": [{"item": "POPPY","count": 3}]},
+    {"seconds": 9,"in": [{"item": "BLUE_ORCHID"}],"out": [{"item": "BLUE_ORCHID","count": 3}]},
+    {"seconds": 9,"in": [{"item": "ALLIUM"}],"out": [{"item": "ALLIUM","count": 3}]},
+    {"seconds": 9,"in": [{"item": "AZURE_BLUET"}],"out": [{"item": "AZURE_BLUET","count": 3}]},
+    {"seconds": 9,"in": [{"item": "RED_TULIP"}],"out": [{"item": "RED_TULIP","count": 3}]},
+    {"seconds": 9,"in": [{"item": "ORANGE_TULIP"}],"out": [{"item": "ORANGE_TULIP","count": 3}]},
+    {"seconds": 9,"in": [{"item": "WHITE_TULIP"}],"out": [{"item": "WHITE_TULIP","count": 3}]},
+    {"seconds": 9,"in": [{"item": "PINK_TULIP"}],"out": [{"item": "PINK_TULIP","count": 3}]},
+    {"seconds": 9,"in": [{"item": "OXEYE_DAISY"}],"out": [{"item": "OXEYE_DAISY","count": 3}]},
+    {"seconds": 9,"in": [{"item": "CORNFLOWER"}],"out": [{"item": "CORNFLOWER","count": 3}]},
+    {"seconds": 9,"in": [{"item": "LILY_OF_THE_VALLEY"}],"out": [{"item": "LILY_OF_THE_VALLEY","count": 3}]},
+    {"seconds": 12,"in": [{"item": "WITHER_ROSE"}],"out": [{"item": "WITHER_ROSE","count": 2}]},
+    {"seconds": 12,"in": [{"item": "SUNFLOWER"}],"out": [{"item": "SUNFLOWER","count": 2}]},
+    {"seconds": 12,"in": [{"item": "LILAC"}],"out": [{"item": "LILAC","count": 2}]},
+    {"seconds": 12,"in": [{"item": "ROSE_BUSH"}],"out": [{"item": "ROSE_BUSH","count": 2}]},
+    {"seconds": 12,"in": [{"item": "PEONY"}],"out": [{"item": "PEONY","count": 2}]},
+    {"seconds": 12,"in": [{"item": "CARROT"}],"out": [{"item": "CARROT","count": 3}]},
+    {"seconds": 12,"in": [{"item": "POTATO"}],"out": [{"item": "POTATO","count": 3}]},
+    {"seconds": 12,"in": [{"item": "SWEET_BERRIES"}],"out": [{"item": "SWEET_BERRIES","count": 3}]},
+    {"seconds": 12,"in": [{"item": "SUGAR_CANE"}],"out": [{"item": "SUGAR_CANE","count": 3}]},
+    {"seconds": 12,"in": [{"item": "BAMBOO"}],"out": [{"item": "BAMBOO","count": 3}]},
+    {"seconds": 12,"in": [{"item": "CACTUS"}],"out": [{"item": "CACTUS","count": 3}]},
+    {"seconds": 30,"in": [{"item": "OAK_SAPLING"}],"out": [{"item": "OAK_SAPLING","count": 3},{"item": "OAK_LOG","count": 6}]},
+    {"seconds": 30,"in": [{"item": "BIRCH_SAPLING"}],"out": [{"item": "BIRCH_SAPLING","count": 3},{"item": "BIRCH_LOG","count": 6}]},
+    {"seconds": 30,"in": [{"item": "SPRUCE_SAPLING"}],"out": [{"item": "SPRUCE_SAPLING","count": 3},{"item": "SPRUCE_LOG","count": 6}]},
+    {"seconds": 30,"in": [{"item": "DARK_OAK_SAPLING"}],"out": [{"item": "DARK_OAK_SAPLING","count": 3},{"item": "DARK_OAK_LOG","count": 6}]},
+    {"seconds": 30,"in": [{"item": "JUNGLE_SAPLING"}],"out": [{"item": "JUNGLE_SAPLING","count": 3},{"item": "JUNGLE_LOG","count": 6}]},
+    {"seconds": 30,"in": [{"item": "ACACIA_SAPLING"}],"out": [{"item": "ACACIA_SAPLING","count": 3},{"item": "ACACIA_LOG","count": 6}]},
+    {"seconds": 30,"in": [{"item": "MANGROVE_PROPAGULE"}],"out": [{"item": "MANGROVE_PROPAGULE","count": 3},{"item": "MANGROVE_LOG","count": 6}]},
+    {"seconds": 30,"in": [{"item": "CHERRY_SAPLING"}],"out": [{"item": "CHERRY_SAPLING","count": 3},{"item": "CHERRY_LOG","count": 6}]}
+   ],
+   "DYNATECH_GROWTH_CHAMBER_OCEAN": [
+    {"seconds": 9,"in": [{"item": "LILY_PAD"}],"out": [{"item": "LILY_PAD","count": 3}]},
+    {"seconds": 9,"in": [{"item": "SEA_PICKLE"}],"out": [{"item": "SEA_PICKLE","count": 3}]},
+    {"seconds": 12,"in": [{"item": "SEAGRASS"}],"out": [{"item": "SEAGRASS","count": 4}]},
+    {"seconds": 9,"in": [{"item": "KELP"}],"out": [{"item": "KELP","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DEAD_TUBE_CORAL_BLOCK"}],"out": [{"item": "TUBE_CORAL_BLOCK","count": 1}]},
+    {"seconds": 9,"in": [{"item": "DEAD_BRAIN_CORAL_BLOCK"}],"out": [{"item": "BRAIN_CORAL_BLOCK","count": 1}]},
+    {"seconds": 9,"in": [{"item": "DEAD_BUBBLE_CORAL_BLOCK"}],"out": [{"item": "BUBBLE_CORAL_BLOCK","count": 1}]},
+    {"seconds": 9,"in": [{"item": "DEAD_FIRE_CORAL_BLOCK"}],"out": [{"item": "FIRE_CORAL_BLOCK","count": 1}]},
+    {"seconds": 9,"in": [{"item": "DEAD_HORN_CORAL_BLOCK"}],"out": [{"item": "HORN_CORAL_BLOCK","count": 1}]},
+    {"seconds": 12,"in": [{"item": "TUBE_CORAL_BLOCK"}],"out": [{"item": "TUBE_CORAL_BLOCK","count": 2}]},
+    {"seconds": 12,"in": [{"item": "BRAIN_CORAL_BLOCK"}],"out": [{"item": "BRAIN_CORAL_BLOCK","count": 2}]},
+    {"seconds": 12,"in": [{"item": "BUBBLE_CORAL_BLOCK"}],"out": [{"item": "BUBBLE_CORAL_BLOCK","count": 2}]},
+    {"seconds": 12,"in": [{"item": "FIRE_CORAL_BLOCK"}],"out": [{"item": "FIRE_CORAL_BLOCK","count": 2}]},
+    {"seconds": 12,"in": [{"item": "HORN_CORAL_BLOCK"}],"out": [{"item": "HORN_CORAL_BLOCK","count": 2}]},
+    {"seconds": 9,"in": [{"item": "DEAD_TUBE_CORAL"}],"out": [{"item": "TUBE_CORAL","count": 1}]},
+    {"seconds": 9,"in": [{"item": "DEAD_BRAIN_CORAL"}],"out": [{"item": "BRAIN_CORAL","count": 1}]},
+    {"seconds": 9,"in": [{"item": "DEAD_BUBBLE_CORAL"}],"out": [{"item": "BUBBLE_CORAL","count": 1}]},
+    {"seconds": 9,"in": [{"item": "DEAD_FIRE_CORAL"}],"out": [{"item": "FIRE_CORAL","count": 1}]},
+    {"seconds": 9,"in": [{"item": "DEAD_HORN_CORAL"}],"out": [{"item": "HORN_CORAL","count": 1}]},
+    {"seconds": 12,"in": [{"item": "TUBE_CORAL"}],"out": [{"item": "TUBE_CORAL","count": 2}]},
+    {"seconds": 12,"in": [{"item": "BRAIN_CORAL"}],"out": [{"item": "BRAIN_CORAL","count": 2}]},
+    {"seconds": 12,"in": [{"item": "BUBBLE_CORAL"}],"out": [{"item": "BUBBLE_CORAL","count": 2}]},
+    {"seconds": 12,"in": [{"item": "FIRE_CORAL"}],"out": [{"item": "FIRE_CORAL","count": 2}]},
+    {"seconds": 12,"in": [{"item": "HORN_CORAL"}],"out": [{"item": "HORN_CORAL","count": 2}]},
+    {"seconds": 9,"in": [{"item": "DEAD_TUBE_CORAL_FAN"}],"out": [{"item": "TUBE_CORAL_FAN","count": 1}]},
+    {"seconds": 9,"in": [{"item": "DEAD_BRAIN_CORAL_FAN"}],"out": [{"item": "BRAIN_CORAL_FAN","count": 1}]},
+    {"seconds": 9,"in": [{"item": "DEAD_BUBBLE_CORAL_FAN"}],"out": [{"item": "BUBBLE_CORAL_FAN","count": 1}]},
+    {"seconds": 9,"in": [{"item": "DEAD_FIRE_CORAL_FAN"}],"out": [{"item": "FIRE_CORAL_FAN","count": 1}]},
+    {"seconds": 9,"in": [{"item": "DEAD_HORN_CORAL_FAN"}],"out": [{"item": "HORN_CORAL_FAN","count": 1}]},
+    {"seconds": 12,"in": [{"item": "TUBE_CORAL_FAN"}],"out": [{"item": "TUBE_CORAL_FAN","count": 2}]},
+    {"seconds": 12,"in": [{"item": "BRAIN_CORAL_FAN"}],"out": [{"item": "BRAIN_CORAL_FAN","count": 2}]},
+    {"seconds": 12,"in": [{"item": "BUBBLE_CORAL_FAN"}],"out": [{"item": "BUBBLE_CORAL_FAN","count": 2}]},
+    {"seconds": 12,"in": [{"item": "FIRE_CORAL_FAN"}],"out": [{"item": "FIRE_CORAL_FAN","count": 2}]},
+    {"seconds": 12,"in": [{"item": "HORN_CORAL_FAN"}],"out": [{"item": "HORN_CORAL_FAN","count": 2}]}
+   ],
+   "DYNATECH_GROWTH_CHAMBER_NETHER": [
+    {"seconds": 12,"in": [{"item": "NETHER_WART"}],"out": [{"item": "NETHER_WART","count": 4}]},
+    {"seconds": 9,"in": [{"item": "WEEPING_VINES"}],"out": [{"item": "WEEPING_VINES","count": 4}]},
+    {"seconds": 9,"in": [{"item": "TWISTING_VINES"}],"out": [{"item": "TWISTING_VINES","count": 4}]},
+    {"seconds": 9,"in": [{"item": "CRIMSON_ROOTS"}],"out": [{"item": "CRIMSON_ROOTS","count": 4}]},
+    {"seconds": 9,"in": [{"item": "WARPED_ROOTS"}],"out": [{"item": "WARPED_ROOTS","count": 4}]},
+    {"seconds": 9,"in": [{"item": "NETHER_SPROUTS"}],"out": [{"item": "NETHER_SPROUTS","count": 4}]},
+    {"seconds": 30,"in": [{"item": "CRIMSON_FUNGUS"}],"out": [{"item": "CRIMSON_FUNGUS","count": 2},{"item": "CRIMSON_STEM","count": 6}]},
+    {"seconds": 30,"in": [{"item": "WARPED_FUNGUS"}],"out": [{"item": "WARPED_FUNGUS","count": 2},{"item": "WARPED_STEM","count": 6}]}
+   ],
+   "DYNATECH_GROWTH_CHAMBER_END": [
+    {"seconds": 9,"in": [{"item": "CHORUS_FLOWER"}],"out": [{"item": "CHORUS_FLOWER","count": 2},{"item": "CHORUS_FRUIT","count": 8}]}
+   ],
+   "DYNATECH_GROWTH_CHAMBER_MK2": [
+    {"seconds": 9,"in": [{"item": "COCOA_BEANS"}],"out": [{"item": "COCOA_BEANS","count": 9}]},
+    {"seconds": 15,"in": [{"item": "MELON_SEEDS"}],"out": [{"item": "MELON","count": 3},{"item": "MELON_SEEDS","count": 3}]},
+    {"seconds": 15,"in": [{"item": "PUMPKIN_SEEDS"}],"out": [{"item": "PUMPKIN","count": 3},{"item": "PUMPKIN_SEEDS","count": 3}]},
+    {"seconds": 15,"in": [{"item": "BEETROOT_SEEDS"}],"out": [{"item": "BEETROOT","count": 9},{"item": "BEETROOT_SEEDS","count": 6}]},
+    {"seconds": 12,"in": [{"item": "WHEAT_SEEDS"}],"out": [{"item": "WHEAT","count": 9},{"item": "WHEAT_SEEDS","count": 6}]},
+    {"seconds": 9,"in": [{"item": "APPLE"}],"out": [{"item": "APPLE","count": 9}]},
+    {"seconds": 9,"in": [{"item": "BROWN_MUSHROOM"}],"out": [{"item": "BROWN_MUSHROOM","count": 9}]},
+    {"seconds": 9,"in": [{"item": "RED_MUSHROOM"}],"out": [{"item": "RED_MUSHROOM","count": 9}]},
+    {"seconds": 9,"in": [{"item": "DEAD_BUSH"}],"out": [{"item": "DEAD_BUSH","count": 9},{"item": "STICK","count": 6}]},
+    {"seconds": 9,"in": [{"item": "SHORT_GRASS"}],"out": [{"item": "SHORT_GRASS","count": 9}]},
+    {"seconds": 12,"in": [{"item": "TALL_GRASS"}],"out": [{"item": "TALL_GRASS","count": 9}]},
+    {"seconds": 9,"in": [{"item": "FERN"}],"out": [{"item": "FERN","count": 9}]},
+    {"seconds": 12,"in": [{"item": "LARGE_FERN"}],"out": [{"item": "LARGE_FERN","count": 9}]},
+    {"seconds": 9,"in": [{"item": "VINE"}],"out": [{"item": "VINE","count": 9}]},
+    {"seconds": 9,"in": [{"item": "DANDELION"}],"out": [{"item": "DANDELION","count": 9}]},
+    {"seconds": 9,"in": [{"item": "POPPY"}],"out": [{"item": "POPPY","count": 3}]},
+    {"seconds": 9,"in": [{"item": "BLUE_ORCHID"}],"out": [{"item": "BLUE_ORCHID","count": 9}]},
+    {"seconds": 9,"in": [{"item": "ALLIUM"}],"out": [{"item": "ALLIUM","count": 9}]},
+    {"seconds": 9,"in": [{"item": "AZURE_BLUET"}],"out": [{"item": "AZURE_BLUET","count": 9}]},
+    {"seconds": 9,"in": [{"item": "RED_TULIP"}],"out": [{"item": "RED_TULIP","count": 9}]},
+    {"seconds": 9,"in": [{"item": "ORANGE_TULIP"}],"out": [{"item": "ORANGE_TULIP","count": 9}]},
+    {"seconds": 9,"in": [{"item": "WHITE_TULIP"}],"out": [{"item": "WHITE_TULIP","count": 9}]},
+    {"seconds": 9,"in": [{"item": "PINK_TULIP"}],"out": [{"item": "PINK_TULIP","count": 9}]},
+    {"seconds": 9,"in": [{"item": "OXEYE_DAISY"}],"out": [{"item": "OXEYE_DAISY","count": 9}]},
+    {"seconds": 9,"in": [{"item": "CORNFLOWER"}],"out": [{"item": "CORNFLOWER","count": 9}]},
+    {"seconds": 9,"in": [{"item": "LILY_OF_THE_VALLEY"}],"out": [{"item": "LILY_OF_THE_VALLEY","count": 9}]},
+    {"seconds": 12,"in": [{"item": "WITHER_ROSE"}],"out": [{"item": "WITHER_ROSE","count": 6}]},
+    {"seconds": 12,"in": [{"item": "SUNFLOWER"}],"out": [{"item": "SUNFLOWER","count": 6}]},
+    {"seconds": 12,"in": [{"item": "LILAC"}],"out": [{"item": "LILAC","count": 6}]},
+    {"seconds": 12,"in": [{"item": "ROSE_BUSH"}],"out": [{"item": "ROSE_BUSH","count": 6}]},
+    {"seconds": 12,"in": [{"item": "PEONY"}],"out": [{"item": "PEONY","count": 6}]},
+    {"seconds": 12,"in": [{"item": "CARROT"}],"out": [{"item": "CARROT","count": 9}]},
+    {"seconds": 12,"in": [{"item": "POTATO"}],"out": [{"item": "POTATO","count": 9}]},
+    {"seconds": 12,"in": [{"item": "SWEET_BERRIES"}],"out": [{"item": "SWEET_BERRIES","count": 9}]},
+    {"seconds": 12,"in": [{"item": "SUGAR_CANE"}],"out": [{"item": "SUGAR_CANE","count": 9}]},
+    {"seconds": 12,"in": [{"item": "BAMBOO"}],"out": [{"item": "BAMBOO","count": 9}]},
+    {"seconds": 12,"in": [{"item": "CACTUS"}],"out": [{"item": "CACTUS","count": 9}]},
+    {"seconds": 30,"in": [{"item": "OAK_SAPLING"}],"out": [{"item": "OAK_SAPLING","count": 9},{"item": "OAK_LOG","count": 18},{"item": "APPLE","count": 6},{"item": "OAK_LEAVES","count": 9},{"item": "STICK","count": 6}]},
+    {"seconds": 30,"in": [{"item": "BIRCH_SAPLING"}],"out": [{"item": "BIRCH_SAPLING","count": 9},{"item": "BIRCH_LOG","count": 18},{"item": "APPLE","count": 6},{"item": "BIRCH_LEAVES","count": 9},{"item": "STICK","count": 6}]},
+    {"seconds": 30,"in": [{"item": "SPRUCE_SAPLING"}],"out": [{"item": "SPRUCE_SAPLING","count": 9},{"item": "SPRUCE_LOG","count": 18},{"item": "APPLE","count": 6},{"item": "SPRUCE_LEAVES","count": 9},{"item": "STICK","count": 6}]},
+    {"seconds": 30,"in": [{"item": "DARK_OAK_SAPLING"}],"out": [{"item": "DARK_OAK_SAPLING","count": 9},{"item": "DARK_OAK_LOG","count": 18},{"item": "APPLE","count": 6},{"item": "DARK_OAK_LEAVES","count": 9},{"item": "STICK","count": 6}]},
+    {"seconds": 30,"in": [{"item": "JUNGLE_SAPLING"}],"out": [{"item": "JUNGLE_SAPLING","count": 9},{"item": "JUNGLE_LOG","count": 18},{"item": "APPLE","count": 6},{"item": "JUNGLE_LEAVES","count": 9},{"item": "STICK","count": 6}]},
+    {"seconds": 30,"in": [{"item": "ACACIA_SAPLING"}],"out": [{"item": "ACACIA_SAPLING","count": 9},{"item": "ACACIA_LOG","count": 18},{"item": "APPLE","count": 6},{"item": "ACACIA_LEAVES","count": 9},{"item": "STICK","count": 6}]},
+    {"seconds": 30,"in": [{"item": "MANGROVE_PROPAGULE"}],"out": [{"item": "MANGROVE_PROPAGULE","count": 9},{"item": "MANGROVE_LOG","count": 18},{"item": "MANGROVE_LEAVES","count": 9}]},
+    {"seconds": 30,"in": [{"item": "CHERRY_SAPLING"}],"out": [{"item": "CHERRY_SAPLING","count": 9},{"item": "CHERRY_LOG","count": 18},{"item": "CHERRY_LEAVES","count": 9}]}
+   ],
+   "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN": [
+    {"seconds": 9,"in": [{"item": "LILY_PAD"}],"out": [{"item": "LILY_PAD","count": 9}]},
+    {"seconds": 9,"in": [{"item": "SEA_PICKLE"}],"out": [{"item": "SEA_PICKLE","count": 9}]},
+    {"seconds": 12,"in": [{"item": "SEAGRASS"}],"out": [{"item": "SEAGRASS","count": 12}]},
+    {"seconds": 9,"in": [{"item": "KELP"}],"out": [{"item": "KELP","count": 9}]},
+    {"seconds": 9,"in": [{"item": "DEAD_TUBE_CORAL_BLOCK"}],"out": [{"item": "TUBE_CORAL_BLOCK","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DEAD_BRAIN_CORAL_BLOCK"}],"out": [{"item": "BRAIN_CORAL_BLOCK","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DEAD_BUBBLE_CORAL_BLOCK"}],"out": [{"item": "BUBBLE_CORAL_BLOCK","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DEAD_FIRE_CORAL_BLOCK"}],"out": [{"item": "FIRE_CORAL_BLOCK","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DEAD_HORN_CORAL_BLOCK"}],"out": [{"item": "HORN_CORAL_BLOCK","count": 3}]},
+    {"seconds": 12,"in": [{"item": "TUBE_CORAL_BLOCK"}],"out": [{"item": "TUBE_CORAL_BLOCK","count": 6}]},
+    {"seconds": 12,"in": [{"item": "BRAIN_CORAL_BLOCK"}],"out": [{"item": "BRAIN_CORAL_BLOCK","count": 6}]},
+    {"seconds": 12,"in": [{"item": "BUBBLE_CORAL_BLOCK"}],"out": [{"item": "BUBBLE_CORAL_BLOCK","count": 6}]},
+    {"seconds": 12,"in": [{"item": "FIRE_CORAL_BLOCK"}],"out": [{"item": "FIRE_CORAL_BLOCK","count": 6}]},
+    {"seconds": 12,"in": [{"item": "HORN_CORAL_BLOCK"}],"out": [{"item": "HORN_CORAL_BLOCK","count": 6}]},
+    {"seconds": 9,"in": [{"item": "DEAD_TUBE_CORAL"}],"out": [{"item": "TUBE_CORAL","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DEAD_BRAIN_CORAL"}],"out": [{"item": "BRAIN_CORAL","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DEAD_BUBBLE_CORAL"}],"out": [{"item": "BUBBLE_CORAL","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DEAD_FIRE_CORAL"}],"out": [{"item": "FIRE_CORAL","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DEAD_HORN_CORAL"}],"out": [{"item": "HORN_CORAL","count": 3}]},
+    {"seconds": 12,"in": [{"item": "TUBE_CORAL"}],"out": [{"item": "TUBE_CORAL","count": 6}]},
+    {"seconds": 12,"in": [{"item": "BRAIN_CORAL"}],"out": [{"item": "BRAIN_CORAL","count": 6}]},
+    {"seconds": 12,"in": [{"item": "BUBBLE_CORAL"}],"out": [{"item": "BUBBLE_CORAL","count": 6}]},
+    {"seconds": 12,"in": [{"item": "FIRE_CORAL"}],"out": [{"item": "FIRE_CORAL","count": 6}]},
+    {"seconds": 12,"in": [{"item": "HORN_CORAL"}],"out": [{"item": "HORN_CORAL","count": 6}]},
+    {"seconds": 9,"in": [{"item": "DEAD_TUBE_CORAL_FAN"}],"out": [{"item": "TUBE_CORAL_FAN","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DEAD_BRAIN_CORAL_FAN"}],"out": [{"item": "BRAIN_CORAL_FAN","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DEAD_BUBBLE_CORAL_FAN"}],"out": [{"item": "BUBBLE_CORAL_FAN","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DEAD_FIRE_CORAL_FAN"}],"out": [{"item": "FIRE_CORAL_FAN","count": 3}]},
+    {"seconds": 9,"in": [{"item": "DEAD_HORN_CORAL_FAN"}],"out": [{"item": "HORN_CORAL_FAN","count": 3}]},
+    {"seconds": 12,"in": [{"item": "TUBE_CORAL_FAN"}],"out": [{"item": "TUBE_CORAL_FAN","count": 6}]},
+    {"seconds": 12,"in": [{"item": "BRAIN_CORAL_FAN"}],"out": [{"item": "BRAIN_CORAL_FAN","count": 6}]},
+    {"seconds": 12,"in": [{"item": "BUBBLE_CORAL_FAN"}],"out": [{"item": "BUBBLE_CORAL_FAN","count": 6}]},
+    {"seconds": 12,"in": [{"item": "FIRE_CORAL_FAN"}],"out": [{"item": "FIRE_CORAL_FAN","count": 6}]},
+    {"seconds": 12,"in": [{"item": "HORN_CORAL_FAN"}],"out": [{"item": "HORN_CORAL_FAN","count": 6}]}
+   ],
+   "DYNATECH_GROWTH_CHAMBER_MK2_NETHER": [
+    {"seconds": 12,"in": [{"item": "NETHER_WART"}],"out": [{"item": "NETHER_WART","count": 12}]},
+    {"seconds": 9,"in": [{"item": "WEEPING_VINES"}],"out": [{"item": "WEEPING_VINES","count": 12}]},
+    {"seconds": 9,"in": [{"item": "TWISTING_VINES"}],"out": [{"item": "TWISTING_VINES","count": 12}]},
+    {"seconds": 9,"in": [{"item": "CRIMSON_ROOTS"}],"out": [{"item": "CRIMSON_ROOTS","count": 12}]},
+    {"seconds": 9,"in": [{"item": "WARPED_ROOTS"}],"out": [{"item": "WARPED_ROOTS","count": 12}]},
+    {"seconds": 9,"in": [{"item": "NETHER_SPROUTS"}],"out": [{"item": "NETHER_SPROUTS","count": 12}]},
+    {"seconds": 30,"in": [{"item": "CRIMSON_FUNGUS"}],"out": [{"item": "CRIMSON_FUNGUS","count": 6},{"item": "CRIMSON_STEM","count": 18},{"item": "SHROOMLIGHT","count": 6},{"item": "NETHER_WART_BLOCK","count": 12}]},
+    {"seconds": 30,"in": [{"item": "WARPED_FUNGUS"}],"out": [{"item": "WARPED_FUNGUS","count": 6},{"item": "WARPED_STEM","count": 18},{"item": "SHROOMLIGHT","count": 6},{"item": "WARPED_WART_BLOCK","count": 12}]}
+   ],
+   "DYNATECH_GROWTH_CHAMBER_MK2_END": [
+    {"seconds": 9,"in": [{"item": "CHORUS_FLOWER"}],"out": [{"item": "CHORUS_FLOWER","count": 6},{"item": "CHORUS_FRUIT","count": 24}]}
+   ],
    "SeedPlucker": [
     {
      "seconds": 10,

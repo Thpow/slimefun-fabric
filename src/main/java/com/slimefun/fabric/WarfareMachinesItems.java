@@ -1,6 +1,7 @@
 package com.slimefun.fabric;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -8,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -18,19 +20,23 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -38,6 +44,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
@@ -45,8 +52,12 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 
@@ -130,18 +141,48 @@ public final class WarfareMachinesItems {
     private WarfareMachinesItems() {}
 
     static void register() {
+        Map<UUID, BlockPos> stoneBreaks = new HashMap<>();
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
+            if (!level.isClientSide() && state.is(Blocks.STONE) && SlimefunBlocks.idAt(level, pos) == null) {
+                stoneBreaks.put(player.getUUID(), pos.immutable());
+            } else {
+                stoneBreaks.remove(player.getUUID());
+            }
+            return true;
+        });
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            if (level instanceof ServerLevel serverLevel && pos.equals(stoneBreaks.remove(player.getUUID()))) {
+                dropBorax(serverLevel, pos, state, level.getRandom().nextDouble());
+            }
+        });
         UseItemCallback.EVENT.register(WarfareMachinesItems::onUseItem);
         UseBlockCallback.EVENT.register(WarfareMachinesItems::onUseBlock);
         UseEntityCallback.EVENT.register(WarfareMachinesItems::onUseEntity);
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(WarfareMachinesItems::onAllowDamage);
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
+            if (!blocked && entity instanceof Enderman enderman
+                    && source.getDirectEntity() instanceof ServerPlayer player) {
+                enderman.setTarget(player);
+                enderman.setPersistentAngerTarget(EntityReference.of(player));
+                enderman.startPersistentAngerTimer();
+            }
+        });
         ServerMessageEvents.ALLOW_CHAT_MESSAGE.register(
                 (message, sender, params) -> onChatMessage(sender, message.signedBody().content()));
         ServerTickEvents.END_SERVER_TICK.register(WarfareMachinesItems::onServerTick);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             UUID id = handler.getPlayer().getUUID();
+            stoneBreaks.remove(id);
             MINI_JETS_FLYING.remove(id);
             WAS_SPRINTING.remove(id);
         });
+    }
+
+    static void dropBorax(ServerLevel level, BlockPos pos, BlockState state, double roll) {
+        if (roll < 0.02 && state.is(Blocks.STONE) && SlimefunBlocks.idAt(level, pos) == null
+                && !SlimefunItems.disabledFor(level.getServer(), "BORAX")) {
+            Block.popResource(level, pos, SlimefunItems.stack("BORAX"));
+        }
     }
 
     // ---------------- Radio (Radio.java + ChatListener.java) ----------------
@@ -244,15 +285,18 @@ public final class WarfareMachinesItems {
                 ItemStack item = inv.getItem(i);
                 if ("RADIO".equals(SlimefunItems.idOf(item))) {
                     String decrypted = decrypt(encrypted, getRadioKey(item));
-                    Component formatted = Component.literal("[Radio Message] ")
-                            .withStyle(ChatFormatting.BLUE)
-                            .append(Component.literal("<" + senderName + "> " + decrypted)
-                                    .withStyle(ChatFormatting.WHITE));
-                    recipient.sendSystemMessage(formatted);
+                    recipient.sendSystemMessage(radioMessage(senderName, decrypted));
                 }
             }
         }
         return false;
+    }
+
+    static Component radioMessage(String sender, String message) {
+        return Component.literal("[Radio Message] ").withStyle(ChatFormatting.BLUE)
+                .append(Component.literal("<" + sender + "> " + message).withStyle(ChatFormatting.WHITE))
+                .withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(
+                        Component.literal("This message was sent using a Radio"))));
     }
 
     // ---------------- Block & entity use ----------------
@@ -273,6 +317,16 @@ public final class WarfareMachinesItems {
         }
         if ("DUMMY".equals(mainId)) {
             spawnDummy(sp, serverLevel, hit.getBlockPos().relative(hit.getDirection()), main);
+            return InteractionResult.SUCCESS;
+        }
+        if ("LANTHANUM_INGOT".equals(mainId)
+                && player.mayBuild()
+                && !SlimefunItems.disabledFor(serverLevel.getServer(), mainId)
+                && Researches.isUnlocked(player, mainId)) {
+            BlockPos adjacent = hit.getBlockPos().relative(hit.getDirection());
+            if (serverLevel.isEmptyBlock(adjacent)) {
+                serverLevel.setBlockAndUpdate(adjacent, BaseFireBlock.getState(serverLevel, adjacent));
+            }
             return InteractionResult.SUCCESS;
         }
         // Install the 3 extra modules via offhand suit + mainhand module, matching PowerSuitMechanics.
@@ -456,16 +510,6 @@ public final class WarfareMachinesItems {
     // ---------------- Damage events (Nanofiber Cushion, Dummy, Energy Blade) ----------------
 
     static boolean onAllowDamage(LivingEntity entity, DamageSource source, float amount) {
-        // Dummy: cancel damage and show dealt half-hearts on action bar.
-        if (entity.entityTags().contains(DUMMY_TAG)) {
-            if (source.getEntity() instanceof ServerPlayer attacker) {
-                attacker.sendOverlayMessage(Component.literal(
-                        "You have dealt " + Math.round(amount) + " half-hearts of damage")
-                        .withStyle(ChatFormatting.RED));
-            }
-            return false;
-        }
-
         // Nanofiber Cushion: cancel fall damage for 5 J.
         if (entity instanceof ServerPlayer victim && source.is(DamageTypes.FALL)) {
             ItemStack boots = victim.getItemBySlot(EquipmentSlot.FEET);
@@ -479,11 +523,16 @@ public final class WarfareMachinesItems {
             }
         }
 
-        // Energy Blade: require and drain 5 J on melee hit.
-        if (source.getEntity() instanceof ServerPlayer attacker
-                && source.getDirectEntity() == attacker) {
+        if (entity instanceof ServerPlayer player && PowerSuitMechanics.wearsFullSuit(player)
+                && (source.is(DamageTypes.FLY_INTO_WALL)
+                || source.getDirectEntity() instanceof net.minecraft.world.entity.animal.bee.Bee)) {
+            return false;
+        }
+
+        if (source.getEntity() instanceof ServerPlayer attacker) {
             ItemStack held = attacker.getMainHandItem();
-            if ("ENERGY_BLADE".equals(SlimefunItems.idOf(held))) {
+            // Energy Blade: require and drain 5 J on melee hit.
+            if (source.getDirectEntity() == attacker && "ENERGY_BLADE".equals(SlimefunItems.idOf(held))) {
                 float charge = energyBladeCharge(held);
                 if (charge < ENERGY_BLADE_COST) {
                     entity.setRemainingFireTicks(0);
@@ -491,8 +540,32 @@ public final class WarfareMachinesItems {
                 }
                 setEnergyBladeCharge(held, charge - ENERGY_BLADE_COST);
             }
+            if (entity.entityTags().contains(DUMMY_TAG) && entity.level() instanceof ServerLevel level) {
+                attacker.sendOverlayMessage(Component.literal(
+                        "You have dealt " + Math.round(dummyDamage(level, entity, source, amount))
+                                + " half-hearts of damage").withStyle(ChatFormatting.RED));
+                return false;
+            }
         }
         return true;
+    }
+
+    static float dummyDamage(ServerLevel level, LivingEntity entity, DamageSource source, float damage) {
+        if (!source.is(DamageTypeTags.BYPASSES_ARMOR)) {
+            damage = CombatRules.getDamageAfterAbsorb(entity, damage, source,
+                    entity.getArmorValue(), (float) entity.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
+        }
+        if (!source.is(DamageTypeTags.BYPASSES_EFFECTS)) {
+            MobEffectInstance resistance = entity.getEffect(MobEffects.RESISTANCE);
+            if (resistance != null && !source.is(DamageTypeTags.BYPASSES_RESISTANCE)) {
+                damage *= Math.max(0, 1 - 0.2f * (resistance.getAmplifier() + 1));
+            }
+            if (!source.is(DamageTypeTags.BYPASSES_ENCHANTMENTS)) {
+                damage = CombatRules.getDamageAfterMagicAbsorb(
+                        damage, EnchantmentHelper.getDamageProtection(level, entity, source));
+            }
+        }
+        return Math.max(0, damage - entity.getAbsorptionAmount());
     }
 
     // ---------------- Module Manipulator GUI (ModuleManipulator.java) ----------------
