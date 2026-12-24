@@ -31,6 +31,7 @@ public final class CultivationTrades {
             return;
         }
         var server = level.getServer();
+        offers.removeIf(offer -> isDisabledResult(server, offer.getResult()));
         var random = merchant.getRandom();
         if (merchant instanceof WanderingTrader) {
             String document = CultivationBreedingDocuments.ID;
@@ -49,6 +50,11 @@ public final class CultivationTrades {
                 appendRandom(offers, server, random, Pools.BYPRODUCTS, Items.EMERALD, 1, 4, 3);
             }
         }
+    }
+
+    public static boolean isDisabledResult(MinecraftServer server, ItemStack stack) {
+        String id = SlimefunItems.idOf(stack);
+        return id != null && id.startsWith("CLT_") && SlimefunItems.disabledFor(server, id);
     }
 
     private static void appendRandom(MerchantOffers offers, MinecraftServer server, RandomSource random,

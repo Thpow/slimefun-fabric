@@ -8041,6 +8041,37 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
+    public void cultivationMerchantsRemoveBannedOffersAndBlockOpenMenuSales(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = survivalPlayerInLevel(helper);
+        var trader = helper.spawn(EntityTypes.WANDERING_TRADER, new BlockPos(1, 1, 1));
+        trader.setTradingPlayer(player);
+        var offers = trader.getOffers();
+        var document = cultivationOffers(offers).getFirst();
+        String id = SlimefunItems.idOf(document.getResult());
+        var menu = new net.minecraft.world.inventory.MerchantMenu(1, player.getInventory(), trader);
+        menu.setSelectionHint(offers.indexOf(document));
+        menu.getSlot(0).set(new ItemStack(Items.EMERALD, 64));
+        helper.assertTrue(ItemStack.isSameItemSameComponents(menu.getSlot(2).getItem(), document.getResult()),
+                "The open menu must have a generated document ready to trade");
+        var storage = SlimefunStorage.get(level.getServer());
+        try {
+            storage.setBanned(id, true);
+            menu.clicked(2, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+            menu.clicked(2, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+            helper.assertTrue(menu.getSlot(2).getItem().isEmpty() && menu.getCarried().isEmpty()
+                            && menu.getSlot(0).getItem().getCount() == 64 && document.getUses() == 0,
+                    "A ban must prevent taking the cached output or consuming its payment");
+            helper.assertTrue(cultivationOffers(trader.getOffers()).size() == 1
+                            && !trader.getOffers().contains(document),
+                    "The banned offer must be removed without being regenerated or removing the other offer");
+        } finally {
+            storage.setBanned(id, false);
+        }
+        helper.succeed();
+    }
+
     private static List<MerchantOffer> cultivationOffers(MerchantOffers offers) {
         return offers.stream().filter(offer -> {
             String id = SlimefunItems.idOf(offer.getResult());
