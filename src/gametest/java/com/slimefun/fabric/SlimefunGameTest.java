@@ -3511,6 +3511,102 @@ public final class SlimefunGameTest {
         return slot < out.size() ? FluffyMachinesSpecialMachines.decodeStack(out.getCompoundOrEmpty(slot)) : ItemStack.EMPTY;
     }
 
+    /** Barrel parity: right-click inserts the held stack, empty hand withdraws. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesBarrel(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "SMALL_FLUFFY_BARREL");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND, 10));
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        var state = storage.machineState(com.slimefun.fabric.electric.Electric.posKey(dim, pos));
+        helper.assertTrue(state.getIntOr("stored", 0) == 10 && player.getMainHandItem().isEmpty(),
+                "barrel should insert the held stack, stored=" + state.getIntOr("stored", 0));
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(state.getIntOr("stored", -1) == 0
+                        && player.getInventory().countItem(Items.DIAMOND) == 10,
+                "empty-hand click should withdraw the stored items");
+        storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+        helper.succeed();
+    }
+
+    /** Crank generator parity: clicking the lever winds the core by 16 J and the
+     *  buffer drains into the regulated capacitor network on machine ticks. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesCrankGenerator(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos core = helper.absolutePos(new BlockPos(2, 2, 2));
+        storage.putBlock(dim, core.getX(), core.getY(), core.getZ(), "GENERATOR_CORE");
+        storage.putBlock(dim, core.east().getX(), core.east().getY(), core.east().getZ(), "MEDIUM_CAPACITOR");
+        storage.putBlock(dim, core.east(2).getX(), core.east(2).getY(), core.east(2).getZ(), "ENERGY_REGULATOR");
+        level.setBlockAndUpdate(core.above(), Blocks.LEVER.defaultBlockState());
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(core.above()), net.minecraft.core.Direction.UP,
+                core.above(), false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        String coreKey = com.slimefun.fabric.electric.Electric.posKey(dim, core);
+        helper.assertTrue(storage.charge(coreKey) == 16,
+                "crank click should wind the core by 16 J, got " + storage.charge(coreKey));
+        String capKey = com.slimefun.fabric.electric.Electric.posKey(dim, core.east());
+        helper.runAtTickTime(15, () -> {
+            helper.assertTrue(storage.charge(capKey) == 16 && storage.charge(coreKey) == 0,
+                    "the wound buffer should drain into the capacitor, cap=" + storage.charge(capKey));
+            storage.removeBlock(dim, core.getX(), core.getY(), core.getZ());
+            storage.removeBlock(dim, core.east().getX(), core.east().getY(), core.east().getZ());
+            storage.removeBlock(dim, core.east(2).getX(), core.east(2).getY(), core.east(2).getZ());
+            storage.clearCharge(coreKey);
+            storage.clearCharge(capKey);
+            helper.succeed();
+        });
+    }
+
+    /** Watering can parity: refilling on water restores the visible use count
+     *  and each crop click consumes one use. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesWateringCan(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        ItemStack can = SlimefunItems.stack("WATERING_CAN");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, can);
+        BlockPos water = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(water), net.minecraft.core.Direction.UP, water, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        java.util.function.IntSupplier uses = () -> {
+            var data = can.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            return data != null ? data.copyTag().getIntOr("watering_uses", 0) : 0;
+        };
+        helper.assertTrue(uses.getAsInt() == 10,
+                "clicking water should refill the can to 10 uses, got " + uses.getAsInt());
+
+        BlockPos crop = helper.absolutePos(new BlockPos(4, 2, 2));
+        level.setBlockAndUpdate(crop.below(), Blocks.FARMLAND.defaultBlockState());
+        level.setBlockAndUpdate(crop, Blocks.WHEAT.defaultBlockState());
+        var cropHit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(crop), net.minecraft.core.Direction.UP, crop, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, cropHit);
+        helper.assertTrue(uses.getAsInt() == 9,
+                "watering a crop should consume one use, got " + uses.getAsInt());
+        helper.succeed();
+    }
+
     /** Ender chest nodes: the insertion node moves one stack per Slimefun tick
      *  from the container behind it into the owner's ender chest, and the
      *  extraction node moves the other way. */
