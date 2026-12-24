@@ -7739,6 +7739,36 @@ public final class SlimefunGameTest {
 
 
     @GameTest(maxTicks = 60)
+    public void supremeTechGeneratorRetainsOverflowUntilSpaceIsAvailable(GameTestHelper helper) {
+        var rig = new SupremeRig(helper);
+        String id = SupremeMobTechCards.TECH_GENERATOR;
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        var state = rig.storage.machineState(rig.key);
+        SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_CARD_COAL"));
+        SupremeMobTechCards.input(state, 4, SlimefunItems.stack("SUPREME_CLONING_ZOMBIE_IV", 16));
+        var out = new net.minecraft.nbt.ListTag();
+        for (int slot = 0; slot < 10; slot++) {
+            com.slimefun.fabric.electric.Electric.writeSlot(out, slot, new ItemStack(Items.STONE, 64));
+        }
+        state.put("out", out);
+        java.util.function.BooleanSupplier tick = () ->
+                com.slimefun.fabric.electric.Electric.tickMachine(rig.storage, rig.level, rig.key, id, cfg);
+        helper.assertFalse(tick.getAsBoolean(), "card setup must not charge");
+        state.putInt("supreme_card_progress", 1);
+        helper.assertTrue(tick.getAsBoolean() && !tick.getAsBoolean(), "progress charges once and blocked output does not");
+        helper.assertTrue(SupremeMobTechCards.output(state, 9).is(Items.STONE), "blocked output must not overwrite items");
+        SupremeMobTechCards.input(state, 4, ItemStack.EMPTY);
+        for (int slot = 7; slot < 10; slot++) {
+            com.slimefun.fabric.electric.Electric.writeSlot(out, slot, ItemStack.EMPTY);
+            helper.assertFalse(tick.getAsBoolean(), "draining a completed batch must not charge");
+            ItemStack product = SupremeMobTechCards.output(state, slot);
+            helper.assertTrue(product.is(Items.COAL) && product.getCount() == 64, "each free slot gets one pending stack");
+        }
+        helper.assertFalse(state.contains("supreme_card_output"), "batch must finish exactly once");
+        rig.finish(helper);
+    }
+
+    @GameTest(maxTicks = 60)
     public void supremeForgeIngotCompressesDusts(GameTestHelper helper) throws ReflectiveOperationException {
         // upstream ForgeIngot: 32x LEAD_DUST -> 32x LEAD_INGOT, 15s base
         warfareProcess(helper, "SUPREME_FORGE_INGOT_I", 18, "LEAD_INGOT", 32,
