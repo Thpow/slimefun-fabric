@@ -8096,7 +8096,8 @@ public final class SlimefunGameTest {
         GameType.ADVENTURE.updatePlayerAbilities(player.getAbilities());
         helper.assertTrue(!UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, hit)
                         .consumesAction() && stack.getCount() == 1
-                        && level.getEntities(null, new net.minecraft.world.phys.AABB(pos), FoxyGhostBlocks::isGhost).isEmpty(),
+                        && level.getEntitiesOfClass(net.minecraft.world.entity.item.FallingBlockEntity.class,
+                                new net.minecraft.world.phys.AABB(pos), FoxyGhostBlocks::isGhost).isEmpty(),
                 "Adventure players without a matching can-place-on predicate must not spawn a ghost");
         GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
         var used = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, hit);
