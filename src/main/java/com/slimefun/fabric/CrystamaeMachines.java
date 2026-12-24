@@ -1353,8 +1353,8 @@ public final class CrystamaeMachines implements ModInitializer {
             }
         }
         BlockPos altar = BROKEN_ALTARS.remove(player.getUUID());
-        if (altar != null && altar.equals(pos)) {
-            killAltar(level, st, dimKey(level) + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
+        if (altar != null && altar.equals(pos) && level instanceof ServerLevel server) {
+            killAltar(server, st, pos);
         }
         Integer gilderFill = BROKEN_GILDERS.remove(player.getUUID());
         if (gilderFill != null && gilderFill > 0) {
@@ -1429,7 +1429,8 @@ public final class CrystamaeMachines implements ModInitializer {
         return 2;
     }
 
-    private static void killAltar(Level level, SlimefunStorage st, String blockKey) {
+    private static void killAltar(ServerLevel level, SlimefunStorage st, BlockPos altarPos) {
+        String blockKey = posKey(dimKey(level), altarPos);
         migrateLegacyAltar(st, blockKey);
         String altarKey = ALTAR_PREFIX + blockKey;
         CompoundTag altarState = st.machineState(altarKey);
@@ -1445,6 +1446,13 @@ public final class CrystamaeMachines implements ModInitializer {
                 }
             }
             index.remove(key);
+        }
+        CompoundTag machine = st.machineStateOrNull(MACHINE_PREFIX + blockKey);
+        if (machine != null) {
+            ItemStack input = Electric.decodeStack(machine.getCompoundOrEmpty("input"));
+            if (!input.isEmpty()) {
+                spawnMachineDrop(level, Vec3.atCenterOf(altarPos), input);
+            }
         }
         st.clearMachineState(altarKey);
         st.clearMachineState(MACHINE_PREFIX + blockKey);
@@ -1599,6 +1607,12 @@ public final class CrystamaeMachines implements ModInitializer {
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
+    }
+
+    private static void spawnMachineDrop(ServerLevel level, Vec3 pos, ItemStack stack) {
+        ItemEntity item = new ItemEntity(level, pos.x, pos.y, pos.z, stack);
+        item.setDefaultPickUpDelay();
+        level.addFreshEntity(item);
     }
 
     private static void tell(Player player, String message) {

@@ -10349,6 +10349,35 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void crystamaeBreakingAltarReturnsQueuedItem(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        BlockPos altar = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(altar, Blocks.STONE_SLAB.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, altar, "CRY_REALISATION_ALTAR_1", player.getUUID());
+        ItemStack stone = new ItemStack(Items.STONE);
+        CrystamaeMachines.makeStoried(stone, level);
+        while (CrystamaeMachines.addNextStory(stone, level)) {
+        }
+        int stories = CrystamaeMachines.visibleStoryCount(stone);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stone);
+        var hit = new BlockHitResult(Vec3.atCenterOf(altar), Direction.UP, altar, false);
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(result.consumesAction() && player.getMainHandItem().isEmpty(),
+                "the storied item should be queued in the altar");
+        helper.assertTrue(player.gameMode.destroyBlock(altar), "breaking the occupied altar should succeed");
+        var queued = level.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(1),
+                item -> item.getItem().is(Items.STONE) && CrystamaeMachines.isFullyStoried(item.getItem()));
+        helper.assertTrue(queued.size() == 1 && queued.getFirst().getItem().getCount() == 1
+                        && CrystamaeMachines.visibleStoryCount(queued.getFirst().getItem()) == stories,
+                "the queued item should drop once with its stories intact");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 30)
     public void crystamaeNetherDrainingPreservesDroppedStackCount(GameTestHelper helper) {
         var level = helper.getLevel();
