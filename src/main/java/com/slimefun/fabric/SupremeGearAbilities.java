@@ -101,7 +101,7 @@ public final class SupremeGearAbilities implements ModInitializer {
      *  durability mutation of unbreakable items and its vanilla armor-style
      *  unbreaking chance (60% + 40% / (level + 1) per point). */
     private static void damageArmorLikeUpstream(ServerPlayer player, ItemStack armor) {
-        if (armor.isEmpty()) {
+        if (armor.isEmpty() || armor.getMaxDamage() <= 0) {
             return;
         }
         int remove = 1;

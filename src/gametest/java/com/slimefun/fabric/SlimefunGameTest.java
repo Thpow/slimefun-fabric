@@ -9713,6 +9713,8 @@ public final class SlimefunGameTest {
         Researches.unlockAll(player);
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,
                 SlimefunItems.stack("SUPREME_BOOTS_THORNIUM"));
+        var head = net.minecraft.world.entity.EquipmentSlot.HEAD;
+        player.setItemSlot(head, new ItemStack(Items.CARVED_PUMPKIN));
         var bee = helper.spawnWithNoFreeWill(
                 net.minecraft.world.entity.EntityTypes.BEE, new BlockPos(2, 2, 2));
         float before = player.getHealth();
@@ -9721,6 +9723,8 @@ public final class SlimefunGameTest {
         helper.assertTrue(player.getHealth() >= before,
                 "one supreme armor piece should cancel bee damage: before=" + before
                         + " after=" + player.getHealth());
+        helper.assertTrue(player.getItemBySlot(head).is(Items.CARVED_PUMPKIN),
+                "bee protection must not damage a non-damageable helmet");
         helper.succeed();
     }
 
