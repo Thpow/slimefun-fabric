@@ -21620,6 +21620,2162 @@
      "sf": "SUPREME_SYNTHETIC_RUBY"
     }
    ]
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_OAK_LOG",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "OAK_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "OAK_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "OAK_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 64
+    },
+    {
+     "item": "OAK_LOG",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_SPRUCE_LOG",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SPRUCE_LOG",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 64
+    },
+    {
+     "item": "SPRUCE_LOG",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_BIRCH_LOG",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BIRCH_LOG",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 64
+    },
+    {
+     "item": "BIRCH_LOG",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_JUNGLE_LOG",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "JUNGLE_LOG",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 64
+    },
+    {
+     "item": "JUNGLE_LOG",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_ACACIA_LOG",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ACACIA_LOG",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LEAVES",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 64
+    },
+    {
+     "item": "ACACIA_LOG",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_PORKCHOP",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PORKCHOP",
+     "count": 64
+    },
+    {
+     "item": "PORKCHOP",
+     "count": 64
+    },
+    {
+     "item": "PORKCHOP",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "PORKCHOP",
+     "count": 64
+    },
+    {
+     "item": "PORKCHOP",
+     "count": 64
+    },
+    {
+     "item": "PORKCHOP",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_BEEF",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BEEF",
+     "count": 64
+    },
+    {
+     "item": "BEEF",
+     "count": 64
+    },
+    {
+     "item": "BEEF",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BEEF",
+     "count": 64
+    },
+    {
+     "item": "BEEF",
+     "count": 64
+    },
+    {
+     "item": "BEEF",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_MUTTON",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "MUTTON",
+     "count": 64
+    },
+    {
+     "item": "MUTTON",
+     "count": 64
+    },
+    {
+     "item": "MUTTON",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "MUTTON",
+     "count": 64
+    },
+    {
+     "item": "MUTTON",
+     "count": 64
+    },
+    {
+     "item": "MUTTON",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_CHICKEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CHICKEN",
+     "count": 64
+    },
+    {
+     "item": "CHICKEN",
+     "count": 64
+    },
+    {
+     "item": "CHICKEN",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "CHICKEN",
+     "count": 64
+    },
+    {
+     "item": "CHICKEN",
+     "count": 64
+    },
+    {
+     "item": "CHICKEN",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_SALMON",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SALMON",
+     "count": 64
+    },
+    {
+     "item": "SALMON",
+     "count": 64
+    },
+    {
+     "item": "SALMON",
+     "count": 64
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 64
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 64
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 64
+    },
+    {
+     "item": "SALMON",
+     "count": 64
+    },
+    {
+     "item": "SALMON",
+     "count": 64
+    },
+    {
+     "item": "SALMON",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_COD",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COD",
+     "count": 64
+    },
+    {
+     "item": "COD",
+     "count": 64
+    },
+    {
+     "item": "COD",
+     "count": 64
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 64
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 64
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 64
+    },
+    {
+     "item": "COD",
+     "count": 64
+    },
+    {
+     "item": "COD",
+     "count": 64
+    },
+    {
+     "item": "COD",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_STRING",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "STRING",
+     "count": 64
+    },
+    {
+     "item": "STRING",
+     "count": 64
+    },
+    {
+     "item": "STRING",
+     "count": 64
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 64
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 64
+    },
+    {
+     "item": "ROTTEN_FLESH",
+     "count": 64
+    },
+    {
+     "item": "STRING",
+     "count": 64
+    },
+    {
+     "item": "STRING",
+     "count": 64
+    },
+    {
+     "item": "STRING",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_SPIDER_EYE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SPIDER_EYE",
+     "count": 64
+    },
+    {
+     "item": "SPIDER_EYE",
+     "count": 64
+    },
+    {
+     "item": "SPIDER_EYE",
+     "count": 64
+    },
+    {
+     "item": "BONE",
+     "count": 64
+    },
+    {
+     "item": "BONE",
+     "count": 64
+    },
+    {
+     "item": "BONE",
+     "count": 64
+    },
+    {
+     "item": "SPIDER_EYE",
+     "count": 64
+    },
+    {
+     "item": "SPIDER_EYE",
+     "count": 64
+    },
+    {
+     "item": "SPIDER_EYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_TEAR",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GHAST_TEAR",
+     "count": 64
+    },
+    {
+     "item": "GHAST_TEAR",
+     "count": 64
+    },
+    {
+     "item": "GHAST_TEAR",
+     "count": 64
+    },
+    {
+     "item": "SLIME_BALL",
+     "count": 64
+    },
+    {
+     "item": "SLIME_BALL",
+     "count": 64
+    },
+    {
+     "item": "SLIME_BALL",
+     "count": 64
+    },
+    {
+     "item": "GHAST_TEAR",
+     "count": 64
+    },
+    {
+     "item": "GHAST_TEAR",
+     "count": 64
+    },
+    {
+     "item": "GHAST_TEAR",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_STONE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_GRANITE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    },
+    {
+     "item": "GRANITE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_DIORITE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    },
+    {
+     "item": "DIORITE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_ANDESITE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    },
+    {
+     "item": "ANDESITE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_GRAVEL",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    },
+    {
+     "item": "GRAVEL",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_SAND",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_ENDSTONE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    },
+    {
+     "item": "END_STONE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_CLAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    },
+    {
+     "item": "CLAY",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_SNOW",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "SNOW_BLOCK",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_POTATO",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "POTATO",
+     "count": 64
+    },
+    {
+     "item": "POTATO",
+     "count": 64
+    },
+    {
+     "item": "POTATO",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_APPLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "APPLE",
+     "count": 64
+    },
+    {
+     "item": "APPLE",
+     "count": 64
+    },
+    {
+     "item": "APPLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_BEETROOT",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "BEETROOT",
+     "count": 64
+    },
+    {
+     "item": "BEETROOT",
+     "count": 64
+    },
+    {
+     "item": "BEETROOT",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_WHEAT",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "WHEAT",
+     "count": 64
+    },
+    {
+     "item": "WHEAT",
+     "count": 64
+    },
+    {
+     "item": "WHEAT",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_SUGAR_CANE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "SUGAR_CANE",
+     "count": 64
+    },
+    {
+     "item": "SUGAR_CANE",
+     "count": 64
+    },
+    {
+     "item": "SUGAR_CANE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_MELON",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "MELON",
+     "count": 64
+    },
+    {
+     "item": "MELON",
+     "count": 64
+    },
+    {
+     "item": "MELON",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_CARROT",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "CARROT",
+     "count": 64
+    },
+    {
+     "item": "CARROT",
+     "count": 64
+    },
+    {
+     "item": "CARROT",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_PUMPKIN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "PUMPKIN",
+     "count": 64
+    },
+    {
+     "item": "PUMPKIN",
+     "count": 64
+    },
+    {
+     "item": "PUMPKIN",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    },
+    {
+     "item": "HONEY_BOTTLE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_COAL",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    },
+    {
+     "item": "COAL",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_IRON",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    },
+    {
+     "item": "IRON_INGOT",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_GOLD",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    },
+    {
+     "item": "GOLD_INGOT",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_REDSTONE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_LAPIS",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    },
+    {
+     "item": "LAPIS_LAZULI",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_DIAMOND",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    },
+    {
+     "item": "DIAMOND",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_EMERALD",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    },
+    {
+     "item": "EMERALD",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_QUARTZ",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_NETHERITE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_INGOT",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_RED",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "RED_DYE",
+     "count": 64
+    },
+    {
+     "item": "RED_DYE",
+     "count": 64
+    },
+    {
+     "item": "RED_DYE",
+     "count": 64
+    },
+    {
+     "item": "BROWN_DYE",
+     "count": 64
+    },
+    {
+     "item": "BROWN_DYE",
+     "count": 64
+    },
+    {
+     "item": "BROWN_DYE",
+     "count": 64
+    },
+    {
+     "item": "RED_DYE",
+     "count": 64
+    },
+    {
+     "item": "RED_DYE",
+     "count": 64
+    },
+    {
+     "item": "RED_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_YELLOW",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "YELLOW_DYE",
+     "count": 64
+    },
+    {
+     "item": "YELLOW_DYE",
+     "count": 64
+    },
+    {
+     "item": "YELLOW_DYE",
+     "count": 64
+    },
+    {
+     "item": "ORANGE_DYE",
+     "count": 64
+    },
+    {
+     "item": "ORANGE_DYE",
+     "count": 64
+    },
+    {
+     "item": "ORANGE_DYE",
+     "count": 64
+    },
+    {
+     "item": "YELLOW_DYE",
+     "count": 64
+    },
+    {
+     "item": "YELLOW_DYE",
+     "count": 64
+    },
+    {
+     "item": "YELLOW_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_PURPLE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    },
+    {
+     "item": "PURPLE_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_BLUE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIGHT_BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIGHT_BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIGHT_BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLUE_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLUE_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_BLACK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    },
+    {
+     "item": "BLACK_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_GREEN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GREEN_DYE",
+     "count": 64
+    },
+    {
+     "item": "GREEN_DYE",
+     "count": 64
+    },
+    {
+     "item": "GREEN_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIME_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIME_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIME_DYE",
+     "count": 64
+    },
+    {
+     "item": "GREEN_DYE",
+     "count": 64
+    },
+    {
+     "item": "GREEN_DYE",
+     "count": 64
+    },
+    {
+     "item": "GREEN_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_PINK",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PINK_DYE",
+     "count": 64
+    },
+    {
+     "item": "PINK_DYE",
+     "count": 64
+    },
+    {
+     "item": "PINK_DYE",
+     "count": 64
+    },
+    {
+     "item": "MAGENTA_DYE",
+     "count": 64
+    },
+    {
+     "item": "MAGENTA_DYE",
+     "count": 64
+    },
+    {
+     "item": "MAGENTA_DYE",
+     "count": 64
+    },
+    {
+     "item": "PINK_DYE",
+     "count": 64
+    },
+    {
+     "item": "PINK_DYE",
+     "count": 64
+    },
+    {
+     "item": "PINK_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_GRAY",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIGHT_GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIGHT_GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "LIGHT_GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "GRAY_DYE",
+     "count": 64
+    },
+    {
+     "item": "GRAY_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_CORE_FABRICATOR",
+   "out": "SUPREME_CORE_CYAN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "CYAN_DYE",
+     "count": 64
+    },
+    {
+     "item": "CYAN_DYE",
+     "count": 64
+    },
+    {
+     "item": "CYAN_DYE",
+     "count": 64
+    },
+    {
+     "item": "WHITE_DYE",
+     "count": 64
+    },
+    {
+     "item": "WHITE_DYE",
+     "count": 64
+    },
+    {
+     "item": "WHITE_DYE",
+     "count": 64
+    },
+    {
+     "item": "CYAN_DYE",
+     "count": 64
+    },
+    {
+     "item": "CYAN_DYE",
+     "count": 64
+    },
+    {
+     "item": "CYAN_DYE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_resource"
   }
  ],
  "researches": [
@@ -32576,6 +34732,22 @@
      ]
     }
    ]
+  }
+ },
+ "machines": {
+  "MultiBlockCoreFabricator": {
+   "grid": [
+    "SHROOMLIGHT",
+    "ORANGE_STAINED_GLASS",
+    "SHROOMLIGHT",
+    "IRON_BARS",
+    "IRON_TRAPDOOR",
+    "IRON_BARS",
+    "GOLD_BLOCK",
+    "DISPENSER",
+    "GOLD_BLOCK"
+   ],
+   "trigger": "SELF"
   }
  }
 }

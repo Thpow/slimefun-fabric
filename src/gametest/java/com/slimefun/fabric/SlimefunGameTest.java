@@ -9024,4 +9024,55 @@ public final class SlimefunGameTest {
                 "the middle blackstone should be consumed");
         helper.succeed();
     }
+
+    /**
+     * Supreme core fabricator: upstream consumes the full 64-per-slot recipe
+     * amounts — 576 cobblestone become one stone core, nothing left behind.
+     */
+    @GameTest(maxTicks = 40)
+    public void zzzzCoreFabricatorConsumesFullStacks(GameTestHelper helper) {
+        // wall: shroomlight/glass/shroomlight, bars/trapdoor/bars, gold/dispenser/gold
+        helper.setBlock(new BlockPos(0, 4, 1), Blocks.SHROOMLIGHT);
+        helper.setBlock(new BlockPos(1, 4, 1), Blocks.STAINED_GLASS.orange());
+        helper.setBlock(new BlockPos(2, 4, 1), Blocks.SHROOMLIGHT);
+        helper.setBlock(new BlockPos(0, 3, 1), Blocks.IRON_BARS);
+        helper.setBlock(new BlockPos(1, 3, 1), Blocks.IRON_TRAPDOOR);
+        helper.setBlock(new BlockPos(2, 3, 1), Blocks.IRON_BARS);
+        helper.setBlock(new BlockPos(0, 2, 1), Blocks.GOLD_BLOCK);
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.DISPENSER);
+        helper.setBlock(new BlockPos(2, 2, 1), Blocks.GOLD_BLOCK);
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(new BlockPos(1, 2, 1), DispenserBlockEntity.class);
+        for (int i = 0; i < 9; i++) {
+            dispenser.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        }
+
+        BlockPos absTrapdoor = helper.absolutePos(new BlockPos(1, 3, 1));
+        Machines.MachineDef fab = Machines.get("MultiBlockCoreFabricator");
+        helper.assertTrue(fab != null, "MultiBlockCoreFabricator machine should be registered");
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), fab.center(absTrapdoor), fab),
+                "the wall should be a core fabricator");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(fab, player, helper.getLevel(), absTrapdoor);
+
+        int cobbleLeft = 0;
+        int cores = 0;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            ItemStack s = dispenser.getItem(i);
+            if (s.is(Items.COBBLESTONE)) {
+                cobbleLeft += s.getCount();
+            }
+            if ("SUPREME_CORE_STONE".equals(SlimefunItems.idOf(s))) {
+                cores += s.getCount();
+            }
+        }
+        helper.assertTrue(cores == 1, "exactly one stone core should be crafted, got " + cores);
+        helper.assertTrue(cobbleLeft == 0,
+                "all 576 cobblestone should be consumed upstream-exact, " + cobbleLeft + " left");
+        helper.succeed();
+    }
 }

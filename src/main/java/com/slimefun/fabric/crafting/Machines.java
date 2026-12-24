@@ -97,7 +97,8 @@ public final class Machines {
             Map.entry("WitherGolem", new String[] {"SPECIAL", "WITHER_GOLEM"}),
             Map.entry("RefinedSmeltery", new String[] {"GRID", "REFINEDSMELTERY"}),
             Map.entry("ManualMill", new String[] {"GRID", "MANUALMILL"}),
-            Map.entry("MetalForge", new String[] {"GRID", "METALFORGE"}));
+            Map.entry("MetalForge", new String[] {"GRID", "METALFORGE"}),
+            Map.entry("MultiBlockCoreFabricator", new String[] {"GRID", "SUPREME_CORE_FABRICATOR"}));
 
     private static final Direction[] AXES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     private static final Direction[] AXES_SYMMETRIC = {Direction.NORTH, Direction.EAST};
@@ -319,17 +320,22 @@ public final class Machines {
         // upstream MultiBlockMachine.craft: fit is decided against the VIRTUAL
         // post-consumption inventory — a completely full dispenser still crafts
         // because every occupied slot is about to lose one item.
-        net.minecraft.world.Container out = findOutputInventoryAfterConsumption(level, dispenser, output);
+        net.minecraft.world.Container out = findOutputInventoryAfterConsumption(
+                level, dispenser, output, recipe.grid());
         if (out == null) {
             player.sendSystemMessage(Component.literal("The machine inventory is full."));
             return InteractionResult.FAIL;
         }
 
-        // Slimefun consumes exactly one item from each non-empty slot.
+        // upstream MultiBlockMachine consumes the full recipe amount per slot
+        // (InvUtils.removeItem(inv, removing.getAmount())) — stacked recipes like
+        // supreme fabricator cores (64 per slot) must pay their full cost.
+        com.slimefun.fabric.crafting.Ingredient[] recipeGrid = recipe.grid();
         for (int i = 0; i < dispenser.getContainerSize(); i++) {
             ItemStack slot = dispenser.getItem(i);
             if (!slot.isEmpty()) {
-                slot.shrink(1);
+                int amount = recipeGrid[i] != null ? recipeGrid[i].count() : 1;
+                slot.shrink(Math.min(amount, slot.getCount()));
             }
         }
         Machines.insertInto(out, output);
@@ -632,6 +638,12 @@ public final class Machines {
      *  1-per-slot craft consumption first (upstream createVirtualInventory). */
     public static net.minecraft.world.Container findOutputInventoryAfterConsumption(
             Level level, DispenserBlockEntity dispenser, ItemStack output) {
+        return findOutputInventoryAfterConsumption(level, dispenser, output, null);
+    }
+
+    public static net.minecraft.world.Container findOutputInventoryAfterConsumption(
+            Level level, DispenserBlockEntity dispenser, ItemStack output,
+            com.slimefun.fabric.crafting.Ingredient[] perSlotConsumption) {
         for (Direction face : OUTPUT_FACES) {
             BlockPos pos = dispenser.getBlockPos().relative(face);
             if (!"OUTPUT_CHEST".equals(com.slimefun.fabric.SlimefunBlocks.idAt(level, pos))) {
@@ -645,7 +657,11 @@ public final class Machines {
         // virtual post-consumption fit on the dispenser itself
         for (int i = 0; i < dispenser.getContainerSize(); i++) {
             ItemStack slot = dispenser.getItem(i);
-            int afterCount = slot.isEmpty() ? 0 : slot.getCount() - 1;
+            int consumed = 1;
+            if (perSlotConsumption != null && perSlotConsumption[i] != null) {
+                consumed = perSlotConsumption[i].count();
+            }
+            int afterCount = slot.isEmpty() ? 0 : slot.getCount() - consumed;
             if (afterCount <= 0) {
                 return dispenser; // slot becomes empty — output fits
             }
