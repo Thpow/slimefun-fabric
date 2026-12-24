@@ -5709,6 +5709,25 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void supremeElectricCrafterSplitsBatchesAcrossOutputStacks(GameTestHelper helper) {
+        var rig = new SupremeRig(helper);
+        String id = "SUPREME_ELECTRIC_CRAFTER_III";
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        var state = rig.storage.machineState(rig.key);
+        for (int slot = 2; slot < 8; slot++) rig.inv.setItem(slot, new ItemStack(Items.GLASS_BOTTLE, 63));
+        rig.inv.setItem(0, new ItemStack(Items.GLASS, 3));
+        for (int i = 0; i < 3; i++) {
+            helper.assertTrue(com.slimefun.fabric.electric.Electric.tickMachine(
+                    rig.storage, rig.level, rig.key, id, cfg), "crafter should process its glass batch");
+        }
+        int bottles = 0;
+        for (int slot = 2; slot < 8; slot++) bottles += rig.inv.getItem(slot).getCount();
+        helper.assertTrue(bottles == 6 * 63 + 3 && rig.inv.getItem(0).isEmpty()
+                && state.getIntOr("active", -1) == -1, "three bottles must fit across three partial output stacks");
+        rig.finish(helper);
+    }
+
+    @GameTest(maxTicks = 40)
     public void supremeCoreFabricators(GameTestHelper helper) {
         var rig = new SupremeRig(helper);
         var player = helper.makeMockServerPlayerInLevel();
