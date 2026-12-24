@@ -7,13 +7,13 @@
 cd "$(dirname "$0")"
 
 resolve_jdk25() {
-    if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ]; then
+    if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ] && [ -x "$JAVA_HOME/bin/javac" ]; then
         if "$JAVA_HOME/bin/java" -version 2>&1 | grep -qE '"25(\.|")'; then
             return 0
         fi
     fi
     for candidate in /usr/lib/jvm/java-25-openjdk-amd64 /usr/lib/jvm/java-25-* "$HOME"/tools/jdk-25*; do
-        if [ -x "$candidate/bin/java" ]; then
+        if [ -x "$candidate/bin/java" ] && [ -x "$candidate/bin/javac" ]; then
             export JAVA_HOME="$candidate"
             return 0
         fi
