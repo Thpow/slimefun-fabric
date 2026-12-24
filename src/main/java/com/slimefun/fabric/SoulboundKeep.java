@@ -33,6 +33,17 @@ public final class SoulboundKeep {
             "SOULBOUND_BOOTS",
             "SOULBOUND_ELYTRA",
             "SOULBOUND_BACKPACK",
+            "INFINITY_CROWN",
+            "INFINITY_CHESTPLATE",
+            "INFINITY_LEGGINGS",
+            "INFINITY_BOOTS",
+            "INFINITY_MATRIX",
+            "INFINITY_SHIELD",
+            "INFINITY_BLADE",
+            "INFINITY_PICKAXE",
+            "INFINITY_AXE",
+            "INFINITY_SHOVEL",
+            "INFINITY_BOW",
             "ESSENCE_OF_AFTERLIFE");
 
     private static final Map<UUID, List<ItemStack>> PENDING = new HashMap<>();
