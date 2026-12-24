@@ -21,6 +21,12 @@ const stack = (item, slot) => item && ({
 });
 const logical = slot => slot >= 36 ? slot - 36 : slot;
 const physical = slot => slot < 9 ? slot + 36 : slot;
+const vanillaTitles = new Map([
+  ['container.dispenser', 'Dispenser'], ['container.chest', 'Chest'],
+  ['container.chestDouble', 'Large Chest'], ['container.furnace', 'Furnace'],
+  ['container.dropper', 'Dropper'], ['container.hopper', 'Item Hopper'],
+  ['container.barrel', 'Barrel'], ['container.crafting', 'Crafting'],
+]);
 
 export class PaperDriver {
   chatQueue = [];
@@ -82,11 +88,13 @@ export class PaperDriver {
   }
   async getWindow() {
     const window = this.bot.currentWindow;
-    return window ? {
-      title: plain(window.title?.json ?? window.title),
+    if (!window) return null;
+    const title = plain(window.title?.json ?? window.title);
+    return {
+      title: vanillaTitles.get(title) ?? title,
       size: window.inventoryStart,
       slots: window.slots.slice(0, window.inventoryStart).map(stack).filter(Boolean),
-    } : null;
+    };
   }
   async drainChat() { return this.chatQueue.splice(0); }
   async waitTicks(ticks) { await delay(ticks * 50); }
