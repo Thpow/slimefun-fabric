@@ -6848,6 +6848,11 @@ public final class SlimefunGameTest {
                 "upstream charges every eligible item after the initial buffer check");
         helper.assertTrue(storage.charge(controller) == 32 && storage.charge(sprinkler) == 32,
                 "idle ticker preconditions must charge exactly once");
+        DynaTechMechanics.tickMachines(server);
+        helper.assertTrue(player.getAbilities().mayfly, "uncharged bubble must retain flight in range");
+        player.setPos(center.getX() + 17, center.getY() + 2, center.getZ());
+        DynaTechMechanics.tickMachines(server);
+        helper.assertFalse(player.getAbilities().mayfly, "uncharged bubble must revoke flight out of range");
 
         var potion = new ItemStack(Items.POTION);
         potion.set(DataComponents.POTION_CONTENTS, new net.minecraft.world.item.alchemy.PotionContents(Potions.SWIFTNESS));

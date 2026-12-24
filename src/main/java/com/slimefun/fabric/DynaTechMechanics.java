@@ -879,11 +879,12 @@ public final class DynaTechMechanics implements ModInitializer {
     /** Upstream AntigravityBubble.tick: 16-box creative flight while powered. */
     private static void tickBubble(MinecraftServer server, SlimefunStorage storage, String key,
             ServerLevel level, BlockPos pos, CompoundTag state) {
-        if (!takeTickerCharge(storage, key, state, Electric.machine(ANTIGRAVITY_BUBBLE).energy())) return;
+        boolean powered = takeTickerCharge(storage, key, state, Electric.machine(ANTIGRAVITY_BUBBLE).energy());
+        if (!powered && !BUBBLES.containsKey(key)) return;
         Set<UUID> granted = BUBBLES.computeIfAbsent(key, k -> new HashSet<>());
         List<Player> nearby = level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(16));
         for (Player entity : nearby) {
-            if (!(entity instanceof ServerPlayer p) || p.isCreative() || p.isSpectator()
+            if (!powered || !(entity instanceof ServerPlayer p) || p.isCreative() || p.isSpectator()
                     || p.getAbilities().mayfly) {
                 continue;
             }
