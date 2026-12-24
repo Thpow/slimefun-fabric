@@ -23,6 +23,7 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gamerules.GameRules;
 
@@ -37,10 +38,21 @@ public final class TranscendenceMechanics implements ModInitializer {
     private static final int EFFECT_DURATION = Integer.MAX_VALUE;
     private static final int DEATH_REFUND_PER_DAXI = 8;
     private static final int REFRESH_INTERVAL = 15 * 20;
+    private static final int REFRESH_THRESHOLD = 60 * 20;
 
     private record Daxi(Holder<MobEffect> effect, int amplifier) {
         void apply(ServerPlayer player) {
-            player.addEffect(new MobEffectInstance(effect, EFFECT_DURATION, amplifier));
+            boolean absorption = effect.equals(MobEffects.ABSORPTION);
+            MobEffectInstance current = player.getEffect(effect);
+            if (!absorption && current != null && current.getAmplifier() == amplifier
+                    && current.getDuration() > REFRESH_THRESHOLD) {
+                return;
+            }
+            MobEffectInstance replacement = new MobEffectInstance(effect, EFFECT_DURATION, amplifier);
+            player.forceAddEffect(replacement, null);
+            if (absorption && player.getEffect(effect) == replacement) {
+                replacement.onEffectStarted(player);
+            }
         }
     }
 

@@ -5908,6 +5908,39 @@ public final class SlimefunGameTest {
         });
     }
 
+    @GameTest(maxTicks = 100)
+    public void daxiRegenerationCorrectsHigherAmplifierAndKeepsHealing(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        Vec3 pos = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        player.teleportTo(pos.x, pos.y, pos.z);
+        player.setHealth(10);
+        player.getFoodData().setFoodLevel(1);
+
+        useDaxi(player, SlimefunItems.stack("DAXI_REGENERATION"));
+        player.forceAddEffect(new MobEffectInstance(MobEffects.REGENERATION, Integer.MAX_VALUE, 2), null);
+        player.setItemSlot(EquipmentSlot.LEGS, SlimefunItems.stack("SUPREME_LEGGINGS_MAGIC"));
+        helper.onEachTick(player::doTick);
+        helper.runAfterDelay(4, () -> {
+            var effect = player.getEffect(MobEffects.REGENERATION);
+            helper.assertTrue(effect != null && effect.getAmplifier() == 1,
+                    "Daxi refresh must correct an existing higher amplifier");
+            int duration = effect.getDuration();
+            helper.runAfterDelay(80, () -> {
+                var current = player.getEffect(MobEffects.REGENERATION);
+                helper.assertTrue(current != null && current.getDuration() <= duration - 70,
+                        "weaker Supreme leggings must not restart the Daxi countdown: " + duration + " -> "
+                                + (current == null ? "missing" : current.getDuration()));
+                helper.assertTrue(player.hasEffect(MobEffects.HASTE) && player.getHealth() > 10,
+                        "the leggings must apply effects while Daxi Regeneration still heals");
+                helper.getLevel().getServer().getPlayerList().remove(player);
+                helper.succeed();
+            });
+        });
+    }
+
     private static int daxiRefundDrops(GameTestHelper helper, AABB area) {
         return helper.getLevel().getEntitiesOfClass(ItemEntity.class, area,
                 entity -> "STABLEBLOCK".equals(SlimefunItems.idOf(entity.getItem())))
