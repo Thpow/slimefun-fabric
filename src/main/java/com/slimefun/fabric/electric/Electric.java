@@ -231,6 +231,11 @@ public final class Electric {
             SlimefunRecipes.singleRecipesMutable("MAKESHIFT_SMELTERY")
                     .add(new SlimefunRecipes.SingleRecipe("MAKESHIFT_SMELTERY", r.in().get(0), r.out().get(0)));
         }
+
+        // Supreme electric fabricators: recipes ship in the extraction data keyed
+        // by class (54 core / 17 magical / 84 gear). The enabler is the 3x3-input
+        // menu layout — the default 2-slot input caps at 128 items, below the
+        // 192/full-stack compression counts these machines consume.
     }
 
     private static List<Ingredient> ingredients(com.google.gson.JsonArray arr) {
@@ -813,7 +818,7 @@ public final class Electric {
     public static final java.util.Map<String, Long> TICK_TIMINGS =
             new java.util.concurrent.ConcurrentHashMap<>();
 
-    private static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
+    public static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
             MachineCfg cfg) {
         CompoundTag state = storage.machineState(pos);
         if (com.slimefun.fabric.ChemReactions.isMachine(id)) {

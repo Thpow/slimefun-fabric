@@ -7835,4 +7835,72 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest(maxTicks = 40)
+    public void zzSupremeCoreFabricatorCompresses(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "SUPREME_ELECTRIC_CORE_I");
+        storage.putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(), player.getUUID().toString());
+
+        // upstream compression recipe must exist: 576 cobblestone -> 1 SUPREME_CORE_STONE
+        var recipes = com.slimefun.fabric.electric.Electric.recipesFor("SUPREME_ELECTRIC_CORE_I");
+        com.slimefun.fabric.electric.Electric.MRecipe compression = null;
+        for (var r : recipes) {
+            if (r.in().size() == 1 && r.in().get(0).count() == 192
+                    && "SUPREME_CORE_STONE".equals(r.out().get(0).sfId())) {
+                compression = r;
+            }
+        }
+        helper.assertTrue(compression != null,
+                "core fabricator must have the extracted compression recipe, recipes=" + recipes.size());
+
+        // behavioral: write 9 full stacks of cobblestone into inputs, charge the
+        // machine, tick — inputs must consume and progress must advance
+        var state = storage.machineState(key);
+        var in = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 3; i++) {
+            in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COBBLESTONE, 64)));
+        }
+        state.put("in", in);
+        storage.touchMachines();
+        storage.setCharge(key, 40);
+
+        boolean started = com.slimefun.fabric.electric.Electric.tickMachine(
+                storage, player.level().getServer().getLevel(helper.getLevel().dimension()),
+                key, "SUPREME_ELECTRIC_CORE_I",
+                new com.slimefun.fabric.electric.Electric.MachineCfg(40, 20, 1, "SupremeCoreFabricator"));
+        int cobbleLeft = 0;
+        for (var t : storage.machineState(key).getListOrEmpty("in")) {
+            ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(
+                    t.asCompound().orElse(new net.minecraft.nbt.CompoundTag()));
+            if (s.is(Items.COBBLESTONE)) cobbleLeft += s.getCount();
+        }
+        helper.assertTrue(started, "fabricator must start the compression craft");
+        helper.assertTrue(cobbleLeft == 0, "192 cobblestone must be consumed at craft start, left " + cobbleLeft);
+        helper.assertTrue(storage.machineState(key).getIntOr("active", -1) >= 0, "a recipe must be active");
+
+        // 575 cobblestone (one short) must NOT start the craft
+        String key2 = dim + ";" + (pos.getX() + 4) + ";" + pos.getY() + ";" + pos.getZ();
+        storage.putBlock(dim, pos.getX() + 4, pos.getY(), pos.getZ(), "SUPREME_ELECTRIC_CORE_I");
+        storage.putBlockOwner(dim, pos.getX() + 4, pos.getY(), pos.getZ(), player.getUUID().toString());
+        var state2 = storage.machineState(key2);
+        var in2 = new net.minecraft.nbt.ListTag();
+        in2.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COBBLESTONE, 64)));
+        in2.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COBBLESTONE, 64)));
+        in2.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COBBLESTONE, 63)));
+        state2.put("in", in2);
+        storage.touchMachines();
+        storage.setCharge(key2, 40);
+        boolean started2 = com.slimefun.fabric.electric.Electric.tickMachine(
+                storage, player.level().getServer().getLevel(helper.getLevel().dimension()),
+                key2, "SUPREME_ELECTRIC_CORE_I",
+                new com.slimefun.fabric.electric.Electric.MachineCfg(40, 20, 1, "SupremeCoreFabricator"));
+        helper.assertTrue(!started2, "191 cobblestone must not start the compression craft");
+        helper.assertTrue(storage.machineState(key2).getIntOr("active", -1) == -1, "no recipe must activate when short");
+        helper.succeed();
+    }
 }

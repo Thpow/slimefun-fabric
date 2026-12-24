@@ -35,6 +35,9 @@ public final class MachineMenu extends AbstractContainerMenu {
             new int[] {19, 20}, new int[] {24, 25});
     private static final Layout RTG_LAYOUT = new Layout(
             new int[] {19, 20}, new int[] {15, 16, 17, 24, 25, 26, 33, 34, 35});
+    private static final Layout FABRICATOR_LAYOUT = new Layout(
+            new int[] {10, 11, 12, 19, 20, 21, 28, 29, 30},
+            new int[] {15, 16, 17, 24, 25, 26, 33, 34, 35});
     private static final int PROGRESS_SLOT = 22;
 
     private record Layout(int[] inputs, int[] outputs) {}
@@ -44,6 +47,8 @@ public final class MachineMenu extends AbstractContainerMenu {
         if ("CHEMICAL_COMBINER".equals(id)) return COMBINER_LAYOUT;
         if ("CYCLOTRON".equals(id)) return CYCLOTRON_LAYOUT;
         if ("RTG_1".equals(id) || "RTG_2".equals(id)) return RTG_LAYOUT;
+        if (id.startsWith("SUPREME_ELECTRIC_CORE") || id.startsWith("SUPREME_ELECTRIC_MAGICAL")
+                || id.startsWith("SUPREME_ELECTRIC_GEAR")) return FABRICATOR_LAYOUT;
         return DEFAULT_LAYOUT;
     }
     private static final int COOLANT_SLOT = 30;
