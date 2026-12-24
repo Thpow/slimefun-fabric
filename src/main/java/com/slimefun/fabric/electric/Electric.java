@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
@@ -1057,6 +1058,14 @@ public final class Electric {
         }
         if (isSupremeTech(cfg.cls())) {
             storage.touchMachines();
+            int legacyRecipe = state.getIntOr("active", -1);
+            if (legacyRecipe >= 0) {
+                refundSupremeTechInputs(storage, level, pos, id, legacyRecipe);
+                state.remove("active");
+                state.remove("progress");
+                state.remove("progress_max");
+                return false;
+            }
             return SupremeMobTechCards.tickTechMachine(id, state, powered);
         }
         if (com.slimefun.fabric.ChemReactions.isMachine(id)) {
@@ -1157,6 +1166,33 @@ public final class Electric {
 
         // Machines whose recipes aren't in tables.
         return MachineSpecials.tick(storage, level, pos, id, cfg, state);
+    }
+
+    private static void refundSupremeTechInputs(SlimefunStorage storage, ServerLevel level, String pos,
+            String id, int legacyRecipe) {
+        // The legacy jobs stored only the index into the original recipe order.
+        List<MRecipe> recipes = recipesFor(id);
+        if (legacyRecipe >= recipes.size()) {
+            SlimefunMod.LOGGER.warn("Cannot refund unknown legacy recipe {} for {} at {}", legacyRecipe, id, pos);
+            return;
+        }
+        MachineContainer container = new MachineContainer(storage, pos);
+        for (Ingredient ingredient : recipes.get(legacyRecipe).in()) {
+            ItemStack rest = ingredient.stack();
+            for (int slot : container.getSlotsForFace(Direction.UP)) {
+                if (rest.isEmpty()) break;
+                if (!container.canPlaceItemThroughFace(slot, rest, Direction.UP)) continue;
+                ItemStack current = container.getItem(slot);
+                if (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, rest)) continue;
+                int accepted = Math.min(rest.getCount(), rest.getMaxStackSize() - current.getCount());
+                if (accepted <= 0) continue;
+                container.setItem(slot, rest.copyWithCount(current.getCount() + accepted));
+                rest.shrink(accepted);
+            }
+            while (!rest.isEmpty()) {
+                Block.popResource(level, blockPos(pos), rest.split(rest.getMaxStackSize()));
+            }
+        }
     }
 
     public static boolean matchesMultiset(List<Ingredient> want, List<ItemStack> have) {

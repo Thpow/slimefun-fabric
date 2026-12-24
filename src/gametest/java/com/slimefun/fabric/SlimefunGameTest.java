@@ -6036,6 +6036,65 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void supremeTechRefundsLegacyJobsWithoutPower(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String regulator = placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String generator = placePhysical(helper, storage, dim, 2, 1, SupremeMobTechCards.TECH_GENERATOR);
+        String robotic = placePhysical(helper, storage, dim, 3, 1, SupremeMobTechCards.TECH_ROBOTIC_I);
+        var generatorInv = new MachineContainer(storage, generator);
+        var roboticInv = new MachineContainer(storage, robotic);
+        String card = "SUPREME_CARD_STONE";
+        String mobTech = "SUPREME_ACCELERATION_BEE_I";
+        String upgrade = "SUPREME_ACCELERATION_BEE_II";
+        generatorInv.setItem(1, SlimefunItems.stack(upgrade));
+        roboticInv.setItem(0, SlimefunItems.stack(upgrade, 64));
+        var generatorState = storage.machineState(generator);
+        var roboticState = storage.machineState(robotic);
+        generatorState.putInt("active", 23);
+        roboticState.putInt("active", 0);
+        for (var state : List.of(generatorState, roboticState)) {
+            state.putInt("progress", 12);
+            state.putInt("progress_max", 30);
+        }
+        var dropArea = new AABB(Electric.blockPos(robotic)).inflate(1.0);
+        try {
+            Electric.tick(level.getServer());
+            helper.assertTrue(card.equals(SlimefunItems.idOf(generatorInv.getItem(0)))
+                    && generatorInv.getItem(0).getCount() == 1
+                    && upgrade.equals(SlimefunItems.idOf(generatorInv.getItem(1))),
+                    "refund must restore the card without using the upgrade slots");
+            helper.assertTrue(upgrade.equals(SlimefunItems.idOf(roboticInv.getItem(0)))
+                    && roboticInv.getItem(0).getCount() == 64 && roboticInv.getItem(1).isEmpty(),
+                    "refund must not replace an occupied robotic input or fill the output");
+            for (var state : List.of(generatorState, roboticState)) {
+                helper.assertTrue(!state.contains("active") && !state.contains("progress")
+                        && !state.contains("progress_max"), "legacy recipe state should be cleared");
+            }
+            helper.assertTrue(!generatorState.contains("supreme_card_output")
+                    && storage.charge(generator) == 0 && storage.charge(robotic) == 0,
+                    "refund should not start a new job or draw power");
+            Electric.tick(level.getServer());
+            var drops = level.getEntities(net.minecraft.world.entity.EntityTypes.ITEM, dropArea,
+                    entity -> mobTech.equals(SlimefunItems.idOf(entity.getItem())));
+            helper.assertTrue(drops.size() == 1 && drops.getFirst().getItem().getCount() == 1
+                    && generatorInv.getItem(0).getCount() == 1, "legacy inputs should be refunded exactly once");
+        } finally {
+            level.getEntities(net.minecraft.world.entity.EntityTypes.ITEM, dropArea,
+                    entity -> mobTech.equals(SlimefunItems.idOf(entity.getItem())))
+                    .forEach(net.minecraft.world.entity.Entity::discard);
+            for (String placed : List.of(regulator, generator, robotic)) {
+                var pos = Electric.blockPos(placed);
+                storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+                storage.clearMachineState(placed);
+                storage.setCharge(placed, 0);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void supremeTechGeneratorUsesAdjustedNetworkCharge(GameTestHelper helper) {
         var level = helper.getLevel();
         var storage = SlimefunStorage.get(level.getServer());
