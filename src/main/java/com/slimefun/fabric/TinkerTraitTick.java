@@ -1,9 +1,7 @@
 package com.slimefun.fabric;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
@@ -27,6 +25,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RedstoneLampBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -42,7 +42,8 @@ public final class TinkerTraitTick {
     private static final Map<ServerLevel, Map<PoweredTarget, PendingPower>> POWERED = new WeakHashMap<>();
 
     private record PoweredTarget(BlockPos pos, UUID wearer) {}
-    private record PendingPower(Set<BlockPos> blocks, long expiresAt) {}
+    private record PendingPower(Map<BlockPos, PowerChange> blocks, long expiresAt) {}
+    private record PowerChange(BlockState original, BlockState powered) {}
 
     private TinkerTraitTick() {}
 
@@ -654,35 +655,34 @@ public final class TinkerTraitTick {
         if (!level.isLoaded(target) || !level.mayInteract(player, target)) {
             return;
         }
-        var pending = POWERED.computeIfAbsent(level, ignored -> new HashMap<>())
-                .computeIfAbsent(new PoweredTarget(target, player.getUUID()),
-                        ignored -> new PendingPower(new HashSet<>(), level.getGameTime() + 100));
-        setPower(level, target, true);
-        pending.blocks().add(target);
+        Map<BlockPos, PowerChange> changes = new HashMap<>();
+        setPower(level, target, changes);
         for (Direction direction : Direction.values()) {
             BlockPos pos = target.relative(direction);
             if (level.isLoaded(pos) && level.mayInteract(player, pos)) {
-                setPower(level, pos, true);
-                pending.blocks().add(pos);
+                setPower(level, pos, changes);
             }
+        }
+        if (!changes.isEmpty()) {
+            POWERED.computeIfAbsent(level, ignored -> new HashMap<>())
+                    .computeIfAbsent(new PoweredTarget(target, player.getUUID()),
+                            ignored -> new PendingPower(new HashMap<>(), level.getGameTime() + 100))
+                    .blocks().putAll(changes);
         }
     }
 
-    private static void setPower(ServerLevel level, BlockPos pos, boolean powered) {
-        if (!level.isLoaded(pos)) {
-            return;
-        }
+    private static void setPower(ServerLevel level, BlockPos pos, Map<BlockPos, PowerChange> changes) {
         var state = level.getBlockState(pos);
         var updated = state;
         if (state.hasProperty(BlockStateProperties.POWERED)) {
-            updated = state.setValue(BlockStateProperties.POWERED, powered);
+            updated = state.setValue(BlockStateProperties.POWERED, true);
         } else if (state.hasProperty(BlockStateProperties.POWER)) {
-            updated = state.setValue(BlockStateProperties.POWER, powered ? 15 : 0);
-        } else if (state.hasProperty(BlockStateProperties.LIT)) {
-            updated = state.setValue(BlockStateProperties.LIT, powered);
+            updated = state.setValue(BlockStateProperties.POWER, 15);
+        } else if (state.getBlock() instanceof RedstoneLampBlock) {
+            updated = state.setValue(BlockStateProperties.LIT, true);
         }
-        if (state != updated) {
-            level.setBlockAndUpdate(pos, updated);
+        if (state != updated && level.setBlockAndUpdate(pos, updated)) {
+            changes.put(pos, new PowerChange(state, updated));
         }
     }
 
@@ -707,10 +707,21 @@ public final class TinkerTraitTick {
                 entry.setValue(new PendingPower(power.blocks(), now + 100));
                 continue;
             }
-            for (BlockPos block : power.blocks()) {
-                setPower(level, block, false);
+            var blocks = power.blocks().entrySet().iterator();
+            while (blocks.hasNext()) {
+                var block = blocks.next();
+                if (!level.isLoaded(block.getKey())) {
+                    continue;
+                }
+                var change = block.getValue();
+                if (level.getBlockState(block.getKey()) == change.powered()) {
+                    level.setBlockAndUpdate(block.getKey(), change.original());
+                }
+                blocks.remove();
             }
-            iterator.remove();
+            if (power.blocks().isEmpty()) {
+                iterator.remove();
+            }
         }
     }
 

@@ -4042,17 +4042,28 @@ public final class SlimefunGameTest {
         level.setBlockAndUpdate(center, Blocks.STONE.defaultBlockState());
         level.setBlockAndUpdate(center.east(), Blocks.REDSTONE_LAMP.defaultBlockState());
         level.setBlockAndUpdate(center.west(), Blocks.REDSTONE_LAMP.defaultBlockState());
+        level.setBlockAndUpdate(center.north().north(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+        level.setBlockAndUpdate(center.north(),
+                Blocks.REDSTONE_LAMP.defaultBlockState().setValue(BlockStateProperties.LIT, true));
+        level.setBlockAndUpdate(center.south(), Blocks.CAMPFIRE.defaultBlockState());
+        level.setBlockAndUpdate(center.below(), Blocks.FURNACE.defaultBlockState());
         player.setItemSlot(EquipmentSlot.HEAD, tinkerParityArmour("HELMET", "IRON", "REDSTONE_ALLOY"));
         helper.runAfterDelay(TinkerTraits.TICK_RATE + 1, () -> {
             helper.assertTrue(level.getBlockState(center.east()).getValue(BlockStateProperties.LIT)
                     && level.getBlockState(center.west()).getValue(BlockStateProperties.LIT),
                     "redstone links should light neighbors below the wearer");
+            helper.assertTrue(!level.getBlockState(center.below()).getValue(BlockStateProperties.LIT),
+                    "redstone links should not light a furnace");
             player.teleportTo(center.getX() + 4.5, center.getY() + 1, center.getZ() + 0.5);
             player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
             helper.runAfterDelay(101, () -> {
                 helper.assertTrue(!level.getBlockState(center.east()).getValue(BlockStateProperties.LIT)
                         && !level.getBlockState(center.west()).getValue(BlockStateProperties.LIT),
                         "the fake power should clear after the wearer moves away");
+                helper.assertTrue(level.getBlockState(center.north()).getValue(BlockStateProperties.LIT),
+                        "cleanup should not turn off a lamp that was already lit");
+                helper.assertTrue(level.getBlockState(center.south()).getValue(BlockStateProperties.LIT),
+                        "cleanup should not extinguish a campfire");
                 helper.succeed();
             });
         });
