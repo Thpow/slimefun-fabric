@@ -14389,6 +14389,21 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void fluffySlimefunCraftKeepsNoBucket(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(),
+                2, 2, "AUTO_ENHANCED_CRAFTING_TABLE");
+        var state = storage.machineState(key);
+        state.putBoolean("enabled", true);
+        state.put("in", fluffyList(new ItemStack(Items.MILK_BUCKET)));
+        fluffyTick(helper, key, "AUTO_ENHANCED_CRAFTING_TABLE");
+        helper.assertTrue("HEAVY_CREAM".equals(SlimefunItems.idOf(fluffySlot(state, "out", 0)))
+                && fluffySlot(state, "out", 1).isEmpty(), "only the cream comes out");
+        helper.succeed();
+    }
+
     /** Auto Ancient Altar (fluffy upstream): 3x3 grid with the catalyst in the
      *  middle, disabled until toggled, crafts ANCIENT_ALTAR recipes, refusing to eat the last item of a
      *  stackable input. */

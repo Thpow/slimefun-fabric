@@ -449,7 +449,7 @@ public final class FluffyElectric {
             }
         }
         var recipe = matchGrid(grid, type);
-        if (recipe == null || !push(st, state, 2, withRemainders(recipe.out().stack(), grid))) {
+        if (recipe == null || !push(st, state, 2, recipe.out().stack())) {
             return false;
         }
         consumeGrid(st, state, grid);
