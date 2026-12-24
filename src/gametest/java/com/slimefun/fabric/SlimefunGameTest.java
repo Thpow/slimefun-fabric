@@ -8876,6 +8876,30 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void fluffyMachinesChargingBenchIdlesWithFullCharger(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var state = new net.minecraft.nbt.CompoundTag();
+        String id = "CHARGING_BENCH";
+        var cfg = Electric.machine(id);
+        helper.assertTrue(!com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, "", id, cfg, state),
+                "an empty bench reports no work");
+
+        ItemStack charger = SlimefunItems.stack("SMALL_PORTABLE_CHARGER");
+        Gadgets.setCharge(charger, 127, 128);
+        ListTag input = new ListTag();
+        input.add(Electric.encodeStack(charger));
+        state.put("in", input);
+        helper.assertTrue(com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, "", id, cfg, state),
+                "charging a partially charged gadget reports work");
+        helper.assertTrue(Gadgets.charge(Electric.decodeStack(input.getCompoundOrEmpty(0))) == 128,
+                "the bench tops up the charger to its capacity");
+        helper.assertTrue(!com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, "", id, cfg, state),
+                "a full charger reports no work and does not keep the bench drawing power");
+        helper.succeed();
+    }
+
     /** Fluffy wrench (upstream): clicking an electric machine with a wrench breaks
      *  it instantly through the real break path — machine item + contents drop. */
     @GameTest(maxTicks = 60)

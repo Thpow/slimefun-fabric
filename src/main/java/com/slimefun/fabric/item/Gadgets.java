@@ -120,7 +120,12 @@ public final class Gadgets {
         if (g == null) {
             return false;
         }
-        setCharge(stack, charge(stack) + amount, g.capacity());
+        float current = charge(stack);
+        float next = Math.min(current + amount, g.capacity());
+        if (!(next > current)) {
+            return false;
+        }
+        setCharge(stack, next, g.capacity());
         return true;
     }
 
