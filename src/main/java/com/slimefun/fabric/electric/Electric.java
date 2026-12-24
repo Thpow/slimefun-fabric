@@ -316,14 +316,23 @@ public final class Electric {
         return insertIntoMachineList(state, "in", stack, maxSlots);
     }
 
+    public static ItemStack insertIntoMachineSlot(CompoundTag state, ItemStack stack, int slot) {
+        return insertIntoMachineList(state, "in", stack, slot, slot + 1);
+    }
+
     /** As {@link #insertIntoMachine} but for an arbitrary machine-state item list
      *  (cargo re-inserts leftovers into the source machine's output list). */
     public static ItemStack insertIntoMachineList(net.minecraft.nbt.CompoundTag state, String listKey,
             ItemStack stack, int maxSlots) {
+        return insertIntoMachineList(state, listKey, stack, 0, maxSlots);
+    }
+
+    private static ItemStack insertIntoMachineList(CompoundTag state, String listKey,
+            ItemStack stack, int firstSlot, int endSlot) {
         ListTag inv = state.getListOrEmpty(listKey);
         ItemStack rest = stack.copy();
         // merge pass
-        for (int i = 0; i < Math.min(inv.size(), maxSlots) && !rest.isEmpty(); i++) {
+        for (int i = firstSlot; i < Math.min(inv.size(), endSlot) && !rest.isEmpty(); i++) {
             ItemStack cur = decodeStack(inv.getCompoundOrEmpty(i));
             if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, rest)
                     && cur.getCount() < cur.getMaxStackSize()) {
@@ -334,7 +343,7 @@ public final class Electric {
             }
         }
         // empty-slot pass
-        for (int i = 0; i < maxSlots && !rest.isEmpty(); i++) {
+        for (int i = firstSlot; i < endSlot && !rest.isEmpty(); i++) {
             ItemStack cur = i < inv.size() ? decodeStack(inv.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
             if (cur.isEmpty()) {
                 int take = Math.min(rest.getCount(), rest.getMaxStackSize());
