@@ -9455,4 +9455,66 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Upstream LiquefactionBasinCache#consumeItems: crystals thrown into the basin melt
+     *  into crysta content; melts exceeding maxVolume are rejected (item survives). */
+    @GameTest(maxTicks = 40)
+    public void zzzzCrystamaeBasinThrowInMeltsCrystalsAndRejectsOverflow(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos basin = helper.absolutePos(new BlockPos(2, 2, 2)).immutable();
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, basin.getX(), basin.getY(), basin.getZ(), "CRY_LIQUEFACTION_BASIN_1");
+
+        ItemStack crystal = SlimefunItems.stack("CRY_CRYSTAL_COMMON_ELEMENTAL");
+        helper.assertTrue(!crystal.isEmpty(), "CRY_CRYSTAL_COMMON_ELEMENTAL must exist");
+        var entity = new net.minecraft.world.entity.item.ItemEntity(level,
+                basin.getX() + 0.5, basin.getY() + 0.5, basin.getZ() + 0.5, crystal.copyWithCount(3));
+        level.addFreshEntity(entity);
+        com.slimefun.fabric.CrystamaeMachines.consumeBasinItems(level, basin, 500);
+        helper.assertTrue(!entity.isAlive(), "melted crystal entity should be consumed");
+        helper.assertTrue(com.slimefun.fabric.CrystamaeMachines.basinAmount(level, basin, "ELEMENTAL") == 3,
+                "three COMMON crystals melt to 3 crysta, got "
+                        + com.slimefun.fabric.CrystamaeMachines.basinAmount(level, basin, "ELEMENTAL"));
+
+        // fill near the tier-1 cap (500): a 50-crysta MYTHICAL melt must be rejected upstream
+        com.slimefun.fabric.CrystamaeMachines.setBasinAmount(level, basin, "VOID", 490);
+        ItemStack mythical = SlimefunItems.stack("CRY_CRYSTAL_MYTHICAL_VOID");
+        helper.assertTrue(!mythical.isEmpty(), "CRY_CRYSTAL_MYTHICAL_VOID must exist");
+        var overflow = new net.minecraft.world.entity.item.ItemEntity(level,
+                basin.getX() + 0.5, basin.getY() + 0.5, basin.getZ() + 0.5, mythical.copyWithCount(1));
+        level.addFreshEntity(overflow);
+        com.slimefun.fabric.CrystamaeMachines.consumeBasinItems(level, basin, 500);
+        helper.assertTrue(overflow.isAlive(), "overflowing crystal should be rejected, not consumed");
+        helper.assertTrue(com.slimefun.fabric.CrystamaeMachines.basinAmount(level, basin, "VOID") == 490,
+                "rejected melt must not change basin contents");
+        overflow.discard();
+        helper.succeed();
+    }
+
+    /** Upstream LiquefactionBasin#onBreak: breaking a filled basin creates a power-2
+     *  flaming explosion; an empty basin breaks quietly. */
+    @GameTest(maxTicks = 60)
+    public void zzzzCrystamaeFilledBasinExplodesOnBreak(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+
+        BlockPos basin = helper.absolutePos(new BlockPos(2, 2, 2)).immutable();
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        storage.putBlock(dim, basin.getX(), basin.getY(), basin.getZ(), "CRY_LIQUEFACTION_BASIN_1");
+        com.slimefun.fabric.CrystamaeMachines.setBasinAmount(level, basin, "ELEMENTAL", 20);
+
+        var chicken = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.CHICKEN, 3, 2, 2);
+        float maxHealth = chicken.getHealth();
+        player.gameMode.destroyBlock(basin);
+        helper.assertTrue(level.getBlockState(basin).isAir(), "basin block should be broken");
+        helper.assertTrue(chicken.getHealth() < maxHealth || chicken.isDeadOrDying(),
+                "filled basin explosion should damage the nearby chicken (hp " + chicken.getHealth() + ")");
+        helper.succeed();
+    }
+
 }
