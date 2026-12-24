@@ -109,6 +109,10 @@ public final class GalactifunMechanics implements ModInitializer {
                         "This space-suit piece has no remaining upgrade slots."));
                 return InteractionResult.FAIL;
             }
+            // explicit write-back: mutating the fetched reference alone is not
+            // guaranteed to persist through the 26.3 inventory sync — the upgrade
+            // was consumed while the lore write vanished
+            player.setItemSlot(EquipmentSlot.OFFHAND, suit);
             upgrade.shrink(1);
             player.sendSystemMessage(Component.literal(
                     "Installed " + upgradeId + " on " + suitId + "."));
