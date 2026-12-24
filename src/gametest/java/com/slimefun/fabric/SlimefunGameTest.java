@@ -5030,6 +5030,7 @@ public final class SlimefunGameTest {
         boolean lowIce = false, stone = false, coal = false, carbonColumn = false;
         var surfaces = java.util.EnumSet.noneOf(GalactifunTerrain.TitanClimate.class);
         BlockPos forest = null;
+        BlockPos frozenForest = null;
         for (int x = -4096; x <= 4096; x += 16) {
             for (int z = -4096; z <= 4096; z += 32) {
                 var c = terrain.new Column(x, z);
@@ -5055,6 +5056,7 @@ public final class SlimefunGameTest {
                             "carbon column must end in coal or packed ice");
                 }
                 if (c.climate == GalactifunTerrain.TitanClimate.FOREST) forest = new BlockPos(x, c.surface, z);
+                if (c.climate == GalactifunTerrain.TitanClimate.FROZEN_FOREST) frozenForest = new BlockPos(x, c.surface, z);
                 if (surfaces.size() == 6 && lowIce && stone && coal && carbonColumn) break;
             }
             if (surfaces.size() == 6 && lowIce && stone && coal && carbonColumn) break;
@@ -5072,6 +5074,23 @@ public final class SlimefunGameTest {
         helper.assertTrue(fungi.size() == 1 && fungi.getFirst().pos().equals(forest.above())
                         && fungi.getFirst().warped() == forestChunk.getBlockState(forest).is(Blocks.WARPED_NYLIUM),
                 "Titan should select the fungus matching the forest's nylium");
+        if (frozenForest == null) throw new IllegalStateException("No Titan frozen forest");
+        var frozenChunk = new LevelChunk(level, new ChunkPos(frozenForest.getX() >> 4, frozenForest.getZ() >> 4));
+        var frozenColumn = terrain.new Column(frozenForest.getX(), frozenForest.getZ());
+        var base = frozenForest.atY(1);
+        frozenChunk.setBlockState(base, frozenColumn.blockAt(1), 0);
+        frozenChunk.setBlockState(frozenForest, frozenColumn.blockAt(frozenForest.getY()), 0);
+        var frozenRoll = new Random(0) {
+            @Override public int nextInt(int bound) { return 0; }
+            @Override public double nextDouble() { return 0; }
+        };
+        var frozenFungi = GalactifunSpace.titanFungi(frozenChunk, terrain, frozenRoll);
+        helper.assertTrue((frozenChunk.getBlockState(base).is(Blocks.STONE) || frozenChunk.getBlockState(base).is(Blocks.COAL_ORE))
+                        && frozenFungi.size() == 1 && frozenFungi.getFirst().pos().equals(frozenForest.above())
+                        && frozenFungi.getFirst().warped(), "Titan frozen fungi should use warped nylium at the surface, not Y=1");
+        frozenChunk.setBlockState(frozenForest, Blocks.CRIMSON_NYLIUM.defaultBlockState(), 0);
+        helper.assertTrue(GalactifunSpace.titanFungi(frozenChunk, terrain, frozenRoll).isEmpty(),
+                "frozen Titan fungi should not grow on crimson nylium");
         var chunkPos = new ChunkPos(0, 0);
         var vein = GalactifunSpace.titanVein(chunkPos, new Random(2));
         helper.assertTrue(vein.size() >= 2 && vein.size() <= 6 && Set.copyOf(vein).size() == vein.size(),

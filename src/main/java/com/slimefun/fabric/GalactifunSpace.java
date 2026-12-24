@@ -718,9 +718,9 @@ public final class GalactifunSpace {
         int z = chunk.getPos().getMinBlockZ() + random.nextInt(16);
         var climate = terrain.titanClimate(x, z);
         if (climate != (frozen ? GalactifunTerrain.TitanClimate.FROZEN_FOREST : GalactifunTerrain.TitanClimate.FOREST)) return;
-        if (frozen && !chunk.getBlockState(new BlockPos(x, 1, z)).is(Blocks.WARPED_NYLIUM)) return;
         BlockPos ground = new BlockPos(x, chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15), z);
         BlockState state = chunk.getBlockState(ground);
+        if (frozen && !state.is(Blocks.WARPED_NYLIUM)) return;
         if (state.is(Blocks.WARPED_NYLIUM) || state.is(Blocks.CRIMSON_NYLIUM)) {
             fungi.add(new TitanFungus(ground.above(), state.is(Blocks.WARPED_NYLIUM), random.nextLong()));
         }
