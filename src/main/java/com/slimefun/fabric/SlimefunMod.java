@@ -140,7 +140,6 @@ public final class SlimefunMod implements ModInitializer {
         });
         new HotbarPetMechanics().onInitialize();
         new HudMechanics().onInitialize();
-        new SimpleMaterialGeneratorsMechanics().onInitialize();
         new SlimeChemMechanics().onInitialize();
         new VillagerUtilMechanics().onInitialize();
         GalactifunWorld.register();
