@@ -41,8 +41,16 @@ public final class MachineContainer implements WorldlyContainer {
         this.st = st;
         this.key = key;
         this.insertable = insertable;
-        String cls = Electric.classOf(st.blockMap().get(key));
+        String id = st.blockMap().get(key);
+        String cls = Electric.classOf(id);
         techGenerator = "TechGenerator".equals(cls);
+        if ("BACKPACK_LOADER".equals(id) || "BACKPACK_UNLOADER".equals(id)) {
+            int inputCount = MachineMenu.inputSlotsFor(id);
+            inputs = java.util.stream.IntStream.range(0, inputCount).toArray();
+            outputs = java.util.stream.IntStream.range(inputCount,
+                    inputCount + MachineMenu.outputSlotsFor(id)).toArray();
+            return;
+        }
         inputs = switch (cls) {
             case "TechGenerator" -> TECH_GENERATOR_IN;
             case "TechRobotic" -> TECH_ROBOTIC_IN;
