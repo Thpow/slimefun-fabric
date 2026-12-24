@@ -43,11 +43,18 @@ export async function writeReport({ metadata, targets, output, raw }) {
     ...Object.entries(targets).filter(([, target]) => target.error).map(([side, target]) => `- **${side} run error:** ${escape(target.error)}`),
     '', '| Scenario | Paper | Fabric | Comparison |', '| --- | --- | --- | --- |',
     ...rows.map(row => `| ${escape(row.name)} | ${row.paper?.status ?? 'not run'} | ${row.fabric?.status ?? 'not run'} | ${row.comparison} |`),
-    '', '## Observed differences', '',
+    '',
   ];
+  const errors = rows.filter(row => row.paper?.error || row.fabric?.error);
+  if (errors.length) {
+    markdown.push('## Scenario errors', '');
+    for (const row of errors) {
+      markdown.push(details(row.name, row.paper?.error, row.fabric?.error));
+    }
+  }
+  markdown.push('## Observed differences', '');
   for (const row of rows.filter(row => row.comparison === 'Diff')) {
     markdown.push(`### ${row.name}`, '');
-    if (row.paper.error || row.fabric.error) markdown.push(details('Scenario errors', row.paper.error, row.fabric.error));
     const first = row.fields.filter(field => !['placed', 'provisioned', 'chat'].includes(field));
     for (const field of [...first, ...row.fields.filter(field => !first.includes(field))]) {
       markdown.push(details(field, row.paper.evidence[field], row.fabric.evidence[field]));
