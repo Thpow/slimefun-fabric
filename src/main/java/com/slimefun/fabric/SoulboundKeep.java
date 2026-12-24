@@ -49,6 +49,9 @@ public final class SoulboundKeep {
     private static final Map<UUID, List<ItemStack>> PENDING = new HashMap<>();
 
     public static boolean isSoulbound(ItemStack stack) {
+        if (TinkerTools.cannotDrop(stack)) {
+            return true;
+        }
         String id = SlimefunItems.idOf(stack);
         if (id != null && SOULBOUND.contains(id)) {
             return true;
