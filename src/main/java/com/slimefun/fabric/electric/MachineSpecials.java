@@ -158,7 +158,7 @@ public final class MachineSpecials {
             // 5s craft consuming one upgrade, outputting the upgraded suit (upstream
             // SpaceSuitUpgrader.findNextRecipe; installUpgrade applies the visible-lore
             // upgrade line, rejects when the suit's upgrade slots are full).
-            case "SpaceSuitUpgrader" -> runTimedTicks(state, 10, () -> suitUpgrade(state));
+            case "SpaceSuitUpgrader" -> runTimedTicks(state, 5, () -> suitUpgrade(state));
             // Galactifun OxygenFiller: refills a suit piece's visible oxygen lore by the
             // machine speed per tick while charged (upstream OxygenFiller.addOxygen);
             // full suits are pushed to the output. Deviation: the unsealed-vacuum lockout
@@ -173,7 +173,7 @@ public final class MachineSpecials {
             case "BlockReducer" -> runTimedTicks(state, 2, () -> miniReduce(state));
             case "BlockExpander" -> runTimedTicks(state, 2, () -> miniExpand(state));
             // FluffyMachines upstream: cobble/andesite/diorite/granite -> random washer dust, 4s.
-            case "ElectricDustFabricator" -> runTimedTicks(state, 8, () -> dustFabricate(state));
+            case "ElectricDustFabricator" -> runTimedTicks(state, 4, () -> dustFabricate(state));
             default -> false;
         };
     }
