@@ -16,8 +16,11 @@ import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.MachineContainer;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -38,6 +41,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.Mth;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -64,6 +68,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.network.Connection;
@@ -97,6 +102,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
@@ -6831,6 +6837,72 @@ public final class SlimefunGameTest {
                                 net.minecraft.core.Direction.UP, pos, false));
         helper.assertTrue(result == net.minecraft.world.InteractionResult.SUCCESS,
                 "colored ender chest interact should succeed, got " + result);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void coloredEnderChestIndicatorsRefreshAndCleanUp(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dimension = level.dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos neighbor = pos.east();
+        Direction facing = Direction.EAST;
+        var state = Blocks.ENDER_CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        for (BlockPos chest : List.of(pos, neighbor)) {
+            level.setBlock(chest, state, 3);
+            storage.putBlock(dimension, chest.getX(), chest.getY(), chest.getZ(),
+                    "COLORED_ENDER_CHEST_SMALL_0_11_14");
+        }
+        player.setPos(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 2.5);
+        var ordinaryStand = new ArmorStand(EntityTypes.ARMOR_STAND, level);
+        ordinaryStand.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        level.addFreshEntity(ordinaryStand);
+
+        Consumer<BlockPos> open = chest -> UseBlockCallback.EVENT.invoker().interact(
+                player, level, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(chest), facing, chest, false));
+        var area = new AABB(pos).inflate(0.25);
+        Supplier<List<ArmorStand>> indicators = () -> level.getEntitiesOfClass(ArmorStand.class, area,
+                ArmorStand::isMarker).stream().sorted(Comparator.comparingDouble((ArmorStand stand) -> stand.getZ())
+                        .reversed()).toList();
+        helper.assertTrue(indicators.get().isEmpty(), "no indicator entities before the first open");
+        open.accept(neighbor);
+        open.accept(pos);
+        var original = indicators.get();
+        helper.assertTrue(original.size() == 3, "opening should spawn three marker armor stands");
+        helper.assertTrue(original.stream().allMatch(stand -> stand.isInvisible() && stand.isSmall()
+                        && stand.isSilent() && stand.isNoGravity() && stand.showArms() && !stand.showBasePlate()
+                        && Mth.wrapDegrees(stand.getYRot()) == -45F && stand.getRightArmPose().x() == 345F),
+                "indicator stands use the upstream visual flags, arm pose and east-facing yaw");
+        helper.assertTrue(original.get(0).getMainHandItem().is(Items.WOOL.white())
+                        && original.get(1).getMainHandItem().is(Items.WOOL.blue())
+                        && original.get(2).getMainHandItem().is(Items.WOOL.red()),
+                "indicators hold the three wools in chest color order");
+
+        storage.putBlock(dimension, pos.getX(), pos.getY(), pos.getZ(), "COLORED_ENDER_CHEST_SMALL_1_5_15");
+        open.accept(pos);
+        var refreshed = indicators.get();
+        helper.assertTrue(original.stream().allMatch(ArmorStand::isRemoved) && refreshed.size() == 3,
+                "reopening replaces indicators instead of accumulating them");
+        helper.assertTrue(refreshed.get(0).getMainHandItem().is(Items.WOOL.orange())
+                        && refreshed.get(1).getMainHandItem().is(Items.WOOL.lime())
+                        && refreshed.get(2).getMainHandItem().is(Items.WOOL.black()),
+                "refreshed indicators hold the new set of wools");
+
+        var neighborArea = area.move(1, 0, 0);
+        var neighborStands = level.getEntitiesOfClass(ArmorStand.class, neighborArea, ArmorStand::isMarker);
+        helper.assertTrue(neighborStands.size() == 3, "refresh leaves the adjacent chest's indicators intact");
+        helper.assertTrue(player.gameMode.destroyBlock(pos), "breaking the colored chest succeeds");
+        helper.assertTrue(indicators.get().isEmpty(), "breaking the chest removes all its indicators");
+        helper.assertTrue(!ordinaryStand.isRemoved() && neighborStands.stream().noneMatch(ArmorStand::isRemoved),
+                "breaking leaves the ordinary stand and adjacent indicators intact");
+        helper.assertTrue(player.gameMode.destroyBlock(neighbor), "breaking the adjacent chest succeeds");
+        ordinaryStand.discard();
         helper.succeed();
     }
 
