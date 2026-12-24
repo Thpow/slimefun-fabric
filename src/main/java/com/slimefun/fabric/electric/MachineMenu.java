@@ -42,6 +42,9 @@ public final class MachineMenu extends AbstractContainerMenu {
 
     private record Layout(int[] inputs, int[] outputs) {}
 
+    private static final Layout WIDE_INPUT_LAYOUT = new Layout(
+            new int[] {10, 11, 12, 19, 20, 21}, new int[] {24, 25, 33, 34, 42, 43});
+
     private static Layout layoutFor(String id) {
         if ("CHEMICAL_DISSOLVER".equals(id)) return DISSOLVER_LAYOUT;
         if ("CHEMICAL_COMBINER".equals(id)) return COMBINER_LAYOUT;
@@ -49,6 +52,12 @@ public final class MachineMenu extends AbstractContainerMenu {
         if ("RTG_1".equals(id) || "RTG_2".equals(id)) return RTG_LAYOUT;
         if (id.startsWith("SUPREME_ELECTRIC_CORE") || id.startsWith("SUPREME_ELECTRIC_MAGICAL")
                 || id.startsWith("SUPREME_ELECTRIC_GEAR")) return FABRICATOR_LAYOUT;
+        // starvation-class fix: recipes needing more distinct inputs than the
+        // default 2-slot layout holds are dead content (supreme fabricators were
+        // the same bug). 3-6 distinct -> 2-row wide input; 7-9 -> the 3x3 grid.
+        int distinct = Electric.maxDistinctInputs(id);
+        if (distinct >= 7) return FABRICATOR_LAYOUT;
+        if (distinct >= 3) return WIDE_INPUT_LAYOUT;
         return DEFAULT_LAYOUT;
     }
     private static final int COOLANT_SLOT = 30;

@@ -273,6 +273,16 @@ public final class Electric {
      *  Recipe types are registered once per machine family in SF4, so tiered
      *  variants (FREEZER_2, HEATED_PRESSURE_CHAMBER_2, ...) share the base id's
      *  type recipes in addition to the class recipe table. */
+    /** Largest distinct-ingredient count across the machine's recipes — menu
+     *  layouts use it to avoid input starvation (dead-content bug class). */
+    public static int maxDistinctInputs(String sfId) {
+        int max = 0;
+        for (MRecipe r : recipesFor(sfId)) {
+            max = Math.max(max, r.in().size());
+        }
+        return max;
+    }
+
     public static List<MRecipe> recipesFor(String sfId) {
         List<MRecipe> out = new ArrayList<>(CLASS_RECIPES.getOrDefault(CLASSES.get(sfId), List.of()));
         List<MRecipe> typed = TYPE_RECIPES.get(sfId);
