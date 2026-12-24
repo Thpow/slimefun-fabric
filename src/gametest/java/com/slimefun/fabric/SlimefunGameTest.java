@@ -5949,78 +5949,113 @@ public final class SlimefunGameTest {
 
     /** TranscEndence oscillator: End-only random quirp generation; inert in the overworld. */
     @GameTest(maxTicks = 400)
-    public void transcendenceOscillatorEndOnly(GameTestHelper helper) throws ReflectiveOperationException {
-        var electric = com.slimefun.fabric.electric.Electric.class;
-        var tick = electric.getDeclaredMethod("tickMachine", SlimefunStorage.class,
-                net.minecraft.server.level.ServerLevel.class, String.class, String.class,
-                com.slimefun.fabric.electric.Electric.MachineCfg.class);
-        tick.setAccessible(true);
-        var storage = SlimefunStorage.get(helper.getLevel().getServer());
-        storage.clearMachineState("QUIRP_OSCILLATOR");
-        var state = storage.machineState("QUIRP_OSCILLATOR");
-        var cfg = com.slimefun.fabric.electric.Electric.machine("QUIRP_OSCILLATOR");
-        helper.assertTrue(cfg != null, "oscillator machineConfig missing");
-        // overworld: must stay inert even after many ticks
-        for (int i = 0; i < 12; i++) {
-            tick.invoke(null, storage, helper.getLevel(), "QUIRP_OSCILLATOR", "QUIRP_OSCILLATOR", cfg);
-        }
-        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
-                "oscillator must not generate outside the End");
-        // end: produces a quirp within 6 machine ticks (5s cycle)
+    public void transcendenceOscillatorEndOnly(GameTestHelper helper) {
+        var storage = new SlimefunStorage();
         var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
         helper.assertTrue(end != null, "test server has no end dimension");
-        boolean produced = false;
-        for (int i = 0; i < 12 && !produced; i++) {
-            tick.invoke(null, storage, end, "QUIRP_OSCILLATOR", "QUIRP_OSCILLATOR", cfg);
-            produced = !state.getListOrEmpty("out").isEmpty();
-        }
-        helper.assertTrue(produced, "oscillator must generate quirps in the End");
-        var outStack = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0));
-        String outId = SlimefunItems.idOf(outStack);
-        helper.assertTrue(outId != null && outId.startsWith("QUIRP_"), "oscillator output must be a quirp, got " + outId);
+        String pos = TranscendenceMachines.key(end, helper.absolutePos(new BlockPos(1, 1, 1)));
+        var state = storage.machineState(pos);
+        var cfg = com.slimefun.fabric.electric.Electric.machine("QUIRP_OSCILLATOR");
+        helper.assertTrue(cfg != null, "oscillator machineConfig missing");
+        helper.assertTrue(cfg.energy() == 128, "oscillator must charge 128 J per quirp, got " + cfg.energy());
+
+        storage.setCharge(pos, 127);
+        TranscendenceMachines.tickOscillator(storage, end, pos, 10);
+        helper.assertTrue(storage.charge(pos) == 127 && state.getListOrEmpty("out").isEmpty(),
+                "oscillator must retain a partial buffer and not generate early");
+
+        storage.setCharge(pos, 512);
+        TranscendenceMachines.tickOscillator(storage, helper.getLevel(), pos, 10);
+        TranscendenceMachines.tickOscillator(storage, end, pos, 9);
+        helper.assertTrue(storage.charge(pos) == 512 && state.getListOrEmpty("out").isEmpty(),
+                "oscillator must not generate outside the End or outside its cadence");
+
+        TranscendenceMachines.writeSlot(state, "out", 0, new ItemStack(Items.STONE, 64));
+        TranscendenceMachines.writeSlot(state, "out", 1, new ItemStack(Items.STONE, 64));
+        TranscendenceMachines.tickOscillator(storage, end, pos, 10);
+        helper.assertTrue(storage.charge(pos) == 512, "blocked oscillator must not spend any energy");
+
+        TranscendenceMachines.writeSlot(state, "out", 0, ItemStack.EMPTY);
+        TranscendenceMachines.tickOscillator(storage, end, pos, 10);
+        String outId = SlimefunItems.idOf(TranscendenceMachines.slot(state, "out", 0));
+        helper.assertTrue(outId != null && outId.startsWith("QUIRP_"),
+                "oscillator output must be a quirp, got " + outId);
+        helper.assertTrue(storage.charge(pos) == 384, "oscillator must spend exactly 128 J from its stored buffer");
         helper.succeed();
     }
 
     /** TranscEndence zot overloader: matching-spin quirps cost 1 per charge point,
      *  off-spin cost 16; charge visible in lore; End-only. */
     @GameTest(maxTicks = 200)
-    public void transcendenceZotOverloaderCharges(GameTestHelper helper) throws ReflectiveOperationException {
-        var electric = com.slimefun.fabric.electric.Electric.class;
-        var tick = electric.getDeclaredMethod("tickMachine", SlimefunStorage.class,
-                net.minecraft.server.level.ServerLevel.class, String.class, String.class,
-                com.slimefun.fabric.electric.Electric.MachineCfg.class);
-        tick.setAccessible(true);
-        var storage = SlimefunStorage.get(helper.getLevel().getServer());
-        storage.clearMachineState("ZOT_OVERLOADER");
-        var state = storage.machineState("ZOT_OVERLOADER");
+    public void transcendenceZotOverloaderCharges(GameTestHelper helper) {
+        var storage = new SlimefunStorage();
         var cfg = com.slimefun.fabric.electric.Electric.machine("ZOT_OVERLOADER");
         helper.assertTrue(cfg != null, "zot overloader machineConfig missing");
+        helper.assertTrue(cfg.energy() == 1024, "overloader must charge 1024 J per charge point");
         var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
         helper.assertTrue(end != null, "test server has no end dimension");
-        // load: zot up (single) + 4 matching quirps
-        var in = new net.minecraft.nbt.ListTag();
-        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ZOT_UP")));
-        in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("QUIRP_UP", 4)));
-        state.put("in", in);
-        // 2 ticks -> 2 charge points, 2 quirps consumed
-        tick.invoke(null, storage, end, "ZOT_OVERLOADER", "ZOT_OVERLOADER", cfg);
-        tick.invoke(null, storage, end, "ZOT_OVERLOADER", "ZOT_OVERLOADER", cfg);
-        var zotAfter = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(0));
-        int charge = com.slimefun.fabric.electric.MachineSpecialsZotAccess.charge(zotAfter);
-        helper.assertTrue(charge == 2, "zot charge should be 2 after 2 fed ticks, got " + charge);
-        var quirpsAfter = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(1));
-        helper.assertTrue(quirpsAfter.getCount() == 2, "2 quirps should be consumed, left " + quirpsAfter.getCount());
-        // overworld inert
-        storage.clearMachineState("ZOT_OVERLOADER");
-        var state2 = storage.machineState("ZOT_OVERLOADER");
-        var in2 = new net.minecraft.nbt.ListTag();
-        in2.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("ZOT_UP")));
-        in2.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("QUIRP_UP", 4)));
-        state2.put("in", in2);
-        tick.invoke(null, storage, helper.getLevel(), "ZOT_OVERLOADER", "ZOT_OVERLOADER", cfg);
-        var zotOw = com.slimefun.fabric.electric.Electric.decodeStack(state2.getListOrEmpty("in").getCompoundOrEmpty(0));
-        helper.assertTrue(com.slimefun.fabric.electric.MachineSpecialsZotAccess.charge(zotOw) == 0,
+        String pos = TranscendenceMachines.key(end, helper.absolutePos(new BlockPos(1, 1, 1)));
+        var state = storage.machineState(pos);
+        TranscendenceMachines.writeSlot(state, "zot", 0, SlimefunItems.stack("ZOT_UP"));
+        TranscendenceMachines.writeSlot(state, "in", 0, SlimefunItems.stack("QUIRP_CYCLER"));
+        TranscendenceMachines.writeSlot(state, "in", 1, SlimefunItems.stack("QUIRP_DOWN", 15));
+        TranscendenceMachines.writeSlot(state, "in", 2, SlimefunItems.stack("QUIRP_UP", 4));
+
+        storage.setCharge(pos, 1023);
+        TranscendenceMachines.tickOverloader(storage, end, pos);
+        helper.assertTrue(storage.charge(pos) == 1023, "overloader must retain a partial buffer");
+        helper.assertTrue(TranscendenceMachines.zotCharge(TranscendenceMachines.slot(state, "zot", 0)) == 0,
+                "an underpowered overloader must not charge its zot");
+
+        storage.setCharge(pos, 2048);
+        TranscendenceMachines.tickOverloader(storage, end, pos);
+        helper.assertTrue(storage.charge(pos) == 2048, "overloader must stop at the first valid quirp stack");
+
+        TranscendenceMachines.writeSlot(state, "in", 1, SlimefunItems.stack("QUIRP_DOWN", 16));
+        TranscendenceMachines.tickOverloader(storage, helper.getLevel(), pos);
+        helper.assertTrue(storage.charge(pos) == 2048, "overloader must not spend energy outside the End");
+        helper.assertTrue(TranscendenceMachines.zotCharge(TranscendenceMachines.slot(state, "zot", 0)) == 0,
                 "overloader must be inert outside the End");
+
+        TranscendenceMachines.tickOverloader(storage, end, pos);
+        helper.assertTrue(TranscendenceMachines.slot(state, "in", 1).isEmpty(),
+                "off-spin quirps must cost 16; non-quirp machine items must be skipped");
+        helper.assertTrue(storage.charge(pos) == 1024, "first zot charge point must spend exactly 1024 J");
+        TranscendenceMachines.tickOverloader(storage, end, pos);
+        helper.assertTrue(storage.charge(pos) == 0, "a second successful operation must spend the remaining 1024 J");
+        helper.assertTrue(TranscendenceMachines.zotCharge(TranscendenceMachines.slot(state, "zot", 0)) == 2,
+                "zot lore must show 2 charge points after 2 fed ticks");
+        helper.assertTrue(TranscendenceMachines.slot(state, "in", 2).getCount() == 3,
+                "a matching-spin charge point must cost one quirp");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void transcendenceConsumersShareEnergyNetworkBuffers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String gen = placePhysical(helper, storage, dim, 2, 1, "COAL_GENERATOR");
+        String cap = placePhysical(helper, storage, dim, 3, 1, "LARGE_CAPACITOR");
+        String oscillator = placePhysical(helper, storage, dim, 4, 1, "QUIRP_OSCILLATOR");
+        String overloader = placePhysical(helper, storage, dim, 5, 1, "ZOT_OVERLOADER");
+
+        var fuel = new com.slimefun.fabric.electric.MachineContainer(storage, gen);
+        fuel.setItem(0, new ItemStack(Items.COAL));
+        com.slimefun.fabric.electric.Electric.tick(server);
+        int generated = com.slimefun.fabric.electric.Electric.generator("COAL_GENERATOR").production();
+        helper.assertTrue(generated > 0 && storage.charge(oscillator) + storage.charge(overloader) == generated,
+                "idle consumers outside the End must bank even partial generator output");
+        helper.assertTrue(storage.charge(cap) == 0, "partial generation should go to consumers before the capacitor");
+
+        storage.setCharge(cap, 3000);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(storage.charge(oscillator) == 512, "oscillator must cap its local buffer at 512 J");
+        helper.assertTrue(storage.charge(overloader) == 2048, "overloader must cap its local buffer at 2048 J");
+        helper.assertTrue(storage.charge(cap) == 3000 + generated * 2 - 512 - 2048,
+                "any power not stored by the two consumers must remain in the shared capacitor");
         helper.succeed();
     }
 
