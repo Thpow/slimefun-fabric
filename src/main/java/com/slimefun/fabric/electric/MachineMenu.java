@@ -335,6 +335,11 @@ public final class MachineMenu extends AbstractContainerMenu {
                 recoverOverflow("out", layout.outputs().length);
             } else if (layout == EXCITATION_LAYOUT && state().getStringOr("gce_op", "").isEmpty()) {
                 recoverOverflow("in", layout.inputs().length);
+            } else if (this.storage.blockMap().get(key) != null
+                    && FluffyElectric.owns(this.storage.blockMap().get(key))) {
+                // machines placed before their upstream layout had more slots
+                recoverOverflow("in", layout.inputs().length);
+                recoverOverflow("out", layout.outputs().length);
             }
         }
 

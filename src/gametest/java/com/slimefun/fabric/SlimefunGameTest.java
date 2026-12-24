@@ -13675,6 +13675,25 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void fluffyOldOutputsBecomeReachable(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(),
+                2, 2, "AUTO_ANCIENT_ALTAR");
+        var state = storage.machineState(key);
+        var old = new net.minecraft.nbt.ListTag();
+        com.slimefun.fabric.electric.Electric.writeSlot(old, 5, new ItemStack(Items.DIAMOND, 2));
+        state.put("out", old);
+        var player = helper.makeMockServerPlayerInLevel();
+        forceClientLoaded(player);
+        com.slimefun.fabric.electric.MachineMenu.open(player, key, "Altar");
+        helper.assertTrue(fluffySlot(state, "out", 0).is(Items.DIAMOND)
+                && fluffySlot(state, "out", 5).isEmpty(), "stranded output moved into a visible slot");
+        player.closeContainer();
+        helper.succeed();
+    }
+
     /** Auto Ancient Altar (fluffy upstream): 3x3 grid with the catalyst in the
      *  middle, disabled until toggled, crafts ANCIENT_ALTAR recipes, refusing to eat the last item of a
      *  stackable input. */
