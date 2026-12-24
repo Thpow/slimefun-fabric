@@ -1,24 +1,29 @@
 # Worker Report — Small Item Packs Slice
 
 ## Ported & Verified Components
-- **ExtraHeads**: Added upstream-aligned chance-based head drops (5% base chance, 1.8x multiplier with Sword of Beheading). Updated pack description.
-- **HotbarPets**: Verified 28 registered pets, abilities, and protections against upstream sources (`io.github.thebusybiscuit.hotbarpets`). Updated pack description.
-- **LuckyBlocks**: Verified break-to-weighted-roll and no-self-drop mechanics via GameTests. Updated pack description to accurately state worldgen spawns are not included.
-- **MiniBlocks**: Verified reducer/expander recipes and placement behavior. Updated pack description.
-- **VillagerUtil**: Verified wands, charms, token consumption, and trade cycling. Updated pack description.
-- **GeneticChickengineering**: Verified chicken net, sequencer, coop, and excitation chamber. Updated pack description.
+- **ExtraHeads**: upstream-aligned chance-based head drops (5% base chance, 1.8x multiplier with Sword of Beheading, boundary GameTest-covered), DECAPITATION recipe type.
+- **HotbarPets**: all 31 pets registered; upstream use/production/protection abilities, use/damage/production sounds, physical primed-TNT Creeper pet, and marked Shulker arrow cleanup after impact (GameTest-covered). Pet heads cannot be placed or worn.
+- **LuckyBlocks**: break-to-weighted-roll, no self-drop, and upstream surface worldgen at the default 2% chunk chance excluding Nether/End (GameTest-covered).
+- **MiniBlocks**: electric reducer/expander conversion with upstream energy config and one-second recipes (GameTest-covered); mini head placement cosmetic as upstream.
+- **VillagerUtil**: 4 wands + tokens, including upstream clickable `/resetvillager` confirmation for locked trades (GameTest-covered).
+- **GeneticChickengineering**: chicken net with upstream mutation model (2 distinct loci, 30% heterozygous chance), DNA sequencer, private coop breeding, tiered excitation chambers, water/lava resource eggs with upstream Nether evaporation, and full chicken entity metadata preservation (health, name, baby state, attributes, effects) through capture, machine storage, and release with visible lore (GameTest-covered).
 
 ## Upstream References
 - ExtraHeads: `io.github.thebusybiscuit.extraheads.listeners.HeadListener`
-- HotbarPets: `io.github.thebusybiscuit.hotbarpets`
+- HotbarPets: `io.github.thebusybiscuit.hotbarpets` (pets, listeners, HotbarPetsRunnable)
 - LuckyBlocks: `io.github.thebusybiscuit.slimefunluckyblocks`
+- GeneticChickengineering: `net.guizhanss.gcereborn` (DNA, machines, ResourceEgg, config.yml defaults)
+- MiniBlocks/VillagerUtil: upstream sources unavailable locally; behavior derived from pack JSON and documented deviations.
 
 ## Deviations
-- Port uses fixed upstream default values for drop chances and multipliers rather than dynamic runtime configuration reloading.
-- Lucky Blocks worldgen uses fixed upstream defaults (2% chunk chance; Nether/End blacklist) rather than runtime configuration.
+- Port uses fixed upstream default values rather than runtime configuration (drop chances, lucky block worldgen 2% chunk chance with Nether/End blacklist, GCE pain disabled / resource-fail-rate 0 / growth chamber disabled / nether water denied, VillagerUtil use-tokens enabled).
+- GCE machines use direct-click storage instead of upstream GUIs and energy; Restoration/Growth Chambers are inactive because upstream defaults disable them; cross-plugin protection hooks unavailable.
+- HotbarPets cross-plugin TNT protection/claim hooks unavailable in the Fabric port.
+- MiniBlocks uses the shared machine-menu layout rather than the upstream custom GUI layout.
 
 ## Test List
-- Covered by existing SlimefunGameTest suite (`luckyBlockBreakSuppressesSelfDrop`, `dataLintHasNoErrors`, etc.).
+- `extraHeads*` drop-chance boundary tests, `luckyBlockBreakSuppressesSelfDrop`, lucky worldgen tests, MiniBlocks reducer/expander tests, VillagerUtil locked-trade confirmation test, `gceExcitationChamberTiersUseUpstreamSpeeds`, `gcePocketChickenPreservesMetadataThroughCaptureRelease`, `gceSequencerPreservesPocketChickenMetadata`, `gceWaterEggPlacesWaterAndIsConsumed`, `hotbarPetShulkerArrowIsRemovedAfterHit`, Creeper TNT tests, plus `dataLintHasNoErrors`. Full suite: 95/95 passed in `./gradlew build`.
+- Note: `GameTestHelper.makeMockServerPlayerInLevel()` hard-codes CREATIVE mode; use `makeMockServerPlayer(GameType.SURVIVAL)` for item-consumption assertions.
 
 ## WIRING
 - ExtraHeadsMechanics registers `ServerLivingEntityEvents.AFTER_DEATH`.
