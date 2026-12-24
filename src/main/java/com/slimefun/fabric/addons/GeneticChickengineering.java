@@ -478,8 +478,14 @@ public final class GeneticChickengineering implements SlimefunAddon {
             return null;
         }
         ItemStack baby = PocketChickens.breed(first, second);
-        if (baby.isEmpty() || !fitsOutput(state, baby, outputSlots)
-                || !applyInputPain(state, 0, first, level, pos)
+        if (baby.isEmpty() || !fitsOutput(state, baby, outputSlots)) {
+            return null;
+        }
+        if (settings().enablePain() && !settings().painKills()
+                && (PocketChickens.health(first) <= 0.25 || PocketChickens.health(second) <= 0.25)) {
+            return null;
+        }
+        if (!applyInputPain(state, 0, first, level, pos)
                 || !applyInputPain(state, 1, second, level, pos)) {
             return null;
         }
