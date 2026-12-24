@@ -8845,4 +8845,101 @@ public final class SlimefunGameTest {
         helper.assertTrue(produced == 1, "exactly one billon ingot should be produced, got " + produced);
         helper.succeed();
     }
+
+    /**
+     * ExoticGarden kitchen multiblock: positional dispenser inputs craft into the
+     * adjacent furnace's result slot, milk buckets leave empty buckets behind.
+     */
+    @GameTest(maxTicks = 40)
+    public void zzzzKitchenCraftsPieIntoFurnace(GameTestHelper helper) {
+        // vertical 3x3 wall along x: bottom row y=2 is furnace/dispenser/crafting table
+        helper.setBlock(new BlockPos(0, 4, 1), Blocks.BRICK_STAIRS);
+        helper.setBlock(new BlockPos(1, 4, 1), Blocks.BRICK_STAIRS);
+        helper.setBlock(new BlockPos(2, 4, 1), Blocks.BRICKS);
+        helper.setBlock(new BlockPos(0, 3, 1), Blocks.STONE_PRESSURE_PLATE);
+        helper.setBlock(new BlockPos(1, 3, 1), Blocks.IRON_TRAPDOOR);
+        helper.setBlock(new BlockPos(2, 3, 1), Blocks.BOOKSHELF);
+        helper.setBlock(new BlockPos(0, 2, 1), Blocks.FURNACE);
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.DISPENSER);
+        helper.setBlock(new BlockPos(2, 2, 1), Blocks.CRAFTING_TABLE);
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(new BlockPos(1, 2, 1), DispenserBlockEntity.class);
+        var furnace = helper.getBlockEntity(
+                new BlockPos(0, 2, 1), net.minecraft.world.level.block.entity.FurnaceBlockEntity.class);
+        // GRAPE_PIE: grape, egg, sugar, milk bucket, wheat flour in slots 0-4
+        dispenser.setItem(0, SlimefunItems.stack("GRAPE"));
+        dispenser.setItem(1, new ItemStack(Items.EGG));
+        dispenser.setItem(2, new ItemStack(Items.SUGAR));
+        dispenser.setItem(3, new ItemStack(Items.MILK_BUCKET));
+        dispenser.setItem(4, SlimefunItems.stack("WHEAT_FLOUR"));
+
+        BlockPos absTrapdoor = helper.absolutePos(new BlockPos(1, 3, 1));
+        Machines.MachineDef kitchen = Machines.get("Kitchen");
+        helper.assertTrue(kitchen != null, "Kitchen machine should be registered");
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), kitchen.center(absTrapdoor), kitchen),
+                "the 3x3 wall should be a Kitchen");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(kitchen, player, helper.getLevel(), absTrapdoor);
+
+        ItemStack result = furnace.getItem(2);
+        helper.assertTrue(
+                "GRAPE_PIE".equals(SlimefunItems.idOf(result)),
+                "the pie should land in the furnace result slot, got " + SlimefunItems.idOf(result));
+        helper.assertTrue(
+                dispenser.getItem(3).is(Items.BUCKET),
+                "the milk bucket should become an empty bucket, got " + dispenser.getItem(3));
+        helper.assertTrue(dispenser.getItem(0).isEmpty(), "the grape should be consumed");
+        helper.succeed();
+    }
+
+    /**
+     * PotionExpansion alchemic station: powder in slot 1 converts mundane potions
+     * in slots 6-8 into sight potions, one powder consumed per craft.
+     */
+    @GameTest(maxTicks = 40)
+    public void zzzzAlchemicStationBrewsSightPotion(GameTestHelper helper) {
+        // vertical 3x3 wall: top null/glass/null, mid glass/glowstone/glass,
+        // bottom cauldron/dispenser/cauldron
+        helper.setBlock(new BlockPos(1, 4, 1), Blocks.STAINED_GLASS.white());
+        helper.setBlock(new BlockPos(0, 3, 1), Blocks.STAINED_GLASS.white());
+        helper.setBlock(new BlockPos(1, 3, 1), Blocks.GLOWSTONE);
+        helper.setBlock(new BlockPos(2, 3, 1), Blocks.STAINED_GLASS.white());
+        helper.setBlock(new BlockPos(0, 2, 1), Blocks.CAULDRON);
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.DISPENSER);
+        helper.setBlock(new BlockPos(2, 2, 1), Blocks.CAULDRON);
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(new BlockPos(1, 2, 1), DispenserBlockEntity.class);
+        dispenser.setItem(1, SlimefunItems.stack("COAL_POWDER"));
+        ItemStack mundane = new ItemStack(Items.POTION);
+        mundane.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
+                new net.minecraft.world.item.alchemy.PotionContents(
+                        net.minecraft.world.item.alchemy.Potions.MUNDANE));
+        dispenser.setItem(6, mundane.copy());
+        dispenser.setItem(7, mundane.copy());
+
+        BlockPos absGlowstone = helper.absolutePos(new BlockPos(1, 3, 1));
+        Machines.MachineDef station = Machines.get("AlchemicStation");
+        helper.assertTrue(station != null, "AlchemicStation machine should be registered");
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), station.center(absGlowstone), station),
+                "the 3x3 wall should be an AlchemicStation");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(station, player, helper.getLevel(), absGlowstone);
+
+        helper.assertTrue(
+                "COAL_SIGHT".equals(SlimefunItems.idOf(dispenser.getItem(6))),
+                "slot 6 should hold a coal sight potion, got " + SlimefunItems.idOf(dispenser.getItem(6)));
+        helper.assertTrue(
+                "COAL_SIGHT".equals(SlimefunItems.idOf(dispenser.getItem(7))),
+                "slot 7 should hold a coal sight potion, got " + SlimefunItems.idOf(dispenser.getItem(7)));
+        helper.assertTrue(dispenser.getItem(1).isEmpty(), "the powder should be consumed");
+        helper.succeed();
+    }
 }

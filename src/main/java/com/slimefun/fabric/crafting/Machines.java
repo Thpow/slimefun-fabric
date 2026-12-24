@@ -90,7 +90,10 @@ public final class Machines {
             Map.entry("IndustrialMiner", new String[] {"SPECIAL", "INDUSTRIAL_MINER"}),
             Map.entry("AdvancedIndustrialMiner", new String[] {"SPECIAL", "INDUSTRIAL_MINER"}),
             // TranscEndence Nanobot Crafter: dispenser-grid crafting table multiblock
-            Map.entry("NanobotCrafter", new String[] {"GRID", "NANOBOT_CRAFTER"}));
+            Map.entry("NanobotCrafter", new String[] {"GRID", "NANOBOT_CRAFTER"}),
+            Map.entry("Kitchen", new String[] {"GRID", "KITCHEN"}),
+            Map.entry("ElementForge", new String[] {"GRID", "ELEMENT_FORGE"}),
+            Map.entry("AlchemicStation", new String[] {"GRID", "ALCHEMIC_STATION"}));
 
     private static final Direction[] AXES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     private static final Direction[] AXES_SYMMETRIC = {Direction.NORTH, Direction.EAST};
@@ -222,6 +225,20 @@ public final class Machines {
 
     public static InteractionResult interact(
             MachineDef machine, Player player, Level level, BlockPos clicked) {
+        // upstream ElementForge.onInteract: the piston above the forge must face
+        // down with air beneath it, or the craft is refused entirely.
+        if ("ElementForge".equals(machine.name())) {
+            BlockPos pistonPos = clicked.above(2);
+            BlockState pistonState = level.getBlockState(pistonPos);
+            if (!pistonState.is(Blocks.PISTON)
+                    || pistonState.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING) != Direction.DOWN
+                    || !level.getBlockState(pistonPos.below()).isAir()) {
+                return InteractionResult.FAIL;
+            }
+        }
+        if ("AlchemicStation".equals(machine.name())) {
+            return alchemicInteract(player, level, clicked);
+        }
         return switch (machine.mode()) {
             case GRID -> gridInteract(machine, player, level, clicked);
             case UNORDERED -> unorderedInteract(machine, player, level, clicked);
@@ -267,6 +284,9 @@ public final class Machines {
         }
 
         ItemStack output = recipe.out().stack();
+        if ("KITCHEN".equals(machine.recipeType())) {
+            return kitchenCraft(player, level, dispenser, output);
+        }
         // upstream: backpack upgrades keep their contents — the uuid binding IS
         // the storage, so copy it from the consumed backpack ingredient before
         // shrinking (a fresh uuid orphaned the old contents in storage).
@@ -311,6 +331,124 @@ public final class Machines {
         Machines.insertInto(out, output);
         dispenser.setChanged();
         level.playSound(null, dispenser.getBlockPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0f, 1.2f);
+        return InteractionResult.FAIL;
+    }
+
+    /**
+     * ExoticGarden kitchen (upstream Kitchen.java): positional grid match in the
+     * dispenser, output goes to the result slot of the furnace east/west of the
+     * dispenser, milk buckets are consumed into empty buckets.
+     */
+    private static InteractionResult kitchenCraft(
+            Player player, Level level, DispenserBlockEntity dispenser, ItemStack output) {
+        BlockPos pos = dispenser.getBlockPos();
+        net.minecraft.world.level.block.entity.FurnaceBlockEntity furnace = null;
+        for (Direction d : new Direction[] {Direction.EAST, Direction.WEST}) {
+            if (level.getBlockEntity(pos.relative(d))
+                    instanceof net.minecraft.world.level.block.entity.FurnaceBlockEntity f) {
+                furnace = f;
+                break;
+            }
+        }
+        if (furnace == null) {
+            player.sendSystemMessage(Component.literal("The kitchen has no furnace to cook with."));
+            return InteractionResult.FAIL;
+        }
+        ItemStack result = furnace.getItem(2);
+        if (!result.isEmpty()
+                && (!ItemStack.isSameItemSameComponents(result, output)
+                        || result.getCount() + output.getCount() > 64)) {
+            player.sendSystemMessage(Component.literal("The machine inventory is full."));
+            return InteractionResult.FAIL;
+        }
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            ItemStack slot = dispenser.getItem(i);
+            if (slot.isEmpty()) {
+                continue;
+            }
+            if (slot.is(Items.MILK_BUCKET)) {
+                dispenser.setItem(i, new ItemStack(Items.BUCKET));
+            } else {
+                slot.shrink(1);
+            }
+        }
+        if (result.isEmpty()) {
+            furnace.setItem(2, output.copy());
+        } else {
+            result.grow(output.getCount());
+        }
+        dispenser.setChanged();
+        furnace.setChanged();
+        level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0f, 1.2f);
+        return InteractionResult.FAIL;
+    }
+
+    /**
+     * PotionExpansion alchemic station (upstream AlchemicStation.java): a powder
+     * in dispenser slot 1 plus mundane potions in slots 6-8 brews the matching
+     * sight potion. Upstream plays a 9-second brewing animation before the
+     * potions transform; here the transformation is instant (documented
+     * deviation) — the recipe rules are exact: one powder is consumed and each
+     * valid mundane potion slot converts independently.
+     */
+    private static final Map<String, String> ALCHEMIC_RECIPES = Map.of(
+            "COAL_POWDER", "COAL_SIGHT",
+            "IRON_POWDER", "IRON_SIGHT",
+            "DIAMOND_POWDER", "DIAMOND_SIGHT",
+            "GOLD_POWDER", "GOLD_SIGHT",
+            "LAPIS_POWDER", "LAPIS_SIGHT",
+            "REDSTONE_POWDER", "REDSTONE_SIGHT",
+            "EMERALD_POWDER", "EMERALD_SIGHT",
+            "QUARTZ_POWDER", "QUARTZ_SIGHT",
+            "ANCIENT_DEBRIS_POWDER", "ANCIENT_DEBRIS_SIGHT",
+            "COPPER_POWDER", "COPPER_SIGHT");
+
+    private static boolean isMundanePotion(ItemStack stack) {
+        if (!stack.is(Items.POTION)) {
+            return false;
+        }
+        var contents = stack.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+        if (contents == null) {
+            return false;
+        }
+        return contents.potion()
+                .map(h -> h.is(net.minecraft.world.item.alchemy.Potions.MUNDANE))
+                .orElse(false);
+    }
+
+    private static InteractionResult alchemicInteract(Player player, Level level, BlockPos clicked) {
+        BlockPos dispPos = clicked.below();
+        if (!(level.getBlockEntity(dispPos) instanceof DispenserBlockEntity dispenser)) {
+            return InteractionResult.FAIL;
+        }
+        String powder = com.slimefun.fabric.SlimefunItems.idOf(dispenser.getItem(1));
+        String sight = powder == null ? null : ALCHEMIC_RECIPES.get(powder);
+        boolean anyPotion = false;
+        for (int i = 6; i <= 8; i++) {
+            if (isMundanePotion(dispenser.getItem(i))) {
+                anyPotion = true;
+                break;
+            }
+        }
+        if (sight == null || !anyPotion) {
+            player.sendSystemMessage(Component.literal("No recipe found for this pattern."));
+            return InteractionResult.FAIL;
+        }
+        if (!Researches.isUnlocked(player, sight)) {
+            Researches.Research r = Researches.ofItem(sight);
+            player.sendSystemMessage(Component.literal(
+                    "You have not researched this yet (" + r.name() + ", " + r.cost() + " XP levels)."));
+            return InteractionResult.FAIL;
+        }
+        dispenser.getItem(1).shrink(1);
+        ItemStack out = com.slimefun.fabric.SlimefunItems.stack(sight);
+        for (int i = 6; i <= 8; i++) {
+            if (isMundanePotion(dispenser.getItem(i))) {
+                dispenser.setItem(i, out.copy());
+            }
+        }
+        dispenser.setChanged();
+        level.playSound(null, dispPos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0f, 1.0f);
         return InteractionResult.FAIL;
     }
 
