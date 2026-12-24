@@ -10184,6 +10184,158 @@ public final class SlimefunGameTest {
     }
 
 
+    @GameTest(maxTicks = 100)
+    public void crystamaeBasinSharesLiquidAndRechargesOnlyTheSameSpell(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos basin = helper.absolutePos(new BlockPos(3, 2, 3));
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, basin, "CRY_LIQUEFACTION_BASIN_1", player.getUUID());
+        Vec3 center = Vec3.atCenterOf(basin);
+        var hit = new BlockHitResult(center, Direction.UP, basin, false);
+        var useBlock = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker();
+        var hand = InteractionHand.MAIN_HAND;
+        List<String> launch = List.of("MECHANICAL", "CELESTIAL", "VOID");
+        List<String> heal = List.of("HUMAN", "CELESTIAL", "PHILOSOPHICAL");
+
+        player.setItemInHand(hand, SlimefunItems.stack("CRY_SPELL_PLATE_1"));
+        helper.assertTrue(useBlock.interact(player, level, hand, hit) == InteractionResult.FAIL
+                        && "CRY_SPELL_PLATE_1".equals(SlimefunItems.idOf(player.getMainHandItem())),
+                "an empty basin should not consume a held blank plate");
+        for (String element : launch) {
+            crystamaeDrop(helper, center, SlimefunItems.stack("CRY_CRYSTAL_RARE_" + element));
+        }
+        helper.runAfterDelay(12, () -> {
+            helper.assertTrue(launch.stream().allMatch(e -> CrystamaeMachines.basinAmount(level, basin, e) == 10),
+                    "the basin tick should melt the dropped crystals");
+            ItemEntity blank = crystamaeDrop(helper, center, SlimefunItems.stack("CRY_SPELL_PLATE_1"));
+            helper.runAfterDelay(12, () -> {
+                helper.assertTrue(blank.isRemoved()
+                                && launch.stream().allMatch(e -> CrystamaeMachines.basinAmount(level, basin, e) == 0),
+                        "charging a dropped blank should consume both the input and liquid");
+                var chargedDrops = level.getEntitiesOfClass(ItemEntity.class, new AABB(basin).inflate(3),
+                        e -> "CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(e.getItem())));
+                helper.assertTrue(chargedDrops.size() == 1, "one charged plate should drop");
+                ItemStack plate = chargedDrops.getFirst().getItem().copy();
+                chargedDrops.getFirst().discard();
+                assertCrystamaePlate(helper, plate, 30);
+
+                for (String element : launch) {
+                    player.setItemInHand(hand, SlimefunItems.stack("CRY_CRYSTAL_RARE_" + element));
+                    helper.assertTrue(useBlock.interact(player, level, hand, hit).consumesAction(),
+                            "clicking with a crystal should fill the same basin");
+                }
+                ItemEntity recharge = crystamaeDrop(helper, center, plate);
+                helper.runAfterDelay(12, () -> {
+                    assertCrystamaePlate(helper, recharge.getItem(), 60);
+                    player.setItemInHand(hand, recharge.getItem().copy());
+                    recharge.discard();
+                    for (String element : launch) {
+                        crystamaeDrop(helper, center, SlimefunItems.stack("CRY_CRYSTAL_RARE_" + element));
+                    }
+                    helper.runAfterDelay(12, () -> {
+                        helper.assertTrue(useBlock.interact(player, level, hand, hit).consumesAction(),
+                                "held plates should recharge with drop-filled liquid");
+                        assertCrystamaePlate(helper, player.getMainHandItem(), 90);
+                        for (String element : heal) {
+                            crystamaeDrop(helper, center, SlimefunItems.stack("CRY_CRYSTAL_RARE_" + element));
+                        }
+                        helper.runAfterDelay(12, () -> {
+                            helper.assertTrue(useBlock.interact(player, level, hand, hit) == InteractionResult.FAIL,
+                                    "a held plate must reject the wrong spell");
+                            assertCrystamaePlate(helper, player.getMainHandItem(), 90);
+                            helper.assertTrue(heal.stream().allMatch(e -> CrystamaeMachines.basinAmount(level, basin, e) == 0),
+                                    "an attempted recharge with a different trio should still empty the basin");
+                            for (String element : heal) {
+                                crystamaeDrop(helper, center, SlimefunItems.stack("CRY_CRYSTAL_RARE_" + element));
+                            }
+                            helper.runAfterDelay(12, () -> {
+                                ItemEntity mismatched = crystamaeDrop(helper, center, player.getMainHandItem().copy());
+                                helper.runAfterDelay(12, () -> {
+                                    helper.assertTrue(mismatched.isAlive(), "a mismatched plate should not be consumed");
+                                    assertCrystamaePlate(helper, mismatched.getItem(), 90);
+                                    helper.assertTrue(heal.stream().allMatch(e -> CrystamaeMachines.basinAmount(level, basin, e) == 0),
+                                            "rejecting the dropped plate should still empty the basin");
+                                    helper.succeed();
+                                });
+                            });
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    private static ItemEntity crystamaeDrop(GameTestHelper helper, Vec3 pos, ItemStack stack) {
+        ItemEntity item = new ItemEntity(helper.getLevel(), pos.x, pos.y, pos.z, stack);
+        item.setNoGravity(true);
+        item.setDeltaMovement(Vec3.ZERO);
+        item.setNeverPickUp();
+        helper.getLevel().addFreshEntity(item);
+        return item;
+    }
+
+    private static void assertCrystamaePlate(GameTestHelper helper, ItemStack plate, int charge) {
+        var lore = plate.getOrDefault(DataComponents.LORE, net.minecraft.world.item.component.ItemLore.EMPTY);
+        helper.assertTrue("CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(plate))
+                        && lore.lines().stream().anyMatch(l -> l.getString().equals("Spell: LAUNCH / Crysta: " + charge)),
+                "expected a LAUNCH plate with " + charge + " crysta, got " + lore.lines());
+    }
+
+    @GameTest(maxTicks = 30)
+    public void crystamaeAltarOnlyAcceptsStoriedBlocksThroughInteraction(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos altar = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(altar, Blocks.STONE_SLAB.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, altar, "CRY_REALISATION_ALTAR_1", player.getUUID());
+        var hit = new BlockHitResult(Vec3.atCenterOf(altar), Direction.UP, altar, false);
+        var useBlock = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker();
+        var hand = InteractionHand.MAIN_HAND;
+        ItemStack stone = new ItemStack(Items.STONE);
+        player.setItemInHand(hand, stone);
+        helper.assertTrue(useBlock.interact(player, level, hand, hit) == InteractionResult.FAIL
+                        && stone.getCount() == 1,
+                "the altar must not consume an unstoried block");
+        CrystamaeMachines.makeStoried(stone, level);
+        while (CrystamaeMachines.addNextStory(stone, level)) {
+        }
+        helper.assertTrue(useBlock.interact(player, level, hand, hit).consumesAction()
+                        && player.getMainHandItem().isEmpty(),
+                "a fully storied block should enter the altar");
+        helper.assertTrue(useBlock.interact(player, level, hand, hit).consumesAction()
+                        && player.getInventory().contains(CrystamaeMachines::isFullyStoried),
+                "the machine should store the storied block so it can be withdrawn");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 30)
+    public void crystamaeNetherDrainingPreservesDroppedStackCount(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos portal = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlock(portal, Blocks.NETHER_PORTAL.defaultBlockState(),
+                net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        Vec3 center = Vec3.atCenterOf(portal);
+        String mythical = "CRY_CRYSTAL_MYTHICAL_ELEMENTAL";
+        String common = "CRY_CRYSTAL_COMMON_ELEMENTAL";
+        ItemEntity inPortal = crystamaeDrop(helper, center, SlimefunItems.stack(mythical, 7));
+        ItemEntity wrongRarity = crystamaeDrop(helper, center, SlimefunItems.stack(common, 2));
+        ItemEntity outside = crystamaeDrop(helper, center.add(1, 0, 0), SlimefunItems.stack(mythical, 3));
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue("CRY_CRYSTAL_BLANK".equals(SlimefunItems.idOf(inPortal.getItem()))
+                            && inPortal.getItem().getCount() == 7,
+                    "portal draining should replace the mythical crystal without changing the count");
+            helper.assertTrue(common.equals(SlimefunItems.idOf(wrongRarity.getItem()))
+                            && mythical.equals(SlimefunItems.idOf(outside.getItem())),
+                    "non-recipe items and crystals outside the portal must stay unchanged");
+            helper.succeed();
+        });
+    }
+
     @GameTest(maxTicks = 30)
     public void crystamaeEscapeRopeFixedCostAndTeleport(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
