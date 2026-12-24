@@ -3270,6 +3270,50 @@ public final class SlimefunGameTest {
         });
     }
 
+    @GameTest
+    public void relicsDoNotDropFromMiningOutsideNether(GameTestHelper helper) {
+        var level = helper.getLevel();
+        helper.assertTrue(level.dimension() != net.minecraft.world.level.Level.NETHER,
+                "test must run outside the Nether");
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        player.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 1.5);
+        for (int i = 0; i < 1024; i++) {
+            level.setBlockAndUpdate(pos, Blocks.NETHERRACK.defaultBlockState());
+            helper.assertTrue(player.gameMode.destroyBlock(pos), "netherrack break should succeed");
+        }
+        helper.assertTrue(!hasRelicDropsNear(level, pos), "mining outside the Nether dropped a relic");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void relicsDoNotDropFromMobsOutsideNether(GameTestHelper helper) {
+        var level = helper.getLevel();
+        helper.assertTrue(level.dimension() != net.minecraft.world.level.Level.NETHER,
+                "test must run outside the Nether");
+        var player = helper.makeMockServerPlayerInLevel();
+        BlockPos pos = new BlockPos(2, 2, 2);
+        for (int i = 0; i < 12; i++) {
+            var piglin = helper.spawnWithNoFreeWill(
+                    net.minecraft.world.entity.EntityTypes.ZOMBIFIED_PIGLIN, pos);
+            piglin.hurtServer(level, player.damageSources().playerAttack(player), 1000.0f);
+            helper.assertTrue(piglin.isDeadOrDying(), "zombified piglin kill should succeed");
+        }
+        helper.assertTrue(!hasRelicDropsNear(level, helper.absolutePos(pos)),
+                "killing zombified piglins outside the Nether dropped a relic");
+        helper.succeed();
+    }
+
+    private static boolean hasRelicDropsNear(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+        return level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(4),
+                e -> com.slimefun.fabric.addons.RelicDrops.isRelic(SlimefunItems.idOf(e.getItem())))
+                .stream().findAny().isPresent();
+    }
+
     /** RelicsOfCthonia mining: rolling the real mining-drop path across all 16 upstream
      *  source materials must yield relics whose condition (1-99) is visible in lore,
      *  upstream MiningListener semantics. */

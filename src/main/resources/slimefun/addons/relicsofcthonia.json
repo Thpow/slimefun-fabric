@@ -1,7 +1,7 @@
 {
  "id": "relicsofcthonia",
  "name": "Relics of Cthonia",
- "description": "FN-FAL113's Relics of Cthonia: 33 collectible relics in five rarities plus relic voiders. Source-backed offhand uses and voider pickup/quota mechanics are in RelicsOfCthoniaMechanics.java; that class must be registered as a slimefun:addon entrypoint to activate (startup files are unchanged). Not implemented: source condition/drop-chance RNG, piglin right-click bartering, protection checks for the Mysterious Holocron, and exact pickup/scroll event cancellation semantics. Existing INTERACT/MOB_DROP displays and MAGIC_WORKBENCH voider recipes are retained.",
+ "description": "FN-FAL113's Relics of Cthonia: 33 collectible relics in five rarities plus relic voiders. RelicDrops handles Nether mining, mob drops, and piglin bartering with visible relic condition; drop sources and barter tables are seed-deterministic rather than randomized per install. RELIC_MINING and RELIC_MOB_DROP recipe entries are guide hints, not drop rules. RelicsOfCthoniaMechanics handles offhand uses and voider pickup/quota mechanics. Protection checks for the Mysterious Holocron and exact pickup/scroll cancellation semantics are not implemented.",
  "items": {
   "COMMON_RELIC_CTHONIAN_PEARL": {
    "base": "PLAYER_HEAD",
@@ -3963,7 +3963,7 @@
  },
  "recipes": [
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_common",
    "out": "COMMON_RELIC_CTHONIAN_PEARL",
    "outCount": 1,
@@ -3980,11 +3980,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_common",
    "out": "COMMON_RELIC_CTHONIAN_PEARL",
    "outCount": 1,
@@ -4001,11 +4000,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_common",
    "out": "COMMON_RELIC_RING_OF_SUFFERING",
    "outCount": 1,
@@ -4022,11 +4020,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_common",
    "out": "COMMON_RELIC_RING_OF_SUFFERING",
    "outCount": 1,
@@ -4043,11 +4040,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_common",
    "out": "COMMON_RELIC_FISHING_SACK",
    "outCount": 1,
@@ -4064,11 +4060,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_common",
    "out": "COMMON_RELIC_FISHING_SACK",
    "outCount": 1,
@@ -4085,11 +4080,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_common",
    "out": "COMMON_RELIC_PETTY_MARBLE_BLOCK",
    "outCount": 1,
@@ -4106,11 +4100,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_common",
    "out": "COMMON_RELIC_PETTY_MARBLE_BLOCK",
    "outCount": 1,
@@ -4127,11 +4120,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_common",
    "out": "COMMON_RELIC_HEALING_POTION",
    "outCount": 1,
@@ -4148,11 +4140,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_common",
    "out": "COMMON_RELIC_HEALING_POTION",
    "outCount": 1,
@@ -4169,11 +4160,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_common",
    "out": "COMMON_RELIC_LEATHER_HELMET",
    "outCount": 1,
@@ -4190,11 +4180,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_common",
    "out": "COMMON_RELIC_LEATHER_HELMET",
    "outCount": 1,
@@ -4211,11 +4200,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_common",
    "out": "COMMON_RELIC_MUSHROOM",
    "outCount": 1,
@@ -4232,11 +4220,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_common",
    "out": "COMMON_RELIC_MUSHROOM",
    "outCount": 1,
@@ -4253,11 +4240,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_uncommon",
    "out": "UNCOMMON_RELIC_PINK_SALT",
    "outCount": 1,
@@ -4274,11 +4260,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_uncommon",
    "out": "UNCOMMON_RELIC_PINK_SALT",
    "outCount": 1,
@@ -4295,11 +4280,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_uncommon",
    "out": "UNCOMMON_RELIC_SKULL_HAT",
    "outCount": 1,
@@ -4316,11 +4300,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_uncommon",
    "out": "UNCOMMON_RELIC_SKULL_HAT",
    "outCount": 1,
@@ -4337,11 +4320,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_uncommon",
    "out": "UNCOMMON_RELIC_CTHONIAN_TOKEN",
    "outCount": 1,
@@ -4358,11 +4340,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_uncommon",
    "out": "UNCOMMON_RELIC_CTHONIAN_TOKEN",
    "outCount": 1,
@@ -4379,11 +4360,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_uncommon",
    "out": "UNCOMMON_RELIC_AGED_WINE",
    "outCount": 1,
@@ -4400,11 +4380,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_uncommon",
    "out": "UNCOMMON_RELIC_AGED_WINE",
    "outCount": 1,
@@ -4421,11 +4400,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_uncommon",
    "out": "UNCOMMON_RELIC_TANZANITE_BLOCK",
    "outCount": 1,
@@ -4442,11 +4420,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_uncommon",
    "out": "UNCOMMON_RELIC_TANZANITE_BLOCK",
    "outCount": 1,
@@ -4463,11 +4440,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_uncommon",
    "out": "UNCOMMON_RELIC_BLUE_GLOWSTONE",
    "outCount": 1,
@@ -4484,11 +4460,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_uncommon",
    "out": "UNCOMMON_RELIC_BLUE_GLOWSTONE",
    "outCount": 1,
@@ -4505,11 +4480,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_uncommon",
    "out": "UNCOMMON_RELIC_GRAY_BERRY",
    "outCount": 1,
@@ -4526,11 +4500,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_uncommon",
    "out": "UNCOMMON_RELIC_GRAY_BERRY",
    "outCount": 1,
@@ -4547,11 +4520,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_rare",
    "out": "RARE_RELIC_MARRIAGE_RING",
    "outCount": 1,
@@ -4568,11 +4540,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_rare",
    "out": "RARE_RELIC_MARRIAGE_RING",
    "outCount": 1,
@@ -4589,11 +4560,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_rare",
    "out": "RARE_RELIC_BLAZE_ASHES",
    "outCount": 1,
@@ -4610,11 +4580,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_rare",
    "out": "RARE_RELIC_BLAZE_ASHES",
    "outCount": 1,
@@ -4631,11 +4600,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_rare",
    "out": "RARE_RELIC_CROSSED_SWORDS",
    "outCount": 1,
@@ -4652,11 +4620,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_rare",
    "out": "RARE_RELIC_CROSSED_SWORDS",
    "outCount": 1,
@@ -4673,11 +4640,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_rare",
    "out": "RARE_RELIC_CERULEAN_GEM",
    "outCount": 1,
@@ -4694,11 +4660,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_rare",
    "out": "RARE_RELIC_CERULEAN_GEM",
    "outCount": 1,
@@ -4715,11 +4680,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_rare",
    "out": "RARE_RELIC_TERRACOTTA_POT",
    "outCount": 1,
@@ -4736,11 +4700,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_rare",
    "out": "RARE_RELIC_TERRACOTTA_POT",
    "outCount": 1,
@@ -4757,11 +4720,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_rare",
    "out": "RARE_RELIC_GOLDEN_JAR",
    "outCount": 1,
@@ -4778,11 +4740,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_rare",
    "out": "RARE_RELIC_GOLDEN_JAR",
    "outCount": 1,
@@ -4799,11 +4760,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_rare",
    "out": "RARE_RELIC_HORN_OF_TAURUS",
    "outCount": 1,
@@ -4820,11 +4780,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_rare",
    "out": "RARE_RELIC_HORN_OF_TAURUS",
    "outCount": 1,
@@ -4841,11 +4800,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_epic",
    "out": "EPIC_RELIC_LUMINOUS_PEARL",
    "outCount": 1,
@@ -4862,11 +4820,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_epic",
    "out": "EPIC_RELIC_LUMINOUS_PEARL",
    "outCount": 1,
@@ -4883,11 +4840,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_epic",
    "out": "EPIC_RELIC_VALIANT_TALISMAN",
    "outCount": 1,
@@ -4904,11 +4860,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_epic",
    "out": "EPIC_RELIC_VALIANT_TALISMAN",
    "outCount": 1,
@@ -4925,11 +4880,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_epic",
    "out": "EPIC_RELIC_FLAWLESS_AQUA_GEM",
    "outCount": 1,
@@ -4946,11 +4900,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_epic",
    "out": "EPIC_RELIC_FLAWLESS_AQUA_GEM",
    "outCount": 1,
@@ -4967,11 +4920,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_epic",
    "out": "EPIC_RELIC_BOTTLE_O_POWER",
    "outCount": 1,
@@ -4988,11 +4940,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_epic",
    "out": "EPIC_RELIC_BOTTLE_O_POWER",
    "outCount": 1,
@@ -5009,11 +4960,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_epic",
    "out": "EPIC_RELIC_FERVOR_HELMET",
    "outCount": 1,
@@ -5030,11 +4980,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_epic",
    "out": "EPIC_RELIC_FERVOR_HELMET",
    "outCount": 1,
@@ -5051,11 +5000,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_epic",
    "out": "EPIC_RELIC_THUNDER_IN_A_BOTTLE",
    "outCount": 1,
@@ -5072,11 +5020,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_epic",
    "out": "EPIC_RELIC_THUNDER_IN_A_BOTTLE",
    "outCount": 1,
@@ -5093,11 +5040,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_legendary",
    "out": "LEGENDARY_RELIC_MYSTERIOUS_HOLOCRON",
    "outCount": 1,
@@ -5114,11 +5060,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_legendary",
    "out": "LEGENDARY_RELIC_MYSTERIOUS_HOLOCRON",
    "outCount": 1,
@@ -5135,11 +5080,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_legendary",
    "out": "LEGENDARY_RELIC_EYE_OF_SAURON",
    "outCount": 1,
@@ -5156,11 +5100,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_legendary",
    "out": "LEGENDARY_RELIC_EYE_OF_SAURON",
    "outCount": 1,
@@ -5177,11 +5120,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_legendary",
    "out": "LEGENDARY_RELIC_SKULL_OF_PROMETHEUS",
    "outCount": 1,
@@ -5198,11 +5140,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_legendary",
    "out": "LEGENDARY_RELIC_SKULL_OF_PROMETHEUS",
    "outCount": 1,
@@ -5219,11 +5160,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_legendary",
    "out": "LEGENDARY_RELIC_MAGMA_GAUNTLET",
    "outCount": 1,
@@ -5240,11 +5180,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_legendary",
    "out": "LEGENDARY_RELIC_MAGMA_GAUNTLET",
    "outCount": 1,
@@ -5261,11 +5200,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_legendary",
    "out": "LEGENDARY_RELIC_GLAZING_PEARL",
    "outCount": 1,
@@ -5282,11 +5220,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_legendary",
    "out": "LEGENDARY_RELIC_GLAZING_PEARL",
    "outCount": 1,
@@ -5303,11 +5240,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
-   "type": "INTERACT",
+   "type": "RELIC_MINING",
    "group": "relic_legendary",
    "out": "LEGENDARY_RELIC_SAPPHIRE_RING",
    "outCount": 1,
@@ -5324,11 +5260,10 @@
     null,
     null,
     null
-   ],
-   "chance": 0.02
+   ]
   },
   {
-   "type": "MOB_DROP",
+   "type": "RELIC_MOB_DROP",
    "group": "relic_legendary",
    "out": "LEGENDARY_RELIC_SAPPHIRE_RING",
    "outCount": 1,
@@ -5345,8 +5280,7 @@
     null,
     null,
     null
-   ],
-   "chance": 0.1
+   ]
   },
   {
    "type": "MAGIC_WORKBENCH",
