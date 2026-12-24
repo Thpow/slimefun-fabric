@@ -250,14 +250,12 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
         for (int i = 0; i < 2; i++) {
             ItemStack stack = read(state, "in", i);
             if (stack.getCount() != 1 || SlimefunItems.idOf(stack) == null) continue;
-            float before = Gadgets.charge(stack);
-            boolean gadget = Gadgets.addCharge(stack, energy / 2f);
-            if (gadget && Gadgets.charge(stack) > before) {
+            if (Gadgets.addCharge(stack, energy / 2f)) {
                 write(state, "in", i, stack);
                 return true;
             }
             if (push(state, stack, 6)) write(state, "in", i, ItemStack.EMPTY);
-            if (gadget) break;
+            if (Gadgets.capacity(stack) > 0) break;
         }
         return false;
     }
