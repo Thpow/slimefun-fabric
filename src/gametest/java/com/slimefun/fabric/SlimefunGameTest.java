@@ -4450,6 +4450,19 @@ public final class SlimefunGameTest {
         helper.assertTrue("STICKY_RESIN".equals(SlimefunItems.idOf(menu.getSlot(output).getItem())),
                 "Slimefun output must take priority over a matching vanilla output");
         menu.clicked(output, 0, ContainerInput.QUICK_MOVE, player);
+        menu.getSlot(19).set(SlimefunItems.stack("UU_MATTER"));
+        menu.getSlot(28).set(SlimefunItems.stack("UU_MATTER"));
+        menu.clicked(craft, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(menu.getSlot(output).getItem().is(Items.NETHERRACK),
+                "unregistered GRASS_BLOCK output must not shadow vanilla netherrack");
+        menu.clicked(output, 0, ContainerInput.QUICK_MOVE, player);
+        for (int slot : new int[] {28, 29, 30}) {
+            menu.getSlot(slot).set(SlimefunItems.stack("UU_MATTER"));
+        }
+        menu.clicked(craft, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(menu.getSlot(output).getItem().is(Items.SNOWBALL),
+                "unregistered SNOWBALL output must not shadow vanilla snowballs");
+        menu.clicked(output, 0, ContainerInput.QUICK_MOVE, player);
         for (int slot : new int[] {10, 12, 20, 28, 30}) {
             menu.getSlot(slot).set(new ItemStack(Items.STRING));
         }
