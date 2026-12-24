@@ -114,6 +114,9 @@ public final class GalactifunMechanics implements ModInitializer {
             // was consumed while the lore write vanished
             player.setItemSlot(EquipmentSlot.OFFHAND, suit);
             upgrade.shrink(1);
+            // same write-back class: fetched-stack mutations do not persist
+            // through the 26.3 inventory sync on either hand
+            player.setItemSlot(EquipmentSlot.MAINHAND, upgrade);
             player.sendSystemMessage(Component.literal(
                     "Installed " + upgradeId + " on " + suitId + "."));
             return InteractionResult.SUCCESS;
