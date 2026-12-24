@@ -3515,5 +3515,91 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void coreauditAutoEnchanterUsesUpstreamTickDuration(GameTestHelper helper) {
+        // SF4 AutoEnchanter: 75 seconds per enchantment divided by speed, and a
+        // MachineRecipe second is two machine ticks — one enchantment at speed 1
+        // completes after exactly 150 machine ticks, not 75.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        for (var dir : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.NORTH)) {
+            String gen = coreauditPlace(helper, center.relative(dir), "COAL_GENERATOR");
+            storage.machineState(gen).putInt("fuelLeft", 1000);
+        }
+        String machine = coreauditPlace(helper, center.east(), "AUTO_ENCHANTER");
+        var state = storage.machineState(machine);
+        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+        var enchLookup = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var sharpness = enchLookup.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);
+        var stored = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(
+                net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        stored.set(sharpness, 1);
+        book.set(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.IRON_SWORD)));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(book));
+        state.put("in", in);
+
+        ItemStack roundtrip = com.slimefun.fabric.electric.Electric.decodeStack(
+                com.slimefun.fabric.electric.Electric.encodeStack(book));
+        helper.assertTrue(roundtrip.is(Items.ENCHANTED_BOOK)
+                        && roundtrip.has(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS),
+                "enchanted books survive machine-storage encode/decode, got " + roundtrip);
+        for (int i = 0; i < 149; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
+                "the enchantment must not finish before 150 machine ticks");
+        com.slimefun.fabric.electric.Electric.tick(server);
+        String diag = " [progress=" + state.getIntOr("progress", -1)
+                + " charge=" + storage.charge(machine)
+                + " slot0=" + com.slimefun.fabric.electric.Electric.decodeStack(
+                        state.getListOrEmpty("in").getCompoundOrEmpty(0))
+                + " slot1=" + com.slimefun.fabric.electric.Electric.decodeStack(
+                        state.getListOrEmpty("in").getCompoundOrEmpty(1)) + "]";
+        helper.assertTrue(!state.getListOrEmpty("out").isEmpty(),
+                "the enchantment completes on the 150th machine tick" + diag);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void coreauditDustWasherUsesUpstreamSandCostAndTiming(GameTestHelper helper) {
+        // SF4 ElectricDustWasher: SAND -> SALT consumes a single sand (not two),
+        // takes 4/speed seconds (= 8 machine ticks at speed 1), and the electric
+        // washer never produces a stone chunk byproduct.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        String gen = coreauditPlace(helper, center.west(), "COAL_GENERATOR");
+        storage.machineState(gen).putInt("fuelLeft", 1000);
+        String machine = coreauditPlace(helper, center.east(), "ELECTRIC_DUST_WASHER");
+        var state = storage.machineState(machine);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.SAND)));
+        state.put("in", in);
+
+        for (int i = 0; i < 7; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
+                "salt must not finish before 8 machine ticks");
+        com.slimefun.fabric.electric.Electric.tick(server);
+        var out = state.getListOrEmpty("out");
+        helper.assertTrue(!out.isEmpty(), "the wash completes on the 8th machine tick");
+        ItemStack result = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
+        helper.assertTrue("SALT".equals(com.slimefun.fabric.SlimefunItems.idOf(result)),
+                "one sand washes into one salt, got " + com.slimefun.fabric.SlimefunItems.idOf(result));
+        helper.assertTrue(out.size() == 1,
+                "the electric dust washer produces no stone chunk byproduct");
+        ItemStack remainingSand = com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty("in").getCompoundOrEmpty(0));
+        helper.assertTrue(remainingSand.isEmpty(),
+                "exactly one sand is consumed per wash, remaining " + remainingSand);
+        helper.succeed();
+    }
+
 
 }

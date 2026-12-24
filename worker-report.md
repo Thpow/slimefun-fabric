@@ -38,6 +38,13 @@ Compared four gameplay paths with local Slimefun4 revision 5374034. Source refer
 - `coreauditElectricMachineOutputTopsOffPartialStacks`: a freezer completing two crafts against a 63/64-filled output slot tops it to 64 and overflows exactly one into the next empty output slot.
 - Upstream `AContainer` otherwise verified: per-tick charge consumption pausing operations, input consumption at operation start, recipe ticks divided by speed at registration (fabric multiplies progress per tick instead — equivalent total duration except for sub-tick rounding on odd tick/speed ratios), and two-slot output overflow voiding all match or are documented here.
 
+## Enchantment transfer machine timing
+
+`items/electric/machines/enchanting/{AutoEnchanter,AutoDisenchanter,BookBinder}.java` and `abstractItems/{AContainer,MachineRecipe}.java`.
+
+- Upstream builds these operations as `MachineRecipe(75|90|25 * enchants / speed)` where the constructor argument is seconds and one second is two machine ticks. Fabric treated the constants as ticks directly, so auto-enchanting, auto-disenchanting, and book binding all completed in exactly half the upstream time. Durations are now doubled to match upstream tick counts.
+- `coreauditAutoEnchanterUsesUpstreamTickDuration`: one sharpness-1 book onto an iron sword at speed 1 completes on exactly the 150th machine tick and not earlier.
+
 ## Ancient runes
 
 `implementation/items/magical/runes/{SoulboundRune,EnchantmentRune,VillagerRune}.java`.
@@ -102,3 +109,67 @@ JDK 25.0.2, `./gradlew build --no-daemon`: 90 required tests passed; DataLint 0 
 ## WIRING
 
 Existing registrations cover the Java behavior changes. No startup or mixin additions. The extracted item table still needs the sixteen `ENDER_<type>_TALISMAN` entries (plus research membership in `ender_talismans`) generated or added by the integrator; adding them inside this worker's JSON-only additive-annotation scope would require inventing full item/model entries.
+
+
+## Item serialization roundtrip (electric machine storage)
+
+- **FIXED: holder-bearing items (enchanted books/gear, potions) were destroyed by
+  machine input/output storage.** `Electric.encodeStack`/`decodeStack` serialized
+  `ItemStack`s with plain `NbtOps.INSTANCE`; in MC 26.x, components keyed by registry
+  holders (e.g. `stored_enchantments` → `Holder<Enchantment>`, datapack registry)
+  cannot be decoded without registry access, so the whole `ItemStack.OPTIONAL_CODEC`
+  parse failed and machines read the input as empty. Auto enchanter/disenchanter/book
+  binder could never operate. Now uses `RegistryOps` over the server's registry access
+  (captured at first energy tick). Upstream stores real ItemMeta so this is
+  upstream-verified behavior. GameTests: `coreauditAutoEnchanterUsesUpstreamTickDuration`
+  includes an explicit roundtrip assertion.
+- NOTE/WIRING: `SlimefunStorage.java` (out of scope) still uses plain `NbtOps` for
+  machine-state item persistence and `NetworksMechanics.java` (out of scope) for its
+  own item serialization — same latent bug class there; integrator should apply the
+  same `RegistryOps` treatment.
+
+
+## Machine processing speed semantics (electric)
+
+Upstream-verified facts (AContainer.tick / registerRecipe / MachineRecipe):
+`MachineRecipe(seconds)` doubles seconds into machine ticks; table recipes get their
+tick count integer-divided by machine speed **at registration** and then progress at
+exactly +1 per machine tick; special `findNextRecipe` machines are never re-divided,
+so their in-recipe `/getSpeed()` division (integer, in seconds) is the only scaling.
+
+- **FIXED: table recipes used `progress += speed` against undivided totals.** Same
+  result for divisible cases but up to 1 tick slower otherwise; now computes
+  `max(1, seconds*2/speed)` total ticks with +1 progress, exactly matching upstream.
+- **FIXED: ElectricGoldPan ignored speed tiers and input-dependent timing.**
+  Upstream: gravel-class inputs 3/speed seconds, nether (soul sand) inputs 4/speed
+  seconds. Fabric ran a flat 3s at every tier.
+- **FIXED: ElectricDustWasher multiple deviations.** Upstream: all recipes 4/speed
+  seconds (fabric: flat 5s, no scaling); sand->salt consumes ONE sand (fabric
+  required and consumed two); the electric washer does NOT produce a stone chunk
+  byproduct (fabric always added one — stone chunks are a multiblock OreWasher
+  output only).
+- **FIXED: OilPump ran at 20s; upstream is a fixed 26 seconds.**
+- **FIXED: GEOMiner ran at 28 machine ticks; upstream PROCESSING_TIME is 14 ticks
+  total with `addProgress(speed)`.** Also now idle-gated: upstream only draws power
+  while an operation exists, so the miner no longer drains energy in chunks with no
+  minable resources.
+- **FIXED: AutoDrier recipes are speed-scaled upstream (registered table recipes);
+  fabric was flat 6s.** No practical change today (single tier, speed 1).
+- **FIXED: special-machine output merging (`give`) hardcoded a 64 ceiling** instead
+  of the item max stack size (same deviation class as the pushOutput fix).
+- NOTE: most runTimed special machines (oil pump, produce collector, auto anvil)
+  still draw power while idle because the port's runTimed always reports busy;
+  upstream only takes charge while an operation is active. Recorded as a known
+  minor deviation; the input-gated machines (pan, washer, geo miner) are fixed.
+
+GameTests: `coreauditDustWasherUsesUpstreamSandCostAndTiming`.
+
+
+## machineConfig values audit
+
+Compared every `machineConfig` entry in electric.json against upstream
+SlimefunItemSetup registrations (`setCapacity`/`setEnergyConsumption`/
+`setProcessingSpeed` at the `new Xxx(itemGroups..., SlimefunItems.X, RecipeType...)`
+registration site only — ingredient references excluded). All 52 comparable entries
+match upstream exactly; the 3 auto-crafters differ only by explicitly carrying
+speed 1 where upstream relies on the default of 1. No deviations.

@@ -61,16 +61,16 @@ final class MachineSpecials {
             Electric.MachineCfg cfg, CompoundTag state) {
         String kind = Electric.classOf(id);
         return switch (kind) {
-            case "ElectricFurnace" -> furnace(level, state);
-            case "ElectricGoldPan" -> runTimed(state, 3, () -> pan(state));
-            case "ElectricDustWasher" -> runTimed(state, 5, () -> dustWash(state));
-            case "AutoDrier" -> runTimed(state, 6, () -> drier(state));
+            case "ElectricFurnace" -> furnace(level, state, cfg.speed());
+            case "ElectricGoldPan" -> panOp(state, cfg.speed());
+            case "ElectricDustWasher" -> dustWashOp(state, cfg.speed());
+            case "AutoDrier" -> runTimedTotal(state, Math.max(1, 12 / cfg.speed()), () -> drier(state));
             case "AutoEnchanter" -> enchantOp(state, true, cfg.speed());
             case "AutoDisenchanter" -> enchantOp(state, false, cfg.speed());
             case "BookBinder" -> bookBindOp(state, cfg.speed());
             case "AutoAnvil" -> runTimed(state, 30, () -> autoAnvil(state, id.endsWith("_2") ? 25 : 10));
-            case "OilPump" -> runTimed(state, 20, () -> oilPump(level, pos, state));
-            case "GEOMiner" -> runTimed(state, 14, () -> geoMine(level, pos, state));
+            case "OilPump" -> runTimed(state, 26, () -> oilPump(level, pos, state));
+            case "GEOMiner" -> geoMineOp(state, cfg.speed(), level, pos);
             case "AutoCrafter", "VanillaAutoCrafter", "EnhancedAutoCrafter",
                     "ArmorAutoCrafter" -> AutoCrafters.tick(storage, level, pos, id, state);
             case "ProduceCollector" -> produceReady(level, pos, state)
@@ -317,6 +317,110 @@ final class MachineSpecials {
     // ---------------- generic timed operation ----------------
 
     /** Runs {@code op} once {@code seconds} Slimefun ticks of progress have accumulated. */
+    /**
+     * SF4 CraftingOperation counting in machine ticks directly (no seconds
+     * doubling): GEOMiner uses PROCESSING_TIME = 14 ticks and speeds progress
+     * by adding the machine speed per tick.
+     */
+    private static boolean geoMineOp(CompoundTag state, int speed, ServerLevel level, String pos) {
+        // SF4 only runs (and draws power) while there is a resource to mine.
+        if (com.slimefun.fabric.gps.GeoResources.nextMinable(level, Electric.blockPos(pos)) == null) {
+            state.putInt("progress", 0);
+            return false;
+        }
+        int progress = state.getIntOr("progress", 0) + speed;
+        if (progress >= 14) {
+            state.putInt("progress", 0);
+            geoMine(level, pos, state);
+        } else {
+            state.putInt("progress", progress);
+        }
+        return true;
+    }
+
+    /**
+     * SF4 ElectricGoldPan: gravel-class inputs take 3 / speed seconds, nether
+     * (soul sand) inputs 4 / speed seconds, integer-divided in seconds before
+     * doubling into machine ticks.
+     */
+    private static boolean panOp(CompoundTag state, int speed) {
+        int seconds = panSeconds(state);
+        if (seconds < 0) {
+            state.putInt("progress", 0);
+            return false;
+        }
+        int need = Math.max(1, (seconds / speed) * 2);
+        int progress = state.getIntOr("progress", 0) + 1;
+        if (progress >= need) {
+            state.putInt("progress", 0);
+            pan(state);
+        } else {
+            state.putInt("progress", progress);
+        }
+        return true;
+    }
+
+    private static int panSeconds(CompoundTag state) {
+        ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack s = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (s.is(Items.GRAVEL)) {
+                return 3;
+            }
+            if (s.is(Items.SOUL_SAND)) {
+                return 4;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * SF4 ElectricDustWasher: every recipe takes 4 / speed seconds, integer
+     * division in seconds before doubling into machine ticks.
+     */
+    private static boolean dustWashOp(CompoundTag state, int speed) {
+        if (!hasWashableInput(state)) {
+            state.putInt("progress", 0);
+            return false;
+        }
+        int need = Math.max(1, (4 / speed) * 2);
+        int progress = state.getIntOr("progress", 0) + 1;
+        if (progress >= need) {
+            state.putInt("progress", 0);
+            dustWash(state);
+        } else {
+            state.putInt("progress", progress);
+        }
+        return true;
+    }
+
+    private static boolean hasWashableInput(CompoundTag state) {
+        ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack s = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (s.isEmpty()) {
+                continue;
+            }
+            String id = SlimefunItems.idOf(s);
+            if ("SIFTED_ORE".equals(id) || "PULVERIZED_ORE".equals(id) || s.is(Items.SAND)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Progress in exact machine ticks, +1 per tick (SF4 table-recipe style). */
+    private static boolean runTimedTotal(CompoundTag state, int totalTicks, Runnable op) {
+        int progress = state.getIntOr("progress", 0) + 1;
+        if (progress >= totalTicks) {
+            state.putInt("progress", 0);
+            op.run();
+        } else {
+            state.putInt("progress", progress);
+        }
+        return true;
+    }
+
     private static boolean runTimed(CompoundTag state, int seconds, Runnable op) {
         int progress = state.getIntOr("progress", 0) + 1;
         if (progress >= seconds * 2) { // machine ticks are 0.5s apart
@@ -354,7 +458,8 @@ final class MachineSpecials {
         for (int i = 0; i < 6; i++) {
             ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
             if (cur.isEmpty()
-                    || (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= 64)) {
+                    || (ItemStack.isSameItemSameComponents(cur, stack)
+                            && cur.getCount() + stack.getCount() <= cur.getMaxStackSize())) {
                 ItemStack merged = cur.isEmpty() ? stack : cur.copy();
                 if (!cur.isEmpty()) {
                     merged.grow(stack.getCount());
@@ -375,7 +480,7 @@ final class MachineSpecials {
 
     // ---------------- machines ----------------
 
-    private static boolean furnace(ServerLevel level, CompoundTag state) {
+    private static boolean furnace(ServerLevel level, CompoundTag state, int speed) {
         List<ItemStack> ins = inputs(state);
         var rm = level.getServer().getRecipeManager();
         for (ItemStack in : ins) {
@@ -383,7 +488,9 @@ final class MachineSpecials {
                     net.minecraft.world.item.crafting.RecipeType.SMELTING,
                     new net.minecraft.world.item.crafting.SingleRecipeInput(in), level);
             if (found.isPresent()) {
-                return runTimed(state, 10, () -> {
+                // SF4 ElectricFurnace registers every smelting recipe at 4 seconds;
+                // as a table recipe the doubled tick count is divided by speed.
+                return runTimedTotal(state, Math.max(1, 8 / speed), () -> {
                     ItemStack result = found.get().value()
                             .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(in));
                     take(state, s -> ItemStack.isSameItemSameComponents(s, in), 1);
@@ -416,9 +523,6 @@ final class MachineSpecials {
                     .nextInt(WASHER_DUSTS.length)];
             give(state, SlimefunItems.get(dust) != null ? SlimefunItems.stack(dust)
                     : new ItemStack(Items.FLINT));
-            give(state, SlimefunItems.get("STONE_CHUNK") != null
-                    ? SlimefunItems.stack("STONE_CHUNK")
-                    : ItemStack.EMPTY);
             return;
         }
         ItemStack pulverized = take(state, s -> "PULVERIZED_ORE".equals(SlimefunItems.idOf(s)), 1);
@@ -426,7 +530,7 @@ final class MachineSpecials {
             give(state, SlimefunItems.stack("PURE_ORE_CLUSTER"));
             return;
         }
-        ItemStack sand = take(state, s -> s.is(Items.SAND) && s.getCount() >= 2, 2);
+        ItemStack sand = take(state, s -> s.is(Items.SAND), 1);
         if (!sand.isEmpty() && SlimefunItems.get("SALT") != null) {
             give(state, SlimefunItems.stack("SALT"));
         }
@@ -528,7 +632,9 @@ final class MachineSpecials {
             state.putInt("progress", 0);
             return false;
         }
-        int need = Math.max(1, (onto ? 75 : 90) * count / speed);
+        // SF4 MachineRecipe durations are seconds and double into machine ticks:
+        // enchanter 75s/enchantment, disenchanter 90s, both divided by speed.
+        int need = Math.max(1, ((onto ? 75 : 90) * count / speed) * 2);
         int progress = state.getIntOr("progress", 0) + 1;
         if (progress >= need) {
             state.putInt("progress", 0);
@@ -690,7 +796,9 @@ final class MachineSpecials {
             state.putInt("progress", 0);
             return false;
         }
-        int need = Math.max(1, 25 * (merged.size() / speed));
+        // SF4 BookBinder: 25s per merged enchantment divided by speed, doubled
+        // into machine ticks like every MachineRecipe.
+        int need = Math.max(1, (25 * (merged.size() / speed)) * 2);
         int progress = state.getIntOr("progress", 0) + 1;
         if (progress < need) {
             state.putInt("progress", progress);

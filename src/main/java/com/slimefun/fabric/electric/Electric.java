@@ -286,7 +286,23 @@ public final class Electric {
     private record Net(List<String> positions, List<String> capacitors, List<String> generators,
             List<String> consumers) {}
 
+    private static volatile net.minecraft.core.RegistryAccess registryAccess;
+
+    public static void captureRegistries(net.minecraft.core.RegistryAccess access) {
+        if (registryAccess == null) {
+            registryAccess = access;
+        }
+    }
+
+    private static com.mojang.serialization.DynamicOps<Tag> itemOps() {
+        net.minecraft.core.RegistryAccess access = registryAccess;
+        return access != null
+                ? net.minecraft.resources.RegistryOps.create(NbtOps.INSTANCE, access)
+                : NbtOps.INSTANCE;
+    }
+
     public static void tick(MinecraftServer server) {
+        captureRegistries(server.registryAccess());
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
 
@@ -616,9 +632,12 @@ public final class Electric {
                 return false;
             }
             MRecipe recipe = recipes.get(active);
-            state.putInt("progress_max", recipe.seconds() * 2); // 1 machine tick = 0.5s
-            int progress = state.getIntOr("progress", 0) + cfg.speed();
-            if (progress >= recipe.seconds() * 2) {
+            // SF4 AContainer divides the doubled tick count by speed at registration
+            // time and adds exactly 1 progress per machine tick.
+            int totalTicks = Math.max(1, recipe.seconds() * 2 / cfg.speed());
+            state.putInt("progress_max", totalTicks);
+            int progress = state.getIntOr("progress", 0) + 1;
+            if (progress >= totalTicks) {
                 for (Ingredient out : recipe.out()) {
                     pushOutput(state, out.stack());
                 }
@@ -759,14 +778,14 @@ public final class Electric {
         if (tag.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        return ItemStack.OPTIONAL_CODEC.parse(NbtOps.INSTANCE, tag).result().orElse(ItemStack.EMPTY);
+        return ItemStack.OPTIONAL_CODEC.parse(itemOps(), tag).result().orElse(ItemStack.EMPTY);
     }
 
     public static CompoundTag encodeStack(ItemStack stack) {
         if (stack.isEmpty()) {
             return new CompoundTag();
         }
-        return (CompoundTag) ItemStack.OPTIONAL_CODEC.encodeStart(NbtOps.INSTANCE, stack)
+        return (CompoundTag) ItemStack.OPTIONAL_CODEC.encodeStart(itemOps(), stack)
                 .result()
                 .orElse(new CompoundTag());
     }
