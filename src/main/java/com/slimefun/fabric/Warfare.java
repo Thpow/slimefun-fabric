@@ -290,7 +290,8 @@ public final class Warfare {
     public static void onCombustByBlock(Entity entity) {
         if (entity instanceof ItemEntity item && !item.isRemoved()
                 && entity.level() instanceof ServerLevel level
-                && "PYRO_POWDER".equals(SlimefunItems.idOf(item.getItem()))) {
+                && "PYRO_POWDER".equals(SlimefunItems.idOf(item.getItem()))
+                && !SlimefunItems.disabledFor(level.getServer(), "PYRO_POWDER")) {
             item.discard();
             level.explode(null, item.getX(), item.getY(), item.getZ(), 3.0f,
                     Level.ExplosionInteraction.BLOCK);

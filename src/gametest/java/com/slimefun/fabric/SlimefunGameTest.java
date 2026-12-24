@@ -11362,6 +11362,23 @@ public final class SlimefunGameTest {
         });
     }
 
+    @GameTest(maxTicks = 40)
+    public void warfareDisabledPyroPowderDoesNotExplode(GameTestHelper helper) {
+        BlockPos cell = new BlockPos(2, 3, 2);
+        pyroCell(helper, cell);
+        var item = dropInCell(helper, cell, SlimefunItems.stack("PYRO_POWDER"));
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        try {
+            storage.setBanned("PYRO_POWDER", true);
+            com.slimefun.fabric.Warfare.onCombustByBlock(item);
+        } finally {
+            storage.setBanned("PYRO_POWDER", false);
+        }
+        helper.assertTrue(!item.isRemoved(), "banned pyro powder should not explode");
+        item.discard();
+        helper.succeed();
+    }
+
     /** Lava soaks up the blast, so a fire-immune bystander is the witness. */
     @GameTest(maxTicks = 100)
     public void warfarePyroPowderExplodesInLava(GameTestHelper helper) {
