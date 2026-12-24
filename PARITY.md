@@ -58,7 +58,7 @@ placement, and broken-spawner unplaceability now match upstream through visible
 | soundmuffler | Slimefun-Addon-Community/SoundMuffler | Mostly done | packet-level muffling + volume menu. Gap: all behavior incl. power regulation wired |
 | supreme | relativobr/supreme | Substantially ported | armor effects data complete upstream-verified (24 thornium-line pieces: helmet NV/conduit/water-breathing, chestplate resistance/strength/saturation, leggings speed/haste/regen, boots dolphins-grace/fire-resist, tier-scaled amplifiers, 600t); garden/aquarium/altar/foundry upstream-extracted (96 recipes), weighted-random engine added, mob collector 53 upstream recipes with entity proximity, quarries upstream weighted outputs (7 tiers, config.yml chances; deviation: internal inventory instead of block below). tech mutation (uranium->neptunium->plutonium chain + 3 gene fusions upstream-extracted), tech generator (62 card->material recipes upstream-extracted), forge ingot (21) + forge magical (22) upstream-extracted. mob tech card chain complete (162 card items, collector mob harvesting with proximity+consumption, chance-mutation engine with tier luck multiplier, robotic tier upgrades). gear fabricator 84/84 + magical fabricator 17/17 upstream extraction complete (tier-upgrade chains + attribute recipes). Gaps: none major — verified upstream has no auto-enchanter machine and robotic cards are pure progression items (TechRobotic tier-upgrade + TechGenerator inputs, both ported); earlier gap notes were phantoms |
 | transcendence | Sfiguz7/TranscEndence | Mostly done | quirp oscillator (End-only random generation, polarizer skew), zot overloader (End-only, 1:1/16:1 spin cost, visible 1000-charge lore, tier-2 upgrade), annihilator/cycler/stabilizer all upstream-verified + End-dimension behavioral tests; daxi consume-once + death refund. Gaps: daxi regen details — nanobot crafter verified wired, instability effects implemented (StableTask exact: unstable ingots in inventory explode and kill) |
-| villagerutil | Slimefun-Addon-Community/VillagerUtil | Substantially ported | 4 wands + tokens; locked-trade confirmation flow upstream-exact (clickable /resetvillager chat command, pending-reset resolution, lodestone+enchant sounds) |
+| villagerutil | Apeiros-46B/VillagerUtil | Substantially ported | 4 wands + tokens; confirming a locked-trade reset clears villager XP and level; cure credits its player. Missing or invalid links refund a token if inventory has room. Transport is limited to safe destinations in the same dimension; rejected destinations leave the charm intact. |
 
 ## Cross-cutting gaps (touch many packs)
 
@@ -67,7 +67,7 @@ placement, and broken-spawner unplaceability now match upstream through visible
   server-side context; vanilla spawn protection and vanilla permission checks apply
   naturally through the vanilla interaction paths the port uses.
 - **Protection of mechanic registration**: `fabric.mod.json` `main` = SlimefunMod,
-  SimpleMaterialGenerators, HotbarPet, SlimeChem, VillagerUtil; `slimefun:addon` =
+  SimpleMaterialGenerators, HotbarPet, SlimeChem; `slimefun:addon` =
   GeneticChickengineering, MobCapturer, RelicsOfCthonia. Everything else is manually
   invoked from `SlimefunMod.onInitialize` — check there before assuming unregistered.
 - **Resource pack**: 24 addon namespaces have no item models (they use skull/fallback
