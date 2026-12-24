@@ -61,20 +61,22 @@ public final class MachineSpecials {
             Electric.MachineCfg cfg, CompoundTag state) {
         String kind = Electric.classOf(id);
         return switch (kind) {
-            case "ElectricFurnace" -> furnace(level, state);
-            case "ElectricGoldPan" -> runTimedTicks(state, 3, () -> pan(state));
-            case "ElectricDustWasher" -> runTimedTicks(state, 4, () -> dustWash(state));
-            case "AutoDrier" -> runTimedTicks(state, 6, () -> drier(state));
+            case "ElectricFurnace" -> furnace(level, state, cfg.speed());
+            case "ElectricGoldPan" -> runUpstreamTimed(state, panHasNetherInput(state) ? 4 : 3, cfg.speed(), () -> pan(state));
+            case "ElectricDustWasher" -> runUpstreamTimed(state, 4, cfg.speed(), () -> dustWash(state));
+            case "AutoDrier" -> runUpstreamTimed(state, 6, cfg.speed(), () -> drier(state));
             case "AutoEnchanter" -> enchantOp(state, true, cfg.speed());
             case "AutoDisenchanter" -> enchantOp(state, false, cfg.speed());
             case "BookBinder" -> bookBindOp(state, cfg.speed());
-            case "AutoAnvil" -> runTimedTicks(state, 30, () -> autoAnvil(state, id.endsWith("_2") ? 25 : 10));
-            case "OilPump" -> runTimedTicks(state, 26, () -> oilPump(level, pos, state));
-            case "GEOMiner" -> runTimedTicks(state, 28, () -> geoMine(level, pos, state));
+            case "AutoAnvil" -> runUpstreamTimed(state, 30, cfg.speed(), () -> autoAnvil(state, id.endsWith("_2") ? 25 : 10));
+            case "OilPump" -> runUpstreamTimed(state, 26, cfg.speed(), () -> oilPump(level, pos, state));
+            // upstream GEOMiner: PROCESSING_TIME=14 ticks advanced by speed(1) per
+            // slimefun tick — 14 slimefun ticks (7s), not seconds.
+            case "GEOMiner" -> runTimedTicks(state, 14, () -> geoMine(level, pos, state));
             case "AutoCrafter", "VanillaAutoCrafter", "EnhancedAutoCrafter",
                     "ArmorAutoCrafter" -> AutoCrafters.tick(storage, level, pos, id, state);
             case "ProduceCollector" -> produceReady(level, pos, state)
-                    && runTimedTicks(state, 10, () -> produceCollect(level, pos, state));
+                    && runUpstreamTimed(state, 5, cfg.speed(), () -> produceCollect(level, pos, state));
             case "IronGolemAssembler" -> entityAssembler(level, pos, state,
                     new ItemStack(Items.CARVED_PUMPKIN), new ItemStack(Blocks.IRON_BLOCK, 4),
                     () -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
@@ -98,10 +100,10 @@ public final class MachineSpecials {
             case "TreeGrowthAccelerator" -> treeGrowth(level, pos, state);
             case "AnimalGrowthAccelerator" -> animalGrowth(level, pos, state);
             case "AutoBreeder" -> autoBreed(level, pos, state);
-            case "AutoBrewer" -> runTimedTicks(state, 30, () -> brew(level, state));
+            case "AutoBrewer" -> runUpstreamTimed(state, 30, cfg.speed(), () -> brew(level, state));
             // ClayTech cobblestone generator: no input, continuous cobblestone
             // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
-            case "ClayCobblestoneGenerator" -> runTimedTicks(state, 2,
+            case "ClayCobblestoneGenerator" -> runUpstreamTimed(state, 1, cfg.speed(),
                     () -> give(state, new ItemStack(Items.COBBLESTONE)));
             // SlimeChem NuclearFurnace: radioactive fuel items burn for N smelts (tiny uranium 3,
             // small 36, uranium 160, neptunium 320, plutonium 480, boosted 720 — upstream
@@ -158,22 +160,22 @@ public final class MachineSpecials {
             // 5s craft consuming one upgrade, outputting the upgraded suit (upstream
             // SpaceSuitUpgrader.findNextRecipe; installUpgrade applies the visible-lore
             // upgrade line, rejects when the suit's upgrade slots are full).
-            case "SpaceSuitUpgrader" -> runTimedTicks(state, 5, () -> suitUpgrade(state));
+            case "SpaceSuitUpgrader" -> runUpstreamTimed(state, 5, cfg.speed(), () -> suitUpgrade(state));
             // Galactifun OxygenFiller: refills a suit piece's visible oxygen lore by the
             // machine speed per tick while charged (upstream OxygenFiller.addOxygen);
             // full suits are pushed to the output. Deviation: the unsealed-vacuum lockout
             // is omitted — planetary vacuum worlds don't exist as dimensions here.
             case "OxygenFiller" -> oxygenFill(state);
-            // SlimefunWarfare IonExchangeSeparator: consumes monazite, 10s, outputs one
-            // weighted-random rare-earth ingot (holmium/erbium/ytterbium; bastnaesite
-            // only when the Nuclear addon is present — not ported here).
-            case "IonExchangeSeparator" -> runTimedTicks(state, 20, () -> ionSeparate(state));
+            // SlimefunWarfare IonExchangeSeparator: consumes monazite, outputs one
+            // weighted-random rare-earth ingot. Upstream Operation.getTotalTicks() = 60*5*2
+            // = 600 slimefun ticks (5 minutes); addProgress(1) per tick.
+            case "IonExchangeSeparator" -> runTimedTicks(state, 600, () -> ionSeparate(state));
             case "SingularityConstructor" -> singularityConstruct(state, id);
             // MiniBlocks upstream: reducer full block -> its miniblock head 1s, expander reverse.
-            case "BlockReducer" -> runTimedTicks(state, 2, () -> miniReduce(state));
-            case "BlockExpander" -> runTimedTicks(state, 2, () -> miniExpand(state));
+            case "BlockReducer" -> runUpstreamTimed(state, 1, cfg.speed(), () -> miniReduce(state));
+            case "BlockExpander" -> runUpstreamTimed(state, 1, cfg.speed(), () -> miniExpand(state));
             // FluffyMachines upstream: cobble/andesite/diorite/granite -> random washer dust, 4s.
-            case "ElectricDustFabricator" -> runTimedTicks(state, 4, () -> dustFabricate(state));
+            case "ElectricDustFabricator" -> runUpstreamTimed(state, 4, cfg.speed(), () -> dustFabricate(state));
             default -> false;
         };
     }
@@ -396,8 +398,25 @@ public final class MachineSpecials {
     /** Runs {@code op} once {@code seconds} Slimefun ticks of progress have accumulated. */
     /** @param ticks machine ticks (0.5s each) — upstream registerRecipe/MachineRecipe
      *  times are slimefun-tick counts, NOT wall seconds; pass them raw. */
+    /** Exact upstream AContainer timing: MachineRecipe(c/speed seconds) — constructor
+     *  doubles seconds into slimefun-tick targets, progress advances speed per slimefun
+     *  tick. Pass the upstream SECONDS constant c (furnace 4, gold pan 3/4, anvil 30...). */
+    private static boolean runUpstreamTimed(CompoundTag state, int c, int speed, Runnable op) {
+        int target = 2 * (c / Math.max(1, speed));
+        if (target <= 0) {
+            // upstream gold pan at speed 10: 3/10 = 0 seconds -> instant every tick
+            op.run();
+            return true;
+        }
+        return runTimedTicks(state, target, Math.max(1, speed), op);
+    }
+
     private static boolean runTimedTicks(CompoundTag state, int ticks, Runnable op) {
-        int progress = state.getIntOr("progress", 0) + 1;
+        return runTimedTicks(state, ticks, 1, op);
+    }
+
+    private static boolean runTimedTicks(CompoundTag state, int ticks, int increment, Runnable op) {
+        int progress = state.getIntOr("progress", 0) + increment;
         if (progress >= ticks) {
             // upstream jam semantics: if any output cannot fit, the whole operation
             // rolls back — inputs are never consumed into a full-output machine.
@@ -418,6 +437,17 @@ public final class MachineSpecials {
             state.putInt("progress", progress);
         }
         return true; // counts as busy; pulls energy each tick like SF4
+    }
+
+    /** upstream: soul sand input uses the nether gold pan timings (4/speed s);
+     *  gravel everything else (3/speed s). */
+    private static boolean panHasNetherInput(CompoundTag state) {
+        for (ItemStack in : inputs(state)) {
+            if (in.is(net.minecraft.world.level.block.Blocks.SOUL_SAND.asItem())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Quirp ids in spin order: up, down, left, right (upstream quirps array). */
@@ -611,6 +641,10 @@ public final class MachineSpecials {
     // ---------------- machines ----------------
 
     public static boolean furnace(ServerLevel level, CompoundTag state) {
+        return furnace(level, state, 1);
+    }
+
+    public static boolean furnace(ServerLevel level, CompoundTag state, int speed) {
         List<ItemStack> ins = inputs(state);
         var rm = level.getServer().getRecipeManager();
         for (ItemStack in : ins) {
@@ -618,8 +652,8 @@ public final class MachineSpecials {
                     net.minecraft.world.item.crafting.RecipeType.SMELTING,
                     new net.minecraft.world.item.crafting.SingleRecipeInput(in), level);
             if (found.isPresent()) {
-                // upstream ElectricFurnace registerRecipe(4) = 4 slimefun ticks = 2s wall
-                return runTimedTicks(state, 4, () -> {
+                // upstream ElectricFurnace registerRecipe(4) = 4 seconds
+                return runUpstreamTimed(state, 4, speed, () -> {
                     ItemStack result = found.get().value()
                             .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(in));
                     take(state, s -> ItemStack.isSameItemSameComponents(s, in), 1);
@@ -764,7 +798,11 @@ public final class MachineSpecials {
             state.putInt("progress", 0);
             return false;
         }
-        int need = Math.max(1, (onto ? 75 : 90) * count / speed);
+        // upstream: MachineRecipe(C*n/speed seconds) -> 2x slimefun ticks, progress
+        // advancing speed per tick -> completion in 2*C*n/speed^2 slimefun ticks
+        // (enchanter C=75, disenchanter C=90). Integer division order mirrors upstream.
+        int c = onto ? 75 : 90;
+        int need = Math.max(1, 2 * (c * count / speed) / speed);
         int progress = state.getIntOr("progress", 0) + 1;
         if (progress >= need) {
             state.putInt("progress", 0);
@@ -926,7 +964,8 @@ public final class MachineSpecials {
             state.putInt("progress", 0);
             return false;
         }
-        int need = Math.max(1, 25 * (merged.size() / speed));
+        // upstream BookBinder: MachineRecipe(25*(n/speed) seconds) — same x2/speed^2 math
+        int need = Math.max(1, 2 * (25 * (merged.size() / speed)) / speed);
         int progress = state.getIntOr("progress", 0) + 1;
         if (progress < need) {
             state.putInt("progress", progress);

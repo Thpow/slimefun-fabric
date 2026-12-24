@@ -5131,10 +5131,14 @@ public final class SlimefunGameTest {
         for (var input : inputs) in.add(com.slimefun.fabric.electric.Electric.encodeStack(input));
         state.put("in", in);
         var cfg = com.slimefun.fabric.electric.Electric.machine(id);
-        for (int i = 0; i <= ticks; i++) {
+        // call-site budgets are upstream SECONDS + 3 margin; completion needs
+        // seconds*2 slimefun ticks, so the tick budget is doubled. Completion
+        // before half the true duration signals a units regression.
+        int budget = ticks * 2;
+        for (int i = 0; i <= budget; i++) {
             if (!state.getListOrEmpty("out").isEmpty()) {
-                helper.assertTrue(i >= ticks / 2,
-                        id + " finished suspiciously early at i=" + i + " of " + ticks + " (wrong seconds?)");
+                helper.assertTrue(i >= ticks - 3,
+                        id + " finished suspiciously early at i=" + i + " of " + budget + " (wrong seconds?)");
                 break;
             }
             Boolean tickResult = (boolean) tick.invoke(null, storage, helper.getLevel(), id, id, cfg);
@@ -5144,7 +5148,7 @@ public final class SlimefunGameTest {
                     + " cfg=" + (cfg == null ? "null" : "ok"));
         }
         helper.assertTrue(!state.getListOrEmpty("out").isEmpty(),
-                id + " produced nothing after " + ticks + " ticks progress=" + state.getIntOr("progress", -1));
+                id + " produced nothing after " + budget + " ticks progress=" + state.getIntOr("progress", -1));
         var output = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("out").getCompoundOrEmpty(0));
         String outputId = SlimefunItems.idOf(output);
         if (outputId == null) {
@@ -7823,11 +7827,17 @@ public final class SlimefunGameTest {
         in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("MONAZITE")));
         state.put("in", in);
         var cfg = com.slimefun.fabric.electric.Electric.machine(id);
-        for (int i = 0; i <= 20; i++) {
+        // upstream Operation.getTotalTicks() = 600 slimefun ticks (5 minutes)
+        for (int i = 0; i < 100; i++) {
+            tick.invoke(null, storage, helper.getLevel(), id, id, cfg);
+        }
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
+                "ion separator produced before 100 ticks — upstream timing is 600");
+        for (int i = 0; i <= 520; i++) {
             tick.invoke(null, storage, helper.getLevel(), id, id, cfg);
         }
         var out = state.getListOrEmpty("out");
-        helper.assertTrue(!out.isEmpty(), "ion separator produced nothing");
+        helper.assertTrue(!out.isEmpty(), "ion separator produced nothing after 600 ticks");
         var output = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
         String oid = SlimefunItems.idOf(output);
         helper.assertTrue(java.util.Set.of("HOLMIUM_INGOT", "ERBIUM_INGOT", "YTTERBIUM_INGOT").contains(oid),

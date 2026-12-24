@@ -537,6 +537,33 @@ public final class GalactifunSpace {
      */
     private record PendingFeature(String dim, int x, int y, int z, String sfId, boolean texture) {}
 
+    /** Deferred lava/water flood+volcano work for alien-world chunks — never run
+     *  inside the chunk-generate callback (liquid onPlace reenters generation). */
+    private record PendingFlood(String dim, int chunkX, int chunkZ, int maxY, boolean lava, int volcanoMinY) {}
+
+    private static final java.util.Queue<PendingFlood> PENDING_FLOODS =
+            new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    private static void drainPendingFloods(net.minecraft.server.MinecraftServer server) {
+        int budget = 2;
+        PendingFlood f;
+        while (budget-- > 0 && (f = PENDING_FLOODS.poll()) != null) {
+            var level = server.getLevel(net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.DIMENSION,
+                    net.minecraft.resources.Identifier.parse(f.dim())));
+            if (level == null) {
+                continue;
+            }
+            var chunk = level.getChunk(f.chunkX(), f.chunkZ());
+            floodBelow(level, chunk, f.maxY(),
+                    f.lava() ? net.minecraft.world.level.block.Blocks.LAVA
+                            : net.minecraft.world.level.block.Blocks.WATER);
+            if (f.volcanoMinY() > 0) {
+                volcano(level, chunk, f.volcanoMinY());
+            }
+        }
+    }
+
     private static final java.util.Queue<PendingFeature> PENDING_FEATURES =
             new java.util.concurrent.ConcurrentLinkedQueue<>();
 
@@ -890,14 +917,19 @@ public final class GalactifunSpace {
             String dimId = level.dimension().identifier().toString();
             // upstream LakePopulator: venus floods air below y75 with lava, io below
             // y75 lava, titan below y58 water — not decorative lakes but full low-fill
+            // MC 26.3 deadlock: chunk.setBlockState fires onPlace even with flags 0,
+            // and lava's onPlace spread-check reads neighbor positions through
+            // level.getChunkAt — re-entering chunk generation from inside the chunk
+            // generate callback deadlocks the server thread forever (venus freeze).
+            // The flood+volcano therefore run deferred, on a later tick, when the
+            // chunk is fully loaded and neighbor reads can complete.
             switch (dimId) {
-                case "slimefun:venus", "slimefun:io" -> {
-                        floodBelow(level, chunk, 75,
-                                net.minecraft.world.level.block.Blocks.LAVA);
-                        volcano(level, chunk, dimId.equals("slimefun:venus") ? 117 : 115);
-                }
+                case "slimefun:venus", "slimefun:io" ->
+                        PENDING_FLOODS.offer(new PendingFlood(dimId, chunk.getPos().x(), chunk.getPos().z(),
+                                75, true, dimId.equals("slimefun:venus") ? 117 : 115));
                 case "slimefun:titan" ->
-                        floodBelow(level, chunk, 58, net.minecraft.world.level.block.Blocks.WATER);
+                        PENDING_FLOODS.offer(new PendingFlood(dimId, chunk.getPos().x(), chunk.getPos().z(),
+                                58, false, 0));
                 default -> { }
             }
             // upstream luckyblocks WorldGenerator: 2% of overworld chunks (config chance: 2,
@@ -984,6 +1016,7 @@ public final class GalactifunSpace {
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             drainPendingFeatures(server);
+            drainPendingFloods(server);
             tickLaunches(server);
             tickTrades(server);
             tickMoonCheese(server);
