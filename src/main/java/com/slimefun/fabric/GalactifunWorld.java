@@ -1,11 +1,17 @@
 package com.slimefun.fabric;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
+import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -18,13 +24,12 @@ public final class GalactifunWorld {
                 GalactifunWorld::tickPendingRelics);
         ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> {
             var dim = level.dimension().identifier();
-            if (!dim.getNamespace().equals("slimefun") || GalactifunSpace.planetById(dim.getPath()) == null
-                    || dim.getPath().equals("earth") || SlimefunItems.disabledFor(level.getServer(), "GF_FALLEN_SATELLITE_RELIC")) return;
+            if (!hasSatellitePopulator(dim)) return;
             var pos = chunk.getPos();
             Random rng = new Random(level.getSeed() ^ pos.getMinBlockX() * 341873128712L
                     ^ pos.getMinBlockZ() * 132897987541L ^ dim.hashCode());
             if (dim.getPath().equals("mars")) mars(chunk, rng);
-            if (rng.nextDouble() < 0.005) {
+            if (!SlimefunItems.disabledFor(level.getServer(), "GF_FALLEN_SATELLITE_RELIC") && satelliteRoll(rng)) {
                 boolean east = rng.nextBoolean();
                 int x = pos.getMinBlockX() + rng.nextInt(16);
                 int z = pos.getMinBlockZ() + rng.nextInt(16);
@@ -34,6 +39,68 @@ public final class GalactifunWorld {
                 }
             }
         });
+    }
+
+    static boolean hasSatellitePopulator(net.minecraft.resources.Identifier dim) {
+        return dim.getNamespace().equals("slimefun") && GalactifunSpace.planetById(dim.getPath()) != null
+                && !dim.getPath().equals("earth") && !dim.getPath().equals("earth_orbit");
+    }
+
+    static boolean satelliteRoll(Random rng) {
+        return rng.nextDouble() < .005;
+    }
+
+    static void enceladus(int chunkX, int chunkZ, Random rng, BiConsumer<BlockPos, BlockState> place) {
+        if (rng.nextDouble() >= .03) return;
+        int x0 = chunkX << 4, z0 = chunkZ << 4;
+        if (rng.nextDouble() < .75) {
+            pasteCryovolcano(new BlockPos(x0 + 4, 61, z0 + 4), place);
+        } else {
+            int y = 5 + rng.nextInt(40), radius = 3 + rng.nextInt(4);
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dy = -radius; dy <= radius; dy++) {
+                    for (int dz = -radius; dz <= radius; dz++) {
+                        if (y + dy > 0 && GalactifunTerrain.inSphere(dx, dy, dz, radius)) {
+                            place.accept(new BlockPos(x0 + 8 + dx, y + dy, z0 + 8 + dz), Blocks.WATER.defaultBlockState());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    static void pasteCryovolcano(BlockPos origin, BiConsumer<BlockPos, BlockState> place) {
+        for (int i = 0; i < Cryovolcano.BLOCKS.size(); i++) {
+            Block block = Cryovolcano.BLOCKS.get(i);
+            if (block != Blocks.AIR) place.accept(origin.offset(i % 7, i / 7 % 3, i / 21), block.defaultBlockState());
+        }
+    }
+
+    private static final class Cryovolcano {
+        private static final List<Block> BLOCKS = load();
+
+        private static List<Block> load() {
+            try (var stream = GalactifunWorld.class.getResourceAsStream("/slimefun/cryovolcano.gs")) {
+                if (stream == null) throw new IllegalStateException("Missing cryovolcano.gs");
+                String[] cells = new String(stream.readAllBytes(), StandardCharsets.UTF_8).strip().split(";", -1);
+                if (cells.length != 148 || !cells[0].equals("DEFAULT,6,2,6")) {
+                    throw new IllegalStateException("Invalid cryovolcano dimensions");
+                }
+                List<Block> blocks = new ArrayList<>(147);
+                for (int i = 1; i < cells.length; i++) {
+                    blocks.add(switch (cells[i]) {
+                        case "" -> Blocks.AIR;
+                        case "ICE" -> Blocks.ICE;
+                        case "BLUE_ICE" -> Blocks.BLUE_ICE;
+                        case "WATER" -> Blocks.WATER;
+                        default -> throw new IllegalStateException("Invalid cryovolcano block: " + cells[i]);
+                    });
+                }
+                return List.copyOf(blocks);
+            } catch (IOException e) {
+                throw new IllegalStateException("Cannot read cryovolcano.gs", e);
+            }
+        }
     }
 
     // Mars#getPopulators: first air from y=0, then a horizontal packed ice square.
