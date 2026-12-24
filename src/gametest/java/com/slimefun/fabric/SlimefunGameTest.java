@@ -6803,7 +6803,7 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 35)
-    public void claytechAirlockRestoresPanelOverVanillaObstruction(GameTestHelper helper) {
+    public void claytechAirlockPreservesVanillaObstructionAndClearsStalePanel(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = helper.makeMockServerPlayerInLevel();
         BlockPos plate = helper.absolutePos(new BlockPos(2, 2, 2));
@@ -6822,8 +6822,12 @@ public final class SlimefunGameTest {
         level.setBlockAndUpdate(panel, Blocks.STONE.defaultBlockState());
         player.setPos(plate.getX() + 1.5, plate.getY(), plate.getZ() + 0.5);
         helper.runAfterDelay(25, () -> {
-            helper.assertTrue(level.getBlockState(panel).is(Blocks.IRON_BLOCK),
-                    "the airlock must restore its panel over an obstruction");
+            helper.assertTrue(level.getBlockState(panel).is(Blocks.STONE),
+                    "the airlock must not overwrite a placed block");
+            helper.assertTrue(SlimefunBlocks.idAt(level, panel) == null,
+                    "the placed block must not inherit the stale panel ID");
+            helper.assertTrue(level.getBlockState(panel.west()).is(Blocks.IRON_BLOCK),
+                    "unobstructed panels must still restore");
             helper.succeed();
         });
     }

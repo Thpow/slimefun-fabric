@@ -158,13 +158,21 @@ public final class ClayTechAirlocks {
         if (doors == null) {
             return;
         }
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
         doors.removeIf(door -> {
             if (!shouldClose.test(door)) {
                 return false;
             }
             for (BlockPos pos : door.panels()) {
-                if (PANEL.equals(SlimefunBlocks.idAt(level, pos))) {
+                if (!PANEL.equals(SlimefunBlocks.idAt(level, pos))) {
+                    continue;
+                }
+                if (level.getBlockState(pos).isAir()) {
                     level.setBlockAndUpdate(pos, Blocks.IRON_BLOCK.defaultBlockState());
+                } else {
+                    storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+                    storage.removeBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ());
                 }
             }
             return true;
