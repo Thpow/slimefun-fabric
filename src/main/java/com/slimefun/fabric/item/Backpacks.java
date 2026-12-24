@@ -7,6 +7,7 @@ import java.util.UUID;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -42,14 +43,7 @@ public final class Backpacks {
         SlimefunItems.SfItem def = SlimefunItems.get(sfId);
         UUID id = backpackId(stack);
 
-        SimpleContainer container = new SimpleContainer(size);
-        ItemStack[] contents = new ItemStack[size];
-        SlimefunStorage.get(player.level().getServer()).readBackpack(id, contents, size);
-        for (int i = 0; i < size; i++) {
-            if (contents[i] != null) {
-                container.setItem(i, contents[i]);
-            }
-        }
+        SimpleContainer container = load(player.level().getServer(), id, size);
 
         Component title = def != null ? def.name() : Component.literal("Backpack");
         player.openMenu(new SimpleMenuProvider(
@@ -74,16 +68,32 @@ public final class Backpacks {
         if (size == null) {
             return null;
         }
-        UUID id = backpackId(stack);
+        return load(player.level().getServer(), backpackId(stack), size);
+    }
+
+    public static SimpleContainer load(MinecraftServer server, UUID id, int size) {
         SimpleContainer container = new SimpleContainer(size);
         ItemStack[] contents = new ItemStack[size];
-        SlimefunStorage.get(player.level().getServer()).readBackpack(id, contents, size);
+        SlimefunStorage.get(server).readBackpack(id, contents, size);
         for (int i = 0; i < size; i++) {
             if (contents[i] != null) {
                 container.setItem(i, contents[i]);
             }
         }
         return container;
+    }
+
+    /** The id of a backpack that has been used before, else null. */
+    public static UUID boundId(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        String existing = data != null ? data.copyTag().getStringOr(UUID_KEY, "") : "";
+        return existing.isEmpty() ? null : UUID.fromString(existing);
+    }
+
+    /** Whether a player is viewing this backpack; closing the menu overwrites its contents. */
+    public static boolean isOpen(MinecraftServer server, UUID id) {
+        return server.getPlayerList().getPlayers().stream().anyMatch(
+                p -> p.containerMenu instanceof BackpackMenu menu && menu.backpackId().equals(id));
     }
 
     /** Persists a container previously obtained via {@link #storage}. */
@@ -95,9 +105,9 @@ public final class Backpacks {
     private static UUID backpackId(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         CompoundTag tag = data != null ? data.copyTag() : new CompoundTag();
-        String existing = tag.getStringOr(UUID_KEY, "");
-        if (!existing.isEmpty()) {
-            return UUID.fromString(existing);
+        UUID existing = boundId(stack);
+        if (existing != null) {
+            return existing;
         }
         UUID id = UUID.randomUUID();
         tag.putString(UUID_KEY, id.toString());
