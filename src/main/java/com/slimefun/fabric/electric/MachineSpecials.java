@@ -85,6 +85,9 @@ final class MachineSpecials {
         if ("OilPump".equals(kind)) {
             return oilPumpOp(state, level, pos, charged);
         }
+        if ("GEOMiner".equals(kind)) {
+            return geoMineOp(state, cfg.speed(), level, pos, charged);
+        }
         // SF4: with insufficient charge, in-progress operations pause and
         // action-driven machines simply do not act; nothing else happens.
         if (!charged) {
@@ -100,7 +103,6 @@ final class MachineSpecials {
             case "AutoDisenchanter" -> enchantOp(state, false, cfg.speed());
             case "BookBinder" -> bookBindOp(state, cfg.speed());
             case "AutoAnvil" -> anvilHasWork(state) && runTimed(state, 30, () -> autoAnvil(state, id.endsWith("_2") ? 25 : 10));
-            case "GEOMiner" -> geoMineOp(state, cfg.speed(), level, pos);
             case "AutoCrafter", "VanillaAutoCrafter", "EnhancedAutoCrafter",
                     "ArmorAutoCrafter" -> AutoCrafters.tick(storage, level, pos, id, state);
             case "ProduceCollector" -> produceReady(level, pos, state)
@@ -339,16 +341,74 @@ final class MachineSpecials {
      * doubling): GEOMiner uses PROCESSING_TIME = 14 ticks and speeds progress
      * by adding the machine speed per tick.
      */
-    private static boolean geoMineOp(CompoundTag state, int speed, ServerLevel level, String pos) {
-        // SF4 only runs (and draws power) while there is a resource to mine.
-        if (com.slimefun.fabric.gps.GeoResources.nextMinable(level, Electric.blockPos(pos)) == null) {
-            state.putInt("progress", 0);
-            return false;
+    /** Raw stored geo supply: -1 when the chunk was never GEO-scanned. */
+    private static int rawGeo(ServerLevel level, BlockPos p, String resource) {
+        String dim = level.dimension().identifier().toString();
+        return com.slimefun.fabric.SlimefunStorage.get(level.getServer())
+                .geoSupply(dim, p.getX() >> 4, p.getZ() >> 4, resource);
+    }
+
+    /** True when the output slots can hold the stack (upstream inv.fits check). */
+    private static boolean fitsOutput(CompoundTag state, ItemStack stack) {
+        ListTag out = state.getListOrEmpty("out");
+        int room = 0;
+        for (int i = 0; i < 6; i++) {
+            ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
+            if (cur.isEmpty()) {
+                return true;
+            }
+            if (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() < cur.getMaxStackSize()) {
+                room += cur.getMaxStackSize() - cur.getCount();
+            }
+        }
+        return room >= stack.getCount();
+    }
+
+    /**
+     * SF4 GEOMiner: requires the chunk to be GEO-scanned (unscanned chunks show
+     * "GEO-Scan required" and never mine - there is no lazy generation upstream).
+     * The first geo-miner resource in registry order with supply left starts a
+     * 14-tick operation and is decremented AT START; progress advances by the
+     * machine speed per charged tick and pauses when charge runs short.
+     */
+    private static boolean geoMineOp(CompoundTag state, int speed, ServerLevel level, String pos, boolean charged) {
+        BlockPos p = Electric.blockPos(pos);
+        if (!state.getBooleanOr("mining", false)) {
+            for (var res : com.slimefun.fabric.gps.GeoResources.all().values()) {
+                if (!res.geoMiner()) {
+                    continue;
+                }
+                int stored = rawGeo(level, p, res.key());
+                if (stored < 0) {
+                    return false; // upstream: GEO-Scan required
+                }
+                if (stored > 0) {
+                    ItemStack out = SlimefunItems.get(res.itemId()) != null
+                            ? SlimefunItems.stack(res.itemId())
+                            : new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                    .getValue(net.minecraft.resources.Identifier.parse(res.itemId())));
+                    if (!fitsOutput(state, out)) {
+                        return false; // upstream silently idles when outputs are full
+                    }
+                    if (!com.slimefun.fabric.gps.GeoResources.consume(level, p, res.key(), 1)) {
+                        return false;
+                    }
+                    state.putBoolean("mining", true);
+                    state.putString("mining_res", res.key());
+                    state.putInt("progress", 0);
+                    return charged;
+                }
+            }
+            return false; // upstream: "Finished" - nothing left to mine
+        }
+        if (!charged) {
+            return false; // upstream: operation pauses while charge is short
         }
         int progress = state.getIntOr("progress", 0) + speed;
-        if (progress >= 14) {
+        if (progress >= 14) { // upstream PROCESSING_TIME
             state.putInt("progress", 0);
-            geoMine(level, pos, state);
+            state.putBoolean("mining", false);
+            geoMineProduce(level, pos, state);
         } else {
             state.putInt("progress", progress);
         }
@@ -456,7 +516,7 @@ final class MachineSpecials {
                 return false;
             }
             BlockPos p = Electric.blockPos(pos);
-            if (com.slimefun.fabric.gps.GeoResources.supply(level, p, "oil") <= 0) {
+            if (rawGeo(level, p, "oil") <= 0) {
                 ItemStack taken = take(state, s -> s.is(Items.BUCKET), 1);
                 if (!taken.isEmpty()) {
                     give(state, taken);
@@ -960,10 +1020,11 @@ final class MachineSpecials {
     }
 
     /** GEO miner: pulls from the chunk's resource supplies (first minable, registry order). */
-    private static void geoMine(ServerLevel level, String pos, CompoundTag state) {
-        BlockPos p = Electric.blockPos(pos);
-        var res = com.slimefun.fabric.gps.GeoResources.nextMinable(level, p);
-        if (res == null || !com.slimefun.fabric.gps.GeoResources.consume(level, p, res.key(), 1)) {
+    private static void geoMineProduce(ServerLevel level, String pos, CompoundTag state) {
+        String key = state.getStringOr("mining_res", "");
+        state.putString("mining_res", "");
+        var res = com.slimefun.fabric.gps.GeoResources.all().get(key);
+        if (res == null) {
             return;
         }
         ItemStack out = SlimefunItems.get(res.itemId()) != null

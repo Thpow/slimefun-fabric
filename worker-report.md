@@ -325,3 +325,36 @@ Verified against upstream AncientAltarListener + AltarRecipe:
 - All 8 pedestals must hold an item in both (upstream: empty pedestals shrink
   the inputs list below 8; fabric: explicit anyMatch(isEmpty) rejection).
 - Catalyst match + research gate + broken-spawner entity-type special case match.
+
+
+## GEO scan requirement for geo machines (major deviation, fixed)
+
+Upstream: GEO machines only work in chunks the player has GEO-scanned (which
+requires a GPS network with complexity >= 600). GEOMiner.tick checks
+BlockStorage.hasChunkInfo and shows "GEO-Scan required" otherwise; OilPump's
+supplies OptionalInt is simply absent for unscanned chunks (leading to the
+bucket eject). There is NO lazy generation upstream - scanning is what creates
+the values.
+
+Fabric deviated: GeoResources.supply() lazily generated and persisted supplies
+on first access, so the machines themselves effectively "scanned" every chunk
+for free - the entire GPS-scanning gameplay loop was bypassed. Fixed
+machine-side (gps/ is outside this worker's file scope): oilPumpOp and
+geoMineOp now read the raw stored supply via SlimefunStorage.geoSupply (-1 =
+never scanned) instead of the lazy-generating supply() call. Unscanned chunks:
+miner idles, pump ejects buckets. New GameTest
+coreaudit_geo_miner_requires_scan verifies no mining and no lazy generation in
+unscanned chunks, and start-time supply decrement after scanning.
+
+## GEOMiner operation semantics (fixed to upstream)
+
+Upstream GEOMiner.start: iterates resources in registry order, first geo-miner
+resource with supply starts a 14-tick operation and the supply is decremented
+AT START (returned only if the operation is cancelled by breaking the machine);
+no start when outputs are full (inv.fits). Fabric consumed the resource at
+completion and never checked output space. Rewritten: start-time decrement,
+fitsOutput gate before starting, progress += speed per charged tick (upstream
+PROCESSING_TIME=14, addProgress(getSpeed())), operations pause unpowered.
+KNOWN SMALL DEVIATION (reported, not fixed - needs break-hook wiring outside
+scope): upstream refunds the supply unit when the machine is broken mid-operation
+(GEOMiningOperation.onCancel); fabric clears the state on break, losing the unit.

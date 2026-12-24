@@ -3650,6 +3650,50 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 60)
+    public void coreauditGeoMinerRequiresScan(GameTestHelper helper) {
+        // SF4 GEOMiner: chunks must be GEO-scanned before anything mines;
+        // there is no lazy generation upstream. Unscanned chunks idle the
+        // machine; scanned chunks with supply mine one resource per 14-tick
+        // operation and decrement the supply when the operation STARTS.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        for (var dir : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.NORTH,
+                net.minecraft.core.Direction.SOUTH)) {
+            String gen = coreauditPlace(helper, center.relative(dir), "COAL_GENERATOR");
+            storage.machineState(gen).putInt("fuelLeft", 1000);
+        }
+        BlockPos mp = center.east();
+        String machine = coreauditPlace(helper, mp, "GEO_MINER");
+        var state = storage.machineState(machine);
+        var minable = com.slimefun.fabric.gps.GeoResources.all().values().stream()
+                .filter(com.slimefun.fabric.gps.GeoResources.Resource::geoMiner).findFirst().orElseThrow();
+        String dim = helper.getLevel().dimension().identifier().toString();
+        int cx = mp.getX() >> 4, cz = mp.getZ() >> 4;
+
+        for (int i = 0; i < 30; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty()
+                        && !state.getBooleanOr("mining", false),
+                "an unscanned chunk never mines (upstream GEO-Scan required), state=" + state);
+        helper.assertTrue(storage.geoSupply(dim, cx, cz, minable.key()) < 0,
+                "the machine itself must not trigger lazy generation");
+
+        // Simulate the scan (scan() persists supplies for every resource).
+        storage.setGeoSupply(dim, cx, cz, minable.key(), 2);
+        for (int i = 0; i < 4; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        helper.assertTrue(state.getBooleanOr("mining", false),
+                "a scanned chunk with supply starts an operation");
+        helper.assertTrue(storage.geoSupply(dim, cx, cz, minable.key()) == 1,
+                "the supply is decremented when the operation STARTS, not at completion");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
     public void coreauditCropAcceleratorNeedsFertilizer(GameTestHelper helper) {
         // SF4 CropGrowthAccelerator consumes one organic fertilizer per growth
         // stage; without fertilizer nothing grows even when powered.
