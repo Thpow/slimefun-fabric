@@ -58992,6 +58992,18 @@
         "energy": 150,
         "speed": 1,
         "class": "KitchenPowered"
+      },
+      "CLT_COUNTER_OVEN": {
+        "capacity": 2500,
+        "energy": 200,
+        "speed": 1,
+        "class": "KitchenCrafting"
+      },
+      "CLT_COUNTER_FINISHING": {
+        "capacity": 1,
+        "energy": 0,
+        "speed": 1,
+        "class": "KitchenCrafting"
       }
     }
   },

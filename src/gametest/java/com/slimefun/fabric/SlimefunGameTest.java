@@ -8547,4 +8547,46 @@ public final class SlimefunGameTest {
         helper.assertTrue(found, "chopped banana should drop on the counter");
         helper.succeed();
     }
+
+    /** Cultivation finishing counter: upstream LEMON_DROP recipe (1 boiled lemon +
+     *  1 boiled sugar) converts through the real machine tick. */
+    @GameTest(maxTicks = 60)
+    public void zzzzKitchenFinishingCraftsPositionalRecipe(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        helper.assertTrue(com.slimefun.fabric.electric.Electric.machine("CLT_COUNTER_FINISHING") != null,
+                "finishing counter must resolve in machineConfig");
+        helper.assertTrue(com.slimefun.fabric.electric.Electric.machine("CLT_COUNTER_OVEN") != null,
+                "oven must resolve in machineConfig");
+        String key = placePhysical(helper, storage, dim, 2, 2, "CLT_COUNTER_FINISHING");
+        var inv = new net.minecraft.nbt.ListTag();
+        inv.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("CLT_BOILED_LEMON")));
+        inv.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("CLT_BOILED_SUGAR")));
+        storage.machineState(key).put("in", inv);
+        storage.touchMachines();
+        var cfg = com.slimefun.fabric.electric.Electric.machine("CLT_COUNTER_FINISHING");
+        boolean worked = com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, key,
+                "CLT_COUNTER_FINISHING", cfg, storage.machineState(key));
+        helper.assertTrue(worked, "with exact ingredients the finishing counter should craft");
+        boolean found = false;
+        for (var t : storage.machineState(key).getListOrEmpty("out")) {
+            ItemStack out = com.slimefun.fabric.electric.Electric.decodeStack(
+                    t.asCompound().orElse(new net.minecraft.nbt.CompoundTag()));
+            if ("CLT_LEMON_DROP".equals(SlimefunItems.idOf(out))) {
+                found = true;
+            }
+        }
+        helper.assertTrue(found, "lemon drop should appear in the output");
+        // inputs consumed
+        int left = 0;
+        for (var t : storage.machineState(key).getListOrEmpty("in")) {
+            ItemStack in = com.slimefun.fabric.electric.Electric.decodeStack(
+                    t.asCompound().orElse(new net.minecraft.nbt.CompoundTag()));
+            left += in.getCount();
+        }
+        helper.assertTrue(left == 0, "both ingredients should be consumed, left " + left);
+        helper.succeed();
+    }
 }

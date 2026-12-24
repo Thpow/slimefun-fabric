@@ -114,6 +114,7 @@ public final class MachineSpecials {
             case "AnimalGrowthAccelerator" -> animalGrowth(level, pos, state);
             case "AutoBreeder" -> autoBreed(level, pos, state);
             case "KitchenPowered" -> kitchenPowered(state, id);
+            case "KitchenCrafting" -> kitchenCraft(state, id);
             case "AutoBrewer" -> runUpstreamTimed(state, 30, cfg.speed(), () -> brew(level, state));
             // ClayTech cobblestone generator: no input, continuous cobblestone
             // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
@@ -878,6 +879,146 @@ public final class MachineSpecials {
             return true;
         }
         return false;
+    }
+
+    /** Cultivation oven/finishing counter recipes (upstream CraftingKitchenMachine /
+     *  PoweredKitchenMachineComplex). Inputs are multisets — upstream matches a 3x3
+     *  positional grid, but the port's machine inventory is a flat input list without
+     *  stable visual positions, so positional matching would be unplayable; multiset
+     *  matching consumes exactly the upstream item counts per recipe (documented
+     *  deviation: arrangement is not enforced). */
+    private static final java.util.Map<String, java.util.List<java.util.Map.Entry<String, java.util.Map<String, Integer>>>> KITCHEN_RECIPES =
+            new java.util.HashMap<>();
+
+    private static void kitchen(String machine, String out, Object... itemCounts) {
+        java.util.Map<String, Integer> inputs = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < itemCounts.length; i += 2) {
+            inputs.merge((String) itemCounts[i], (Integer) itemCounts[i + 1], Integer::sum);
+        }
+        KITCHEN_RECIPES.computeIfAbsent(machine, k -> new java.util.ArrayList<>())
+                .add(java.util.Map.entry(out, inputs));
+    }
+
+    static {
+        kitchen("FINISHING", "CLT_LEMON_DROP", "CLT_BOILED_LEMON", 1, "CLT_BOILED_SUGAR", 1);
+        kitchen("FINISHING", "CLT_PEANUT_BUTTER_JELLY_SANDWICH", "CLT_SLICED_BREAD", 2, "CLT_GRAPE_JELLY", 1, "CLT_PEANUT_BUTTER", 1, "CLT_STRAWBERRY_JELLY", 1);
+        kitchen("FINISHING", "CLT_BACON_SANDWICH", "CLT_SLICED_BREAD", 2, "CLT_FRIED_PORKCHOP", 1);
+        kitchen("FINISHING", "CLT_SALMON_NIGIRI", "CLT_SLICED_SALMON", 1, "CLT_BOILED_RICE", 1);
+        kitchen("BAKING", "CLT_CAJUN_GARLIC_BUTTER_COD", "CLT_FRIED_COD", 1, "BUTTER", 1, "CLT_CHOPPED_GARLIC", 1, "CLT_GROUND_CAYENNE_PEPPER", 1);
+        kitchen("BAKING", "CLT_SHAKSHUKA", "mc:EGG", 1, "CLT_CHOPPED_ONION", 1, "CLT_BELL_PEPPER", 1, "CLT_CHOPPED_GARLIC", 1, "CLT_GROUND_BELL_PEPPER", 1, "CLT_TOMATO", 1);
+        kitchen("FINISHING", "CLT_FUGU", "CLT_SLICED_PUFFERFISH", 1, "CLT_BOILED_RICE", 1);
+        kitchen("BAKING", "CLT_SHEPHERDS_PIE", "CHEESE", 2, "CLT_MASHED_POTATO", 1, "CLT_CHOPPED_CARROT", 1, "CLT_PEA", 1, "CLT_FRIED_ONION", 1, "CLT_GROUND_BEEF", 3);
+        kitchen("FINISHING", "CLT_EGG_SALAD_SANDWICH", "CLT_SLICED_BREAD", 2, "CLT_CHOPPED_LETTUCE", 1, "CLT_EGG_SALAD", 1, "CLT_SLICED_TOMATO", 1);
+        kitchen("BAKING", "CLT_CHICKEN_POT_PIE", "CLT_PIE_CRUST", 1, "CLT_CHOPPED_CARROT", 1, "CLT_CHOPPED_CHICKEN", 1, "CLT_CHOPPED_ONION", 1, "BUTTER", 1, "mc:MILK_BUCKET", 1, "CLT_GROUND_MUSTARD_SEEDS", 1);
+        kitchen("BAKING", "CLT_CHICKEN_PASTA_BAKE", "CHEESE", 3, "CLT_PASTA", 3, "CLT_GROUND_GARLIC", 1, "mc:MILK_BUCKET", 1, "CLT_GROUND_MUSTARD_SEEDS", 1);
+        kitchen("BAKING", "CLT_CHICKEN_ALFREDO_MAC_AND_CHEESE", "CHEESE", 2, "CLT_CHOPPED_BROCCOLI", 1, "CLT_PASTA", 2, "CLT_SLICED_CHICKEN", 1, "CLT_GROUND_GARLIC", 1, "HEAVY_CREAM", 1, "CLT_CHOPPED_ONION", 1);
+        kitchen("BAKING", "CLT_SUGARED_SKULL", "CLT_GROUND_SUGAR", 3, "mc:SKELETON_SKULL", 1);
+        kitchen("BAKING", "CLT_KEY_LIME_PIE", "CLT_BLENDED_LIME", 1, "HEAVY_CREAM", 1, "CLT_GROUND_LIME", 1, "mc:SUGAR", 1, "mc:EGG", 1, "BUTTER", 1, "CLT_BISCUIT_BASE", 3);
+        kitchen("BAKING", "CLT_TAQUITO", "CHEESE", 1, "CLT_CHOPPED_CHICKEN", 1, "CLT_PICO_DE_GALLO", 1, "CLT_GROUND_CUMIN", 1, "CLT_CHOPPED_CHILLY_PEPPER", 1, "CLT_GROUND_PEPPER", 1, "CLT_TORTILLAS", 3);
+        kitchen("FINISHING", "CLT_FRUIT_SALAD", "CLT_CHOPPED_APPLE", 1, "CLT_CHOPPED_PEAR", 1, "CLT_CHOPPED_ORANGE", 1, "CLT_CHOPPED_KIWI", 1, "CLT_CHOPPED_APRICOT", 1, "CLT_CHOPPED_BANANA", 1);
+        kitchen("FINISHING", "CLT_CAESAR_SALAD", "CLT_CHOPPED_TOMATO", 1, "CLT_CHOPPED_LETTUCE", 1, "CLT_GRILLED_CHICKEN", 1, "CLT_GROUND_RAPESEED", 1, "CLT_SLICED_BELL_PEPPER", 1, "CLT_BLENDED_MUSTARD_SEEDS", 1);
+        kitchen("FINISHING", "CLT_BOWL_OF_STEVE", "mc:PLAYER_HEAD", 1, "CLT_SLICED_TOMATO", 1, "CLT_SLICED_BELL_PEPPER", 1, "CLT_SLICED_CUCUMBER", 1, "CLT_CHOPPED_LETTUCE", 3);
+        kitchen("BAKING", "CLT_BISCUIT", "CLT_BISCUIT_DOUGH", 1);
+        kitchen("FINISHING", "CLT_COMPRESSED_BISCUIT", "CLT_BISCUIT", 9);
+        kitchen("FINISHING", "CLT_GRILLED_SALMON_SALAD", "CLT_GRILLED_SALMON", 1, "CLT_SLICED_LETTUCE", 3, "CLT_SLICED_TOMATO", 1, "CLT_GROUND_RAPESEED", 1, "CLT_SLICED_RED_MUSHROOM", 1);
+        kitchen("FINISHING", "CLT_WITHER_ROSE_SALAD", "mc:WITHER_ROSE", 1, "CLT_SLICED_LETTUCE", 3, "CLT_SLICED_TOMATO", 1, "CLT_GROUND_RAPESEED", 1, "CLT_SLICED_RED_MUSHROOM", 1);
+        kitchen("FINISHING", "CLT_ORANGE_JUICE", "CLT_BLENDED_ORANGE", 1, "mc:GLASS", 1);
+        kitchen("BAKING", "CLT_LASAGNA", "CLT_PASTA", 3, "CHEESE", 3, "CLT_CHOPPED_TOMATO", 2, "HEAVY_CREAM", 1);
+        kitchen("FINISHING", "CLT_SPAGHETTI", "CLT_PASTA", 3);
+        kitchen("BAKING", "CLT_SPAGHETTI_AND_MEATBALLS", "CLT_MEATBALLS", 1, "CLT_SPAGHETTI", 1);
+        kitchen("FINISHING", "CLT_CHEESE_BURGER", "mc:BREAD", 2, "CHEESE", 1, "CLT_COOKED_BURGER_PATTY", 1, "CLT_SLICED_TOMATO", 1);
+        kitchen("BAKING", "CLT_PIZZA_CHEESE", "CHEESE", 3, "CLT_BLENDED_TOMATO", 3, "CLT_DOUGH", 3);
+        kitchen("BAKING", "CLT_PIZZA_MUSHROOM", "CHEESE", 2, "CLT_SLICED_RED_MUSHROOM", 1, "CLT_BLENDED_TOMATO", 3, "CLT_DOUGH", 3);
+        kitchen("BAKING", "CLT_PIZZA_PEPPERONI", "CHEESE", 2, "CLT_SLICED_PEPPERONI", 1, "CLT_BLENDED_TOMATO", 3, "CLT_DOUGH", 3);
+        kitchen("BAKING", "CLT_CHEESY_SCALLOPED_COURGETTE", "CHEESE", 2, "CLT_SLICED_COURGETTE", 3, "mc:MILK_BUCKET", 1, "CLT_CHOPPED_THYME", 1, "SALT", 1, "BUTTER", 1);
+        kitchen("BAKING", "CLT_PECAN_PIE", "CLT_CHOPPED_PECAN", 3, "mc:EGG", 1, "mc:SUGAR", 1, "HEAVY_CREAM", 1, "CLT_PIE_CRUST", 3);
+        kitchen("BAKING", "CLT_GARLIC_BUTTER_MUSHROOMS", "BUTTER", 3, "CLT_CHOPPED_THYME", 1, "CLT_CHOPPED_GARLIC", 1, "SALT", 1, "CLT_SLICED_BROWN_MUSHROOM", 3);
+        kitchen("FINISHING", "CLT_BLUE_CANDY", "CLT_BOILED_SUGAR", 8, "mc:BLUE_DYE", 1);
+        kitchen("FINISHING", "CLT_SOFT_BOILED_EGG", "CLT_BOILED_EGG", 1);
+        kitchen("FINISHING", "CLT_RAMEN_BEEF", "CLT_BOILED_BEEF", 1, "CLT_PASTA", 1);
+        kitchen("FINISHING", "CLT_RAMEN_CHICKEN", "CLT_BOILED_CHICKEN", 1, "CLT_PASTA", 1);
+        kitchen("FINISHING", "CLT_RAMEN_SEAFOOD", "CLT_BOILED_COD", 1, "CLT_PASTA", 1);
+        kitchen("FINISHING", "CLT_RAMEN_BEEF_HEARTY", "CLT_SPINACH", 1, "CLT_PEA", 1, "CLT_FRIED_EGG", 1, "mc:CARROT", 1, "CLT_RAMEN_BEEF", 1, "CLT_FRIED_BELL_PEPPER", 1, "CLT_CHOPPED_GINGER", 1, "CLT_CHOPPED_PARSLEY", 1, "CLT_CHOPPED_GARLIC", 1);
+        kitchen("FINISHING", "CLT_RAMEN_CHICKEN_HEARTY", "CLT_CHOPPED_ONION", 1, "BUTTER", 1, "CLT_CHOPPED_RED_MUSHROOM", 1, "SALT", 1, "CLT_RAMEN_CHICKEN", 1, "CLT_SLICED_CHILLY_PEPPER", 1, "CLT_CHOPPED_GINGER", 1, "CLT_CHOPPED_PARSLEY", 1, "CLT_CHOPPED_GARLIC", 1);
+        kitchen("FINISHING", "CLT_RAMEN_SEAFOOD_HEARTY", "CLT_BOILED_EGG", 1, "CLT_GRILLED_PUFFERFISH", 1, "CLT_CURRY_LEAF", 1, "CLT_SLICED_LIME", 1, "CLT_RAMEN_SEAFOOD", 1, "CLT_GRILLED_SALMON", 1, "CLT_CHOPPED_GINGER", 1, "CLT_CHOPPED_CILANTRO", 1, "CLT_CHOPPED_GARLIC", 1);
+        kitchen("BAKING", "CLT_BAGEL", "SALT", 1, "CLT_DOUGH", 1);
+        kitchen("FINISHING", "CLT_BAGEL_BITE", "CHEESE", 1, "CLT_BLENDED_TOMATO", 1, "CLT_BAGEL", 1);
+        kitchen("FINISHING", "CLT_BAGEL_CREAM_CHEESE", "CLT_BAGEL", 1, "CLT_CREAM_CHEESE", 1);
+        kitchen("BAKING", "CLT_MEATLOAF", "CLT_KETCHUP", 1, "mc:EGG", 1, "CLT_CHOPPED_BREAD", 1, "mc:MILK_BUCKET", 1, "CLT_GROUND_BEEF", 1, "CLT_CHOPPED_THYME", 1, "SALT", 1, "CLT_CHOPPED_ONION", 1, "CLT_MUSTARD", 1);
+        kitchen("FINISHING", "CLT_SOYLENT", "CLT_BLENDED_BEEF", 1, "CLT_BLENDED_BANANA", 1, "CLT_BLENDED_COCOA_BEANS", 1, "CLT_BLENDED_AVOCADO", 1, "mc:WATER_BUCKET", 1, "CLT_BLENDED_VANILLA", 1, "CLT_BLENDED_SPINACH", 1, "CLT_BLENDED_SOY_BEANS", 1, "mc:ICE", 1);
+        kitchen("FINISHING", "CLT_TATER_TOTS", "SALT", 1, "CLT_FRIED_POTATO", 1);
+        kitchen("FINISHING", "CLT_SWEET_BEEHIVE", "mc:HONEYCOMB", 3, "mc:BEEHIVE", 1);
+        kitchen("BAKING", "CLT_CINNAMON_ROLL", "CLT_DOUGH", 7, "mc:SUGAR", 1, "CLT_GROUND_CINNAMON", 1);
+    }
+
+    /** Oven/finishing conversion: one craft per slimefun tick when inputs cover a
+     *  recipe exactly (times count) and output fits. */
+    private static boolean kitchenCraft(CompoundTag state, String id) {
+        String machine = id.contains("OVEN") ? "BAKING" : "FINISHING";
+        var recipes = KITCHEN_RECIPES.get(machine);
+        if (recipes == null) {
+            return false;
+        }
+        // multiset of current inputs
+        ListTag inv = state.getListOrEmpty("in");
+        java.util.Map<String, Integer> available = new java.util.HashMap<>();
+        java.util.List<ItemStack> decoded = new java.util.ArrayList<>();
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack s = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            decoded.add(s);
+            if (!s.isEmpty()) {
+                String key = kitchenKey(s);
+                if (key != null) {
+                    available.merge(key, s.getCount(), Integer::sum);
+                }
+            }
+        }
+        for (var recipe : recipes) {
+            java.util.Map<String, Integer> need = recipe.getValue();
+            boolean ok = true;
+            for (var e : need.entrySet()) {
+                if (available.getOrDefault(e.getKey(), 0) < e.getValue()) {
+                    ok = false;
+                    break;
+                }
+            }
+            if (!ok) {
+                continue;
+            }
+            ItemStack result = com.slimefun.fabric.SlimefunItems.stack(recipe.getKey());
+            if (result.isEmpty() || !canFit(state, result)) {
+                return false;
+            }
+            // consume exact counts across slots
+            java.util.Map<String, Integer> remaining = new java.util.HashMap<>(need);
+            for (int i = 0; i < decoded.size(); i++) {
+                ItemStack s = decoded.get(i);
+                if (s.isEmpty()) {
+                    continue;
+                }
+                String key = kitchenKey(s);
+                Integer left = remaining.get(key);
+                if (left == null || left <= 0) {
+                    continue;
+                }
+                int use = Math.min(left, s.getCount());
+                s.shrink(use);
+                remaining.put(key, left - use);
+                write(inv, i, s, state, "in");
+            }
+            give(state, result);
+            return true;
+        }
+        return false;
+    }
+
+    private static String kitchenKey(ItemStack s) {
+        String sfId = com.slimefun.fabric.SlimefunItems.idOf(s);
+        if (sfId != null) {
+            return sfId;
+        }
+        return "mc:" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem())
+                .toString().replace("minecraft:", "").toUpperCase(java.util.Locale.ROOT);
     }
 
     /** AutoAnvil: damaged item + DUCT_TAPE -> item repaired by repairPercent% of max durability. */

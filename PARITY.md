@@ -84,3 +84,7 @@ placement, and broken-spawner unplaceability now match upstream through visible
   grids) are NOT yet implemented — tracked gap.
 - Kitchen recipe derivation is mechanical upstream (produce CLT_X or vanilla X -> CLT_<TYPE>_X),
   so no extraction table is needed; byproduct existence is the recipe test.
+- Oven + finishing counter (v0.2.23): all 49 multi-input recipes extracted from upstream Foods.java
+  with exact item counts. Deviation: multiset matching replaces the 3x3 positional grid (the port's
+  machine inventory is a flat input list; positional placement is not player-controllable). Oven
+  power 200/craft, capacity 2500 upstream-exact.
