@@ -304,7 +304,8 @@ public final class SlimefunItems {
                                 Identifier.withDefaultNamespace(en.getKey())))
                         .ifPresent(h -> mutable.set(h, en.getValue()));
             }
-            stack.set(DataComponents.ENCHANTMENTS, mutable.toImmutable());
+            stack.set(stack.is(Items.ENCHANTED_BOOK) ? DataComponents.STORED_ENCHANTMENTS
+                    : DataComponents.ENCHANTMENTS, mutable.toImmutable());
         }
         if (id.startsWith("SUPREME_")) {
             SupremeMobTechCards.normalizeMobTech(stack);

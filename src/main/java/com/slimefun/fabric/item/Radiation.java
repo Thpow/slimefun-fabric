@@ -68,7 +68,7 @@ public final class Radiation {
                     GRACE_PERIODS.remove(p.getUUID());
                 }
                 int before = storage.exposure(p.getUUID());
-                boolean protected_ = p.isCreative() || p.isSpectator() || hasHazmat(p);
+                boolean protected_ = p.isCreative() || p.isSpectator() || hasRadiationProtection(p);
                 int delta;
                 if (protected_) {
                     delta = -1;
@@ -154,6 +154,10 @@ public final class Radiation {
             exp = def != null ? def.radioactive() : 0;
         }
         return exp * item.getCount();
+    }
+
+    public static boolean hasRadiationProtection(ServerPlayer p) {
+        return hasHazmat(p) || com.slimefun.fabric.InfinityGearMechanics.wearsInfinityArmor(p);
     }
 
     /** Full-set radiation protection: SCUBA_HELMET + HAZMAT_CHESTPLATE/LEGGINGS/BOOTS. */

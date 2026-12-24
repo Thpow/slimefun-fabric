@@ -421,7 +421,11 @@ public final class Tools {
         if (bow == null) {
             bow = SlimefunItems.idOf(player.getOffhandItem());
         }
-        if ("EXPLOSIVE_BOW".equals(bow)) {
+        ItemStack weapon = arrow.getWeaponItem();
+        if (weapon != null && "INFINITY_BOW".equals(SlimefunItems.idOf(weapon))) {
+            arrow.addTag(TAG_EXPLOSIVE_BOW);
+            arrow.addTag(TAG_ICY_BOW);
+        } else if ("EXPLOSIVE_BOW".equals(bow)) {
             arrow.addTag(TAG_EXPLOSIVE_BOW);
         } else if ("ICY_BOW".equals(bow)) {
             arrow.addTag(TAG_ICY_BOW);
@@ -429,14 +433,16 @@ public final class Tools {
     }
 
     /** Called from {@code SlimefunArrowMixin} when a tagged arrow hits an entity. */
-    public static void onArrowHit(AbstractArrow arrow, Entity target) {
+    public static void onArrowHit(AbstractArrow arrow, Entity target, boolean blocked) {
         if (!(target instanceof LivingEntity living)
                 || !(target.level() instanceof ServerLevel level)) {
             return;
         }
         if (arrow.entityTags().contains(TAG_EXPLOSIVE_BOW)) {
             explosiveArrowHit(arrow, target, level);
-        } else if (arrow.entityTags().contains(TAG_ICY_BOW)) {
+        }
+        if (arrow.entityTags().contains(TAG_ICY_BOW)
+                && !(blocked && arrow.entityTags().contains(TAG_EXPLOSIVE_BOW))) {
             icyArrowHit(living, level);
         }
     }
