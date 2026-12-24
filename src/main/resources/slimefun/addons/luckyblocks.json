@@ -1,7 +1,7 @@
 {
  "id": "luckyblocks",
  "name": "LuckyBlocks",
-  "description": "Lucky Blocks roll their configured weighted item, mob, effect, explosion, and XP outcomes when broken. Newly generated chunks use the upstream surface-spawn pass with the default 2% chunk chance, excluding the Nether and End; upstream runtime chance/world-blacklist configuration is fixed to those defaults.",
+ "description": "Upstream LuckyBlocks surprise catalog: breaking a lucky block uniformly rolls one scripted surprise from the block's luck level - the plain Lucky Block rolls all 49 non-pandora surprises, the very lucky/unlucky blocks roll only their own level (20 lucky / 16 unlucky), and Pandora's Box rolls only the 2 pandora surprises. Surprises include enchanted lucky gear and potions, tamed animal companions, valuables and food drops, chicken/XP/TNT/anvil rains, obsidian and cobweb traps, void holes, explosions, flying creepers and TNT, miniboss zombies (Bryan, Walshrus, Reapers), and the iron golem invasion. Newly generated chunks use the upstream surface-spawn pass with the default 2% chunk chance excluding the Nether and End. Deviations: runtime event toggles and chance/world-blacklist configuration are fixed to upstream defaults; cat variant and wolf collar randomization are unavailable in MC 26.3 componentized entities.",
  "items": {
   "LUCKY_BLOCK": {
    "base": "PLAYER_HEAD",
@@ -38,64 +38,151 @@
    "texture": "b3b710b08b523bba7efba07c629ba0895ad61126d26c86beb3845603a97426c",
    "lucky": [
     {
-     "item": "MAGIC_LUMP_1",
-     "weight": 8
+     "surprise": "Cooked Food"
     },
     {
-     "item": "ALUMINUM_INGOT",
-     "weight": 6
+     "surprise": "Golden Apples"
     },
     {
-     "item": "GOLD_4K",
-     "weight": 4
+     "surprise": "Diamond Block with Lightning"
     },
     {
-     "item": "SULFATE",
-     "weight": 6
+     "surprise": "Stained Clay Pillar with Diamond Block on top"
     },
     {
-     "mob": "zombie",
-     "weight": 8
+     "surprise": "Emerald Block"
     },
     {
-     "mob": "creeper",
-     "weight": 6
+     "surprise": "Iron Block"
     },
     {
-     "mob": "cow",
-     "weight": 8
+     "surprise": "Tamed Dogs"
     },
     {
-     "mob": "pig",
-     "weight": 8
+     "surprise": "Tamed Cats"
     },
     {
-     "explosion": true,
-     "weight": 4
+     "surprise": "Valuables"
     },
     {
-     "effect": "speed",
-     "duration": 600,
-     "level": 2,
-     "weight": 6
+     "surprise": "Lucky Sword"
     },
     {
-     "effect": "poison",
-     "duration": 200,
-     "level": 1,
-     "weight": 5
+     "surprise": "Lucky Pickaxe"
     },
     {
-     "xp": 100,
-     "weight": 8
+     "surprise": "Lucky Axe"
     },
     {
-     "item": "TALISMAN_MINER",
-     "weight": 2
+     "surprise": "XP Rain"
     },
     {
-     "item": "BASIC_CIRCUIT_BOARD",
-     "weight": 4
+     "surprise": "Lucky Helmet"
+    },
+    {
+     "surprise": "Lucky Chestplate"
+    },
+    {
+     "surprise": "Lucky Leggings"
+    },
+    {
+     "surprise": "Lucky Boots"
+    },
+    {
+     "surprise": "Lucky Potions"
+    },
+    {
+     "surprise": "Unlucky Potions"
+    },
+    {
+     "surprise": "Cake"
+    },
+    {
+     "surprise": "I am Groot"
+    },
+    {
+     "surprise": "Raw Food"
+    },
+    {
+     "surprise": "Fish"
+    },
+    {
+     "surprise": "Wandering Trader"
+    },
+    {
+     "surprise": "Mister Rainbow"
+    },
+    {
+     "surprise": "Chicken Rain"
+    },
+    {
+     "surprise": "Dyes"
+    },
+    {
+     "surprise": "Hay there"
+    },
+    {
+     "surprise": "Cookies"
+    },
+    {
+     "surprise": "jeb Sheep"
+    },
+    {
+     "surprise": "Villager Number X"
+    },
+    {
+     "surprise": "PotatOS"
+    },
+    {
+     "surprise": "Jerry the Slime"
+    },
+    {
+     "surprise": "Charged Creeper"
+    },
+    {
+     "surprise": "Witch and Bats"
+    },
+    {
+     "surprise": "Explosion"
+    },
+    {
+     "surprise": "Void Hole"
+    },
+    {
+     "surprise": "Anvil Rain"
+    },
+    {
+     "surprise": "Enclosed Water Pool"
+    },
+    {
+     "surprise": "TNT Rain"
+    },
+    {
+     "surprise": "Flying Creepers"
+    },
+    {
+     "surprise": "Flying TNT"
+    },
+    {
+     "surprise": "Normal and Fake Diamond Block"
+    },
+    {
+     "surprise": "Bryan"
+    },
+    {
+     "surprise": "Walshrus"
+    },
+    {
+     "surprise": "Up up and away"
+    },
+    {
+     "surprise": "Giant Slime"
+    },
+    {
+     "surprise": "Cobwebs"
+    },
+    {
+     "surprise": "Angry Zombie Pigmen"
     }
    ]
   },
@@ -134,54 +221,64 @@
    "texture": "b3b710b08b523bba7efba07c629ba0895ad61126d26c86beb3845603a97426c",
    "lucky": [
     {
-     "item": "MAGIC_LUMP_1",
-     "weight": 8
+     "surprise": "Cooked Food"
     },
     {
-     "item": "ALUMINUM_INGOT",
-     "weight": 6
+     "surprise": "Golden Apples"
     },
     {
-     "item": "GOLD_4K",
-     "weight": 4
+     "surprise": "Diamond Block with Lightning"
     },
     {
-     "item": "SULFATE",
-     "weight": 6
+     "surprise": "Stained Clay Pillar with Diamond Block on top"
     },
     {
-     "mob": "cow",
-     "weight": 8
+     "surprise": "Emerald Block"
     },
     {
-     "mob": "pig",
-     "weight": 8
+     "surprise": "Iron Block"
     },
     {
-     "effect": "speed",
-     "duration": 600,
-     "level": 2,
-     "weight": 6
+     "surprise": "Tamed Dogs"
     },
     {
-     "xp": 100,
-     "weight": 8
+     "surprise": "Tamed Cats"
     },
     {
-     "item": "TALISMAN_MINER",
-     "weight": 2
+     "surprise": "Valuables"
     },
     {
-     "item": "BASIC_CIRCUIT_BOARD",
-     "weight": 4
+     "surprise": "Lucky Sword"
     },
     {
-     "item": "BLISTERING_INGOT",
-     "weight": 3
+     "surprise": "Lucky Pickaxe"
     },
     {
-     "xp": 300,
-     "weight": 8
+     "surprise": "Lucky Axe"
+    },
+    {
+     "surprise": "XP Rain"
+    },
+    {
+     "surprise": "Lucky Helmet"
+    },
+    {
+     "surprise": "Lucky Chestplate"
+    },
+    {
+     "surprise": "Lucky Leggings"
+    },
+    {
+     "surprise": "Lucky Boots"
+    },
+    {
+     "surprise": "Lucky Potions"
+    },
+    {
+     "surprise": "Unlucky Potions"
+    },
+    {
+     "surprise": "Cake"
     }
    ]
   },
@@ -220,40 +317,52 @@
    "texture": "b3b710b08b523bba7efba07c629ba0895ad61126d26c86beb3845603a97426c",
    "lucky": [
     {
-     "mob": "creeper",
-     "weight": 15
+     "surprise": "Charged Creeper"
     },
     {
-     "mob": "zombie",
-     "weight": 15
+     "surprise": "Witch and Bats"
     },
     {
-     "mob": "skeleton",
-     "weight": 10
+     "surprise": "Explosion"
     },
     {
-     "explosion": true,
-     "weight": 12
+     "surprise": "Void Hole"
     },
     {
-     "effect": "poison",
-     "duration": 300,
-     "level": 1,
-     "weight": 12
+     "surprise": "Anvil Rain"
     },
     {
-     "effect": "slowness",
-     "duration": 300,
-     "level": 2,
-     "weight": 10
+     "surprise": "Enclosed Water Pool"
     },
     {
-     "item": "MAGIC_LUMP_1",
-     "weight": 10
+     "surprise": "TNT Rain"
     },
     {
-     "xp": 20,
-     "weight": 10
+     "surprise": "Flying Creepers"
+    },
+    {
+     "surprise": "Flying TNT"
+    },
+    {
+     "surprise": "Normal and Fake Diamond Block"
+    },
+    {
+     "surprise": "Bryan"
+    },
+    {
+     "surprise": "Walshrus"
+    },
+    {
+     "surprise": "Up up and away"
+    },
+    {
+     "surprise": "Giant Slime"
+    },
+    {
+     "surprise": "Cobwebs"
+    },
+    {
+     "surprise": "Angry Zombie Pigmen"
     }
    ]
   },
@@ -293,64 +402,10 @@
    "texture": "86c7dde512871bd607b77e6635ad39f44f2d5b4729e60273f1b14fba9a86a",
    "lucky": [
     {
-     "item": "MAGIC_LUMP_1",
-     "weight": 8
+     "surprise": "Reapers"
     },
     {
-     "item": "ALUMINUM_INGOT",
-     "weight": 6
-    },
-    {
-     "item": "GOLD_4K",
-     "weight": 4
-    },
-    {
-     "item": "SULFATE",
-     "weight": 6
-    },
-    {
-     "mob": "zombie",
-     "weight": 8
-    },
-    {
-     "mob": "creeper",
-     "weight": 6
-    },
-    {
-     "mob": "cow",
-     "weight": 8
-    },
-    {
-     "mob": "pig",
-     "weight": 8
-    },
-    {
-     "explosion": true,
-     "weight": 4
-    },
-    {
-     "effect": "speed",
-     "duration": 600,
-     "level": 2,
-     "weight": 6
-    },
-    {
-     "effect": "poison",
-     "duration": 200,
-     "level": 1,
-     "weight": 5
-    },
-    {
-     "xp": 100,
-     "weight": 8
-    },
-    {
-     "item": "TALISMAN_MINER",
-     "weight": 2
-    },
-    {
-     "item": "BASIC_CIRCUIT_BOARD",
-     "weight": 4
+     "surprise": "Iron Golem Invasion"
     }
    ]
   }

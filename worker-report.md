@@ -3,7 +3,7 @@
 ## Ported & Verified Components
 - **ExtraHeads**: upstream-aligned chance-based head drops (5% base chance, 1.8x multiplier with Sword of Beheading, boundary GameTest-covered), DECAPITATION recipe type.
 - **HotbarPets**: all 31 pets registered; upstream use/production/protection abilities, use/damage/production sounds, physical primed-TNT Creeper pet, and marked Shulker arrow cleanup after impact (GameTest-covered). Pet heads cannot be placed or worn.
-- **LuckyBlocks**: break-to-weighted-roll, no self-drop, and upstream surface worldgen at the default 2% chunk chance excluding Nether/End (GameTest-covered).
+- **LuckyBlocks**: full upstream surprise catalog (51 scripted surprises in 4 luck-level pools, uniform per-block roll), no self-drop, fake-diamond-block re-roll storage, and upstream surface worldgen at the default 2% chunk chance excluding Nether/End (GameTest-covered).
 - **MiniBlocks**: electric reducer/expander conversion with upstream energy config and one-second recipes (GameTest-covered); mini head placement cosmetic as upstream.
 - **VillagerUtil**: 4 wands + tokens, including upstream clickable `/resetvillager` confirmation for locked trades (GameTest-covered).
 - **GeneticChickengineering**: chicken net with upstream mutation model (2 distinct loci, 30% heterozygous chance), DNA sequencer, private coop breeding, tiered excitation chambers, water/lava resource eggs with upstream Nether evaporation, and full chicken entity metadata preservation (health, name, baby state, attributes, effects) through capture, machine storage, and release with visible lore (GameTest-covered).
@@ -28,3 +28,4 @@
 ## WIRING
 - ExtraHeadsMechanics registers `ServerLivingEntityEvents.AFTER_DEATH`.
 - LuckyBlocksMechanics must be added to the `main` entrypoints; it registers `ServerChunkEvents.CHUNK_GENERATE`.
+- LuckyBlocksSurprises must be added to the `main` entrypoints; it registers `PlayerBlockBreakEvents` BEFORE/AFTER handlers that roll the upstream surprise catalog when lucky blocks break. The generic `Mechanics` lucky-roll harmlessly no-ops on the `{"surprise": ...}` JSON entries (unknown keys parse to empty entries), so exactly one upstream surprise activates per break; self-drop suppression continues to work because the JSON `lucky` tables remain non-empty.

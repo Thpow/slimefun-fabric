@@ -755,12 +755,12 @@ public final class SlimefunGameTest {
      *  table — never drop the lucky block item or a bare vanilla player head. */
     @GameTest(maxTicks = 200)
     public void luckyBlockBreakSuppressesSelfDrop(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
         var level = helper.getLevel();
         SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
         String dim = level.dimension().identifier().toString();
         int outcomes = 0;
-        for (int n = 0; n < 6; n++) {
+        for (int n = 0; n < 8; n++) {
             BlockPos rel = new BlockPos(1 + n, 1, 1);
             BlockPos abs = helper.absolutePos(rel);
             level.setBlockAndUpdate(abs, Blocks.PLAYER_HEAD.defaultBlockState());
@@ -776,27 +776,46 @@ public final class SlimefunGameTest {
                     .afterBlockBreak(level, player, abs, state, be);
             helper.assertTrue(level.getBlockState(abs).isAir(),
                     "lucky block should be consumed on break");
-            var box = new net.minecraft.world.phys.AABB(abs).inflate(4);
-            boolean itemOrMob = false;
             for (net.minecraft.world.entity.item.ItemEntity drop :
                     level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-                            box)) {
+                            new net.minecraft.world.phys.AABB(abs).inflate(4))) {
                 String id = SlimefunItems.idOf(drop.getItem());
                 helper.assertTrue(!"LUCKY_BLOCK".equals(id),
                         "lucky block must not drop itself");
                 helper.assertTrue(id != null || !drop.getItem().is(Items.PLAYER_HEAD),
                         "lucky block must not drop a bare vanilla player head");
-                itemOrMob = true;
             }
-            boolean mob = !level.getEntitiesOfClass(
-                    net.minecraft.world.entity.Mob.class, box).isEmpty();
-            if (itemOrMob || mob || player.totalExperience > 0
-                    || !player.getActiveEffects().isEmpty()) {
+            // The wired LuckyBlocksSurprises AFTER handler performs this upstream
+            // roll in production; the entrypoint is integrator-wired, so the test
+            // invokes the same entry point directly.
+            player.setPos(abs.getX() + 0.5, abs.getY() + 1, abs.getZ() + 0.5);
+            boolean floorWasSolid = level.getBlockState(abs.below()).isSolid();
+            boolean rolled = com.slimefun.fabric.LuckyBlocksSurprises.rollAndActivate(
+                    level, player, abs, "LUCKY_BLOCK");
+            helper.assertTrue(rolled, "rolling a lucky block should activate a surprise");
+            var box = new net.minecraft.world.phys.AABB(abs).inflate(8);
+            boolean entityOutcome = !level.getEntitiesOfClass(
+                    net.minecraft.world.entity.Entity.class, box,
+                    e -> !(e instanceof net.minecraft.world.entity.player.Player)).isEmpty();
+            boolean blockOutcome = !level.getBlockState(abs).isAir()
+                    || !level.getBlockState(abs.above()).isAir()
+                    || (floorWasSolid && level.getBlockState(abs.below()).isAir());
+            boolean playerOutcome = player.totalExperience > 0
+                    || !player.getActiveEffects().isEmpty()
+                    || player.getDeltaMovement().y > 0.5;
+            if (entityOutcome || blockOutcome || playerOutcome) {
                 outcomes++;
             }
+            player.setDeltaMovement(0, 0, 0);
+            // Surprises can spawn hostile mobs; keep them from wandering into
+            // neighboring GameTest structures.
+            level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class,
+                    new net.minecraft.world.phys.AABB(abs).inflate(14),
+                    e -> !(e instanceof net.minecraft.world.entity.player.Player))
+                    .forEach(net.minecraft.world.entity.Entity::discard);
         }
         helper.assertTrue(outcomes > 0,
-                "breaking lucky blocks should roll the table at least once in 6 tries");
+                "breaking lucky blocks should activate observable surprises, got " + outcomes + "/8");
         helper.succeed();
     }
 
@@ -3495,6 +3514,156 @@ public final class SlimefunGameTest {
                 "water egg should place water on the clicked face");
         helper.assertTrue(player.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND).isEmpty(),
                 "water egg should be consumed in survival");
+        helper.succeed();
+    }
+
+    /** Upstream LuckyBlock: each block id rolls uniformly across exactly the
+     *  upstream luck-level pool sizes (49 all-but-pandora, 20 lucky, 16 unlucky,
+     *  2 pandora). */
+    @GameTest(maxTicks = 20)
+    public void luckyBlockSurprisePoolsMatchUpstreamLuckLevels(GameTestHelper helper) {
+        helper.assertTrue(com.slimefun.fabric.LuckyBlocksSurprises.eligibleSurprises("LUCKY_BLOCK").size() == 49,
+                "plain lucky block should roll 49 non-pandora surprises, got "
+                        + com.slimefun.fabric.LuckyBlocksSurprises.eligibleSurprises("LUCKY_BLOCK").size());
+        helper.assertTrue(com.slimefun.fabric.LuckyBlocksSurprises.eligibleSurprises("LUCKY_BLOCK_LUCKY").size() == 20,
+                "very lucky block should roll 20 lucky surprises");
+        helper.assertTrue(com.slimefun.fabric.LuckyBlocksSurprises.eligibleSurprises("LUCKY_BLOCK_UNLUCKY").size() == 16,
+                "very unlucky block should roll 16 unlucky surprises");
+        helper.assertTrue(com.slimefun.fabric.LuckyBlocksSurprises.eligibleSurprises("PANDORAS_BOX").size() == 2,
+                "pandora's box should roll 2 pandora surprises");
+        helper.assertTrue(com.slimefun.fabric.LuckyBlocksSurprises.eligibleSurprises("SOME_OTHER_ITEM").isEmpty(),
+                "non-lucky items should have no surprise pool");
+        helper.succeed();
+    }
+
+    /** Upstream Cake and Groot surprises place their blocks at the broken
+     *  lucky block position. */
+    @GameTest(maxTicks = 20)
+    public void luckyCakeAndGrootSurprisesPlaceBlocks(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        helper.assertTrue(com.slimefun.fabric.LuckyBlocksSurprises.activateNamed(
+                "Cake", level, player, pos), "cake surprise should activate");
+        helper.assertTrue(level.getBlockState(pos).is(Blocks.CAKE),
+                "cake surprise should place a cake at the broken position, got "
+                        + level.getBlockState(pos));
+
+        BlockPos groot = helper.absolutePos(new BlockPos(5, 2, 2));
+        helper.assertTrue(com.slimefun.fabric.LuckyBlocksSurprises.activateNamed(
+                "I am Groot", level, player, groot), "groot surprise should activate");
+        helper.assertTrue(level.getBlockState(groot).is(Blocks.OAK_SAPLING),
+                "groot surprise should plant an oak sapling, got " + level.getBlockState(groot));
+        helper.assertTrue(level.getBlockState(groot.below()).is(Blocks.PODZOL),
+                "groot surprise should place podzol underneath, got "
+                        + level.getBlockState(groot.below()));
+        helper.succeed();
+    }
+
+    /** Upstream Tamed Dogs surprise spawns eight adult wolves already tamed
+     *  by the breaking player. */
+    @GameTest(maxTicks = 20)
+    public void luckyTamedDogsSurpriseSpawnsEightOwnedWolves(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.assertTrue(com.slimefun.fabric.LuckyBlocksSurprises.activateNamed(
+                "Tamed Dogs", level, player, pos), "tamed dogs surprise should activate");
+        var wolves = level.getEntitiesOfClass(
+                net.minecraft.world.entity.animal.wolf.Wolf.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(10.0));
+        helper.assertTrue(wolves.size() == 8,
+                "surprise should spawn 8 wolves, got " + wolves.size());
+        long owned = wolves.stream().filter(net.minecraft.world.entity.TamableAnimal::isTame).count();
+        helper.assertTrue(owned == 8, "all wolves should be tamed, got " + owned);
+        helper.assertTrue(wolves.stream().noneMatch(net.minecraft.world.entity.AgeableMob::isBaby),
+                "upstream spawns adult dogs");
+        wolves.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
+    }
+
+    /** Upstream Lucky Sword drop carries the gold bold name and unsafe level-10
+     *  enchantments. */
+    @GameTest(maxTicks = 20)
+    public void luckySwordSurpriseDropsEnchantedNamedGear(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.assertTrue(com.slimefun.fabric.LuckyBlocksSurprises.activateNamed(
+                "Lucky Sword", level, player, pos), "lucky sword surprise should activate");
+        ItemStack sword = ItemStack.EMPTY;
+        for (net.minecraft.world.entity.item.ItemEntity drop : level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(3.0))) {
+            if (drop.getItem().is(net.minecraft.world.item.Items.GOLDEN_SWORD)) {
+                sword = drop.getItem();
+                break;
+            }
+        }
+        helper.assertTrue(!sword.isEmpty(), "surprise should drop a golden sword");
+        helper.assertTrue(sword.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME) != null
+                        && sword.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME)
+                                .getString().contains("Lucky Sword"),
+                "sword should carry the upstream custom name");
+        var lookup = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var key = net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.ENCHANTMENT,
+                net.minecraft.resources.Identifier.withDefaultNamespace("sharpness"));
+        var enchants = sword.getOrDefault(net.minecraft.core.component.DataComponents.ENCHANTMENTS,
+                net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        var holder = lookup.get(key);
+        helper.assertTrue(holder.isPresent() && enchants.getLevel(holder.get()) == 10,
+                "sword should carry unsafe sharpness 10, got " + enchants);
+        helper.succeed();
+    }
+
+    /** Upstream pandora Reapers are 120-health zombies with lucky hoes and
+     *  player-head helmets. */
+    @GameTest(maxTicks = 20)
+    public void pandoraReapersSurpriseSpawnsBuffedZombies(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.assertTrue(com.slimefun.fabric.LuckyBlocksSurprises.activateNamed(
+                "Reapers", level, player, pos), "reapers surprise should activate");
+        var zombies = level.getEntitiesOfClass(
+                net.minecraft.world.entity.monster.zombie.Zombie.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(6.0));
+        helper.assertTrue(zombies.size() == 4,
+                "surprise should spawn 4 reapers, got " + zombies.size());
+        var zombie = zombies.get(0);
+        var attr = zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        helper.assertTrue(attr != null && attr.getBaseValue() == 120.0,
+                "reaper should have 120 base health, got "
+                        + (attr == null ? "<none>" : attr.getBaseValue()));
+        helper.assertTrue(zombie.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND)
+                        .is(net.minecraft.world.item.Items.GOLDEN_HOE),
+                "reaper should wield a lucky hoe");
+        zombies.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
+    }
+
+    /** Upstream Fake Diamond Block: two diamond blocks appear and one position
+     *  is secretly stored as a very-unlucky lucky block for the re-roll. */
+    @GameTest(maxTicks = 20)
+    public void luckyFakeDiamondBlockStoresUnluckyReroll(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.assertTrue(com.slimefun.fabric.LuckyBlocksSurprises.activateNamed(
+                "Normal and Fake Diamond Block", level, player, pos),
+                "fake diamond block surprise should activate");
+        helper.assertTrue(level.getBlockState(pos.above()).is(Blocks.DIAMOND_BLOCK),
+                "first diamond block should appear above the broken position");
+        helper.assertTrue(level.getBlockState(pos.above(2)).is(Blocks.DIAMOND_BLOCK),
+                "second diamond block should appear two above");
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        boolean stored = "LUCKY_BLOCK_UNLUCKY".equals(SlimefunBlocks.idAt(level, pos.above()))
+                || "LUCKY_BLOCK_UNLUCKY".equals(SlimefunBlocks.idAt(level, pos));
+        helper.assertTrue(stored, "one of the positions should be stored as LUCKY_BLOCK_UNLUCKY");
+        storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+        storage.removeBlock(dim, pos.above().getX(), pos.above().getY(), pos.above().getZ());
         helper.succeed();
     }
 

@@ -199,6 +199,11 @@ public final class DataLint {
                                     o.get("effect").getAsString().toLowerCase())) == null) {
                         error(id, pack, "lucky.effect: unknown effect '" + o.get("effect").getAsString() + "'");
                     }
+                    if (o.has("surprise")
+                            && !LuckyBlocksSurprises.SURPRISE_NAMES.contains(o.get("surprise").getAsString())) {
+                        error(id, pack, "lucky.surprise: unknown surprise '"
+                                + o.get("surprise").getAsString() + "'");
+                    }
                 }
             }
 
