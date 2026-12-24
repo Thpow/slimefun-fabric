@@ -2948,6 +2948,30 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** The LiteX fuel table is deliberately not linked to the generic runtime's
+     *  generator kind. Otherwise both runtimes would consume the same fuel when
+     *  the integrator wires LiteXGen alongside Electric. */
+    @GameTest(maxTicks = 20)
+    public void liteXFuelGeneratorIsNotDoubleBurnedByGenericRuntime(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        liteXTrack(helper, new BlockPos(1, 1, 1), Blocks.IRON_BLOCK, "ENERGY_REGULATOR");
+        String cap = liteXTrack(helper, new BlockPos(2, 1, 1), Blocks.IRON_BLOCK,
+                "MULTI_FUNCTIONAL_ELECTRIC_STORAGE_UNIT");
+        String generator = liteXTrack(helper, new BlockPos(3, 1, 1), Blocks.IRON_BLOCK,
+                LiteXGen.GENERATOR);
+        liteXSetInput(storage, generator, 0, new ItemStack(Items.COAL, 1));
+
+        Electric.tick(server);
+        helper.assertTrue(liteXInput(storage, generator, 0).getCount() == 1,
+                "the generic runtime must not consume LiteX generator fuel");
+        helper.assertTrue(storage.machineState(generator).getIntOr("fuelLeft", 0) == 0,
+                "the generic runtime must not start its own LiteX fuel operation");
+        helper.assertTrue(storage.charge(cap) == 0,
+                "the generic runtime must not produce LiteX generator energy");
+        helper.succeed();
+    }
+
     /** Inherited CoalGenerator tag fuels are part of the LiteXpansion fuel table:
      *  a boat burns for five seconds (ten producing Slimefun ticks). */
     @GameTest(maxTicks = 40)
