@@ -1,5 +1,7 @@
 package com.slimefun.fabric.electric;
 
+import com.slimefun.fabric.SupremeMobTechMenu;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.slimefun.fabric.SlimefunData;
@@ -390,7 +392,7 @@ public final class Electric {
                 } else if (id.equals("UU_CRAFTER")) {
                     com.slimefun.fabric.LitexUUCrafter.open(
                             (net.minecraft.server.level.ServerPlayer) player, level, hit.getBlockPos());
-                } else {
+                } else if (!SupremeMobTechMenu.openForMachine(player, key, id, title)) {
                     MachineMenu.open(player, key, title);
                 }
                 return net.minecraft.world.InteractionResult.FAIL;
@@ -610,14 +612,13 @@ public final class Electric {
             if (worked.contains(pos)) {
                 continue;
             }
-            int energy = cfg.energy();
-            if (cfg.cls().equals("TechGenerator")) {
-                energy = SupremeMobTechCards.generatorEnergyUse(storage.machineState(pos), energy);
-            }
+            boolean mobTech = SupremeMobTechCards.isSupremeMachine(registered);
+            CompoundTag state = mobTech ? storage.machineState(pos) : null;
+            int energy = mobTech ? SupremeMobTechCards.energyUse(registered, state, cfg.energy()) : cfg.energy();
             boolean powered = charge >= energy;
             if (!powered) {
                 storage.machineState(pos).putBoolean("powered", false);
-                if (!isSupremeTech(cfg.cls()) && !MachineSpecials.isCoreTimed(registered)) {
+                if (!mobTech && !MachineSpecials.isCoreTimed(registered)) {
                     continue; // stalled
                 }
             } else if (storage.machineStateOrNull(pos) != null
@@ -903,7 +904,7 @@ public final class Electric {
             fuelLeft = fuel.seconds() * 2;
             state.putInt("reactor_progress", 0);
             if (fuel.byproduct() != null) {
-                pushOutputs(state, List.of(fuel.byproduct().stack()));
+                pushOutputs(state, List.of(fuel.byproduct().stack()), 6);
             }
         }
         if (reactor) {
@@ -1084,10 +1085,6 @@ public final class Electric {
         return tickMachine(storage, level, pos, id, cfg, true);
     }
 
-    private static boolean isSupremeTech(String cls) {
-        return "TechGenerator".equals(cls) || "TechRobotic".equals(cls);
-    }
-
     private static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
             MachineCfg cfg, boolean powered) {
         // These block tickers spend their local buffer independently of their EnergyNet.
@@ -1097,18 +1094,6 @@ public final class Electric {
         CompoundTag state = storage.machineState(pos);
         if (SupremeMechanics.isQuarry(id)) {
             return SupremeMechanics.tick(storage, level, pos, id);
-        }
-        if (isSupremeTech(cfg.cls())) {
-            storage.touchMachines();
-            int legacyRecipe = state.getIntOr("active", -1);
-            if (legacyRecipe >= 0) {
-                refundSupremeTechInputs(storage, level, pos, id, legacyRecipe);
-                state.remove("active");
-                state.remove("progress");
-                state.remove("progress_max");
-                return false;
-            }
-            return SupremeMobTechCards.tickTechMachine(id, state, powered);
         }
         if (com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(id)) {
             return !com.slimefun.fabric.SlimefunItems.disabledFor(level.getServer(), id)
@@ -1125,6 +1110,14 @@ public final class Electric {
         int active = state.getIntOr("active", -1);
         if (MachineSpecials.isCoreTimed(id) && active < 0) {
             return MachineSpecials.tickCoreTimed(storage, level, pos, id, cls, cfg.speed(), state, powered);
+        }
+        if (SupremeMobTechCards.isSupremeMachine(id) && active < 0) {
+            if (SupremeMobTechMenu.kindOf(id) != SupremeMobTechMenu.Kind.MOB_COLLECTOR) {
+                storage.touchMachines();
+                return SupremeMobTechCards.tickTechMachine(id, state, powered);
+            }
+            return (powered || !SupremeMobTechCards.requiresPower(id, state))
+                    && MachineSpecials.tick(storage, level, pos, id, cfg, state);
         }
         if (!powered) {
             return false;
@@ -1189,7 +1182,9 @@ public final class Electric {
                     }
                 }
                 // Keep the job active until the whole batch can be committed.
-                if (!pushOutputs(state, results)) {
+                var mobTechKind = SupremeMobTechMenu.kindOf(id);
+                int outputSlots = mobTechKind == null ? 6 : SupremeMobTechMenu.outputCount(mobTechKind);
+                if (!pushOutputs(state, results, outputSlots)) {
                     return true; // stay active at full progress; re-checked next tick
                 }
                 state.putInt("progress", 0);
@@ -1214,33 +1209,6 @@ public final class Electric {
 
         // Machines whose recipes aren't in tables.
         return MachineSpecials.tick(storage, level, pos, id, cfg, state);
-    }
-
-    private static void refundSupremeTechInputs(SlimefunStorage storage, ServerLevel level, String pos,
-            String id, int legacyRecipe) {
-        // The legacy jobs stored only the index into the original recipe order.
-        List<MRecipe> recipes = recipesFor(id);
-        if (legacyRecipe >= recipes.size()) {
-            SlimefunMod.LOGGER.warn("Cannot refund unknown legacy recipe {} for {} at {}", legacyRecipe, id, pos);
-            return;
-        }
-        MachineContainer container = new MachineContainer(storage, pos);
-        for (Ingredient ingredient : recipes.get(legacyRecipe).in()) {
-            ItemStack rest = ingredient.stack();
-            for (int slot : container.getSlotsForFace(Direction.UP)) {
-                if (rest.isEmpty()) break;
-                if (!container.canPlaceItemThroughFace(slot, rest, Direction.UP)) continue;
-                ItemStack current = container.getItem(slot);
-                if (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, rest)) continue;
-                int accepted = Math.min(rest.getCount(), rest.getMaxStackSize() - current.getCount());
-                if (accepted <= 0) continue;
-                container.setItem(slot, rest.copyWithCount(current.getCount() + accepted));
-                rest.shrink(accepted);
-            }
-            while (!rest.isEmpty()) {
-                Block.popResource(level, blockPos(pos), rest.split(rest.getMaxStackSize()));
-            }
-        }
     }
 
     public static boolean matchesMultiset(List<Ingredient> want, List<ItemStack> have) {
@@ -1318,10 +1286,10 @@ public final class Electric {
         state.put("in", inv);
     }
 
-    private static boolean pushOutputs(CompoundTag state, List<ItemStack> stacks) {
+    private static boolean pushOutputs(CompoundTag state, List<ItemStack> stacks, int outputSlots) {
         ListTag out = state.getListOrEmpty("out").copy();
         for (ItemStack stack : stacks) {
-            if (insertOutput(out, stack, 6) > 0) return false;
+            if (insertOutput(out, stack, outputSlots) > 0) return false;
         }
         state.put("out", out);
         return true;

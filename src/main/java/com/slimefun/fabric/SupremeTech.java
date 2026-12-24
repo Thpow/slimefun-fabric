@@ -3,17 +3,13 @@ package com.slimefun.fabric;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.phys.AABB;
 
 public final class SupremeTech {
     private SupremeTech() {}
@@ -33,11 +29,12 @@ public final class SupremeTech {
     }
 
     static int tier(ItemStack stack) {
+        var info = SupremeMobTechCards.mobTechInfo(stack);
         for (var line : stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines()) {
             String text = line.getString();
             if (text.startsWith("Mob Tech Tier: ")) return TIERS.indexOf(text.substring(15));
         }
-        return 1;
+        return info == null ? 1 : info.tier();
     }
 
     private record Job(String output, int tier, int chance, int amount) {
@@ -69,35 +66,13 @@ public final class SupremeTech {
         return new Job(result, tier + 1, factor * (result.contains("BERSERK") ? 25 : 20), 1);
     }
 
-    private static Job collect(Container inv, ServerLevel level, BlockPos pos, int range) {
-        int slot = id(inv.getItem(0)).equals("SUPREME_EMPTY_MOBTECH") ? 0 : 1;
-        if (!id(inv.getItem(slot)).equals("SUPREME_EMPTY_MOBTECH")) return null;
-        var box = new AABB(pos.getX() - range, pos.getY() - range, pos.getZ() - range,
-                pos.getX() + range, pos.getY() + range, pos.getZ() + range);
-        for (var type : List.of(EntityTypes.BEE, EntityTypes.IRON_GOLEM, EntityTypes.ZOMBIE)) {
-            String mob = type == EntityTypes.BEE ? "BEE" : type == EntityTypes.IRON_GOLEM ? "GOLEM" : "ZOMBIE";
-            var found = level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e.getType() == type);
-            if (found.isEmpty()) continue;
-            Job job = new Job("SUPREME_SIMPLE_" + mob, 0, 100, 1);
-            if (!SupremeMechanics.insert(inv, 2, job.product(), 1, false)) continue;
-            found.forEach(LivingEntity::discard);
-            inv.removeItem(slot, 1);
-            return job;
-        }
-        return null;
-    }
-
-    static boolean process(Container inv, CompoundTag state, ServerLevel level, BlockPos pos, String machine) {
-        boolean collector = machine.contains("MOB_TECH_COLLECTOR_MACHINE");
+    static boolean process(Container inv, CompoundTag state, ServerLevel level, String machine) {
         if (!state.contains("supremeJob")) {
-            int range = machine.endsWith("_III") ? 9 : machine.endsWith("_II") ? 6 : 3;
-            Job job = collector ? collect(inv, level, pos, range) : recipe(inv, machine);
+            Job job = recipe(inv, machine);
             if (job == null) return false;
-            if (!collector) {
-                if (!SupremeMechanics.insert(inv, 2, job.product(), 1, false)) return false;
-                inv.removeItem(0, job.amount());
-                if (machine.startsWith("SUPREME_TECH_MUTATION_")) inv.removeItem(1, 1);
-            }
+            if (!SupremeMechanics.insert(inv, 2, job.product(), 1, false)) return false;
+            inv.removeItem(0, job.amount());
+            inv.removeItem(1, 1);
             state.putString("supremeJob", job.output());
             state.putInt("supremeTier", job.tier());
             state.putInt("supremeChance", job.chance());
@@ -108,7 +83,7 @@ public final class SupremeTech {
                 state.getIntOr("supremeChance", 0), 0);
         var product = job.product();
         if (!SupremeMechanics.insert(inv, 2, product, 1, false)) return false;
-        if (SupremeMechanics.advance(state, 1, collector ? 15 : 120)) {
+        if (SupremeMechanics.advance(state, 1, 120)) {
             if (level.getRandom().nextInt(100) < job.chance()) SupremeMechanics.insert(inv, 2, product, 1, true);
             state.remove("supremeJob");
             state.remove("supremeTier");

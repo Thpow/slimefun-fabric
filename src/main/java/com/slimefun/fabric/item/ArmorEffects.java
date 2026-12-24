@@ -66,6 +66,7 @@ public final class ArmorEffects {
             }
             SlimefunItems.SfItem def = SlimefunItems.get(id);
             if (def == null || def.armorEffects().isEmpty()
+                    || com.slimefun.fabric.SupremeGearAbilities.isSupremeArmorId(id)
                     || !Researches.isUnlocked(p, id)) {
                 continue;
             }

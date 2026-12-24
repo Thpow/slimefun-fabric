@@ -340,14 +340,6 @@ public final class Tools {
                 && Grapple.consumeFallImmunity(player.getUUID())) {
             return false;
         }
-        // ElytraCap: no crash damage while gliding (damages the helmet instead).
-        ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
-        if ("ELYTRA_CAP".equals(SlimefunItems.idOf(helmet))
-                && (source.is(DamageTypes.FALL) || source.is(DamageTypes.FLY_INTO_WALL))
-                && player.isFallFlying()) {
-            helmet.hurtAndBreak(1, player, EquipmentSlot.HEAD);
-            return false;
-        }
         // BeeListener: full hazmat set nullifies bee damage, damaging the armor.
         if (source.getEntity() instanceof net.minecraft.world.entity.animal.bee.Bee
                 && isFullHazmat(player)) {
