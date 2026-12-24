@@ -11764,4 +11764,28 @@ public final class SlimefunGameTest {
         piglin.discard();
         helper.succeed();
     }
+
+    /** RelicsOfCthonia rewards: minecraft:copper_ingot is vanilla copper, bare COPPER_INGOT is Slimefun's. */
+    @GameTest(maxTicks = 200)
+    public void relicNamespacedRewardIsVanilla(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var piglin = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.PIGLIN, new BlockPos(2, 1, 2));
+        piglin.setCanPickUpLoot(false);
+        String id = "COMMON_RELIC_CTHONIAN_PEARL";
+        ItemStack relic = SlimefunItems.stack(id);
+        com.slimefun.fabric.addons.RelicDrops.applyCondition(relic, 100);
+        withRelicSettings(level, id, section -> {
+            section.addProperty("piglin-reward-amount", 1);
+            section.add("piglin-barter-rewards", relicList("minecraft:copper_ingot"));
+        }, () -> com.slimefun.fabric.addons.RelicDrops.startTrade(level, piglin, relic, id));
+        helper.runAtTickTime(121, () -> {
+            var stacks = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            piglin.getBoundingBox().inflate(3), e -> e.getItem().is(Items.COPPER_INGOT))
+                    .stream().map(e -> e.getItem()).toList();
+            helper.assertTrue(stacks.size() == 1 && SlimefunItems.idOf(stacks.get(0)) == null,
+                    "must drop one vanilla copper ingot: " + stacks);
+            helper.succeed();
+        });
+    }
 }

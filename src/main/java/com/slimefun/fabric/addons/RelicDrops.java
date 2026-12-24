@@ -281,8 +281,8 @@ public final class RelicDrops implements SlimefunAddon {
         return new Settings(
                 section.get("drop-chance").getAsDouble(),
                 section.get("piglin-reward-amount").getAsInt(),
-                strings(section, "drops-on-material"),
-                strings(section, "drops-on-mob"),
+                strings(section, "drops-on-material").stream().map(RelicDrops::path).toList(),
+                strings(section, "drops-on-mob").stream().map(RelicDrops::path).toList(),
                 strings(section, "piglin-barter-rewards").stream()
                         .map(id -> id.toUpperCase(Locale.ROOT))
                         .filter(id -> {
@@ -295,12 +295,14 @@ public final class RelicDrops implements SlimefunAddon {
                         .toList());
     }
 
-    /** Lower-cased ids without the default namespace, matching registry paths. */
+    private static String path(String id) {
+        return id.startsWith("minecraft:") ? id.substring("minecraft:".length()) : id;
+    }
+
     private static List<String> strings(JsonObject section, String key) {
         List<String> out = new ArrayList<>();
         for (JsonElement element : section.getAsJsonArray(key)) {
-            String id = element.getAsString().toLowerCase(Locale.ROOT);
-            out.add(id.startsWith("minecraft:") ? id.substring("minecraft:".length()) : id);
+            out.add(element.getAsString().toLowerCase(Locale.ROOT));
         }
         return out;
     }
@@ -565,7 +567,8 @@ public final class RelicDrops implements SlimefunAddon {
     /** Resolve a reward id that may be a slimefun item or a vanilla item (BOOKSHELF, CLAY...). */
     static ItemStack rewardStack(String id, int amount) {
         try {
-            ItemStack stack = SlimefunItems.stack(id);
+            // a namespace always means the registry item, never a same-named slimefun one
+            ItemStack stack = id.contains(":") ? ItemStack.EMPTY : SlimefunItems.stack(id);
             if (!stack.isEmpty()) {
                 stack = stack.copy();
                 stack.setCount(amount);
