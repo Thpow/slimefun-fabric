@@ -13,9 +13,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -26,6 +31,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.EntityTypes;
@@ -124,12 +130,29 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 (entity, source, damage) -> !(entity instanceof ServerPlayer p
                         && source.is(net.minecraft.world.damagesource.DamageTypes.FALL) && wearingHat(p)));
         loadSettings();
+        Identifier heldTools = Identifier.fromNamespaceAndPath("slimefun", "fluffy_held_tools");
+        UseBlockCallback.EVENT.addPhaseOrdering(heldTools, Event.DEFAULT_PHASE);
+        UseBlockCallback.EVENT.register(heldTools, FluffyMachinesMechanics::onHeldToolUse);
         UseBlockCallback.EVENT.register(FluffyMachinesMechanics::onUseBlock);
+        UseItemCallback.EVENT.register((player, level, hand) -> {
+            if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer
+                    && FluffyMachinesPortableCharger.open(serverPlayer, hand)) {
+                return InteractionResult.FAIL;
+            }
+            return InteractionResult.PASS;
+        });
+        ServerEntityEvents.ENTITY_LOAD.register(FluffyMachinesFireproofRune::onEntityLoad);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> FluffyMachinesFireproofRune.clear());
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+                FluffyMachinesCargoManipulator.forget(handler.player));
         // upstream wrenches trigger on left-click block too (any *_BLOCK action)
         net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
             if (level.isClientSide() || !(level instanceof ServerLevel sl)
                     || !(player instanceof ServerPlayer sp) || hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
                 return InteractionResult.PASS;
+            }
+            if (FluffyMachinesCargoManipulator.use(sp, sl, pos, true)) {
+                return InteractionResult.SUCCESS;
             }
             String heldId = SlimefunItems.idOf(sp.getMainHandItem());
             if (heldId != null && heldId.endsWith("FLUFFY_WRENCH")) {
@@ -321,17 +344,32 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 || com.slimefun.fabric.electric.Electric.capacitorCapacity(id) != null;
     }
 
+    private static InteractionResult onHeldToolUse(
+            net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.level.Level level,
+            InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)
+                || !(level instanceof ServerLevel serverLevel)) {
+            return InteractionResult.PASS;
+        }
+        if (FluffyMachinesPortableCharger.open(serverPlayer, hand)
+                || (hand == InteractionHand.MAIN_HAND
+                        && FluffyMachinesCargoManipulator.use(serverPlayer, serverLevel, hit.getBlockPos(), false))) {
+            return InteractionResult.FAIL;
+        }
+        return InteractionResult.PASS;
+    }
+
     private static InteractionResult onUseBlock(
             net.minecraft.world.entity.player.Player player,
             net.minecraft.world.level.Level level,
-            net.minecraft.world.InteractionHand hand,
+            InteractionHand hand,
             BlockHitResult hit) {
-        if (level.isClientSide() || hand != net.minecraft.world.InteractionHand.MAIN_HAND
+        if (level.isClientSide() || hand != InteractionHand.MAIN_HAND
                 || !(player instanceof ServerPlayer serverPlayer)
                 || !(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.PASS;
         }
-
         // Watering Can works on vanilla blocks (water / plants / saplings).
         if ("WATERING_CAN".equals(SlimefunItems.idOf(serverPlayer.getMainHandItem()))) {
             InteractionResult result = wateringCan(serverPlayer, serverLevel, hit);
@@ -1419,6 +1457,7 @@ public final class FluffyMachinesMechanics implements ModInitializer {
 
     private static void onServerTick(MinecraftServer server) {
         int tick = server.getTickCount();
+        FluffyMachinesFireproofRune.tick(server);
         if (tick % Electric.TICK_INTERVAL == 0) {
             drainCrankCores(server);
             tickEnderNodes(server);
@@ -1430,6 +1469,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             UUID id = player.getUUID();
             online.add(id);
+            if (tick % 20 == 0) {
+                FluffyMachinesPortableCharger.tick(player);
+            }
             if (slowTick) {
                 tickHat(player);
             }

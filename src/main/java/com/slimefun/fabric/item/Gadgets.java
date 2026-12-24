@@ -65,6 +65,11 @@ public final class Gadgets {
 
     // ---------------- item charge ----------------
 
+    public static float capacity(ItemStack stack) {
+        Gadget gadget = gadgetOf(stack);
+        return gadget == null ? 0 : gadget.capacity();
+    }
+
     public static float charge(ItemStack stack) {
         CustomData data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
         return data != null ? data.copyTag().getFloatOr(CHARGE_KEY, 0) : 0;
