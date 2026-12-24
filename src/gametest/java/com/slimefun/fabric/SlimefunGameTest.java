@@ -6752,6 +6752,32 @@ public final class SlimefunGameTest {
         });
     }
 
+    @GameTest(maxTicks = 35)
+    public void claytechAirlockRestoresPanelOverVanillaObstruction(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        BlockPos plate = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(plate.below(), Blocks.STONE.defaultBlockState());
+        String plateKey = coreauditPlace(helper, plate, "CT_CLAY_AIR_LOCK_PLATE");
+        var storage = SlimefunStorage.get(level.getServer());
+        storage.machineState(plateKey).putInt("wait-time", 1);
+        var panel = plate.north();
+        for (var pos : java.util.List.of(panel, panel.above(), panel.west(), panel.west().above())) {
+            coreauditPlace(helper, pos, "CT_CLAY_AIR_LOCK_BLOCK");
+        }
+        player.setPos(plate.getX() + 0.5, plate.getY(), plate.getZ() + 0.5);
+        level.getBlockState(plate).entityInside(level, plate, player,
+                net.minecraft.world.entity.InsideBlockEffectApplier.NOOP, false);
+        helper.assertTrue(level.getBlockState(panel).isAir(), "airlock must open before the obstruction is placed");
+        level.setBlockAndUpdate(panel, Blocks.STONE.defaultBlockState());
+        player.setPos(plate.getX() + 1.5, plate.getY(), plate.getZ() + 0.5);
+        helper.runAfterDelay(25, () -> {
+            helper.assertTrue(level.getBlockState(panel).is(Blocks.IRON_BLOCK),
+                    "the airlock must restore its panel over an obstruction");
+            helper.succeed();
+        });
+    }
+
     @GameTest(maxTicks = 30)
     public void claytechRocketLaunchStartsCountdownAndAbortsWithoutRocket(GameTestHelper helper) {
         var level = helper.getLevel();

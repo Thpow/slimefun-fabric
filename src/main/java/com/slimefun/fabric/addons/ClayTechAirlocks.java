@@ -163,7 +163,7 @@ public final class ClayTechAirlocks {
                 return false;
             }
             for (BlockPos pos : door.panels()) {
-                if (PANEL.equals(SlimefunBlocks.idAt(level, pos)) && level.getBlockState(pos).isAir()) {
+                if (PANEL.equals(SlimefunBlocks.idAt(level, pos))) {
                     level.setBlockAndUpdate(pos, Blocks.IRON_BLOCK.defaultBlockState());
                 }
             }
