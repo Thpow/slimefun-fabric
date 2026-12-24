@@ -13609,6 +13609,21 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void fluffyHopperTopUpIsSaved(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(),
+                2, 2, "SMART_FACTORY");
+        var state = storage.machineState(key);
+        state.put("in", fluffyList(new ItemStack(Items.COAL, 5)));
+        var container = new MachineContainer(storage, key);
+        container.getItem(0).grow(1);
+        container.setChanged();
+        helper.assertTrue(fluffySlot(state, "in", 0).getCount() == 6, "merged item is kept");
+        helper.succeed();
+    }
+
     /** Auto Ancient Altar (fluffy upstream): 3x3 grid with the catalyst in the
      *  middle, disabled until toggled, crafts ANCIENT_ALTAR recipes, refusing to eat the last item of a
      *  stackable input. */

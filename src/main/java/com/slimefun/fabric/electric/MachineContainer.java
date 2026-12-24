@@ -172,6 +172,17 @@ public final class MachineContainer implements WorldlyContainer {
 
     @Override
     public void setChanged() {
+        // hoppers merge into the stack returned by getItem and only then call setChanged
+        for (var cached : slotTags.entrySet()) {
+            int slot = cached.getKey();
+            ItemStack stack = slotStacks.get(slot);
+            String list = slot < inputs.length ? "in" : "out";
+            int i = slot < inputs.length ? slot : slot - inputs.length;
+            if (st.machineState(key).getListOrEmpty(list).getCompoundOrEmpty(i) == cached.getValue()
+                    && !ItemStack.matches(Electric.decodeStack(cached.getValue()), stack)) {
+                put(slot, stack);
+            }
+        }
         st.touchMachines();
     }
 
