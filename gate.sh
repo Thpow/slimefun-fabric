@@ -15,4 +15,11 @@ if [ "$1" != "--no-restore" ] && [ -f ~/gametest-world-compact.tar.gz ]; then
         sleep 2
     done
 fi
+# kill zombie gametest JVMs from previous killed/finished gates — they hold the
+# world open and dual-write region files, which corrupts positions and turns the
+# lighting churn into a never-finishing grind (burned 30min 2026-12-24)
+for pid in $(ps aux | grep '[f]abric-api.gametest' | awk '{print $2}'); do
+    kill -9 "$pid" 2>/dev/null
+done
+
 exec ./gradlew build "$@"

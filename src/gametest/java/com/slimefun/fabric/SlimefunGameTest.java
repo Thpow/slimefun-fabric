@@ -8178,4 +8178,45 @@ public final class SlimefunGameTest {
                 "machine should be registered after placement");
         helper.succeed();
     }
+
+    /** ClayTech electric water pump: bucket input + water source in the block the
+     *  dispenser faces -> water bucket in 5s, consuming the source (upstream
+     *  ElectricWaterPump). */
+    @GameTest(maxTicks = 200)
+    public void zzClayWaterPumpFillsBuckets(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) ->
+                placePhysical(helper, st, dim, xz[0], xz[1], id);
+        place.apply(new int[]{1, 1}, "ENERGY_REGULATOR");
+        place.apply(new int[]{2, 1}, "COAL_GENERATOR");
+        BlockPos pumpAbs = helper.absolutePos(new BlockPos(3, 1, 1));
+        level.setBlockAndUpdate(pumpAbs, Blocks.DISPENSER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DispenserBlock.FACING, net.minecraft.core.Direction.EAST));
+        st.putBlock(dim, pumpAbs.getX(), pumpAbs.getY(), pumpAbs.getZ(), "CT_CLAY_ELECTRIC_WATER_PUMP");
+        String pump = dim + ";" + pumpAbs.getX() + ";" + pumpAbs.getY() + ";" + pumpAbs.getZ();
+        BlockPos waterAbs = helper.absolutePos(new BlockPos(4, 1, 1));
+        level.setBlockAndUpdate(waterAbs, Blocks.WATER.defaultBlockState());
+        var machineContainer = new com.slimefun.fabric.electric.MachineContainer(st, pump);
+        machineContainer.setItem(0, new ItemStack(Items.BUCKET, 1));
+        boolean filled = false;
+        for (int i = 0; i < 150 && !filled; i++) {
+            st.setCharge(pump, 256);
+            com.slimefun.fabric.electric.Electric.tick(server);
+            for (int slot = 2; slot < 8; slot++) {
+                if (machineContainer.getItem(slot).is(Items.WATER_BUCKET)) {
+                    filled = true;
+                }
+            }
+        }
+        helper.assertTrue(filled, "water pump should fill a bucket from the faced water source");
+        // the source is consumed; adjacent spread water may reflow into the cell
+        // as non-source before the assert runs — upstream semantics are that the
+        // SOURCE is gone, not that the cell stays empty
+        helper.assertTrue(!level.getFluidState(waterAbs).isSource(),
+                "the water source should be consumed");
+        helper.succeed();
+    }
 }

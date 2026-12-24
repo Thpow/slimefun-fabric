@@ -96,6 +96,12 @@ public final class MachineSpecials {
             case "GardenCloche" -> gardenCloche(level, state);
             case "FurnaceController" -> externalHeater(level, pos);
             case "FluidPump" -> fluidPump(level, pos, state);
+            // ClayTech ElectricWaterPump: bucket input + water source in the block the
+            // dispenser faces -> water bucket in 5s, consuming the source block (upstream
+            // ElectricWaterPump: MachineRecipe(5, bucket -> water_bucket), drains facing
+            // water to air, 26 energy 256 capacity).
+            case "ClayWaterPump" -> clayWaterPumpReady(level, pos, state)
+                    && runUpstreamTimed(state, 5, cfg.speed(), () -> clayWaterPump(level, pos, state));
             case "ExpCollector" -> expCollector(level, pos, state);
             case "TreeGrowthAccelerator" -> treeGrowth(level, pos, state);
             case "AnimalGrowthAccelerator" -> animalGrowth(level, pos, state);
@@ -586,6 +592,49 @@ public final class MachineSpecials {
                 .map(t -> Electric.decodeStack((CompoundTag) t))
                 .filter(s -> !s.isEmpty())
                 .toList();
+    }
+
+    private static boolean clayWaterPumpReady(ServerLevel level, String pos, CompoundTag state) {
+        BlockPos p = Electric.blockPos(pos);
+        BlockState self = level.getBlockState(p);
+        if (!(self.getBlock() instanceof net.minecraft.world.level.block.DispenserBlock)) {
+            return false;
+        }
+        BlockPos facing = p.relative(self.getValue(net.minecraft.world.level.block.DispenserBlock.FACING));
+        if (!level.getBlockState(facing).is(net.minecraft.world.level.block.Blocks.WATER)
+                || !level.getBlockState(facing).getFluidState().isSource()) {
+            return false;
+        }
+        return hasInput(state, s -> s.is(Items.BUCKET));
+    }
+
+    private static void clayWaterPump(ServerLevel level, String pos, CompoundTag state) {
+        BlockPos p = Electric.blockPos(pos);
+        BlockState self = level.getBlockState(p);
+        if (!(self.getBlock() instanceof net.minecraft.world.level.block.DispenserBlock)) {
+            return;
+        }
+        BlockPos facing = p.relative(self.getValue(net.minecraft.world.level.block.DispenserBlock.FACING));
+        if (!level.getBlockState(facing).is(net.minecraft.world.level.block.Blocks.WATER)
+                || !level.getBlockState(facing).getFluidState().isSource()) {
+            return;
+        }
+        if (take(state, s -> s.is(Items.BUCKET), 1).isEmpty()) {
+            return;
+        }
+        give(state, new ItemStack(Items.WATER_BUCKET));
+        level.setBlock(facing, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+    }
+
+    private static boolean hasInput(CompoundTag state, java.util.function.Predicate<ItemStack> match) {
+        ListTag inv = state.getListOrEmpty("in");
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack s = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (!s.isEmpty() && match.test(s)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static ItemStack take(CompoundTag state, java.util.function.Predicate<ItemStack> match, int n) {

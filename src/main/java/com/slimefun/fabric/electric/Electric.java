@@ -933,7 +933,11 @@ public final class Electric {
         // MaterialGenerator passive recipes in data are guide displays — upstream
         // generates speed items PER SLIMEFUN TICK, not count-1 per recipe cycle,
         // so the recipe engine must not intercept them.
-        if ("ZotOverloader".equals(cls) || cls.startsWith("MaterialGenerator")) {
+        if ("ZotOverloader".equals(cls) || cls.startsWith("MaterialGenerator")
+                // ClayTech water pump: the typed bucket->water_bucket recipe in data
+                // is the guide display of the hardcoded upstream MachineRecipe(5,...) —
+                // the special must run instead (facing check + source drain)
+                || "ClayWaterPump".equals(cls)) {
             return MachineSpecials.tick(storage, level, pos, id, cfg, state);
         }
 
