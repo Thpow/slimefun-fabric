@@ -3511,6 +3511,51 @@ public final class SlimefunGameTest {
         return slot < out.size() ? FluffyMachinesSpecialMachines.decodeStack(out.getCompoundOrEmpty(slot)) : ItemStack.EMPTY;
     }
 
+    /** Ender chest nodes: the insertion node moves one stack per Slimefun tick
+     *  from the container behind it into the owner's ender chest, and the
+     *  extraction node moves the other way. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesEnderChestNodes(GameTestHelper helper) {
+        var level = helper.getLevel();
+        // Two owners so the insertion and extraction ender chests stay independent.
+        net.minecraft.server.level.ServerPlayer inPlayer = helper.makeMockServerPlayerInLevel();
+        net.minecraft.server.level.ServerPlayer outPlayer = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(inPlayer);
+        Researches.unlockAll(outPlayer);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+
+        BlockPos inNode = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(inNode.north(), Blocks.ENDER_CHEST.defaultBlockState());
+        level.setBlockAndUpdate(inNode.south(), Blocks.CHEST.defaultBlockState());
+        storage.putBlock(dim, inNode.getX(), inNode.getY(), inNode.getZ(), "ENDER_CHEST_INSERTION_NODE");
+        storage.putBlockOwner(dim, inNode.getX(), inNode.getY(), inNode.getZ(), inPlayer.getUUID().toString());
+        var inChest = (net.minecraft.world.Container) level.getBlockEntity(inNode.south());
+        inChest.setItem(0, new ItemStack(Items.DIAMOND, 3));
+
+        BlockPos outNode = helper.absolutePos(new BlockPos(5, 2, 5));
+        level.setBlockAndUpdate(outNode.north(), Blocks.ENDER_CHEST.defaultBlockState());
+        level.setBlockAndUpdate(outNode.south(), Blocks.CHEST.defaultBlockState());
+        storage.putBlock(dim, outNode.getX(), outNode.getY(), outNode.getZ(), "ENDER_CHEST_EXTRACTION_NODE");
+        storage.putBlockOwner(dim, outNode.getX(), outNode.getY(), outNode.getZ(), outPlayer.getUUID().toString());
+        var outChest = (net.minecraft.world.Container) level.getBlockEntity(outNode.south());
+        outPlayer.getEnderChestInventory().setItem(0, new ItemStack(Items.EMERALD, 2));
+
+        helper.runAtTickTime(15, () -> {
+            helper.assertTrue(inChest.getItem(0).isEmpty()
+                            && inPlayer.getEnderChestInventory().countItem(Items.DIAMOND) == 3,
+                    "insertion node should move the chest stack into the owner's ender chest");
+            helper.assertTrue(outChest.getItem(0).is(Items.EMERALD)
+                            && outPlayer.getEnderChestInventory().countItem(Items.EMERALD) == 0,
+                    "extraction node should move the ender chest stack into the chest");
+            storage.removeBlock(dim, inNode.getX(), inNode.getY(), inNode.getZ());
+            storage.removeBlock(dim, outNode.getX(), outNode.getY(), outNode.getZ());
+            storage.removeBlockOwner(dim, inNode.getX(), inNode.getY(), inNode.getZ());
+            storage.removeBlockOwner(dim, outNode.getX(), outNode.getY(), outNode.getZ());
+            helper.succeed();
+        });
+    }
+
     /** Exp Dispenser multiblock parity: clicking the grindstone over a dispenser
      *  consumes every experience bottle inside (7 XP each, upstream average) and
      *  drains a fluffy barrel of bottles the dispenser faces. */
