@@ -10188,10 +10188,10 @@ public final class SlimefunGameTest {
         var level = helper.getLevel();
         var storage = SlimefunStorage.get(level.getServer());
         var origin = new BlockPos(2, 2, 2);
+        coreauditPlace(helper, helper.absolutePos(origin.west()), "ENERGY_REGULATOR");
         for (String id : List.of(SupremeMobTechCards.TECH_GENERATOR, SupremeMobTechCards.TECH_ROBOTIC_I)) {
             var pos = helper.absolutePos(origin);
             String key = coreauditPlace(helper, pos, id);
-            coreauditPlace(helper, pos.below(), "ENERGY_REGULATOR");
             var state = storage.machineState(key);
             var oldRecipe = Electric.recipesFor(id).getFirst();
             state.putInt("active", 0);
@@ -10204,13 +10204,13 @@ public final class SlimefunGameTest {
             helper.assertTrue(state.getIntOr("active", 0) == -1
                             && ItemStack.isSameItemSameComponents(
                                     SupremeMobTechCards.output(state, 0), oldRecipe.out().getFirst().stack()),
-                    "the saved recipe completes through the original recipe table");
+                    id + " completes its original recipe: active=" + state.getIntOr("active", -1)
+                            + ", charge=" + storage.charge(key) + ", output=" + SupremeMobTechCards.output(state, 0));
             origin = origin.east();
         }
         var pos = helper.absolutePos(origin);
         String id = SupremeMobTechCards.COLLECTOR_I;
         String key = coreauditPlace(helper, pos, id);
-        coreauditPlace(helper, pos.below(), "ENERGY_REGULATOR");
         var state = storage.machineState(key);
         var bee = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.BEE, origin.above());
         state.putString("mt_producing", "SUPREME_SIMPLE_BEE");
