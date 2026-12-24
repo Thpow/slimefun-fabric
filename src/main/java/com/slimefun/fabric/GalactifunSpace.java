@@ -266,9 +266,18 @@ public final class GalactifunSpace {
     private static final java.util.Map<java.util.UUID, double[]> FIRESTORM_BALLS = new java.util.HashMap<>();
 
     private static void tickFirestormBalls(net.minecraft.server.MinecraftServer server) {
+        // throttled + player-gated: getAllEntities() copies the whole entity index,
+        // and running that per tick for a boss ability that exists only while a
+        // player fights the firestorm is pure allocation churn
+        if (server.getTickCount() % 5 != 0) {
+            return;
+        }
         java.util.Set<java.util.UUID> seen = new java.util.HashSet<>();
         for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
             if (!"slimefun:io".equals(level.dimension().identifier().toString())) {
+                continue;
+            }
+            if (level.players().isEmpty() && FIRESTORM_BALLS.isEmpty()) {
                 continue;
             }
             for (net.minecraft.world.entity.Entity ent : level.getAllEntities()) {
