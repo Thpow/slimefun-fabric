@@ -8679,4 +8679,130 @@ public final class SlimefunGameTest {
         helper.assertTrue(disp.getItem(0).isEmpty(), "the bottles should be consumed");
         helper.succeed();
     }
+
+    /** Crystamae exp collector (upstream): sucks xp orbs in range up to maxVolume;
+     *  owner click withdraws everything. The server ticks naturally during the test. */
+    @GameTest(maxTicks = 120)
+    public void zzzzExpCollectorSucksOrbsAndPaysOwner(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 2, 2, "CRY_EXP_COLLECTOR_1");
+        BlockPos pos = com.slimefun.fabric.electric.Electric.blockPos(key);
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        storage.putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(), player.getUUID().toString());
+        var orb = new net.minecraft.world.entity.ExperienceOrb(level, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 100);
+        level.addFreshEntity(orb);
+        // the machine ticks every 10 server ticks; wait then assert the orb was absorbed
+        helper.runAfterDelay(30, () -> {
+            net.minecraft.nbt.CompoundTag state = storage.machineState("crystamach_machine;" + key);
+            int stored = state.getIntOr("xp", 0);
+            helper.assertTrue(stored == 100, "collector should hold exactly 100 xp, held " + stored);
+            int before = player.totalExperience;
+            var hit = new net.minecraft.world.phys.BlockHitResult(
+                    net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+            net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                    player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(player.totalExperience - before == 100,
+                    "owner should receive exactly 100 xp, delta " + (player.totalExperience - before));
+            helper.assertTrue(state.getIntOr("xp", -1) == 0, "collector should be empty after withdrawal");
+            helper.succeed();
+        });
+    }
+
+    /** Auto Ancient Altar (fluffy upstream): 9 inputs — ring in slots 0-7, catalyst
+     *  in slot 8 — crafts ANCIENT_ALTAR recipes, refusing to eat the last item of a
+     *  stackable input. */
+    @GameTest(maxTicks = 80)
+    public void zzzzAutoAncientAltarCraftsBlankRune(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 2, 2, "AUTO_ANCIENT_ALTAR");
+        var cfg = com.slimefun.fabric.electric.Electric.machine("AUTO_ANCIENT_ALTAR");
+        helper.assertTrue(cfg != null, "AUTO_ANCIENT_ALTAR should resolve in machineConfig");
+        var state = storage.machineState(key);
+        var inv = new net.minecraft.nbt.ListTag();
+        // BLANK_RUNE upstream recipe: ring alternates STONE / MAGIC_LUMP_1, catalyst OBSIDIAN
+        ItemStack stone = new ItemStack(Items.STONE, 2);
+        ItemStack lump = SlimefunItems.stack("MAGIC_LUMP_1").copyWithCount(2);
+        helper.assertTrue(!lump.isEmpty(), "MAGIC_LUMP_1 should exist");
+        for (int i = 0; i < 8; i++) {
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, i, (i % 2 == 0 ? stone : lump).copy());
+        }
+        com.slimefun.fabric.electric.Electric.writeSlot(inv, 8, new ItemStack(Items.OBSIDIAN, 2));
+        state.put("in", inv);
+        boolean worked = com.slimefun.fabric.electric.MachineSpecials.tick(
+                storage, level, key, "AUTO_ANCIENT_ALTAR", cfg, state);
+        helper.assertTrue(worked, "the altar should craft when the ring matches");
+        int runes = 0;
+        for (var t : state.getListOrEmpty("out")) {
+            ItemStack out = com.slimefun.fabric.electric.Electric.decodeStack(
+                    (net.minecraft.nbt.CompoundTag) t);
+            if ("BLANK_RUNE".equals(SlimefunItems.idOf(out))) {
+                runes += out.getCount();
+            }
+        }
+        helper.assertTrue(runes == 1, "exactly one BLANK_RUNE should be crafted, got " + runes);
+        // upstream: refuses to craft when a stackable input is down to 1 item
+        var inv2 = state.getListOrEmpty("in");
+        int stonesLeft = com.slimefun.fabric.electric.Electric.decodeStack(
+                inv2.getCompoundOrEmpty(0)).getCount();
+        helper.assertTrue(stonesLeft == 1, "one stone should be consumed, left " + stonesLeft);
+        boolean worked2 = com.slimefun.fabric.electric.MachineSpecials.tick(
+                storage, level, key, "AUTO_ANCIENT_ALTAR", cfg, state);
+        helper.assertTrue(!worked2, "crafting must stop at the last item of a stackable input");
+        helper.succeed();
+    }
+
+    /** Exaltation stand + harvester (upstream): a displayed exalted harvester breaks
+     *  mature crops in range and replants them. */
+    @GameTest(maxTicks = 160)
+    public void zzzzExaltedHarvesterReapsMatureCrops(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 2, 2, "CRY_EXALTATION_STAND");
+        BlockPos pos = com.slimefun.fabric.electric.Electric.blockPos(key);
+        // mature wheat in a 3x3 ring at the same y-level — the harvester picks random
+        // offsets in range, so saturating the inner ring makes the test deterministic
+        var wheat = Blocks.WHEAT.defaultBlockState().setValue(
+                net.minecraft.world.level.block.CropBlock.AGE, 7);
+        java.util.List<BlockPos> cropPositions = new java.util.ArrayList<>();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                BlockPos cp = pos.offset(dx, 0, dz);
+                level.setBlockAndUpdate(cp.below(), Blocks.FARMLAND.defaultBlockState());
+                level.setBlockAndUpdate(cp, wheat);
+                cropPositions.add(cp);
+            }
+        }
+        // click the stand with a harvester
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        ItemStack harvester = SlimefunItems.stack("CRY_EXALTED_HARVESTER");
+        helper.assertTrue(!harvester.isEmpty(), "CRY_EXALTED_HARVESTER should exist");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, harvester);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.getMainHandItem().isEmpty(),
+                "the harvester should be placed on the stand");
+        // the stand fires on the machine tick; crops within range get reaped+replanted.
+        // harvester picks random offsets, so allow many ticks for the x/z to hit.
+        helper.runAfterDelay(120, () -> {
+            boolean replanted = false;
+            for (BlockPos cp : cropPositions) {
+                var bs = level.getBlockState(cp);
+                if (bs.is(Blocks.WHEAT) && bs.getValue(net.minecraft.world.level.block.CropBlock.AGE) == 0) {
+                    replanted = true;
+                }
+            }
+            helper.assertTrue(replanted, "at least one mature crop should be reaped and replanted at age 0");
+            helper.succeed();
+        });
+    }
 }

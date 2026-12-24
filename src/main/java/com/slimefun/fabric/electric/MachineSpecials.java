@@ -114,6 +114,7 @@ public final class MachineSpecials {
             case "AnimalGrowthAccelerator" -> animalGrowth(level, pos, state);
             case "AutoBreeder" -> autoBreed(level, pos, state);
             case "KitchenPowered" -> kitchenPowered(state, id);
+            case "AutoAncientAltar" -> autoAncientAltar(state);
             case "KitchenCrafting" -> kitchenCraft(state, id);
             case "AutoBrewer" -> runUpstreamTimed(state, 30, cfg.speed(), () -> brew(level, state));
             // ClayTech cobblestone generator: no input, continuous cobblestone
@@ -299,6 +300,48 @@ public final class MachineSpecials {
     }
 
     /** ExpCollector: absorbs one XP orb per tick, stores exp, produces filled flasks. */
+    /** FluffyMachines AutoAncientAltar (upstream): 9 inputs — slots 0-7 are the
+     *  pedestal ring in order, slot 8 the catalyst; matches ANCIENT_ALTAR recipes
+     *  rotationally like the ritual. Upstream refuses to eat the last item of a
+     *  stackable input in continuous mode (no craft-once GUI in the port). */
+    private static boolean autoAncientAltar(CompoundTag state) {
+        ListTag inv = state.getListOrEmpty("in");
+        if (inv.size() < 9) {
+            return false;
+        }
+        java.util.List<ItemStack> ring = new java.util.ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            ItemStack st = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            if (st.isEmpty()) {
+                return false;
+            }
+            if (st.getCount() == 1 && st.getMaxStackSize() != 1) {
+                return false;
+            }
+            ring.add(st.copyWithCount(1));
+        }
+        ItemStack catalyst = Electric.decodeStack(inv.getCompoundOrEmpty(8));
+        if (catalyst.isEmpty()) {
+            return false;
+        }
+        var recipe = com.slimefun.fabric.crafting.AncientAltar.matchAltar(
+                catalyst.copyWithCount(1), ring);
+        if (recipe == null) {
+            return false;
+        }
+        ItemStack result = recipe.out().stack();
+        if (result.isEmpty() || !canFit(state, result)) {
+            return false;
+        }
+        for (int i = 0; i < 9; i++) {
+            ItemStack st = Electric.decodeStack(inv.getCompoundOrEmpty(i));
+            st.shrink(1);
+            write(inv, i, st, state, "in");
+        }
+        give(state, result);
+        return true;
+    }
+
     private static boolean expCollector(ServerLevel level, String pos, CompoundTag state) {
         BlockPos p = Electric.blockPos(pos);
         // Drain stored exp into FILLED_FLASK_OF_KNOWLEDGE (10 points per flask).
@@ -757,7 +800,7 @@ public final class MachineSpecials {
     }
 
     private static void pan(CompoundTag state) {
-        var PAN = com.slimefun.fabric.crafting.SpecialMachines.PAN_OUTPUTS;
+        var PAN = com.slimefun.fabric.crafting.SpecialMachines.panOutputs();
         for (var entry : PAN.entrySet()) {
             ItemStack taken = take(state, s -> s.is(entry.getKey()), 1);
             if (!taken.isEmpty()) {

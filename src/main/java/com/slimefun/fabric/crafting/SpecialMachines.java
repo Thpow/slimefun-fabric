@@ -32,13 +32,22 @@ public final class SpecialMachines {
         "ALUMINUM_DUST", "MAGNESIUM_DUST", "LEAD_DUST", "SILVER_DUST"
     };
 
-    private static final ItemStack[] NETHER = weighted(new int[]{50, 25, 10, 8, 5, 2},
-            new ItemStack(Items.QUARTZ), new ItemStack(Items.GOLD_NUGGET), new ItemStack(Items.NETHER_WART),
-            new ItemStack(Items.BLAZE_POWDER), new ItemStack(Items.GLOWSTONE_DUST), new ItemStack(Items.GHAST_TEAR));
-    public static final Map<Item, ItemStack[]> PAN_OUTPUTS = Map.of(
-            Items.GRAVEL, weighted(new int[]{40, 20, 35, 5}, new ItemStack(Items.FLINT),
-                    new ItemStack(Items.CLAY_BALL), SlimefunItems.stack("SIFTED_ORE"), new ItemStack(Items.IRON_NUGGET)),
-            Items.SOUL_SAND, NETHER, Items.SOUL_SOIL, NETHER);
+    // built lazily on first use: ItemStack construction needs bound data components,
+    // which are unavailable while mod entrypoints are still running
+    private static ItemStack[] nether;
+    private static Map<Item, ItemStack[]> panOutputs;
+    public static Map<Item, ItemStack[]> panOutputs() {
+        if (panOutputs == null) {
+            nether = weighted(new int[]{50, 25, 10, 8, 5, 2},
+                    new ItemStack(Items.QUARTZ), new ItemStack(Items.GOLD_NUGGET), new ItemStack(Items.NETHER_WART),
+                    new ItemStack(Items.BLAZE_POWDER), new ItemStack(Items.GLOWSTONE_DUST), new ItemStack(Items.GHAST_TEAR));
+            panOutputs = Map.of(
+                    Items.GRAVEL, weighted(new int[]{40, 20, 35, 5}, new ItemStack(Items.FLINT),
+                            new ItemStack(Items.CLAY_BALL), SlimefunItems.stack("SIFTED_ORE"), new ItemStack(Items.IRON_NUGGET)),
+                    Items.SOUL_SAND, nether, Items.SOUL_SOIL, nether);
+        }
+        return panOutputs;
+    }
 
     private static ItemStack[] weighted(int[] weights, ItemStack... items) {
         ItemStack[] rolls = new ItemStack[java.util.Arrays.stream(weights).sum()];
@@ -155,7 +164,7 @@ public final class SpecialMachines {
     /** Panning Machine: hold gravel or soul sand, right-click the trapdoor. */
     private static InteractionResult pan(Player player, Level level, BlockPos clicked) {
         ItemStack held = player.getMainHandItem();
-        ItemStack[] outputs = PAN_OUTPUTS.get(held.getItem());
+        ItemStack[] outputs = panOutputs().get(held.getItem());
         if (outputs == null) {
             player.sendSystemMessage(Component.literal("Hold gravel, soul sand or soul soil and right-click."));
             return InteractionResult.FAIL;
