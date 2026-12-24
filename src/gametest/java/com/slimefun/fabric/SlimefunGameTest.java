@@ -9657,4 +9657,70 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** SMG generators run on the 10-tick Slimefun ticker, once per tick: a
+     *  cobblestone generator (rate 4) emits every 5 Slimefun ticks. */
+    @GameTest(maxTicks = 220)
+    public void materialGeneratorRunsOnSlimefunTicks(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos floor = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        ItemStack generator = SlimefunItems.stack("SMG_GENERATOR_COBBLESTONE");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, generator);
+        player.setPos(floor.getX() + 0.5, floor.getY() + 1.0, floor.getZ() + 2.5);
+        player.gameMode.useItemOn(player, level, generator, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(floor),
+                        net.minecraft.core.Direction.UP, floor, false));
+        helper.assertTrue("SMG_GENERATOR_COBBLESTONE".equals(SlimefunBlocks.idAt(level, floor.above())),
+                "generator should be placed");
+        level.setBlockAndUpdate(floor.above(2), Blocks.CHEST.defaultBlockState());
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity)
+                level.getBlockEntity(floor.above(2));
+
+        List<Integer> outputs = new ArrayList<>();
+        helper.onEachTick(() -> {
+            if (chest.countItem(Items.COBBLESTONE) > outputs.size()) {
+                outputs.add(level.getServer().getTickCount());
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(outputs.size() >= 3, "waiting for three outputs, got " + outputs.size());
+            int first = outputs.get(1) - outputs.get(0);
+            int second = outputs.get(2) - outputs.get(1);
+            helper.assertTrue(first == 50 && second == 50,
+                    "expected one cobblestone per 50 ticks, got intervals " + first + ", " + second);
+        });
+    }
+
+    /** The multiblock guide entry is a dummy: it can neither be placed nor used. */
+    @GameTest(maxTicks = 20)
+    public void materialGeneratorMultiblockIsADummy(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos floor = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        ItemStack dummy = SlimefunItems.stack("SMG_GENERATOR_MULTIBLOCK");
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        player.setItemInHand(hand, dummy);
+        player.setPos(floor.getX() + 0.5, floor.getY() + 1.0, floor.getZ() + 2.5);
+
+        var onBlock = player.gameMode.useItemOn(player, level, dummy, hand,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(floor),
+                        net.minecraft.core.Direction.UP, floor, false));
+        helper.assertTrue(level.getBlockState(floor.above()).isAir(), "dummy must not be placed");
+        helper.assertTrue(dummy.getCount() == 1, "dummy must not be consumed");
+        helper.assertTrue(onBlock == net.minecraft.world.InteractionResult.FAIL,
+                "block click must be cancelled, got " + onBlock);
+        var inAir = player.gameMode.useItem(player, level, dummy, hand);
+        helper.assertTrue(inAir == net.minecraft.world.InteractionResult.FAIL,
+                "air click must be cancelled, got " + inAir);
+        helper.succeed();
+    }
+
 }
