@@ -322,7 +322,13 @@ public final class Electric {
     }
 
     public static List<MRecipe> recipesFor(String sfId) {
-        List<MRecipe> out = new ArrayList<>(CLASS_RECIPES.getOrDefault(CLASSES.get(sfId), List.of()));
+        // upstream registers recipes per machine instance — tiers sharing one
+        // class can carry different recipes (resin extractor 14s vs 6s). A
+        // machineRecipes key matching the machine id exactly therefore replaces
+        // the class-keyed table instead of merging with it.
+        List<MRecipe> direct = CLASS_RECIPES.get(sfId);
+        List<MRecipe> out = new ArrayList<>(direct != null ? direct
+                : CLASS_RECIPES.getOrDefault(CLASSES.get(sfId), List.of()));
         List<MRecipe> typed = TYPE_RECIPES.get(sfId);
         if (typed == null) {
             typed = TYPE_RECIPES.getOrDefault(sfId.replaceAll("_\\d+$", ""), List.of());

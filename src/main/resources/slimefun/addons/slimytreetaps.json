@@ -372,7 +372,7 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
@@ -384,7 +384,7 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
@@ -396,11 +396,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -417,7 +417,7 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
@@ -429,7 +429,7 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
@@ -441,11 +441,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -473,7 +473,7 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
@@ -485,7 +485,7 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
@@ -497,11 +497,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -518,7 +518,7 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
@@ -530,7 +530,7 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
@@ -542,11 +542,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -590,7 +590,7 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
@@ -602,7 +602,7 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
@@ -614,11 +614,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -635,7 +635,7 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
@@ -647,7 +647,7 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
@@ -659,11 +659,11 @@
     {
      "parts": [
       {
-       "text": "\u21e8 ",
+       "text": "⇨ ",
        "color": 5592405
       },
       {
-       "text": "\u26a1 ",
+       "text": "⚡ ",
        "color": 16777045
       },
       {
@@ -1519,6 +1519,173 @@
      "out": [
       {
        "sf": "PLASTIC_SHEET",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "RESIN_EXTRACTOR_2": [
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "item": "oak_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "item": "spruce_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "item": "birch_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "item": "jungle_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "item": "acacia_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "item": "dark_oak_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "item": "mangrove_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "item": "cherry_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "item": "pale_oak_log",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "item": "crimson_stem",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "seconds": 6,
+     "in": [
+      {
+       "item": "warped_stem",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "STICKY_RESIN",
        "count": 1
       }
      ]

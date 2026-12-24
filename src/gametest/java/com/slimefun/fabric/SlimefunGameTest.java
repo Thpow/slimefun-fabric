@@ -8240,4 +8240,19 @@ public final class SlimefunGameTest {
                 "coal coke should burn 8x coal (" + cokeBurn + " vs " + coalBurn * 8 + ")");
         helper.succeed();
     }
+
+    /** Multi-tier machines sharing one upstream class carry per-instance recipes:
+     *  resin extractor tier1 14s, tier2 6s (upstream TreeTaps registration). */
+    @GameTest(maxTicks = 20)
+    public void zzzzResinExtractorTiersHavePerInstanceRecipes(GameTestHelper helper) {
+        var t1 = com.slimefun.fabric.electric.Electric.recipesFor("RESIN_EXTRACTOR");
+        var t2 = com.slimefun.fabric.electric.Electric.recipesFor("RESIN_EXTRACTOR_2");
+        helper.assertTrue(!t1.isEmpty(), "tier1 resin extractor should have recipes");
+        helper.assertTrue(!t2.isEmpty(), "tier2 resin extractor should have recipes");
+        helper.assertTrue(t1.get(0).seconds() == 14,
+                "tier1 recipe should be 14s upstream, got " + t1.get(0).seconds());
+        helper.assertTrue(t2.get(0).seconds() == 6,
+                "tier2 recipe should be 6s upstream, got " + t2.get(0).seconds());
+        helper.succeed();
+    }
 }
