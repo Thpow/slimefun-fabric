@@ -14518,6 +14518,18 @@ public final class SlimefunGameTest {
         level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
         var hit = new net.minecraft.world.phys.BlockHitResult(
                 net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        var rules = level.getGameRules();
+        var tntExplodes = net.minecraft.world.level.gamerules.GameRules.TNT_EXPLODES;
+        boolean previous = rules.get(tntExplodes);
+        try {
+            rules.set(tntExplodes, false, level.getServer());
+            player.gameMode.useItemOn(player, level, bomb, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(bomb.getCount() == 1 && level.getBlockState(pos).is(Blocks.STONE)
+                    && level.getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class, new AABB(pos).inflate(1)).isEmpty(),
+                    "disabling TNT explosions must preserve the bomb and clicked block without spawning TNT");
+        } finally {
+            rules.set(tntExplodes, previous, level.getServer());
+        }
         player.gameMode.useItemOn(player, level, bomb, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
         helper.assertTrue(player.getMainHandItem().isEmpty(), "priming spends one Nuclear Bomb in survival");
         var primed = level.getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class, new AABB(pos).inflate(1));

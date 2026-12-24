@@ -40,6 +40,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -165,6 +166,9 @@ public final class Warfare {
         String heldId = SlimefunItems.idOf(held);
         BlockPos pos = hit.getBlockPos();
         if ("NUCLEAR_BOMB".equals(heldId)) {
+            if (!sl.getGameRules().get(GameRules.TNT_EXPLODES)) {
+                return InteractionResult.FAIL;
+            }
             level.removeBlock(pos, false);
             String dim = sl.dimension().identifier().toString();
             SlimefunStorage st = SlimefunStorage.get(level.getServer());
