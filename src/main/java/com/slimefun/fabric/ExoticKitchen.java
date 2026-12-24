@@ -132,14 +132,15 @@ public final class ExoticKitchen implements ModInitializer {
             return InteractionResult.FAIL;
         }
 
-        // ItemUtils.consumeItem(item, item == MILK_BUCKET): milk leaves a bucket,
-        // every other occupied slot loses exactly one item regardless of count.
+        // ItemUtils.consumeItem(item, item == MILK_BUCKET): milk becomes one
+        // empty bucket even if a malformed input stack is overstacked; every
+        // other occupied slot loses exactly one item regardless of count.
         for (int i = 0; i < dispenser.getContainerSize(); i++) {
             ItemStack slot = dispenser.getItem(i);
             if (slot.isEmpty()) {
                 continue;
             }
-            if (slot.is(Items.MILK_BUCKET) && slot.getCount() == 1) {
+            if (slot.is(Items.MILK_BUCKET)) {
                 dispenser.setItem(i, new ItemStack(Items.BUCKET));
             } else {
                 slot.shrink(1);

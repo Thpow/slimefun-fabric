@@ -2864,6 +2864,9 @@ public final class SlimefunGameTest {
         dispenser.setItem(1, new ItemStack(Items.EGG));
         dispenser.setItem(2, new ItemStack(Items.SUGAR));
         dispenser.setItem(3, new ItemStack(Items.MILK_BUCKET));
+        dispenser.getItem(3).setCount(2);
+        helper.assertTrue(dispenser.getItem(3).getCount() == 2,
+                "the milk input should be overstacked before cooking");
         dispenser.setItem(4, SlimefunItems.stack("WHEAT_FLOUR"));
 
         dispenser.setItem(8, new ItemStack(Items.DIRT));
@@ -2887,8 +2890,9 @@ public final class SlimefunGameTest {
                 && dispenser.getItem(1).isEmpty() && dispenser.getItem(2).isEmpty()
                 && dispenser.getItem(4).isEmpty(),
                 "one item should be consumed from every ingredient slot");
-        helper.assertTrue(dispenser.getItem(3).is(Items.BUCKET),
-                "the milk bucket should become an empty bucket");
+        helper.assertTrue(dispenser.getItem(3).is(Items.BUCKET)
+                && dispenser.getItem(3).getCount() == 1,
+                "even an overstacked milk bucket should become exactly one empty bucket");
         helper.succeed();
     }
 
