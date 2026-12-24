@@ -399,8 +399,21 @@ public final class MachineSpecials {
     private static boolean runTimedTicks(CompoundTag state, int ticks, Runnable op) {
         int progress = state.getIntOr("progress", 0) + 1;
         if (progress >= ticks) {
-            state.putInt("progress", 0);
+            // upstream jam semantics: if any output cannot fit, the whole operation
+            // rolls back — inputs are never consumed into a full-output machine.
+            // Per-op guarding would miss multi-output crafts; snapshot/restore is exact.
+            ListTag inBefore = state.getListOrEmpty("in").copy();
+            ListTag outBefore = state.getListOrEmpty("out").copy();
+            GIVE_FAILED.set(Boolean.FALSE);
             op.run();
+            if (GIVE_FAILED.get()) {
+                state.put("in", inBefore);
+                state.put("out", outBefore);
+                state.putInt("progress", ticks); // jammed at full progress, retried each tick
+                GIVE_FAILED.set(Boolean.FALSE);
+            } else {
+                state.putInt("progress", 0);
+            }
         } else {
             state.putInt("progress", progress);
         }
@@ -566,6 +579,25 @@ public final class MachineSpecials {
                 return;
             }
         }
+        GIVE_FAILED.set(Boolean.TRUE);
+    }
+
+    private static final ThreadLocal<Boolean> GIVE_FAILED = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    /** upstream AContainer jam semantics: when no output slot can hold the result
+     *  the machine must NOT consume inputs — every op guards with this before
+     *  taking, otherwise full-output machines voided the craft (same loss class
+     *  as the ore-grinder fix, latent in the specials path). */
+    private static boolean canFit(CompoundTag state, ItemStack stack) {
+        ListTag out = state.getListOrEmpty("out");
+        for (int i = 0; i < 6; i++) {
+            ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
+            if (cur.isEmpty()
+                    || (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= 64)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void write(ListTag inv, int i, ItemStack stack, CompoundTag state, String key) {
@@ -578,7 +610,7 @@ public final class MachineSpecials {
 
     // ---------------- machines ----------------
 
-    private static boolean furnace(ServerLevel level, CompoundTag state) {
+    public static boolean furnace(ServerLevel level, CompoundTag state) {
         List<ItemStack> ins = inputs(state);
         var rm = level.getServer().getRecipeManager();
         for (ItemStack in : ins) {

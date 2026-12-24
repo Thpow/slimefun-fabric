@@ -7903,4 +7903,59 @@ public final class SlimefunGameTest {
         helper.assertTrue(storage.machineState(key2).getIntOr("active", -1) == -1, "no recipe must activate when short");
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 40)
+    public void zzSpecialMachineJamsOnFullOutput(GameTestHelper helper) {
+        // upstream AContainer jam: a furnace whose outputs are full must not consume
+        // inputs — the specials path used to void crafts into full output slots
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String key = "jamtest-furnace";
+        storage.clearMachineState(key);
+        var state = storage.machineState(key);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COBBLESTONE, 4)));
+        state.put("in", in);
+        // fill all 6 output slots with unmergeable full stacks
+        var out = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 6; i++) {
+            out.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.DIRT, 64)));
+        }
+        state.put("out", out);
+        for (int i = 0; i < 10; i++) {
+            com.slimefun.fabric.electric.MachineSpecials.furnace((net.minecraft.server.level.ServerLevel) helper.getLevel(), state);
+        }
+        int cobble = 0;
+        for (var t : state.getListOrEmpty("in")) {
+            ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(
+                    t.asCompound().orElse(new net.minecraft.nbt.CompoundTag()));
+            if (s.is(Items.COBBLESTONE)) cobble += s.getCount();
+        }
+        helper.assertTrue(cobble == 4, "jammed furnace must not consume inputs, cobble=" + cobble);
+        helper.assertTrue(state.getListOrEmpty("out").size() == 6, "outputs untouched");
+
+        // with one mergeable/free output slot the craft must complete exactly once
+        var out2 = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 5; i++) {
+            out2.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.DIRT, 64)));
+        }
+        state.put("out", out2);
+        state.putInt("progress", 0);
+        for (int i = 0; i < 10; i++) {
+            com.slimefun.fabric.electric.MachineSpecials.furnace((net.minecraft.server.level.ServerLevel) helper.getLevel(), state);
+        }
+        int cobble2 = 0, stone = 0;
+        for (var t : state.getListOrEmpty("in")) {
+            ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(
+                    t.asCompound().orElse(new net.minecraft.nbt.CompoundTag()));
+            if (s.is(Items.COBBLESTONE)) cobble2 += s.getCount();
+        }
+        for (var t : state.getListOrEmpty("out")) {
+            ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(
+                    t.asCompound().orElse(new net.minecraft.nbt.CompoundTag()));
+            if (s.is(Items.STONE)) stone += s.getCount();
+        }
+        helper.assertTrue(stone >= 1, "craft must complete with free output, stone=" + stone);
+        helper.assertTrue(cobble2 + stone == 4, "exact conservation: cobble+stone=" + (cobble2 + stone));
+        helper.succeed();
+    }
 }
