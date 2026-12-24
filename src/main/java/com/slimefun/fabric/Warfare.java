@@ -170,7 +170,9 @@ public final class Warfare {
             st.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
             st.removeBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ());
             st.clearMachineState(dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
-            sl.addFreshEntity(new WarfareNuke(sl, pos, sp));
+            if (sl.addFreshEntity(new WarfareNuke(sl, pos, sp)) && !player.isCreative()) {
+                held.shrink(1);
+            }
             return InteractionResult.SUCCESS;
         }
         if (heldId == null) {

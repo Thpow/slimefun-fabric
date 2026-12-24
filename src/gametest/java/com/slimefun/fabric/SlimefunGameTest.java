@@ -14501,6 +14501,7 @@ public final class SlimefunGameTest {
         var hit = new net.minecraft.world.phys.BlockHitResult(
                 net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
         player.gameMode.useItemOn(player, level, bomb, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "priming spends one Nuclear Bomb in survival");
         var primed = level.getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class, new AABB(pos).inflate(1));
         helper.assertTrue(level.isEmptyBlock(pos) && primed.size() == 1
                 && Warfare.isNuke(primed.getFirst()) && primed.getFirst().getFuse() == 100,
@@ -14513,6 +14514,16 @@ public final class SlimefunGameTest {
                 4, true, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
         helper.assertTrue(level.isEmptyBlock(concrete), "reinforced concrete must not block a nuke");
         primed.getFirst().discard();
+        player.getAbilities().instabuild = true;
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, SlimefunItems.stack("NUCLEAR_BOMB"));
+        level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        var creativeBomb = player.getMainHandItem();
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(creativeBomb.getCount() == 1 && level.isEmptyBlock(pos),
+                "creative players can prime a Nuclear Bomb without spending it");
+        level.getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class, new AABB(pos).inflate(1))
+                .forEach(net.minecraft.world.entity.Entity::discard);
         helper.succeed();
     }
 
