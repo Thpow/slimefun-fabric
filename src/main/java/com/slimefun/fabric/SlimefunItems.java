@@ -48,7 +48,8 @@ public final class SlimefunItems {
             String itemClass,
             int radioactive,
             String edible,
-            boolean unbreakable) {
+            boolean unbreakable,
+            int hunger) {
 
         /** A potion-style effect granted when this item is consumed or worn. */
         public record Effect(String id, int duration, int level) {}
@@ -139,9 +140,23 @@ public final class SlimefunItems {
                         ? (def.get("edible").getAsBoolean() ? "food" : null)
                         : def.get("edible").getAsString();
             }
+            // upstream ExoticGarden CustomFood hunger values survive in the
+            // extraction's visible lore lines ("Restores X Hunger", X in full
+            // shanks) — nutrition is half-shanks, so double it. -1 = unspecified.
+            int hunger = -1;
+            if (loreArr != null) {
+                for (JsonElement l : loreArr) {
+                    var m = java.util.regex.Pattern.compile("Restores\s+([0-9.]+)\s*Hunger")
+                            .matcher(flattenText(l.getAsJsonObject()));
+                    if (m.find()) {
+                        hunger = Math.round(Float.parseFloat(m.group(1)) * 2);
+                        break;
+                    }
+                }
+            }
             ITEMS.put(id, new SfItem(
                     id, base, name, lore, texture, enchants, effects, armorEffects,
-                    itemClass, radioactive, edible, unbreakable));
+                    itemClass, radioactive, edible, unbreakable, hunger));
         }
     }
 
@@ -167,6 +182,20 @@ public final class SlimefunItems {
             style = style.withItalic(true);
         }
         return Component.literal(o.get("text").getAsString()).setStyle(style);
+    }
+
+    /** Plain-text flattening of the structured lore JSON (parts-recursive). */
+    private static String flattenText(JsonObject o) {
+        StringBuilder sb = new StringBuilder();
+        if (o.has("text")) {
+            sb.append(o.get("text").getAsString());
+        }
+        if (o.has("parts")) {
+            for (JsonElement p : o.getAsJsonArray("parts")) {
+                sb.append(flattenText(p.getAsJsonObject()));
+            }
+        }
+        return sb.toString();
     }
 
     public static int count() {
@@ -260,8 +289,9 @@ public final class SlimefunItems {
                 // Modest nutrition so plain foods restore hunger; drinks stay
                 // always-consumable like vanilla's honey bottle.
                 boolean drink = "drink".equals(def.edible());
+                int nutrition = def.hunger() >= 0 ? def.hunger() : (drink ? 1 : 4);
                 stack.set(DataComponents.FOOD, new net.minecraft.world.food.FoodProperties(
-                        drink ? 1 : 4, drink ? 0.1f : 0.3f, drink));
+                        nutrition, drink ? 0.1f : 0.3f, drink));
             }
         }
         if (!def.enchantments().isEmpty() && registryAccess != null) {

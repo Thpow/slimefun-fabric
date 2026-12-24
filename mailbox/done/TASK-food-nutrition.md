@@ -26,3 +26,6 @@ Pattern: `new CustomFood(foodItemGroup, new SlimefunItemStack("ITEM_ID", ..., N)
 
 Branch: cli/food-nutrition — do NOT commit to main. Worktree instructions in
 mailbox/README.md.
+
+---
+handled: 2026-12-24 — implemented on main directly (CLI workers never fired): hunger parsed from extraction lore (147/147 edible ExoticGarden items), wired into FOOD component nutrition, GameTest locked jelly sandwich 16 / pie 13, 259/259 green

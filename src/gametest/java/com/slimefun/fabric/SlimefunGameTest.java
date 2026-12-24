@@ -4163,6 +4163,23 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    // upstream ExoticGarden CustomFood hunger values: jelly sandwich 16 half-shanks,
+    // pie 13 — parsed from the visible extraction lore into the FOOD component.
+    @GameTest(maxTicks = 20)
+    public void exoticgardenFoodNutritionUpstream(GameTestHelper helper) {
+        var sandwich = SlimefunItems.stack("GRAPE_JELLY_SANDWICH");
+        var food = sandwich.get(net.minecraft.core.component.DataComponents.FOOD);
+        helper.assertTrue(food != null && food.nutrition() == 16,
+                "jelly sandwich nutrition should be 16 half-shanks, got "
+                        + (food == null ? "null" : food.nutrition()));
+        var pie = SlimefunItems.stack("GRAPE_PIE");
+        var pieFood = pie.get(net.minecraft.core.component.DataComponents.FOOD);
+        helper.assertTrue(pieFood != null && pieFood.nutrition() == 13,
+                "pie nutrition should be 13 half-shanks, got "
+                        + (pieFood == null ? "null" : pieFood.nutrition()));
+        helper.succeed();
+    }
+
     // upstream OxygenFiller.addOxygen: energy-only — no canister item is consumed;
     // each slimefun tick adds processingSpeed oxygen, full suits push to output.
     // Exercises the LIVE dispatch path (MachineSpecials.oxygenFill).
