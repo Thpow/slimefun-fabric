@@ -82,12 +82,34 @@ public final class CargoNet {
             return switch (this) {
                 case FUEL, RTG -> Electric.insertIntoMachine(state, stack, MachineMenu.inputSlotsFor(id));
                 case INFINITY -> switch (Objects.toString(SlimefunItems.idOf(stack), "")) {
-                    case "INFINITE_INGOT" -> Electric.insertIntoMachineSlot(state, stack, 0);
-                    case "VOID_INGOT" -> Electric.insertIntoMachineSlot(state, stack, 1);
+                    case "INFINITE_INGOT" -> insertInfinityFuel(state, stack, 0, "INFINITE_INGOT", "VOID_INGOT");
+                    case "VOID_INGOT" -> insertInfinityFuel(state, stack, 1, "VOID_INGOT", "INFINITE_INGOT");
                     default -> stack;
                 };
                 case NONE -> stack;
             };
+        }
+
+        private static ItemStack insertInfinityFuel(CompoundTag state, ItemStack stack, int preferredSlot,
+                String fuelId, String otherFuelId) {
+            var inputs = state.getListOrEmpty("in");
+            int otherSlot = 1 - preferredSlot;
+            ItemStack preferred = Electric.decodeStack(inputs.getCompoundOrEmpty(preferredSlot));
+            ItemStack other = Electric.decodeStack(inputs.getCompoundOrEmpty(otherSlot));
+            String preferredId = SlimefunItems.idOf(preferred);
+            if (fuelId.equals(preferredId)) {
+                return Electric.insertIntoMachineSlot(state, stack, preferredSlot);
+            }
+            if (fuelId.equals(SlimefunItems.idOf(other))) {
+                return Electric.insertIntoMachineSlot(state, stack, otherSlot);
+            }
+            if (preferred.isEmpty()) {
+                return Electric.insertIntoMachineSlot(state, stack, preferredSlot);
+            }
+            if (otherFuelId.equals(preferredId) && other.isEmpty()) {
+                return Electric.insertIntoMachineSlot(state, stack, otherSlot);
+            }
+            return stack;
         }
     }
 

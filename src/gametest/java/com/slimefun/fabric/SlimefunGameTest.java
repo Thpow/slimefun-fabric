@@ -7480,6 +7480,20 @@ public final class SlimefunGameTest {
                 && "VOID_INGOT".equals(SlimefunItems.idOf(inventory.getItem(1))),
                 "the Infinity Reactor must route each ingot to its dedicated input");
         storage.clearMachineState(key);
+        var manualVoid = SlimefunItems.stack("VOID_INGOT");
+        inventory.setItem(0, manualVoid.copyWithCount(manualVoid.getMaxStackSize() - 1));
+        chest.setItem(0, manualVoid.copyWithCount(2));
+        route.run();
+        helper.assertTrue(inventory.getItem(0).getCount() == manualVoid.getMaxStackSize()
+                && inventory.getItem(1).isEmpty() && chest.getItem(0).getCount() == 1,
+                "cargo must merge into the manually loaded stack without filling the other slot");
+        chest.setItem(0, SlimefunItems.stack("INFINITE_INGOT"));
+        route.run();
+        helper.assertTrue(chest.isEmpty()
+                && "VOID_INGOT".equals(SlimefunItems.idOf(inventory.getItem(0)))
+                && "INFINITE_INGOT".equals(SlimefunItems.idOf(inventory.getItem(1))),
+                "cargo must deliver Infinite Ingots when Void Ingots were manually loaded into slot 0");
+        storage.clearMachineState(key);
         chest.clearContent();
         coreauditCargoTerminus(helper, center, Direction.WEST, 2, chestBlock, "CARGO_NODE_OUTPUT");
         coreauditCargoTerminus(helper, center, Direction.EAST, 2, generatorBlock, "CARGO_NODE_INPUT");
