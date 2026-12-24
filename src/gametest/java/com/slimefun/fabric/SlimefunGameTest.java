@@ -510,6 +510,72 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Cargo regression: items rejected by every output filter must return to the
+     *  source container — never void (round-26 release blocker). */
+    @GameTest(maxTicks = 30)
+    public void zzCargoFilterRejectedReturnsToSource(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+
+        BlockPos srcChest = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos inNode = helper.absolutePos(new BlockPos(2, 1, 1));
+        BlockPos manager = helper.absolutePos(new BlockPos(4, 1, 1));
+        BlockPos outNodeA = helper.absolutePos(new BlockPos(6, 1, 1));
+        BlockPos dstChestA = helper.absolutePos(new BlockPos(7, 1, 1));
+
+        for (BlockPos c : new BlockPos[]{srcChest, dstChestA}) {
+            helper.getLevel().setBlockAndUpdate(c, Blocks.CHEST.defaultBlockState());
+        }
+        helper.getLevel().setBlockAndUpdate(inNode,
+                Blocks.PLAYER_WALL_HEAD.defaultBlockState().setValue(
+                        net.minecraft.world.level.block.state.properties.BlockStateProperties
+                                .HORIZONTAL_FACING, net.minecraft.core.Direction.EAST));
+        helper.getLevel().setBlockAndUpdate(outNodeA,
+                Blocks.PLAYER_WALL_HEAD.defaultBlockState().setValue(
+                        net.minecraft.world.level.block.state.properties.BlockStateProperties
+                                .HORIZONTAL_FACING, net.minecraft.core.Direction.WEST));
+
+        var chest = (net.minecraft.world.Container) helper.getLevel().getBlockEntity(srcChest);
+        chest.setItem(0, new ItemStack(Items.COBBLESTONE, 56));
+
+        java.util.function.BiConsumer<BlockPos, String> reg = (pos, id) -> {
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), id);
+            storage.putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(), player.getUUID().toString());
+        };
+        reg.accept(inNode, "CARGO_NODE_INPUT");
+        reg.accept(outNodeA, "CARGO_NODE_OUTPUT_ADVANCED");
+        reg.accept(manager, "CARGO_MANAGER");
+
+        // advanced output whitelist accepts only diamonds — cobblestone is rejected
+        String outKey = dim + ";" + outNodeA.getX() + ";" + outNodeA.getY() + ";" + outNodeA.getZ();
+        var outState = storage.machineState("cargo:" + outKey);
+        outState.putString("filter_type", "whitelist");
+        var filter = new net.minecraft.nbt.ListTag();
+        filter.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.DIAMOND)));
+        outState.put("filter", filter);
+        storage.touchMachines();
+
+        String managerKey = dim + ";" + manager.getX() + ";" + manager.getY() + ";" + manager.getZ();
+        for (int t = 0; t < 3; t++) {
+            com.slimefun.fabric.cargo.CargoNet.tickManager(storage, player.level().getServer(), managerKey);
+        }
+
+        int inSrc = 0;
+        for (int i = 0; i < chest.getContainerSize(); i++) {
+            if (chest.getItem(i).is(Items.COBBLESTONE)) inSrc += chest.getItem(i).getCount();
+        }
+        var dst = (net.minecraft.world.Container) helper.getLevel().getBlockEntity(dstChestA);
+        int inDst = 0;
+        for (int i = 0; i < dst.getContainerSize(); i++) {
+            if (dst.getItem(i).is(Items.COBBLESTONE)) inDst += dst.getItem(i).getCount();
+        }
+        helper.assertTrue(inSrc + inDst == 56,
+                "filter-rejected cargo must conserve all 56 items, got src=" + inSrc + " dst=" + inDst);
+        helper.assertTrue(inDst == 0, "rejected items must not enter the filtered output, got " + inDst);
+        helper.succeed();
+    }
+
     /** Cyclotron: two carbons fuse to magnesium over 8 stages, inputs consumed exactly. */
     @GameTest(maxTicks = 30)
     public void zzCyclotronFusesCarbonToMagnesium(GameTestHelper helper) {

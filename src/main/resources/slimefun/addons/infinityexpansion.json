@@ -1630,7 +1630,8 @@
    "name_en": {
     "text": "Basic Storage Unit",
     "color": 5592575
-   } },
+   }
+  },
   "ADVANCED_STORAGE": {
    "base": "DARK_OAK_WOOD",
    "name": {
@@ -1640,7 +1641,8 @@
    "name_en": {
     "text": "Advanced Storage Unit",
     "color": 16733525
-   } },
+   }
+  },
   "REINFORCED_STORAGE": {
    "base": "ACACIA_WOOD",
    "name": {
@@ -1650,7 +1652,8 @@
    "name_en": {
     "text": "Reinforced Storage Unit",
     "color": 16777215
-   } },
+   }
+  },
   "VOID_STORAGE": {
    "base": "CRIMSON_HYPHAE",
    "name": {
@@ -1660,7 +1663,8 @@
    "name_en": {
     "text": "Void Storage Unit",
     "color": 5592405
-   } },
+   }
+  },
   "INFINITY_STORAGE": {
    "base": "WARPED_HYPHAE",
    "name": {
@@ -1670,7 +1674,8 @@
    "name_en": {
     "text": "Infinity Storage Unit",
     "color": 5636090
-   } },
+   }
+  },
   "COW_DATA_CARD": {
    "base": "IRON_CHESTPLATE",
    "name": {
@@ -3964,176 +3969,6 @@
     }
    ],
    "out": "STORAGE_FORGE"
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "ie_storage",
-   "grid": [
-    {
-     "item": "OAK_LOG"
-    },
-    {
-     "sf": "MAGSTEEL"
-    },
-    {
-     "item": "OAK_LOG"
-    },
-    {
-     "item": "OAK_LOG"
-    },
-    {
-     "item": "BARREL"
-    },
-    {
-     "item": "OAK_LOG"
-    },
-    {
-     "item": "OAK_LOG"
-    },
-    {
-     "sf": "MAGSTEEL"
-    },
-    {
-     "item": "OAK_LOG"
-    }
-   ],
-   "out": "BASIC_STORAGE"
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "ie_storage",
-   "grid": [
-    {
-     "sf": "MAGSTEEL"
-    },
-    {
-     "sf": "MACHINE_CIRCUIT"
-    },
-    {
-     "sf": "MAGSTEEL"
-    },
-    {
-     "sf": "MAGSTEEL"
-    },
-    {
-     "sf": "BASIC_STORAGE"
-    },
-    {
-     "sf": "MAGSTEEL"
-    },
-    {
-     "sf": "MAGSTEEL"
-    },
-    {
-     "sf": "MACHINE_CIRCUIT"
-    },
-    {
-     "sf": "MAGSTEEL"
-    }
-   ],
-   "out": "ADVANCED_STORAGE"
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "ie_storage",
-   "grid": [
-    {
-     "sf": "MAGSTEEL_PLATE"
-    },
-    {
-     "sf": "MACHINE_CIRCUIT"
-    },
-    {
-     "sf": "MAGSTEEL_PLATE"
-    },
-    {
-     "sf": "MAGSTEEL_PLATE"
-    },
-    {
-     "sf": "ADVANCED_STORAGE"
-    },
-    {
-     "sf": "MAGSTEEL_PLATE"
-    },
-    {
-     "sf": "MAGSTEEL_PLATE"
-    },
-    {
-     "sf": "MACHINE_PLATE"
-    },
-    {
-     "sf": "MAGSTEEL_PLATE"
-    }
-   ],
-   "out": "REINFORCED_STORAGE"
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "ie_storage",
-   "grid": [
-    {
-     "sf": "VOID_INGOT"
-    },
-    {
-     "sf": "MACHINE_PLATE"
-    },
-    {
-     "sf": "VOID_INGOT"
-    },
-    {
-     "sf": "MAGNONIUM"
-    },
-    {
-     "sf": "REINFORCED_STORAGE"
-    },
-    {
-     "sf": "MAGNONIUM"
-    },
-    {
-     "sf": "VOID_INGOT"
-    },
-    {
-     "sf": "MACHINE_CORE"
-    },
-    {
-     "sf": "VOID_INGOT"
-    }
-   ],
-   "out": "VOID_STORAGE"
-  },
-  {
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "group": "ie_storage",
-   "grid": [
-    {
-     "sf": "INFINITE_INGOT"
-    },
-    {
-     "sf": "VOID_INGOT"
-    },
-    {
-     "sf": "INFINITE_INGOT"
-    },
-    {
-     "sf": "INFINITE_INGOT"
-    },
-    {
-     "sf": "VOID_STORAGE"
-    },
-    {
-     "sf": "INFINITE_INGOT"
-    },
-    {
-     "sf": "INFINITE_INGOT"
-    },
-    {
-     "sf": "VOID_INGOT"
-    },
-    {
-     "sf": "INFINITE_INGOT"
-    }
-   ],
-   "out": "INFINITY_STORAGE"
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -8131,12 +7966,6 @@
     "energy": 100,
     "speed": 1,
     "class": "AutoAnvil"
-   },
-   "STORAGE_FORGE": {
-    "capacity": 256,
-    "energy": 16,
-    "speed": 1,
-    "class": "EnhancedAutoCrafter"
    },
    "INFINITY_FORGE": {
     "capacity": 10000000,

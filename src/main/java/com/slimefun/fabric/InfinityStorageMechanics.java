@@ -185,7 +185,10 @@ public final class InfinityStorageMechanics implements ModInitializer {
         if (storedItem.isEmpty() || count <= 0) {
             return;
         }
-        var custom = new net.minecraft.nbt.CompoundTag();
+        // merge into existing custom_data — a wholesale replace wipes slimefun_id
+        // and the placed unit never registers (round-26 item-loss blocker)
+        var existing = drop.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        var custom = existing != null ? existing.copyTag() : new net.minecraft.nbt.CompoundTag();
         custom.putString("stored_item", storedItem);
         custom.putInt("stored_count", count);
         custom.putInt("stored_item_is_sf", state.getIntOr("stored_item_is_sf", 0));

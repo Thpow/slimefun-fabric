@@ -98,6 +98,19 @@ final class AlchimiaMenu extends AbstractContainerMenu {
                 return;
             }
             ItemStack result = infusion ? AlchimiaInfusion.apply(id, inputs.getItem(4)) : recipe.out().stack();
+            // upstream StorageUnit.transferToStack: upgrading a unit that carries
+            // contents moves them onto the crafted higher tier
+            if ("STORAGE_FORGE".equals(station) && com.slimefun.fabric.InfinityStorageMechanics.isStorageUnit(id)) {
+                var contents = com.slimefun.fabric.InfinityStorageMechanics.contentsOf(inputs.getItem(4));
+                if (contents != null && !result.isEmpty()) {
+                    var existing2 = result.get(DataComponents.CUSTOM_DATA);
+                    var tag = existing2 != null ? existing2.copyTag() : new net.minecraft.nbt.CompoundTag();
+                    tag.putString("stored_item", contents.getString("stored_item").orElse(""));
+                    tag.putInt("stored_count", contents.getIntOr("stored_count", 0));
+                    tag.putInt("stored_item_is_sf", contents.getIntOr("stored_item_is_sf", 0));
+                    result.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+                }
+            }
             if (result.isEmpty()) {
                 p.sendSystemMessage(Component.literal("Use compatible gear without an existing infusion."));
                 return;
