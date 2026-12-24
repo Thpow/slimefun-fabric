@@ -26,9 +26,7 @@ import net.minecraft.world.item.Items;
  * incoming damage, cancel causes they immunise against, or override damage
  * outright. Bukkit damage causes map onto vanilla damage types as follows:
  * FIRE/FIRE_TICK -> IS_FIRE tag, CONTACT -> cactus/berry/stalagmite,
- * MAGIC/POISON -> magic, VOID -> fell_out_of_world. Deviations: draconic
- * stacks, hyperbolic/infinity charge storage, links scrap armour dropping and
- * soul storage are not yet ported (noted in the pack description).
+ * MAGIC/POISON -> magic, VOID -> fell_out_of_world.
  */
 public final class TinkerTraitPlayerDamaged {
 
@@ -529,7 +527,9 @@ public final class TinkerTraitPlayerDamaged {
     }
 
     static void plateInfinity(TinkerTraits.Friend friend) {
-        // Infinite capacity storage accumulation not yet ported (deviation documented).
+        ItemStack armour = friend.activeStack;
+        double charge = TinkerTraits.infinityCharge(armour);
+        TinkerTraits.setInfinityCharge(armour, Math.min(5.0, charge + friend.initialDamage / 10.0));
     }
 
     static void linksSingInfinity(TinkerTraits.Friend friend) {
