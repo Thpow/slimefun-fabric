@@ -88,7 +88,7 @@ public final class TinkerTraits {
         public int hyperbolic;
         public int gravity;
         public int anniversary;
-        public int daxiPlatesSeen;
+        public int daxiPlateMask;
         public int infinity;
         public int hypercube;
         public int manners;
