@@ -14,8 +14,7 @@
 			"com.slimefun.fabric.SlimefunMod",
 			"com.slimefun.fabric.SimpleMaterialGeneratorsMechanics",
 			"com.slimefun.fabric.HotbarPetMechanics",
-			"com.slimefun.fabric.SlimeChemMechanics",
-			"com.slimefun.fabric.VillagerUtilMechanics"
+			"com.slimefun.fabric.SlimeChemMechanics"
 		],
 		"slimefun:addon": [
 			"com.slimefun.fabric.addons.GeneticChickengineering",
