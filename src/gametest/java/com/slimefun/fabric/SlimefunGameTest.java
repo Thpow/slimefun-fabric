@@ -5695,6 +5695,26 @@ public final class SlimefunGameTest {
                 fluffyToolHit(chest));
         helper.assertTrue(player.containerMenu == player.inventoryMenu,
                 "scythe right-click must deny chest interaction");
+
+        var storage = SlimefunStorage.get(level.getServer());
+        var dim = level.dimension().identifier().toString();
+        var machine = helper.absolutePos(new BlockPos(2, 1, 1));
+        placePhysical(helper, storage, dim, 2, 1, "ELECTRIC_FURNACE");
+        try {
+            player.setPos(Vec3.atBottomCenterOf(machine.south()));
+            player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                    fluffyToolHit(machine));
+            helper.assertTrue(player.containerMenu == player.inventoryMenu,
+                    "scythe must deny the click before the electric machine opens its menu");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                    fluffyToolHit(machine));
+            helper.assertTrue(player.containerMenu != player.inventoryMenu,
+                    "the same machine must open when not holding a scythe");
+        } finally {
+            player.closeContainer();
+            storage.removeBlock(dim, machine.getX(), machine.getY(), machine.getZ());
+        }
         helper.succeed();
     }
 

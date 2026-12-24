@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -125,6 +126,9 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                         && source.is(net.minecraft.world.damagesource.DamageTypes.FALL) && wearingHat(p)));
         loadSettings();
         FluffyMachinesTools.register();
+        var scythePhase = Identifier.fromNamespaceAndPath("slimefun", "fluffy_scythe");
+        UseBlockCallback.EVENT.addPhaseOrdering(scythePhase, Event.DEFAULT_PHASE);
+        UseBlockCallback.EVENT.register(scythePhase, FluffyMachinesMechanics::onScytheUse);
         UseBlockCallback.EVENT.register(FluffyMachinesMechanics::onUseBlock);
         // upstream wrenches trigger on left-click block too (any *_BLOCK action)
         net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
@@ -323,6 +327,19 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 || com.slimefun.fabric.electric.Electric.capacitorCapacity(id) != null;
     }
 
+    private static InteractionResult onScytheUse(
+            net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.level.Level level,
+            net.minecraft.world.InteractionHand hand,
+            BlockHitResult hit) {
+        if (player instanceof ServerPlayer serverPlayer && hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                && "SCYTHE".equals(SlimefunItems.idOf(serverPlayer.getMainHandItem()))
+                && usable(serverPlayer, "SCYTHE")) {
+            return InteractionResult.FAIL;
+        }
+        return InteractionResult.PASS;
+    }
+
     private static InteractionResult onUseBlock(
             net.minecraft.world.entity.player.Player player,
             net.minecraft.world.level.Level level,
@@ -335,11 +352,8 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         }
 
         String heldId = SlimefunItems.idOf(serverPlayer.getMainHandItem());
-        if (("SCYTHE".equals(heldId) || "UPGRADED_LUMBER_AXE".equals(heldId)) && usable(serverPlayer, heldId)) {
-            InteractionResult result = FluffyMachinesTools.useBlock(serverLevel, serverPlayer, hit.getBlockPos(), heldId);
-            if (result != InteractionResult.PASS) {
-                return result;
-            }
+        if ("UPGRADED_LUMBER_AXE".equals(heldId) && usable(serverPlayer, heldId)) {
+            FluffyMachinesTools.stripLogs(serverLevel, serverPlayer, hit.getBlockPos());
         }
         // Watering Can works on vanilla blocks (water / plants / saplings).
         if ("WATERING_CAN".equals(heldId)) {

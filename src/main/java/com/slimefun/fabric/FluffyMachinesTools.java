@@ -21,7 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -104,11 +103,8 @@ final class FluffyMachinesTools {
                 pick.canDestroyBlocksInCreative());
     }
 
-    static InteractionResult useBlock(ServerLevel level, ServerPlayer player, BlockPos origin, String id) {
-        if ("SCYTHE".equals(id)) {
-            return InteractionResult.FAIL;
-        }
-        if ("UPGRADED_LUMBER_AXE".equals(id) && isUnstrippedLog(level.getBlockState(origin))) {
+    static void stripLogs(ServerLevel level, ServerPlayer player, BlockPos origin) {
+        if (isUnstrippedLog(level.getBlockState(origin))) {
             for (BlockPos pos : vein(level, origin, LUMBER_LIMIT, LUMBER_NEIGHBORS,
                     FluffyMachinesTools::isUnstrippedLog)) {
                 if (!canChange(level, player, pos)) {
@@ -123,7 +119,6 @@ final class FluffyMachinesTools {
                 }
             }
         }
-        return InteractionResult.PASS;
     }
 
     private static void afterBreak(Level world, Player player, BlockPos origin, BlockState state, BlockEntity entity) {
