@@ -380,7 +380,7 @@ public final class SupremeMobTechMenu extends AbstractContainerMenu {
 
         @Override
         public ItemStack removeItem(int slot, int amount) {
-            ItemStack current = getItem(slot);
+            ItemStack current = isLegacyInput(kind, slot) ? legacyInput() : getItem(slot);
             if (current.isEmpty() || section(slot) == null) {
                 return ItemStack.EMPTY;
             }
@@ -391,7 +391,7 @@ public final class SupremeMobTechMenu extends AbstractContainerMenu {
 
         @Override
         public ItemStack removeItemNoUpdate(int slot) {
-            ItemStack current = getItem(slot);
+            ItemStack current = isLegacyInput(kind, slot) ? legacyInput() : getItem(slot);
             if (section(slot) != null) {
                 setItem(slot, ItemStack.EMPTY);
             }
