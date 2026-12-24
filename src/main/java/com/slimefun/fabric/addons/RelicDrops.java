@@ -548,9 +548,10 @@ public final class RelicDrops implements SlimefunAddon {
             if (reward.isEmpty()) {
                 continue;
             }
-            ItemEntity drop = new ItemEntity(level,
-                    piglin.getX(), piglin.getY() + 1.0, piglin.getZ(), reward);
-            level.addFreshEntity(drop);
+            while (!reward.isEmpty()) {
+                level.addFreshEntity(new ItemEntity(level, piglin.getX(), piglin.getY() + 1.0,
+                        piglin.getZ(), reward.split(reward.getMaxStackSize())));
+            }
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                     piglin.getX(), piglin.getY() + 2.2, piglin.getZ(), 1, 0, 0, 0, 0);
             piglin.playSound(net.minecraft.sounds.SoundEvents.PIGLIN_ADMIRING_ITEM, 1.0F, 1.0F);

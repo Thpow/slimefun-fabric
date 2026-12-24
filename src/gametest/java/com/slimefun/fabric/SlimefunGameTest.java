@@ -10286,4 +10286,61 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Runs the action with one relic's settings overridden, then restores the file. */
+    private static void withRelicSettings(net.minecraft.server.level.ServerLevel level, String relic,
+            java.util.function.Consumer<com.google.gson.JsonObject> edit, Runnable action) {
+        com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+        com.slimefun.fabric.addons.RelicDrops.rollMiningDrop(level, BlockPos.ZERO, Blocks.AIR);
+        var file = com.slimefun.fabric.addons.RelicDrops.settingsFile();
+        try {
+            String original = java.nio.file.Files.readString(file);
+            try {
+                var root = com.google.gson.JsonParser.parseString(original).getAsJsonObject();
+                for (var entry : root.entrySet()) {
+                    entry.getValue().getAsJsonObject().addProperty("drop-chance", 0);
+                }
+                edit.accept(root.getAsJsonObject(relic));
+                java.nio.file.Files.writeString(file, root.toString());
+                com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+                action.run();
+            } finally {
+                java.nio.file.Files.writeString(file, original);
+                com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static com.google.gson.JsonArray relicList(String value) {
+        var array = new com.google.gson.JsonArray();
+        array.add(value);
+        return array;
+    }
+
+    /** RelicsOfCthonia barter: payouts above the max stack size drop as several stacks. */
+    @GameTest(maxTicks = 200)
+    public void relicBarterSplitsLargePayouts(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var piglin = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.PIGLIN, new BlockPos(2, 1, 2));
+        piglin.setCanPickUpLoot(false);
+        String id = "COMMON_RELIC_CTHONIAN_PEARL";
+        ItemStack relic = SlimefunItems.stack(id);
+        com.slimefun.fabric.addons.RelicDrops.applyCondition(relic, 100);
+        withRelicSettings(level, id, section -> {
+            section.addProperty("piglin-reward-amount", 150);
+            section.add("piglin-barter-rewards", relicList("GOLD_INGOT"));
+        }, () -> com.slimefun.fabric.addons.RelicDrops.startTrade(level, piglin, relic, id));
+        helper.runAtTickTime(121, () -> {
+            var stacks = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            piglin.getBoundingBox().inflate(3), e -> e.getItem().is(Items.GOLD_INGOT))
+                    .stream().map(e -> e.getItem()).toList();
+            helper.assertTrue(stacks.stream().mapToInt(ItemStack::getCount).sum() == 150,
+                    "full payout must drop: " + stacks);
+            helper.assertTrue(stacks.stream().allMatch(s -> s.getCount() <= s.getMaxStackSize()),
+                    "stacks must be legal: " + stacks);
+            helper.succeed();
+        });
+    }
 }
