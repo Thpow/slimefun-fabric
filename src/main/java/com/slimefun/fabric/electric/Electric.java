@@ -6,6 +6,7 @@ import com.slimefun.fabric.SlimefunData;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunMod;
 import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.TranscendenceMachines;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import java.util.ArrayDeque;
@@ -362,6 +363,7 @@ public final class Electric {
                 return net.minecraft.world.InteractionResult.PASS;
             }
             if (id != null && !"CT_ROCKET_LAUNCHER".equals(id)
+                    && !TranscendenceMachines.isConsumer(id)
                     && (MACHINES.containsKey(id) || GENERATORS.containsKey(id) || CAPACITORS.containsKey(id))) {
                 String key = posKey(dimKey(level), hit.getBlockPos());
                 var def = SlimefunItems.get(id);
@@ -552,7 +554,7 @@ public final class Electric {
                 net.consumers().remove(pos);
                 continue;
             }
-            MachineCfg cfg = MACHINES.get(electric.get(pos));
+            MachineCfg cfg = MACHINES.get(registered);
             int charge = storage.charge(pos);
             int space = Math.max(0, cfg.capacity() - charge);
             demand = Math.min(Integer.MAX_VALUE, demand + space);
@@ -560,11 +562,13 @@ public final class Electric {
             remaining -= transfer;
             charge += transfer;
             if (transfer > 0) storage.setCharge(pos, charge);
-            if (charge < cfg.energy()) {
+            boolean powered = charge >= cfg.energy();
+            if (!powered) {
                 storage.machineState(pos).putBoolean("powered", false);
-                continue; // stalled
-            }
-            if (storage.machineStateOrNull(pos) != null
+                if (!MachineSpecials.isCoreTimed(registered)) {
+                    continue; // stalled
+                }
+            } else if (storage.machineStateOrNull(pos) != null
                     && storage.machineStateOrNull(pos).getBooleanOr("powered", true) == false) {
                 storage.machineState(pos).putBoolean("powered", true);
             }
@@ -581,7 +585,7 @@ public final class Electric {
                 continue;
             }
             long t0 = System.nanoTime();
-            if (tickMachine(storage, level, pos, electric.get(pos), cfg)) {
+            if (tickMachine(storage, level, pos, registered, cfg, powered)) {
                 storage.setCharge(pos, charge - cfg.energy());
             }
             TICK_TIMINGS.merge(electric.get(pos), System.nanoTime() - t0, Long::sum);
@@ -632,7 +636,7 @@ public final class Electric {
      *  block (wall-head variant counts for skulls) must actually occupy the
      *  position — otherwise the registration is a phantom left by /fill,
      *  explosions or pistons and must be reconciled away. */
-    private static boolean physicallyPresent(ServerLevel level, BlockPos bp, String registered) {
+    public static boolean physicallyPresent(ServerLevel level, BlockPos bp, String registered) {
         var phys = level.getBlockState(bp);
         var def = com.slimefun.fabric.SlimefunItems.get(registered);
         return def != null && def.base() instanceof net.minecraft.world.item.BlockItem bi
@@ -1028,18 +1032,34 @@ public final class Electric {
 
     public static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
             MachineCfg cfg) {
+        return tickMachine(storage, level, pos, id, cfg, true);
+    }
+
+    private static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
+            MachineCfg cfg, boolean powered) {
+        // These block tickers spend their local buffer independently of their EnergyNet.
+        if (TranscendenceMachines.isConsumer(id)) {
+            return false;
+        }
         CompoundTag state = storage.machineState(pos);
         if (com.slimefun.fabric.ChemReactions.isMachine(id)) {
             return com.slimefun.fabric.ChemReactions.tick(id, state, level.getRandom());
         }
         // Upstream-special-only machines are not recipe-driven; their typed
         // recipes in data are guide displays. Matching them as machine recipes
-        // would consume inputs before the special logic (zot charging) runs.
+        // would consume inputs before the special logic runs.
         String cls = classOf(id);
+        int active = state.getIntOr("active", -1);
+        if (MachineSpecials.isCoreTimed(id) && active < 0) {
+            return MachineSpecials.tickCoreTimed(storage, level, pos, id, cls, cfg.speed(), state, powered);
+        }
+        if (!powered) {
+            return false;
+        }
         // MaterialGenerator passive recipes in data are guide displays — upstream
         // generates speed items PER SLIMEFUN TICK, not count-1 per recipe cycle,
         // so the recipe engine must not intercept them.
-        if ("ZotOverloader".equals(cls) || cls.startsWith("MaterialGenerator")
+        if (cls.startsWith("MaterialGenerator")
                 || "AtmosphericHarvester".equals(cls)
                 // ClayTech water pump: the typed bucket->water_bucket recipe in data
                 // is the guide display of the hardcoded upstream MachineRecipe(5,...) —
@@ -1048,7 +1068,6 @@ public final class Electric {
             return MachineSpecials.tick(storage, level, pos, id, cfg, state);
         }
 
-        int active = state.getIntOr("active", -1);
         if (active >= 0) {
             List<MRecipe> recipes = recipesFor(id);
             if (active >= recipes.size()) {
