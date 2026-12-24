@@ -6704,6 +6704,44 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 30)
+    public void cultivationClocheSplitsGoatHornsAndRollsBackPartialProduction(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String regulator = placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String cloche = placePhysical(helper, storage, dim, 2, 1, "CLT_GARDEN_CLOCHE");
+        var inventory = new com.slimefun.fabric.electric.MachineContainer(storage, cloche);
+        try {
+            storage.setCharge(cloche, 1000);
+            inventory.setItem(0, new CultivationProfile(10, 1, 1, false).seed("CLT_PLANT_GOAT"));
+            for (int slot = 2; slot < 7; slot++) {
+                inventory.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+            }
+            for (int i = 0; i < 100; i++) {
+                Electric.tick(level.getServer());
+            }
+            helper.assertTrue(storage.charge(cloche) == 1000 && inventory.getItem(7).isEmpty(),
+                    "A batch that cannot fully fit must leave no partial output and consume no energy");
+            for (int slot = 2; slot < 7; slot++) {
+                inventory.setItem(slot, ItemStack.EMPTY);
+            }
+            for (int i = 0; i < 100 && inventory.getItem(2).isEmpty(); i++) {
+                Electric.tick(level.getServer());
+            }
+            for (int slot = 2; slot < 5; slot++) {
+                ItemStack horn = inventory.getItem(slot);
+                helper.assertTrue(horn.is(Items.GOAT_HORN) && horn.getCount() == 1,
+                        "A level-ten goat seed must produce three single-horn stacks");
+            }
+            helper.assertTrue(inventory.getItem(5).isEmpty() && storage.charge(cloche) == 900,
+                    "One complete batch must cost 100 J");
+        } finally {
+            removeFromColumn(helper, regulator, cloche);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 30)
     public void claytechRocketLaunchStartsCountdownAndAbortsWithoutRocket(GameTestHelper helper) {
         var level = helper.getLevel();
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -8014,6 +8052,32 @@ public final class SlimefunGameTest {
                 .map(Component::getString).toList();
         helper.assertTrue(lore.containsAll(java.util.List.of("Drop Level: 5", "Growth Speed: 3", "Breed Strength: 4")),
                 "the recovered seed must visibly show all three stats");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationFieldHarvestSplitsBonusTridents(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var player = survivalPlayerInLevel(helper);
+        var plant = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(plant, Blocks.PLAYER_HEAD.defaultBlockState());
+        var dim = level.dimension().identifier().toString();
+        String id = "CLT_PLANT_DROWNED";
+        storage.putBlock(dim, plant.getX(), plant.getY(), plant.getZ(), id);
+        CultivationMechanics.onSeedPlaced(level, plant, id, new CultivationProfile(5, 1, 1, false).seed(id));
+        var state = storage.machineState(Electric.posKey(dim, plant));
+        state.putInt("growth-stage", 2);
+        state.putString("drop", "trident");
+        state.putInt("drop_amount", 1);
+        var hit = new BlockHitResult(Vec3.atCenterOf(plant), Direction.UP, plant, false);
+        helper.assertTrue(UseBlockCallback.EVENT.invoker()
+                        .interact(player, level, InteractionHand.MAIN_HAND, hit).consumesAction(),
+                "The mature plant must harvest on right-click");
+        var tridents = level.getEntitiesOfClass(ItemEntity.class, new AABB(plant).inflate(2)).stream()
+                .map(ItemEntity::getItem).filter(item -> item.is(Items.TRIDENT)).toList();
+        helper.assertTrue(tridents.size() == 2 && tridents.stream().allMatch(stack -> stack.getCount() == 1),
+                "A level-five plant must drop two single-trident stacks");
         helper.succeed();
     }
 

@@ -515,8 +515,7 @@ public final class CultivationMechanics implements ModInitializer {
         String dropId = st.getStringOr(K_DROP, "");
         if (!dropId.isEmpty()) {
             int amount = CultivationProfile.fromState(st).yield(st.getIntOr(K_DROP + "_amount", 1));
-            ItemStack drop = produceStack(dropId, amount);
-            if (!drop.isEmpty()) {
+            for (ItemStack drop : produceStacks(dropId, amount)) {
                 Block.popResource(level, pos.above(), drop);
             }
         }
@@ -800,7 +799,7 @@ public final class CultivationMechanics implements ModInitializer {
 
     private static void spawnDropDisplay(ServerLevel level, BlockPos pos,
             CompoundTag st, String dropId) {
-        ItemStack drop = produceStack(dropId, 1);
+        ItemStack drop = produceStack(dropId);
         if (drop.isEmpty()) {
             return;
         }
@@ -892,27 +891,39 @@ public final class CultivationMechanics implements ModInitializer {
         return harvestablePlant(seed) != null;
     }
 
-    public static ItemStack rollClocheProduce(ItemStack seed, RandomSource random) {
+    public static List<ItemStack> rollClocheProduce(ItemStack seed, RandomSource random) {
         PlantInfo info = harvestablePlant(seed);
         if (info == null) {
-            return ItemStack.EMPTY;
+            return List.of();
         }
         CultivationProfile profile = CultivationProfile.fromSeed(seed);
         if (random.nextDouble() >= profile.growthRate(info.rate())) {
-            return ItemStack.EMPTY;
+            return List.of();
         }
         Drop d = rollDrop(info, random);
-        return d == null ? ItemStack.EMPTY : produceStack(d.itemId(), profile.yield(d.amount()));
+        return d == null ? List.of() : produceStacks(d.itemId(), profile.yield(d.amount()));
     }
 
-    private static ItemStack produceStack(String id, int amount) {
+    private static List<ItemStack> produceStacks(String id, int amount) {
+        ItemStack template = produceStack(id);
+        if (template.isEmpty()) {
+            return List.of();
+        }
+        List<ItemStack> stacks = new ArrayList<>();
+        while (amount > 0) {
+            int size = Math.min(amount, template.getMaxStackSize());
+            stacks.add(template.copyWithCount(size));
+            amount -= size;
+        }
+        return stacks;
+    }
+
+    private static ItemStack produceStack(String id) {
         if (SlimefunItems.get(id) != null) {
-            ItemStack stack = SlimefunItems.stack(id);
-            stack.setCount(amount);
-            return stack;
+            return SlimefunItems.stack(id);
         }
         Item item = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id));
-        return item == null || item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item, amount);
+        return item == null || item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
     }
 
     private static Drop rollDrop(PlantInfo info,

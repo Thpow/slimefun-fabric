@@ -2132,11 +2132,16 @@ public final class MachineSpecials {
             if (!CultivationMechanics.isHarvestableSeed(seed)) {
                 continue;
             }
-            ItemStack produce = CultivationMechanics.rollClocheProduce(seed, level.getRandom());
-            if (produce.isEmpty() || !canFit(state, produce)) {
+            List<ItemStack> produce = CultivationMechanics.rollClocheProduce(seed, level.getRandom());
+            if (produce.isEmpty()) {
                 return false;
             }
-            give(state, produce);
+            for (ItemStack stack : produce) {
+                give(state, stack);
+                if (GIVE_FAILED.get()) {
+                    return false;
+                }
+            }
             return true;
         }
         return false;
