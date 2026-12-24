@@ -23776,6 +23776,1851 @@
     }
    ],
    "group": "supreme_resource"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_TITANIUM_AXE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_AURUM_AXE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_ADAMANTIUM_AXE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_AXE_THORNIUM",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "STAFF_ELEMENTAL",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "STAFF_ELEMENTAL",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_TITANIUM_PICKAXE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_AURUM_PICKAXE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_ADAMANTIUM_PICKAXE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_PICKAXE_THORNIUM",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "STAFF_ELEMENTAL",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "STAFF_ELEMENTAL",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_TITANIUM_SHOVEL",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_AURUM_SHOVEL",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_ADAMANTIUM_SHOVEL",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SHOVEL_THORNIUM",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "SUPREME_CETRUS_AQUA",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "STAFF_ELEMENTAL",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_BOW_THORNIUM",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_STRING",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_CORE_STRING",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_STRING",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_TITANIUM_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_AURUM_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_ADAMANTIUM_SWORD",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SWORD_THORNIUM",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_SHIELD_THORNIUM",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_CORE_OAK_LOG",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_OAK_LOG",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_OAK_LOG",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUX",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_OAK_LOG",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_CORE_OAK_LOG",
+     "count": 1
+    },
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_TITANIUM_HELMET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_AURUM_HELMET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_ADAMANTIUM_HELMET",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_HELMET_THORNIUM",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_AQUA",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    null,
+    null,
+    null
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_TITANIUM_CHESTPLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_AURUM_CHESTPLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_ADAMANTIUM_CHESTPLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_CHESTPLATE_THORNIUM",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_TITANIUM_LEGGINGS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_AURUM_LEGGINGS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_ADAMANTIUM_LEGGINGS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_LEGGINGS_THORNIUM",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_TITANIUM_BOOTS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_TITANIUM_PLATE",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_AURUM_BOOTS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_AURUM_PLATE",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_ADAMANTIUM_BOOTS",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_ADAMANTIUM_PLATE",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_GEAR_FABRICATOR",
+   "out": "SUPREME_BOOTS_THORNIUM",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SUPREME_THORNIUM_INGOT",
+     "count": 1
+    }
+   ],
+   "group": "supreme_main"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_CETRUS_LUMIUM",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "DIRT",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_OF_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "GRASS_BLOCK",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_OF_LIFE",
+     "count": 1
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_OF_DEATH",
+     "count": 1
+    },
+    {
+     "item": "WITHER_SKELETON_SKULL",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_OF_ALLOY",
+     "count": 1
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 64
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_CETRUS_LUX",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "FLINT",
+     "count": 64
+    },
+    {
+     "item": "GLOWSTONE",
+     "count": 64
+    },
+    {
+     "item": "TORCH",
+     "count": 64
+    },
+    {
+     "item": "CAMPFIRE",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_OF_LIFE",
+     "count": 1
+    },
+    {
+     "item": "SEA_LANTERN",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE_LAMP",
+     "count": 64
+    },
+    {
+     "item": "SOUL_CAMPFIRE",
+     "count": 64
+    },
+    {
+     "item": "SHROOMLIGHT",
+     "count": 64
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_CETRUS_VENTUS",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "FEATHER",
+     "count": 64
+    },
+    {
+     "item": "LEATHER",
+     "count": 64
+    },
+    {
+     "item": "CHORUS_FRUIT",
+     "count": 64
+    },
+    {
+     "item": "COBBLESTONE",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_OF_NATURE",
+     "count": 1
+    },
+    {
+     "item": "SAND",
+     "count": 64
+    },
+    {
+     "item": "ARROW",
+     "count": 64
+    },
+    {
+     "item": "PHANTOM_MEMBRANE",
+     "count": 64
+    },
+    {
+     "item": "ENDER_PEARL",
+     "count": 16
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_CETRUS_AQUA",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "ICE",
+     "count": 64
+    },
+    {
+     "item": "LILY_PAD",
+     "count": 64
+    },
+    {
+     "item": "SALMON",
+     "count": 64
+    },
+    {
+     "item": "COD",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_OF_DEATH",
+     "count": 1
+    },
+    {
+     "item": "TROPICAL_FISH",
+     "count": 64
+    },
+    {
+     "item": "PUFFERFISH",
+     "count": 64
+    },
+    {
+     "item": "NAUTILUS_SHELL",
+     "count": 64
+    },
+    {
+     "item": "WATER_BUCKET",
+     "count": 1
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_CETRUS_IGNIS",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "NETHERRACK",
+     "count": 64
+    },
+    {
+     "item": "BLAZE_ROD",
+     "count": 64
+    },
+    {
+     "item": "SOUL_SAND",
+     "count": 64
+    },
+    {
+     "item": "QUARTZ_BLOCK",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_OF_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "MAGMA_CREAM",
+     "count": 64
+    },
+    {
+     "item": "GUNPOWDER",
+     "count": 64
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 64
+    },
+    {
+     "item": "LAVA_BUCKET",
+     "count": 1
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_ATTRIBUTE_MAGIC",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_CETRUS_LUX",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUX",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_AQUA",
+     "count": 1
+    },
+    {
+     "item": "NETHER_WART",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CETRUS_AQUA",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_OF_LIFE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_OF_NATURE",
+     "count": 1
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_ATTRIBUTE_BOMB",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_OF_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_OF_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "GUNPOWDER",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_OF_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_OF_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_ATTRIBUTE_FORTUNE",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "DIAMOND_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "GOLD_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "NETHERITE_BLOCK",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_ATTRIBUTE_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_OF_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ATTRIBUTE_MAGIC",
+     "count": 1
+    },
+    {
+     "item": "OBSIDIAN",
+     "count": 64
+    },
+    {
+     "item": "REDSTONE_BLOCK",
+     "count": 64
+    },
+    {
+     "item": "NETHER_STAR",
+     "count": 64
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_ATTRIBUTE_IMPETUS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_ATTRIBUTE_MAGIC",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ATTRIBUTE_BOMB",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_AQUA",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_OF_DEATH",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_IGNIS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_OF_DEATH",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_VENTUS",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_ATTRIBUTE_FORTUNE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM",
+     "count": 1
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_CORE_OF_BLOCK",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_CORE_STONE",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_GRANITE",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_DIORITE",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_ANDESITE",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_GRAVEL",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_SAND",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_ENDSTONE",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_CLAY",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_SNOW",
+     "count": 64
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_CORE_OF_DEATH",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_CORE_PORKCHOP",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_BEEF",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_MUTTON",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_CHICKEN",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_SALMON",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_COD",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_STRING",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_SPIDER_EYE",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_TEAR",
+     "count": 64
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_CORE_OF_LIFE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_CORE_POTATO",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_CARROT",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_BEETROOT",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_WHEAT",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_SUGAR_CANE",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_SWEET_BERRIES",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_MELON",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_PUMPKIN",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_APPLE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_CORE_OF_COLOR",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_CORE_RED",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_YELLOW",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_PURPLE",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_BLUE",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_BLACK",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_GREEN",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_PINK",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_GRAY",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_CYAN",
+     "count": 64
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_CORE_OF_NATURE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_CORE_OAK_LOG",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_SPRUCE_LOG",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_BIRCH_LOG",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_JUNGLE_LOG",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_WITHER_ROSE",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_ACACIA_LOG",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_DARK_OAK_LOG",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_CRIMSON_STEM",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_WARPED_STEM",
+     "count": 64
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_CORE_OF_ALLOY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_CORE_COAL",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_IRON",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_GOLD",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_LAPIS",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_REDSTONE",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_QUARTZ",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_DIAMOND",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_EMERALD",
+     "count": 64
+    },
+    {
+     "sf": "SUPREME_CORE_NETHERITE",
+     "count": 64
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_SUPREME",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_SUPREME_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME_NUGGET",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME_NUGGET",
+     "count": 1
+    }
+   ],
+   "group": "supreme_components"
+  },
+  {
+   "type": "SUPREME_MAGICAL_FABRICATOR",
+   "out": "SUPREME_BLEND_MACHINE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "SUPREME_INDUCTOR_MACHINE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_DIAMOND",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_INDUCTOR_MACHINE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CRYSTALLIZER_MACHINE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_EMERALD",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CRYSTALLIZER_MACHINE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CONVEYANCE_MACHINE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_NETHERITE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CONVEYANCE_MACHINE",
+     "count": 1
+    }
+   ],
+   "group": "supreme_components"
   }
  ],
  "researches": [
@@ -34746,6 +36591,34 @@
     "GOLD_BLOCK",
     "DISPENSER",
     "GOLD_BLOCK"
+   ],
+   "trigger": "SELF"
+  },
+  "MultiBlockMagicalFabricator": {
+   "grid": [
+    "CRYING_OBSIDIAN",
+    "PURPLE_STAINED_GLASS",
+    "CRYING_OBSIDIAN",
+    "IRON_BARS",
+    "IRON_TRAPDOOR",
+    "IRON_BARS",
+    "NETHERITE_BLOCK",
+    "DISPENSER",
+    "NETHERITE_BLOCK"
+   ],
+   "trigger": "SELF"
+  },
+  "MultiBlockGearFabricator": {
+   "grid": [
+    "ENCHANTING_TABLE",
+    "DISPENSER",
+    "SMITHING_TABLE",
+    "BLUE_STAINED_GLASS_PANE",
+    "ANVIL",
+    "RED_STAINED_GLASS_PANE",
+    "BLUE_STAINED_GLASS_PANE",
+    "BLAST_FURNACE",
+    "RED_STAINED_GLASS_PANE"
    ],
    "trigger": "SELF"
   }

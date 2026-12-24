@@ -98,7 +98,9 @@ public final class Machines {
             Map.entry("RefinedSmeltery", new String[] {"GRID", "REFINEDSMELTERY"}),
             Map.entry("ManualMill", new String[] {"GRID", "MANUALMILL"}),
             Map.entry("MetalForge", new String[] {"GRID", "METALFORGE"}),
-            Map.entry("MultiBlockCoreFabricator", new String[] {"GRID", "SUPREME_CORE_FABRICATOR"}));
+            Map.entry("MultiBlockCoreFabricator", new String[] {"GRID", "SUPREME_CORE_FABRICATOR"}),
+            Map.entry("MultiBlockMagicalFabricator", new String[] {"GRID", "SUPREME_MAGICAL_FABRICATOR"}),
+            Map.entry("MultiBlockGearFabricator", new String[] {"GRID", "SUPREME_GEAR_FABRICATOR"}));
 
     private static final Direction[] AXES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     private static final Direction[] AXES_SYMMETRIC = {Direction.NORTH, Direction.EAST};
