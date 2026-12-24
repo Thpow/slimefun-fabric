@@ -6548,7 +6548,7 @@ public final class SlimefunGameTest {
         var level = helper.getLevel();
         var reference = helper.absolutePos(new BlockPos(4, 3, 4));
         var chunk = level.getChunkAt(reference);
-        var center = new BlockPos(chunk.getPos().getMinBlockX() + 8, reference.getY(), chunk.getPos().getMinBlockZ() + 8);
+        var center = new BlockPos(chunk.getPos().getMinBlockX() + 8, reference.getY() + 40, chunk.getPos().getMinBlockZ() + 8);
         GalactifunWorld.satellite(level, chunk, center, true, false, true);
         helper.assertTrue("GF_BROKEN_SOLAR_PANEL_RELIC".equals(SlimefunBlocks.idAt(level, center.east()))
                         && !"GF_BROKEN_SOLAR_PANEL_RELIC".equals(SlimefunBlocks.idAt(level, center.west())),
