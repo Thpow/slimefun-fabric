@@ -9303,9 +9303,10 @@ public final class SlimefunGameTest {
         }
     }
 
-    /** RelicsOfCthonia: mobs from a Nether spawner are marked through the real spawner tick. */
+    /** RelicsOfCthonia: mobs from a Nether spawner are marked through the real spawner tick,
+     *  and killing one drops nothing while a natural mob does. */
     @GameTest(maxTicks = 40)
-    public void relicSpawnerMobsAreMarked(GameTestHelper helper) {
+    public void relicSpawnerMobsDropNothing(GameTestHelper helper) {
         BlockPos base = new BlockPos(300, 64, 300);
         var player = netherRoom(helper, base);
         var nether = (net.minecraft.server.level.ServerLevel) player.level();
@@ -9321,11 +9322,62 @@ public final class SlimefunGameTest {
         helper.assertTrue(blazes.stream().allMatch(
                         b -> b.entityTags().contains("slimefun.relics_spawner_mob")),
                 "every spawner blaze must be marked");
-        blazes.forEach(net.minecraft.world.entity.Entity::discard);
         nether.removeBlock(base, false);
-        nether.getServer().getPlayerList().remove(player);
-        helper.succeed();
+        helper.runAtTickTime(20, () -> {
+            try {
+                relicSpawnerKillChecks(player, nether, base, blazes.get(0));
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            } finally {
+                blazes.forEach(net.minecraft.world.entity.Entity::discard);
+                nether.getServer().getPlayerList().remove(player);
+            }
+            helper.succeed();
+        });
     }
+
+    private static void relicSpawnerKillChecks(net.minecraft.server.level.ServerPlayer player,
+            net.minecraft.server.level.ServerLevel nether, BlockPos base,
+            net.minecraft.world.entity.monster.Blaze spawned) throws java.io.IOException {
+        String relic = "LEGENDARY_RELIC_SAPPHIRE_RING";
+        com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+        com.slimefun.fabric.addons.RelicDrops.rollMiningDrop(nether, base, Blocks.AIR);
+        var file = com.slimefun.fabric.addons.RelicDrops.settingsFile();
+        String original = java.nio.file.Files.readString(file);
+        try {
+            var root = com.google.gson.JsonParser.parseString(original).getAsJsonObject();
+            for (var entry : root.entrySet()) {
+                entry.getValue().getAsJsonObject().addProperty("drop-chance", 0);
+            }
+            var section = root.getAsJsonObject(relic);
+            section.addProperty("drop-chance", 100);
+            var mobs = new com.google.gson.JsonArray();
+            mobs.add("blaze");
+            section.add("drops-on-mob", mobs);
+            java.nio.file.Files.writeString(file, root.toString());
+            com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+
+            BlockPos first = base.offset(-3, 0, 0);
+            spawned.snapTo(first.getX() + 0.5, first.getY(), first.getZ() + 0.5);
+            spawned.hurtServer(nether, nether.damageSources().playerAttack(player), 1000);
+            check(spawned.isDeadOrDying(), "spawner blaze must die");
+            check(relicDropsNear(nether, first, relic) == 0, "spawner mob must not drop");
+
+            BlockPos second = base.offset(3, 0, 0);
+            var natural = new net.minecraft.world.entity.monster.Blaze(
+                    net.minecraft.world.entity.EntityTypes.BLAZE, nether);
+            natural.snapTo(second.getX() + 0.5, second.getY(), second.getZ() + 0.5);
+            nether.addFreshEntity(natural);
+            natural.hurtServer(nether, nether.damageSources().playerAttack(player), 1000);
+            check(relicDropsNear(nether, second, relic) == 1, "natural mob must drop");
+            natural.discard();
+        } finally {
+            java.nio.file.Files.writeString(file, original);
+            com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+        }
+    }
+
+
 
     /** RelicsOfCthonia: hitting a bartering piglin cancels the trade. */
     @GameTest(maxTicks = 200)
