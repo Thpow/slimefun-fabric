@@ -6853,6 +6853,20 @@ public final class SlimefunGameTest {
         player.setPos(center.getX() + 18, center.getY() + 2, center.getZ());
         DynaTechMechanics.tickMachines(server);
         helper.assertFalse(player.getAbilities().mayfly, "uncharged bubble must revoke flight out of range");
+        String overlappingBubble = coreauditPlace(helper, center.east(4), "DYNATECH_ANTIGRAVITY_BUBBLE");
+        player.setPos(center.getX(), center.getY() + 2, center.getZ());
+        storage.setCharge(bubble, 128);
+        DynaTechMechanics.tickMachines(server);
+        player.getAbilities().flying = true;
+        player.setPos(center.getX() + 18, center.getY() + 2, center.getZ());
+        storage.setCharge(overlappingBubble, 128);
+        DynaTechMechanics.tickMachines(server);
+        helper.assertTrue(player.getAbilities().mayfly && player.getAbilities().flying,
+                "a powered overlapping bubble must preserve active flight even on its last charge");
+        player.setPos(center.getX() + 22, center.getY() + 2, center.getZ());
+        DynaTechMechanics.tickMachines(server);
+        helper.assertFalse(player.getAbilities().mayfly || player.getAbilities().flying,
+                "the second bubble must revoke transferred flight when the player leaves its range");
 
         var potion = new ItemStack(Items.POTION);
         potion.set(DataComponents.POTION_CONTENTS, new net.minecraft.world.item.alchemy.PotionContents(Potions.SWIFTNESS));

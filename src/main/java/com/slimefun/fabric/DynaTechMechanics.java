@@ -701,6 +701,8 @@ public final class DynaTechMechanics implements ModInitializer {
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
         Set<String> bubbleKeys = new HashSet<>();
+        Map<UUID, String> poweredBubbleCoverage = new HashMap<>();
+        Set<UUID> lostBubbleFlight = new HashSet<>();
         java.util.List<Map.Entry<String, String>> tickedBlocks = new java.util.ArrayList<>();
         for (String tid : TICKED) {
             for (String key : storage.keysWithId(tid)) {
@@ -729,7 +731,7 @@ public final class DynaTechMechanics implements ModInitializer {
                 case WEATHER_CONTROLLER -> tickWeather(storage, key, level, state);
                 case COAL_COKE_OVEN -> tickCokeOven(level, pos, state);
                 case ANTIGRAVITY_BUBBLE -> {
-                    tickBubble(server, storage, key, level, pos, state);
+                    tickBubble(server, storage, key, level, pos, state, poweredBubbleCoverage, lostBubbleFlight);
                     bubbleKeys.add(key);
                 }
                 case POTION_SPRINKLER -> tickSprinkler(storage, key, level, pos, state);
@@ -745,10 +747,16 @@ public final class DynaTechMechanics implements ModInitializer {
         // Bubble/flight cleanup when a machine is broken or the addon toggled off.
         for (Map.Entry<String, Set<UUID>> e : new HashMap<>(BUBBLES).entrySet()) {
             if (!bubbleKeys.contains(e.getKey())) {
-                for (UUID uuid : e.getValue()) {
-                    revokeFlight(server, uuid);
-                }
+                lostBubbleFlight.addAll(e.getValue());
                 BUBBLES.remove(e.getKey());
+            }
+        }
+        for (UUID uuid : lostBubbleFlight) {
+            String coveringBubble = poweredBubbleCoverage.get(uuid);
+            if (coveringBubble == null) {
+                revokeFlight(server, uuid);
+            } else {
+                BUBBLES.get(coveringBubble).add(uuid);
             }
         }
         for (String key : new HashSet<>(SPRINKLERS.keySet())) {
@@ -887,16 +895,18 @@ public final class DynaTechMechanics implements ModInitializer {
 
     /** Upstream AntigravityBubble.tick: 16-box creative flight while powered. */
     private static void tickBubble(MinecraftServer server, SlimefunStorage storage, String key,
-            ServerLevel level, BlockPos pos, CompoundTag state) {
+            ServerLevel level, BlockPos pos, CompoundTag state,
+            Map<UUID, String> poweredBubbleCoverage, Set<UUID> lostBubbleFlight) {
         boolean powered = takeTickerCharge(storage, key, state, Electric.machine(ANTIGRAVITY_BUBBLE).energy());
         if (!powered && !BUBBLES.containsKey(key)) return;
         Set<UUID> granted = BUBBLES.computeIfAbsent(key, k -> new HashSet<>());
         List<Player> nearby = level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(16));
         for (Player entity : nearby) {
-            if (!powered || !(entity instanceof ServerPlayer p) || p.isCreative() || p.isSpectator()
-                    || p.getAbilities().mayfly) {
+            if (!powered || !(entity instanceof ServerPlayer p) || p.isCreative() || p.isSpectator()) {
                 continue;
             }
+            poweredBubbleCoverage.putIfAbsent(p.getUUID(), key);
+            if (p.getAbilities().mayfly) continue;
             granted.add(p.getUUID());
             p.getAbilities().mayfly = true;
             p.onUpdateAbilities();
@@ -905,7 +915,7 @@ public final class DynaTechMechanics implements ModInitializer {
             ServerPlayer p = server.getPlayerList().getPlayer(uuid);
             if (p == null || !nearby.contains(p)) {
                 granted.remove(uuid);
-                revokeFlight(server, uuid);
+                lostBubbleFlight.add(uuid);
             }
         }
     }
