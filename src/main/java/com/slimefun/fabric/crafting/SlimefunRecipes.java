@@ -166,7 +166,7 @@ public final class SlimefunRecipes {
                 continue;
             }
             for (SingleRecipe recipe : singleRecipes(type)) {
-                if (recipe.in().matchesIgnoreCount(slot)) {
+                if (recipe.in().matches(slot)) {
                     return new SingleMatch(recipe, i);
                 }
             }

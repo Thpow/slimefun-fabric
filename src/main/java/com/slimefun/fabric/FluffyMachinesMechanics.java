@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -33,8 +34,17 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -53,14 +63,8 @@ import net.minecraft.world.phys.BlockHitResult;
  * and sneaking on the origin pad teleports there (upstream WarpPadConfigurator
  * distance limit of 100 blocks on X/Z, Events.onPlayerWarp clearance checks).
  *
- * <p>Fluffy Barrels: upstream's BlockMenu storage is flattened into the
- * right-click surface — click with a matching item to store the held stack,
- * sneak-click to empty every matching inventory stack, click empty-handed to
- * pull one stack out, sneak-click empty-handed to take as much as fits.
- * Contents live in {@link SlimefunStorage#machineState} ({@code stored} +
- * {@code item} template) and are shown via the upstream hologram format
- * ({@code "<item name>" / "x<count> (<pct>%)"}). On break the stored contents
- * drop with the upstream 3240-item overflow rule.
+ * <p>Fluffy Barrels: persistent chest menus buffer input and output around
+ * the bulk storage in {@link SlimefunStorage#machineState}.
  *
  * <p>Crank Generator: right-clicking a lever mounted on a Generator Core (or
  * the core itself, a port convenience) cranks 16 J into the core's 64 J
@@ -598,11 +602,6 @@ public final class FluffyMachinesMechanics implements ModInitializer {
 
     // ---------------- barrels ----------------
 
-    /**
-     * Upstream Barrel GUI flattened to clicks. Insert with a held stack,
-     * sneak-insert-all matching stacks, pull a stack out empty-handed
-     * (sneak = as much as fits into free inventory slots).
-     */
     private static final int EXP_PER_BOTTLE = 7; // upstream ExpDispenser
 
     private static InteractionResult expDispenser(
@@ -631,18 +630,30 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         var facing = dispState.getValue(net.minecraft.world.level.block.DispenserBlock.FACING);
         BlockPos barrelPos = dispPos.relative(facing);
         String barrelId = SlimefunBlocks.idAt(level, barrelPos);
-        if (barrelId != null && barrelId.endsWith("FLUFFY_BARREL")) {
+        if (isBarrel(barrelId)) {
             SlimefunStorage storage = SlimefunStorage.get(level.getServer());
             String key = posKey(level, barrelPos);
             CompoundTag state = storage.machineState(key);
             ItemStack template = Electric.decodeStack(state.getCompoundOrEmpty("item"));
             int stored = state.getIntOr("stored", 0);
-            if (!template.isEmpty() && template.is(Items.EXPERIENCE_BOTTLE) && stored > 0) {
-                experience += stored * EXP_PER_BOTTLE;
-                state.putInt("stored", 0);
+            int bottles = 0;
+            if (template.is(Items.EXPERIENCE_BOTTLE) && stored > 0) {
+                bottles += stored;
+                setBarrelStored(state, template, 0);
+            }
+            for (String side : List.of("in", "out")) {
+                for (int i = 0; i < BARREL_BUFFER_SIZE; i++) {
+                    ItemStack stack = barrelSlot(state, side, i);
+                    if (stack.is(Items.EXPERIENCE_BOTTLE)) {
+                        bottles += stack.getCount();
+                        setBarrelSlot(state, side, i, ItemStack.EMPTY);
+                    }
+                }
+            }
+            if (bottles > 0) {
+                experience += bottles * EXP_PER_BOTTLE;
                 storage.touchMachines();
-                int capacity = BARREL_CAPACITY.getOrDefault(barrelId, 0);
-                updateBarrelDisplay(level, barrelPos, key, state, capacity);
+                updateBarrelDisplay(level, barrelPos, key, state, barrelCapacity(barrelId, state));
             }
         }
         if (experience == 0) {
@@ -654,115 +665,419 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         return InteractionResult.SUCCESS;
     }
 
+    private static final int BARREL_MENU_SIZE = 45;
+    private static final int BARREL_INPUT = 19;
+    private static final int BARREL_OUTPUT = 24;
+    public static final int BARREL_BUFFER_SIZE = 2;
+
+    public static boolean isBarrel(String id) {
+        return BARREL_CAPACITY.containsKey(id) && Addons.isEnabled("fluffymachines");
+    }
+
+    private static int barrelCapacity(String id, CompoundTag state) {
+        int max = BARREL_CAPACITY.get(id);
+        return "MINI_FLUFFY_BARREL".equals(id) ? state.getIntOr("barrel_size", max) : max;
+    }
+
     private static InteractionResult barrelInteract(
-            ServerPlayer player, ServerLevel level, BlockPos pos, String barrelId) {
-        if (!usable(player, barrelId)) {
+            ServerPlayer player, ServerLevel level, BlockPos pos, String id) {
+        if (player.isSpectator() || !usable(player, id)) {
             return InteractionResult.FAIL;
         }
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         String key = posKey(level, pos);
         CompoundTag state = storage.machineState(key);
-        int capacity = BARREL_CAPACITY.getOrDefault(barrelId, 0);
-        int stored = state.getIntOr("stored", 0);
-        ItemStack template = Electric.decodeStack(state.getCompoundOrEmpty("item"));
-        ItemStack held = player.getMainHandItem();
+        updateBarrelDisplay(level, pos, key, state, barrelCapacity(id, state));
+        player.openMenu(new SimpleMenuProvider(
+                (sync, inventory, viewer) -> new BarrelMenu(sync, inventory, level, pos, id, storage, key, state),
+                SlimefunItems.get(id).name()));
+        return InteractionResult.SUCCESS;
+    }
 
-        if (!held.isEmpty()) {
-            if (template.isEmpty() || stored <= 0) {
-                template = held.copyWithCount(1);
-                state.put("item", Electric.encodeStack(template));
-                stored = 0;
-            } else if (!ItemStack.isSameItemSameComponents(template, held)) {
-                player.sendSystemMessage(Component.literal("This barrel only stores "
-                        + template.getHoverName().getString() + "."));
-                return InteractionResult.FAIL;
-            }
+    private static ItemStack barrelSlot(CompoundTag state, String side, int i) {
+        return Electric.decodeStack(state.getListOrEmpty(side).getCompoundOrEmpty(i));
+    }
 
-            int room = capacity - stored;
-            if (room <= 0) {
-                player.sendSystemMessage(Component.literal("This barrel is full."));
-                return InteractionResult.FAIL;
+    private static void setBarrelSlot(CompoundTag state, String side, int i, ItemStack stack) {
+        var slots = state.getListOrEmpty(side);
+        Electric.writeSlot(slots, i, stack);
+        state.put(side, slots);
+    }
+
+    private static void setBarrelStored(CompoundTag state, ItemStack template, int count) {
+        state.putInt("stored", count);
+        if (count == 0) {
+            state.remove("item");
+        } else {
+            state.put("item", Electric.encodeStack(template.copyWithCount(1)));
+        }
+    }
+
+    private static void tickBarrels(MinecraftServer server) {
+        if (!Addons.isEnabled("fluffymachines")) {
+            return;
+        }
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        for (String id : BARREL_CAPACITY.keySet()) {
+            if (SlimefunItems.disabledFor(server, id)) {
+                continue;
             }
-            int inserted;
-            if (player.isShiftKeyDown()) {
-                // Upstream "Insert All": every matching inventory stack while it fits.
-                inserted = 0;
-                var inv = player.getInventory();
-                for (int i = 0; i < inv.getContainerSize() && inserted < room; i++) {
-                    ItemStack s = inv.getItem(i);
-                    if (!s.isEmpty() && ItemStack.isSameItemSameComponents(template, s)) {
-                        int move = Math.min(s.getCount(), room - inserted);
-                        s.shrink(move);
-                        if (s.isEmpty()) {
-                            inv.setItem(i, ItemStack.EMPTY);
-                        }
-                        inserted += move;
-                    }
+            for (String key : storage.keysWithId(id)) {
+                CompoundTag state = storage.machineStateOrNull(key);
+                if (state == null || (state.getIntOr("stored", 0) == 0
+                        && barrelSlot(state, "in", 0).isEmpty() && barrelSlot(state, "in", 1).isEmpty())) {
+                    continue;
                 }
-            } else {
-                inserted = Math.min(held.getCount(), room);
-                held.shrink(inserted);
+                ServerLevel level = levelFor(server, key);
+                BlockPos pos = Electric.blockPos(key);
+                if (level != null && level.isLoaded(pos) && Electric.physicallyPresent(level, pos, id)) {
+                    tickBarrel(storage, level, pos, key, id, state);
+                }
             }
-            if (inserted > 0) {
-                stored += inserted;
-                state.putInt("stored", stored);
-                storage.touchMachines();
-                player.sendSystemMessage(Component.literal("+" + inserted + " -> "
-                        + template.getHoverName().getString() + " (" + stored + "/" + capacity + ")"));
+        }
+    }
+
+    private static void tickBarrel(SlimefunStorage storage, ServerLevel level, BlockPos pos,
+            String key, String id, CompoundTag state) {
+        int capacity = barrelCapacity(id, state);
+        int before = state.getIntOr("stored", 0);
+        int stored = before;
+        ItemStack template = Electric.decodeStack(state.getCompoundOrEmpty("item"));
+        boolean changed = false;
+
+        for (int i = 0; i < BARREL_BUFFER_SIZE; i++) {
+            ItemStack input = barrelSlot(state, "in", i);
+            if (input.isEmpty() || (stored > 0 && !ItemStack.isSameItemSameComponents(template, input))) {
+                continue;
+            }
+            int moved = Math.min(input.getCount(), Math.max(0, capacity - stored));
+            if (moved > 0) {
+                if (stored == 0) {
+                    template = input.copyWithCount(1);
+                }
+                stored += moved;
+                input.shrink(moved);
+                setBarrelSlot(state, "in", i, input);
+                changed = true;
+            } else if (state.getBooleanOr("barrel_trash", false)) {
+                setBarrelSlot(state, "in", i, ItemStack.EMPTY);
+                changed = true;
+            }
+        }
+
+        for (int i = 0; i < BARREL_BUFFER_SIZE && stored > 0 && !template.isEmpty(); i++) {
+            int count = Math.min(stored, template.getMaxStackSize());
+            var staged = new CompoundTag();
+            staged.put("out", state.getListOrEmpty("out").copy());
+            if (!Electric.insertIntoMachineList(staged, "out", template.copyWithCount(count),
+                    BARREL_BUFFER_SIZE).isEmpty()) {
+                break;
+            }
+            state.put("out", staged.getListOrEmpty("out"));
+            stored -= count;
+            changed = true;
+        }
+
+        if (changed) {
+            setBarrelStored(state, template, stored);
+            storage.touchMachines();
+            if (before != stored) {
                 updateBarrelDisplay(level, pos, key, state, capacity);
             }
-            return InteractionResult.FAIL;
+        }
+    }
+
+    private static final class BarrelMenu extends AbstractContainerMenu {
+        private final SimpleContainer contents = new SimpleContainer(BARREL_MENU_SIZE);
+        private final ServerLevel level;
+        private final BlockPos pos;
+        private final String id;
+        private final SlimefunStorage storage;
+        private final String key;
+        private final CompoundTag state;
+
+        BarrelMenu(int sync, Inventory inventory, ServerLevel level, BlockPos pos, String id,
+                SlimefunStorage storage, String key, CompoundTag state) {
+            super(MenuType.GENERIC_9x5, sync);
+            this.level = level;
+            this.pos = pos;
+            this.id = id;
+            this.storage = storage;
+            this.key = key;
+            this.state = state;
+            for (int i = 0; i < BARREL_MENU_SIZE; i++) {
+                int slot = i;
+                addSlot(new Slot(contents, i, 0, 0) {
+                    @Override
+                    public boolean mayPlace(ItemStack stack) {
+                        return isInput(slot);
+                    }
+
+                    @Override
+                    public boolean mayPickup(Player player) {
+                        return isInput(slot) || isOutput(slot);
+                    }
+                });
+            }
+            for (int i = 9; i < 36; i++) {
+                addSlot(new Slot(inventory, i, 0, 0));
+            }
+            for (int i = 0; i < 9; i++) {
+                addSlot(new Slot(inventory, i, 0, 0));
+            }
+            fillBorder(Items.STAINED_GLASS_PANE.gray(), 0, 1, 2, 3, 4, 5, 6, 7, 8, 13, 38, 39, 40, 41, 42);
+            fillBorder(Items.STAINED_GLASS_PANE.cyan(), 9, 10, 11, 12, 18, 21, 27, 28, 29, 30);
+            fillBorder(Items.STAINED_GLASS_PANE.orange(), 14, 15, 16, 17, 23, 26, 32, 33, 34, 35);
+            contents.setItem(43, icon(new ItemStack(Items.STAINED_GLASS_PANE.lime()), "Insert All",
+                    "Click to insert all compatible items"));
+            contents.setItem(44, icon(new ItemStack(Items.STAINED_GLASS_PANE.red()), "Extract All",
+                    "Left click to extract all", "Right click to extract 1 item"));
+            refresh();
         }
 
-        // Empty hand: withdraw.
-        if (stored <= 0 || template.isEmpty()) {
-            player.sendSystemMessage(Component.literal("This barrel is empty."));
-            return InteractionResult.FAIL;
+        private static boolean isInput(int slot) {
+            return slot >= BARREL_INPUT && slot < BARREL_INPUT + BARREL_BUFFER_SIZE;
         }
-        int maxStack = template.getMaxStackSize();
-        int total;
-        if (player.isShiftKeyDown()) {
-            // Upstream "Extract All": fill the inventory until depleted.
-            // Inventory.add mutates the offered stack (a false return leaves
-            // the remainder on it) — drop the leftover like giveOrDropItem.
-            total = 0;
-            var inv = player.getInventory();
-            while (stored - total > 0) {
-                int amount = Math.min(maxStack, stored - total);
-                ItemStack out = template.copyWithCount(amount);
-                inv.add(out);
-                total += amount - out.getCount();
-                if (!out.isEmpty()) {
-                    player.drop(out, false, net.minecraft.util.Prediction.SERVER_ONLY);
-                    break;
-                }
+
+        private static boolean isOutput(int slot) {
+            return slot >= BARREL_OUTPUT && slot < BARREL_OUTPUT + BARREL_BUFFER_SIZE;
+        }
+
+        private static ItemStack icon(ItemStack item, String name, String... lore) {
+            item.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+            if (lore.length > 0) {
+                item.set(DataComponents.LORE, new ItemLore(java.util.Arrays.stream(lore)
+                        .<Component>map(Component::literal).toList()));
             }
-        } else {
-            total = Math.min(maxStack, stored);
-            giveOrDrop(player, template.copyWithCount(total));
+            return item;
         }
-        if (total > 0) {
-            stored -= total;
-            state.putInt("stored", stored);
-            if (stored <= 0) {
-                state.remove("item");
+
+        private void fillBorder(Item item, int... slots) {
+            for (int slot : slots) {
+                contents.setItem(slot, icon(new ItemStack(item), " "));
+            }
+        }
+
+        private void refresh() {
+            for (int i = 0; i < BARREL_BUFFER_SIZE; i++) {
+                contents.setItem(BARREL_INPUT + i, barrelSlot(state, "in", i));
+                contents.setItem(BARREL_OUTPUT + i, barrelSlot(state, "out", i));
+            }
+            int stored = state.getIntOr("stored", 0);
+            int capacity = barrelCapacity(id, state);
+            ItemStack template = Electric.decodeStack(state.getCompoundOrEmpty("item"));
+            double pct = capacity > 0 ? (double) stored / capacity * 100 : 0;
+            double stacks = template.isEmpty() ? 0 : (double) stored / template.getMaxStackSize();
+            contents.setItem(22, icon(new ItemStack(Items.STAINED_GLASS_PANE.lime()),
+                    "Items Stored: " + stored + " / " + capacity,
+                    String.format(java.util.Locale.ROOT, "%.4f Stacks | %.4f%%", stacks, pct)));
+            contents.setItem(31, stored == 0 || template.isEmpty()
+                    ? icon(new ItemStack(Items.BARRIER), "Empty") : template);
+            boolean holo = state.getBooleanOr("barrel_hologram", true);
+            boolean trash = state.getBooleanOr("barrel_trash", false);
+            contents.setItem(36, icon(new ItemStack(Items.QUARTZ_SLAB), "Toggle Hologram (" + (holo ? "On" : "Off") + ")"));
+            contents.setItem(37, icon(SlimefunItems.stack("TRASH_CAN_BLOCK"),
+                    "Toggle Overfill Trash (" + (trash ? "On" : "Off") + ")", "Turn on to delete unstorable items"));
+            if ("MINI_FLUFFY_BARREL".equals(id)) {
+                contents.setItem(13, icon(new ItemStack(Items.STAINED_GLASS_PANE.yellow()), "Change barrel size",
+                        "Current size: " + capacity, "Size limit: " + BARREL_CAPACITY.get(id)));
+            }
+        }
+
+        private boolean barrelPresent() {
+            return storage.machineStateOrNull(key) == state && level.isLoaded(pos)
+                    && id.equals(SlimefunBlocks.idAt(level, pos)) && Electric.physicallyPresent(level, pos, id);
+        }
+
+        @Override
+        public boolean stillValid(Player player) {
+            return player instanceof ServerPlayer sp && !sp.isSpectator() && player.level() == level
+                    && player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) <= 64
+                    && barrelPresent() && usable(sp, id);
+        }
+
+        @Override
+        public void broadcastChanges() {
+            refresh();
+            super.broadcastChanges();
+        }
+
+        @Override
+        public void clicked(int slot, int button, ContainerInput input, Player player) {
+            if (!stillValid(player)) {
+                return;
+            }
+            if ((input == ContainerInput.PICKUP || input == ContainerInput.QUICK_MOVE)
+                    && (slot == 36 || slot == 37 || slot == 43 || slot == 44
+                    || (slot == 13 && "MINI_FLUFFY_BARREL".equals(id)))) {
+                control((ServerPlayer) player, slot, button);
+                return;
+            }
+            refresh();
+            super.clicked(slot, button, input, player);
+            boolean changed = false;
+            for (int i = 0; i < BARREL_BUFFER_SIZE; i++) {
+                changed |= saveSlot("in", i, BARREL_INPUT);
+                changed |= saveSlot("out", i, BARREL_OUTPUT);
+            }
+            if (changed) {
+                storage.touchMachines();
+            }
+        }
+
+        private boolean saveSlot(String side, int i, int offset) {
+            ItemStack stack = contents.getItem(offset + i);
+            if (ItemStack.matches(stack, barrelSlot(state, side, i))) {
+                return false;
+            }
+            setBarrelSlot(state, side, i, stack);
+            return true;
+        }
+
+        @Override
+        public ItemStack quickMoveStack(Player player, int index) {
+            if (index < 0 || index >= slots.size()) {
+                return ItemStack.EMPTY;
+            }
+            Slot slot = getSlot(index);
+            ItemStack stack = slot.getItem();
+            if (stack.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack original = stack.copy();
+            if (index < BARREL_MENU_SIZE) {
+                if ((!isInput(index) && !isOutput(index))
+                        || !moveItemStackTo(stack, BARREL_MENU_SIZE, slots.size(), true)) {
+                    return ItemStack.EMPTY;
+                }
+            } else if (!moveItemStackTo(stack, BARREL_INPUT, BARREL_INPUT + BARREL_BUFFER_SIZE, false)) {
+                return ItemStack.EMPTY;
+            }
+            if (stack.isEmpty()) {
+                slot.setByPlayer(ItemStack.EMPTY);
+            } else {
+                slot.setChanged();
+            }
+            return original;
+        }
+
+        private void control(ServerPlayer player, int slot, int button) {
+            int capacity = barrelCapacity(id, state);
+            if (slot == 13) {
+                resize(player);
+                return;
+            }
+            switch (slot) {
+                case 36 -> state.putBoolean("barrel_hologram", !state.getBooleanOr("barrel_hologram", true));
+                case 37 -> state.putBoolean("barrel_trash", !state.getBooleanOr("barrel_trash", false));
+                case 43 -> insertAll(player, capacity);
+                case 44 -> extract(player, button == 1);
+                default -> { return; }
             }
             storage.touchMachines();
             updateBarrelDisplay(level, pos, key, state, capacity);
-            player.sendSystemMessage(Component.literal("-" + total + " "
-                    + template.getHoverName().getString() + " (" + Math.max(stored, 0) + "/" + capacity + ")"));
+            broadcastChanges();
         }
-        return InteractionResult.FAIL;
+
+        private void resize(ServerPlayer player) {
+            player.closeContainer();
+            int max = BARREL_CAPACITY.get(id);
+            player.sendSystemMessage(Component.literal("Type the new size of the barrel. Max size: " + max));
+            ChatInput.await(player, message -> {
+                if (!barrelPresent() || !usable(player, id)) {
+                    return;
+                }
+                int size;
+                try {
+                    size = Integer.parseInt(message.replaceAll("[^0-9]", ""));
+                } catch (NumberFormatException ignored) {
+                    size = 0;
+                }
+                if (size < 1 || size > max || size < state.getIntOr("stored", 0)) {
+                    player.sendSystemMessage(Component.literal("Choose a size between 1 and " + max
+                            + " that can hold the stored items."));
+                    return;
+                }
+                state.putInt("barrel_size", size);
+                storage.touchMachines();
+                updateBarrelDisplay(level, pos, key, state, size);
+            });
+        }
+
+        private void insertAll(ServerPlayer player, int capacity) {
+            ItemStack template = Electric.decodeStack(state.getCompoundOrEmpty("item"));
+            if (template.isEmpty()) {
+                return;
+            }
+            int stored = state.getIntOr("stored", 0);
+            Inventory inventory = player.getInventory();
+            for (int i = 0; i < inventory.getContainerSize(); i++) {
+                ItemStack stack = inventory.getItem(i);
+                if (ItemStack.isSameItemSameComponents(template, stack) && stack.getCount() <= capacity - stored) {
+                    stored += stack.getCount();
+                    inventory.setItem(i, ItemStack.EMPTY);
+                }
+            }
+            setBarrelStored(state, template, stored);
+        }
+
+        private void extract(ServerPlayer player, boolean single) {
+            ItemStack template = Electric.decodeStack(state.getCompoundOrEmpty("item"));
+            int stored = state.getIntOr("stored", 0);
+            if (single) {
+                if (stored > 0 && !template.isEmpty()) {
+                    giveOrDrop(player, template.copyWithCount(1));
+                    setBarrelStored(state, template, stored - 1);
+                    return;
+                }
+                for (int i = 0; i < BARREL_BUFFER_SIZE; i++) {
+                    ItemStack stack = barrelSlot(state, "out", i);
+                    if (!stack.isEmpty()) {
+                        giveOrDrop(player, stack.split(1));
+                        setBarrelSlot(state, "out", i, stack);
+                        return;
+                    }
+                }
+                player.sendSystemMessage(Component.literal("This barrel is empty."));
+                return;
+            }
+            Inventory inventory = player.getInventory();
+            for (int i = 0; i < 36 && stored > 0 && !template.isEmpty(); i++) {
+                if (inventory.getItem(i).isEmpty()) {
+                    int amount = Math.min(stored, template.getMaxStackSize());
+                    inventory.setItem(i, template.copyWithCount(amount));
+                    stored -= amount;
+                }
+            }
+            setBarrelStored(state, template, stored);
+            if (stored == 0) {
+                for (int i = 0; i < BARREL_BUFFER_SIZE; i++) {
+                    ItemStack stack = barrelSlot(state, "out", i);
+                    if (!stack.isEmpty()) {
+                        int free = inventory.getFreeSlot();
+                        if (free < 0) {
+                            break;
+                        }
+                        inventory.setItem(free, stack);
+                        setBarrelSlot(state, "out", i, ItemStack.EMPTY);
+                    }
+                }
+            }
+        }
     }
 
     /** Upstream DoubleHologramOwner: "Item Name" over "x<count> (pct%)". */
     private static void updateBarrelDisplay(
             ServerLevel level, BlockPos pos, String key, CompoundTag state, int capacity) {
+        if (!state.getBooleanOr("barrel_hologram", true)) {
+            Holograms.clear(level, state);
+            return;
+        }
         int stored = state.getIntOr("stored", 0);
         ItemStack template = Electric.decodeStack(state.getCompoundOrEmpty("item"));
         Component text;
         if (stored <= 0 || template.isEmpty()) {
-            text = Component.literal("Empty").withStyle(net.minecraft.ChatFormatting.RED);
+            text = Component.literal("Empty").withStyle(ChatFormatting.RED);
         } else {
             double pct = capacity > 0 ? (double) stored / capacity * 100.0 : 0.0;
             text = Component.literal(template.getHoverName().getString()
@@ -773,7 +1088,16 @@ public final class FluffyMachinesMechanics implements ModInitializer {
 
     /** Drops the barrel's stored contents (upstream BlockBreakHandler). */
     private static void dropBarrelContents(
-            ServerLevel level, BlockPos pos, String key, CompoundTag state) {
+            ServerLevel level, BlockPos pos, CompoundTag state) {
+        for (String side : List.of("in", "out")) {
+            for (int i = 0; i < BARREL_BUFFER_SIZE; i++) {
+                ItemStack stack = barrelSlot(state, side, i);
+                if (!stack.isEmpty()) {
+                    net.minecraft.world.level.block.Block.popResource(level, pos, stack);
+                }
+            }
+            state.remove(side);
+        }
         int stored = state.getIntOr("stored", 0);
         if (stored <= 0) {
             return;
@@ -1518,13 +1842,13 @@ public final class FluffyMachinesMechanics implements ModInitializer {
 
         if (BARREL_CAPACITY.containsKey(id)) {
             int stored = machineState.getIntOr("stored", 0);
-            dropBarrelContents(serverLevel, pos, key, machineState);
+            dropBarrelContents(serverLevel, pos, machineState);
             if (stored > barrelOverfillDrop) {
                 // Upstream cancels the break past the overflow drop.
                 machineState.putInt("stored", stored - barrelOverfillDrop);
                 storage.touchMachines();
                 updateBarrelDisplay(serverLevel, pos, key, machineState,
-                        BARREL_CAPACITY.getOrDefault(id, 0));
+                        barrelCapacity(id, machineState));
                 if (player instanceof ServerPlayer sp) {
                     sp.sendSystemMessage(Component.literal("There are more than "
                             + barrelOverfillDrop + " items in this barrel! Dropping "
@@ -1532,6 +1856,10 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 }
                 return false;
             }
+            machineState.remove("item");
+            machineState.putInt("stored", 0);
+            Holograms.clear(serverLevel, machineState);
+            storage.touchMachines();
             return true;
         }
 
@@ -1591,6 +1919,7 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 }
             }
             tickEnderNodes(server);
+            tickBarrels(server);
         }
         Set<UUID> online = new HashSet<>();
         // per-player equipment scans throttled with the rest of the class — every-tick

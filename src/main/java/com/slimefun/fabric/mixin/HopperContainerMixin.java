@@ -1,5 +1,6 @@
 package com.slimefun.fabric.mixin;
 
+import com.slimefun.fabric.FluffyMachinesMechanics;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.electric.AutoCrafters;
@@ -29,8 +30,9 @@ public abstract class HopperContainerMixin {
     private static void slimefun$machineContainer(Level level, BlockPos pos,
             CallbackInfoReturnable<Container> cir) {
         String id = SlimefunBlocks.idAt(level, pos);
+        boolean fluffyMachine = FluffyElectric.owns(id) || FluffyMachinesMechanics.isBarrel(id);
         // FluffyMachines carriers such as smoker and blast furnace are vanilla containers
-        if (id == null || cir.getReturnValue() != null && !FluffyElectric.owns(id)) {
+        if (id == null || cir.getReturnValue() != null && !fluffyMachine) {
             return;
         }
         SlimefunStorage st = SlimefunStorage.get(level.getServer());
@@ -38,7 +40,7 @@ public abstract class HopperContainerMixin {
                 + ";" + pos.getY() + ";" + pos.getZ();
         if ("CRAFTER_SMART_PORT".equals(id)) {
             cir.setReturnValue(new AutoCrafters.PortContainer(st, key));
-        } else if (Electric.machine(id) != null || FluffyElectric.owns(id)) {
+        } else if (Electric.machine(id) != null || fluffyMachine) {
             // SF4 NotHopperable: these machines refuse hopper inserts
             boolean insertable = switch (id) {
                 case "AUTO_BREWER", "AUTO_DRIER", "ELECTRIC_INGOT_PULVERIZER",
@@ -57,7 +59,8 @@ public abstract class HopperContainerMixin {
     private static void slimefun$fluffySource(Level level, Hopper hopper, BlockPos pos,
             BlockState blockState, CallbackInfoReturnable<Container> cir) {
         String id = SlimefunBlocks.idAt(level, pos);
-        if (id != null && (FluffyElectric.owns(id) || "ADVANCED_CHARGING_BENCH".equals(id)
+        if (id != null && (FluffyElectric.owns(id) || FluffyMachinesMechanics.isBarrel(id)
+                || "ADVANCED_CHARGING_BENCH".equals(id)
                 || "ELECTRIC_DUST_FABRICATOR".equals(id) || "ELECTRIC_DUST_RECYCLER".equals(id))) {
             String key = level.dimension().identifier().toString() + ";" + pos.getX()
                     + ";" + pos.getY() + ";" + pos.getZ();
