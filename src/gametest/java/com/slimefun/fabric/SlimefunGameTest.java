@@ -19107,4 +19107,26 @@ public final class SlimefunGameTest {
             helper.succeed();
         });
     }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void silkTouchedSlimefunHiveReleasesItsBees(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        BlockPos pos = new BlockPos(3, 2, 3);
+        helper.setBlock(pos, Blocks.BEEHIVE);
+        BlockPos abs = helper.absolutePos(pos);
+        SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(),
+                abs.getX(), abs.getY(), abs.getZ(), "DYNATECH_IRONMINERALIZED_APIARY");
+        helper.getBlockEntity(pos, net.minecraft.world.level.block.entity.BeehiveBlockEntity.class)
+                .storeBee(net.minecraft.world.level.block.entity.BeehiveBlockEntity.Occupant.create(0));
+        ItemStack tool = new ItemStack(Items.DIAMOND_AXE);
+        tool.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+        player.gameMode.destroyBlock(abs);
+        helper.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.animal.bee.Bee.class,
+                new net.minecraft.world.phys.AABB(abs).inflate(2)).isEmpty(), "the stored bee must survive");
+        helper.succeed();
+    }
 }
