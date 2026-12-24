@@ -7055,13 +7055,13 @@ public final class SlimefunGameTest {
         var pos = helper.absolutePos(new BlockPos(2, 2, 2));
         player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, SlimefunItems.stack("CT_SPACESUIT_HELMET"));
-        String key = coreauditPlace(helper, pos.east(), "GF_OXYGEN_SEALER");
-        var storage = SlimefunStorage.get(level.getServer());
-        storage.setCharge(key, 64);
-        float health = player.getHealth();
-        GalactifunSpace.tickPlayer(player, GalactifunSpace.planetById("the_moon"), false);
-        helper.assertTrue(player.getHealth() == health, "charged sealer must protect a player in a partial, empty suit");
-        helper.assertTrue(storage.charge(key) == 0, "sealer must spend its charge to supply air");
+        withClaytechOxygenSealer(helper, pos.east(), key -> {
+            float health = player.getHealth();
+            GalactifunSpace.tickPlayer(player, GalactifunSpace.planetById("the_moon"), false);
+            helper.assertTrue(player.getHealth() == health, "charged sealer must protect a player in a partial, empty suit");
+            var storage = SlimefunStorage.get(level.getServer());
+            helper.assertTrue(storage.charge(key) == 0, "sealer must spend its charge to supply air");
+        });
         helper.succeed();
     }
 
@@ -7083,9 +7083,8 @@ public final class SlimefunGameTest {
         });
         long now = level.getServer().getTickCount();
         com.slimefun.fabric.addons.ClayTechOxygen.tickMoon(player, now);
-        String key = coreauditPlace(helper, pos.east(), "GF_OXYGEN_SEALER");
-        SlimefunStorage.get(level.getServer()).setCharge(key, 64);
-        GalactifunSpace.tickPlayer(player, GalactifunSpace.planetById("the_moon"), false);
+        withClaytechOxygenSealer(helper, pos.east(),
+                key -> GalactifunSpace.tickPlayer(player, GalactifunSpace.planetById("the_moon"), false));
         var helmet = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
         long leave = now + 1200;
         com.slimefun.fabric.addons.ClayTechOxygen.tickMoon(player, leave);
@@ -7096,6 +7095,22 @@ public final class SlimefunGameTest {
         helper.assertTrue(com.slimefun.fabric.addons.ClayTechOxygen.gauge(helmet).current() == 1,
                 "the suit must drain a minute after resuming use");
         helper.succeed();
+    }
+
+    private static void withClaytechOxygenSealer(GameTestHelper helper, BlockPos pos,
+            java.util.function.Consumer<String> check) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = coreauditPlace(helper, pos, "GF_OXYGEN_SEALER");
+        storage.setCharge(key, 64);
+        try {
+            check.accept(key);
+        } finally {
+            storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+            storage.clearCharge(key);
+            storage.clearMachineState(key);
+        }
     }
 
     @GameTest
