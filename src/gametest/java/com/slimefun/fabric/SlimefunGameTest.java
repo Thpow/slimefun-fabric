@@ -3511,6 +3511,57 @@ public final class SlimefunGameTest {
         return slot < out.size() ? FluffyMachinesSpecialMachines.decodeStack(out.getCompoundOrEmpty(slot)) : ItemStack.EMPTY;
     }
 
+    /** Warp Pad parity: sneak-click a destination pad with the configurator,
+     *  bind an origin pad to it, then sneaking on the origin teleports the
+     *  player above the destination. */
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesWarpPad(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos dest = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos origin = helper.absolutePos(new BlockPos(6, 2, 6));
+        storage.putBlock(dim, dest.getX(), dest.getY(), dest.getZ(), "WARP_PAD");
+        storage.putBlock(dim, origin.getX(), origin.getY(), origin.getZ(), "WARP_PAD");
+
+        ItemStack configurator = SlimefunItems.stack("WARP_PAD_CONFIGURATOR");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, configurator);
+        player.setShiftKeyDown(true);
+        var destHit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(dest), net.minecraft.core.Direction.UP, dest, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, destHit);
+        helper.assertTrue(configurator.getOrDefault(net.minecraft.core.component.DataComponents.LORE,
+                        net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream()
+                        .anyMatch(line -> line.getString().startsWith("Warp destination: ")),
+                "sneak-click should save the destination into visible configurator lore");
+        player.setShiftKeyDown(false);
+        var originHit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(origin), net.minecraft.core.Direction.UP, origin, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, originHit);
+        var originState = storage.machineState(com.slimefun.fabric.electric.Electric.posKey(dim, origin));
+        helper.assertTrue("origin".equals(originState.getStringOr("warp_pad_type", "")),
+                "normal click should link the origin pad to the configurator destination");
+
+        player.setPos(origin.getX() + 0.5, origin.getY() + 1.0, origin.getZ() + 0.5);
+        helper.runAtTickTime(5, () -> player.setShiftKeyDown(true));
+        helper.runAtTickTime(15, () -> {
+            double dx = player.getX() - (dest.getX() + 0.5);
+            double dy = player.getY() - (dest.getY() + 1.0);
+            double dz = player.getZ() - (dest.getZ() + 0.5);
+            helper.assertTrue(dx * dx + dy * dy + dz * dz < 4,
+                    "sneaking on the origin pad should teleport the player to the destination, at "
+                            + player.getX() + "," + player.getY() + "," + player.getZ());
+            player.setShiftKeyDown(false);
+            storage.removeBlock(dim, dest.getX(), dest.getY(), dest.getZ());
+            storage.removeBlock(dim, origin.getX(), origin.getY(), origin.getZ());
+            helper.succeed();
+        });
+    }
+
     /** Barrel parity: right-click inserts the held stack, empty hand withdraws. */
     @GameTest(maxTicks = 40)
     public void fluffyMachinesBarrel(GameTestHelper helper) {
