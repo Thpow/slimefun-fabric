@@ -539,10 +539,6 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
         return InteractionResult.PASS;
     }
 
-    private static final String PLATE_PREFIX = "Spell: ";
-    private static final java.util.Map<String,Integer> VALUES = java.util.Map.of(
-            "COMMON",1,"UNCOMMON",3,"RARE",10,"EPIC",25,"MYTHICAL",50,"UNIQUE",2);
-    private static final java.util.List<String> ELEMENTS = java.util.List.of("ELEMENTAL","MECHANICAL","ALCHEMICAL","HISTORICAL","HUMAN","ANIMAL","CELESTIAL","VOID","PHILOSOPHICAL");
 
     /** Upstream-faithful instant spell effects (tier1). Ticking/projectile spells are
      *  simplified to their instant core effect — deviations documented in the pack. */
@@ -1606,186 +1602,46 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
     static InteractionResult useMachine(ServerPlayer player, net.minecraft.core.BlockPos pos) {
         var level = player.level();
         String machine = SlimefunBlocks.idAt(level, pos);
-        ItemStack held = player.getMainHandItem();
-        String id = SlimefunItems.idOf(held);
         if ("CRY_STAVE_CONFIGURATOR".equals(machine)) {
-            // upstream StaveConfigurator is a MenuBlock: clicking opens the 45-slot
-            // chest menu (stave input, 4 plate slots, remove/save buttons). The menu
-            // covers all interactions; the interact-driven fill/pop is retired.
             CrystamaeConfigurator.open(player, level, pos);
             return InteractionResult.SUCCESS;
         }
-        if (machine == null || !machine.matches("CRY_LIQUEFACTION_BASIN_[1-5]")) return InteractionResult.PASS;
-        var storage = SlimefunStorage.get(level.getServer());
-        String key = basinKey(level, pos);
-        var contents = storage.machineState(key);
-        int total = ELEMENTS.stream().mapToInt(e -> contents.getIntOr(e,0)).sum();
-        if (held.isEmpty()) {
-            player.sendSystemMessage(Component.literal("Basin: " + total + " crysta. " + contents));
-            return InteractionResult.SUCCESS;
-        }
-        if (id == null) return InteractionResult.PASS;
-        String[] parts = id.split("_");
-        if (parts.length == 4 && parts[0].equals("CRY") && parts[1].equals("CRYSTAL") && VALUES.containsKey(parts[2]) && ELEMENTS.contains(parts[3])) {
-            int volume = VALUES.get(parts[2]) * held.getCount();
-            int cap = new int[]{500,1250,2500,5000,10000}[machine.charAt(machine.length()-1)-'1'];
-            if (total + volume > cap) return InteractionResult.FAIL;
-            contents.putInt(parts[3], contents.getIntOr(parts[3],0) + volume);
-            storage.touchMachines();
-            held.shrink(held.getCount());
-            return InteractionResult.SUCCESS;
-        }
-        // Item crafting (upstream LiquefactionBasinCache#processOtherItem): the held
-        // item matches a LIQUEFACTION_CRAFTING input and the basin's dominant trio
-        // covers the recipe liquid cost — consume 1, drop output, empty the basin.
-        LiquefactionRecipe craft = matchLiquefaction(held, id, contents);
-        if (craft != null) {
-            ItemStack out = craft.output().copy();
-            held.shrink(1);
-            storage.clearMachineState(key);
-            storage.touchMachines();
-            var dropPos = net.minecraft.world.phys.Vec3.atCenterOf(pos);
-            var drop = new net.minecraft.world.entity.item.ItemEntity(
-                    level, dropPos.x, dropPos.y + 0.5, dropPos.z, out);
-            level.addFreshEntity(drop);
-            return InteractionResult.SUCCESS;
-        }
-        boolean recharge = id.equals("CRY_CHARGED_PLATE_1");
-        if (!recharge && !id.equals("CRY_SPELL_PLATE_1")) return InteractionResult.PASS;
-        var top = ELEMENTS.stream().filter(contents::contains).sorted(java.util.Comparator.comparingInt((String e) -> contents.getIntOr(e,0)).reversed()).limit(3).toList();
-        if (top.size() < 3) return InteractionResult.FAIL;
-        int previous = recharge ? plateCharge(held) : 0;
-        // upstream RecipeSpell: the dominant element trio determines the spell imbued
-        SpellDef matched = null;
-        for (SpellDef def : SPELLS.values()) {
-            if (top.containsAll(def.recipeElements()) && def.recipeElements().containsAll(top)) {
-                matched = def;
-                break;
-            }
-        }
-        if (matched == null || previous < 0 || previous > Integer.MAX_VALUE - total) return InteractionResult.FAIL;
-        storage.clearMachineState(key);
-        storage.touchMachines();
-        var output = SlimefunItems.stack("CRY_CHARGED_PLATE_1");
-        var lore = new ArrayList<>(output.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-        lore.add(Component.literal(PLATE_PREFIX + matched.id() + " / Crysta: " + (previous + total)));
-        output.set(DataComponents.LORE,new ItemLore(lore));
-        held.shrink(1);
-        if (held.isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND,output);
-        else if (!player.getInventory().add(output)) player.drop(output,false,net.minecraft.util.Prediction.SERVER_ONLY);
-        return InteractionResult.SUCCESS;
+        return CrystamaeMachines.interactBasin(player, level, pos, machine);
     }
 
-    static String basinKey(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
-        return "cry_basin:" + level.dimension().identifier() + ";" + pos.asLong();
-    }
+    static ItemStack chargePlate(ItemStack plate, java.util.Set<String> elements, int amount) {
+        boolean recharge = "CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(plate));
+        SpellDef spell = SPELLS.values().stream()
+                .filter(def -> elements.size() == def.recipeElements().size()
+                        && elements.containsAll(def.recipeElements()))
+                .findFirst().orElse(null);
+        if (spell == null) return ItemStack.EMPTY;
 
-    // ---------------- liquefaction item crafting ----------------
-
-    record LiquefactionRecipe(String inputSf, String inputItem,
-            java.util.Map<String, Integer> liquid, ItemStack output) { }
-
-    private static volatile java.util.List<LiquefactionRecipe> liquefactionRecipes;
-
-    private static java.util.List<LiquefactionRecipe> liquefactionRecipes() {
-        var cached = liquefactionRecipes;
-        if (cached != null) return cached;
-        java.util.List<LiquefactionRecipe> list = new ArrayList<>();
-        for (var el : com.slimefun.fabric.SlimefunData.recipes) {
-            if (!el.isJsonObject()) continue;
-            var obj = el.getAsJsonObject();
-            if (!obj.has("type") || !"LIQUEFACTION_CRAFTING".equals(obj.get("type").getAsString())) continue;
-            var liqObj = obj.has("liquefaction") && obj.get("liquefaction").isJsonObject()
-                    ? obj.getAsJsonObject("liquefaction") : null;
-            if (liqObj == null || !liqObj.has("liquid") || !liqObj.get("liquid").isJsonObject()) continue;
-            java.util.Map<String, Integer> liquid = new java.util.HashMap<>();
-            for (var e : liqObj.getAsJsonObject("liquid").entrySet()) {
-                liquid.put(e.getKey(), e.getValue().getAsInt());
-            }
-            if (liquid.size() < 3) continue;
-            String inputSf = null;
-            String inputItem = null;
-            if (obj.has("grid") && obj.get("grid").isJsonArray()) {
-                for (var g : obj.getAsJsonArray("grid")) {
-                    if (!g.isJsonObject()) continue;
-                    var go = g.getAsJsonObject();
-                    if (go.has("sf")) { inputSf = go.get("sf").getAsString(); break; }
-                    if (go.has("item")) { inputItem = go.get("item").getAsString(); break; }
+        ItemStack result = recharge ? plate.copyWithCount(1) : SlimefunItems.stack("CRY_CHARGED_PLATE_1");
+        var lore = new ArrayList<>(result.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+        String prefix = "Spell: " + spell.id() + " / Crysta: ";
+        if (recharge) {
+            for (int i = 0; i < lore.size(); i++) {
+                String line = lore.get(i).getString();
+                if (!line.startsWith("Spell: ")) continue;
+                if (!line.startsWith(prefix)) return ItemStack.EMPTY;
+                int previous;
+                try {
+                    previous = Integer.parseInt(line.substring(prefix.length()));
+                } catch (NumberFormatException ignored) {
+                    return ItemStack.EMPTY;
                 }
+                if (previous < 0 || previous > Integer.MAX_VALUE - amount) return ItemStack.EMPTY;
+                lore.set(i, Component.literal(prefix + (previous + amount)));
+                result.set(DataComponents.LORE, new ItemLore(lore));
+                return result;
             }
-            if (inputSf == null && inputItem == null) continue;
-            int outCount = obj.has("outCount") ? obj.get("outCount").getAsInt() : 1;
-            String outId = obj.has("out") ? obj.get("out").getAsString() : null;
-            if (outId == null) continue;
-            ItemStack outStack = SlimefunItems.stack(outId);
-            if (outStack.isEmpty()) continue;
-            outStack = outStack.copy();
-            outStack.setCount(outCount);
-            list.add(new LiquefactionRecipe(inputSf, inputItem, liquid, outStack));
+            return ItemStack.EMPTY;
         }
-        liquefactionRecipes = list;
-        return list;
-    }
 
-    /** Upstream RecipeItem#recipeMatches: the basin's dominant trio must be exactly
-     *  the recipe's liquid keys with basin amounts covering the recipe cost. */
-    private static LiquefactionRecipe matchLiquefaction(ItemStack held, String heldSf,
-            net.minecraft.nbt.CompoundTag contents) {
-        var recipes = liquefactionRecipes();
-        if (recipes.isEmpty() || held.isEmpty()) return null;
-        String vanillaId = net.minecraft.core.registries.BuiltInRegistries.ITEM
-                .getKey(held.getItem()).toString();
-        String vanillaPath = net.minecraft.core.registries.BuiltInRegistries.ITEM
-                .getKey(held.getItem()).getPath();
-        for (LiquefactionRecipe recipe : recipes) {
-            boolean inputMatches = recipe.inputSf() != null
-                    ? recipe.inputSf().equals(heldSf)
-                    : recipe.inputItem().equalsIgnoreCase(vanillaPath)
-                        || recipe.inputItem().equalsIgnoreCase(vanillaId);
-            if (!inputMatches) continue;
-            var top = ELEMENTS.stream().filter(contents::contains)
-                    .sorted(java.util.Comparator.comparingInt(
-                            (String e) -> contents.getIntOr(e, 0)).reversed())
-                    .limit(3).toList();
-            if (top.size() < 3) continue;
-            boolean liquidOk = true;
-            for (String type : top) {
-                Integer need = recipe.liquid().get(type);
-                if (need == null || need > contents.getIntOr(type, 0)) {
-                    liquidOk = false;
-                    break;
-                }
-            }
-            if (liquidOk) return recipe;
-        }
-        return null;
-    }
-
-    /** Plate lore format: "Spell: <ID> / Crysta: <charge>". */
-    private static int plateCharge(ItemStack plate) {
-        for (var line : plate.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines()) {
-            String text = line.getString();
-            if (text.startsWith(PLATE_PREFIX)) {
-                int sep = text.indexOf(" / Crysta: ");
-                if (sep < 0) return -1;
-                try { return Integer.parseInt(text.substring(sep + " / Crysta: ".length())); }
-                catch (NumberFormatException ignored) { return -1; }
-            }
-        }
-        return -1;
-    }
-
-    private static String plateSpell(ItemStack plate) {
-        for (var line : plate.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines()) {
-            String text = line.getString();
-            if (text.startsWith(PLATE_PREFIX)) {
-                int sep = text.indexOf(" / Crysta: ");
-                if (sep < 0) return null;
-                String id = text.substring(PLATE_PREFIX.length(), sep);
-                return SPELLS.containsKey(id) ? id : null;
-            }
-        }
-        return null;
+        lore.add(Component.literal(prefix + amount));
+        result.set(DataComponents.LORE, new ItemLore(lore));
+        return result;
     }
 
     // ---- spell block removal scheduler (upstream GeneralUtils.markBlockForRemoval) ----
