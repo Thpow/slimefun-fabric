@@ -156,6 +156,7 @@ import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -14523,20 +14524,36 @@ public final class SlimefunGameTest {
         helper.assertTrue(level.isEmptyBlock(pos) && primed.size() == 1
                 && Warfare.isNuke(primed.getFirst()) && primed.getFirst().getFuse() == 100,
                 "right-click should replace the block with a five-second primed nuke");
-        BlockPos concrete = pos.east();
+        var saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        helper.assertTrue(primed.getFirst().save(saved), "primed Nuclear Bomb should be saved with the chunk");
+        primed.getFirst().discard();
+        var restored = new net.minecraft.world.entity.item.PrimedTnt(EntityTypes.TNT, level);
+        restored.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
+        helper.assertTrue(Warfare.isNuke(restored) && restored.getFuse() == 100,
+                "vanilla TNT restores the nuke tag and fuse from saved entity data");
+        // Keep the full-size blast away from neighboring GameTest structures.
+        BlockPos blastPos = pos.above(250);
+        restored.setPos(Vec3.atBottomCenterOf(blastPos));
+        restored.setNoGravity(true);
+        restored.setDeltaMovement(Vec3.ZERO);
+        BlockPos concrete = blastPos.east();
         level.setBlockAndUpdate(concrete, Blocks.CONCRETE.gray().defaultBlockState());
         SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(),
                 concrete.getX(), concrete.getY(), concrete.getZ(), "REINFORCED_CONCRETE");
-        level.explode(primed.getFirst(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                4, true, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+        var explosion = new net.minecraft.world.level.ServerExplosion(level, restored, null, null,
+                restored.position(), 4, false, net.minecraft.world.level.Explosion.BlockInteraction.DESTROY);
+        helper.assertTrue(explosion.radius() == 100.0f, "reloaded nukes retain their large blast");
+        restored.setFuse(1);
+        restored.tick();
+        helper.assertTrue(restored.isRemoved(), "the restored nuke detonates when its fuse expires");
         helper.assertTrue(level.isEmptyBlock(concrete), "reinforced concrete must not block a nuke");
-        primed.getFirst().discard();
-        player.getAbilities().instabuild = true;
-        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, SlimefunItems.stack("NUCLEAR_BOMB"));
+        var creative = helper.makeMockServerPlayerInLevel();
+        creative.setGameMode(GameType.CREATIVE);
+        Researches.unlockAll(creative);
+        var creativeBomb = SlimefunItems.stack("NUCLEAR_BOMB");
+        creative.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, creativeBomb);
         level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
-        var creativeBomb = player.getMainHandItem();
-        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
-                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        UseBlockCallback.EVENT.invoker().interact(creative, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
         helper.assertTrue(creativeBomb.getCount() == 1 && level.isEmptyBlock(pos),
                 "creative players can prime a Nuclear Bomb without spending it");
         level.getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class, new AABB(pos).inflate(1))

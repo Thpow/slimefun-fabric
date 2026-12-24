@@ -9,11 +9,17 @@ import java.util.Iterator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -37,7 +43,27 @@ public abstract class ExplosionMixin {
     private ServerLevel level;
 
     @Shadow
-    public abstract net.minecraft.world.entity.Entity getDirectSourceEntity();
+    @Final
+    @Mutable
+    private float radius;
+
+    @Shadow
+    @Final
+    @Mutable
+    private boolean fire;
+
+    @Shadow
+    public abstract Entity getDirectSourceEntity();
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void slimefun$configureNuke(ServerLevel level, Entity source, DamageSource damageSource,
+            ExplosionDamageCalculator calculator, Vec3 center, float radius, boolean fire,
+            Explosion.BlockInteraction interaction, CallbackInfo ci) {
+        if (Warfare.isNuke(source)) {
+            this.radius = 100.0f;
+            this.fire = true;
+        }
+    }
 
     @Inject(method = "interactWithBlocks", at = @At("HEAD"))
     private void slimefun$explodeSlimefunBlocks(List<BlockPos> positions, CallbackInfo ci) {

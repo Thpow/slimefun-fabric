@@ -78,6 +78,7 @@ public final class Warfare {
 
     private static final double BULLET_SPEED = 20;
     private static final double ENERGY_SPEED = 10;
+    private static final String NUKE_TAG = "slimefun_warfare_nuke";
 
     private static final Map<String, Gun> GUNS = new HashMap<>();
     private static final Map<String, Bullet> BULLETS = new HashMap<>();
@@ -170,7 +171,10 @@ public final class Warfare {
             st.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
             st.removeBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ());
             st.clearMachineState(dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
-            if (sl.addFreshEntity(new WarfareNuke(sl, pos, sp)) && !player.isCreative()) {
+            PrimedTnt nuke = new PrimedTnt(sl, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, sp);
+            nuke.setFuse(100);
+            nuke.addTag(NUKE_TAG);
+            if (sl.addFreshEntity(nuke) && !player.isCreative()) {
                 held.shrink(1);
             }
             return InteractionResult.SUCCESS;
@@ -366,33 +370,7 @@ public final class Warfare {
     }
 
     public static boolean isNuke(Entity entity) {
-        return entity instanceof WarfareNuke;
-    }
-
-    private static final class WarfareNuke extends PrimedTnt {
-        WarfareNuke(ServerLevel level, BlockPos pos, ServerPlayer owner) {
-            super(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, owner);
-            setFuse(100);
-        }
-
-        @Override
-        public void tick() {
-            if (getFuse() > 1) {
-                super.tick();
-                return;
-            }
-            setFuse(2);
-            super.tick();
-            discard();
-            if (level() instanceof ServerLevel level) {
-                level.explode(this, getX(), getY(), getZ(), 100.0f, true, Level.ExplosionInteraction.TNT);
-            }
-        }
-
-        @Override
-        public boolean shouldBeSaved() {
-            return false;
-        }
+        return entity instanceof PrimedTnt && entity.entityTags().contains(NUKE_TAG);
     }
 
     private static void detonate(ServerLevel level, Vec3 pos, Grenade spec) {
