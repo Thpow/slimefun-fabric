@@ -442,7 +442,10 @@ public final class CargoNet {
                     Electric.writeSlot(outList, srcSlot, moving);
                     machineState.put("out", outList);
                 } else {
-                    int limit = sourceKind == null ? 6 : MachineMenu.outputSlotsFor(attachedMachineId);
+                    int limit = MachineMenu.outputSlotsFor(attachedMachineId);
+                    if (sourceKind == null) {
+                        limit = Math.max(6, limit);
+                    }
                     back = Electric.insertIntoMachineList(machineState, "out", moving, limit);
                 }
                 storage.touchMachines();
