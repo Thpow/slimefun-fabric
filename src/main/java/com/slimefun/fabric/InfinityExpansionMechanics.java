@@ -23,6 +23,7 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
     public void onInitialize() {
         register();
         registerPoweredBedrock();
+        new InfinityGearMechanics().onInitialize();
     }
 
     /** Upstream PoweredBedrock: block becomes bedrock while charge >= 10000 per slimefun
