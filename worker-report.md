@@ -173,3 +173,15 @@ SlimefunItemSetup registrations (`setCapacity`/`setEnergyConsumption`/
 registration site only — ingredient references excluded). All 52 comparable entries
 match upstream exactly; the 3 auto-crafters differ only by explicitly carrying
 speed 1 where upstream relies on the default of 1. No deviations.
+
+
+## Final verification pass (no fix needed)
+
+- **Ancient altar ritual timing**: upstream `AncientAltarTask` runs one stage per
+  step-delay (default 8 server ticks), consumes one pedestal every 4 stages
+  (stages 4..32), finishes at stage 36, aborts if any locked pedestal item moved.
+  Fabric implements the identical stage/cadence/abortion structure. Verified.
+- **Auto crafters**: upstream `AbstractAutoCrafter.tick` crafts instantly once per
+  slimefun tick (no progress timer) when a valid enabled recipe is selected, a
+  chest is below, and energy suffices — consuming energy per craft. Fabric's
+  `AutoCrafters.tick` matches exactly. Verified.
