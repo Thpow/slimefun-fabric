@@ -8872,6 +8872,7 @@ public final class SlimefunGameTest {
         dispenser.setItem(1, new ItemStack(Items.EGG));
         dispenser.setItem(2, new ItemStack(Items.SUGAR));
         dispenser.setItem(3, new ItemStack(Items.MILK_BUCKET));
+        dispenser.getItem(3).setCount(2);
         dispenser.setItem(4, SlimefunItems.stack("WHEAT_FLOUR"));
 
         BlockPos absTrapdoor = helper.absolutePos(new BlockPos(1, 3, 1));
@@ -8892,8 +8893,112 @@ public final class SlimefunGameTest {
         helper.assertTrue(
                 dispenser.getItem(3).is(Items.BUCKET),
                 "the milk bucket should become an empty bucket, got " + dispenser.getItem(3));
+        helper.assertTrue(dispenser.getItem(3).getCount() == 1, "stacked milk should still leave just one bucket");
         helper.assertTrue(dispenser.getItem(0).isEmpty(), "the grape should be consumed");
         helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void exoticKitchenCooksDrinksWhenSneakingWithMainHand(GameTestHelper helper) {
+        BlockPos trigger = buildExoticKitchenFacingNorth(helper);
+        var dispenser = helper.getBlockEntity(trigger.below(), DispenserBlockEntity.class);
+        var furnace = helper.getBlockEntity(trigger.below().north(),
+                net.minecraft.world.level.block.entity.FurnaceBlockEntity.class);
+        dispenser.setItem(0, SlimefunItems.stack("CHOCOLATE_BAR"));
+        dispenser.setItem(1, SlimefunItems.stack("HEAVY_CREAM"));
+
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setShiftKeyDown(true);
+        useExoticKitchen(helper, player, trigger, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(furnace.getItem(2).isEmpty() && !dispenser.getItem(0).isEmpty(),
+                "Kitchen research should be required even when sneaking");
+        Researches.unlockAll(player);
+        useExoticKitchen(helper, player, trigger, net.minecraft.world.InteractionHand.OFF_HAND);
+        helper.assertTrue(furnace.getItem(2).isEmpty() && !dispenser.getItem(0).isEmpty(),
+                "off-hand activation should not cook the drink");
+        useExoticKitchen(helper, player, trigger, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue("HOT_CHOCOLATE".equals(SlimefunItems.idOf(furnace.getItem(2))),
+                "sneaking main-hand activation should cook hot chocolate into the furnace");
+        helper.assertTrue(dispenser.getItem(0).isEmpty() && dispenser.getItem(1).isEmpty(),
+                "both drink ingredients should be consumed");
+        for (String id : List.of("SWEETENED_TEA", "HOT_CHOCOLATE", "PINACOLADA")) {
+            List<String> types = SlimefunRecipes.allGrid().stream()
+                    .filter(recipe -> id.equals(recipe.out().sfId()))
+                    .map(SlimefunRecipes.GridRecipe::type).toList();
+            helper.assertTrue(types.equals(List.of("KITCHEN")), id + " should be a Kitchen-only recipe");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void exoticKitchenMatchesItemTypeMetadataAndOutputAmount(GameTestHelper helper) {
+        BlockPos trigger = buildExoticKitchenFacingNorth(helper);
+        var dispenser = helper.getBlockEntity(trigger.below(), DispenserBlockEntity.class);
+        var furnace = helper.getBlockEntity(trigger.below().north(),
+                net.minecraft.world.level.block.entity.FurnaceBlockEntity.class);
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+
+        ItemStack namedPorkchop = new ItemStack(Items.COOKED_PORKCHOP);
+        namedPorkchop.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("Named porkchop"));
+        dispenser.setItem(0, namedPorkchop);
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).isEmpty() && !dispenser.getItem(0).isEmpty(),
+                "custom metadata should not match a plain vanilla ingredient");
+
+        dispenser.setItem(0, new ItemStack(Items.COOKED_PORKCHOP, 2));
+        ItemStack bacon = SlimefunItems.stack("BACON");
+        furnace.setItem(2, bacon.copy());
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).getCount() == 1 && dispenser.getItem(0).getCount() == 2,
+                "one bacon should not accept a batch of three");
+
+        ItemStack wrongBase = new ItemStack(Items.STICK, 3);
+        wrongBase.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                bacon.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA));
+        furnace.setItem(2, wrongBase);
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).is(Items.STICK) && furnace.getItem(2).getCount() == 3
+                        && dispenser.getItem(0).getCount() == 2,
+                "an output with the same Slimefun ID but a different base item should not merge");
+
+        ItemStack renamedBacon = bacon.copyWithCount(3);
+        renamedBacon.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("Breakfast"));
+        furnace.setItem(2, renamedBacon);
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).getCount() == 6
+                        && furnace.getItem(2).getHoverName().getString().equals("Breakfast")
+                        && dispenser.getItem(0).getCount() == 1,
+                "three matching bacon should merge with the new batch without losing existing metadata");
+        helper.succeed();
+    }
+
+    private static BlockPos buildExoticKitchenFacingNorth(GameTestHelper helper) {
+        BlockPos trigger = new BlockPos(1, 3, 1);
+        helper.setBlock(trigger.above().north(), Blocks.BRICK_STAIRS);
+        helper.setBlock(trigger.above(), Blocks.BRICK_STAIRS);
+        helper.setBlock(trigger.above().south(), Blocks.BRICKS);
+        helper.setBlock(trigger.north(), Blocks.STONE_PRESSURE_PLATE);
+        helper.setBlock(trigger, Blocks.IRON_TRAPDOOR);
+        helper.setBlock(trigger.south(), Blocks.BOOKSHELF);
+        helper.setBlock(trigger.below().north(), Blocks.FURNACE);
+        helper.setBlock(trigger.below(), Blocks.DISPENSER);
+        helper.setBlock(trigger.below().south(), Blocks.CRAFTING_TABLE);
+        return trigger;
+    }
+
+    private static void useExoticKitchen(GameTestHelper helper, Player player,
+            BlockPos trigger, net.minecraft.world.InteractionHand hand) {
+        BlockPos pos = helper.absolutePos(trigger);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, helper.getLevel(), hand, hit);
     }
 
     /**
