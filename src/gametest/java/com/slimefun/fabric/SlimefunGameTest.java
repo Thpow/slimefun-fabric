@@ -8125,7 +8125,7 @@ public final class SlimefunGameTest {
      *  charge must be cleared too — otherwise a machine placed later at the same spot
      *  inherits stale charge and displays over capacity (vaporizer read 456/256). */
     @GameTest(maxTicks = 120)
-    public void phantomReconciliationClearsCharge(GameTestHelper helper) {
+    public void zzPhantomReconciliationClearsCharge(GameTestHelper helper) {
         var level = helper.getLevel();
         var server = level.getServer();
         var st = SlimefunStorage.get(server);
