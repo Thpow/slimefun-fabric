@@ -2,17 +2,17 @@ package com.slimefun.fabric;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.slimefun.fabric.item.Backpacks;
 import com.slimefun.fabric.item.Gadgets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -22,17 +22,18 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AreaEffectCloud;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -41,10 +42,11 @@ import net.minecraft.world.phys.Vec3;
  * SlimefunWarfare mechanics, data-driven by item fields:
  *   "gun":     {"damage": H, "range": R, "min_range": M,
  *               "cooldown_ticks": T, "ammo_free": true|false}
- *              Right-click fires an instant hitscan shot. Damage is in
- *              half-hearts. Consumes ONE item carrying a "bullet" field
- *              unless ammo_free.
- *   "bullet":  {"multiplier": M, "fire_seconds": S}
+ *              Right-click launches a llama-spit projectile (a shulker
+ *              bullet for energy guns). Damage is in half-hearts and only
+ *              applies between M and R blocks from the shooter. Consumes ONE
+ *              item carrying a "bullet" field unless ammo_free.
+ *   "bullet":  {"multiplier": M, "fire": true|false}
  *              Ammo consumed by guns; multiplies base damage and may ignite.
  *   "grenade": {"explosion_power": P, "fire": true|false,
  *               "cloud_duration": T, "cloud_radius": R,
@@ -65,11 +67,14 @@ public final class Warfare {
             int cloudDuration, float cloudRadius,
             List<Cloud> clouds) {}
 
-    private record Bullet(float multiplier, float fireSeconds) {}
+    private record Bullet(float multiplier, boolean fire) {}
 
     private record Thrown(Snowball entity, Grenade spec, ServerLevel level) {}
 
     private record PendingNuke(ServerLevel level, Vec3 pos, long explodeAt) {}
+
+    private static final double BULLET_SPEED = 20;
+    private static final double ENERGY_SPEED = 10;
 
     private static final Map<String, Gun> GUNS = new HashMap<>();
     private static final Map<String, Bullet> BULLETS = new HashMap<>();
@@ -107,7 +112,7 @@ public final class Warfare {
                 JsonObject b = d.getAsJsonObject("bullet");
                 BULLETS.put(id, new Bullet(
                         b.has("multiplier") ? b.get("multiplier").getAsFloat() : 1.0f,
-                        b.has("fire_seconds") ? b.get("fire_seconds").getAsFloat() : 0.0f));
+                        b.has("fire") && b.get("fire").getAsBoolean()));
             }
             if (d.has("grenade")) {
                 JsonObject g = d.getAsJsonObject("grenade");
@@ -209,93 +214,87 @@ public final class Warfare {
         String key = player.getUUID() + "|" + gunId;
         Long last = COOLDOWNS.get(key);
         if (last != null && now - last < gun.cooldownTicks()) {
+            player.sendSystemMessage(Component.literal("The gun is still reloading!")
+                    .withStyle(ChatFormatting.RED));
             return;
         }
         // Upstream guns prefer offhand ammo; the Energy Rifle uses stored charge.
-        Bullet bullet = null;
-        int ammoSlot = -1;
+        boolean fire;
+        float multiplier = 1.0f;
         if (gun.energyCost() > 0) {
             if (Gadgets.charge(held) < gun.energyCost()) {
                 noAmmo(player, level);
                 return;
             }
             Gadgets.setCharge(held, Gadgets.charge(held) - gun.energyCost(), gun.maxCharge());
-            if (gun.energyFire()) {
-                bullet = new Bullet(1.0f, 5.0f);
-            }
-        } else if (!gun.ammoFree()) {
-            Bullet offhand = BULLETS.get(SlimefunItems.idOf(player.getOffhandItem()));
-            if (offhand != null) {
-                bullet = offhand;
-                ammoSlot = 40;
-            }
-            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                if (bullet != null || i == 40) {
-                    continue;
-                }
-                ItemStack s = player.getInventory().getItem(i);
-                if (s.isEmpty() || s == held) {
-                    continue;
-                }
-                Bullet b = BULLETS.get(SlimefunItems.idOf(s));
-                if (b != null) {
-                    bullet = b;
-                    ammoSlot = i;
-                    break;
-                }
-            }
+            fire = gun.energyFire();
+        } else if (gun.ammoFree()) {
+            fire = false;
+        } else {
+            Bullet bullet = takeBullet(player);
             if (bullet == null) {
                 noAmmo(player, level);
                 return;
             }
+            fire = bullet.fire();
+            multiplier = bullet.multiplier();
         }
         COOLDOWNS.put(key, now);
-        if (ammoSlot >= 0) {
-            player.getInventory().getItem(ammoSlot).shrink(1);
-        }
-        float damage = gun.damage() * (bullet != null ? bullet.multiplier() : 1.0f);
-        Vec3 eye = player.getEyePosition();
-        Vec3 look = player.getViewVector(1.0f);
-        Vec3 end = eye.add(look.scale(gun.range()));
-        // Clip against blocks first so the beam stops at walls.
-        BlockHitResult blockHit = level.clip(new ClipContext(eye, end,
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-        double maxDist = blockHit.getType() == HitResult.Type.MISS
-                ? gun.range() : eye.distanceTo(blockHit.getLocation());
-        Vec3 capped = eye.add(look.scale(maxDist));
-        // Entity scan inside the swept box; ignore entities inside min_range.
-        AABB swept = player.getBoundingBox()
-                .expandTowards(look.scale(maxDist)).inflate(1.0);
-        LivingEntity target = null;
-        double hitDist = maxDist;
-        Vec3 hitPos = capped;
-        for (var e : level.getEntities(player, swept,
-                en -> en instanceof LivingEntity le && le.isAlive() && en != player)) {
-            Optional<Vec3> clip = e.getBoundingBox().inflate(0.3).clip(eye, capped);
-            if (clip.isEmpty()) {
-                continue;
-            }
-            double d = eye.distanceTo(clip.get());
-            if (d < hitDist && d >= gun.minRange()) {
-                hitDist = d;
-                target = (LivingEntity) e;
-                hitPos = clip.get();
-            }
-        }
-        // Trace particles along the ray so the shot is visible.
-        for (double t = 1.5; t < hitDist; t += 1.5) {
-            Vec3 p = eye.add(look.scale(t));
-            level.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-        }
-        level.sendParticles(ParticleTypes.SMOKE, hitPos.x, hitPos.y, hitPos.z,
-                3, 0.05, 0.05, 0.05, 0.01);
+        // Upstream truncates the multiplied damage to an int.
+        Shot shot = new Shot(player.getEyePosition(), gun.minRange(), gun.range(),
+                (int) (gun.damage() * multiplier), fire);
+        Projectile proj = gun.energyCost() > 0
+                ? new EnergyBolt(level, shot) : new GunBullet(level, shot);
+        proj.setOwner(player);
+        proj.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
+        proj.setDeltaMovement(player.getViewVector(1.0f)
+                .scale(gun.energyCost() > 0 ? ENERGY_SPEED : BULLET_SPEED));
+        level.addFreshEntity(proj);
         level.playSound(null, player.blockPosition(), SoundEvents.CROSSBOW_SHOOT,
                 SoundSource.PLAYERS, 1.0f, 1.0f);
-        if (target != null) {
-            target.hurtServer(level, level.damageSources().playerAttack(player), damage);
-            if (bullet != null && bullet.fireSeconds() > 0) {
-                target.igniteForSeconds(bullet.fireSeconds());
-            }
+    }
+
+    /** Consumes one bullet: offhand first, then the inventory, looking inside backpacks. */
+    private static Bullet takeBullet(ServerPlayer player) {
+        Bullet bullet = takeBullet(player, player.getOffhandItem());
+        for (int i = 0; bullet == null && i < player.getInventory().getContainerSize(); i++) {
+            bullet = takeBullet(player, player.getInventory().getItem(i));
+        }
+        return bullet;
+    }
+
+    private static Bullet takeBullet(ServerPlayer player, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        String id = SlimefunItems.idOf(stack);
+        Bullet bullet = BULLETS.get(id);
+        if (bullet != null) {
+            stack.shrink(1);
+            return bullet;
+        }
+        if (Backpacks.sizeOf(id) == null) {
+            return null;
+        }
+        SimpleContainer contents = Backpacks.storage(player, stack);
+        for (int i = 0; bullet == null && i < contents.getContainerSize(); i++) {
+            bullet = takeBullet(player, contents.getItem(i));
+        }
+        if (bullet != null) {
+            Backpacks.saveBackpack(player, stack, contents);
+        }
+        return bullet;
+    }
+
+    /** Upstream PyroListener: dropped Pyro Powder set alight by a block explodes. */
+    public static void onCombustByBlock(Entity entity) {
+        if (entity instanceof ItemEntity item && !item.isRemoved()
+                && entity.level() instanceof ServerLevel level
+                && "PYRO_POWDER".equals(SlimefunItems.idOf(item.getItem()))
+                && !SlimefunItems.disabledFor(level.getServer(), "PYRO_POWDER")) {
+            item.discard();
+            level.explode(null, item.getX(), item.getY(), item.getZ(), 3.0f,
+                    Level.ExplosionInteraction.BLOCK);
         }
     }
 

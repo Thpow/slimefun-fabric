@@ -13422,6 +13422,318 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Arsenic/Monazite follow upstream dimension/biome rules; meteors are not GEO. */
+    @GameTest(maxTicks = 40)
+    public void warfareGeoRules(GameTestHelper helper) {
+        var table = com.slimefun.fabric.gps.GeoResources.all();
+        var arsenic = table.get("arsenic");
+        var monazite = table.get("monazite");
+        helper.assertTrue(arsenic != null && arsenic.geoMiner() && monazite != null && monazite.geoMiner(),
+                "Arsenic and Monazite should be geo-miner resources");
+        helper.assertTrue(table.values().stream().filter(r -> r.itemId().equals("ARSENIC")
+                        || r.itemId().equals("MONAZITE")).count() == 2,
+                "no duplicate wildcard entries");
+        helper.assertTrue(table.values().stream().noneMatch(r -> r.itemId().equals("OSMIUM_METEOR")
+                        || r.itemId().equals("SEGGANESSON_METEOR")),
+                "meteors are not GEO resources");
+        var overworld = net.minecraft.world.level.Level.OVERWORLD;
+        var end = net.minecraft.world.level.Level.END;
+        helper.assertTrue(geoSupply(arsenic, overworld, "minecraft:plains") == 1, "arsenic default 1");
+        helper.assertTrue(geoSupply(arsenic, end, "minecraft:the_end") == 5, "arsenic End 5");
+        helper.assertTrue(geoSupply(monazite, overworld, "minecraft:plains") == 0,
+                "no monazite outside basalt deltas");
+        boolean infinity = Addons.isEnabled("infinityexpansion");
+        try {
+            Addons.setEnabled("infinityexpansion", true);
+            helper.assertTrue(geoSupply(monazite, overworld, "minecraft:basalt_deltas") == 1,
+                    "monazite 1 with InfinityExpansion");
+            Addons.setEnabled("infinityexpansion", false);
+            helper.assertTrue(geoSupply(monazite, overworld, "minecraft:basalt_deltas") == 4,
+                    "monazite 4 without InfinityExpansion");
+        } finally {
+            Addons.setEnabled("infinityexpansion", infinity);
+        }
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        SlimefunStorage.get(level.getServer()).setGeoSupply(level.dimension().identifier().toString(),
+                pos.getX() >> 4, pos.getZ() >> 4, "monazite", 0);
+        helper.assertTrue(com.slimefun.fabric.gps.GeoResources.supply(level, pos, "monazite") == 0,
+                "a saved depleted monazite supply stays depleted");
+        helper.succeed();
+    }
+
+    private static int geoSupply(com.slimefun.fabric.gps.GeoResources.Resource resource,
+            net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,
+            String biome) {
+        return com.slimefun.fabric.gps.GeoResources.defaultSupply(resource, dimension, biome);
+    }
+
+    private net.minecraft.server.level.ServerPlayer shooter(GameTestHelper helper, String gun) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var pos = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5));
+        player.snapTo(pos.x, pos.y, pos.z, 0, 0);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, SlimefunItems.stack(gun));
+        return player;
+    }
+
+    /** ServerPlayer.lookAt needs a connection, which mock players lack. */
+    private static void aim(net.minecraft.server.level.ServerPlayer player,
+            net.minecraft.world.phys.Vec3 at) {
+        var to = at.subtract(player.getEyePosition());
+        float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
+        player.snapTo(player.getX(), player.getY(), player.getZ(), yaw, pitch);
+        player.setYHeadRot(yaw);
+    }
+
+    /** Aims at the target and right-clicks through the real item-use path. */
+    private static void shoot(GameTestHelper helper, net.minecraft.server.level.ServerPlayer player,
+            net.minecraft.world.entity.LivingEntity target) {
+        aim(player, target.position().add(0, player.getEyeHeight() - 0.1, 0));
+        player.gameMode.useItem(player, helper.getLevel(), player.getMainHandItem(),
+                net.minecraft.world.InteractionHand.MAIN_HAND);
+    }
+
+    private static net.minecraft.world.entity.LivingEntity gunTarget(GameTestHelper helper, int z) {
+        for (int i = 1; i <= z; i++) {
+            helper.setBlock(new BlockPos(1, 2, i), Blocks.AIR);
+            helper.setBlock(new BlockPos(1, 3, i), Blocks.AIR);
+        }
+        var target = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.IRON_GOLEM,
+                new BlockPos(1, 2, z));
+        target.setNoGravity(true);
+        return target;
+    }
+
+    /** Pistol: a projectile in flight, offhand ammo first, truncated multiplied damage. */
+    @GameTest(maxTicks = 40)
+    public void warfareGunFiresProjectile(GameTestHelper helper) {
+        var player = shooter(helper, "GUN_PISTOL");
+        player.getInventory().setItem(10, SlimefunItems.stack("LEAD_BULLET"));
+        player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+                SlimefunItems.stack("IRON_BULLET"));
+        var target = gunTarget(helper, 6);
+        float health = target.getHealth();
+        shoot(helper, player, target);
+        helper.assertTrue(target.getHealth() == health, "gun must not be hitscan");
+        helper.assertTrue(player.getOffhandItem().isEmpty()
+                && !player.getInventory().getItem(10).isEmpty(), "offhand bullet consumed first");
+        helper.succeedWhen(() -> helper.assertTrue(target.getHealth() == health - 4,
+                "iron bullet should deal int(6 * 0.75), health " + target.getHealth()));
+    }
+
+    /** DU bullet drawn from a backpack sets the target on fire. */
+    @GameTest(maxTicks = 40)
+    public void warfareGunUsesBackpackFireBullet(GameTestHelper helper) {
+        var player = shooter(helper, "GUN_PISTOL");
+        ItemStack backpack = SlimefunItems.stack("SMALL_BACKPACK");
+        var contents = com.slimefun.fabric.item.Backpacks.storage(player, backpack);
+        contents.setItem(0, SlimefunItems.stack("DU_BULLET"));
+        com.slimefun.fabric.item.Backpacks.saveBackpack(player, backpack, contents);
+        player.getInventory().setItem(10, backpack);
+        var target = gunTarget(helper, 6);
+        float health = target.getHealth();
+        shoot(helper, player, target);
+        helper.assertTrue(com.slimefun.fabric.item.Backpacks.storage(player, backpack)
+                .getItem(0).isEmpty(), "backpack bullet consumed");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(target.getHealth() <= health - 9, "DU bullet should deal 9");
+            helper.assertTrue(target.getRemainingFireTicks() > 0, "DU bullet should ignite");
+        });
+    }
+
+    /** A rifle cannot damage a target inside its minimum range. */
+    @GameTest(maxTicks = 40)
+    public void warfareGunMinimumRange(GameTestHelper helper) {
+        var player = shooter(helper, "GUN_RIFLE");
+        player.getInventory().setItem(10, SlimefunItems.stack("IRON_BULLET"));
+        var target = gunTarget(helper, 4);
+        float health = target.getHealth();
+        shoot(helper, player, target);
+        helper.assertTrue(player.getInventory().getItem(10).isEmpty(), "shot should be fired");
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(target.getHealth() == health, "target inside min range is unharmed");
+            helper.succeed();
+        });
+    }
+
+    /** Energy Rifle: shulker bullet, charge cost, fire and no levitation. */
+    @GameTest(maxTicks = 40)
+    public void warfareEnergyRifleBolt(GameTestHelper helper) {
+        var player = shooter(helper, "GUN_ENERGY_RIFLE");
+        com.slimefun.fabric.item.Gadgets.setCharge(player.getMainHandItem(), 100, 2500);
+        var target = gunTarget(helper, 6);
+        float health = target.getHealth();
+        shoot(helper, player, target);
+        helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(player.getMainHandItem()) == 95,
+                "shot should cost 5 J");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(target.getHealth() <= health - 20, "energy bolt should deal 20");
+            helper.assertTrue(target.getRemainingFireTicks() > 0, "energy bolt should ignite");
+            helper.assertTrue(!target.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION),
+                    "energy bolt must not levitate");
+        });
+    }
+
+    /** Reinforced Concrete usually survives explosions that destroy plain concrete. */
+    @GameTest(maxTicks = 40)
+    public void warfareConcreteResistsExplosions(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos center = helper.absolutePos(new BlockPos(2, 3, 2));
+        int reinforced = 0;
+        int plain = 0;
+        var concrete = ((net.minecraft.world.item.BlockItem)
+                SlimefunItems.stack("REINFORCED_CONCRETE").getItem()).getBlock();
+        for (int round = 0; round < 10; round++) {
+            for (var side : net.minecraft.core.Direction.values()) {
+                BlockPos pos = center.relative(side);
+                level.setBlockAndUpdate(pos, concrete.defaultBlockState());
+                if (side.getAxis() != net.minecraft.core.Direction.Axis.X) {
+                    storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "REINFORCED_CONCRETE");
+                }
+            }
+            level.explode(null, center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 2.0f,
+                    net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+            for (var side : net.minecraft.core.Direction.values()) {
+                if (!level.getBlockState(center.relative(side)).isAir()) continue;
+                if (side.getAxis() == net.minecraft.core.Direction.Axis.X) plain++;
+                else reinforced++;
+            }
+        }
+        for (var side : net.minecraft.core.Direction.values()) {
+            BlockPos pos = center.relative(side);
+            storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+        }
+        helper.assertTrue(plain == 20, "control concrete should always be destroyed, got " + plain);
+        helper.assertTrue(reinforced < 20, "reinforced concrete should mostly survive, lost " + reinforced);
+        helper.succeed();
+    }
+
+    /** Builds a sealed obsidian cell with a glass pane wall that only an explosion breaks. */
+    private static void pyroCell(GameTestHelper helper, BlockPos cell) {
+        for (var side : net.minecraft.core.Direction.values()) {
+            helper.setBlock(cell.relative(side), Blocks.OBSIDIAN);
+        }
+        helper.setBlock(cell.east(), Blocks.GLASS);
+        helper.setBlock(cell.east(2), Blocks.OBSIDIAN);
+    }
+
+    private static net.minecraft.world.entity.item.ItemEntity dropInCell(GameTestHelper helper,
+            BlockPos cell, ItemStack stack) {
+        var pos = helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(cell));
+        var item = new net.minecraft.world.entity.item.ItemEntity(
+                helper.getLevel(), pos.x, pos.y + 0.1, pos.z, stack, 0, 0, 0);
+        helper.getLevel().addFreshEntity(item);
+        return item;
+    }
+
+    @GameTest(maxTicks = 100)
+    public void warfarePyroPowderExplodesInFire(GameTestHelper helper) {
+        BlockPos cell = new BlockPos(2, 3, 2);
+        pyroCell(helper, cell);
+        helper.setBlock(cell.below(), Blocks.NETHERRACK);
+        helper.setBlock(cell, Blocks.FIRE);
+        var item = dropInCell(helper, cell, SlimefunItems.stack("PYRO_POWDER"));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(item.isRemoved(), "pyro powder should be consumed");
+            helper.assertTrue(!helper.getBlockState(cell.east()).is(Blocks.GLASS),
+                    "pyro powder should explode");
+        });
+    }
+
+    @GameTest(maxTicks = 40)
+    public void warfareDisabledPyroPowderDoesNotExplode(GameTestHelper helper) {
+        BlockPos cell = new BlockPos(2, 3, 2);
+        pyroCell(helper, cell);
+        var item = dropInCell(helper, cell, SlimefunItems.stack("PYRO_POWDER"));
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        try {
+            storage.setBanned("PYRO_POWDER", true);
+            com.slimefun.fabric.Warfare.onCombustByBlock(item);
+        } finally {
+            storage.setBanned("PYRO_POWDER", false);
+        }
+        helper.assertTrue(!item.isRemoved(), "banned pyro powder should not explode");
+        item.discard();
+        helper.succeed();
+    }
+
+    /** Lava soaks up the blast, so a fire-immune bystander is the witness. */
+    @GameTest(maxTicks = 100)
+    public void warfarePyroPowderExplodesInLava(GameTestHelper helper) {
+        BlockPos cell = new BlockPos(2, 3, 2);
+        pyroCell(helper, cell);
+        helper.setBlock(cell, Blocks.LAVA);
+        var witness = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.MAGMA_CUBE, cell);
+        witness.setSize(1, true);
+        var item = dropInCell(helper, cell, SlimefunItems.stack("PYRO_POWDER"));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(item.isRemoved(), "pyro powder should be consumed");
+            helper.assertTrue(!witness.isAlive(), "pyro powder should explode");
+        });
+    }
+
+    /** A Power Suit Helmet hides the wearer's stare, but not from an Enderman they angered. */
+    @GameTest(maxTicks = 40)
+    public void warfarePowerHelmetHidesStareFromEnderman(GameTestHelper helper)
+            throws ReflectiveOperationException {
+        var player = shooter(helper, "IRON_BULLET");
+        for (int z = 2; z <= 4; z++) {
+            helper.setBlock(new BlockPos(1, 3, z), Blocks.AIR);
+            helper.setBlock(new BlockPos(1, 4, z), Blocks.AIR);
+        }
+        var enderman = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ENDERMAN,
+                new BlockPos(1, 2, 5));
+        aim(player, enderman.getEyePosition());
+        var stared = net.minecraft.world.entity.monster.Enderman.class.getDeclaredMethod(
+                "isBeingStaredBy", Player.class);
+        stared.setAccessible(true);
+        helper.assertTrue((boolean) stared.invoke(enderman, player), "a bare head should be noticed");
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                SlimefunItems.stack("POWER_SUIT_HELMET"));
+        helper.assertTrue(!(boolean) stared.invoke(enderman, player), "helmet should hide the stare");
+        enderman.setPersistentAngerTarget(net.minecraft.world.entity.EntityReference.of(player));
+        helper.assertTrue((boolean) stared.invoke(enderman, player),
+                "an angered Enderman behaves normally");
+        helper.succeed();
+    }
+
+    /** Power Suit pieces are Armor Forge recipes, crafted through the real multiblock. */
+    @GameTest(maxTicks = 40)
+    public void warfarePowerSuitUsesArmorForge(GameTestHelper helper) {
+        BlockPos anvil = new BlockPos(1, 2, 1);
+        helper.setBlock(anvil.below(), Blocks.DISPENSER);
+        helper.setBlock(anvil, Blocks.ANVIL);
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(anvil.below(), DispenserBlockEntity.class);
+        String[] boots = {null, null, null, "OSMIUM_SUPERALLOY", "RUBBER_BOOTS", "OSMIUM_SUPERALLOY",
+                "OSMIUM_SUPERALLOY", "POWER_SUIT_GENERATOR", "OSMIUM_SUPERALLOY"};
+        for (int i = 0; i < boots.length; i++) {
+            if (boots[i] != null) dispenser.setItem(i, SlimefunItems.stack(boots[i]));
+        }
+        var forge = Machines.get("ArmorForge");
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(forge, player, helper.getLevel(), helper.absolutePos(anvil));
+        helper.succeedWhen(() -> {
+            boolean crafted = false;
+            for (int i = 0; i < dispenser.getContainerSize(); i++) {
+                crafted |= "POWER_SUIT_BOOTS".equals(SlimefunItems.idOf(dispenser.getItem(i)));
+            }
+            helper.assertTrue(crafted, "Armor Forge should craft the Power Suit Boots");
+            helper.assertTrue(SlimefunRecipes.gridRecipes("ENHANCED_CRAFTING_TABLE").stream()
+                            .noneMatch(r -> r.out().sfId() != null
+                                    && r.out().sfId().startsWith("POWER_SUIT_")
+                                    && !r.out().sfId().equals("POWER_SUIT_GENERATOR")),
+                    "suit pieces are no longer Enhanced Crafting Table recipes");
+        });
+    }
+
     // ---------------- GeneticChickengineering ----------------
 
     /** Registers a GCE machine in block storage with a regulator+capacitor
