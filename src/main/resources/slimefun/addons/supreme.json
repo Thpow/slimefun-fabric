@@ -1,7 +1,7 @@
 {
  "id": "supreme",
  "name": "Supreme",
- "description": "Supreme: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Thornium armor tiers grant their configured slot effects, scaling from amplifier I through III; basic Adamantium, Aurum and Titanium armor has no potion effects. Any unlocked Supreme armor piece protects against bee stings and flying-into-wall damage. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Guide workbench recipes remain available. Quarries use per-block timers and the container directly below. Tech generators accept one upgrade stack; mob-tech tiers use lore. Collectors target exact vanilla species. Uses default settings and core electric menus, without Bukkit sounds or custom status panels. VirtualGarden upstream-verified (43 recipes, 15s base). VirtualAquarium upstream-verified weighted-random outputs (rod/trident/hoe); deviation: input tool is consumed per craft instead of taking +2 durability damage. MagicAltar (19 recipes) and Foundry (7 recipes) upstream-extracted. TechGenerator: card items are consumed per craft (upstream MachineRecipe semantics); mob proximity in lore is flavor only (no entity logic upstream). TechMutation card-tier mutation chains (chance 20/25%) omitted: engine lacks probabilistic outputs. MobTech chain complete: 162 mob tech card items (bee/golem/zombie x simple/mutation/robotic x tiers I-IX), MobTech Collector machines harvest nearby mobs into tier-0 cards (mob consumed at completion, tier ranges 3/6/9), Tech Mutation chance recipes (simple+gene tier-1 at 20/25%, tier upgrades consume 2x previous tier, machine tier luck multiplier x1/x2/x4), Tech Robotic tier upgrades + 9 tier-1 crafting recipes. Deviation: robotic card production-boost effects on mob drops not ported (cards are progression items only).",
+ "description": "Supreme: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Thornium armor tiers grant their configured slot effects, scaling from amplifier I through III; basic Adamantium, Aurum and Titanium armor has no potion effects. Any unlocked Supreme armor piece protects against bee stings and flying-into-wall damage. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Guide workbench recipes remain available. Quarries use per-block timers and the container directly below. Tech generators accept one upgrade stack; mob-tech tiers use lore. Collectors target exact vanilla species. All 15 power generators are fuel-free: mob tiers use nearby cows (including mooshrooms), sheep or pigs; the other tiers use upstream environmental conditions. Mob scans use synchronous range checks without retaining Bukkit's cached animal selection. Uses default settings and core electric menus, without Bukkit sounds or custom status panels. VirtualGarden upstream-verified (43 recipes, 15s base). VirtualAquarium upstream-verified weighted-random outputs (rod/trident/hoe); deviation: input tool is consumed per craft instead of taking +2 durability damage. MagicAltar (19 recipes) and Foundry (7 recipes) upstream-extracted. TechGenerator: card items are consumed per craft (upstream MachineRecipe semantics); mob proximity in lore is flavor only (no entity logic upstream). TechMutation card-tier mutation chains (chance 20/25%) omitted: engine lacks probabilistic outputs. MobTech chain complete: 162 mob tech card items (bee/golem/zombie x simple/mutation/robotic x tiers I-IX), MobTech Collector machines harvest nearby mobs into tier-0 cards (mob consumed at completion, tier ranges 3/6/9), Tech Mutation chance recipes (simple+gene tier-1 at 20/25%, tier upgrades consume 2x previous tier, machine tier luck multiplier x1/x2/x4), Tech Robotic tier upgrades + 9 tier-1 crafting recipes. Deviation: robotic card production-boost effects on mob drops not ported (cards are progression items only).",
  "items": {
   "SUPREME_ADAMANTIUM_HELMET": {
    "base": "DIAMOND_HELMET",
@@ -28833,77 +28833,80 @@
    "SUPREME_GENERATOR_MOB_BASIC": {
     "production": 50,
     "capacity": 1000,
-    "kind": "BioGenerator"
+    "kind": "supreme_mob",
+    "mobRange": 3
    },
    "SUPREME_GENERATOR_MOB_MEDIUM": {
     "production": 200,
     "capacity": 4000,
-    "kind": "BioGenerator"
+    "kind": "supreme_mob",
+    "mobRange": 6
    },
    "SUPREME_GENERATOR_MOB_ADVANCED": {
     "production": 800,
     "capacity": 16000,
-    "kind": "BioGenerator"
+    "kind": "supreme_mob",
+    "mobRange": 9
    },
    "SUPREME_BASIC_IGNIS_GENERATOR": {
     "production": 2500,
     "capacity": 5000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_fire"
    },
    "SUPREME_IGNIS_GENERATOR": {
     "production": 25000,
     "capacity": 50000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_fire"
    },
    "SUPREME_BASIC_VENTUS_GENERATOR": {
     "production": 2500,
     "capacity": 5000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_wind"
    },
    "SUPREME_VENTUS_GENERATOR": {
     "production": 25000,
     "capacity": 50000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_wind"
    },
    "SUPREME_BASIC_AQUA_GENERATOR": {
     "production": 2500,
     "capacity": 5000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_water"
    },
    "SUPREME_AQUA_GENERATOR": {
     "production": 25000,
     "capacity": 50000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_water"
    },
    "SUPREME_BASIC_LUX_GENERATOR": {
     "production": 2500,
     "capacity": 5000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_sky"
    },
    "SUPREME_LUX_GENERATOR": {
     "production": 25000,
     "capacity": 50000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_sky"
    },
    "SUPREME_BASIC_LUMIUM_GENERATOR": {
     "production": 5000,
     "capacity": 10000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_dark"
    },
    "SUPREME_LUMIUM_GENERATOR": {
     "production": 75000,
     "capacity": 500000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_dark"
    },
    "SUPREME_THORNIUM_GENERATOR": {
     "production": 1000000,
     "capacity": 6000000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_every"
    },
    "SUPREME_SUPREME_GENERATOR": {
     "production": 2000000,
     "capacity": 12000000,
-    "kind": "LavaGenerator"
+    "kind": "supreme_every"
    }
   },
   "capacitors": {
