@@ -1,13 +1,18 @@
 package com.slimefun.fabric;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -20,17 +25,21 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Port of upstream TickEvents trait handlers (103 methods). Deviations:
- * redstone fake-power traits (plate/linksRedstoneAlloy) are approximated with a
- * brief powered-state visual only; hyperbolic charge only accumulates inside a
- * world literally named "dimensionalhome" as upstream; daxi plates set the same
- * protection timestamp semantics TranscEndence consumes.
+ * Port of upstream TickEvents trait handlers.
  */
 public final class TinkerTraitTick {
+
+    private static final EquipmentSlot[] ARMOUR_SLOTS = {
+        EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+    };
+    private static final Map<ServerLevel, Map<PoweredTarget, Long>> POWERED = new WeakHashMap<>();
+
+    private record PoweredTarget(BlockPos pos, UUID wearer) {}
 
     private TinkerTraitTick() {}
 
@@ -447,9 +456,7 @@ public final class TinkerTraitTick {
     }
 
     static void linksRedstoneAlloy(TinkerTraits.Friend friend) {
-        // Upstream fake-powers the block below the player and its neighbours for
-        // 100 ticks. Redstone power simulation is not portable server-side without
-        // visible block changes; deviation documented in the pack description.
+        powerAround(friend.player, BlockPos.containing(friend.player.position().add(0, -1, 0)));
     }
 
     static void linksSingGold(TinkerTraits.Friend friend) {
@@ -627,7 +634,76 @@ public final class TinkerTraitTick {
     }
 
     static void plateRedstoneAlloy(TinkerTraits.Friend friend) {
-        // See linksRedstoneAlloy deviation note.
+        var random = ThreadLocalRandom.current();
+        var level = friend.player.level();
+        for (int attempt = 0; attempt < 49; attempt++) {
+            BlockPos target = friend.player.blockPosition().offset(
+                    random.nextInt(-5, 6), random.nextInt(-2, 3), random.nextInt(-5, 6));
+            if (level.isLoaded(target) && !level.getBlockState(target).isAir()) {
+                powerAround(friend.player, target);
+                return;
+            }
+        }
+    }
+
+    private static void powerAround(net.minecraft.server.level.ServerPlayer player, BlockPos target) {
+        ServerLevel level = (ServerLevel) player.level();
+        if (!level.isLoaded(target) || !level.mayInteract(player, target)) {
+            return;
+        }
+        setPowerAround(level, target, true);
+        POWERED.computeIfAbsent(level, ignored -> new HashMap<>())
+                .putIfAbsent(new PoweredTarget(target, player.getUUID()), level.getGameTime() + 100);
+    }
+
+    private static void setPowerAround(ServerLevel level, BlockPos target, boolean powered) {
+        setPower(level, target, powered);
+        for (Direction direction : Direction.values()) {
+            setPower(level, target.relative(direction), powered);
+        }
+    }
+
+    private static void setPower(ServerLevel level, BlockPos pos, boolean powered) {
+        if (!level.isLoaded(pos)) {
+            return;
+        }
+        var state = level.getBlockState(pos);
+        var updated = state;
+        if (state.hasProperty(BlockStateProperties.POWERED)) {
+            updated = state.setValue(BlockStateProperties.POWERED, powered);
+        } else if (state.hasProperty(BlockStateProperties.POWER)) {
+            updated = state.setValue(BlockStateProperties.POWER, powered ? 15 : 0);
+        } else if (state.hasProperty(BlockStateProperties.LIT)) {
+            updated = state.setValue(BlockStateProperties.LIT, powered);
+        }
+        if (state != updated) {
+            level.setBlockAndUpdate(pos, updated);
+        }
+    }
+
+    private static void tickPoweredTargets(ServerLevel level) {
+        var pending = POWERED.get(level);
+        if (pending == null) {
+            return;
+        }
+        long now = level.getGameTime();
+        var iterator = pending.entrySet().iterator();
+        while (iterator.hasNext()) {
+            var entry = iterator.next();
+            BlockPos pos = entry.getKey().pos();
+            if (now < entry.getValue() || !level.isLoaded(pos)) {
+                continue;
+            }
+            var wearer = level.getPlayerByUUID(entry.getKey().wearer());
+            if (wearer != null && Math.abs(wearer.getX() - pos.getX()) <= 1
+                    && Math.abs(wearer.getY() - pos.getY()) <= 1
+                    && Math.abs(wearer.getZ() - pos.getZ()) <= 1) {
+                entry.setValue(now + 100);
+                continue;
+            }
+            setPowerAround(level, pos, false);
+            iterator.remove();
+        }
     }
 
     static void plateReinforcedSlimesteel(TinkerTraits.Friend friend) {
@@ -866,6 +942,7 @@ public final class TinkerTraitTick {
         for (ServerLevel level : server.getAllLevels()) {
             MagmaRevert.tick(level);
             TinkerTraitPlayerDamaged.tickWolves(level);
+            tickPoweredTargets(level);
         }
         if (server.getTickCount() % TinkerTraits.TICK_RATE != 0) {
             return;
@@ -878,9 +955,7 @@ public final class TinkerTraitTick {
                 TinkerTraits.runToolEvent("TICK", friend, held);
                 any = true;
             }
-            for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[] {
-                    net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
-                    net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+            for (EquipmentSlot slot : ARMOUR_SLOTS) {
                 ItemStack piece = player.getItemBySlot(slot);
                 if (TinkerProgression.isArmour(piece)) {
                     TinkerTraits.runArmourEvent("TICK", friend, piece, slot);
@@ -899,6 +974,28 @@ public final class TinkerTraitTick {
             }
             if (any) {
                 TinkerTraits.settlePotionEffects(friend);
+            }
+            unequipBrokenArmour(player);
+        }
+    }
+
+    private static void unequipBrokenArmour(net.minecraft.server.level.ServerPlayer player) {
+        for (EquipmentSlot slot : ARMOUR_SLOTS) {
+            ItemStack piece = player.getItemBySlot(slot);
+            if (!TinkerProgression.isArmour(piece) || !TinkerModifierEffects.isTinkersBroken(piece)
+                    || "DURALIUM".equals(TinkerTools.materialFromVisibleLore(piece, 'P'))) {
+                continue;
+            }
+            ItemStack removed = piece.copy();
+            player.setItemSlot(slot, ItemStack.EMPTY);
+            if (player.getInventory().getFreeSlot() >= 0) {
+                player.getInventory().add(removed);
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "A piece of armour has broken! It's been placed in your inventory."));
+            } else {
+                player.spawnAtLocation((ServerLevel) player.level(), removed);
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "A piece of armour has broken! You had no room for it and it has been dropped."));
             }
         }
     }

@@ -3949,6 +3949,295 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void tinkerNonDroppableGearSurvivesRespawn(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = tinkerParityPlayer(helper);
+        player.getInventory().setItem(0, tinkerParityTool("IRON", "SOLDER"));
+        player.getInventory().setItem(1, tinkerParityTool("IRON", "UNPATENTABLIUM"));
+        player.getInventory().setItem(2, tinkerParityTool("IRON", "IRON"));
+        player.setItemSlot(EquipmentSlot.HEAD, tinkerParityArmour("HELMET", "IRON", "SOLDER"));
+        player.hurtServer(level, player.damageSources().genericKill(), Float.MAX_VALUE);
+        var drops = level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(4));
+        helper.assertTrue(drops.stream().anyMatch(e -> TinkerProgression.isTool(e.getItem())),
+                "ordinary gear should drop on death");
+        helper.assertTrue(drops.stream().noneMatch(e -> TinkerTools.cannotDrop(e.getItem())),
+                "non-droppable gear must not drop on death");
+        var list = level.getServer().getPlayerList();
+        var respawned = list.respawn(player, false, Entity.RemovalReason.KILLED);
+        int retained = 0;
+        for (int i = 0; i < respawned.getInventory().getContainerSize(); i++) {
+            if (TinkerTools.cannotDrop(respawned.getInventory().getItem(i))) {
+                retained++;
+            }
+        }
+        helper.assertTrue(retained == 3, "Solder and Unpatentablium gear must return after respawn");
+        list.remove(respawned);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void tinkerExplosiveToolBreaksSurroundingCube(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = tinkerParityPlayer(helper);
+        BlockPos center = helper.absolutePos(new BlockPos(2, 4, 2));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                tinkerParityTool("IRON", "HARDENED_METAL"));
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-1, -1, -1), center.offset(1, 1, 1))) {
+            level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        }
+        level.setBlockAndUpdate(center.east(2), Blocks.STONE.defaultBlockState());
+        helper.assertTrue(player.gameMode.destroyBlock(center), "explosive tool should break the center");
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-1, -1, -1), center.offset(1, 1, 1))) {
+            helper.assertTrue(level.getBlockState(pos).isAir(), "explosive tool should clear the whole cube");
+        }
+        helper.assertTrue(level.getBlockState(center.east(2)).is(Blocks.STONE), "blocks outside the cube must stay");
+        level.setBlockAndUpdate(center, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(center.east(), Blocks.STONE.defaultBlockState());
+        player.setShiftKeyDown(true);
+        helper.assertTrue(player.gameMode.destroyBlock(center), "sneaking should still break the center");
+        helper.assertTrue(level.getBlockState(center.east()).is(Blocks.STONE), "sneaking disables area mining");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void tinkerBrokenArmourUnequipsWithDuraluminException(GameTestHelper helper) {
+        var player = tinkerParityPlayer(helper);
+        var normal = tinkerParityArmour("CHESTPLATE", "IRON", "IRON");
+        var exempt = tinkerParityArmour("HELMET", "DURALIUM", "IRON");
+        var intact = tinkerParityArmour("BOOTS", "IRON", "IRON");
+        normal.setDamageValue(normal.getMaxDamage() - 1);
+        exempt.setDamageValue(exempt.getMaxDamage() - 1);
+        player.setItemSlot(EquipmentSlot.HEAD, exempt);
+        player.setItemSlot(EquipmentSlot.CHEST, normal);
+        player.setItemSlot(EquipmentSlot.FEET, intact);
+        helper.runAfterDelay(TinkerTraits.TICK_RATE + 1, () -> {
+            helper.assertTrue(player.getItemBySlot(EquipmentSlot.CHEST).isEmpty(),
+                    "the periodic check should unequip broken armour");
+            helper.assertTrue(player.getInventory().contains(stack -> ItemStack.matches(stack, normal)),
+                    "broken armour should be moved into the inventory");
+            helper.assertTrue(player.getItemBySlot(EquipmentSlot.HEAD) == exempt
+                    && player.getItemBySlot(EquipmentSlot.FEET) == intact,
+                    "broken Duralumin and intact armour should stay equipped");
+            for (int i = 0; i < 36; i++) {
+                player.getInventory().setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+            }
+            player.setItemSlot(EquipmentSlot.CHEST, normal.copy());
+            helper.runAfterDelay(TinkerTraits.TICK_RATE + 1, () -> {
+                helper.assertTrue(player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
+                        && helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(4))
+                                .stream().anyMatch(e -> ItemStack.matches(e.getItem(), normal)),
+                        "a full inventory should drop the broken piece");
+                helper.succeed();
+            });
+        });
+    }
+
+    @GameTest(maxTicks = 180)
+    public void tinkerRedstoneAlloyPowersAndClearsNeighbours(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = tinkerParityPlayer(helper);
+        player.setNoGravity(true);
+        BlockPos center = helper.absolutePos(new BlockPos(2, 5, 2));
+        player.teleportTo(center.getX() + 0.5, center.getY() + 1, center.getZ() + 0.5);
+        level.setBlockAndUpdate(center, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(center.east(), Blocks.REDSTONE_LAMP.defaultBlockState());
+        level.setBlockAndUpdate(center.west(), Blocks.REDSTONE_LAMP.defaultBlockState());
+        player.setItemSlot(EquipmentSlot.HEAD, tinkerParityArmour("HELMET", "IRON", "REDSTONE_ALLOY"));
+        helper.runAfterDelay(TinkerTraits.TICK_RATE + 1, () -> {
+            helper.assertTrue(level.getBlockState(center.east()).getValue(BlockStateProperties.LIT)
+                    && level.getBlockState(center.west()).getValue(BlockStateProperties.LIT),
+                    "redstone links should light neighbors below the wearer");
+            player.teleportTo(center.getX() + 4.5, center.getY() + 1, center.getZ() + 0.5);
+            player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+            helper.runAfterDelay(101, () -> {
+                helper.assertTrue(!level.getBlockState(center.east()).getValue(BlockStateProperties.LIT)
+                        && !level.getBlockState(center.west()).getValue(BlockStateProperties.LIT),
+                        "the fake power should clear after the wearer moves away");
+                helper.succeed();
+            });
+        });
+    }
+
+    @GameTest
+    public void tinkerLapisMobLootAndConductorKillXp(GameTestHelper helper) {
+        var player = tinkerParityPlayer(helper);
+        var level = helper.getLevel();
+        var tool = tinkerParityTool("IRON", "IRON");
+        setModLevel(tool, "LAPIS_LAZULI", 10);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+        var sheep = helper.spawn(EntityTypes.SHEEP, new BlockPos(2, 3, 2));
+        sheep.setColor(net.minecraft.world.item.DyeColor.WHITE);
+        sheep.hurtServer(level, player.damageSources().playerAttack(player), Float.MAX_VALUE);
+        int wool = level.getEntitiesOfClass(ItemEntity.class, sheep.getBoundingBox().inflate(2)).stream()
+                .filter(e -> e.getItem().is(Blocks.WOOL.white().asItem())).mapToInt(e -> e.getItem().getCount()).sum();
+        helper.assertTrue(wool == 2, "Lapis X should double the sheep's one wool drop");
+        level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, sheep.getBoundingBox().inflate(4))
+                .forEach(Entity::discard);
+        var conductor = tinkerParityTool("IRON", "METAL_SINGULARITY");
+        var armour = tinkerParityArmour("HELMET", "SCRAP", "IRON");
+        player.setItemSlot(EquipmentSlot.HEAD, armour);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, conductor);
+        var blaze = helper.spawn(EntityTypes.BLAZE, new BlockPos(2, 3, 2));
+        int raw = blaze.getExperienceReward(level, player);
+        blaze.hurtServer(level, player.damageSources().playerAttack(player), Float.MAX_VALUE);
+        helper.assertTrue(TinkerProgression.progress(armour).exp() == 0,
+                "Conductor should skip the ordinary gear experience award");
+        helper.assertTrue(TinkerProgression.progress(conductor).exp() == (int) Math.ceil(Math.ceil(raw * 5.1) / 10),
+                "Conductor should convert the scaled XP from Scrap plates and iron links");
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class,
+                sheep.getBoundingBox().inflate(3)).isEmpty(), "Conductor should suppress mob XP orbs");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void tinkerConductorMiningAndArmourOnlyTraits(GameTestHelper helper) {
+        var player = tinkerParityPlayer(helper);
+        var level = helper.getLevel();
+        var tool = tinkerParityTool("IRON", "METAL_SINGULARITY");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+        BlockPos ore = helper.absolutePos(new BlockPos(2, 3, 2));
+        level.setBlockAndUpdate(ore, Blocks.COAL_ORE.defaultBlockState());
+        helper.assertTrue(player.gameMode.destroyBlock(ore), "the ore should break");
+        helper.assertTrue(TinkerProgression.progress(tool).exp() == 2,
+                "Conductor must add converted ore XP to normal block-break XP");
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class,
+                new AABB(ore).inflate(3)).isEmpty(), "converted ore XP must not spawn orbs");
+
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setItemSlot(EquipmentSlot.HEAD, tinkerParityArmour("HELMET", "BRONZE", "IRON"));
+        BlockPos crop = helper.absolutePos(new BlockPos(2, 3, 3));
+        level.setBlockAndUpdate(crop.below(), Blocks.FARMLAND.defaultBlockState());
+        level.setBlockAndUpdate(crop, Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7));
+        helper.assertTrue(player.gameMode.destroyBlock(crop), "mature wheat should break by hand");
+        int wheat = level.getEntitiesOfClass(ItemEntity.class, new AABB(crop).inflate(2)).stream()
+                .filter(e -> e.getItem().is(Items.WHEAT)).mapToInt(e -> e.getItem().getCount()).sum();
+        helper.assertTrue(wheat == 2, "the Bronze plate trait must add a crop drop even without a Tinker tool");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void tinkerMiningExcludesBlockPlacerAndBlockEntities(GameTestHelper helper) {
+        var player = tinkerParityPlayer(helper);
+        var level = helper.getLevel();
+        BlockPos placer = helper.absolutePos(new BlockPos(2, 4, 2));
+        level.setBlockAndUpdate(placer, Blocks.DISPENSER.defaultBlockState()
+                .setValue(BlockStateProperties.FACING, Direction.EAST));
+        SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(),
+                placer.getX(), placer.getY(), placer.getZ(), "BLOCK_PLACER");
+        ((DispenserBlockEntity) level.getBlockEntity(placer)).setItem(0, new ItemStack(Blocks.STONE));
+        level.getBlockState(placer).tick(level, placer, level.getRandom());
+        helper.assertTrue(level.getBlockState(placer.east()).is(Blocks.STONE), "the Block Placer must place stone");
+        var tool = tinkerParityTool("REINFORCED_SLIME_STEEL", "IRON");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
+        helper.assertTrue(player.gameMode.destroyBlock(placer.east()), "the placed stone should break");
+        helper.assertTrue(TinkerProgression.progress(tool).exp() == 0
+                && !player.getInventory().contains(stack -> stack.is(Blocks.COBBLESTONE.asItem())),
+                "Block Placer output must not yield Tinker XP or trigger the head's inventory drops");
+        BlockPos chest = placer.east(2);
+        level.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+        helper.assertTrue(player.gameMode.destroyBlock(chest), "the chest should break");
+        helper.assertTrue(!player.getInventory().contains(stack -> stack.is(Blocks.CHEST.asItem())),
+                "the inventory-drop trait must not process blocks with block entities");
+        SlimefunStorage.get(level.getServer()).removeBlock(level.dimension().identifier().toString(),
+                placer.getX(), placer.getY(), placer.getZ());
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 240)
+    public void tinkerKingsmanHitsAcrossTenPulses(GameTestHelper helper) {
+        var player = tinkerParityPlayer(helper);
+        player.setNoGravity(true);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tinkerParityTool("IRON", "REFINED_IRON"));
+        var slots = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+        var pieces = List.of("HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS");
+        for (int i = 0; i < slots.size(); i++) {
+            player.setItemSlot(slots.get(i), tinkerParityArmour(pieces.get(i), "REFINED_IRON", "IRON"));
+        }
+        var targets = new java.util.ArrayList<net.minecraft.world.entity.LivingEntity>();
+        for (int x = -4; x <= 4; x += 4) {
+            for (int z = -4; z <= 4; z += 4) {
+                var cow = helper.spawn(EntityTypes.COW, new BlockPos(2 + x, 2, 2 + z));
+                cow.setNoAi(true);
+                cow.setNoGravity(true);
+                cow.noPhysics = true;
+                cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE)
+                        .setBaseValue(1);
+                cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
+                cow.setHealth(100);
+                targets.add(cow);
+            }
+        }
+        tinkerParityInteract(player);
+        double[] health = {100.0 * targets.size()};
+        var pulses = new java.util.ArrayList<Integer>();
+        for (int tick = 1; tick <= 205; tick++) {
+            int elapsed = tick;
+            helper.runAfterDelay(elapsed, () -> {
+                double current = targets.stream().mapToDouble(net.minecraft.world.entity.LivingEntity::getHealth).sum();
+                if (current < health[0]) {
+                    pulses.add(elapsed);
+                }
+                health[0] = current;
+            });
+        }
+        helper.runAfterDelay(205, () -> {
+            helper.assertTrue(pulses.size() == 10 && pulses.getFirst() <= 3, "expected ten pulses, got " + pulses);
+            for (int i = 1; i < pulses.size(); i++) {
+                helper.assertTrue(pulses.get(i) - pulses.get(i - 1) == 20, "expected 20 ticks between pulses: " + pulses);
+            }
+            targets.forEach(net.minecraft.world.entity.Entity::discard);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void tinkerHypercubeRecallsDimensionAndRotation(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = tinkerParityPlayer(helper);
+        var end = level.getServer().getLevel(Level.END);
+        helper.assertTrue(end != null && end != level, "the test requires a second dimension");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                tinkerParityTool("TESSERACTING_MATERIAL", "GHOSTLY_ESSENCE"));
+        Vec3 origin = player.position();
+        player.setYRot(65);
+        player.setXRot(-24);
+        player.setShiftKeyDown(true);
+        tinkerParityInteract(player);
+        player.setShiftKeyDown(false);
+        helper.assertTrue(player.teleportTo(end, 0.5, 75, 0.5, java.util.Set.of(), 0, 0, true),
+                "the player should travel to the second dimension");
+        tinkerParityInteract(player);
+        helper.assertTrue(player.level() == level && player.position().distanceToSqr(origin) < 0.001
+                && player.getYRot() == 65 && player.getXRot() == -24,
+                "Hypercube should recall the saved dimension, coordinates, yaw and pitch");
+        helper.succeed();
+    }
+
+    private static net.minecraft.server.level.ServerPlayer tinkerParityPlayer(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Vec3 center = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 3, 2)));
+        player.teleportTo(center.x, center.y, center.z);
+        return player;
+    }
+
+    private static ItemStack tinkerParityTool(String head, String rod) {
+        return TinkerTools.buildTool(SlimefunItems.stack("PART_HEAD_PICK" + head),
+                SlimefunItems.stack("PART_BINDING_STRING"), SlimefunItems.stack("PART_ROD_" + rod));
+    }
+
+    private static ItemStack tinkerParityArmour(String slot, String plate, String links) {
+        return TinkerTools.buildArmour(SlimefunItems.stack("PART_PLATES_" + slot + plate),
+                SlimefunItems.stack("PART_GAMBESON_STRING"), SlimefunItems.stack("PART_LINKS_" + links));
+    }
+
+    private static void tinkerParityInteract(net.minecraft.server.level.ServerPlayer player) {
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker()
+                .interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+    }
+
+    @GameTest(maxTicks = 40)
     public void tinkerHappyPiglinNeverTargetsCalmingPlayer(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));

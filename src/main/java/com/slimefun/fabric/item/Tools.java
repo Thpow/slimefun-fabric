@@ -98,7 +98,8 @@ public final class Tools {
             return;
         }
         switch (id) {
-            case "EXPLOSIVE_PICKAXE", "EXPLOSIVE_SHOVEL" -> {
+            case "EXPLOSIVE_PICKAXE", "EXPLOSIVE_SHOVEL", "TOOL_SHOVEL_EXP", "TOOL_PICKAXE_EXP",
+                    "TOOL_AXE_EXP", "TOOL_HOE_EXP", "TOOL_SWORD_EXP" -> {
                 if (!player.isShiftKeyDown()) {
                     explosiveBreak(level, sp, pos, state, tool, id);
                 }
@@ -141,6 +142,7 @@ public final class Tools {
     private static void explosiveBreak(ServerLevel level, ServerPlayer player,
             BlockPos pos, BlockState center, ItemStack tool, String id) {
         boolean shovel = "EXPLOSIVE_SHOVEL".equals(id);
+        boolean tinker = id.endsWith("_EXP");
         level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 1.0f, 1.0f);
         level.sendParticles(ParticleTypes.EXPLOSION, pos.getX() + 0.5, pos.getY() + 0.5,
                 pos.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0.0);
@@ -152,9 +154,13 @@ public final class Tools {
             if (shovel && !isShovelable(level.getBlockState(p))) {
                 continue;
             }
-            breakWithDrops(level, player, p.immutable(), tool);
+            if (!tinker || (level.getWorldBorder().isWithinBounds(p) && level.mayInteract(player, p))) {
+                breakWithDrops(level, player, p.immutable(), tool);
+            }
         }
-        tool.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+        if (!tinker) {
+            tool.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+        }
     }
 
     /** Breaks a block, popping its drops (Slimefun block ids get their own drop). */
