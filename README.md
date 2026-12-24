@@ -26,9 +26,9 @@ You spawn with the **Slimefun Guide** book (or `/sf guide` for a new one) — ri
 **First power network** — everything electric needs a network, and every network needs exactly one core:
 
 1. **Energy Regulator** — the network core. Nothing generates or consumes without one.
-2. **A generator** next to it — e.g. the Coal Generator: right-click it, put fuel (coal, coal blocks, blaze rods…) in its input slot and it starts burning automatically.
-3. **A capacitor** touching the regulator/generator — buffers charge (Small → Energized tiers). Machines can draw through it.
-4. **Machines** adjacent to any network block — right-click to open the control surface: input wells left, output bank right, energy strip along the bottom. Look at any machine to see its live charge + craft progress in the HUD.
+2. **A generator** in line with it (up to 7 blocks straight along any axis) — e.g. the Coal Generator: right-click it, put fuel (coal, coal blocks, blaze rods…) in its input slot and it starts burning automatically.
+3. **A capacitor** in line with the regulator — buffers charge (Small → Energized tiers). Capacitors and Energy Connectors extend the network another 7 blocks each way.
+4. **Machines** in line with the regulator, a connector or a capacitor (machines and generators do not pass power on) — right-click to open the control surface: input wells left, output bank right, energy strip along the bottom. Look at any machine to see its live charge + craft progress in the HUD.
 
 Test-mode shortcuts: `/sf give <id>` spawns anything (wrong ids suggest close matches), `/sf give ENERGY_REGULATOR` / `COAL_GENERATOR` / `SMALL_CAPACITOR` / `ELECTRIC_FURNACE` is a working starter set.
 
