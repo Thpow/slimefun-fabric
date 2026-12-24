@@ -97,8 +97,6 @@ public final class SlimefunMod implements ModInitializer {
         for (SlimefunAddon addon : FabricLoader.getInstance().getEntrypoints("slimefun:addon", SlimefunAddon.class)) {
             addon.onSlimefunRegister(addonRegistry);
         }
-        new com.slimefun.fabric.addons.RelicsOfCthoniaMechanics()
-                .onSlimefunRegister(addonRegistry);
         new com.slimefun.fabric.addons.MobCapturerMechanics()
                 .onSlimefunRegister(addonRegistry);
         SlimefunItems.init();

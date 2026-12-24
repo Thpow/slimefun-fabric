@@ -16489,6 +16489,291 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** A survival mock player standing in a cleared Nether room. */
+    private static net.minecraft.server.level.ServerPlayer netherRoom(GameTestHelper helper, BlockPos base) {
+        var nether = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+        for (BlockPos pos : BlockPos.betweenClosed(base.offset(-5, -1, -5), base.offset(5, 4, 5))) {
+            nether.setBlock(pos, (pos.getY() < base.getY() ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 2);
+        }
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.teleportTo(nether, base.getX() + 0.5, base.getY(), base.getZ() + 2.5,
+                java.util.Set.of(), 0, 0, false);
+        return player;
+    }
+
+    private static int relicDropsNear(net.minecraft.server.level.ServerLevel level, BlockPos pos, String id) {
+        return level.getEntities(net.minecraft.world.entity.EntityTypes.ITEM,
+                        e -> e.position().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) < 1.5
+                                && id.equals(SlimefunItems.idOf(e.getItem())))
+                .stream().mapToInt(e -> e.getItem().getCount()).sum();
+    }
+
+    /** RelicsOfCthonia: drop chance and sources come from relic-settings; natural blocks
+     *  drop, while hand-placed and block-placer blocks do not. */
+    @GameTest(maxTicks = 40)
+    public void relicSettingsDriveDropsAndPlacedBlocksDoNot(GameTestHelper helper)
+ {
+        BlockPos base = new BlockPos(200, 64, 200);
+        var player = netherRoom(helper, base);
+        var nether = (net.minecraft.server.level.ServerLevel) player.level();
+        String relic = "LEGENDARY_RELIC_SAPPHIRE_RING";
+        BlockPos natural = base.offset(-3, 0, 0);
+        BlockPos hand = base;
+        BlockPos placer = base.offset(3, 0, 0);
+        // the Nether's entity sections load asynchronously after the player arrives
+        helper.runAtTickTime(20, () -> {
+            try {
+                relicDropChecks(player, nether, base, relic, natural, hand, placer);
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            } finally {
+                nether.getServer().getPlayerList().remove(player);
+            }
+            helper.succeed();
+        });
+    }
+
+    private static void relicDropChecks(net.minecraft.server.level.ServerPlayer player,
+            net.minecraft.server.level.ServerLevel nether, BlockPos base, String relic,
+            BlockPos natural, BlockPos hand, BlockPos placer) throws java.io.IOException {
+        // make sure the file exists with every default, then override one relic
+        com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+        com.slimefun.fabric.addons.RelicDrops.rollMiningDrop(nether, base, Blocks.AIR);
+        var file = com.slimefun.fabric.addons.RelicDrops.settingsFile();
+        String original = java.nio.file.Files.readString(file);
+        try {
+            var root = com.google.gson.JsonParser.parseString(original).getAsJsonObject();
+            for (var entry : root.entrySet()) {
+                entry.getValue().getAsJsonObject().addProperty("drop-chance", 0);
+            }
+            var section = root.getAsJsonObject(relic);
+            section.addProperty("drop-chance", 100);
+            var materials = new com.google.gson.JsonArray();
+            materials.add("netherrack");
+            section.add("drops-on-material", materials);
+            java.nio.file.Files.writeString(file, root.toString());
+            com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+
+            nether.setBlockAndUpdate(natural, Blocks.NETHERRACK.defaultBlockState());
+            player.gameMode.destroyBlock(natural);
+            check(relicDropsNear(nether, natural, relic) == 1,
+                    "configured 100% netherrack drop must happen");
+
+            ItemStack netherrack = new ItemStack(Items.NETHERRACK);
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, netherrack);
+            player.gameMode.useItemOn(player, nether, netherrack, net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(hand.below()).add(0, 0.5, 0),
+                            net.minecraft.core.Direction.UP, hand.below(), false));
+            check(nether.getBlockState(hand).is(Blocks.NETHERRACK), "netherrack must be placed");
+            player.gameMode.destroyBlock(hand);
+            check(relicDropsNear(nether, hand, relic) == 0, "hand-placed block must not drop");
+
+            nether.setBlockAndUpdate(placer, Blocks.NETHERRACK.defaultBlockState());
+            com.slimefun.fabric.addons.RelicDrops.markPlacerPlaced(nether, placer);
+            player.gameMode.destroyBlock(placer);
+            check(relicDropsNear(nether, placer, relic) == 0, "placer block must not drop");
+
+            // the marker is consumed: a natural block at the same spot drops again
+            nether.setBlockAndUpdate(hand, Blocks.NETHERRACK.defaultBlockState());
+            player.gameMode.destroyBlock(hand);
+            check(relicDropsNear(nether, hand, relic) == 1, "marker must be cleared");
+        } finally {
+            java.nio.file.Files.writeString(file, original);
+            com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+        }
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+
+    /** RelicsOfCthonia: mobs from a Nether spawner are marked through the real spawner tick,
+     *  and killing one drops nothing while a natural mob does. */
+    @GameTest(maxTicks = 40)
+    public void relicSpawnerMobsDropNothing(GameTestHelper helper) {
+        BlockPos base = new BlockPos(300, 64, 300);
+        var player = netherRoom(helper, base);
+        var nether = (net.minecraft.server.level.ServerLevel) player.level();
+        nether.setBlockAndUpdate(base, Blocks.SPAWNER.defaultBlockState());
+        var spawner = (net.minecraft.world.level.block.entity.SpawnerBlockEntity) nether.getBlockEntity(base);
+        spawner.setEntityId(net.minecraft.world.entity.EntityTypes.BLAZE, nether.getRandom());
+        for (int i = 0; i < 1200; i++) {
+            spawner.getSpawner().serverTick(nether, base);
+        }
+        var blazes = nether.getEntitiesOfClass(net.minecraft.world.entity.monster.Blaze.class,
+                new net.minecraft.world.phys.AABB(base).inflate(8));
+        helper.assertTrue(!blazes.isEmpty(), "spawner must have spawned blazes");
+        helper.assertTrue(blazes.stream().allMatch(
+                        b -> b.entityTags().contains("slimefun.relics_spawner_mob")),
+                "every spawner blaze must be marked");
+        nether.removeBlock(base, false);
+        helper.runAtTickTime(20, () -> {
+            try {
+                relicSpawnerKillChecks(player, nether, base, blazes.get(0));
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            } finally {
+                blazes.forEach(net.minecraft.world.entity.Entity::discard);
+                nether.getServer().getPlayerList().remove(player);
+            }
+            helper.succeed();
+        });
+    }
+
+    private static void relicSpawnerKillChecks(net.minecraft.server.level.ServerPlayer player,
+            net.minecraft.server.level.ServerLevel nether, BlockPos base,
+            net.minecraft.world.entity.monster.Blaze spawned) throws java.io.IOException {
+        String relic = "LEGENDARY_RELIC_SAPPHIRE_RING";
+        com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+        com.slimefun.fabric.addons.RelicDrops.rollMiningDrop(nether, base, Blocks.AIR);
+        var file = com.slimefun.fabric.addons.RelicDrops.settingsFile();
+        String original = java.nio.file.Files.readString(file);
+        try {
+            var root = com.google.gson.JsonParser.parseString(original).getAsJsonObject();
+            for (var entry : root.entrySet()) {
+                entry.getValue().getAsJsonObject().addProperty("drop-chance", 0);
+            }
+            var section = root.getAsJsonObject(relic);
+            section.addProperty("drop-chance", 100);
+            var mobs = new com.google.gson.JsonArray();
+            mobs.add("blaze");
+            section.add("drops-on-mob", mobs);
+            java.nio.file.Files.writeString(file, root.toString());
+            com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+
+            BlockPos first = base.offset(-3, 0, 0);
+            spawned.snapTo(first.getX() + 0.5, first.getY(), first.getZ() + 0.5);
+            spawned.hurtServer(nether, nether.damageSources().playerAttack(player), 1000);
+            check(spawned.isDeadOrDying(), "spawner blaze must die");
+            check(relicDropsNear(nether, first, relic) == 0, "spawner mob must not drop");
+
+            BlockPos second = base.offset(3, 0, 0);
+            var natural = new net.minecraft.world.entity.monster.Blaze(
+                    net.minecraft.world.entity.EntityTypes.BLAZE, nether);
+            natural.snapTo(second.getX() + 0.5, second.getY(), second.getZ() + 0.5);
+            nether.addFreshEntity(natural);
+            natural.hurtServer(nether, nether.damageSources().playerAttack(player), 1000);
+            check(relicDropsNear(nether, second, relic) == 1, "natural mob must drop");
+            natural.discard();
+        } finally {
+            java.nio.file.Files.writeString(file, original);
+            com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+        }
+    }
+
+
+
+    /** RelicsOfCthonia: hitting a bartering piglin cancels the trade. */
+    @GameTest(maxTicks = 200)
+    public void relicPiglinDamageCancelsTrade(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var piglin = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.PIGLIN, new BlockPos(2, 1, 2));
+        var relic = SlimefunItems.stack("COMMON_RELIC_CTHONIAN_PEARL");
+        relic.setCount(2);
+        com.slimefun.fabric.addons.RelicDrops.applyCondition(relic, 99);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, relic);
+        var callback = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker();
+        callback.interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, piglin, null);
+        helper.assertTrue(relic.getCount() == 1, "trade must take one relic");
+        var again = callback.interact(player, level, net.minecraft.world.InteractionHand.MAIN_HAND, piglin, null);
+        helper.assertTrue(again == net.minecraft.world.InteractionResult.FAIL && relic.getCount() == 1,
+                "a trading piglin refuses interaction");
+        player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(Items.GOLD_INGOT));
+        helper.assertTrue(callback.interact(player, level, net.minecraft.world.InteractionHand.OFF_HAND,
+                        piglin, null) == net.minecraft.world.InteractionResult.FAIL,
+                "a trading piglin refuses off-hand gold");
+        piglin.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+        helper.runAtTickTime(160, () -> {
+            var items = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    piglin.getBoundingBox().inflate(2));
+            helper.assertTrue(items.isEmpty(), "cancelled trade must not pay out: " + items);
+            helper.succeed();
+        });
+    }
+
+    /** RelicsOfCthonia voider: sneak-scrolling adjusts the quota, and only relics within it
+     *  are voided at the moment of pickup. */
+    @GameTest(maxTicks = 40)
+    public void relicVoiderInterceptsScrollAndPickup(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        ItemStack voider = SlimefunItems.stack("COMMON_RELIC_VOIDER");
+        player.getInventory().setItem(0, voider);
+        player.getInventory().setSelectedSlot(0);
+        player.setShiftKeyDown(true);
+        var scroll = new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(1);
+        player.connection.handleSetCarriedItem(scroll);
+        helper.assertTrue(player.getInventory().getSelectedSlot() == 0, "slot change must be cancelled");
+        helper.assertTrue(loreText(voider).contains("Condition Quota: 2%"), "quota: " + loreText(voider));
+        player.connection.handleSetCarriedItem(
+                new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(8));
+        helper.assertTrue(loreText(voider).contains("Condition Quota: 1%"), "quota: " + loreText(voider));
+        player.setShiftKeyDown(false);
+        player.connection.handleSetCarriedItem(scroll);
+        helper.assertTrue(player.getInventory().getSelectedSlot() == 1, "plain scroll must pass");
+
+        var level = helper.getLevel();
+        for (int condition : new int[] {1, 2}) {
+            ItemStack relic = SlimefunItems.stack("COMMON_RELIC_CTHONIAN_PEARL");
+            com.slimefun.fabric.addons.RelicDrops.applyCondition(relic, condition);
+            var item = new net.minecraft.world.entity.item.ItemEntity(level,
+                    player.getX(), player.getY(), player.getZ(), relic);
+            item.setNoPickUpDelay();
+            level.addFreshEntity(item);
+            item.playerTouch(player);
+            helper.assertTrue(item.isRemoved(), "relic entity must be consumed");
+        }
+        int kept = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if ("COMMON_RELIC_CTHONIAN_PEARL".equals(SlimefunItems.idOf(stack))) {
+                helper.assertTrue(com.slimefun.fabric.addons.RelicDrops.conditionOf(stack) == 2,
+                        "the 1% relic must be voided");
+                kept += stack.getCount();
+            }
+        }
+        helper.assertTrue(kept == 1, "only the relic above the quota is picked up, got " + kept);
+        helper.succeed();
+    }
+
+    /** RelicsOfCthonia: off-hand relics work when a block is clicked, once per click. */
+    @GameTest(maxTicks = 40)
+    public void relicOffhandWorksOnBlockClick(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos floor = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(floor.above(), Blocks.AIR.defaultBlockState());
+        ItemStack relic = SlimefunItems.stack("COMMON_RELIC_HEALING_POTION");
+        relic.setCount(3);
+        player.setHealth(4.0f);
+        var off = net.minecraft.world.InteractionHand.OFF_HAND;
+        player.setItemInHand(off, relic);
+        player.gameMode.useItemOn(player, level, relic, off, new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(floor).add(0, 0.5, 0), net.minecraft.core.Direction.UP, floor, false));
+        helper.assertTrue(player.getHealth() > 4.0f, "block click must use the relic");
+        helper.assertTrue(level.getBlockState(floor.above()).isAir(), "relic head must not be placed");
+        player.gameMode.useItem(player, level, relic, off);
+        helper.assertTrue(player.getItemInHand(off).getCount() == 2,
+                "one click uses one relic, left " + player.getItemInHand(off).getCount());
+        helper.succeed();
+    }
+
     private static net.minecraft.server.level.ServerPlayer petPlayer(GameTestHelper helper) {
         var player = (net.minecraft.server.level.ServerPlayer)
                 helper.makeMockServerPlayer(GameType.SURVIVAL);
@@ -18004,4 +18289,111 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Runs the action with one relic's settings overridden, then restores the file. */
+    private static void withRelicSettings(net.minecraft.server.level.ServerLevel level, String relic,
+            java.util.function.Consumer<com.google.gson.JsonObject> edit, Runnable action) {
+        com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+        com.slimefun.fabric.addons.RelicDrops.rollMiningDrop(level, BlockPos.ZERO, Blocks.AIR);
+        var file = com.slimefun.fabric.addons.RelicDrops.settingsFile();
+        try {
+            String original = java.nio.file.Files.readString(file);
+            try {
+                var root = com.google.gson.JsonParser.parseString(original).getAsJsonObject();
+                for (var entry : root.entrySet()) {
+                    entry.getValue().getAsJsonObject().addProperty("drop-chance", 0);
+                }
+                edit.accept(root.getAsJsonObject(relic));
+                java.nio.file.Files.writeString(file, root.toString());
+                com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+                action.run();
+            } finally {
+                java.nio.file.Files.writeString(file, original);
+                com.slimefun.fabric.addons.RelicDrops.reloadSettings();
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static com.google.gson.JsonArray relicList(String value) {
+        var array = new com.google.gson.JsonArray();
+        array.add(value);
+        return array;
+    }
+
+    /** RelicsOfCthonia barter: payouts above the max stack size drop as several stacks. */
+    @GameTest(maxTicks = 200)
+    public void relicBarterSplitsLargePayouts(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var piglin = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.PIGLIN, new BlockPos(2, 1, 2));
+        piglin.setCanPickUpLoot(false);
+        String id = "COMMON_RELIC_CTHONIAN_PEARL";
+        ItemStack relic = SlimefunItems.stack(id);
+        com.slimefun.fabric.addons.RelicDrops.applyCondition(relic, 100);
+        withRelicSettings(level, id, section -> {
+            section.addProperty("piglin-reward-amount", 150);
+            section.add("piglin-barter-rewards", relicList("GOLD_INGOT"));
+        }, () -> com.slimefun.fabric.addons.RelicDrops.startTrade(level, piglin, relic, id));
+        helper.runAtTickTime(121, () -> {
+            var stacks = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            piglin.getBoundingBox().inflate(3), e -> e.getItem().is(Items.GOLD_INGOT))
+                    .stream().map(e -> e.getItem()).toList();
+            helper.assertTrue(stacks.stream().mapToInt(ItemStack::getCount).sum() == 150,
+                    "full payout must drop: " + stacks);
+            helper.assertTrue(stacks.stream().allMatch(s -> s.getCount() <= s.getMaxStackSize()),
+                    "stacks must be legal: " + stacks);
+            helper.succeed();
+        });
+    }
+
+    /** RelicsOfCthonia settings: minecraft:-prefixed sources and rewards behave like bare ids. */
+    @GameTest(maxTicks = 40)
+    public void relicSettingsAcceptNamespacedIds(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        var piglin = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.PIGLIN, new BlockPos(2, 1, 2));
+        String id = "COMMON_RELIC_CTHONIAN_PEARL";
+        ItemStack relic = SlimefunItems.stack(id);
+        withRelicSettings(level, id, section -> {
+            section.addProperty("drop-chance", 100);
+            section.add("drops-on-material", relicList("minecraft:netherrack"));
+            section.add("drops-on-mob", relicList("Minecraft:PIGLIN"));
+            section.add("piglin-barter-rewards", relicList("minecraft:gold_ingot"));
+        }, () -> {
+            helper.assertTrue(com.slimefun.fabric.addons.RelicDrops
+                    .rollMiningDrop(level, abs, Blocks.NETHERRACK) == 1, "namespaced block must match");
+            helper.assertTrue(com.slimefun.fabric.addons.RelicDrops
+                    .rollMobDrop(level, piglin) == 1, "namespaced mob must match");
+            com.slimefun.fabric.addons.RelicDrops.startTrade(level, piglin, relic, id);
+            helper.assertTrue(relic.isEmpty(), "namespaced reward must resolve and start the trade");
+        });
+        piglin.discard();
+        helper.succeed();
+    }
+
+    /** RelicsOfCthonia rewards: minecraft:copper_ingot is vanilla copper, bare COPPER_INGOT is Slimefun's. */
+    @GameTest(maxTicks = 200)
+    public void relicNamespacedRewardIsVanilla(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var piglin = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityTypes.PIGLIN, new BlockPos(2, 1, 2));
+        piglin.setCanPickUpLoot(false);
+        String id = "COMMON_RELIC_CTHONIAN_PEARL";
+        ItemStack relic = SlimefunItems.stack(id);
+        com.slimefun.fabric.addons.RelicDrops.applyCondition(relic, 100);
+        withRelicSettings(level, id, section -> {
+            section.addProperty("piglin-reward-amount", 1);
+            section.add("piglin-barter-rewards", relicList("minecraft:copper_ingot"));
+        }, () -> com.slimefun.fabric.addons.RelicDrops.startTrade(level, piglin, relic, id));
+        helper.runAtTickTime(121, () -> {
+            var stacks = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            piglin.getBoundingBox().inflate(3), e -> e.getItem().is(Items.COPPER_INGOT))
+                    .stream().map(e -> e.getItem()).toList();
+            helper.assertTrue(stacks.size() == 1 && SlimefunItems.idOf(stacks.get(0)) == null,
+                    "must drop one vanilla copper ingot: " + stacks);
+            helper.succeed();
+        });
+    }
 }

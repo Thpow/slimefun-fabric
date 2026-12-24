@@ -1,5 +1,7 @@
 package com.slimefun.fabric.addons;
 
+import com.slimefun.fabric.Addons;
+import com.slimefun.fabric.Researches;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.api.SlimefunAddon;
 import com.slimefun.fabric.api.SlimefunAddonRegistry;
@@ -7,13 +9,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +29,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
@@ -39,9 +41,10 @@ import net.minecraft.world.phys.HitResult;
  */
 public final class RelicsOfCthoniaMechanics implements SlimefunAddon {
 
-    private static final String CONDITION_KEY = "relicsofcthonia:relic_condition";
     private static final String QUOTA_KEY = "relicsofcthonia:condition_quota";
-    private static final Map<UUID, Integer> LAST_HOTBAR_SLOT = new HashMap<>();
+    /** Game time of each player's last off-hand block click, so a follow-up use-item
+     *  packet for the same click does not use a second relic. */
+    private static final Map<UUID, Long> LAST_BLOCK_USE = new HashMap<>();
     private static final Map<String, Integer> RARITY = rarityRanks();
     private static final String[] VOIDERS = {
         "COMMON_RELIC_VOIDER",
@@ -53,13 +56,36 @@ public final class RelicsOfCthoniaMechanics implements SlimefunAddon {
 
     @Override
     public void onSlimefunRegister(SlimefunAddonRegistry registry) {
-        UseItemCallback.EVENT.register(RelicsOfCthoniaMechanics::useItem);
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                updateVoiderQuota(player);
-                voidNearbyRelics(player);
+        UseItemCallback.EVENT.register((player, level, hand) -> {
+            Long blockUse = LAST_BLOCK_USE.get(player.getUUID());
+            if (hand == InteractionHand.OFF_HAND && blockUse != null
+                    && Math.abs(level.getGameTime() - blockUse) <= 1
+                    && isRelic(player, hand)) {
+                return InteractionResult.CONSUME;
             }
+            return useItem(player, level, hand);
         });
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (level.isClientSide() || hand != InteractionHand.OFF_HAND
+                    || !(player instanceof ServerPlayer serverPlayer) || !isRelic(player, hand)
+                    || player.isSpectator() || !Addons.isEnabled("relicsofcthonia")
+                    // PASS leaves locked or disabled items to SlimefunBlocks' refusal
+                    || !Researches.isUnlocked(player, SlimefunItems.idOf(player.getItemInHand(hand)))
+                    || SlimefunItems.disabledFor(level.getServer(),
+                            SlimefunItems.idOf(player.getItemInHand(hand)))) {
+                return InteractionResult.PASS;
+            }
+            LAST_BLOCK_USE.put(player.getUUID(), level.getGameTime());
+            useItem(player, level, hand);
+            // the client predicts placing the relic head; undo that in its inventory
+            serverPlayer.containerMenu.sendAllDataToRemote();
+            return InteractionResult.CONSUME;
+        });
+    }
+
+    private static boolean isRelic(net.minecraft.world.entity.player.Player player, InteractionHand hand) {
+        String id = SlimefunItems.idOf(player.getItemInHand(hand));
+        return id != null && RARITY.containsKey(id);
     }
 
     private static InteractionResult useItem(
@@ -67,7 +93,8 @@ public final class RelicsOfCthoniaMechanics implements SlimefunAddon {
             net.minecraft.world.level.Level level,
             InteractionHand hand) {
         if (level.isClientSide() || hand != InteractionHand.OFF_HAND
-                || !(player instanceof ServerPlayer serverPlayer)) {
+                || !(player instanceof ServerPlayer serverPlayer)
+                || !Addons.isEnabled("relicsofcthonia")) {
             return InteractionResult.PASS;
         }
 
@@ -244,67 +271,71 @@ public final class RelicsOfCthoniaMechanics implements SlimefunAddon {
         };
     }
 
-    private static void updateVoiderQuota(ServerPlayer player) {
-        int selected = player.getInventory().getSelectedSlot();
-        Integer previous = LAST_HOTBAR_SLOT.put(player.getUUID(), selected);
-        if (previous == null || previous == selected || !player.isShiftKeyDown()) {
-            return;
+    /**
+     * Upstream RelicVoiderListener#onScrollHotbar: sneak-scrolling off a voider keeps it
+     * selected and steps its condition quota. Returns true to cancel the slot change.
+     */
+    public static boolean onHotbarChange(ServerPlayer player, int newSlot) {
+        int previous = player.getInventory().getSelectedSlot();
+        if (newSlot == previous || newSlot < 0 || newSlot >= 9 || !player.isShiftKeyDown()
+                || !Addons.isEnabled("relicsofcthonia")) {
+            return false;
         }
-        String previousId = SlimefunItems.idOf(player.getInventory().getItem(previous));
-        if (!isVoider(previousId)) {
-            return;
+        ItemStack voider = player.getInventory().getItem(previous);
+        if (!isVoider(SlimefunItems.idOf(voider))) {
+            return false;
         }
+        player.connection.send(new ClientboundSetHeldSlotPacket(previous));
 
-        int delta = selected - previous;
+        int delta = newSlot - previous;
         if (Math.abs(delta) >= 8) {
             delta = delta > 0 ? -1 : 1;
         } else {
             delta = delta > 0 ? 1 : -1;
         }
-        ItemStack voider = player.getInventory().getItem(previous);
-        int quota = Math.max(1, Math.min(100, quota(voider) + delta));
-        setQuota(voider, quota);
-        updateQuotaLore(voider, quota);
-        tell(player, "Relic voider condition quota: " + quota + "%.");
+        int oldQuota = quota(voider);
+        int quota = Math.max(1, Math.min(100, oldQuota + delta));
+        if (quota != oldQuota) {
+            setQuota(voider, quota);
+            updateQuotaLore(voider, quota);
+            tell(player, "Relic voider condition quota: " + quota + "%.");
+        }
+        return true;
     }
 
-    private static void voidNearbyRelics(ServerPlayer player) {
-        AABB pickupArea = player.getBoundingBox().inflate(1.0);
-        for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, pickupArea)) {
-            if (!item.isAlive() || item.hasPickUpDelay() || item.getItem().isEmpty()) {
-                continue;
-            }
-            ItemStack pickedUp = item.getItem();
-            String relicId = SlimefunItems.idOf(pickedUp);
-            Integer relicRank = relicId == null ? null : RARITY.get(relicId);
-            if (relicRank == null) {
-                continue;
-            }
-            int condition = relicCondition(pickedUp);
-            for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-                ItemStack candidate = player.getInventory().getItem(slot);
-                String voiderId = SlimefunItems.idOf(candidate);
-                int tier = voiderTier(voiderId);
-                if (tier >= 0 && relicRank <= tier && condition <= quota(candidate)) {
-                    item.discard();
-                    var definition = SlimefunItems.get(relicId);
-                    tell(player, "Voided " + (definition == null
-                            ? relicId : definition.name().getString()) + ".");
-                    break;
-                }
+    /**
+     * Upstream RelicVoiderListener#onItemPickup: discards a relic the player is about to
+     * pick up when a carried voider covers its rarity and condition.
+     */
+    public static boolean voidOnPickup(ServerPlayer player, ItemEntity item) {
+        ItemStack pickedUp = item.getItem();
+        String relicId = SlimefunItems.idOf(pickedUp);
+        Integer relicRank = relicId == null ? null : RARITY.get(relicId);
+        // no room means no pickup, so nothing to intercept
+        if (relicRank == null || !Addons.isEnabled("relicsofcthonia")
+                || (player.getInventory().getFreeSlot() < 0
+                        && player.getInventory().getSlotWithRemainingSpace(pickedUp) < 0)) {
+            return false;
+        }
+        int condition = RelicDrops.conditionOf(pickedUp);
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack candidate = player.getInventory().getItem(slot);
+            int tier = voiderTier(SlimefunItems.idOf(candidate));
+            if (tier >= 0 && relicRank <= tier && condition <= quota(candidate)) {
+                item.discard();
+                var definition = SlimefunItems.get(relicId);
+                tell(player, "Voided " + (definition == null
+                        ? relicId : definition.name().getString()) + ".");
+                return true;
             }
         }
+        return false;
     }
 
     private static int quota(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         return data == null ? 1 : Math.max(1, Math.min(100,
                 data.copyTag().getIntOr(QUOTA_KEY, 1)));
-    }
-
-    private static int relicCondition(ItemStack stack) {
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        return data == null ? 0 : data.copyTag().getIntOr(CONDITION_KEY, 0);
     }
 
     private static void setQuota(ItemStack stack, int quota) {

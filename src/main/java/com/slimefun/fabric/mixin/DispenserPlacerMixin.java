@@ -80,6 +80,7 @@ public abstract class DispenserPlacerMixin {
                 return;
             }
             TinkerPlacedBlocks.mark(level, target);
+            com.slimefun.fabric.addons.RelicDrops.markPlacerPlaced(level, target);
             if (itemSfId != null) {
                 String dim = level.dimension().identifier().toString();
                 SlimefunStorage.get(level.getServer())
