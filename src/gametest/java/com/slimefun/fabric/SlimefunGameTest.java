@@ -6733,6 +6733,39 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void claytechOxygenDrainRestartsAfterLeavingSealer(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        var pieces = java.util.Map.of(
+                net.minecraft.world.entity.EquipmentSlot.HEAD, "CT_SPACESUIT_HELMET",
+                net.minecraft.world.entity.EquipmentSlot.CHEST, "CT_SPACESUIT_CHESTPLATE",
+                net.minecraft.world.entity.EquipmentSlot.LEGS, "CT_SPACESUIT_LEGGINGS",
+                net.minecraft.world.entity.EquipmentSlot.FEET, "CT_SPACESUIT_BOOTS");
+        pieces.forEach((slot, id) -> {
+            var piece = SlimefunItems.stack(id);
+            com.slimefun.fabric.addons.ClayTechOxygen.setOxygen(piece, 2, 40);
+            player.setItemSlot(slot, piece);
+        });
+        long now = level.getServer().getTickCount();
+        com.slimefun.fabric.addons.ClayTechOxygen.tickMoon(player, now);
+        String key = coreauditPlace(helper, pos.east(), "GF_OXYGEN_SEALER");
+        SlimefunStorage.get(level.getServer()).setCharge(key, 64);
+        GalactifunSpace.tickPlayer(player, GalactifunSpace.planetById("the_moon"), false);
+        var helmet = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+        long leave = now + 1200;
+        com.slimefun.fabric.addons.ClayTechOxygen.tickMoon(player, leave);
+        com.slimefun.fabric.addons.ClayTechOxygen.tickMoon(player, leave + 1199);
+        helper.assertTrue(com.slimefun.fabric.addons.ClayTechOxygen.gauge(helmet).current() == 2,
+                "the sealer must reset the suit's drain timer");
+        com.slimefun.fabric.addons.ClayTechOxygen.tickMoon(player, leave + 1200);
+        helper.assertTrue(com.slimefun.fabric.addons.ClayTechOxygen.gauge(helmet).current() == 1,
+                "the suit must drain a minute after resuming use");
+        helper.succeed();
+    }
+
+    @GameTest
     public void claytechMoonOxygenDrainsEveryPieceThenSuffocates(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         var pieces = java.util.Map.of(

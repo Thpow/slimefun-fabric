@@ -53,6 +53,10 @@ public final class ClayTechOxygen {
         stack.set(DataComponents.LORE, new ItemLore(lines));
     }
 
+    public static void resetDrain(ServerPlayer player) {
+        NEXT_DRAIN.remove(player);
+    }
+
     /** Returns whether ClayTech handled this Moon breath instead of Galactifun. */
     public static boolean tickMoon(ServerPlayer player, long now) {
         if (PIECES.entrySet().stream().noneMatch(piece ->
