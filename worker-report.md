@@ -825,3 +825,34 @@ To wire the new mechanics into the integrator's startup/event listeners (without
 Other worker notes carried forward from main:
 `FoxyChunk` currently handles break cleanup only; placement force-loading requires additional runtime wiring and implementation.
 Existing registrations cover the Java behavior changes. No startup or mixin additions. The extracted item table still needs the sixteen `ENDER_<type>_TALISMAN` entries (plus research membership in `ender_talismans`) generated or added by the integrator; adding them inside this worker's JSON-only additive-annotation scope would require inventing full item/model entries. To initialize new filtering nodes at placement, the integrator can add the following after registration in `SlimefunBlocks.resolve`, using its dimension/position key: `if ("CARGO_NODE_INPUT".equals(p.sfId()) || "CARGO_NODE_OUTPUT_ADVANCED".equals(p.sfId())) storage.machineState("cargo:" + key).putString("filter_type", "whitelist");`.
+
+## Crystamae Historia FIXME verification (integrator reassignment)
+
+All five FIXME areas verified against `upstream/crystamaehistoria`; build green at 297/297 GameTests,
+committed and pushed (`3d309b3` on top of `33869a2`/`0cdf240`).
+
+1. **Liquefaction Basin** — throw-in item consumption implemented on the canonical `cry_basin:` state
+   (crystal melting at exact rarity values 1/3/10/25/50/2, max-volume rejection with upstream random
+   velocity, dominant-trio item recipes consuming input + emptying basin) plus the filled-basin break
+   punishment (power-2 flaming explosion, upstream `LiquefactionBasin#onBreak`). New GameTests:
+   `zzzzCrystamaeBasinThrowInMeltsCrystalsAndRejectsOverflow`, `zzzzCrystamaeFilledBasinExplodesOnBreak`.
+2. **Runes** — upstream runes are plain `UnplaceableBlock` Ancient Altar products catalysed by
+   `ARCANE_SIGIL`; repo matches exactly (26 recipes validated in `CrystamaeRunes` + DataLint). No gaps.
+3. **Gilding** — verified faithful: prismatic-crystal fuel (+1 each, cap 5, non-crystal rejection),
+   gilding requires fully-storied non-gilded item, cost = block tier, yellow bold GILDED lore,
+   per-entry independent 2x/3x/4x multipliers (rnd<5 → 4, rnd<25 → 3), break explosion. No gaps.
+4. **Arcane Sigils** — drop logic exact: one roll per shard-type entry (all 9, even zero-amount),
+   chance rarity.id/100, never on UNIQUE; manual gilded harvests only. Sigil is the rune catalyst. No gaps.
+5. **UNIQUE crystals** — unique story appended to the item when the final regular story is chronicled
+   (upstream `requestUniqueStory`); realised buds carry the story rarity so unique stories yield
+   UNIQUE crystals using the block's unique shard profile. Verified in `dropShardProfile`/`addNextStory`.
+6. **Chronicler Panel** — tier chronicling chances × panel tier, per-story rarity rolls, lightning +
+   unlock stats on completion, tier-5 auto-eject. Verified faithful.
+
+Known documented deviation (integrator decision, not fixed): the altar requires fully-storied items,
+while upstream realises any storied item one story at a time; consumption order itself (first story,
+1/6 growth chance, ±3 bud placement, overage rejection, tier+1 gate) is upstream-exact.
+
+Also fixed cross-test contamination unrelated to crystamae: `galactifunOxygenSealerSuppliesOxygen` and
+`galactifunSpaceHeaterProtectsFromCold` leaked charged protection blocks into persistent storage within
+1000 blocks of other tests, which silently sealed the moon-suffocation test player (health exactly 20.0).
