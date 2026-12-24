@@ -83059,7 +83059,7 @@
      "color": 15788623
     }
    ],
-   "class": "HiddenItem"
+   "class": "UnplaceableBlock"
   },
   "PART_GAMBESON_SLIME_STEEL": {
    "base": "PLAYER_HEAD",
@@ -83120,7 +83120,7 @@
      "color": 15788623
     }
    ],
-   "class": "HiddenItem"
+   "class": "UnplaceableBlock"
   },
   "REINFORCED_SLIME_STEEL_LIQUID": {
    "base": "PLAYER_HEAD",
@@ -85263,7 +85263,7 @@
      "color": 15788623
     }
    ],
-   "class": "HiddenItem"
+   "class": "UnplaceableBlock"
   },
   "PART_GAMBESON_VEX_GEM": {
    "base": "PLAYER_HEAD",
@@ -85324,7 +85324,7 @@
      "color": 15788623
     }
    ],
-   "class": "HiddenItem"
+   "class": "UnplaceableBlock"
   },
   "STAR_DUST_LIQUID": {
    "base": "PLAYER_HEAD",
@@ -86121,7 +86121,7 @@
      "color": 15788623
     }
    ],
-   "class": "HiddenItem"
+   "class": "UnplaceableBlock"
   },
   "PART_GAMBESON_GHOSTLY_ESSENCE": {
    "base": "PLAYER_HEAD",
@@ -86182,7 +86182,7 @@
      "color": 15788623
     }
    ],
-   "class": "HiddenItem"
+   "class": "UnplaceableBlock"
   },
   "TESSERACTING_MATERIAL_LIQUID": {
    "base": "PLAYER_HEAD",
@@ -86726,7 +86726,7 @@
      "color": 15788623
     }
    ],
-   "class": "HiddenItem"
+   "class": "UnplaceableBlock"
   },
   "PART_GAMBESON_RUBBER": {
    "base": "PLAYER_HEAD",
@@ -86787,7 +86787,7 @@
      "color": 15788623
     }
    ],
-   "class": "HiddenItem"
+   "class": "UnplaceableBlock"
   },
   "REFINED_IRON_LIQUID": {
    "base": "PLAYER_HEAD",
@@ -88570,7 +88570,7 @@
      "color": 15788623
     }
    ],
-   "class": "HiddenItem"
+   "class": "UnplaceableBlock"
   },
   "PART_GAMBESON_CARBON_MESH": {
    "base": "PLAYER_HEAD",
@@ -88631,7 +88631,7 @@
      "color": 15788623
     }
    ],
-   "class": "HiddenItem"
+   "class": "UnplaceableBlock"
   },
   "SCRAP_LIQUID": {
    "base": "PLAYER_HEAD",

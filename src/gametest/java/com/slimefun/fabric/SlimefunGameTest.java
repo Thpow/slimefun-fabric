@@ -19155,4 +19155,22 @@ public final class SlimefunGameTest {
         helper.assertTrue(!working && state.getIntOr("active", -1) < 0, "a full apiary must not draw power");
         helper.succeed();
     }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void newTinkerPartsCannotBePlaced(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        BlockPos floor = new BlockPos(1, 1, 1);
+        helper.setBlock(floor, Blocks.STONE);
+        BlockPos abs = helper.absolutePos(floor);
+        for (String id : new String[]{"PART_BINDING_SLIME_STEEL", "PART_GAMBESON_SLIME_STEEL"}) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack(id));
+            var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                    player, helper.getLevel(), InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs),
+                            net.minecraft.core.Direction.UP, abs, false));
+            helper.assertTrue(result == net.minecraft.world.InteractionResult.FAIL, id + " must not be placeable");
+        }
+        helper.succeed();
+    }
 }
