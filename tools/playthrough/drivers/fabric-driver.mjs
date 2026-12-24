@@ -2,7 +2,6 @@ import { spawn } from 'node:child_process';
 import { createWriteStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { join, delimiter } from 'node:path';
-import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createHash } from 'node:crypto';
 
@@ -22,6 +21,7 @@ export class FabricDriver {
       '--version', '26.3', '--username', username, '--uuid', uuid.toString('hex'), '--accessToken', '0',
       '--width', '640', '--height', '360', '--quickPlayMultiplayer', `127.0.0.1:${port}`,
     ], { cwd: directory, detached: true, env: { ...process.env, LIBGL_ALWAYS_SOFTWARE: '1' } });
+    this.closed = new Promise(resolve => this.process.once('close', resolve));
     this.process.stderr.pipe(log, { end: false });
     this.process.once('close', () => log.end());
     this.process.stdin.on('error', () => {});
@@ -105,12 +105,20 @@ export class FabricDriver {
   drainChat() { return this.rpc('drainChat'); }
   async waitTicks(ticks) { await delay(ticks * 50); }
   async disconnect() {
-    if (!this.process || this.process.exitCode !== null || this.process.signalCode) return;
-    const exited = once(this.process, 'exit').catch(() => {});
-    if (!this.failure) await this.rpc('disconnect').catch(() => {});
-    await Promise.race([exited, delay(4000, undefined, { ref: false })]);
-    if (!this.process.pid || this.process.exitCode !== null || this.process.signalCode) return;
-    try { process.kill(-this.process.pid, 'SIGTERM'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
-    await exited;
+    if (!this.process) return;
+    if (!this.failure) {
+      const stopping = this.rpc('disconnect').catch(() => {});
+      this.process.stdin.end();
+      await Promise.race([stopping, delay(1000, undefined, { ref: false })]);
+    }
+    if (!this.process.pid) return;
+    for (const signal of ['SIGTERM', 'SIGKILL']) {
+      const closed = await Promise.race([this.closed.then(() => true), delay(3000, false, { ref: false })]);
+      if (closed) return;
+      try { process.kill(-this.process.pid, signal); } catch (error) {
+        if (error.code !== 'ESRCH') throw error;
+      }
+    }
+    await this.closed;
   }
 }

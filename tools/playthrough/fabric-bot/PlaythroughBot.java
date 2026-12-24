@@ -56,6 +56,7 @@ public class PlaythroughBot {
             } catch (Exception error) {
                 error.printStackTrace(System.err);
             }
+            System.exit(0);
         });
         net.minecraft.client.main.Main.main(args);
     }

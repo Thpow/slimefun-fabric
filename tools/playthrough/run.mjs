@@ -22,19 +22,45 @@ const [revision, changes] = await Promise.all([
 ]);
 const metadata = { timestamp: new Date().toISOString(), fabricSha: revision.stdout.trim(), fabricDirty: Boolean(changes.stdout.trim()), baseline };
 const targets = {};
+let interrupted = false;
+let shutdown = async () => {};
+for (const [signal, exitCode] of [['SIGINT', 130], ['SIGTERM', 143]]) {
+  process.on(signal, async () => {
+    if (interrupted) return;
+    interrupted = true;
+    try { await shutdown(); } finally { process.exit(exitCode); }
+  });
+}
 for (const side of target === 'both' ? ['paper', 'fabric'] : [target]) {
   const outcome = targets[side] = { results: [] };
   let server;
   let bot;
+  let stopping;
+  shutdown = () => stopping ??= (async () => {
+    try {
+      if (bot) await bot.disconnect().catch(error => {
+        outcome.error ??= `Client shutdown: ${error.message}`;
+        process.exitCode = 1;
+      });
+    } finally {
+      if (server) await server.stop().catch(error => {
+        outcome.error ??= `Server shutdown: ${error.message}`;
+        process.exitCode = 1;
+      });
+    }
+  })();
   try {
     console.log(`Preparing ${side}…`);
     const config = await prepare(side);
+    if (interrupted) break;
     outcome.directory = config.directory;
     if (config.version) outcome.version = config.version;
     server = startServer(config);
     await server.ready();
+    if (interrupted) break;
     server.command(`op ${config.username}`);
     await delay(1500);
+    if (interrupted) break;
     bot = side === 'paper' ? new PaperDriver() : new FabricDriver();
     await bot.connect(config);
     console.log(`${side}: logged in (TCP 127.0.0.1:${config.port})`);
@@ -47,20 +73,13 @@ for (const side of target === 'both' ? ['paper', 'fabric'] : [target]) {
     console.error(`${side}: ${outcome.error}`);
     process.exitCode = 1;
   } finally {
-    try {
-      if (bot) await bot.disconnect().catch(error => {
-        outcome.error ??= `Client shutdown: ${error.message}`;
-        process.exitCode = 1;
-      });
-    } finally {
-      if (server) await server.stop().catch(error => {
-        outcome.error ??= `Server shutdown: ${error.message}`;
-        process.exitCode = 1;
-      });
-    }
+    await shutdown();
   }
+  if (interrupted) break;
 }
-await mkdir(cache, { recursive: true });
-const output = join(root, 'tools/playthrough/REPORT.md');
-await writeReport({ metadata, targets, output, raw: join(cache, 'report.json') });
-console.log(`Report: ${output}`);
+if (!interrupted) {
+  await mkdir(cache, { recursive: true });
+  const output = join(root, 'tools/playthrough/REPORT.md');
+  await writeReport({ metadata, targets, output, raw: join(cache, 'report.json') });
+  console.log(`Report: ${output}`);
+}
