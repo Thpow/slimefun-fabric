@@ -16,9 +16,13 @@ import java.util.List;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -29,6 +33,10 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
@@ -50,11 +58,182 @@ import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class SlimefunGameTest {
+
+    @GameTest(maxTicks = 40)
+    public void villagerUtilConfirmedResetClearsTradingProgress(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("VU_TRADE_WAND"));
+        var villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+        var librarian = level.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION)
+                .getOrThrow(VillagerProfession.LIBRARIAN);
+        villager.setVillagerData(villager.getVillagerData().withProfession(librarian).withLevel(3));
+        villager.setVillagerXp(80);
+        var oldOffers = villager.getOffers();
+        var commands = level.getServer().getCommands();
+        var source = player.createCommandSourceStack();
+        commands.performPrefixedCommand(source, "resetvillager");
+        helper.assertTrue(villager.getVillagerXp() == 80, "Confirmation without a pending reset must do nothing");
+
+        player.getInventory().setItem(1, SlimefunItems.stack("VU_TOKEN"));
+        var result = UseEntityCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND,
+                villager, new EntityHitResult(villager));
+        helper.assertTrue(result == InteractionResult.SUCCESS_SERVER && villager.getVillagerXp() == 80,
+                "The wand must wait for confirmation before resetting locked trades");
+        commands.performPrefixedCommand(source, "resetvillager");
+        helper.assertTrue(villager.getVillagerXp() == 0, "Confirmed trade reset must clear villager XP");
+        helper.assertTrue(villager.getVillagerData().level() == 1, "Confirmed trade reset must restore level one");
+        helper.assertTrue(villager.getVillagerData().profession().equals(librarian),
+                "Confirmed trade reset must preserve the profession");
+        helper.assertTrue(villager.getOffers() != oldOffers, "Confirmed trade reset must discard the old offers");
+        helper.assertTrue(player.getInventory().getItem(1).isEmpty(), "Confirmed reset must consume one token");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void villagerUtilFailedCharmReturnsTokenAndConsumesCharm(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var wand = SlimefunItems.stack("VU_TRANSPORT_WAND");
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand);
+        player.getInventory().setItem(1, SlimefunItems.stack("VU_TOKEN"));
+        var villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+        var result = UseEntityCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND,
+                villager, new EntityHitResult(villager));
+        helper.assertTrue(result == InteractionResult.SUCCESS_SERVER, "Transport wand must link a charm");
+        var charm = player.getInventory().getItem(2);
+        helper.assertTrue("VU_TRANSPORT_CHARM".equals(SlimefunItems.idOf(charm))
+                && player.getInventory().getItem(1).isEmpty(), "Linking a charm must spend a token");
+        player.getInventory().setItem(2, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.OFF_HAND, charm);
+        villager.discard();
+
+        var floor = helper.absolutePos(new BlockPos(2, 0, 2));
+        var hit = new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false);
+        var inventory = player.getInventory();
+        for (int slot = 1; slot < Inventory.INVENTORY_SIZE; slot++) {
+            inventory.setItem(slot, new ItemStack(Items.STONE, 64));
+        }
+        result = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.OFF_HAND, hit);
+        helper.assertTrue(result == InteractionResult.FAIL && player.getOffhandItem().getCount() == 1,
+                "Keep the charm if there is no room to refund a token");
+
+        inventory.setItem(1, ItemStack.EMPTY);
+        result = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.OFF_HAND, hit);
+        helper.assertTrue(result == InteractionResult.FAIL, "A missing villager must fail transport");
+        helper.assertTrue(player.getOffhandItem().isEmpty(), "A refunded charm must be consumed");
+        helper.assertTrue("VU_TOKEN".equals(SlimefunItems.idOf(player.getInventory().getItem(1)))
+                && player.getInventory().getItem(1).getCount() == 1, "Failed transport must refund exactly one token");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void villagerUtilSuccessfulCharmConsumesCharmWithoutRefund(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("VU_TRANSPORT_WAND"));
+        player.getInventory().setItem(1, SlimefunItems.stack("VU_TOKEN"));
+        var villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+        UseEntityCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND,
+                villager, new EntityHitResult(villager));
+        var charm = player.getInventory().getItem(2);
+        player.getInventory().setItem(2, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.MAIN_HAND, charm);
+        var floor = helper.absolutePos(new BlockPos(3, 0, 3));
+        level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        var destination = Vec3.atBottomCenterOf(floor.above());
+        var hit = new BlockHitResult(destination, Direction.UP, floor, false);
+        var result = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(result == InteractionResult.SUCCESS_SERVER && villager.blockPosition().equals(floor.above()),
+                "The charm must teleport a linked villager to a safe destination");
+        helper.assertTrue(player.getMainHandItem().isEmpty() && player.getInventory().getItem(1).isEmpty(),
+                "Successful transport must consume the charm without refunding the token");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void villagerUtilKeepsCharmAfterRejectedDestination(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var inventory = player.getInventory();
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("VU_TRANSPORT_WAND"));
+        inventory.setItem(1, SlimefunItems.stack("VU_TOKEN"));
+        var villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+        var link = UseEntityCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND,
+                villager, new EntityHitResult(villager));
+        var charm = inventory.getItem(2);
+        helper.assertTrue(link == InteractionResult.SUCCESS_SERVER && "VU_TRANSPORT_CHARM".equals(SlimefunItems.idOf(charm))
+                && inventory.getItem(1).isEmpty(), "The wand must link a charm and spend one token");
+        inventory.setItem(2, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.MAIN_HAND, charm);
+
+        var floor = helper.absolutePos(new BlockPos(3, 0, 3));
+        level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        var side = new BlockHitResult(Vec3.atCenterOf(floor).add(0.5, 0, 0), Direction.EAST, floor, false);
+        var result = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, side);
+        helper.assertTrue(result == InteractionResult.FAIL, "Clicking the side of a block must fail transport");
+        helper.assertTrue(player.getMainHandItem() == charm && charm.getCount() == 1,
+                "A rejected destination must leave the linked charm in hand");
+        helper.assertTrue(inventory.getItem(1).isEmpty(), "A rejected destination must not refund a token");
+
+        var top = new BlockHitResult(Vec3.atBottomCenterOf(floor.above()), Direction.UP, floor, false);
+        result = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, top);
+        helper.assertTrue(result == InteractionResult.SUCCESS_SERVER && villager.blockPosition().equals(floor.above()),
+                "The same charm must still transport the villager to a safe spot");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void villagerUtilCureStartsConversionForPlayer(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("VU_CURE_WAND"));
+        var zombie = helper.spawn(EntityTypes.ZOMBIE_VILLAGER, new BlockPos(1, 1, 1));
+        var hit = new EntityHitResult(zombie);
+        var result = UseEntityCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, zombie, hit);
+        helper.assertTrue(result == InteractionResult.FAIL && !zombie.isConverting(),
+                "The cure wand must not cure without a token");
+
+        player.getInventory().setItem(1, SlimefunItems.stack("VU_TOKEN"));
+        result = UseEntityCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, zombie, hit);
+        helper.assertTrue(result == InteractionResult.SUCCESS_SERVER, "The cure wand must handle zombie villagers");
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        zombie.saveWithoutId(output);
+        var tag = output.buildResult();
+        helper.assertTrue(tag.read("ConversionPlayer", UUIDUtil.CODEC).filter(player.getUUID()::equals).isPresent(),
+                "Conversion must be attributed to the player wielding the wand");
+        helper.assertTrue(zombie.isConverting() && tag.getIntOr("ConversionTime", -1) == 1,
+                "The cure wand must start a one-tick conversion");
+        helper.assertTrue(player.getInventory().getItem(1).isEmpty(), "The cure wand must spend one token");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void villagerUtilIsNotAlsoAFabricEntrypoint(GameTestHelper helper) {
+        helper.assertFalse(FabricLoader.getInstance().getEntrypoints("main", net.fabricmc.api.ModInitializer.class)
+                .stream().anyMatch(VillagerUtilMechanics.class::isInstance),
+                "VillagerUtil is initialized from SlimefunMod and must not also be a Fabric main entrypoint");
+        helper.succeed();
+    }
 
     /** Place the sf item's physical base block AND register it — energy-network
      *  reconciliation drops registrations whose physical block is missing, so
