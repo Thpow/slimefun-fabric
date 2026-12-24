@@ -1,6 +1,7 @@
 package com.slimefun.fabric;
 
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -30,6 +31,7 @@ public final class CultivationFood {
     private static final String LEMON_DROP = "CLT_LEMON_DROP";
     private static final long COOLDOWN_MILLIS = 600_000L;
     private static final int EFFECT_TICKS = 12_000;
+    private static final Map<ServerPlayer, Integer> LAST_LEMON_DROP_TICK = new WeakHashMap<>();
 
     private record Food(String message, Consumer<ServerPlayer> apply) {}
     private record Effect(Holder<MobEffect> type, int amplifier) {}
@@ -115,6 +117,11 @@ public final class CultivationFood {
         var uuid = player.getUUID();
         long now = System.currentTimeMillis();
         if (LEMON_DROP.equals(id)) {
+            int tick = server.getTickCount();
+            if (LAST_LEMON_DROP_TICK.getOrDefault(serverPlayer, tick - 1) == tick) {
+                return InteractionResult.FAIL;
+            }
+            LAST_LEMON_DROP_TICK.put(serverPlayer, tick);
             storage.setCultivationSatiatedUntil(uuid, 0);
         } else {
             if (now < storage.cultivationSatiatedUntil(uuid)) {

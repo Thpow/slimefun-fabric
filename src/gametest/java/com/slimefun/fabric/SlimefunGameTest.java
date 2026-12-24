@@ -8212,6 +8212,32 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
+    public void cultivationLemonDropIgnoresSameTickFallbackUse(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        var hand = InteractionHand.MAIN_HAND;
+        var lemons = SlimefunItems.stack("CLT_LEMON_DROP", 2);
+        player.setItemInHand(hand, lemons);
+        var target = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(target, Blocks.STONE.defaultBlockState());
+        player.snapTo(Vec3.atBottomCenterOf(target.above()));
+        var hit = new BlockHitResult(Vec3.atCenterOf(target), Direction.UP, target, false);
+        helper.assertTrue(player.gameMode.useItemOn(player, level, lemons, hand, hit).consumesAction()
+                        && lemons.getCount() == 1,
+                "Block use must consume one Lemon Drop");
+        helper.assertTrue(player.gameMode.useItem(player, level, lemons, hand) == InteractionResult.FAIL
+                        && lemons.getCount() == 1,
+                "The fallback item-use packet in the same tick must not consume another Lemon Drop");
+        helper.runAfterDelay(1, () -> {
+            helper.assertTrue(player.gameMode.useItem(player, level, lemons, hand).consumesAction()
+                            && lemons.isEmpty(),
+                    "A later Lemon Drop use must still bypass the shared food cooldown");
+            helper.succeed();
+        });
+    }
+
     @GameTest(maxTicks = 60)
     public void cultivationFoodSpawnsPlayerCreatedGolemAndDancingAllay(GameTestHelper helper) {
         var level = helper.getLevel();
