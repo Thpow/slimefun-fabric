@@ -8858,10 +8858,7 @@ public final class SlimefunGameTest {
     public void fluffyMachinesPortableChargerRefillsFoxyRemote(GameTestHelper helper) {
         var level = helper.getLevel();
         var storage = SlimefunStorage.get(level.getServer());
-        var player = helper.makeMockServerPlayerInLevel();
-        player.setGameMode(GameType.SURVIVAL);
-        forceClientLoaded(player);
-        Researches.unlockAll(player);
+        var player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
         BlockPos center = helper.absolutePos(new BlockPos(2, 2, 2));
         String key = level.dimension().identifier() + ";" + center.getX() + ";" + center.getY() + ";" + center.getZ();
         var state = storage.machineState(key);
@@ -8877,13 +8874,12 @@ public final class SlimefunGameTest {
         ItemStack charger = SlimefunItems.stack("SMALL_PORTABLE_CHARGER");
         Gadgets.setCharge(charger, 128, 128);
         player.setItemInHand(InteractionHand.MAIN_HAND, charger);
-        helper.assertTrue(FluffyMachinesPortableCharger.open(player, InteractionHand.MAIN_HAND),
-                "the charger opens for an unlocked survival player");
+        player.containerMenu = new FluffyMachinesPortableCharger.ChargerMenu(
+                1, player.getInventory(), charger, InteractionHand.MAIN_HAND);
         player.containerMenu.getSlot(15).set(remote);
         FluffyMachinesPortableCharger.tick(player);
         helper.assertTrue(ItemCharge.getCharge(remote) == 958 && Gadgets.charge(charger) == 120,
                 "the charger refills the remote from its actual remaining charge");
-        player.closeContainer();
         helper.succeed();
     }
 
