@@ -7,8 +7,10 @@ import com.slimefun.fabric.crafting.SlimefunRecipes;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.CommandSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -5713,18 +5715,86 @@ public final class SlimefunGameTest {
 
     @GameTest
     public void sfcalcRecursivelyExpandsRawMaterials(GameTestHelper helper) {
-        java.util.Map<String, Long> result = SfcalcMechanics.calculate("BEEF_JERKY", 1);
-        // BEEF_JERKY <- 1 SALT + 1 COOKED_BEEF; SALT <- 2 SAND (upstream SFCalc semantics)
-        helper.assertTrue(result.getOrDefault("minecraft:sand", 0L) == 2,
-                "expected 2 sand, got " + result);
+        var result = SfcalcMechanics.calculate("NTW_OPTIC_CABLE", 1);
+        // The cable and its optic glass each need a shard, but one batch makes three.
+        var glassBranch = SfcalcMechanics.calculate("NTW_OPTIC_GLASS", 6);
+        var shardBranch = SfcalcMechanics.calculate("NTW_SYNTHETIC_EMERALD_SHARD", 1);
+        long independent = glassBranch.get("sf:ALUMINUM_DUST") + shardBranch.get("sf:ALUMINUM_DUST");
+        helper.assertTrue(independent == 16 && result.get("sf:ALUMINUM_DUST") == 8,
+                "shared shard batch should halve the independently calculated dust: " + result);
+        helper.assertTrue(result.get("sf:NTW_SYNTHETIC_EMERALD_SHARD") == -1,
+                "one shard should remain in surplus: " + result);
+        var cycle = SfcalcMechanics.calculate("QUIRPCONDENSATE", 1);
+        helper.assertTrue(cycle.getOrDefault("sf:QUIRP_UP", 0L) > 0,
+                "cyclic Quirp dependency should remain terminal: " + cycle);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sfcalcUsesUpstreamRecipeBlacklist(GameTestHelper helper) {
+        var result = SfcalcMechanics.calculate("BEEF_JERKY", 1);
         helper.assertTrue(result.getOrDefault("minecraft:cooked_beef", 0L) == 1,
                 "expected 1 cooked beef, got " + result);
-        helper.assertTrue(result.getOrDefault("sf:SALT", 0L) == 0,
-                "intermediate salt must net out, got " + result);
-        // cycle safety: mutual-recipe inputs must terminate
-        java.util.Map<String, Long> big = SfcalcMechanics.calculate("BEEF_JERKY", 5);
+        helper.assertTrue(result.getOrDefault("sf:SALT", 0L) == 1 && !result.containsKey("minecraft:sand"),
+                "ore washer salt must not expand as a dependency: " + result);
+        var carbon = SfcalcMechanics.calculate("COMPRESSED_CARBON", 1);
+        helper.assertTrue(carbon.getOrDefault("sf:CARBON", 0L) == 4 && !carbon.containsKey("minecraft:coal"),
+                "carbon must be a raw material by default: " + carbon);
+        var big = SfcalcMechanics.calculate("SALT", 5);
         helper.assertTrue(big.getOrDefault("minecraft:sand", 0L) == 10,
                 "scaled craft expected 10 sand, got " + big);
+        var requestedCarbon = SfcalcMechanics.calculate("CARBON", 1);
+        helper.assertTrue(requestedCarbon.getOrDefault("minecraft:coal", 0L) == 8,
+                "a directly requested ID bypasses the blacklist: " + requestedCarbon);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sfcalcCommandsUseUpstreamChatAndCompletion(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var commands = server.getCommands();
+        List<Component> messages = new ArrayList<>();
+        var source = server.createCommandSourceStack().withSource(new CommandSource() {
+            @Override public void sendSystemMessage(Component message) { messages.add(message); }
+            @Override public boolean acceptsSuccess() { return true; }
+            @Override public boolean acceptsFailure() { return true; }
+            @Override public boolean shouldInformAdmins() { return false; }
+        });
+        commands.performPrefixedCommand(source, "sfcalc salt 33");
+        var lines = messages.stream().map(Component::getString).toList();
+        helper.assertTrue(lines.equals(List.of("Recipe for 33 Salt:", "66 (1 x64 + 2) of Sand"))
+                        && messages.getFirst().getStyle().isUnderlined(),
+                "unexpected header or stack formatting: " + lines);
+        messages.clear();
+        commands.performPrefixedCommand(source, "sfc SALT 33");
+        helper.assertTrue(messages.stream().map(Component::getString).toList().equals(lines),
+                "/sfc should be a case-insensitive item lookup with the same output: " + messages);
+        messages.clear();
+        commands.performPrefixedCommand(source, "sfc basic_circuit_board");
+        helper.assertTrue(messages.stream().map(Component::getString).toList()
+                        .equals(List.of("Recipe for Basic Circuit Board:")),
+                "an empty recipe should still print its singular header: " + messages);
+        messages.clear();
+        commands.performPrefixedCommand(source, "sfcalc");
+        commands.performPrefixedCommand(source, "sfc salt 1 needed");
+        helper.assertTrue(messages.isEmpty(), "invalid argument counts should be silent: " + messages);
+        commands.performPrefixedCommand(source, "sfcalc salt many");
+        commands.performPrefixedCommand(source, "sfc salt 0");
+        commands.performPrefixedCommand(source, "sfcalc salt 2147483648");
+        commands.performPrefixedCommand(source, "sfc sfcalc_calculator");
+        helper.assertTrue(messages.stream().map(Component::getString).toList().equals(List.of(
+                        "That's not a number!", "Invalid number!", "Invalid number!", "That item was not found!")),
+                "unexpected validation messages: " + messages);
+        var dispatcher = commands.getDispatcher();
+        for (String base : List.of("sfcalc", "sfc")) {
+            var suggestions = dispatcher.getCompletionSuggestions(dispatcher.parse(base + " JerKy", source)).join();
+            helper.assertTrue(suggestions.getList().stream().anyMatch(s -> s.getText().equals("beef_jerky")),
+                    "expected substring completion for " + base + ": " + suggestions);
+            helper.assertTrue(dispatcher.getCompletionSuggestions(dispatcher.parse(base + " salt ", source))
+                    .join().isEmpty(), "should not suggest item IDs for the amount");
+        }
+        helper.assertTrue(SlimefunItems.get("SFCALC_CALCULATOR") == null,
+                "the Fabric-only calculator must not be registered");
         helper.succeed();
     }
 
