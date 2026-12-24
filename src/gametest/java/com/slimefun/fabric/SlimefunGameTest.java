@@ -14592,9 +14592,11 @@ public final class SlimefunGameTest {
         var tnt = level.getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class,
                 player.getBoundingBox().inflate(2.0));
         int fuse = tnt.isEmpty() ? -1 : tnt.get(0).getFuse();
+        var owner = tnt.isEmpty() ? null : tnt.get(0).getOwner();
         // removed before it can tick: the blast would wreck neighbouring tests
         tnt.forEach(net.minecraft.world.entity.Entity::discard);
         helper.assertTrue(fuse == 0, "creeper pet primes TNT with no fuse, got " + fuse);
+        helper.assertTrue(owner == player, "the blast is attributed to the pet owner");
         helper.succeed();
     }
 

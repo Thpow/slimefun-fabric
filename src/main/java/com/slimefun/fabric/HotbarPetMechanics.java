@@ -291,7 +291,7 @@ public final class HotbarPetMechanics implements ModInitializer {
                 }
             }
             case "explode" -> {
-                PrimedTnt tnt = new PrimedTnt(level, player.getX(), player.getY(), player.getZ(), null);
+                PrimedTnt tnt = new PrimedTnt(level, player.getX(), player.getY(), player.getZ(), player);
                 tnt.setFuse(0);
                 level.addFreshEntity(tnt);
             }
