@@ -9152,4 +9152,52 @@ public final class SlimefunGameTest {
         helper.assertTrue(normal == null, "fresh mill drops the normal item, got " + normal);
         helper.succeed();
     }
+
+    /** ExoticGarden worldgen: the real wild-bush placement must find the surface,
+     *  place a registered mature bush and make it harvestable through the plant
+     *  interaction path. */
+    @GameTest(maxTicks = 200)
+    public void exoticWildBushWorldgenPlacement(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String dim = level.dimension().identifier().toString();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos abs = helper.absolutePos(new BlockPos(2, 1, 2));
+        // upstream scan cutoff is y>30 (surface spawns only): build the soil
+        // column up high so the real scan path reaches it
+        BlockPos high = new BlockPos(abs.getX(), 40, abs.getZ());
+        for (int y = 36; y <= 40; y++) {
+            level.setBlockAndUpdate(new BlockPos(abs.getX(), y, abs.getZ()),
+                    Blocks.GRASS_BLOCK.defaultBlockState());
+        }
+        com.slimefun.fabric.ExoticTrees.spawnWildBushForTest(
+                level, abs.getX(), abs.getZ(), "BLUEBERRY_BUSH");
+        // scan the column: placement is surface-relative, not structure-relative
+        BlockPos bushPos = null;
+        String id = null;
+        for (int y = level.getMaxY() - 2; y > level.getMinY(); y--) {
+            BlockPos scan = new BlockPos(abs.getX(), y, abs.getZ());
+            String scanId = SlimefunBlocks.idAt(level, scan);
+            if (scanId != null) {
+                bushPos = scan;
+                id = scanId;
+                break;
+            }
+        }
+        helper.assertTrue("BLUEBERRY_BUSH".equals(id),
+                "wild bush must register in the column, got " + id);
+        if (bushPos == null) {
+            helper.fail("no wild bush placed");
+            return;
+        }
+        final BlockPos finalPos = bushPos;
+        helper.assertTrue(level.getBlockState(finalPos).is(Blocks.OAK_LEAVES)
+                || level.getBlockState(finalPos).is(Blocks.PLAYER_HEAD),
+                "wild bush must be leaves or a head, got " + level.getBlockState(finalPos));
+        // ripe timer seeded at epoch: the plant interaction would harvest immediately
+        String key = dim + ";" + finalPos.getX() + ";" + finalPos.getY() + ";" + finalPos.getZ();
+        long t = storage.machineState("plant:" + key).getLongOr("t", -1);
+        helper.assertTrue(t == 1L, "wild bush must spawn ripe (t=1), got " + t);
+        helper.succeed();
+    }
+
 }
