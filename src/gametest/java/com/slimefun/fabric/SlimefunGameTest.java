@@ -14328,8 +14328,384 @@ public final class SlimefunGameTest {
         });
     }
 
-    /** Auto Ancient Altar (fluffy upstream): 9 inputs — ring in slots 0-7, catalyst
-     *  in slot 8 — crafts ANCIENT_ALTAR recipes, refusing to eat the last item of a
+    private static net.minecraft.nbt.ListTag fluffyList(ItemStack... stacks) {
+        var list = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < stacks.length; i++) {
+            com.slimefun.fabric.electric.Electric.writeSlot(list, i, stacks[i]);
+        }
+        return list;
+    }
+
+    private static ItemStack fluffySlot(net.minecraft.nbt.CompoundTag state, String section, int i) {
+        return com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty(section).getCompoundOrEmpty(i));
+    }
+
+    private static boolean fluffyTick(GameTestHelper helper, String key, String id) {
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        return com.slimefun.fabric.electric.MachineSpecials.tick(storage, helper.getLevel(), key, id,
+                com.slimefun.fabric.electric.Electric.machine(id), storage.machineState(key));
+    }
+
+    @GameTest
+    public void fluffyAutoCraftingTableUsesKeyItemAndToggle(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 2, 2, "AUTO_CRAFTING_TABLE");
+        BlockPos pos = com.slimefun.fabric.electric.Electric.blockPos(key);
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CRAFTING_TABLE));
+        player.setShiftKeyDown(true);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, InteractionHand.MAIN_HAND, fluffyBlockHit(pos));
+        var state = storage.machineState(key);
+        helper.assertTrue("minecraft:crafting_table".equals(state.getStringOr("key_item", "")),
+                "sneak click sets the key item, got " + state.getStringOr("key_item", ""));
+        ItemStack planks = new ItemStack(Items.OAK_PLANKS, 2);
+        state.put("in", fluffyList(planks, planks, ItemStack.EMPTY, planks, planks));
+        helper.assertTrue(!fluffyTick(helper, key, "AUTO_CRAFTING_TABLE"), "disabled by default");
+        com.slimefun.fabric.electric.FluffyElectric.click(player, key, "AUTO_CRAFTING_TABLE", 4);
+        helper.assertTrue(!fluffyTick(helper, key, "AUTO_CRAFTING_TABLE"), "upstream table draws no energy");
+        helper.assertTrue(fluffySlot(state, "out", 0).is(Items.CRAFTING_TABLE), "crafting table output");
+        helper.assertTrue(fluffySlot(state, "in", 0).getCount() == 1, "one plank consumed per slot");
+        fluffyTick(helper, key, "AUTO_CRAFTING_TABLE");
+        helper.assertTrue(fluffySlot(state, "out", 0).getCount() == 1, "last item stays as template");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyAutoCraftersAreShapedAndToggled(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String[][] machines = {{"AUTO_ENHANCED_CRAFTING_TABLE", "ENHANCED_CRAFTING_TABLE"},
+                {"AUTO_MAGIC_WORKBENCH", "MAGIC_WORKBENCH"}, {"AUTO_ARMOR_FORGE", "ARMOR_FORGE"}};
+        for (int m = 0; m < machines.length; m++) {
+            String id = machines[m][0];
+            String key = placePhysical(helper, storage, dim, 1 + m * 2, 1, id);
+            var recipe = com.slimefun.fabric.crafting.SlimefunRecipes.gridRecipes(machines[m][1]).stream()
+                    .filter(r -> r.out() != null && java.util.Arrays.stream(r.grid())
+                            .anyMatch(java.util.Objects::nonNull))
+                    .findFirst().orElseThrow();
+            ItemStack[] grid = new ItemStack[9];
+            for (int i = 0; i < 9; i++) {
+                var in = i < recipe.grid().length ? recipe.grid()[i] : null;
+                grid[i] = in == null ? ItemStack.EMPTY : in.stack().copyWithCount(
+                        in.stack().getMaxStackSize() == 1 ? 1 : in.count() + 1);
+            }
+            var state = storage.machineState(key);
+            state.put("in", fluffyList(grid));
+            helper.assertTrue(!fluffyTick(helper, key, id), id + " is disabled by default");
+            state.putBoolean("enabled", true);
+            helper.assertTrue(fluffyTick(helper, key, id), id + " should craft " + recipe.out().sfId());
+            helper.assertTrue(ItemStack.isSameItem(fluffySlot(state, "out", 0), recipe.out().stack()),
+                    id + " output");
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyTableSawCutsForFree(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(),
+                2, 2, "AUTO_TABLE_SAW");
+        var state = storage.machineState(key);
+        state.putBoolean("enabled", true);
+        state.put("in", fluffyList(new ItemStack(Items.STRIPPED_OAK_LOG, 2)));
+        helper.assertTrue(!fluffyTick(helper, key, "AUTO_TABLE_SAW"), "upstream saw draws no energy");
+        helper.assertTrue(fluffySlot(state, "out", 0).is(Items.OAK_PLANKS)
+                && fluffySlot(state, "out", 0).getCount() == 8, "log -> 8 planks");
+        state.put("in", fluffyList(new ItemStack(Items.OAK_PLANKS, 1)));
+        fluffyTick(helper, key, "AUTO_TABLE_SAW");
+        helper.assertTrue(fluffySlot(state, "out", 1).is(Items.STICK)
+                && fluffySlot(state, "out", 1).getCount() == 4, "plank -> 4 sticks");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyDustRecyclerTurnsEightDustsIntoSiftedOre(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(),
+                2, 2, "ELECTRIC_DUST_RECYCLER");
+        var state = storage.machineState(key);
+        state.put("in", fluffyList(SlimefunItems.stack("IRON_DUST").copyWithCount(7)));
+        helper.assertTrue(!fluffyTick(helper, key, "ELECTRIC_DUST_RECYCLER"), "needs eight dusts");
+        state.put("in", fluffyList(SlimefunItems.stack("IRON_DUST").copyWithCount(9)));
+        fluffyTick(helper, key, "ELECTRIC_DUST_RECYCLER");
+        fluffyTick(helper, key, "ELECTRIC_DUST_RECYCLER");
+        helper.assertTrue("SIFTED_ORE".equals(SlimefunItems.idOf(fluffySlot(state, "out", 0))), "sifted ore");
+        helper.assertTrue(fluffySlot(state, "in", 0).getCount() == 1, "eight dusts consumed");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyDisenchanterMovesSelectedEnchantOntoBook(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String id = "ADVANCED_AUTO_DISENCHANTER";
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(), 2, 2, id);
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var registry = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.enchant(registry.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS), 3);
+        var state = storage.machineState(key);
+        state.put("in", fluffyList(sword, SlimefunItems.stack("ANCIENT_BOOK")));
+        helper.assertTrue(!fluffyTick(helper, key, id), "nothing selected yet");
+        com.slimefun.fabric.electric.FluffyElectric.click(player, key, id, 4);
+        for (int i = 0; i < 60; i++) {
+            helper.assertTrue(fluffyTick(helper, key, id), "processing tick " + i);
+        }
+        fluffyTick(helper, key, id);
+        helper.assertTrue(!fluffySlot(state, "out", 0).isEnchanted(), "enchant removed");
+        helper.assertTrue(fluffySlot(state, "out", 1).is(Items.ENCHANTED_BOOK), "enchanted book produced");
+        helper.assertTrue(fluffySlot(state, "in", 1).isEmpty(), "ancient book consumed");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffySprinklerGrowsCropsOverWater(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(),
+                3, 3, "WATER_SPRINKLER");
+        BlockPos pos = com.slimefun.fabric.electric.Electric.blockPos(key);
+        level.setBlock(pos.east(), Blocks.WHEAT.defaultBlockState(), 2);
+        storage.setCharge(key, 128);
+        fluffyTick(helper, key, "WATER_SPRINKLER");
+        helper.assertTrue(storage.charge(key) == 128, "no water, no work");
+        level.setBlock(pos.below(), Blocks.WATER.defaultBlockState(), 2);
+        for (int i = 0; i < 40; i++) {
+            storage.setCharge(key, 128);
+            fluffyTick(helper, key, "WATER_SPRINKLER");
+        }
+        helper.assertTrue(storage.charge(key) == 112, "16 J per crop, charge " + storage.charge(key));
+        helper.assertTrue(level.getBlockState(pos.east()).getValue(
+                net.minecraft.world.level.block.CropBlock.AGE) > 0, "wheat grew");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyChargingBenchUpgradesAndEjects(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String id = "ADVANCED_CHARGING_BENCH";
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(), 2, 2, id);
+        BlockPos pos = com.slimefun.fabric.electric.Electric.blockPos(key);
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("ACB_UPGRADE_CARD").copyWithCount(2));
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, InteractionHand.MAIN_HAND, fluffyBlockHit(pos));
+        var state = storage.machineState(key);
+        helper.assertTrue(state.getIntOr("tier", 0) == 1, "card raises the tier");
+        helper.assertTrue(player.getMainHandItem().getCount() == 1, "one card consumed");
+        state.put("in", fluffyList(SlimefunItems.stack("SIFTED_ORE")));
+        fluffyTick(helper, key, id);
+        helper.assertTrue("SIFTED_ORE".equals(SlimefunItems.idOf(fluffySlot(state, "out", 0))),
+                "non-rechargeable slimefun items are ejected");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyHoppersAndRoutingReachSmokerBackedFactory(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(),
+                2, 2, "SMART_FACTORY");
+        BlockPos pos = com.slimefun.fabric.electric.Electric.blockPos(key);
+        var container = net.minecraft.world.level.block.entity.HopperBlockEntity.getContainerAt(level, pos);
+        helper.assertTrue(container instanceof com.slimefun.fabric.electric.MachineContainer,
+                "hoppers see the machine, not the smoker");
+        var state = storage.machineState(key);
+        var coal = com.slimefun.fabric.electric.FluffyElectric.insert("SMART_FACTORY", state, new ItemStack(Items.COAL, 5));
+        var iron = com.slimefun.fabric.electric.FluffyElectric.insert("SMART_FACTORY", state, new ItemStack(Items.IRON_INGOT, 5));
+        helper.assertTrue(coal.isEmpty() && fluffySlot(state, "in", 0).is(Items.COAL), "coal goes to coal slots");
+        helper.assertTrue(iron.getCount() == 5, "other items only top up slots already holding something");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyFoundryMeltsInputAndServesFromMenu(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(),
+                2, 2, "SUPERHEATED_FURNACE");
+        BlockPos pos = com.slimefun.fabric.electric.Electric.blockPos(key);
+        for (BlockPos p : new BlockPos[] {pos.north(), pos.north().below(), pos.south().below()}) {
+            level.setBlock(p, Blocks.NETHERITE_BLOCK.defaultBlockState(), 2);
+        }
+        level.setBlock(pos.north().below(2), Blocks.NETHERITE_BLOCK.defaultBlockState(), 2);
+        level.setBlock(pos.south().below(2), Blocks.NETHERITE_BLOCK.defaultBlockState(), 2);
+        level.setBlock(pos.below(), Blocks.GLASS.defaultBlockState(), 2);
+        level.setBlock(pos.below(2), Blocks.CAULDRON.defaultBlockState(), 2);
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var state = storage.machineState(key);
+        state.putBoolean("foundry_accessible", true);
+        state.putBoolean("foundry_ignited", true);
+        state.put("in", fluffyList(SlimefunItems.stack("IRON_DUST").copyWithCount(64)));
+        com.slimefun.fabric.FluffyMachinesMechanics.tickFoundry(level, key);
+        helper.assertTrue(state.getIntOr("foundry_stored", 0) == 64, "input melted");
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, InteractionHand.MAIN_HAND, fluffyBlockHit(pos));
+        helper.assertTrue(player.containerMenu instanceof com.slimefun.fabric.electric.MachineMenu,
+                "heated foundry opens its menu");
+        player.containerMenu.clicked(7, 1, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+        helper.assertTrue(fluffySlot(state, "out", 1).is(Items.IRON_INGOT)
+                && fluffySlot(state, "out", 1).getCount() == 64, "right click withdraws 64 ingots");
+        helper.assertTrue(state.getIntOr("foundry_stored", -1) == 0, "store emptied");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyAutoAltarTurnsFilledSoulJarIntoBrokenSpawner(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(),
+                2, 2, "AUTO_ANCIENT_ALTAR");
+        ItemStack bars = new ItemStack(Items.IRON_BARS, 2);
+        ItemStack rune = SlimefunItems.stack("ANCIENT_RUNE_EARTH").copyWithCount(2);
+        var state = storage.machineState(key);
+        state.putBoolean("enabled", true);
+        ItemStack jar = SlimefunItems.stack("FILLED_BLAZE_SOUL_JAR").copyWithCount(2);
+        state.put("in", fluffyList(rune, bars, rune, bars, jar, bars, rune, bars, rune));
+        helper.assertTrue(!fluffyTick(helper, key, "AUTO_ANCIENT_ALTAR"), "corners must be bars");
+        state.put("in", fluffyList(bars, rune, bars, rune, jar, rune, bars, rune, bars));
+        helper.assertTrue(fluffyTick(helper, key, "AUTO_ANCIENT_ALTAR"), "jar ritual crafts");
+        ItemStack out = fluffySlot(state, "out", 0);
+        helper.assertTrue("BROKEN_SPAWNER".equals(SlimefunItems.idOf(out))
+                && "minecraft:blaze".equals(com.slimefun.fabric.Consumables.spawnerEntity(out)),
+                "typed broken spawner");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffySmartFactoryChargesOneCopperDustPerWire(GameTestHelper helper) {
+        var recipes = com.slimefun.fabric.electric.MachineSpecials.smartRecipes();
+        int motor = recipes.get("ELECTRIC_MOTOR").get(0).getOrDefault("sf:COPPER_DUST", 0);
+        int magnet = recipes.get("ELECTRO_MAGNET").get(0).getOrDefault("sf:COPPER_DUST", 0);
+        helper.assertTrue(motor - magnet == 6, "six wires cost six dusts, got " + (motor - magnet));
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyHopperTopUpIsSaved(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(),
+                2, 2, "SMART_FACTORY");
+        var state = storage.machineState(key);
+        state.put("in", fluffyList(new ItemStack(Items.COAL, 5)));
+        var container = new MachineContainer(storage, key);
+        container.getItem(0).grow(1);
+        container.setChanged();
+        helper.assertTrue(fluffySlot(state, "in", 0).getCount() == 6, "merged item is kept");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void fluffyHopperPullsFactoryOutput(GameTestHelper helper) {
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos hopperPos = new BlockPos(2, 1, 2);
+        helper.setBlock(hopperPos, Blocks.HOPPER);
+        BlockPos above = helper.absolutePos(hopperPos.above());
+        helper.getLevel().setBlockAndUpdate(above, Blocks.SMOKER.defaultBlockState());
+        storage.putBlock(dim, above.getX(), above.getY(), above.getZ(), "SMART_FACTORY");
+        String key = dim + ";" + above.getX() + ";" + above.getY() + ";" + above.getZ();
+        storage.machineState(key).put("out", fluffyList(new ItemStack(Items.IRON_INGOT, 3)));
+        helper.succeedWhen(() -> {
+            var hopper = (net.minecraft.world.level.block.entity.HopperBlockEntity)
+                    helper.getLevel().getBlockEntity(helper.absolutePos(hopperPos));
+            helper.assertTrue(hopper.getItem(0).getCount() == 3
+                    && fluffySlot(storage.machineState(key), "out", 0).isEmpty(), "output moved once");
+        });
+    }
+
+    @GameTest
+    public void fluffyHopperSourceRestoresRejectedPull(GameTestHelper helper) {
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String key = placePhysical(helper, storage, helper.getLevel().dimension().identifier().toString(),
+                2, 2, "SMART_FACTORY");
+        var state = storage.machineState(key);
+        state.put("out", fluffyList(new ItemStack(Items.IRON_INGOT, 3)));
+        var container = MachineContainer.forHopperSource(storage, key);
+        int slot = container.getSlotsForFace(Direction.DOWN)[0];
+        ItemStack live = container.getItem(slot);
+        container.removeItem(slot, 1);
+        live.setCount(3);
+        helper.assertTrue(fluffySlot(state, "out", 0).getCount() == 3, "nothing lost");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyAutoCraftingTableReturnsEmptyBottles(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(),
+                2, 2, "AUTO_CRAFTING_TABLE");
+        var state = storage.machineState(key);
+        state.putString("key_item", "minecraft:sugar");
+        state.putBoolean("enabled", true);
+        state.put("in", fluffyList(new ItemStack(Items.HONEY_BOTTLE, 2)));
+        fluffyTick(helper, key, "AUTO_CRAFTING_TABLE");
+        helper.assertTrue(fluffySlot(state, "out", 0).is(Items.SUGAR), "sugar crafted");
+        helper.assertTrue(fluffySlot(state, "out", 1).is(Items.GLASS_BOTTLE), "bottle returned");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyOldOutputsBecomeReachable(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(),
+                2, 2, "AUTO_ANCIENT_ALTAR");
+        var state = storage.machineState(key);
+        var old = new net.minecraft.nbt.ListTag();
+        com.slimefun.fabric.electric.Electric.writeSlot(old, 5, new ItemStack(Items.DIAMOND, 2));
+        state.put("out", old);
+        var player = helper.makeMockServerPlayerInLevel();
+        forceClientLoaded(player);
+        com.slimefun.fabric.electric.MachineMenu.open(player, key, "Altar");
+        helper.assertTrue(fluffySlot(state, "out", 0).is(Items.DIAMOND)
+                && fluffySlot(state, "out", 5).isEmpty(), "stranded output moved into a visible slot");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffySlimefunCraftKeepsNoBucket(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(),
+                2, 2, "AUTO_ENHANCED_CRAFTING_TABLE");
+        var state = storage.machineState(key);
+        state.putBoolean("enabled", true);
+        state.put("in", fluffyList(new ItemStack(Items.MILK_BUCKET)));
+        fluffyTick(helper, key, "AUTO_ENHANCED_CRAFTING_TABLE");
+        helper.assertTrue("HEAVY_CREAM".equals(SlimefunItems.idOf(fluffySlot(state, "out", 0)))
+                && fluffySlot(state, "out", 1).isEmpty(), "only the cream comes out");
+        helper.succeed();
+    }
+
+    /** Auto Ancient Altar (fluffy upstream): 3x3 grid with the catalyst in the
+     *  middle, disabled until toggled, crafts ANCIENT_ALTAR recipes, refusing to eat the last item of a
      *  stackable input. */
     @GameTest(maxTicks = 80)
     public void zzzzAutoAncientAltarCraftsBlankRune(GameTestHelper helper) {
@@ -14345,11 +14721,14 @@ public final class SlimefunGameTest {
         ItemStack stone = new ItemStack(Items.STONE, 2);
         ItemStack lump = SlimefunItems.stack("MAGIC_LUMP_1").copyWithCount(2);
         helper.assertTrue(!lump.isEmpty(), "MAGIC_LUMP_1 should exist");
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 9; i++) {
             com.slimefun.fabric.electric.Electric.writeSlot(inv, i, (i % 2 == 0 ? stone : lump).copy());
         }
-        com.slimefun.fabric.electric.Electric.writeSlot(inv, 8, new ItemStack(Items.OBSIDIAN, 2));
+        com.slimefun.fabric.electric.Electric.writeSlot(inv, 4, new ItemStack(Items.OBSIDIAN, 2));
         state.put("in", inv);
+        helper.assertTrue(!com.slimefun.fabric.electric.MachineSpecials.tick(
+                storage, level, key, "AUTO_ANCIENT_ALTAR", cfg, state), "a new altar is disabled");
+        state.putBoolean("enabled", true);
         boolean worked = com.slimefun.fabric.electric.MachineSpecials.tick(
                 storage, level, key, "AUTO_ANCIENT_ALTAR", cfg, state);
         helper.assertTrue(worked, "the altar should craft when the ring matches");
@@ -14438,10 +14817,10 @@ public final class SlimefunGameTest {
         // upstream billon: silver dust + copper dust + silver ingot; silver ingot
         // reduces further. Provide generous raw materials: dusts are always base.
         var inv = new net.minecraft.nbt.ListTag();
-        com.slimefun.fabric.electric.Electric.writeSlot(inv, 0, SlimefunItems.stack("SILVER_DUST").copyWithCount(8));
-        com.slimefun.fabric.electric.Electric.writeSlot(inv, 1, SlimefunItems.stack("COPPER_DUST").copyWithCount(8));
-        com.slimefun.fabric.electric.Electric.writeSlot(inv, 2, SlimefunItems.stack("SILVER_INGOT").copyWithCount(8));
-        com.slimefun.fabric.electric.Electric.writeSlot(inv, 3, new ItemStack(Items.IRON_INGOT, 8));
+        com.slimefun.fabric.electric.Electric.writeSlot(inv, 3, SlimefunItems.stack("SILVER_DUST").copyWithCount(8));
+        com.slimefun.fabric.electric.Electric.writeSlot(inv, 4, SlimefunItems.stack("COPPER_DUST").copyWithCount(8));
+        com.slimefun.fabric.electric.Electric.writeSlot(inv, 5, SlimefunItems.stack("SILVER_INGOT").copyWithCount(8));
+        com.slimefun.fabric.electric.Electric.writeSlot(inv, 6, new ItemStack(Items.IRON_INGOT, 8));
         state.put("in", inv);
         int produced = 0;
         int workTicks = 0;
