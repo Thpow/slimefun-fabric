@@ -50,7 +50,9 @@ public final class Runes {
                     || villager.getVillagerData().profession().is(VillagerProfession.NITWIT)) {
                 return net.minecraft.world.InteractionResult.FAIL;
             }
-            player.getItemInHand(hand).shrink(1);
+            if (!player.isCreative()) {
+                player.getItemInHand(hand).shrink(1);
+            }
             var professions = level.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION);
             villager.setVillagerData(villager.getVillagerData()
                     .withProfession(professions.getOrThrow(VillagerProfession.NONE))
@@ -99,7 +101,7 @@ public final class Runes {
                         && isRuneId(SlimefunItems.idOf(stack))) {
                     continue;
                 }
-                if (soulbound && SoulboundKeep.isSoulbound(stack)) {
+                if (soulbound && (item.hasPickUpDelay() || SoulboundKeep.isSoulbound(stack))) {
                     continue;
                 }
                 if (!soulbound && !hasApplicableEnchantment(level, stack)) {
