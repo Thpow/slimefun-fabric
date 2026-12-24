@@ -313,6 +313,18 @@ public final class SlimefunItems {
         return id.isEmpty() ? null : id;
     }
 
+    /** Merge custom data onto a stack without wiping existing keys. Every write to
+     *  an item that carries a slimefun id MUST go through here — a wholesale
+     *  CustomData.of replace erases slimefun_id and the item permanently turns
+     *  vanilla (the storage-unit placement blocker class). */
+    public static void mergeData(ItemStack stack, java.util.function.Consumer<net.minecraft.nbt.CompoundTag> writer) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        net.minecraft.nbt.CompoundTag tag = data != null
+                ? data.copyTag().copy() : new net.minecraft.nbt.CompoundTag();
+        writer.accept(tag);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
+
     /** Replace the Slimefun id stored on this stack, preserving any other custom data. */
     public static void setId(ItemStack stack, String id) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
