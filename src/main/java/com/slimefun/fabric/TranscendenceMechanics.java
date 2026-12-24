@@ -56,7 +56,7 @@ public final class TranscendenceMechanics implements ModInitializer {
         }
     }
 
-    private final Map<String, Daxi> daxis = new HashMap<>();
+    private static final Map<String, Daxi> daxis = new HashMap<>();
 
     @Override
     public void onInitialize() {
@@ -199,6 +199,12 @@ public final class TranscendenceMechanics implements ModInitializer {
 
     private static String stateKey(ServerPlayer player) {
         return STATE_PREFIX + player.getUUID();
+    }
+
+    static boolean hasActiveDaxiEffect(ServerPlayer player, Holder<MobEffect> effect) {
+        CompoundTag state = storage(player).machineStateOrNull(stateKey(player));
+        return state != null && daxis.entrySet().stream().anyMatch(entry ->
+                entry.getValue().effect().equals(effect) && state.getBooleanOr(entry.getKey(), false));
     }
 
     private void refresh(ServerPlayer player) {

@@ -1,11 +1,15 @@
 package com.slimefun.fabric.electric;
 
+import com.slimefun.fabric.SupremeMobTechMenu;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.slimefun.fabric.SlimefunData;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunMod;
 import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.SupremeMechanics;
+import com.slimefun.fabric.SupremeMobTechCards;
 import com.slimefun.fabric.TranscendenceMachines;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
@@ -388,7 +392,7 @@ public final class Electric {
                 } else if (id.equals("UU_CRAFTER")) {
                     com.slimefun.fabric.LitexUUCrafter.open(
                             (net.minecraft.server.level.ServerPlayer) player, level, hit.getBlockPos());
-                } else {
+                } else if (!SupremeMobTechMenu.openForMachine(player, key, id, title)) {
                     MachineMenu.open(player, key, title);
                 }
                 return net.minecraft.world.InteractionResult.FAIL;
@@ -608,10 +612,13 @@ public final class Electric {
             if (worked.contains(pos)) {
                 continue;
             }
-            boolean powered = charge >= cfg.energy();
+            boolean mobTech = SupremeMobTechCards.isSupremeMachine(registered);
+            CompoundTag state = mobTech ? storage.machineState(pos) : null;
+            int energy = mobTech ? SupremeMobTechCards.energyUse(registered, state, cfg.energy()) : cfg.energy();
+            boolean powered = charge >= energy;
             if (!powered) {
                 storage.machineState(pos).putBoolean("powered", false);
-                if (!MachineSpecials.isCoreTimed(registered)) {
+                if (!mobTech && !MachineSpecials.isCoreTimed(registered)) {
                     continue; // stalled
                 }
             } else if (storage.machineStateOrNull(pos) != null
@@ -633,7 +640,7 @@ public final class Electric {
             worked.add(pos);
             long t0 = System.nanoTime();
             if (tickMachine(storage, level, pos, registered, cfg, powered)) {
-                storage.setCharge(pos, charge - cfg.energy());
+                storage.setCharge(pos, charge - energy);
             }
             TICK_TIMINGS.merge(electric.get(pos), System.nanoTime() - t0, Long::sum);
         }
@@ -897,7 +904,7 @@ public final class Electric {
             fuelLeft = fuel.seconds() * 2;
             state.putInt("reactor_progress", 0);
             if (fuel.byproduct() != null) {
-                pushOutput(state, fuel.byproduct().stack());
+                pushOutputs(state, List.of(fuel.byproduct().stack()), 6);
             }
         }
         if (reactor) {
@@ -1085,6 +1092,9 @@ public final class Electric {
             return false;
         }
         CompoundTag state = storage.machineState(pos);
+        if (SupremeMechanics.isQuarry(id)) {
+            return SupremeMechanics.tick(storage, level, pos, id);
+        }
         if (com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(id)) {
             return !com.slimefun.fabric.SlimefunItems.disabledFor(level.getServer(), id)
                     && com.slimefun.fabric.addons.GeneticChickengineering.tickMachine(
@@ -1100,6 +1110,14 @@ public final class Electric {
         int active = state.getIntOr("active", -1);
         if (MachineSpecials.isCoreTimed(id) && active < 0) {
             return MachineSpecials.tickCoreTimed(storage, level, pos, id, cls, cfg.speed(), state, powered);
+        }
+        if (SupremeMobTechCards.isSupremeMachine(id) && active < 0) {
+            if (SupremeMobTechMenu.kindOf(id) != SupremeMobTechMenu.Kind.MOB_COLLECTOR) {
+                storage.touchMachines();
+                return SupremeMobTechCards.tickTechMachine(id, state, powered);
+            }
+            return (powered || !SupremeMobTechCards.requiresPower(id, state))
+                    && MachineSpecials.tick(storage, level, pos, id, cfg, state);
         }
         if (!powered) {
             return false;
@@ -1163,15 +1181,11 @@ public final class Electric {
                         results.add(out.stack());
                     }
                 }
-                // upstream: a machine whose outputs cannot fit JAMS at full progress
-                // instead of crafting — pushOutput has no overflow behavior, so
-                // producing here voided every output that didn't fit (ore-grinder
-                // eating lead ore while full of other dusts)
-                if (!canFitOutputs(state, results)) {
+                // Keep the job active until the whole batch can be committed.
+                var mobTechKind = SupremeMobTechMenu.kindOf(id);
+                int outputSlots = mobTechKind == null ? 6 : SupremeMobTechMenu.outputCount(mobTechKind);
+                if (!pushOutputs(state, results, outputSlots)) {
                     return true; // stay active at full progress; re-checked next tick
-                }
-                for (ItemStack res : results) {
-                    pushOutput(state, res);
                 }
                 state.putInt("progress", 0);
                 state.putInt("active", -1);
@@ -1272,55 +1286,33 @@ public final class Electric {
         state.put("in", inv);
     }
 
-    /** Simulates merging every stack into the output slots; true only if all fit. */
-    private static boolean canFitOutputs(CompoundTag state, List<ItemStack> stacks) {
-        ListTag out = state.getListOrEmpty("out");
-        ItemStack[] slots = new ItemStack[6];
-        for (int i = 0; i < 6; i++) {
-            slots[i] = i < out.size() ? decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
-            if (!slots[i].isEmpty()) {
-                slots[i] = slots[i].copy();
-            }
-        }
+    private static boolean pushOutputs(CompoundTag state, List<ItemStack> stacks, int outputSlots) {
+        ListTag out = state.getListOrEmpty("out").copy();
         for (ItemStack stack : stacks) {
-            int remaining = stack.getCount();
-            for (int i = 0; i < 6 && remaining > 0; i++) {
-                if (!slots[i].isEmpty() && ItemStack.isSameItemSameComponents(slots[i], stack)
-                        && slots[i].getCount() < stack.getMaxStackSize()) {
-                    int take = Math.min(remaining, stack.getMaxStackSize() - slots[i].getCount());
-                    slots[i].grow(take);
-                    remaining -= take;
-                }
-            }
-            for (int i = 0; i < 6 && remaining > 0; i++) {
-                if (slots[i].isEmpty()) {
-                    slots[i] = stack.copyWithCount(remaining);
-                    remaining = 0;
-                }
-            }
-            if (remaining > 0) {
-                return false;
-            }
+            if (insertOutput(out, stack, outputSlots) > 0) return false;
         }
+        state.put("out", out);
         return true;
     }
 
-    private static void pushOutput(CompoundTag state, ItemStack stack) {
-        ListTag out = state.getListOrEmpty("out");
-        for (int i = 0; i < 6; i++) {
-            ItemStack cur = i < out.size() ? decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
-            if (cur.isEmpty()) {
-                writeSlot(out, i, stack);
-                state.put("out", out);
-                return;
-            }
-            if (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() + stack.getCount() <= cur.getMaxStackSize()) {
-                cur.grow(stack.getCount());
-                writeSlot(out, i, cur);
-                state.put("out", out);
-                return;
-            }
+    /** Merge into matching stacks first, then empty slots. Returns the number left over. */
+    public static int insertOutput(ListTag out, ItemStack stack, int slots) {
+        int remaining = stack.getCount();
+        for (int i = 0; i < Math.min(slots, out.size()) && remaining > 0; i++) {
+            ItemStack cur = decodeStack(out.getCompoundOrEmpty(i));
+            if (cur.isEmpty() || !ItemStack.isSameItemSameComponents(cur, stack)) continue;
+            int added = Math.min(remaining, stack.getMaxStackSize() - cur.getCount());
+            if (added <= 0) continue;
+            writeSlot(out, i, stack.copyWithCount(cur.getCount() + added));
+            remaining -= added;
         }
+        for (int i = 0; i < slots && remaining > 0; i++) {
+            if (!decodeStack(out.getCompoundOrEmpty(i)).isEmpty()) continue;
+            int added = Math.min(remaining, stack.getMaxStackSize());
+            writeSlot(out, i, stack.copyWithCount(added));
+            remaining -= added;
+        }
+        return remaining;
     }
 
     // ---------------- helpers ----------------

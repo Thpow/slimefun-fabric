@@ -4,46 +4,34 @@ import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.MachineContainer;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.*;
 
 public final class SupremeMechanics {
     private SupremeMechanics() {}
 
-    private static final Map<EquipmentSlot, List<Holder<MobEffect>>> EFFECTS = Map.of(
-            EquipmentSlot.HEAD, List.of(MobEffects.NIGHT_VISION, MobEffects.CONDUIT_POWER, MobEffects.WATER_BREATHING),
-            EquipmentSlot.CHEST, List.of(MobEffects.RESISTANCE, MobEffects.STRENGTH, MobEffects.SATURATION),
-            EquipmentSlot.LEGS, List.of(MobEffects.SPEED, MobEffects.HASTE, MobEffects.REGENERATION),
-            EquipmentSlot.FEET, List.of(MobEffects.DOLPHINS_GRACE, MobEffects.FIRE_RESISTANCE));
+    private static final List<EquipmentSlot> ARMOR_SLOTS =
+            List.of(EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD);
 
     public static void register() {
         SupremeGear.register();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            // throttled: per-tick armor rescans cost equipment NBT reads + effect
-            // add/remove churn per player; 10 ticks matches upstream task cadence
-            if (server.getTickCount() % 10 != 0) return;
+            if (server.getTickCount() % 20 != 0) return;
             for (ServerPlayer player : server.getPlayerList().getPlayers()) applyArmor(player);
         });
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-                !(entity instanceof ServerPlayer player && (source.is(DamageTypes.FLY_INTO_WALL)
-                        || source.is(DamageTypes.STING)) && protectedByArmor(player)));
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (player instanceof ServerPlayer p && !p.isSpectator() && !p.isShiftKeyDown()
                     && SupremeFabricators.interact(p, hit.getBlockPos())) return InteractionResult.SUCCESS;
@@ -59,38 +47,42 @@ public final class SupremeMechanics {
     }
 
     public static boolean protectedByArmor(ServerPlayer player) {
-        for (var slot : EFFECTS.keySet()) if (!armor(player, slot).isEmpty()) return true;
+        for (var slot : ARMOR_SLOTS) if (!armor(player, slot).isEmpty()) return true;
         return false;
     }
 
     static void applyArmor(ServerPlayer player) {
-        EFFECTS.forEach((slot, effects) -> {
+        ARMOR_SLOTS.forEach(slot -> {
             String id = armor(player, slot);
-            int amp = switch (id.substring(id.lastIndexOf('_') + 1)) {
-                case "THORNIUM", "MAGIC" -> 0;
-                case "RARE", "EPIC" -> 1;
-                case "LEGENDARY", "SUPREME" -> 2;
-                default -> -1;
-            };
-            if (amp >= 0) for (var effect : effects)
-                player.addEffect(new MobEffectInstance(effect, 600, amp, false, false, false));
+            if (id.isEmpty()) return;
+            for (var effect : SlimefunItems.get(id).armorEffects()) {
+                var type = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT
+                        .get(net.minecraft.resources.Identifier.withDefaultNamespace(effect.id())).orElse(null);
+                if (type == null || TranscendenceMechanics.hasActiveDaxiEffect(player, type)) continue;
+                var current = player.getEffect(type);
+                if (current == null || current.getAmplifier() != effect.level() - 1
+                        || current.isAmbient() || current.isVisible() || current.showIcon()
+                        || current.getDuration() <= 200) {
+                    player.removeEffect(type);
+                    player.addEffect(new MobEffectInstance(type, effect.duration(), effect.level() - 1,
+                            false, false, false));
+                }
+            }
         });
     }
 
     // Called by Electric.tickMachine after power, addon and freeze checks. Null delegates to core.
     public static Boolean tick(SlimefunStorage storage, ServerLevel level, String key, String id) {
-        if (!id.startsWith("SUPREME_") && !id.equals("MOB_TECH_COLLECTOR_MACHINE")) return null;
-        if (!QUARRIES.containsKey(id) && !id.startsWith("SUPREME_TECH_") && !id.contains("MOB_TECH_COLLECTOR_MACHINE")
+        if (!id.startsWith("SUPREME_")) return null;
+        if (!QUARRIES.containsKey(id) && !id.startsWith("SUPREME_TECH_MUTATION_")
                 && !id.startsWith("SUPREME_ELECTRIC_CORE_") && !id.startsWith("SUPREME_ELECTRIC_GEAR_")
                 && !id.startsWith("SUPREME_ELECTRIC_MAGICAL_")) return null;
         storage.touchMachines();
         var inv = new MachineContainer(storage, key);
         var state = storage.machineState(key);
         BlockPos pos = Electric.blockPos(key);
-        if (id.endsWith("_QUARRY")) return quarry(level, pos, id, state);
-        if (id.equals("SUPREME_TECH_GENERATOR")) return SupremeTech.generate(inv, state);
-        if (id.startsWith("SUPREME_TECH_MUTATION_") || id.startsWith("SUPREME_TECH_ROBOTIC")
-                || id.contains("MOB_TECH_COLLECTOR_MACHINE")) return SupremeTech.process(inv, state, level, pos, id);
+        if (isQuarry(id)) return quarry(level, pos, id, state);
+        if (id.startsWith("SUPREME_TECH_MUTATION_")) return SupremeTech.process(inv, state, level, id);
         if (id.startsWith("SUPREME_ELECTRIC_CORE_") || id.startsWith("SUPREME_ELECTRIC_GEAR_")
                 || id.startsWith("SUPREME_ELECTRIC_MAGICAL_"))
             return SupremeFabricators.tick(inv, state, level, pos, id);
@@ -102,6 +94,10 @@ public final class SupremeMechanics {
         state.putInt("progress_max", total);
         state.putInt("progress", progress >= total ? 0 : progress);
         return progress >= total;
+    }
+
+    public static boolean isQuarry(String id) {
+        return QUARRIES.containsKey(id);
     }
 
     // Preflight the whole batch, including products with a vanilla stack limit below 64.
@@ -146,10 +142,14 @@ public final class SupremeMechanics {
                     new Drop(60, Items.COAL_BLOCK), new Drop(80, Items.IRON_BLOCK), new Drop(100, Items.GOLD_BLOCK)));
 
     private static boolean quarry(ServerLevel level, BlockPos pos, String id, CompoundTag state) {
-        var block = level.getBlockEntity(pos.below());
+        var target = pos.below();
+        var block = level.getBlockEntity(target);
         if (!(block instanceof ChestBlockEntity || block instanceof BarrelBlockEntity || block instanceof ShulkerBoxBlockEntity)
                 || !advance(state, 1, 3)) return false;
-        var inv = (Container) block;
+        var targetState = level.getBlockState(target);
+        Container inv = targetState.getBlock() instanceof ChestBlock chest
+                ? ChestBlock.getContainer(chest, targetState, level, target, true) : (Container) block;
+        if (inv == null) return false;
         for (int i = 0; i < inv.getContainerSize(); i++) {
             if (!inv.getItem(i).isEmpty()) continue;
             int roll = level.getRandom().nextInt(100);

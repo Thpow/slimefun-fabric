@@ -3,6 +3,7 @@ package com.slimefun.fabric.electric;
 import com.slimefun.fabric.ComputerGui;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.SupremeMobTechMenu;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -36,6 +37,9 @@ public final class MachineMenu extends AbstractContainerMenu {
             new int[] {10, 11, 12, 19, 20, 21}, new int[] {25});
     private static final Layout CYCLOTRON_LAYOUT = new Layout(
             new int[] {19, 20}, new int[] {24, 25});
+    private static final Layout TECH_GENERATOR_LAYOUT = new Layout(
+            new int[] {10, 13, 14, 15, 16}, new int[] {40, 41, 42, 43, 44, 49, 50, 51, 52, 53});
+    private static final Layout TECH_ROBOTIC_LAYOUT = new Layout(new int[] {10}, new int[] {43});
     private static final Layout RTG_LAYOUT = new Layout(
             new int[] {19, 20}, new int[] {15, 16, 17, 24, 25, 26, 33, 34, 35});
     private static final Layout FABRICATOR_LAYOUT = new Layout(
@@ -69,14 +73,18 @@ public final class MachineMenu extends AbstractContainerMenu {
     /** Number of input slots the machine's menu layout exposes — cargo insertion
      *  uses it as the capacity bound for machine input inventories. */
     public static int inputSlotsFor(String id) {
-        return layoutFor(id).inputs.length;
+        var kind = SupremeMobTechMenu.kindOf(id);
+        return kind == null ? layoutFor(id).inputs.length : SupremeMobTechMenu.inputCount(kind);
     }
 
     public static int outputSlotsFor(String id) {
-        return layoutFor(id).outputs.length;
+        var kind = SupremeMobTechMenu.kindOf(id);
+        return kind == null ? layoutFor(id).outputs.length : SupremeMobTechMenu.outputCount(kind);
     }
 
     private static Layout layoutFor(String id) {
+        if ("TechGenerator".equals(Electric.classOf(id))) return TECH_GENERATOR_LAYOUT;
+        if ("TechRobotic".equals(Electric.classOf(id))) return TECH_ROBOTIC_LAYOUT;
         if ("BACKPACK_LOADER".equals(id)) return LOADER_LAYOUT;
         if ("BACKPACK_UNLOADER".equals(id)) return UNLOADER_LAYOUT;
         if ("AUTO_ANCIENT_ALTAR".equals(id) || "SMART_FACTORY".equals(id)) return FABRICATOR_LAYOUT;

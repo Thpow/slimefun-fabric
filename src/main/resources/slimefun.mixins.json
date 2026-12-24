@@ -18,6 +18,7 @@
     "EnhancedFurnaceMixin",
     "ExplosionMixin",
     "FarmBlockMixin",
+    "FallFlyingMixin",
     "FireworkGuardMixin",
     "FluidFlowMixin",
     "FloraSurvivalMixin",

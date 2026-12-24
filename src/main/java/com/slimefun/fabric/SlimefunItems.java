@@ -310,6 +310,10 @@ public final class SlimefunItems {
             stack.set(stack.is(Items.ENCHANTED_BOOK) ? DataComponents.STORED_ENCHANTMENTS
                     : DataComponents.ENCHANTMENTS, mutable.toImmutable());
         }
+        if (id.startsWith("SUPREME_")) {
+            SupremeMobTechCards.normalizeMobTech(stack);
+            SupremeGearAbilities.normalizeGear(stack);
+        }
         return stack;
     }
 
