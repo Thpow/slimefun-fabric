@@ -566,7 +566,7 @@ public final class Electric {
                 net.consumers().remove(pos);
                 continue;
             }
-            MachineCfg cfg = MACHINES.get(electric.get(pos));
+            MachineCfg cfg = MACHINES.get(registered);
             int charge = storage.charge(pos);
             int space = Math.max(0, cfg.capacity() - charge);
             demand = Math.min(Integer.MAX_VALUE, demand + space);
@@ -574,11 +574,13 @@ public final class Electric {
             remaining -= transfer;
             charge += transfer;
             if (transfer > 0) storage.setCharge(pos, charge);
-            if (charge < cfg.energy()) {
+            boolean powered = charge >= cfg.energy();
+            if (!powered) {
                 storage.machineState(pos).putBoolean("powered", false);
-                continue; // stalled
-            }
-            if (storage.machineStateOrNull(pos) != null
+                if (!MachineSpecials.isCoreTimed(registered)) {
+                    continue; // stalled
+                }
+            } else if (storage.machineStateOrNull(pos) != null
                     && storage.machineStateOrNull(pos).getBooleanOr("powered", true) == false) {
                 storage.machineState(pos).putBoolean("powered", true);
             }
@@ -595,7 +597,7 @@ public final class Electric {
                 continue;
             }
             long t0 = System.nanoTime();
-            if (tickMachine(storage, level, pos, electric.get(pos), cfg)) {
+            if (tickMachine(storage, level, pos, registered, cfg, powered)) {
                 storage.setCharge(pos, charge - cfg.energy());
             }
             TICK_TIMINGS.merge(electric.get(pos), System.nanoTime() - t0, Long::sum);
@@ -1046,6 +1048,11 @@ public final class Electric {
 
     public static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
             MachineCfg cfg) {
+        return tickMachine(storage, level, pos, id, cfg, true);
+    }
+
+    private static boolean tickMachine(SlimefunStorage storage, ServerLevel level, String pos, String id,
+            MachineCfg cfg, boolean powered) {
         CompoundTag state = storage.machineState(pos);
         if (com.slimefun.fabric.ChemReactions.isMachine(id)) {
             return com.slimefun.fabric.ChemReactions.tick(id, state, level.getRandom());
@@ -1054,6 +1061,13 @@ public final class Electric {
         // recipes in data are guide displays. Matching them as machine recipes
         // would consume inputs before the special logic (zot charging) runs.
         String cls = classOf(id);
+        int active = state.getIntOr("active", -1);
+        if (MachineSpecials.isCoreTimed(id) && active < 0) {
+            return MachineSpecials.tickCoreTimed(storage, level, pos, id, cls, cfg.speed(), state, powered);
+        }
+        if (!powered) {
+            return false;
+        }
         // MaterialGenerator passive recipes in data are guide displays — upstream
         // generates speed items PER SLIMEFUN TICK, not count-1 per recipe cycle,
         // so the recipe engine must not intercept them.
@@ -1065,7 +1079,6 @@ public final class Electric {
             return MachineSpecials.tick(storage, level, pos, id, cfg, state);
         }
 
-        int active = state.getIntOr("active", -1);
         if (active >= 0) {
             List<MRecipe> recipes = recipesFor(id);
             if (active >= recipes.size()) {

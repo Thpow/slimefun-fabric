@@ -5,6 +5,8 @@ import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.electric.MachineContainer;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -2646,6 +2648,139 @@ public final class SlimefunGameTest {
             }
         }
         helper.assertTrue(smelted, "electric furnace should smelt iron ore into iron ingots");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void electricDustWasherSelectsBeforeProgress(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String key = placePhysical(helper, storage, dim, 2, 1, "ELECTRIC_DUST_WASHER");
+        var state = storage.machineState(key);
+        var inventory = new MachineContainer(storage, key);
+        int charge = Electric.machine("ELECTRIC_DUST_WASHER").capacity();
+        int energy = Electric.machine("ELECTRIC_DUST_WASHER").energy();
+        storage.setCharge(key, charge);
+        for (int i = 0; i < 10; i++) {
+            Electric.tick(server);
+        }
+        helper.assertTrue(storage.charge(key) == charge && state.getIntOr("progress", 0) == 0,
+                "empty washer must neither progress nor draw energy");
+        inventory.setItem(0, new ItemStack(Items.DIRT));
+        Electric.tick(server);
+        helper.assertTrue(storage.charge(key) == charge && !state.contains("special_operation"),
+                "an invalid input must not start an operation");
+
+        inventory.setItem(0, new ItemStack(Items.SAND));
+        for (int slot = 2; slot < 8; slot++) {
+            inventory.setItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).is(Items.SAND) && !state.contains("special_operation")
+                        && storage.charge(key) == charge && state.getIntOr("progress", 0) == 0,
+                "full outputs must prevent selection, input consumption and energy debit");
+        inventory.setItem(7, ItemStack.EMPTY);
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).isEmpty() && state.contains("special_operation")
+                        && storage.charge(key) == charge && state.getIntOr("progress", -1) == 0,
+                "selection must consume a single sand without progressing or drawing energy");
+        storage.setCharge(key, 0);
+        Electric.tick(server);
+        helper.assertTrue(state.getIntOr("progress", -1) == 0 && state.contains("special_operation"),
+                "loss of charge must pause, not discard, the selected operation");
+        storage.setCharge(key, charge);
+        for (int i = 0; i < 8; i++) {
+            Electric.tick(server);
+        }
+        helper.assertTrue(inventory.getItem(0).isEmpty() && inventory.getItem(7).isEmpty()
+                        && state.getIntOr("progress", -1) == 8 && storage.charge(key) == charge - 8 * energy,
+                "washer must finish eight powered progress ticks with no input and no early output");
+        Electric.tick(server);
+        helper.assertTrue("SALT".equals(SlimefunItems.idOf(inventory.getItem(7)))
+                        && !state.contains("special_operation") && storage.charge(key) == charge - 9 * energy,
+                "completion must emit the selected salt and clear the operation");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void electricDustWasherRetainsSelectedResultWhenJammed(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String key = placePhysical(helper, storage, dim, 2, 1, "ELECTRIC_DUST_WASHER");
+        var state = storage.machineState(key);
+        var inventory = new MachineContainer(storage, key);
+        storage.setCharge(key, Electric.machine("ELECTRIC_DUST_WASHER").capacity());
+        inventory.setItem(0, SlimefunItems.stack("SIFTED_ORE"));
+        Electric.tick(server);
+        var results = state.getCompoundOrEmpty("special_operation").getListOrEmpty("results").copy();
+        helper.assertTrue(inventory.getItem(0).isEmpty() && results.size() == 1,
+                "sifted ore must be consumed at selection and select only one dust");
+        ItemStack dust = Electric.decodeStack(results.getCompoundOrEmpty(0));
+        helper.assertTrue(!dust.isEmpty() && !"STONE_CHUNK".equals(SlimefunItems.idOf(dust)),
+                "electric washing must not select a stone chunk byproduct");
+
+        for (int slot = 2; slot < 8; slot++) {
+            inventory.setItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        for (int i = 0; i < 11; i++) {
+            Electric.tick(server);
+        }
+        helper.assertTrue(state.getIntOr("progress", 0) == 8
+                        && results.equals(state.getCompoundOrEmpty("special_operation").getListOrEmpty("results"))
+                        && inventory.getItem(7).is(Items.DIRT),
+                "blocked completion must retain the exact selected dust at full progress");
+        inventory.setItem(7, ItemStack.EMPTY);
+        Electric.tick(server);
+        ItemStack actual = inventory.getItem(7);
+        helper.assertTrue(ItemStack.isSameItemSameComponents(actual, dust) && actual.getCount() == dust.getCount()
+                        && !state.contains("special_operation"),
+                "unblocking must insert the selected dust exactly once");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void oilPumpReservesSupplyWithoutRunningGuideRecipe(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ENERGY_REGULATOR");
+        String key = placePhysical(helper, storage, dim, 2, 1, "OIL_PUMP");
+        BlockPos pos = Electric.blockPos(key);
+        var state = storage.machineState(key);
+        var inventory = new MachineContainer(storage, key);
+        int charge = Electric.machine("OIL_PUMP").capacity();
+        storage.setCharge(key, charge);
+        storage.setGeoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil", 0);
+        inventory.setItem(0, new ItemStack(Items.BUCKET));
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).isEmpty() && inventory.getItem(2).is(Items.BUCKET)
+                        && state.getIntOr("active", -1) == -1 && !state.contains("special_operation")
+                        && storage.charge(key) == charge,
+                "an exhausted pump must only return the bucket and not start the guide recipe");
+
+        inventory.setItem(2, ItemStack.EMPTY);
+        inventory.setItem(0, new ItemStack(Items.BUCKET));
+        storage.setGeoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil", 1);
+        Electric.tick(server);
+        helper.assertTrue(inventory.getItem(0).isEmpty() && state.contains("special_operation")
+                        && state.getIntOr("progress_max", 0) == 52
+                        && storage.geoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil") == 0,
+                "selection must reserve the last unit of oil and consume the bucket immediately");
+        for (int i = 0; i < 53; i++) {
+            storage.setCharge(key, charge);
+            Electric.tick(server);
+        }
+        helper.assertTrue("BUCKET_OF_OIL".equals(SlimefunItems.idOf(inventory.getItem(2)))
+                        && !state.contains("special_operation")
+                        && storage.geoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil") == 0,
+                "the pump must complete with the reserved oil even after supply reaches zero");
         helper.succeed();
     }
 
@@ -9014,6 +9149,7 @@ public final class SlimefunGameTest {
         dispenser.setItem(1, new ItemStack(Items.EGG));
         dispenser.setItem(2, new ItemStack(Items.SUGAR));
         dispenser.setItem(3, new ItemStack(Items.MILK_BUCKET));
+        dispenser.getItem(3).setCount(2);
         dispenser.setItem(4, SlimefunItems.stack("WHEAT_FLOUR"));
 
         BlockPos absTrapdoor = helper.absolutePos(new BlockPos(1, 3, 1));
@@ -9034,8 +9170,112 @@ public final class SlimefunGameTest {
         helper.assertTrue(
                 dispenser.getItem(3).is(Items.BUCKET),
                 "the milk bucket should become an empty bucket, got " + dispenser.getItem(3));
+        helper.assertTrue(dispenser.getItem(3).getCount() == 1, "stacked milk should still leave just one bucket");
         helper.assertTrue(dispenser.getItem(0).isEmpty(), "the grape should be consumed");
         helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void exoticKitchenCooksDrinksWhenSneakingWithMainHand(GameTestHelper helper) {
+        BlockPos trigger = buildExoticKitchenFacingNorth(helper);
+        var dispenser = helper.getBlockEntity(trigger.below(), DispenserBlockEntity.class);
+        var furnace = helper.getBlockEntity(trigger.below().north(),
+                net.minecraft.world.level.block.entity.FurnaceBlockEntity.class);
+        dispenser.setItem(0, SlimefunItems.stack("CHOCOLATE_BAR"));
+        dispenser.setItem(1, SlimefunItems.stack("HEAVY_CREAM"));
+
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setShiftKeyDown(true);
+        useExoticKitchen(helper, player, trigger, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(furnace.getItem(2).isEmpty() && !dispenser.getItem(0).isEmpty(),
+                "Kitchen research should be required even when sneaking");
+        Researches.unlockAll(player);
+        useExoticKitchen(helper, player, trigger, net.minecraft.world.InteractionHand.OFF_HAND);
+        helper.assertTrue(furnace.getItem(2).isEmpty() && !dispenser.getItem(0).isEmpty(),
+                "off-hand activation should not cook the drink");
+        useExoticKitchen(helper, player, trigger, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue("HOT_CHOCOLATE".equals(SlimefunItems.idOf(furnace.getItem(2))),
+                "sneaking main-hand activation should cook hot chocolate into the furnace");
+        helper.assertTrue(dispenser.getItem(0).isEmpty() && dispenser.getItem(1).isEmpty(),
+                "both drink ingredients should be consumed");
+        for (String id : List.of("SWEETENED_TEA", "HOT_CHOCOLATE", "PINACOLADA")) {
+            List<String> types = SlimefunRecipes.allGrid().stream()
+                    .filter(recipe -> id.equals(recipe.out().sfId()))
+                    .map(SlimefunRecipes.GridRecipe::type).toList();
+            helper.assertTrue(types.equals(List.of("KITCHEN")), id + " should be a Kitchen-only recipe");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void exoticKitchenMatchesItemTypeMetadataAndOutputAmount(GameTestHelper helper) {
+        BlockPos trigger = buildExoticKitchenFacingNorth(helper);
+        var dispenser = helper.getBlockEntity(trigger.below(), DispenserBlockEntity.class);
+        var furnace = helper.getBlockEntity(trigger.below().north(),
+                net.minecraft.world.level.block.entity.FurnaceBlockEntity.class);
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+
+        ItemStack namedPorkchop = new ItemStack(Items.COOKED_PORKCHOP);
+        namedPorkchop.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("Named porkchop"));
+        dispenser.setItem(0, namedPorkchop);
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).isEmpty() && !dispenser.getItem(0).isEmpty(),
+                "custom metadata should not match a plain vanilla ingredient");
+
+        dispenser.setItem(0, new ItemStack(Items.COOKED_PORKCHOP, 2));
+        ItemStack bacon = SlimefunItems.stack("BACON");
+        furnace.setItem(2, bacon.copy());
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).getCount() == 1 && dispenser.getItem(0).getCount() == 2,
+                "one bacon should not accept a batch of three");
+
+        ItemStack wrongBase = new ItemStack(Items.STICK, 3);
+        wrongBase.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                bacon.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA));
+        furnace.setItem(2, wrongBase);
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).is(Items.STICK) && furnace.getItem(2).getCount() == 3
+                        && dispenser.getItem(0).getCount() == 2,
+                "an output with the same Slimefun ID but a different base item should not merge");
+
+        ItemStack renamedBacon = bacon.copyWithCount(3);
+        renamedBacon.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("Breakfast"));
+        furnace.setItem(2, renamedBacon);
+        useExoticKitchen(helper, player, trigger, hand);
+        helper.assertTrue(furnace.getItem(2).getCount() == 6
+                        && furnace.getItem(2).getHoverName().getString().equals("Breakfast")
+                        && dispenser.getItem(0).getCount() == 1,
+                "three matching bacon should merge with the new batch without losing existing metadata");
+        helper.succeed();
+    }
+
+    private static BlockPos buildExoticKitchenFacingNorth(GameTestHelper helper) {
+        BlockPos trigger = new BlockPos(1, 3, 1);
+        helper.setBlock(trigger.above().north(), Blocks.BRICK_STAIRS);
+        helper.setBlock(trigger.above(), Blocks.BRICK_STAIRS);
+        helper.setBlock(trigger.above().south(), Blocks.BRICKS);
+        helper.setBlock(trigger.north(), Blocks.STONE_PRESSURE_PLATE);
+        helper.setBlock(trigger, Blocks.IRON_TRAPDOOR);
+        helper.setBlock(trigger.south(), Blocks.BOOKSHELF);
+        helper.setBlock(trigger.below().north(), Blocks.FURNACE);
+        helper.setBlock(trigger.below(), Blocks.DISPENSER);
+        helper.setBlock(trigger.below().south(), Blocks.CRAFTING_TABLE);
+        return trigger;
+    }
+
+    private static void useExoticKitchen(GameTestHelper helper, Player player,
+            BlockPos trigger, net.minecraft.world.InteractionHand hand) {
+        BlockPos pos = helper.absolutePos(trigger);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, helper.getLevel(), hand, hit);
     }
 
     /**
