@@ -61,10 +61,10 @@ public final class GeoResources {
                 throw new IllegalStateException("Failed to load geo_resources.json", e);
             }
             // SlimefunWarfare's Arsenic and Monazite have their own supply rules
-            // (see defaultSupply/maxDeviation); the key "mozanite" is upstream's.
+            // (see defaultSupply/maxDeviation).
             resources.put("arsenic", new Resource("arsenic", "Arsenic", "ARSENIC",
                     1, true, Map.of("*", 1), 0));
-            resources.put("mozanite", new Resource("mozanite", "Monazite", "MONAZITE",
+            resources.put("monazite", new Resource("monazite", "Monazite", "MONAZITE",
                     3, true, Map.of("minecraft:basalt_deltas", 4), 0));
             // Addon-style resources: every GEO_MINER recipe output not already a
             // vanilla resource gets a supply weighted by its duplicate count.
@@ -111,10 +111,10 @@ public final class GeoResources {
         if ("arsenic".equals(res.key()) && dimension == Level.END) {
             return 5;
         }
-        if ("mozanite".equals(res.key()) && !res.biomes().containsKey(biomeId)) {
+        if ("monazite".equals(res.key()) && !res.biomes().containsKey(biomeId)) {
             return 0;
         }
-        if ("mozanite".equals(res.key()) && Addons.isEnabled("infinityexpansion")) {
+        if ("monazite".equals(res.key()) && Addons.isEnabled("infinityexpansion")) {
             return 1;
         }
         Integer v = res.biomes().get(biomeId);
@@ -122,7 +122,7 @@ public final class GeoResources {
     }
 
     private static int maxDeviation(Resource res) {
-        if ("mozanite".equals(res.key()) && Addons.isEnabled("infinityexpansion")) {
+        if ("monazite".equals(res.key()) && Addons.isEnabled("infinityexpansion")) {
             return 2;
         }
         return res.deviation();

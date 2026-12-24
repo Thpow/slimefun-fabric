@@ -11150,7 +11150,7 @@ public final class SlimefunGameTest {
     public void warfareGeoRules(GameTestHelper helper) {
         var table = com.slimefun.fabric.gps.GeoResources.all();
         var arsenic = table.get("arsenic");
-        var monazite = table.get("mozanite");
+        var monazite = table.get("monazite");
         helper.assertTrue(arsenic != null && arsenic.geoMiner() && monazite != null && monazite.geoMiner(),
                 "Arsenic and Monazite should be geo-miner resources");
         helper.assertTrue(table.values().stream().filter(r -> r.itemId().equals("ARSENIC")
@@ -11176,6 +11176,12 @@ public final class SlimefunGameTest {
         } finally {
             Addons.setEnabled("infinityexpansion", infinity);
         }
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        SlimefunStorage.get(level.getServer()).setGeoSupply(level.dimension().identifier().toString(),
+                pos.getX() >> 4, pos.getZ() >> 4, "monazite", 0);
+        helper.assertTrue(com.slimefun.fabric.gps.GeoResources.supply(level, pos, "monazite") == 0,
+                "a saved depleted monazite supply stays depleted");
         helper.succeed();
     }
 
