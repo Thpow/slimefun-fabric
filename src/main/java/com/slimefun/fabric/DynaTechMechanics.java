@@ -158,6 +158,7 @@ public final class DynaTechMechanics implements ModInitializer {
 
     /** Potion sprinkler position -> entities already treated (upstream map). */
     private static final Map<String, Set<UUID>> SPRINKLERS = new HashMap<>();
+    private static int sprinklerApplications;
 
     /** A wireless item with bound Location lore that was just placed. */
     private record PendingBind(String dim, BlockPos a, BlockPos b, String sfId,
@@ -659,7 +660,6 @@ public final class DynaTechMechanics implements ModInitializer {
         long tick = server.getTickCount();
         resolvePendingBinds(server, tick);
         if (tick % Electric.TICK_INTERVAL == 0) {
-            tickMachines(server);
             DynaTechAutomation.tick(server);
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                 feedFromPicnicBaskets(server, p);
@@ -725,15 +725,15 @@ public final class DynaTechMechanics implements ModInitializer {
             String key = entry.getKey();
             CompoundTag state = storage.machineState(key);
             switch (id) {
-                case WEATHER_CONTROLLER -> tickWeather(storage, blocks, key, level, pos, state);
+                case WEATHER_CONTROLLER -> tickWeather(storage, key, level, state);
                 case COAL_COKE_OVEN -> tickCokeOven(level, pos, state);
                 case ANTIGRAVITY_BUBBLE -> {
-                    tickBubble(server, storage, blocks, key, level, pos, state);
+                    tickBubble(server, storage, key, level, pos, state);
                     bubbleKeys.add(key);
                 }
-                case POTION_SPRINKLER -> tickSprinkler(server, storage, blocks, key, level, pos, state);
-                case BARBED_WIRE -> tickBarbedWire(storage, blocks, key, level, pos, state);
-                case WIRELESS_CHARGER -> tickWirelessCharger(storage, blocks, key, level, pos, state);
+                case POTION_SPRINKLER -> tickSprinkler(storage, key, level, pos, state);
+                case BARBED_WIRE -> tickBarbedWire(storage, key, level, pos, state);
+                case WIRELESS_CHARGER -> tickWirelessCharger(storage, key, level, pos, state);
                 case BANDAID_MANAGER -> tickBandaidManager(storage, blocks, key, state);
                 case WIRELESS_ENERGY_POINT, TESSERACT -> tickWirelessPoint(storage, blocks, key, level, state, TESSERACT.equals(id));
                 case WIRELESS_ITEM_OUTPUT -> tickWirelessItemOutput(storage, blocks, key, state);
@@ -846,60 +846,38 @@ public final class DynaTechMechanics implements ModInitializer {
      * LILAC rain, CREEPER_HEAD thunder (1200 ticks). Draws its consumption each
      * tick while powered; the key item is not consumed.
      */
-    private static void tickWeather(SlimefunStorage storage, Map<String, String> blocks,
-            String key, ServerLevel level, BlockPos pos, CompoundTag state) {
-        if (!drain(storage, blocks, key, energy(WEATHER_CONTROLLER, 32))) {
-            state.putBoolean("powered", false);
-            return;
-        }
-        state.putBoolean("powered", true);
-        Item keyItem = null;
-        ListTag inv = state.getListOrEmpty("in");
-        for (int i = 0; i < inv.size(); i++) {
-            ItemStack s = Electric.decodeStack(inv.getCompoundOrEmpty(i));
-            if (s.is(Items.SUNFLOWER) || s.is(Items.LILAC) || s.is(Items.CREEPER_HEAD)) {
-                keyItem = s.getItem();
-                break;
-            }
-        }
-        if (keyItem == null) {
-            return;
-        }
+    private static void tickWeather(SlimefunStorage storage, String key, ServerLevel level, CompoundTag state) {
+        int cost = Electric.machine(WEATHER_CONTROLLER).energy();
+        if (!takeTickerCharge(storage, key, state, cost) || storage.charge(key) < cost) return;
+        ItemStack catalyst = Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(0));
         WeatherData weather = level.getWeatherData();
-        if (keyItem == Items.SUNFLOWER && (weather.isRaining() || weather.isThundering())) {
+        if (catalyst.is(Items.SUNFLOWER) && (weather.isRaining() || weather.isThundering())) {
             weather.setClearWeatherTime(1200);
             weather.setRainTime(0);
             weather.setThunderTime(0);
             weather.setRaining(false);
             weather.setThundering(false);
-            weather.setDirty();
-        } else if (keyItem == Items.LILAC && !weather.isRaining()) {
+        } else if (catalyst.is(Items.LILAC) && !weather.isRaining()) {
             weather.setClearWeatherTime(0);
             weather.setRaining(true);
             weather.setRainTime(1200);
-            weather.setDirty();
-        } else if (keyItem == Items.CREEPER_HEAD && !weather.isThundering()) {
+        } else if (catalyst.is(Items.CREEPER_HEAD) && !weather.isThundering()) {
             weather.setClearWeatherTime(0);
-            weather.setRaining(true);
             weather.setThundering(true);
-            weather.setRainTime(1200);
             weather.setThunderTime(1200);
-            weather.setDirty();
+        } else {
+            return;
         }
+        weather.setDirty();
+        storage.setCharge(key, storage.charge(key) - cost);
     }
 
     // ---------------- Antigravity Bubble ----------------
 
     /** Upstream AntigravityBubble.tick: 16-box creative flight while powered. */
-    private static void tickBubble(MinecraftServer server, SlimefunStorage storage,
-            Map<String, String> blocks, String key, ServerLevel level, BlockPos pos,
-            CompoundTag state) {
-        if (!drain(storage, blocks, key, energy(ANTIGRAVITY_BUBBLE, 128))) {
-            state.putBoolean("powered", false);
-            // Upstream keeps granted flight until the machine can tick again.
-            return;
-        }
-        state.putBoolean("powered", true);
+    private static void tickBubble(MinecraftServer server, SlimefunStorage storage, String key,
+            ServerLevel level, BlockPos pos, CompoundTag state) {
+        if (!takeTickerCharge(storage, key, state, Electric.machine(ANTIGRAVITY_BUBBLE).energy())) return;
         Set<UUID> granted = BUBBLES.computeIfAbsent(key, k -> new HashSet<>());
         List<Player> nearby = level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(16));
         for (Player entity : nearby) {
@@ -938,52 +916,32 @@ public final class DynaTechMechanics implements ModInitializer {
      * first effect; entities already treated are skipped until their effects
      * expire; one potion item is consumed every >8 applications.
      */
-    private static void tickSprinkler(MinecraftServer server, SlimefunStorage storage,
-            Map<String, String> blocks, String key, ServerLevel level, BlockPos pos,
-            CompoundTag state) {
-        if (!drain(storage, blocks, key, energy(POTION_SPRINKLER, 32))) {
-            state.putBoolean("powered", false);
-            return;
-        }
-        state.putBoolean("powered", true);
+    private static void tickSprinkler(SlimefunStorage storage, String key, ServerLevel level,
+            BlockPos pos, CompoundTag state) {
+        int cost = Electric.machine(POTION_SPRINKLER).energy();
+        if (!takeTickerCharge(storage, key, state, cost) || storage.charge(key) < cost) return;
         Set<UUID> applied = SPRINKLERS.computeIfAbsent(key, k -> new HashSet<>());
 
-        int slot = -1;
-        ItemStack potion = ItemStack.EMPTY;
         ListTag inv = state.getListOrEmpty("in");
-        for (int i = 0; i < inv.size(); i++) {
-            ItemStack s = Electric.decodeStack(inv.getCompoundOrEmpty(i));
-            if (s.is(Items.POTION)) {
-                slot = i;
-                potion = s;
-                break;
-            }
-        }
-        MobEffectInstance effect = null;
-        if (!potion.isEmpty()) {
-            PotionContents contents = potion.get(DataComponents.POTION_CONTENTS);
-            if (contents != null) {
-                for (MobEffectInstance instance : contents.getAllEffects()) {
-                    effect = instance;
-                    break;
-                }
-            }
-        }
-        if (effect != null) {
+        ItemStack potion = Electric.decodeStack(inv.getCompoundOrEmpty(0));
+        var base = potion.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion();
+        if (potion.is(Items.POTION) && base.isPresent() && !base.get().value().getEffects().isEmpty()) {
+            var type = base.get();
+            var effect = type.value().getEffects().getFirst().getEffect();
+            int amplifier = hasPotionVariant(type, "strong_") ? 0 : 1;
+            int duration = hasPotionVariant(type, "long_") ? 3600 : 9600;
             for (LivingEntity entity : level.getEntitiesOfClass(
                     LivingEntity.class, new AABB(pos).inflate(10))) {
-                if (!applied.add(entity.getUUID())) {
-                    continue;
+                if (applied.add(entity.getUUID())) {
+                    entity.addEffect(new MobEffectInstance(effect, duration, amplifier));
+                    sprinklerApplications++;
                 }
-                entity.addEffect(new MobEffectInstance(effect));
-                int count = state.getIntOr("sprinkler_applied", 0) + 1;
-                state.putInt("sprinkler_applied", count);
-                if (count > 8) {
-                    potion.shrink(1);
-                    writeSlot(inv, slot, potion);
-                    state.put("in", inv);
-                    state.putInt("sprinkler_applied", 0);
-                }
+            }
+            if (sprinklerApplications > 8) {
+                potion.shrink(1);
+                writeSlot(inv, 0, potion);
+                state.put("in", inv);
+                sprinklerApplications = 0;
             }
         }
         // Upstream drops entities from the set once their effects wear off.
@@ -995,6 +953,14 @@ public final class DynaTechMechanics implements ModInitializer {
         }
     }
 
+    private static boolean hasPotionVariant(net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> potion,
+            String prefix) {
+        return potion.unwrapKey().map(key -> key.identifier())
+                .map(id -> BuiltInRegistries.POTION.containsKey(
+                        Identifier.fromNamespaceAndPath(id.getNamespace(), prefix + id.getPath())))
+                .orElse(false);
+    }
+
     // ---------------- Barbed Wire ----------------
 
     /**
@@ -1002,14 +968,10 @@ public final class DynaTechMechanics implements ModInitializer {
      * box get their velocity set to (wire - entity) normalized * 10, yanking
      * them onto the wire.
      */
-    private static void tickBarbedWire(SlimefunStorage storage, Map<String, String> blocks,
-            String key, ServerLevel level, BlockPos pos, CompoundTag state) {
-        if (!drain(storage, blocks, key, energy(BARBED_WIRE, 16))) {
-            state.putBoolean("powered", false);
-            return;
-        }
-        state.putBoolean("powered", true);
-        Vec3 center = Vec3.atCenterOf(pos);
+    private static void tickBarbedWire(SlimefunStorage storage, String key, ServerLevel level,
+            BlockPos pos, CompoundTag state) {
+        if (!takeTickerCharge(storage, key, state, Electric.machine(BARBED_WIRE).energy())) return;
+        Vec3 center = Vec3.atLowerCornerOf(pos);
         for (Entity entity : level.getEntitiesOfClass(Entity.class, new AABB(pos).inflate(9))) {
             if (!WIRE_ENTITIES.contains(entity.getType())) {
                 continue;
@@ -1029,12 +991,17 @@ public final class DynaTechMechanics implements ModInitializer {
     /**
      * Upstream WirelessCharger: every chargeable item in the inventories of
      * players within 16 blocks gains 16 J per tick, paid from the machine's
-     * energy net.
+     * local buffer.
      */
-    private static void tickWirelessCharger(SlimefunStorage storage, Map<String, String> blocks,
-            String key, ServerLevel level, BlockPos pos, CompoundTag state) {
-        int energy = energy(WIRELESS_CHARGER, 16);
-        Vec3 center = Vec3.atCenterOf(pos);
+    private static void tickWirelessCharger(SlimefunStorage storage, String key, ServerLevel level,
+            BlockPos pos, CompoundTag state) {
+        int cost = Electric.machine(WIRELESS_CHARGER).energy();
+        Vec3 center = Vec3.atLowerCornerOf(pos);
+        int charge = storage.charge(key);
+        if (charge < cost) {
+            state.putBoolean("powered", false);
+            return;
+        }
         boolean worked = false;
         for (Player entity : level.players()) {
             if (!(entity instanceof ServerPlayer p)
@@ -1043,21 +1010,17 @@ public final class DynaTechMechanics implements ModInitializer {
             }
             for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
                 ItemStack item = p.getInventory().getItem(i);
-                if (item.isEmpty()) {
-                    continue;
+                float capacity = ItemCharge.capacityOf(item);
+                if (capacity <= 0) capacity = Gadgets.capacity(item);
+                float current = Gadgets.charge(item);
+                if (current < capacity) {
+                    ItemCharge.setCharge(item, Math.min(current + cost, capacity), capacity);
+                    charge = Math.max(0, charge - cost);
+                    worked = true;
                 }
-                float before = Gadgets.charge(item);
-                if (!Gadgets.addCharge(item, energy) || Gadgets.charge(item) <= before) {
-                    continue;
-                }
-                if (!drain(storage, blocks, key, energy)) {
-                    // Undo the free charge when the net cannot pay for it.
-                    Gadgets.setCharge(item, before, Float.MAX_VALUE);
-                    return;
-                }
-                worked = true;
             }
         }
+        if (worked) storage.setCharge(key, charge);
         state.putBoolean("powered", worked);
     }
 
@@ -1250,13 +1213,19 @@ public final class DynaTechMechanics implements ModInitializer {
             if (stack.isEmpty()) {
                 continue;
             }
-            // Upstream: both ends pay the per-stack energy cost.
-            if (!drain(storage, blocks, key, WIRELESS_ITEM_COST)
-                    || !drain(storage, blocks, link, WIRELESS_ITEM_COST)) {
+            int sourceCharge = storage.charge(link);
+            int destinationCharge = storage.charge(key);
+            if (sourceCharge < WIRELESS_ITEM_COST || destinationCharge < WIRELESS_ITEM_COST) {
                 break;
             }
+            ListTag out = state.getListOrEmpty("out").copy();
+            if (Electric.insertOutput(out, stack, 6) > 0) {
+                continue;
+            }
+            storage.setCharge(link, sourceCharge - WIRELESS_ITEM_COST);
+            storage.setCharge(key, destinationCharge - WIRELESS_ITEM_COST);
             inInv.set(i, new CompoundTag());
-            pushOutput(state, stack);
+            state.put("out", out);
             moved = true;
         }
         input.put("in", inInv);
@@ -1334,6 +1303,14 @@ public final class DynaTechMechanics implements ModInitializer {
     }
 
     // ================= energy network =================
+
+    private static boolean takeTickerCharge(SlimefunStorage storage, String key, CompoundTag state, int cost) {
+        int charge = storage.charge(key);
+        boolean powered = charge >= cost;
+        state.putBoolean("powered", powered);
+        if (powered) storage.setCharge(key, charge - cost);
+        return powered;
+    }
 
     private static int energy(String id, int fallback) {
         Electric.MachineCfg cfg = Electric.machine(id);
