@@ -9879,7 +9879,12 @@ public final class SlimefunGameTest {
                 "full output must block collection before destroying mobs or capsules");
 
         Electric.writeSlot(out, 35, ItemStack.EMPTY);
+        boolean wasDirty = storage.isDirty();
+        storage.setDirty(false);
         Electric.tick(level.getServer());
+        boolean captureMarkedDirty = storage.isDirty();
+        storage.setDirty(wasDirty || captureMarkedDirty);
+        helper.assertTrue(captureMarkedDirty, "unpowered capture must persist the consumed capsule and pending job");
         helper.assertTrue(bee.isRemoved() && second.isRemoved() && !exterior.isRemoved()
                         && SupremeMobTechCards.input(state, 0).isEmpty(),
                 "unpowered setup should remove all matches within the integer-corner box only");

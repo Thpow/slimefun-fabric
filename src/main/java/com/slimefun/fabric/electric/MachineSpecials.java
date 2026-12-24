@@ -143,7 +143,14 @@ public final class MachineSpecials {
             // neighbors whose material is registered (stone/netherrack/deepslate) into a
             // weighted-random ore (upstream Orechid.tick). Energy charged per conversion.
             case "Orechid" -> orechid(level, pos, state);
-            case "MobTechCollector", "TechRobotic", "TechGenerator" ->
+            case "MobTechCollector" -> {
+                boolean debit = SupremeMobTechCards.tickMachine(level, pos, id, state);
+                if (!debit && SupremeMobTechCards.requiresPower(id, state)) {
+                    storage.touchMachines();
+                }
+                yield debit;
+            }
+            case "TechRobotic", "TechGenerator" ->
                     SupremeMobTechCards.tickMachine(level, pos, id, state);
             // DynaTech MaterialHive: 64-stack of a whitelisted material + bees ->
             // duplicates the material (1 per craft). Base 1800s minus each bee's speed
