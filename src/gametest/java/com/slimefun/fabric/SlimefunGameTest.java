@@ -8843,6 +8843,39 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
+    public void fluffyMachinesPortableChargerRefillsFoxyRemote(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        BlockPos center = helper.absolutePos(new BlockPos(2, 2, 2));
+        String key = level.dimension().identifier() + ";" + center.getX() + ";" + center.getY() + ";" + center.getZ();
+        var state = storage.machineState(key);
+        state.putBoolean("foxy_active", true);
+        ItemStack remote = SlimefunItems.stack("REMOTE_CONTROLLER");
+        FoxyDome.bindRemote(remote, key);
+        Gadgets.setCharge(remote, 1000, 1000);
+        FoxyDome.useRemote(player, level, remote);
+        helper.assertTrue(!state.getBooleanOr("foxy_active", true) && ItemCharge.getCharge(remote) == 950,
+                "the remote toggles the dome and spends 50 J");
+        storage.clearMachineState(key);
+
+        ItemStack charger = SlimefunItems.stack("SMALL_PORTABLE_CHARGER");
+        Gadgets.setCharge(charger, 128, 128);
+        player.setItemInHand(InteractionHand.MAIN_HAND, charger);
+        helper.assertTrue(FluffyMachinesPortableCharger.open(player, InteractionHand.MAIN_HAND),
+                "the charger opens for an unlocked survival player");
+        player.containerMenu.getSlot(15).set(remote);
+        FluffyMachinesPortableCharger.tick(player);
+        helper.assertTrue(ItemCharge.getCharge(remote) == 958 && Gadgets.charge(charger) == 120,
+                "the charger refills the remote from its actual remaining charge");
+        player.closeContainer();
+        helper.succeed();
+    }
+
     /** Fluffy wrench (upstream): clicking an electric machine with a wrench breaks
      *  it instantly through the real break path — machine item + contents drop. */
     @GameTest(maxTicks = 60)

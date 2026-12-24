@@ -1,6 +1,7 @@
 package com.slimefun.fabric.item;
 
 import com.google.gson.JsonObject;
+import com.slimefun.fabric.ItemCharge;
 import com.slimefun.fabric.Researches;
 import com.slimefun.fabric.SlimefunData;
 import com.slimefun.fabric.SlimefunItems;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -23,7 +25,7 @@ import java.util.Map;
  * Chargeable gadgets: Jetpacks (sneak-thrust), JetBoots (sneak-boost),
  * Infused Magnet (sneak item-vacuum), Parachute (sneak slow-descent) and
  * MultiTools (sneak-click cycles mode, click invokes the selected gadget).
- * Charge lives in {@code custom_data.charge}; max charge per item comes
+ * Visible charge lore is authoritative; max charge per item comes
  * from electric.json gadgets (extracted ctor args). Faithful port of
  * GadgetsListener + Jetpack/JetBoots/Parachute/InfusedMagnet tasks.
  */
@@ -72,7 +74,7 @@ public final class Gadgets {
 
     public static float charge(ItemStack stack) {
         CustomData data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-        return data != null ? data.copyTag().getFloatOr(CHARGE_KEY, 0) : 0;
+        return ItemCharge.getCharge(stack, data != null ? data.copyTag().getFloatOr(CHARGE_KEY, 0) : 0);
     }
 
     public static void setCharge(ItemStack stack, float charge, float max) {
@@ -96,7 +98,8 @@ public final class Gadgets {
         if (g != null) {
             float cap = max == Float.MAX_VALUE ? g.capacity() : max;
             lines.add(net.minecraft.network.chat.Component.literal(
-                    "⇨ ⚡ " + Math.round(cur * 10) / 10.0 + " / " + Math.round(cap) + " J")
+                    "⇨ ⚡ " + new BigDecimal(Float.toString(cur)).stripTrailingZeros().toPlainString()
+                            + " / " + Math.round(cap) + " J")
                     .withStyle(net.minecraft.ChatFormatting.GRAY));
         }
         stack.set(net.minecraft.core.component.DataComponents.LORE,
