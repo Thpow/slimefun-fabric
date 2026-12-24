@@ -8062,6 +8062,12 @@ public final class SlimefunGameTest {
         var hit = new BlockHitResult(net.minecraft.world.phys.Vec3.atBottomCenterOf(pos), Direction.UP, pos.below(), false);
         var stack = SlimefunItems.stack("GHOST_BLOCK_STONE");
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        GameType.ADVENTURE.updatePlayerAbilities(player.getAbilities());
+        helper.assertTrue(!UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, hit)
+                        .consumesAction() && stack.getCount() == 1
+                        && level.getEntities(null, new net.minecraft.world.phys.AABB(pos), FoxyGhostBlocks::isGhost).isEmpty(),
+                "Adventure players without a matching can-place-on predicate must not spawn a ghost");
+        GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
         var used = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, hit);
         var ghosts = level.getEntitiesOfClass(net.minecraft.world.entity.item.FallingBlockEntity.class,
                 new net.minecraft.world.phys.AABB(pos).inflate(.2), FoxyGhostBlocks::isGhost);

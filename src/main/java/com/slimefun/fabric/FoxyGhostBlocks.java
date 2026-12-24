@@ -16,6 +16,7 @@ import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -83,6 +84,8 @@ public final class FoxyGhostBlocks {
             if (id == null || !id.startsWith(PREFIX) || !(stack.getItem() instanceof BlockItem item)) {
                 return InteractionResult.PASS;
             }
+            if (!p.mayBuild() && !stack.canPlaceOnBlockInAdventureMode(
+                    new BlockInWorld(level, hit.getBlockPos(), false))) return InteractionResult.FAIL;
             var pos = hit.getBlockPos().relative(hit.getDirection());
             if (!FoxyMachinesMechanics.enabled(p, id) || !level.mayInteract(p, pos)) return InteractionResult.FAIL;
             var center = Vec3.atBottomCenterOf(pos);
