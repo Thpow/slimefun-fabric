@@ -6719,6 +6719,308 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void dynatechGrowthChambersUseTimedInventoryRecipes(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = Electric.posKey(level.dimension().identifier().toString(), helper.absolutePos(new BlockPos(2, 2, 2)));
+        String[] suffixes = {"", "_END", "_NETHER", "_OCEAN"};
+        var inputs = List.of(Items.WHEAT_SEEDS, Items.CHORUS_FLOWER, Items.CRIMSON_FUNGUS, Items.DEAD_BRAIN_CORAL);
+        var products = List.of(Items.WHEAT, Items.CHORUS_FRUIT, Items.CRIMSON_STEM, Items.BRAIN_CORAL);
+        int[] seconds = {12, 9, 30, 9};
+        int[] yields = {3, 8, 6, 1};
+        for (int tier = 1; tier <= 2; tier++) {
+            for (int variant = 0; variant < suffixes.length; variant++) {
+                String id = "DYNATECH_GROWTH_CHAMBER" + (tier == 2 ? "_MK2" : "") + suffixes[variant];
+                var cfg = Electric.machine(id);
+                var state = storage.machineState(key);
+                state.remove("in");
+                state.remove("out");
+                helper.assertTrue(!Electric.tickMachine(storage, level, key, id, cfg), "empty chamber must not start");
+                var in = new ListTag();
+                Electric.writeSlot(in, 0, new ItemStack(Items.DIRT));
+                state.put("in", in);
+                helper.assertTrue(!Electric.tickMachine(storage, level, key, id, cfg), "unmatched input must not start");
+                Electric.writeSlot(in, 0, new ItemStack(inputs.get(variant)));
+                var full = new ListTag();
+                for (int i = 0; i < 6; i++) Electric.writeSlot(full, i, new ItemStack(Items.COBBLESTONE, 64));
+                state.put("out", full);
+                helper.assertTrue(!Electric.tickMachine(storage, level, key, id, cfg), "blocked chamber must not consume the seed");
+                helper.assertTrue(Electric.decodeStack(in.getCompoundOrEmpty(0)).is(inputs.get(variant)), "seed was lost");
+                state.remove("out");
+                helper.assertFalse(Electric.tickMachine(storage, level, key, id, cfg), "starting must not use power " + id);
+                helper.assertTrue(state.getIntOr("active", -1) >= 0, "matching input must start " + id);
+                int ticks = seconds[variant] * 2 / cfg.speed();
+                for (int i = 0; i < ticks; i++) {
+                    Electric.tickMachine(storage, level, key, id, cfg);
+                }
+                helper.assertTrue(state.getListOrEmpty("out").isEmpty(), "chamber finished early");
+                Electric.tickMachine(storage, level, key, id, cfg);
+                var out = state.getListOrEmpty("out");
+                int count = 0;
+                for (int i = 0; i < out.size(); i++) {
+                    ItemStack stack = Electric.decodeStack(out.getCompoundOrEmpty(i));
+                    if (stack.is(products.get(variant))) count += stack.getCount();
+                }
+                helper.assertTrue(count == yields[variant] * cfg.speed(), "wrong product for " + id);
+                if (variant == 0) {
+                    ItemStack seeds = Electric.decodeStack(out.getCompoundOrEmpty(1));
+                    helper.assertTrue(seeds.is(Items.WHEAT_SEEDS) && seeds.getCount() == 2 * cfg.speed(), "missing secondary seeds");
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void dynatechWirelessItemOutputOnlyPaysForSuccessfulTransfers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String source = coreauditPlace(helper, helper.absolutePos(new BlockPos(2, 2, 2)), "DYNATECH_WIRELESS_ITEM_INPUT");
+        String destination = coreauditPlace(helper, helper.absolutePos(new BlockPos(4, 2, 2)), "DYNATECH_WIRELESS_ITEM_OUTPUT");
+        var sourceState = storage.machineState(source);
+        var destinationState = storage.machineState(destination);
+        destinationState.putString("wireless-input-location", source);
+        storage.setCharge(source, 16);
+        storage.setCharge(destination, 16);
+        DynaTechMechanics.tickMachines(level.getServer());
+        helper.assertTrue(storage.charge(source) == 16 && storage.charge(destination) == 16, "empty input spent energy");
+
+        var in = new ListTag();
+        Electric.writeSlot(in, 0, new ItemStack(Items.DIAMOND, 3));
+        sourceState.put("in", in);
+        var out = new ListTag();
+        Electric.writeSlot(out, 0, new ItemStack(Items.DIAMOND, 63));
+        for (int i = 1; i < 6; i++) Electric.writeSlot(out, i, new ItemStack(Items.COBBLESTONE, 64));
+        destinationState.put("out", out);
+        DynaTechMechanics.tickMachines(level.getServer());
+        helper.assertTrue(Electric.decodeStack(in.getCompoundOrEmpty(0)).getCount() == 3
+                && Electric.decodeStack(out.getCompoundOrEmpty(0)).getCount() == 63,
+                "partial fit must not move any items");
+        helper.assertTrue(storage.charge(source) == 16 && storage.charge(destination) == 16, "jam spent energy");
+
+        Electric.writeSlot(out, 1, ItemStack.EMPTY);
+        storage.setCharge(source, 0);
+        DynaTechMechanics.tickMachines(level.getServer());
+        helper.assertTrue(Electric.decodeStack(in.getCompoundOrEmpty(0)).getCount() == 3
+                && storage.charge(destination) == 16, "unpowered source must not move items or charge the destination");
+        storage.setCharge(source, 16);
+        DynaTechMechanics.tickMachines(level.getServer());
+        out = destinationState.getListOrEmpty("out");
+        helper.assertTrue(Electric.decodeStack(in.getCompoundOrEmpty(0)).isEmpty()
+                && Electric.decodeStack(out.getCompoundOrEmpty(0)).getCount() == 64
+                && Electric.decodeStack(out.getCompoundOrEmpty(1)).getCount() == 2, "whole stack must transfer");
+        helper.assertTrue(storage.charge(source) == 8 && storage.charge(destination) == 8, "both endpoints must pay 8 J");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void dynatechBlockEffectTickersUseTheirLocalBuffers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(2, 2, 2));
+        String bubble = coreauditPlace(helper, center, "DYNATECH_ANTIGRAVITY_BUBBLE");
+        String wire = coreauditPlace(helper, center.east(), "DYNATECH_BARBED_WIRE");
+        String sprinkler = coreauditPlace(helper, center.west(), "DYNATECH_POTION_SPRINKLER");
+        String controller = coreauditPlace(helper, center.north(), "DYNATECH_WEATHER_CONTROLLER");
+        String charger = coreauditPlace(helper, center.south(), "DYNATECH_WIRELESS_CHARGER");
+        var player = survivalPlayerInLevel(helper);
+        player.setPos(center.getX(), center.getY() + 2, center.getZ());
+        ItemStack jetpack = SlimefunItems.stack("DURALUMIN_JETPACK");
+        player.getInventory().setItem(0, jetpack);
+        ItemStack energyBlade = SlimefunItems.stack("ENERGY_BLADE");
+        player.getInventory().setItem(1, energyBlade);
+        var zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(5, 2, 2));
+        DynaTechMechanics.tickMachines(server);
+        helper.assertTrue(!player.getAbilities().mayfly && Gadgets.charge(jetpack) == 0
+                && zombie.getDeltaMovement().x == 0, "effects must not run without charge");
+
+        storage.setCharge(bubble, 128);
+        storage.setCharge(wire, 16);
+        storage.setCharge(sprinkler, 64);
+        storage.setCharge(controller, 64);
+        storage.setCharge(charger, 16);
+        DynaTechMechanics.tickMachines(server);
+        helper.assertTrue(player.getAbilities().mayfly && storage.charge(bubble) == 0, "bubble must grant flight");
+        helper.assertTrue(zombie.getDeltaMovement().x < -9 && storage.charge(wire) == 0, "wire must pull toward itself");
+        helper.assertTrue(Gadgets.charge(jetpack) == 16 && storage.charge(charger) == 0, "charger must pay per charged item");
+        helper.assertTrue(ItemCharge.getCharge(energyBlade) == 16,
+                "upstream charges every eligible item after the initial buffer check");
+        helper.assertTrue(storage.charge(controller) == 32 && storage.charge(sprinkler) == 32,
+                "idle ticker preconditions must charge exactly once");
+        DynaTechMechanics.tickMachines(server);
+        helper.assertTrue(player.getAbilities().mayfly, "uncharged bubble must retain flight in range");
+        player.setPos(center.getX() + 18, center.getY() + 2, center.getZ());
+        DynaTechMechanics.tickMachines(server);
+        helper.assertFalse(player.getAbilities().mayfly, "uncharged bubble must revoke flight out of range");
+        String overlappingBubble = coreauditPlace(helper, center.east(4), "DYNATECH_ANTIGRAVITY_BUBBLE");
+        player.setPos(center.getX(), center.getY() + 2, center.getZ());
+        storage.setCharge(bubble, 128);
+        DynaTechMechanics.tickMachines(server);
+        player.getAbilities().flying = true;
+        player.setPos(center.getX() + 18, center.getY() + 2, center.getZ());
+        storage.setCharge(overlappingBubble, 128);
+        DynaTechMechanics.tickMachines(server);
+        helper.assertTrue(player.getAbilities().mayfly && player.getAbilities().flying,
+                "a powered overlapping bubble must preserve active flight even on its last charge");
+        player.setPos(center.getX() + 22, center.getY() + 2, center.getZ());
+        DynaTechMechanics.tickMachines(server);
+        helper.assertFalse(player.getAbilities().mayfly || player.getAbilities().flying,
+                "the second bubble must revoke transferred flight when the player leaves its range");
+
+        var potion = new ItemStack(Items.POTION);
+        potion.set(DataComponents.POTION_CONTENTS, new net.minecraft.world.item.alchemy.PotionContents(Potions.SWIFTNESS));
+        var in = new ListTag();
+        Electric.writeSlot(in, 0, potion);
+        storage.machineState(sprinkler).put("in", in);
+        storage.setCharge(sprinkler, 64);
+        var catalyst = new ListTag();
+        Electric.writeSlot(catalyst, 0, new ItemStack(Items.LILAC));
+        storage.machineState(controller).put("in", catalyst);
+        storage.setCharge(controller, 64);
+        var weather = level.getWeatherData();
+        boolean raining = weather.isRaining();
+        boolean thundering = weather.isThundering();
+        int rainTime = weather.getRainTime();
+        int thunderTime = weather.getThunderTime();
+        int clearTime = weather.getClearWeatherTime();
+        weather.setRaining(false);
+        try {
+            DynaTechMechanics.tickMachines(server);
+            var effect = zombie.getEffect(net.minecraft.world.effect.MobEffects.SPEED);
+            helper.assertTrue(effect != null && effect.getDuration() == 3600 && effect.getAmplifier() == 0
+                    && storage.charge(sprinkler) == 32, "sprinkler must apply the upstream base potion effect");
+            helper.assertTrue(weather.isRaining() && weather.getRainTime() == 1200 && storage.charge(controller) == 0
+                    && Electric.decodeStack(catalyst.getCompoundOrEmpty(0)).is(Items.LILAC),
+                    "weather activation must use charge but retain its catalyst");
+            weather.setRaining(false);
+            weather.setThundering(false);
+            Electric.writeSlot(catalyst, 0, new ItemStack(Items.CREEPER_HEAD));
+            storage.setCharge(controller, 64);
+            DynaTechMechanics.tickMachines(server);
+            helper.assertTrue(weather.isRaining() && weather.isThundering() && weather.getRainTime() == 1200
+                    && weather.getThunderTime() == 1200 && storage.charge(controller) == 0,
+                    "thunder mode must start both rain and thunder from clear skies");
+            weather.setThundering(false);
+            weather.setRainTime(2400);
+            storage.setCharge(controller, 64);
+            DynaTechMechanics.tickMachines(server);
+            helper.assertTrue(weather.isThundering() && weather.getRainTime() == 2400
+                    && weather.getThunderTime() == 1200, "thunder mode must not shorten existing rain");
+            Electric.writeSlot(catalyst, 0, new ItemStack(Items.DIRT));
+            Electric.writeSlot(catalyst, 1, new ItemStack(Items.SUNFLOWER));
+            Electric.writeSlot(in, 0, new ItemStack(Items.POTION));
+            Electric.writeSlot(in, 1, potion);
+            var secondZombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(5, 2, 3));
+            storage.setCharge(controller, 64);
+            storage.setCharge(sprinkler, 64);
+            DynaTechMechanics.tickMachines(server);
+            helper.assertTrue(!weather.isRaining() && !weather.isThundering() && storage.charge(controller) == 0,
+                    "weather controller must find a catalyst in the right slot");
+            helper.assertTrue(secondZombie.hasEffect(MobEffects.SPEED), "sprinkler must find a potion in the right slot");
+            var custom = new ItemStack(Items.POTION);
+            custom.set(DataComponents.POTION_CONTENTS, new net.minecraft.world.item.alchemy.PotionContents(
+                    java.util.Optional.empty(), java.util.Optional.of(0xff00ff),
+                    List.of(new MobEffectInstance(MobEffects.SPEED, 240, 2)), java.util.Optional.empty()));
+            Electric.writeSlot(in, 0, custom);
+            var customTarget = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(5, 2, 4));
+            storage.setCharge(sprinkler, 64);
+            DynaTechMechanics.tickMachines(server);
+            var customEffect = customTarget.getEffect(MobEffects.SPEED);
+            helper.assertTrue(customEffect != null && customEffect.getDuration() == 240 && customEffect.getAmplifier() == 2,
+                    "sprinkler must apply a custom-only potion's stored effect");
+        } finally {
+            weather.setRaining(raining);
+            weather.setThundering(thundering);
+            weather.setRainTime(rainTime);
+            weather.setThunderTime(thunderTime);
+            weather.setClearWeatherTime(clearTime);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void dynatechHeaterAndWaterMillCheckTheirNeighborsAndBlocks(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos center = helper.absolutePos(new BlockPos(2, 2, 2));
+        String heaterId = "DYNATECH_EXTERNAL_HEATER";
+        String heater = coreauditPlace(helper, center, heaterId);
+        BlockPos diagonal = center.offset(1, 0, 1);
+        BlockPos idle = center.north();
+        BlockPos above = center.above();
+        for (BlockPos pos : List.of(diagonal, idle, above)) {
+            level.setBlockAndUpdate(pos, Blocks.FURNACE.defaultBlockState());
+        }
+        for (BlockPos pos : List.of(diagonal, above)) {
+            ((net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) level.getBlockEntity(pos))
+                    .setItem(0, new ItemStack(Items.RAW_IRON));
+        }
+        Electric.tickMachine(storage, level, heater, heaterId, Electric.machine(heaterId));
+        var hot = (com.slimefun.fabric.mixin.FurnaceLitAccessor) level.getBlockEntity(diagonal);
+        var cold = (com.slimefun.fabric.mixin.FurnaceLitAccessor) level.getBlockEntity(idle);
+        var vertical = (com.slimefun.fabric.mixin.FurnaceLitAccessor) level.getBlockEntity(above);
+        helper.assertTrue(hot.slimefun$getLitTimeRemaining() == 1600, "diagonal furnace with cook time must heat");
+        helper.assertTrue(level.getBlockState(diagonal).getValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT), "heated furnace must visibly light");
+        helper.assertTrue(cold.slimefun$getLitTimeRemaining() == 0 && vertical.slimefun$getLitTimeRemaining() == 0,
+                "empty and vertical furnaces must not heat");
+
+        BlockPos wall = center.offset(2, 0, 0);
+        String mill = Electric.posKey(level.dimension().identifier().toString(), wall);
+        String millId = "DYNATECH_WATER_MILL";
+        var wet = net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
+        level.setBlockAndUpdate(wall, Blocks.COBBLESTONE_WALL.defaultBlockState());
+        helper.assertTrue(Electric.tickGenerator(storage, level, mill, millId) == 0, "dry wall must not generate");
+        level.setBlockAndUpdate(wall, Blocks.BRICK_WALL.defaultBlockState().setValue(wet, true));
+        helper.assertTrue(Electric.tickGenerator(storage, level, mill, millId) == 0, "unsupported wall must not generate");
+        for (var block : List.of(Blocks.COBBLESTONE_WALL, Blocks.PRISMARINE_WALL)) {
+            level.setBlockAndUpdate(wall, block.defaultBlockState().setValue(wet, true));
+            helper.assertTrue(Electric.tickGenerator(storage, level, mill, millId) == 16, "supported wet wall must generate");
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void dynatechGeneratorsBurnRemainingDurabilityAndUpstreamFoodTimes(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String chippingId = "DYNATECH_DURABILITY_GENERATOR";
+        String foodId = "DYNATECH_FOOD_GENERATOR";
+        String chipping = coreauditPlace(helper, helper.absolutePos(new BlockPos(2, 2, 2)), chippingId);
+        String food = coreauditPlace(helper, helper.absolutePos(new BlockPos(4, 2, 2)), foodId);
+        helper.assertTrue(Electric.tickGenerator(storage, level, chipping, chippingId) == 0
+                && Electric.tickGenerator(storage, level, food, foodId) == 0, "empty generators must not produce");
+
+        var chipped = new ItemStack(Items.SHEARS);
+        chipped.setDamageValue(chipped.getMaxDamage() - 3);
+        var unbreakable = new ItemStack(Items.IRON_PICKAXE);
+        unbreakable.set(DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE);
+        var equipment = new ListTag();
+        Electric.writeSlot(equipment, 0, unbreakable);
+        Electric.writeSlot(equipment, 1, new ItemStack(Items.DIRT));
+        Electric.writeSlot(equipment, 2, chipped);
+        storage.machineState(chipping).put("in", equipment);
+        helper.assertTrue(Electric.tickGenerator(storage, level, chipping, chippingId) == 8
+                && storage.machineState(chipping).getIntOr("fuelLeft", 0) == 5
+                && Electric.decodeStack(equipment.getCompoundOrEmpty(0)).is(Items.IRON_PICKAXE)
+                && Electric.decodeStack(equipment.getCompoundOrEmpty(1)).is(Items.DIRT)
+                && Electric.decodeStack(equipment.getCompoundOrEmpty(2)).isEmpty(),
+                "only the damaged shears must burn for six machine ticks");
+
+        var meals = new ListTag();
+        Electric.writeSlot(meals, 0, new ItemStack(Items.HONEY_BOTTLE));
+        Electric.writeSlot(meals, 1, new ItemStack(Items.APPLE));
+        storage.machineState(food).put("in", meals);
+        helper.assertTrue(Electric.tickGenerator(storage, level, food, foodId) == 16
+                && storage.machineState(food).getIntOr("fuelLeft", 0) == 19
+                && Electric.decodeStack(meals.getCompoundOrEmpty(0)).is(Items.HONEY_BOTTLE)
+                && Electric.decodeStack(meals.getCompoundOrEmpty(1)).isEmpty(),
+                "an apple must burn for 20 machine ticks; honey is not an upstream fuel");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void dynatechCokeOvenConvertsCoalToCoke(GameTestHelper helper) {
         var level = helper.getLevel();
         var server = level.getServer();
@@ -10277,6 +10579,368 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest(maxTicks = 100)
+    public void crystamaeBasinSharesLiquidAndRechargesOnlyTheSameSpell(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos basin = helper.absolutePos(new BlockPos(3, 2, 3));
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, basin, "CRY_LIQUEFACTION_BASIN_1", player.getUUID());
+        Vec3 center = Vec3.atCenterOf(basin);
+        var hit = new BlockHitResult(center, Direction.UP, basin, false);
+        var useBlock = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker();
+        var hand = InteractionHand.MAIN_HAND;
+        List<String> launch = List.of("MECHANICAL", "CELESTIAL", "VOID");
+        List<String> heal = List.of("HUMAN", "CELESTIAL", "PHILOSOPHICAL");
+
+        player.setItemInHand(hand, SlimefunItems.stack("CRY_SPELL_PLATE_1"));
+        helper.assertTrue(useBlock.interact(player, level, hand, hit) == InteractionResult.FAIL
+                        && "CRY_SPELL_PLATE_1".equals(SlimefunItems.idOf(player.getMainHandItem())),
+                "an empty basin should not consume a held blank plate");
+        for (String element : launch) {
+            crystamaeDrop(helper, center, SlimefunItems.stack("CRY_CRYSTAL_RARE_" + element));
+        }
+        helper.runAfterDelay(12, () -> {
+            helper.assertTrue(launch.stream().allMatch(e -> CrystamaeMachines.basinAmount(level, basin, e) == 10),
+                    "the basin tick should melt the dropped crystals");
+            ItemEntity blank = crystamaeDrop(helper, center, SlimefunItems.stack("CRY_SPELL_PLATE_1"));
+            helper.runAfterDelay(12, () -> {
+                helper.assertTrue(blank.isRemoved()
+                                && launch.stream().allMatch(e -> CrystamaeMachines.basinAmount(level, basin, e) == 0),
+                        "charging a dropped blank should consume both the input and liquid");
+                var chargedDrops = level.getEntitiesOfClass(ItemEntity.class, new AABB(basin).inflate(3),
+                        e -> "CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(e.getItem())));
+                helper.assertTrue(chargedDrops.size() == 1, "one charged plate should drop");
+                ItemStack plate = chargedDrops.getFirst().getItem().copy();
+                chargedDrops.getFirst().discard();
+                assertCrystamaePlate(helper, plate, 30);
+
+                for (String element : launch) {
+                    player.setItemInHand(hand, SlimefunItems.stack("CRY_CRYSTAL_RARE_" + element));
+                    helper.assertTrue(useBlock.interact(player, level, hand, hit).consumesAction(),
+                            "clicking with a crystal should fill the same basin");
+                }
+                ItemEntity recharge = crystamaeDrop(helper, center, plate);
+                helper.runAfterDelay(12, () -> {
+                    assertCrystamaePlate(helper, recharge.getItem(), 60);
+                    player.setItemInHand(hand, recharge.getItem().copy());
+                    recharge.discard();
+                    for (String element : launch) {
+                        crystamaeDrop(helper, center, SlimefunItems.stack("CRY_CRYSTAL_RARE_" + element));
+                    }
+                    helper.runAfterDelay(12, () -> {
+                        helper.assertTrue(useBlock.interact(player, level, hand, hit).consumesAction(),
+                                "held plates should recharge with drop-filled liquid");
+                        assertCrystamaePlate(helper, player.getMainHandItem(), 90);
+                        for (String element : heal) {
+                            crystamaeDrop(helper, center, SlimefunItems.stack("CRY_CRYSTAL_RARE_" + element));
+                        }
+                        helper.runAfterDelay(12, () -> {
+                            helper.assertTrue(useBlock.interact(player, level, hand, hit) == InteractionResult.FAIL,
+                                    "a held plate must reject the wrong spell");
+                            assertCrystamaePlate(helper, player.getMainHandItem(), 90);
+                            helper.assertTrue(heal.stream().allMatch(e -> CrystamaeMachines.basinAmount(level, basin, e) == 0),
+                                    "an attempted recharge with a different trio should still empty the basin");
+                            for (String element : heal) {
+                                crystamaeDrop(helper, center, SlimefunItems.stack("CRY_CRYSTAL_RARE_" + element));
+                            }
+                            helper.runAfterDelay(12, () -> {
+                                ItemEntity mismatched = crystamaeDrop(helper, center, player.getMainHandItem().copy());
+                                helper.runAfterDelay(12, () -> {
+                                    helper.assertTrue(mismatched.isAlive(), "a mismatched plate should not be consumed");
+                                    assertCrystamaePlate(helper, mismatched.getItem(), 90);
+                                    helper.assertTrue(heal.stream().allMatch(e -> CrystamaeMachines.basinAmount(level, basin, e) == 0),
+                                            "rejecting the dropped plate should still empty the basin");
+                                    helper.succeed();
+                                });
+                            });
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    @GameTest
+    public void crystamaeBasinCraftsBlankSpellPlates(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        BlockPos basin = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, basin, "CRY_LIQUEFACTION_BASIN_1", player.getUUID());
+        Vec3 center = Vec3.atCenterOf(basin);
+        AABB drops = new AABB(basin).inflate(2);
+
+        fillCrystamaeBlankPlateRecipe(level, basin);
+        ItemEntity dropped = crystamaeDrop(helper, center, SlimefunItems.stack("REINFORCED_PLATE", 2));
+        CrystamaeMachines.consumeBasinItems(level, basin, 500);
+        helper.assertTrue(dropped.getItem().getCount() == 1, "the drop craft should consume one reinforced plate");
+
+        fillCrystamaeBlankPlateRecipe(level, basin);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("REINFORCED_PLATE", 2));
+        var hit = new BlockHitResult(center, Direction.UP, basin, false);
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(result.consumesAction() && player.getMainHandItem().getCount() == 1,
+                "the click craft should consume one reinforced plate");
+        int blanks = level.getEntitiesOfClass(ItemEntity.class, drops,
+                item -> "CRY_SPELL_PLATE_1".equals(SlimefunItems.idOf(item.getItem()))).size();
+        helper.assertTrue(blanks == 2, "both crafting paths should produce a blank spell plate");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void crystamaeBasinOutputsIgnoreBlockDropsGamerule(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        BlockPos basin = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, basin, "CRY_LIQUEFACTION_BASIN_1", player.getUUID());
+        Vec3 center = Vec3.atCenterOf(basin);
+        var drops = new AABB(basin).inflate(2);
+        var rules = level.getGameRules();
+        var blockDrops = net.minecraft.world.level.gamerules.GameRules.BLOCK_DROPS;
+        boolean previous = rules.get(blockDrops);
+        try {
+            rules.set(blockDrops, false, level.getServer());
+            fillCrystamaeBlankPlateRecipe(level, basin);
+            ItemEntity reinforced = crystamaeDrop(helper, center, SlimefunItems.stack("REINFORCED_PLATE"));
+            CrystamaeMachines.consumeBasinItems(level, basin, 500);
+            helper.assertTrue(reinforced.isRemoved(), "the dropped craft input should be consumed");
+
+            fillCrystamaeBlankPlateRecipe(level, basin);
+            player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("REINFORCED_PLATE"));
+            var hit = new BlockHitResult(center, Direction.UP, basin, false);
+            var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                    .interact(player, level, InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(result.consumesAction() && player.getMainHandItem().isEmpty(),
+                    "the held craft input should be consumed");
+            var blanks = level.getEntitiesOfClass(ItemEntity.class, drops,
+                    item -> "CRY_SPELL_PLATE_1".equals(SlimefunItems.idOf(item.getItem())));
+            helper.assertTrue(blanks.size() == 2, "both crafting paths should spawn outputs with block drops off");
+            blanks.forEach(ItemEntity::discard);
+
+            for (String type : List.of("MECHANICAL", "CELESTIAL", "VOID")) {
+                CrystamaeMachines.setBasinAmount(level, basin, type, 10);
+            }
+            ItemEntity blank = crystamaeDrop(helper, center, SlimefunItems.stack("CRY_SPELL_PLATE_1"));
+            CrystamaeMachines.consumeBasinItems(level, basin, 500);
+            var charged = level.getEntitiesOfClass(ItemEntity.class, drops,
+                    item -> "CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(item.getItem())));
+            helper.assertTrue(blank.isRemoved() && charged.size() == 1,
+                    "charging should spawn its output with block drops off");
+            assertCrystamaePlate(helper, charged.getFirst().getItem(), 30);
+        } finally {
+            rules.set(blockDrops, previous, level.getServer());
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void crystamaeBasinRechargesOnePlateFromAStack(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        BlockPos basin = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, basin, "CRY_LIQUEFACTION_BASIN_1", player.getUUID());
+        Vec3 center = Vec3.atCenterOf(basin);
+        Set<String> launch = Set.of("MECHANICAL", "CELESTIAL", "VOID");
+        ItemStack plate = CrystamaeHistoriaMagic.chargePlate(SlimefunItems.stack("CRY_SPELL_PLATE_1"), launch, 5);
+
+        for (String type : launch) {
+            CrystamaeMachines.setBasinAmount(level, basin, type, 10);
+        }
+        ItemEntity dropped = crystamaeDrop(helper, center, plate.copyWithCount(3));
+        CrystamaeMachines.consumeBasinItems(level, basin, 500);
+        helper.assertTrue(dropped.getItem().getCount() == 2, "a dropped stack should keep two untouched plates");
+        assertCrystamaePlate(helper, dropped.getItem(), 5);
+        var recharged = level.getEntitiesOfClass(ItemEntity.class, new AABB(basin).inflate(2),
+                item -> item != dropped && "CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(item.getItem())));
+        helper.assertTrue(recharged.size() == 1 && recharged.getFirst().getItem().getCount() == 1,
+                "the dropped stack should produce exactly one recharged plate");
+        assertCrystamaePlate(helper, recharged.getFirst().getItem(), 35);
+
+        for (String type : launch) {
+            CrystamaeMachines.setBasinAmount(level, basin, type, 10);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, plate.copyWithCount(3));
+        var hit = new BlockHitResult(center, Direction.UP, basin, false);
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(result.consumesAction() && player.getMainHandItem().getCount() == 2,
+                "a held stack should keep two untouched plates");
+        assertCrystamaePlate(helper, player.getMainHandItem(), 5);
+        int charged = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (stack.getCount() != 1 || !"CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(stack))) {
+                continue;
+            }
+            assertCrystamaePlate(helper, stack, 35);
+            charged++;
+        }
+        helper.assertTrue(charged == 1, "the held stack should produce exactly one recharged plate");
+        helper.succeed();
+    }
+
+    private static void fillCrystamaeBlankPlateRecipe(net.minecraft.server.level.ServerLevel level, BlockPos basin) {
+        for (String type : List.of("ELEMENTAL", "HUMAN", "PHILOSOPHICAL")) {
+            CrystamaeMachines.setBasinAmount(level, basin, type, 10);
+        }
+    }
+
+    private static ItemEntity crystamaeDrop(GameTestHelper helper, Vec3 pos, ItemStack stack) {
+        ItemEntity item = new ItemEntity(helper.getLevel(), pos.x, pos.y, pos.z, stack);
+        item.setNoGravity(true);
+        item.setDeltaMovement(Vec3.ZERO);
+        item.setNeverPickUp();
+        helper.getLevel().addFreshEntity(item);
+        return item;
+    }
+
+    private static void assertCrystamaePlate(GameTestHelper helper, ItemStack plate, int charge) {
+        var lore = plate.getOrDefault(DataComponents.LORE, net.minecraft.world.item.component.ItemLore.EMPTY);
+        helper.assertTrue("CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(plate))
+                        && lore.lines().stream().anyMatch(l -> l.getString().equals("Spell: LAUNCH / Crysta: " + charge)),
+                "expected a LAUNCH plate with " + charge + " crysta, got " + lore.lines());
+    }
+
+    @GameTest(maxTicks = 30)
+    public void crystamaeAltarOnlyAcceptsStoriedBlocksThroughInteraction(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos altar = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(altar, Blocks.STONE_SLAB.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, altar, "CRY_REALISATION_ALTAR_1", player.getUUID());
+        var hit = new BlockHitResult(Vec3.atCenterOf(altar), Direction.UP, altar, false);
+        var useBlock = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker();
+        var hand = InteractionHand.MAIN_HAND;
+        ItemStack stone = new ItemStack(Items.STONE);
+        player.setItemInHand(hand, stone);
+        helper.assertTrue(useBlock.interact(player, level, hand, hit) == InteractionResult.FAIL
+                        && stone.getCount() == 1,
+                "the altar must not consume an unstoried block");
+        CrystamaeMachines.makeStoried(stone, level);
+        while (CrystamaeMachines.addNextStory(stone, level)) {
+        }
+        helper.assertTrue(useBlock.interact(player, level, hand, hit).consumesAction()
+                        && player.getMainHandItem().isEmpty(),
+                "a fully storied block should enter the altar");
+        helper.assertTrue(useBlock.interact(player, level, hand, hit).consumesAction()
+                        && player.getInventory().contains(CrystamaeMachines::isFullyStoried),
+                "the machine should store the storied block so it can be withdrawn");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void crystamaeBreakingAltarReturnsQueuedItem(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        BlockPos altar = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(altar, Blocks.STONE_SLAB.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, altar, "CRY_REALISATION_ALTAR_1", player.getUUID());
+        ItemStack stone = new ItemStack(Items.STONE);
+        CrystamaeMachines.makeStoried(stone, level);
+        while (CrystamaeMachines.addNextStory(stone, level)) {
+        }
+        int stories = CrystamaeMachines.visibleStoryCount(stone);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stone);
+        var hit = new BlockHitResult(Vec3.atCenterOf(altar), Direction.UP, altar, false);
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(result.consumesAction() && player.getMainHandItem().isEmpty(),
+                "the storied item should be queued in the altar");
+        helper.assertTrue(player.gameMode.destroyBlock(altar), "breaking the occupied altar should succeed");
+        var queued = level.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(1),
+                item -> item.getItem().is(Items.STONE) && CrystamaeMachines.isFullyStoried(item.getItem()));
+        helper.assertTrue(queued.size() == 1 && queued.getFirst().getItem().getCount() == 1
+                        && CrystamaeMachines.visibleStoryCount(queued.getFirst().getItem()) == stories,
+                "the queued item should drop once with its stories intact");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 30)
+    public void crystamaeNetherDrainingPreservesDroppedStackCount(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos portal = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlock(portal, Blocks.NETHER_PORTAL.defaultBlockState(),
+                net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        Vec3 center = Vec3.atCenterOf(portal);
+        String mythical = "CRY_CRYSTAL_MYTHICAL_ELEMENTAL";
+        String common = "CRY_CRYSTAL_COMMON_ELEMENTAL";
+        ItemEntity inPortal = crystamaeDrop(helper, center, SlimefunItems.stack(mythical, 7));
+        ItemEntity wrongRarity = crystamaeDrop(helper, center, SlimefunItems.stack(common, 2));
+        ItemEntity outside = crystamaeDrop(helper, center.add(1, 0, 0), SlimefunItems.stack(mythical, 3));
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue("CRY_CRYSTAL_BLANK".equals(SlimefunItems.idOf(inPortal.getItem()))
+                            && inPortal.getItem().getCount() == 7,
+                    "portal draining should replace the mythical crystal without changing the count");
+            helper.assertTrue(common.equals(SlimefunItems.idOf(wrongRarity.getItem()))
+                            && mythical.equals(SlimefunItems.idOf(outside.getItem())),
+                    "non-recipe items and crystals outside the portal must stay unchanged");
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void crystamaeLegacyAltarBudsStillGrowAndDropCrystals(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos altar = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos mature = altar.west();
+        BlockPos growing = altar.east();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String altarKey = dim + ";" + altar.getX() + ";" + altar.getY() + ";" + altar.getZ();
+        var buds = new net.minecraft.nbt.ListTag();
+        level.setBlockAndUpdate(altar, Blocks.STONE_SLAB.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, altar, "CRY_REALISATION_ALTAR_1", player.getUUID());
+        for (BlockPos pos : List.of(mature, growing)) {
+            level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos, (pos.equals(mature) ? Blocks.LARGE_AMETHYST_BUD
+                    : Blocks.SMALL_AMETHYST_BUD).defaultBlockState());
+            String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+            var legacy = new net.minecraft.nbt.CompoundTag();
+            legacy.putString("a", altarKey);
+            legacy.putInt("r", 2);
+            legacy.putInt("e", 8);
+            storage.machineState("crystamae_buds").put(key, legacy);
+            buds.add(net.minecraft.nbt.StringTag.valueOf(key));
+        }
+        storage.machineState("crystamae_altar:" + altarKey).put("buds", buds);
+        storage.touchMachines();
+
+        player.gameMode.destroyBlock(mature);
+        helper.assertTrue(level.getBlockState(mature).isAir(), "breaking a legacy bud should remove it");
+        for (int i = 0; i < 500 && !level.getBlockState(growing).is(Blocks.LARGE_AMETHYST_BUD); i++) {
+            CrystamaeMachines.processAltar(level, storage, altarKey, altar, 1);
+        }
+        helper.assertTrue(level.getBlockState(growing).is(Blocks.LARGE_AMETHYST_BUD),
+                "legacy buds should continue growing on altar ticks");
+        player.gameMode.destroyBlock(growing);
+        var crystals = level.getEntitiesOfClass(ItemEntity.class, new AABB(altar).inflate(3),
+                item -> "CRY_CRYSTAL_RARE_PHILOSOPHICAL".equals(SlimefunItems.idOf(item.getItem())));
+        helper.assertTrue(crystals.stream().mapToInt(item -> item.getItem().getCount()).sum() == 2,
+                "each legacy bud should drop its original crystal");
+        helper.assertTrue(storage.machineStateOrNull("crystamae_altar:" + altarKey) == null
+                        && storage.machineState("crystamae_buds").isEmpty(),
+                "migrated buds should not leave legacy entries behind");
+        helper.succeed();
+    }
 
     @GameTest(maxTicks = 30)
     public void crystamaeEscapeRopeFixedCostAndTeleport(GameTestHelper helper) {

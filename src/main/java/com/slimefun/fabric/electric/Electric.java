@@ -25,6 +25,7 @@ import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
@@ -76,7 +77,7 @@ public final class Electric {
         }
         return switch (kind) {
             case "solar", "hydro", "geothermal", "lunar", "infinity", "InfinityReactor",
-            "windmill", "watermill", "eggmill",
+            "windmill", "watermill", "eggmill", "ChippingGenerator",
                     "BioGenerator", "CoalGenerator", "CombustionGenerator", "LavaGenerator",
                     "MagnesiumGenerator", "NetherStarReactor", "NuclearReactor" -> true;
             default -> false;
@@ -757,8 +758,7 @@ public final class Electric {
                 case "watermill" -> {
                     // upstream: cobblestone/prismarine wall that is waterlogged
                     var bs = level.getBlockState(bp);
-                    boolean wall = bs.is(Blocks.COBBLESTONE_WALL) || bs.is(Blocks.PRISMARINE_WALL)
-                            || bs.is(net.minecraft.tags.BlockTags.WALLS);
+                    boolean wall = bs.is(Blocks.COBBLESTONE_WALL) || bs.is(Blocks.PRISMARINE_WALL);
                     boolean waterlogged = bs.hasProperty(
                             net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)
                             && bs.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED);
@@ -1077,10 +1077,22 @@ public final class Electric {
     private static Fuel findFuel(CompoundTag state, String genId) {
         ListTag inv = state.getListOrEmpty("in");
         List<Fuel> fuels = fuelsFor(genId);
+        boolean chipping = "ChippingGenerator".equals(GENERATORS.get(genId).kind());
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = decodeStack(inv.getCompoundOrEmpty(i));
             if (stack.isEmpty()) {
                 continue;
+            }
+            if (chipping) {
+                int duration = stack.getMaxDamage() - stack.getDamageValue();
+                if (!stack.has(DataComponents.MAX_DAMAGE) || stack.has(DataComponents.UNBREAKABLE)
+                        || duration <= 0) {
+                    continue;
+                }
+                stack.shrink(1);
+                writeSlot(inv, i, stack);
+                state.put("in", inv);
+                return new Fuel(null, null, null, duration);
             }
             for (Fuel f : fuels) {
                 if (f.item() != null ? f.item().matchesIgnoreCount(stack)
@@ -1131,6 +1143,7 @@ public final class Electric {
         // recipes in data are guide displays. Matching them as machine recipes
         // would consume inputs before the special logic runs.
         String cls = classOf(id);
+        boolean growthChamber = "DynaTechGrowthChamber".equals(cls);
         int active = state.getIntOr("active", -1);
         if (MachineSpecials.isCoreTimed(id) && active < 0) {
             return MachineSpecials.tickCoreTimed(storage, level, pos, id, cls, cfg.speed(), state, powered);
@@ -1172,8 +1185,10 @@ public final class Electric {
             // advances by machine speed per tick, so completion is at
             // seconds*2 slimefun ticks accumulated at speed-per-tick.
             int target = recipe.seconds() * 2;
+            if (growthChamber) target /= cfg.speed();
             state.putInt("progress_max", target);
-            int progress = state.getIntOr("progress", 0) + cfg.speed();
+            int progress = state.getIntOr("progress", 0);
+            if (!growthChamber) progress += cfg.speed();
             if (progress >= target) {
                 // upstream supreme TechMutation chance recipes: failure consumes inputs,
                 // produces nothing (upgradeLuck tier multiplier handled via cfg.speed-independent luck)
@@ -1214,7 +1229,7 @@ public final class Electric {
                 state.putInt("progress", 0);
                 state.putInt("active", -1);
             } else {
-                state.putInt("progress", progress);
+                state.putInt("progress", growthChamber ? progress + 1 : progress);
             }
             return true;
         }
@@ -1223,11 +1238,15 @@ public final class Electric {
         List<ItemStack> ins = inputStacks(state);
         List<MRecipe> recipes = recipesFor(id);
         for (int r = 0; r < recipes.size(); r++) {
-            if (matchesMultiset(recipes.get(r).in(), ins)) {
-                consumeInputs(state, recipes.get(r).in());
+            MRecipe recipe = recipes.get(r);
+            if (matchesMultiset(recipe.in(), ins)) {
+                if (growthChamber && !pushOutputs(state.copy(), recipe.out().stream().map(Ingredient::stack).toList(), 6)) {
+                    return false;
+                }
+                consumeInputs(state, recipe.in());
                 state.putInt("active", r);
                 state.putInt("progress", 0);
-                return true;
+                return !growthChamber;
             }
         }
 
