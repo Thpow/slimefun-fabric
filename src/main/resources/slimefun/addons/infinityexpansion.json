@@ -1,7 +1,7 @@
 {
  "id": "infinityexpansion",
  "name": "InfinityExpansion",
- "description": "InfinityExpansion: powered 6x6 Workbench (1000 J per network tick, 10 MJ per craft; chat recipe browser), four oscillator quarries and both singularity constructors at upstream defaults, and chargers for core gadgets. Infinity gear itself is not rechargeable. Legacy approximate core recipes remain, including singularities and mob cards; GEO quarry uses core mining. Mob simulation, storage, strainers and gear abilities remain partial. ExtremeFreezer: upstream ticksPerOutput(1) floored to 1s machine time. Material generators upstream-verified: basic/advanced/infinity cobble gens passive-produce 1/4/64 cobblestone per second, obsidian gen 1/s. Resource synthesizer: 6 singularity-pair alloy recipes upstream-extracted.",
+ "description": "InfinityExpansion: powered 6x6 Workbench (1000 J per network tick, 10 MJ per craft; chat recipe browser), four oscillator quarries and both singularity constructors at upstream defaults, and chargers for core gadgets. Infinity gear is soulbound and unbreakable (matrix has no durability), with armor effects and protections, explosive/frost bow hits, and claimable matrix flight. The Vein Miner Rune stores its upgrade in visible lore and mines up to 64 adjacent blocks in addition to the original break. Matrix ownership is visible in lore. Legacy approximate core recipes remain, including singularities and mob cards; GEO quarry uses core mining. Mob simulation, storage and strainers remain partial. ExtremeFreezer: upstream ticksPerOutput(1) floored to 1s machine time. Material generators upstream-verified: basic/advanced/infinity cobble gens passive-produce 1/4/64 cobblestone per second, obsidian gen 1/s. Resource synthesizer: 6 singularity-pair alloy recipes upstream-extracted.",
  "items": {
   "ADVANCED_GEO_MINER": {
    "base": "PLAYER_HEAD",
@@ -265,6 +265,25 @@
   },
   "INFINITY_CROWN": {
    "base": "NETHERITE_HELMET",
+   "unbreakable": true,
+   "armor_effects": [
+    {
+     "id": "night_vision",
+     "duration": 600,
+     "level": 1
+    },
+    {
+     "id": "conduit_power",
+     "duration": 600,
+     "level": 1
+    }
+   ],
+   "lore_en": [
+    {
+     "text": "Soulbound",
+     "color": 5636090
+    }
+   ],
    "name": {
     "text": "Infinity Crown",
     "color": 5636090
@@ -288,6 +307,30 @@
   },
   "INFINITY_CHESTPLATE": {
    "base": "NETHERITE_CHESTPLATE",
+   "unbreakable": true,
+   "armor_effects": [
+    {
+     "id": "resistance",
+     "duration": 600,
+     "level": 1
+    },
+    {
+     "id": "strength",
+     "duration": 600,
+     "level": 2
+    },
+    {
+     "id": "fire_resistance",
+     "duration": 600,
+     "level": 1
+    }
+   ],
+   "lore_en": [
+    {
+     "text": "Soulbound",
+     "color": 5636090
+    }
+   ],
    "name": {
     "text": "Infinity Chestplate",
     "color": 5636090
@@ -311,6 +354,30 @@
   },
   "INFINITY_LEGGINGS": {
    "base": "NETHERITE_LEGGINGS",
+   "unbreakable": true,
+   "armor_effects": [
+    {
+     "id": "haste",
+     "duration": 600,
+     "level": 3
+    },
+    {
+     "id": "regeneration",
+     "duration": 600,
+     "level": 1
+    },
+    {
+     "id": "saturation",
+     "duration": 600,
+     "level": 1
+    }
+   ],
+   "lore_en": [
+    {
+     "text": "Soulbound",
+     "color": 5636090
+    }
+   ],
    "name": {
     "text": "Infinity Leggings",
     "color": 5636090
@@ -334,6 +401,25 @@
   },
   "INFINITY_BOOTS": {
    "base": "NETHERITE_BOOTS",
+   "unbreakable": true,
+   "armor_effects": [
+    {
+     "id": "speed",
+     "duration": 600,
+     "level": 3
+    },
+    {
+     "id": "dolphins_grace",
+     "duration": 600,
+     "level": 1
+    }
+   ],
+   "lore_en": [
+    {
+     "text": "Soulbound",
+     "color": 5636090
+    }
+   ],
    "name": {
     "text": "Infinity Boots",
     "color": 5636090
@@ -353,6 +439,24 @@
   },
   "INFINITY_MATRIX": {
    "base": "NETHER_STAR",
+   "lore_en": [
+    {
+     "text": "Gives Unlimited Flight",
+     "color": 16755200
+    },
+    {
+     "text": "Right-Click to enable/disable and claim",
+     "color": 11184810
+    },
+    {
+     "text": "Crouch and Right-Click to remove ownership",
+     "color": 11184810
+    },
+    {
+     "text": "Soulbound",
+     "color": 5636090
+    }
+   ],
    "name": {
     "text": "Infinity Matrix",
     "color": 16777215
@@ -366,6 +470,13 @@
   },
   "INFINITY_SHIELD": {
    "base": "SHIELD",
+   "unbreakable": true,
+   "lore_en": [
+    {
+     "text": "Soulbound",
+     "color": 5636090
+    }
+   ],
    "name": {
     "text": "Cosmic Aegis",
     "color": 5636090
@@ -389,6 +500,13 @@
   },
   "INFINITY_BLADE": {
    "base": "NETHERITE_SWORD",
+   "unbreakable": true,
+   "lore_en": [
+    {
+     "text": "Soulbound",
+     "color": 5636090
+    }
+   ],
    "name": {
     "text": "Blade of the Cosmos",
     "color": 5636090
@@ -416,6 +534,13 @@
   },
   "INFINITY_PICKAXE": {
    "base": "NETHERITE_PICKAXE",
+   "unbreakable": true,
+   "lore_en": [
+    {
+     "text": "Soulbound",
+     "color": 5636090
+    }
+   ],
    "name": {
     "text": "World Breaker",
     "color": 5592575
@@ -439,6 +564,13 @@
   },
   "INFINITY_AXE": {
    "base": "NETHERITE_AXE",
+   "unbreakable": true,
+   "lore_en": [
+    {
+     "text": "Soulbound",
+     "color": 5636090
+    }
+   ],
    "name": {
     "text": "Nature's Ruin",
     "color": 11141120
@@ -466,6 +598,13 @@
   },
   "INFINITY_SHOVEL": {
    "base": "NETHERITE_SHOVEL",
+   "unbreakable": true,
+   "lore_en": [
+    {
+     "text": "Soulbound",
+     "color": 5636090
+    }
+   ],
    "name": {
     "text": "Mountain Eater",
     "color": 5635925
@@ -489,6 +628,13 @@
   },
   "INFINITY_BOW": {
    "base": "BOW",
+   "unbreakable": true,
+   "lore_en": [
+    {
+     "text": "Soulbound",
+     "color": 5636090
+    }
+   ],
    "name": {
     "text": "Sky Piercer",
     "color": 16755200
@@ -516,6 +662,12 @@
   },
   "VEIN_MINER_RUNE": {
    "base": "DIAMOND",
+   "lore_en": [
+    {
+     "text": "Upgrades a tool to vein-mine certain materials",
+     "color": 11184810
+    }
+   ],
    "name": {
     "text": "Vein Miner Rune",
     "color": 5636090
