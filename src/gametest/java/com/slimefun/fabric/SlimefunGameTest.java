@@ -13,12 +13,16 @@ import java.nio.charset.StandardCharsets;
 import java.io.IOException;
 import java.nio.file.Files;
 import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.MachineContainer;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -26,6 +30,7 @@ import java.util.Random;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.CommandSource;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
@@ -37,6 +42,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -47,6 +53,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.util.Mth;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -64,9 +76,11 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.network.Connection;
@@ -82,6 +96,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -94,10 +109,17 @@ import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -7062,6 +7084,72 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
+    public void coloredEnderChestIndicatorsRefreshAndCleanUp(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dimension = level.dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos neighbor = pos.east();
+        Direction facing = Direction.EAST;
+        var state = Blocks.ENDER_CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        for (BlockPos chest : List.of(pos, neighbor)) {
+            level.setBlock(chest, state, 3);
+            storage.putBlock(dimension, chest.getX(), chest.getY(), chest.getZ(),
+                    "COLORED_ENDER_CHEST_SMALL_0_11_14");
+        }
+        player.setPos(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 2.5);
+        var ordinaryStand = new ArmorStand(EntityTypes.ARMOR_STAND, level);
+        ordinaryStand.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        level.addFreshEntity(ordinaryStand);
+
+        Consumer<BlockPos> open = chest -> UseBlockCallback.EVENT.invoker().interact(
+                player, level, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(chest), facing, chest, false));
+        var area = new AABB(pos).inflate(0.25);
+        Supplier<List<ArmorStand>> indicators = () -> level.getEntitiesOfClass(ArmorStand.class, area,
+                ArmorStand::isMarker).stream().sorted(Comparator.comparingDouble((ArmorStand stand) -> stand.getZ())
+                        .reversed()).toList();
+        helper.assertTrue(indicators.get().isEmpty(), "no indicator entities before the first open");
+        open.accept(neighbor);
+        open.accept(pos);
+        var original = indicators.get();
+        helper.assertTrue(original.size() == 3, "opening should spawn three marker armor stands");
+        helper.assertTrue(original.stream().allMatch(stand -> stand.isInvisible() && stand.isSmall()
+                        && stand.isSilent() && stand.isNoGravity() && stand.showArms() && !stand.showBasePlate()
+                        && Mth.wrapDegrees(stand.getYRot()) == -45F && stand.getRightArmPose().x() == 345F),
+                "indicator stands use the upstream visual flags, arm pose and east-facing yaw");
+        helper.assertTrue(original.get(0).getMainHandItem().is(Items.WOOL.white())
+                        && original.get(1).getMainHandItem().is(Items.WOOL.blue())
+                        && original.get(2).getMainHandItem().is(Items.WOOL.red()),
+                "indicators hold the three wools in chest color order");
+
+        storage.putBlock(dimension, pos.getX(), pos.getY(), pos.getZ(), "COLORED_ENDER_CHEST_SMALL_1_5_15");
+        open.accept(pos);
+        var refreshed = indicators.get();
+        helper.assertTrue(original.stream().allMatch(ArmorStand::isRemoved) && refreshed.size() == 3,
+                "reopening replaces indicators instead of accumulating them");
+        helper.assertTrue(refreshed.get(0).getMainHandItem().is(Items.WOOL.orange())
+                        && refreshed.get(1).getMainHandItem().is(Items.WOOL.lime())
+                        && refreshed.get(2).getMainHandItem().is(Items.WOOL.black()),
+                "refreshed indicators hold the new set of wools");
+
+        var neighborArea = area.move(1, 0, 0);
+        var neighborStands = level.getEntitiesOfClass(ArmorStand.class, neighborArea, ArmorStand::isMarker);
+        helper.assertTrue(neighborStands.size() == 3, "refresh leaves the adjacent chest's indicators intact");
+        helper.assertTrue(player.gameMode.destroyBlock(pos), "breaking the colored chest succeeds");
+        helper.assertTrue(indicators.get().isEmpty(), "breaking the chest removes all its indicators");
+        helper.assertTrue(!ordinaryStand.isRemoved() && neighborStands.stream().noneMatch(ArmorStand::isRemoved),
+                "breaking leaves the ordinary stand and adjacent indicators intact");
+        helper.assertTrue(player.gameMode.destroyBlock(neighbor), "breaking the adjacent chest succeeds");
+        ordinaryStand.discard();
+        helper.succeed();
+    }
+
     /** ClayTech: wielding Blind Sword and hitting a player victim applies blindness. */
     @GameTest(maxTicks = 40)
     public void claytechBlindSwordAppliesBlindness(GameTestHelper helper) {
@@ -7717,6 +7805,403 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(padding = 12)
+    public void fluffyAreaToolsLumberAxeDepthFirstLimit(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_LUMBER_AXE", GameType.SURVIVAL);
+        var origin = helper.absolutePos(new BlockPos(5, 3, 6));
+        var laterBranch = origin.east(2);
+        var oak = Blocks.OAK_LOG.defaultBlockState();
+        var firstBranch = new ArrayList<BlockPos>();
+        for (int x = -4; x <= -1; x++) {
+            for (int y = 0; y < 5; y++) {
+                for (int z = -5; z < 5; z++) {
+                    if (x != -4 || y != 4 || z != 4) {
+                        firstBranch.add(origin.offset(x, y, z));
+                    }
+                }
+            }
+        }
+        level.setBlockAndUpdate(origin, oak);
+        level.setBlockAndUpdate(laterBranch, oak);
+        firstBranch.forEach(pos -> level.setBlockAndUpdate(pos, oak));
+
+        helper.assertTrue(player.gameMode.destroyBlock(origin), "lumber axe origin should break");
+        helper.assertTrue(firstBranch.stream().allMatch(pos -> level.getBlockState(pos).isAir()),
+                "lumber axe must exhaust the first DFS branch (199 extras)");
+        helper.assertTrue(level.getBlockState(laterBranch).is(Blocks.OAK_LOG),
+                "lumber axe's 200-block cap must include the origin");
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsLumberAxeBreakAndStrip(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_LUMBER_AXE", GameType.SURVIVAL);
+        var origin = helper.absolutePos(new BlockPos(1, 3, 1));
+        var diagonal = origin.offset(2, 2, 2);
+        var tracked = diagonal.east(2);
+        var oak = Blocks.OAK_LOG.defaultBlockState();
+        var horizontalBirch = Blocks.BIRCH_LOG.defaultBlockState()
+                .setValue(BlockStateProperties.AXIS, Direction.Axis.X);
+        var storage = SlimefunStorage.get(level.getServer());
+        var dim = level.dimension().identifier().toString();
+        level.setBlockAndUpdate(origin, oak);
+        level.setBlockAndUpdate(diagonal, horizontalBirch);
+        level.setBlockAndUpdate(tracked, oak);
+        storage.putBlock(dim, tracked.getX(), tracked.getY(), tracked.getZ(), "OAK_CRUCIBLE");
+        try {
+            helper.assertTrue(player.gameMode.destroyBlock(origin), "lumber axe origin should break");
+            helper.assertTrue(level.getBlockState(diagonal).isAir(),
+                    "lumber axe must break a log two blocks away on all three axes");
+            helper.assertTrue(level.getBlockState(tracked).is(Blocks.OAK_LOG),
+                    "lumber axe must leave tracked Slimefun logs intact");
+
+            level.setBlockAndUpdate(origin, oak);
+            level.setBlockAndUpdate(diagonal, horizontalBirch);
+            var hit = fluffyToolHit(origin);
+            var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                    player, level, InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(result == InteractionResult.PASS && level.getBlockState(origin).is(Blocks.OAK_LOG),
+                    "lumber axe must leave the clicked log to vanilla stripping");
+            var stripped = level.getBlockState(diagonal);
+            helper.assertTrue(stripped.is(Blocks.STRIPPED_BIRCH_LOG)
+                            && stripped.getValue(BlockStateProperties.AXIS) == Direction.Axis.X,
+                    "lumber axe must strip diagonal logs and preserve their axis");
+            helper.assertTrue(level.getBlockState(tracked).is(Blocks.OAK_LOG),
+                    "lumber axe must not strip tracked Slimefun logs");
+            player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(level.getBlockState(origin).is(Blocks.STRIPPED_OAK_LOG),
+                    "vanilla must still strip the clicked log");
+        } finally {
+            storage.removeBlock(dim, tracked.getX(), tracked.getY(), tracked.getZ());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsScytheVeinOrder(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "SCYTHE", GameType.SURVIVAL);
+        var origin = helper.absolutePos(new BlockPos(3, 3, 5));
+        var mature = Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7);
+        fluffyToolCrop(helper, origin, mature);
+        var north = List.of(origin.north(), origin.north(2), origin.north(3), origin.north(4));
+        for (var pos : north) {
+            fluffyToolCrop(helper, pos, Blocks.CARROTS.defaultBlockState());
+        }
+        fluffyToolCrop(helper, origin.east(), mature);
+        helper.assertTrue(player.gameMode.destroyBlock(origin), "mature scythe origin should break");
+        helper.assertTrue(north.stream().allMatch(pos -> level.getBlockState(pos).isAir()),
+                "scythe must take the first north DFS branch, including immature crops of another species");
+        helper.assertTrue(level.getBlockState(origin.east()).is(Blocks.WHEAT),
+                "scythe must stop at five crops including the origin");
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsScytheCreativeAndImmature(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "SCYTHE", GameType.CREATIVE);
+        var origin = helper.absolutePos(new BlockPos(2, 3, 2));
+        var horizontal = origin.offset(1, 0, 1);
+        var vertical = origin.offset(-1, 1, -1);
+        var mature = Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7);
+        fluffyToolCrop(helper, origin, Blocks.WHEAT.defaultBlockState());
+        fluffyToolCrop(helper, horizontal, mature);
+        fluffyToolCrop(helper, vertical, mature);
+
+        helper.assertTrue(player.gameMode.destroyBlock(origin), "immature scythe origin should break normally");
+        helper.assertTrue(level.getBlockState(horizontal).is(Blocks.WHEAT),
+                "an immature origin must not harvest any neighbors");
+        fluffyToolCrop(helper, origin, mature);
+        helper.assertTrue(player.gameMode.destroyBlock(origin), "mature creative scythe origin should break");
+        helper.assertTrue(level.getBlockState(horizontal).isAir(), "scythe must follow horizontal diagonals");
+        helper.assertTrue(level.getBlockState(vertical).is(Blocks.WHEAT), "scythe must not follow vertical diagonals");
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(horizontal).inflate(1)).isEmpty(),
+                "creative scythe harvest must not drop items");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyAreaToolsScytheDeniesBlockUse(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "SCYTHE", GameType.SURVIVAL);
+        var chest = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+        player.setPos(Vec3.atBottomCenterOf(chest.south()));
+        player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                fluffyToolHit(chest));
+        helper.assertTrue(player.containerMenu == player.inventoryMenu,
+                "scythe right-click must deny chest interaction");
+
+        var storage = SlimefunStorage.get(level.getServer());
+        var dim = level.dimension().identifier().toString();
+        var machine = helper.absolutePos(new BlockPos(2, 1, 1));
+        placePhysical(helper, storage, dim, 2, 1, "ELECTRIC_FURNACE");
+        try {
+            player.setPos(Vec3.atBottomCenterOf(machine.south()));
+            player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                    fluffyToolHit(machine));
+            helper.assertTrue(player.containerMenu == player.inventoryMenu,
+                    "scythe must deny the click before the electric machine opens its menu");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                    fluffyToolHit(machine));
+            helper.assertTrue(player.containerMenu != player.inventoryMenu,
+                    "the same machine must open when not holding a scythe");
+        } finally {
+            player.closeContainer();
+            storage.removeBlock(dim, machine.getX(), machine.getY(), machine.getZ());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosivePickaxe(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.SURVIVAL);
+        var origin = helper.absolutePos(new BlockPos(3, 5, 3));
+        var corner = origin.offset(-2, 2, 4);
+        var behind = origin.north();
+        var outside = origin.offset(3, 0, 2);
+        var water = origin.south();
+        var bedrock = origin.south(2);
+        var tracked = origin.south(3);
+        var stone = Blocks.STONE.defaultBlockState();
+        for (var pos : List.of(origin, corner, behind, outside, tracked)) {
+            level.setBlockAndUpdate(pos, stone);
+        }
+        level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+        level.setBlockAndUpdate(bedrock, Blocks.BEDROCK.defaultBlockState());
+        var storage = SlimefunStorage.get(level.getServer());
+        var dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, tracked.getX(), tracked.getY(), tracked.getZ(), "HEATED_PRESSURE_CHAMBER");
+        try {
+            player.setYRot(0);
+            player.setXRot(0);
+            player.setShiftKeyDown(true);
+            helper.assertTrue(player.gameMode.destroyBlock(origin), "explosive pickaxe origin should break");
+            helper.assertTrue(level.getBlockState(corner).isAir(),
+                    "sneaking must still excavate the far corner of the shifted 5x5x5 cube");
+            helper.assertTrue(level.getBlockState(behind).is(Blocks.STONE)
+                            && level.getBlockState(outside).is(Blocks.STONE),
+                    "explosive pickaxe must leave blocks behind or outside the shifted cube");
+            helper.assertTrue(level.getBlockState(water).is(Blocks.WATER)
+                            && level.getBlockState(bedrock).is(Blocks.BEDROCK)
+                            && level.getBlockState(tracked).is(Blocks.STONE),
+                    "explosive pickaxe must preserve liquid, bedrock and tracked Slimefun blocks");
+            helper.assertTrue(player.getMainHandItem().getDamageValue() == 2,
+                    "explosive pickaxe must cost one extra durability for one secondary block");
+        } finally {
+            storage.removeBlock(dim, tracked.getX(), tracked.getY(), tracked.getZ());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosiveToolPreservesLastUseForOrigin(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.SURVIVAL);
+        var tool = player.getMainHandItem();
+        tool.setDamageValue(tool.getMaxDamage() - 2);
+        var origin = new BlockPos(3, 4, 3);
+        var first = origin.west(2);
+        var later = origin.east(2);
+        for (var pos : List.of(origin, first, later)) {
+            helper.setBlock(pos, Blocks.IRON_ORE);
+        }
+        player.setYRot(0);
+        player.setXRot(0);
+        helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "explosive origin should break");
+        helper.assertBlockPresent(Blocks.AIR, first);
+        helper.assertBlockPresent(Blocks.IRON_ORE, later);
+        helper.assertItemEntityPresent(Items.RAW_IRON, first, 1);
+        helper.assertItemEntityPresent(Items.RAW_IRON, origin, 1);
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "vanilla must consume the last use on the origin");
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosiveCreativeIgnoresLastUse(GameTestHelper helper) {
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.CREATIVE);
+        var tool = player.getMainHandItem();
+        int damage = tool.getMaxDamage() - 1;
+        tool.setDamageValue(damage);
+        var origin = new BlockPos(3, 4, 3);
+        var secondary = origin.south(3);
+        helper.setBlock(origin, Blocks.STONE);
+        helper.setBlock(secondary, Blocks.STONE);
+        player.setYRot(0);
+        player.setXRot(0);
+        helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "explosive origin should break");
+        helper.assertBlockPresent(Blocks.AIR, secondary);
+        helper.assertTrue(!player.getMainHandItem().isEmpty() && player.getMainHandItem().getDamageValue() == damage,
+                "creative explosive mining must not spend durability");
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosiveSecondaryOreDropsNoExperience(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.SURVIVAL);
+        var origin = new BlockPos(3, 4, 3);
+        var ore = origin.south(3);
+        helper.setBlock(origin, Blocks.STONE);
+        helper.setBlock(ore, Blocks.DIAMOND_ORE);
+        player.setYRot(0);
+        player.setXRot(0);
+        helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "explosive origin should break");
+        helper.assertItemEntityPresent(Items.DIAMOND, ore, 1);
+        helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class,
+                        new net.minecraft.world.phys.AABB(helper.absolutePos(ore)).inflate(1)).isEmpty(),
+                "secondary explosive ore must not spawn experience");
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosiveVerticalPitch(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.SURVIVAL);
+        for (int direction : new int[] {1, -1}) {
+            var origin = helper.absolutePos(new BlockPos(direction > 0 ? 2 : 8, 7, 2));
+            var forward = origin.offset(0, direction * 4, 0);
+            var backward = origin.offset(0, -direction, 0);
+            var horizontal = origin.south(4);
+            for (var pos : List.of(origin, forward, backward, horizontal)) {
+                level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            }
+            player.setYRot(0);
+            player.setXRot(-70 * direction);
+            helper.assertTrue(player.gameMode.destroyBlock(origin), "vertical explosive pickaxe origin should break");
+            helper.assertTrue(level.getBlockState(forward).isAir()
+                            && level.getBlockState(backward).is(Blocks.STONE)
+                            && level.getBlockState(horizontal).is(Blocks.STONE),
+                    "explosive pickaxe must excavate vertically beyond 67.5 degrees (direction " + direction + ")");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosiveShovel(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_SHOVEL", GameType.SURVIVAL);
+        var origin = helper.absolutePos(new BlockPos(3, 5, 3));
+        var dirt = origin.offset(-2, 2, 4);
+        var sand = origin.offset(1, 0, 3);
+        var gravel = origin.offset(2, 0, 4);
+        var stone = origin.south();
+        var muddyRoots = origin.south(2);
+        var tracked = origin.south(3);
+        var behind = origin.north();
+        for (var pos : List.of(origin, dirt, tracked, behind)) {
+            level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState());
+        }
+        for (var pos : List.of(stone, sand.below(), gravel.below())) {
+            level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        }
+        level.setBlockAndUpdate(sand, Blocks.SAND.defaultBlockState());
+        level.setBlockAndUpdate(gravel, Blocks.GRAVEL.defaultBlockState());
+        level.setBlockAndUpdate(muddyRoots, Blocks.MUDDY_MANGROVE_ROOTS.defaultBlockState());
+        var storage = SlimefunStorage.get(level.getServer());
+        var dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, tracked.getX(), tracked.getY(), tracked.getZ(), "HEATED_PRESSURE_CHAMBER");
+        try {
+            player.setYRot(0);
+            player.setXRot(0);
+            helper.assertTrue(player.gameMode.destroyBlock(origin), "explosive shovel origin should break");
+            helper.assertTrue(List.of(dirt, sand, gravel).stream().allMatch(pos -> level.getBlockState(pos).isAir()),
+                    "explosive shovel must excavate dirt, sand and gravel in its shifted 5x5x5 cube");
+            helper.assertTrue(level.getBlockState(stone).is(Blocks.STONE)
+                            && level.getBlockState(muddyRoots).is(Blocks.MUDDY_MANGROVE_ROOTS)
+                            && level.getBlockState(tracked).is(Blocks.DIRT)
+                            && level.getBlockState(behind).is(Blocks.DIRT),
+                    "explosive shovel must preserve non-whitelisted, tracked and out-of-area blocks");
+            helper.assertTrue(player.getMainHandItem().getDamageValue() == 4,
+                    "explosive shovel must cost one extra durability per secondary block");
+        } finally {
+            storage.removeBlock(dim, tracked.getX(), tracked.getY(), tracked.getZ());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
+    public void fluffyAreaToolsPaxel(GameTestHelper helper) {
+        var player = fluffyToolPlayer(helper, "PAXEL", GameType.SURVIVAL);
+        var base = player.getMainHandItem().getItem();
+        record Target(BlockState state, Item reference, Item drop) {}
+        var targets = List.of(
+                new Target(Blocks.STONE.defaultBlockState(), Items.DIAMOND_PICKAXE, Items.COBBLESTONE),
+                new Target(Blocks.IRON_ORE.defaultBlockState(), Items.DIAMOND_PICKAXE, Items.RAW_IRON),
+                new Target(Blocks.DIRT.defaultBlockState(), Items.DIAMOND_SHOVEL, Items.DIRT),
+                new Target(Blocks.OAK_LOG.defaultBlockState(), Items.DIAMOND_AXE, Items.OAK_LOG),
+                new Target(Blocks.OAK_PLANKS.defaultBlockState(), Items.DIAMOND_AXE, Items.OAK_PLANKS));
+        for (int i = 0; i < targets.size(); i++) {
+            var target = targets.get(i);
+            var relative = new BlockPos(1 + i, 2, 1);
+            var pos = helper.absolutePos(relative);
+            helper.getLevel().setBlockAndUpdate(pos, target.state());
+            player.setPos(Vec3.atBottomCenterOf(pos.south(2)));
+            player.gameMode.handleBlockBreakAction(pos,
+                    ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, Direction.SOUTH,
+                    helper.getLevel().getMaxY(), i);
+            var paxel = player.getMainHandItem();
+            helper.assertTrue(paxel.is(base) && "PAXEL".equals(SlimefunItems.idOf(paxel)),
+                    "paxel must retain its base item and Slimefun identity");
+            helper.assertTrue(paxel.getDestroySpeed(target.state())
+                            == new ItemStack(target.reference()).getDestroySpeed(target.state()),
+                    "paxel must have matching mining speed for " + target.state().getBlock());
+            helper.assertTrue(player.gameMode.destroyBlock(pos), "paxel target should break");
+            helper.assertItemEntityPresent(target.drop(), relative, 1);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fluffyAreaToolsBannedPaxelUsesBaseTool(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = fluffyToolPlayer(helper, "PAXEL", GameType.SURVIVAL);
+        var paxel = player.getMainHandItem();
+        var dirt = Blocks.DIRT.defaultBlockState();
+        var pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(pos, dirt);
+        player.setPos(Vec3.atBottomCenterOf(pos.south(2)));
+        float baseSpeed = new ItemStack(paxel.getItem()).getDestroySpeed(dirt);
+        helper.assertTrue(paxel.getDestroySpeed(dirt) > baseSpeed, "Paxel should start with its enhanced tool");
+
+        var storage = SlimefunStorage.get(level.getServer());
+        boolean wasBanned = storage.isBanned("PAXEL");
+        storage.setBanned("PAXEL", true);
+        try {
+            player.gameMode.handleBlockBreakAction(pos, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,
+                    Direction.SOUTH, level.getMaxY(), 0);
+            helper.assertTrue(paxel.getDestroySpeed(dirt) == baseSpeed,
+                    "a banned Paxel must revert to its base tool on attack");
+        } finally {
+            storage.setBanned("PAXEL", wasBanned);
+        }
+        helper.succeed();
+    }
+
+    private static ServerPlayer fluffyToolPlayer(GameTestHelper helper, String id, GameType mode) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(mode);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack(id));
+        return player;
+    }
+
+    private static BlockHitResult fluffyToolHit(BlockPos pos) {
+        return new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+    }
+
+    private static void fluffyToolCrop(GameTestHelper helper, BlockPos pos, BlockState state) {
+        helper.getLevel().setBlockAndUpdate(pos.below(), Blocks.FARMLAND.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(pos, state);
+    }
+
     private static final class SupremeRig {
         final net.minecraft.server.level.ServerLevel level;
         final SlimefunStorage storage;
@@ -7875,18 +8360,100 @@ public final class SlimefunGameTest {
 
     @GameTest
     public void sfcalcRecursivelyExpandsRawMaterials(GameTestHelper helper) {
-        java.util.Map<String, Long> result = SfcalcMechanics.calculate("BEEF_JERKY", 1);
-        // BEEF_JERKY <- 1 SALT + 1 COOKED_BEEF; SALT <- 2 SAND (upstream SFCalc semantics)
-        helper.assertTrue(result.getOrDefault("minecraft:sand", 0L) == 2,
-                "expected 2 sand, got " + result);
+        var result = SfcalcMechanics.calculate("NTW_OPTIC_CABLE", 1);
+        // The cable and its optic glass each need a shard, but one batch makes three.
+        var glassBranch = SfcalcMechanics.calculate("NTW_OPTIC_GLASS", 6);
+        var shardBranch = SfcalcMechanics.calculate("NTW_SYNTHETIC_EMERALD_SHARD", 1);
+        long independent = glassBranch.get("sf:ALUMINUM_DUST") + shardBranch.get("sf:ALUMINUM_DUST");
+        helper.assertTrue(independent == 16 && result.get("sf:ALUMINUM_DUST") == 8,
+                "shared shard batch should halve the independently calculated dust: " + result);
+        helper.assertTrue(result.get("sf:NTW_SYNTHETIC_EMERALD_SHARD") == -1,
+                "one shard should remain in surplus: " + result);
+        var cycle = SfcalcMechanics.calculate("QUIRPCONDENSATE", 1);
+        helper.assertTrue(cycle.getOrDefault("sf:QUIRP_UP", 0L) > 0,
+                "cyclic Quirp dependency should remain terminal: " + cycle);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sfcalcUsesUpstreamRecipeBlacklist(GameTestHelper helper) {
+        var result = SfcalcMechanics.calculate("BEEF_JERKY", 1);
         helper.assertTrue(result.getOrDefault("minecraft:cooked_beef", 0L) == 1,
                 "expected 1 cooked beef, got " + result);
-        helper.assertTrue(result.getOrDefault("sf:SALT", 0L) == 0,
-                "intermediate salt must net out, got " + result);
-        // cycle safety: mutual-recipe inputs must terminate
-        java.util.Map<String, Long> big = SfcalcMechanics.calculate("BEEF_JERKY", 5);
+        helper.assertTrue(result.getOrDefault("sf:SALT", 0L) == 1 && !result.containsKey("minecraft:sand"),
+                "ore washer salt must not expand as a dependency: " + result);
+        var carbon = SfcalcMechanics.calculate("COMPRESSED_CARBON", 1);
+        helper.assertTrue(carbon.getOrDefault("sf:CARBON", 0L) == 4 && !carbon.containsKey("minecraft:coal"),
+                "carbon must be a raw material by default: " + carbon);
+        var big = SfcalcMechanics.calculate("SALT", 5);
         helper.assertTrue(big.getOrDefault("minecraft:sand", 0L) == 10,
                 "scaled craft expected 10 sand, got " + big);
+        var requestedCarbon = SfcalcMechanics.calculate("CARBON", 1);
+        helper.assertTrue(requestedCarbon.getOrDefault("minecraft:coal", 0L) == 8,
+                "a directly requested ID bypasses the blacklist: " + requestedCarbon);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sfcalcTreatsTargetsWithoutGridRecipesAsRawMaterials(GameTestHelper helper) {
+        var fertilizer = SfcalcMechanics.calculate("WHEAT_FERTILIZER", 1);
+        helper.assertTrue(fertilizer.equals(java.util.Map.of("sf:WHEAT_FERTILIZER", 1L)),
+                "an unexpandable ID should remain a raw material: " + fertilizer);
+        var registered = SfcalcMechanics.calculate("FERTILIZER_WHEAT", 1);
+        helper.assertTrue(SlimefunItems.get("FERTILIZER_WHEAT") != null
+                        && registered.equals(java.util.Map.of("sf:FERTILIZER_WHEAT", 1L)),
+                "the registered electric-only item should remain a raw material: " + registered);
+        helper.assertTrue(SfcalcMechanics.calculate("WHEAT_FERTILIZER", 0).isEmpty(),
+                "zero requested quantity should not add raw materials");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sfcalcCommandsUseUpstreamChatAndCompletion(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var commands = server.getCommands();
+        List<Component> messages = new ArrayList<>();
+        var source = server.createCommandSourceStack().withSource(new CommandSource() {
+            @Override public void sendSystemMessage(Component message) { messages.add(message); }
+            @Override public boolean acceptsSuccess() { return true; }
+            @Override public boolean acceptsFailure() { return true; }
+            @Override public boolean shouldInformAdmins() { return false; }
+        });
+        commands.performPrefixedCommand(source, "sfcalc salt 33");
+        var lines = messages.stream().map(Component::getString).toList();
+        helper.assertTrue(lines.equals(List.of("Recipe for 33 Salt:", "66 (1 x64 + 2) of Sand"))
+                        && messages.getFirst().getStyle().isUnderlined(),
+                "unexpected header or stack formatting: " + lines);
+        messages.clear();
+        commands.performPrefixedCommand(source, "sfc SALT 33");
+        helper.assertTrue(messages.stream().map(Component::getString).toList().equals(lines),
+                "/sfc should be a case-insensitive item lookup with the same output: " + messages);
+        messages.clear();
+        commands.performPrefixedCommand(source, "sfc basic_circuit_board");
+        helper.assertTrue(messages.stream().map(Component::getString).toList()
+                        .equals(List.of("Recipe for Basic Circuit Board:")),
+                "an empty recipe should still print its singular header: " + messages);
+        messages.clear();
+        commands.performPrefixedCommand(source, "sfcalc");
+        commands.performPrefixedCommand(source, "sfc salt 1 needed");
+        helper.assertTrue(messages.isEmpty(), "invalid argument counts should be silent: " + messages);
+        commands.performPrefixedCommand(source, "sfcalc salt many");
+        commands.performPrefixedCommand(source, "sfc salt 0");
+        commands.performPrefixedCommand(source, "sfcalc salt 2147483648");
+        commands.performPrefixedCommand(source, "sfc sfcalc_calculator");
+        helper.assertTrue(messages.stream().map(Component::getString).toList().equals(List.of(
+                        "That's not a number!", "Invalid number!", "Invalid number!", "That item was not found!")),
+                "unexpected validation messages: " + messages);
+        var dispatcher = commands.getDispatcher();
+        for (String base : List.of("sfcalc", "sfc")) {
+            var suggestions = dispatcher.getCompletionSuggestions(dispatcher.parse(base + " JerKy", source)).join();
+            helper.assertTrue(suggestions.getList().stream().anyMatch(s -> s.getText().equals("beef_jerky")),
+                    "expected substring completion for " + base + ": " + suggestions);
+            helper.assertTrue(dispatcher.getCompletionSuggestions(dispatcher.parse(base + " salt ", source))
+                    .join().isEmpty(), "should not suggest item IDs for the amount");
+        }
+        helper.assertTrue(SlimefunItems.get("SFCALC_CALCULATOR") == null,
+                "the Fabric-only calculator must not be registered");
         helper.succeed();
     }
 
@@ -8364,6 +8931,144 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    @GameTest(maxTicks = 40)
+    public void supremeGeneratorsUseAnimalsWithinTheirTierRange(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos relative = new BlockPos(2, 2, 2);
+        BlockPos pos = helper.absolutePos(relative);
+        String key = Electric.posKey(level.dimension().identifier().toString(), pos);
+        String[] tiers = {"SUPREME_GENERATOR_MOB_BASIC", "SUPREME_GENERATOR_MOB_MEDIUM",
+                "SUPREME_GENERATOR_MOB_ADVANCED"};
+        int[] production = {50, 200, 800};
+        int[] buffers = {1000, 4000, 16000};
+        var fuel = new net.minecraft.nbt.ListTag();
+        fuel.add(Electric.encodeStack(new ItemStack(Items.LAVA_BUCKET)));
+        storage.machineState(key).put("in", fuel);
+        storage.machineState(key).putInt("fuelLeft", 5);
+        var chicken = helper.spawn(EntityTypes.CHICKEN, relative.east());
+        var cow = helper.spawn(EntityTypes.COW, relative.east());
+        var sheep = helper.spawn(EntityTypes.SHEEP, relative.east());
+        var pig = helper.spawn(EntityTypes.PIG, relative.east());
+        try {
+            for (int i = 0; i < tiers.length; i++) {
+                String id = tiers[i];
+                int range = 3 * (i + 1);
+                storage.setCharge(key, buffers[i]);
+                helper.assertTrue(Electric.generator(id).capacity() == buffers[i], id + " buffer differs");
+                cow.setPos(pos.getX(), pos.getY() - range, pos.getZ() + 1);
+                sheep.setPos(pos.getX(), pos.getY() - range, pos.getZ() + 1);
+                pig.setPos(pos.getX(), pos.getY() - range, pos.getZ() + 1);
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, id) == 0,
+                        id + " must reject chickens and animals outside the spherical range");
+                var animal = switch (i) {
+                    case 0 -> cow;
+                    case 1 -> sheep;
+                    default -> pig;
+                };
+                animal.setPos(pos.getX(), pos.getY() - range, pos.getZ());
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, id) == production[i],
+                        id + " must generate at the inclusive range limit, even with a full buffer");
+            }
+            var mooshroom = helper.spawn(EntityTypes.MOOSHROOM, relative.east());
+            try {
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, tiers[0]) == production[0],
+                        "mooshrooms are cows in the upstream Bukkit API");
+            } finally {
+                mooshroom.discard();
+            }
+            helper.assertTrue(storage.machineState(key).getIntOr("fuelLeft", 0) == 5
+                            && ItemStack.matches(Electric.decodeStack(
+                                    storage.machineState(key).getListOrEmpty("in").getCompoundOrEmpty(0)),
+                                    new ItemStack(Items.LAVA_BUCKET)),
+                    "passive generators must neither run nor consume legacy fuel");
+        } finally {
+            chicken.discard();
+            cow.discard();
+            sheep.discard();
+            pig.discard();
+            storage.clearMachineState(key);
+            storage.clearCharge(key);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void supremeEnvironmentalGeneratorsUseTheirUpstreamConditions(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        String key = Electric.posKey(level.dimension().identifier().toString(), pos);
+        String[] tiers = {"BASIC_", ""};
+        for (String tier : tiers) {
+            var fire = "SUPREME_" + tier + "IGNIS_GENERATOR";
+            var water = "SUPREME_" + tier + "AQUA_GENERATOR";
+            var wind = "SUPREME_" + tier + "VENTUS_GENERATOR";
+            int rate = tier.isEmpty() ? 25000 : 2500;
+            level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, fire) == 0, fire + " needs heat below");
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, water) == 0, water + " needs water below");
+            level.setBlockAndUpdate(pos.below(), (tier.isEmpty() ? Blocks.WATER_CAULDRON : Blocks.WATER)
+                    .defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, water) == rate, water + " should generate");
+            level.setBlockAndUpdate(pos.below(), (tier.isEmpty() ? Blocks.SOUL_CAMPFIRE : Blocks.LAVA)
+                    .defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, fire) == rate, fire + " should generate");
+            level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+            for (int i = 0; i < 600; i++) {
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, fire) == rate,
+                        fire + " must retain a positive check for 600 calls");
+                Electric.tickGenerator(storage, level, key, water);
+            }
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, fire) == 0,
+                    fire + " must recheck after the positive cache expires");
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, water) == 0,
+                    water + " must recheck after the positive cache expires");
+
+            level.setBlockAndUpdate(pos.north(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos.south(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos.west(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos.east(), Blocks.CAVE_AIR.defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, wind) == 0,
+                    wind + " must require normal air at a side");
+            var end = level.getServer().getLevel(Level.END);
+            helper.assertTrue(end != null && Electric.tickGenerator(storage, end, key, wind) == 0,
+                    wind + " cannot generate in the End");
+            level.setBlockAndUpdate(pos.east(), Blocks.AIR.defaultBlockState());
+            helper.assertTrue(Electric.tickGenerator(storage, level, key, wind) == rate,
+                    wind + " should generate with one open side");
+        }
+
+        helper.assertTrue(Electric.tickGenerator(storage, level, key, "SUPREME_THORNIUM_GENERATOR") == 1_000_000,
+                "Thornium must generate without fuel or an environmental condition");
+        helper.assertTrue(Electric.tickGenerator(storage, level, key, "SUPREME_SUPREME_GENERATOR") == 2_000_000,
+                "Supreme must generate without fuel or an environmental condition");
+
+        BlockPos skyProbe = pos.above();
+        BlockPos darkProbe = pos.west().above();
+        level.setBlockAndUpdate(skyProbe, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(darkProbe, Blocks.STONE.defaultBlockState());
+        helper.succeedWhen(() -> {
+            helper.assertTrue(level.getBrightness(LightLayer.SKY, skyProbe) == 15
+                            && level.getBrightness(LightLayer.SKY, darkProbe) < 15,
+                    "test needs open and blocked raw skylight probes");
+            String darkKey = Electric.posKey(level.dimension().identifier().toString(), pos.west());
+            for (String tier : tiers) {
+                var lux = "SUPREME_" + tier + "LUX_GENERATOR";
+                var lumium = "SUPREME_" + tier + "LUMIUM_GENERATOR";
+                helper.assertTrue(Electric.tickGenerator(storage, level, darkKey, lux) == 0,
+                        lux + " must not generate when skylight is blocked");
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, lumium) == 0,
+                        lumium + " must not generate in open skylight");
+                helper.assertTrue(Electric.tickGenerator(storage, level, key, lux) == (tier.isEmpty() ? 25000 : 2500),
+                        lux + " should generate in full raw skylight");
+                helper.assertTrue(Electric.tickGenerator(storage, level, darkKey, lumium)
+                                == (tier.isEmpty() ? 75000 : 5000),
+                        lumium + " should generate when skylight is blocked");
+            }
+        });
+    }
 
     @GameTest(maxTicks = 60)
     public void privateStorageSafeOwnerLock(GameTestHelper helper) {

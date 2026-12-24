@@ -420,6 +420,10 @@ public final class DataLint {
                     error(g.getKey(), "electric", "generator kind '" + go.get("kind").getAsString()
                             + "' is not handled by the runtime — generator is dead");
                 }
+                if (go.has("kind") && "supreme_mob".equals(go.get("kind").getAsString())
+                        && com.slimefun.fabric.electric.Electric.parseGeneratorMobRange(go) == 0) {
+                    error(g.getKey(), "electric", "supreme_mob generator requires a positive integer mobRange");
+                }
             }
         }
         java.util.Set<String> configured = new java.util.HashSet<>(
