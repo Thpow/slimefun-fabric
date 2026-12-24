@@ -14570,6 +14570,38 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void hotbarPetContainerClickOpensItWithoutEating(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = connectedPetPlayer(helper);
+        BlockPos base = helper.absolutePos(new BlockPos(3, 1, 3));
+        level.setBlockAndUpdate(base.above(), Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(base, Blocks.CHEST.defaultBlockState());
+        ((net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(base))
+                .setItem(0, new ItemStack(Items.DIAMOND));
+        var meals = java.util.Map.of("HOTBAR_PET_ENDER_CHEST", Items.ENDER_PEARL,
+                "HOTBAR_PET_COW", Items.WHEAT);
+        meals.forEach((pet, food) -> {
+            hold(player, SlimefunItems.stack(pet));
+            player.getInventory().setItem(10, new ItemStack(food, 64));
+            player.closeContainer();
+            clickTop(player, level, base);
+            helper.assertTrue(player.containerMenu.getSlot(0).getItem().is(Items.DIAMOND),
+                    pet + ": the clicked chest stays open");
+            helper.assertTrue(player.getInventory().getItem(10).getCount() == 64,
+                    pet + ": no food is eaten");
+            player.closeContainer();
+            player.setShiftKeyDown(true);
+            clickTop(player, level, base);
+            player.setShiftKeyDown(false);
+            helper.assertTrue(player.getInventory().getItem(10).getCount() < 64,
+                    pet + ": a sneaking click uses the pet");
+        });
+        player.closeContainer();
+        level.setBlockAndUpdate(base, Blocks.AIR.defaultBlockState());
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void hotbarPetHeadsCannotBeWorn(GameTestHelper helper) {
         var player = petPlayer(helper);
         var helmet = player.inventoryMenu.getSlot(5);

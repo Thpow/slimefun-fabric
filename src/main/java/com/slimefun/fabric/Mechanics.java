@@ -426,7 +426,8 @@ public final class Mechanics {
         BlockPos pos = hit.getBlockPos();
         ItemStack held = player.getItemInHand(hand);
         String heldId = held.isEmpty() ? null : SlimefunItems.idOf(held);
-        if (tryPetUse(player, level, hand)) {
+        // HotbarPets act from BlockItemPlaceMixin, after the clicked block had its turn.
+        if (!HotbarPetMechanics.isPet(held) && tryPetUse(player, level, hand)) {
             return InteractionResult.SUCCESS;
         }
         // A captured-entity item used on a block releases the entity.

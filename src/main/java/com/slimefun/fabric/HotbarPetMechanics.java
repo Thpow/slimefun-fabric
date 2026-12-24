@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -76,15 +75,6 @@ public final class HotbarPetMechanics implements ModInitializer {
             applyAction(serverPlayer, level, behavior);
             playPetSound(serverPlayer, id);
             return InteractionResult.CONSUME;
-        });
-        // A block click places the head without ever reaching the item callback.
-        // PASS keeps the clicked block usable; BlockItemPlaceMixin stops the placement.
-        // Without build rights the client sends the item use itself.
-        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-            if (!level.isClientSide() && player.mayBuild() && isPet(player.getItemInHand(hand))) {
-                UseItemCallback.EVENT.invoker().interact(player, level, hand);
-            }
-            return InteractionResult.PASS;
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             // throttled: pet inventory scans per player per tick were a measurable
