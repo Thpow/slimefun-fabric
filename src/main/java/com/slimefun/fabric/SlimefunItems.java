@@ -305,12 +305,14 @@ public final class SlimefunItems {
             stack.remove(DataComponents.CONSUMABLE);
             stack.remove(DataComponents.FOOD);
         } else if (!potionBase && def.base().components().get(DataComponents.CONSUMABLE) == null) {
-            if ("Juice".equals(def.itemClass()) || "drink".equals(def.edible())) {
-                stack.set(DataComponents.CONSUMABLE,
-                        net.minecraft.world.item.component.Consumables.DEFAULT_DRINK);
-            } else if (!def.effects().isEmpty() || "food".equals(def.edible())) {
-                stack.set(DataComponents.CONSUMABLE,
-                        net.minecraft.world.item.component.Consumables.DEFAULT_FOOD);
+            if (!com.slimefun.fabric.addons.ClayTechFood.handles(def.id())) {
+                if ("Juice".equals(def.itemClass()) || "drink".equals(def.edible())) {
+                    stack.set(DataComponents.CONSUMABLE,
+                            net.minecraft.world.item.component.Consumables.DEFAULT_DRINK);
+                } else if (!def.effects().isEmpty() || "food".equals(def.edible())) {
+                    stack.set(DataComponents.CONSUMABLE,
+                            net.minecraft.world.item.component.Consumables.DEFAULT_FOOD);
+                }
             }
             if (def.edible() != null) {
                 // Modest nutrition so plain foods restore hunger; drinks stay

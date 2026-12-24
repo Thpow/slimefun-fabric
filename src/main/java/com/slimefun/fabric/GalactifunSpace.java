@@ -1143,7 +1143,7 @@ public final class GalactifunSpace {
                 injectVein(level, chunk, random, server2, 8 + random.nextInt(3), 12, 18,
                         net.minecraft.world.level.block.Blocks.COAL_ORE, null);
                 injectVein(level, chunk, random, server2, 5 + random.nextInt(4), 5, 8,
-                        net.minecraft.world.level.block.Blocks.COPPER_ORE, null);
+                        net.minecraft.world.level.block.Blocks.GOLD_BLOCK, "CT_COPPER_ORE");
                 injectVein(level, chunk, random, server2, 2 + random.nextInt(2), 3, 5,
                         net.minecraft.world.level.block.Blocks.DIAMOND_ORE, null);
                 // upstream MoonKreepPopulator: shallow kreep rock veins (y 21-30, size 3-6)
@@ -1440,7 +1440,20 @@ public final class GalactifunSpace {
         // oxygen: one per second across the suit; doubling damage without.
         // upstream OxygenSealer: charged sealer within 1000 blocks supplies oxygen directly
         if (planet.oxygenRequired()) {
-            if (!oxygenSealed(player) && !consumeOxygen(player)) {
+            boolean moon = "the_moon".equals(planet.id());
+            if (oxygenSealed(player)) {
+                if (moon) {
+                    com.slimefun.fabric.addons.ClayTechOxygen.resetDrain(player);
+                }
+                SUFFOCATION.remove(player.getUUID());
+                return;
+            }
+            if (moon && com.slimefun.fabric.addons.ClayTechOxygen.tickMoon(
+                    player, player.level().getServer().getTickCount())) {
+                SUFFOCATION.remove(player.getUUID());
+                return;
+            }
+            if (!consumeOxygen(player)) {
                 long damage = SUFFOCATION.merge(player.getUUID(), 2L, (a, b) -> a * b);
                 player.sendSystemMessage(Component.literal("You have run out of oxygen!"));
                 player.setHealth(Math.max(player.getHealth() - damage, 0));
