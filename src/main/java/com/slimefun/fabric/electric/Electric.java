@@ -642,8 +642,11 @@ public final class Electric {
             int energy = mobTech ? SupremeMobTechCards.energyUse(registered, state, cfg.energy()) : cfg.energy();
             boolean powered = charge >= energy;
             if (!powered) {
-                storage.machineState(pos).putBoolean("powered", false);
-                if (!mobTech && !MachineSpecials.isCoreTimed(registered)) {
+                var unpoweredState = storage.machineState(pos);
+                unpoweredState.putBoolean("powered", false);
+                if (!mobTech && !MachineSpecials.isCoreTimed(registered)
+                        && !("ELECTRIC_GOLD_REFINERY".equals(registered)
+                                && com.slimefun.fabric.FoxyProduction.refineryReady(unpoweredState))) {
                     continue; // stalled
                 }
             } else if (storage.machineStateOrNull(pos) != null
@@ -1128,6 +1131,9 @@ public final class Electric {
             return false;
         }
         CompoundTag state = storage.machineState(pos);
+        if ("ELECTRIC_GOLD_REFINERY".equals(id)) {
+            return com.slimefun.fabric.FoxyProduction.tickRefinery(storage, state, powered);
+        }
         if (SupremeMechanics.isQuarry(id)) {
             return SupremeMechanics.tick(storage, level, pos, id);
         }

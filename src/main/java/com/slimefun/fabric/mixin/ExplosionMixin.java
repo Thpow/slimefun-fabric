@@ -84,9 +84,9 @@ public abstract class ExplosionMixin {
                 continue;
             }
             // SF4 BlockBreakHandler(allowExplosions=false): programmable
-            // androids, entity assemblers and GPS transmitters are blast-proof.
+            // androids, entity assemblers, GPS transmitters and Chunk Loaders are blast-proof.
             if (id.startsWith("PROGRAMMABLE_ANDROID") || id.endsWith("_ASSEMBLER")
-                    || "GPS_TRANSMITTER".equals(id)) {
+                    || "GPS_TRANSMITTER".equals(id) || "CHUNK_LOADER".equals(id)) {
                 continue;
             }
             if (st == null) {
