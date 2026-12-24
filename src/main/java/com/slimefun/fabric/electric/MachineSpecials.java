@@ -62,19 +62,19 @@ public final class MachineSpecials {
         String kind = Electric.classOf(id);
         return switch (kind) {
             case "ElectricFurnace" -> furnace(level, state);
-            case "ElectricGoldPan" -> runTimed(state, 3, () -> pan(state));
-            case "ElectricDustWasher" -> runTimed(state, 5, () -> dustWash(state));
-            case "AutoDrier" -> runTimed(state, 6, () -> drier(state));
+            case "ElectricGoldPan" -> runTimedTicks(state, 3, () -> pan(state));
+            case "ElectricDustWasher" -> runTimedTicks(state, 4, () -> dustWash(state));
+            case "AutoDrier" -> runTimedTicks(state, 12, () -> drier(state));
             case "AutoEnchanter" -> enchantOp(state, true, cfg.speed());
             case "AutoDisenchanter" -> enchantOp(state, false, cfg.speed());
             case "BookBinder" -> bookBindOp(state, cfg.speed());
-            case "AutoAnvil" -> runTimed(state, 30, () -> autoAnvil(state, id.endsWith("_2") ? 25 : 10));
-            case "OilPump" -> runTimed(state, 20, () -> oilPump(level, pos, state));
-            case "GEOMiner" -> runTimed(state, 14, () -> geoMine(level, pos, state));
+            case "AutoAnvil" -> runTimedTicks(state, 30, () -> autoAnvil(state, id.endsWith("_2") ? 25 : 10));
+            case "OilPump" -> runTimedTicks(state, 26, () -> oilPump(level, pos, state));
+            case "GEOMiner" -> runTimedTicks(state, 28, () -> geoMine(level, pos, state));
             case "AutoCrafter", "VanillaAutoCrafter", "EnhancedAutoCrafter",
                     "ArmorAutoCrafter" -> AutoCrafters.tick(storage, level, pos, id, state);
             case "ProduceCollector" -> produceReady(level, pos, state)
-                    && runTimed(state, 5, () -> produceCollect(level, pos, state));
+                    && runTimedTicks(state, 10, () -> produceCollect(level, pos, state));
             case "IronGolemAssembler" -> entityAssembler(level, pos, state,
                     new ItemStack(Items.CARVED_PUMPKIN), new ItemStack(Blocks.IRON_BLOCK, 4),
                     () -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
@@ -98,10 +98,10 @@ public final class MachineSpecials {
             case "TreeGrowthAccelerator" -> treeGrowth(level, pos, state);
             case "AnimalGrowthAccelerator" -> animalGrowth(level, pos, state);
             case "AutoBreeder" -> autoBreed(level, pos, state);
-            case "AutoBrewer" -> runTimed(state, 30, () -> brew(level, state));
+            case "AutoBrewer" -> runTimedTicks(state, 30, () -> brew(level, state));
             // ClayTech cobblestone generator: no input, continuous cobblestone
             // production (upstream MachineRecipe(1, {}, {cobblestone}), energy 50 cap 256)
-            case "ClayCobblestoneGenerator" -> runTimed(state, 1,
+            case "ClayCobblestoneGenerator" -> runTimedTicks(state, 2,
                     () -> give(state, new ItemStack(Items.COBBLESTONE)));
             // SlimeChem NuclearFurnace: radioactive fuel items burn for N smelts (tiny uranium 3,
             // small 36, uranium 160, neptunium 320, plutonium 480, boosted 720 — upstream
@@ -122,7 +122,7 @@ public final class MachineSpecials {
             // a polarizer in the input skews spin chances 40/40/10/10 (not consumed —
             // upstream uses a dedicated slot our menu-less abstraction lacks).
             case "QuirpOscillator" -> level.dimension() == net.minecraft.world.level.Level.END
-                    && runTimed(state, 5, () -> oscillate(state));
+                    && runTimedTicks(state, 10, () -> oscillate(state));
             // TranscEndence Zot Overloader: End-only, consumes quirps to charge a zot
             // (1 same-spin / 16 off-spin per point, 1000 points -> tier-2 zot).
             case "ZotOverloader" -> level.dimension() == net.minecraft.world.level.Level.END
@@ -158,7 +158,7 @@ public final class MachineSpecials {
             // 5s craft consuming one upgrade, outputting the upgraded suit (upstream
             // SpaceSuitUpgrader.findNextRecipe; installUpgrade applies the visible-lore
             // upgrade line, rejects when the suit's upgrade slots are full).
-            case "SpaceSuitUpgrader" -> runTimed(state, 5, () -> suitUpgrade(state));
+            case "SpaceSuitUpgrader" -> runTimedTicks(state, 10, () -> suitUpgrade(state));
             // Galactifun OxygenFiller: refills a suit piece's visible oxygen lore by the
             // machine speed per tick while charged (upstream OxygenFiller.addOxygen);
             // full suits are pushed to the output. Deviation: the unsealed-vacuum lockout
@@ -167,13 +167,13 @@ public final class MachineSpecials {
             // SlimefunWarfare IonExchangeSeparator: consumes monazite, 10s, outputs one
             // weighted-random rare-earth ingot (holmium/erbium/ytterbium; bastnaesite
             // only when the Nuclear addon is present — not ported here).
-            case "IonExchangeSeparator" -> runTimed(state, 10, () -> ionSeparate(state));
+            case "IonExchangeSeparator" -> runTimedTicks(state, 20, () -> ionSeparate(state));
             case "SingularityConstructor" -> singularityConstruct(state, id);
             // MiniBlocks upstream: reducer full block -> its miniblock head 1s, expander reverse.
-            case "BlockReducer" -> runTimed(state, 1, () -> miniReduce(state));
-            case "BlockExpander" -> runTimed(state, 1, () -> miniExpand(state));
+            case "BlockReducer" -> runTimedTicks(state, 2, () -> miniReduce(state));
+            case "BlockExpander" -> runTimedTicks(state, 2, () -> miniExpand(state));
             // FluffyMachines upstream: cobble/andesite/diorite/granite -> random washer dust, 4s.
-            case "ElectricDustFabricator" -> runTimed(state, 4, () -> dustFabricate(state));
+            case "ElectricDustFabricator" -> runTimedTicks(state, 8, () -> dustFabricate(state));
             default -> false;
         };
     }
@@ -394,9 +394,11 @@ public final class MachineSpecials {
     // ---------------- generic timed operation ----------------
 
     /** Runs {@code op} once {@code seconds} Slimefun ticks of progress have accumulated. */
-    private static boolean runTimed(CompoundTag state, int seconds, Runnable op) {
+    /** @param ticks machine ticks (0.5s each) — upstream registerRecipe/MachineRecipe
+     *  times are slimefun-tick counts, NOT wall seconds; pass them raw. */
+    private static boolean runTimedTicks(CompoundTag state, int ticks, Runnable op) {
         int progress = state.getIntOr("progress", 0) + 1;
-        if (progress >= seconds * 2) { // machine ticks are 0.5s apart
+        if (progress >= ticks) {
             state.putInt("progress", 0);
             op.run();
         } else {
@@ -584,7 +586,8 @@ public final class MachineSpecials {
                     net.minecraft.world.item.crafting.RecipeType.SMELTING,
                     new net.minecraft.world.item.crafting.SingleRecipeInput(in), level);
             if (found.isPresent()) {
-                return runTimed(state, 10, () -> {
+                // upstream ElectricFurnace registerRecipe(4) = 4 slimefun ticks = 2s wall
+                return runTimedTicks(state, 4, () -> {
                     ItemStack result = found.get().value()
                             .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(in));
                     take(state, s -> ItemStack.isSameItemSameComponents(s, in), 1);
