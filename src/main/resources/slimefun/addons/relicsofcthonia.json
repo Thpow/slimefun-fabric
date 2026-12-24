@@ -1,7 +1,7 @@
 {
  "id": "relicsofcthonia",
  "name": "Relics of Cthonia",
- "description": "FN-FAL113's Relics of Cthonia: 33 collectible relics in five rarities plus relic voiders. RelicDrops handles Nether mining, mob drops, and piglin bartering with visible relic condition; drop sources and barter tables are seed-deterministic rather than randomized per install. RELIC_MINING and RELIC_MOB_DROP recipe entries are guide hints, not drop rules. RelicsOfCthoniaMechanics handles offhand uses and voider pickup/quota mechanics. Protection checks for the Mysterious Holocron and exact pickup/scroll cancellation semantics are not implemented.",
+ "description": "FN-FAL113's Relics of Cthonia: 33 collectible relics in five rarities plus relic voiders. Offhand uses (air and block clicks), Nether mining/mob drops with condition, piglin bartering (cancelled by damage) and relic voiders (pickup interception, sneak-scroll quota) are implemented; per-relic drop chance, sources and rewards are in config/slimefun/relic-settings.json. Deviations: default source/reward tables derive from the world seed, placed-block tracking is not persisted, the piglin does not visibly hold the relic, and there are no protection-plugin checks. RELIC_MINING and RELIC_MOB_DROP recipe entries are guide hints, not drop rules.",
  "items": {
   "COMMON_RELIC_CTHONIAN_PEARL": {
    "base": "PLAYER_HEAD",
