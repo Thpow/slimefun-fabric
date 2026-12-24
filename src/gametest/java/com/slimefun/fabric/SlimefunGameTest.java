@@ -9191,6 +9191,38 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 40)
+    public void crystamaeChroniclerPicksUpItemsOnTopSlab(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos support = pos.west();
+        level.setBlockAndUpdate(support, Blocks.STONE.defaultBlockState());
+        ItemStack panel = SlimefunItems.stack("CRY_CHRONICLER_PANEL_5");
+        player.setItemInHand(hand, panel);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                new net.minecraft.world.phys.Vec3(pos.getX(), pos.getY() + 0.75, pos.getZ() + 0.5),
+                net.minecraft.core.Direction.EAST, support, false);
+        var placement = new net.minecraft.world.item.context.BlockPlaceContext(player, hand, panel, hit);
+        helper.assertTrue(((net.minecraft.world.item.BlockItem) panel.getItem()).place(placement).consumesAction(),
+                "the tier-5 panel should place on the upper half of the support");
+        var state = level.getBlockState(pos);
+        var slabType = net.minecraft.world.level.block.SlabBlock.TYPE;
+        helper.assertTrue("CRY_CHRONICLER_PANEL_5".equals(SlimefunBlocks.idAt(level, pos))
+                        && state.hasProperty(slabType)
+                        && state.getValue(slabType) == net.minecraft.world.level.block.state.properties.SlabType.TOP,
+                "the placement should register a top-slab Chronicler Panel");
+
+        var drop = new net.minecraft.world.entity.item.ItemEntity(
+                level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(Items.STONE));
+        level.addFreshEntity(drop);
+        CrystamaeMachines.processChronicler(level, pos, 5);
+        helper.assertTrue(!drop.isAlive(), "tier 5 should pick up an item resting on a top slab");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
     public void crystamaeChroniclingProgressSurvivesStoryExtraction(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);

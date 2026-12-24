@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -780,7 +781,9 @@ public final class CrystamaeMachines implements ModInitializer {
 
     private static void tryPickUpChroniclerItem(ServerLevel level, BlockPos pos, CompoundTag state) {
         Vec3 center = Vec3.atCenterOf(pos);
-        AABB box = new AABB(center, center).inflate(0.3);
+        double surface = level.getBlockState(pos).getCollisionShape(level, pos).max(Direction.Axis.Y);
+        AABB box = new AABB(center, center).inflate(0.3)
+                .expandTowards(0, Math.max(0, surface - 0.5), 0);
         List<ItemEntity> entities = level.getEntitiesOfClass(ItemEntity.class, box, ItemEntity::isAlive);
         if (entities.isEmpty()) {
             return;
