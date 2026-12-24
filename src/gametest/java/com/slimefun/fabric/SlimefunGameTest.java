@@ -6861,7 +6861,9 @@ public final class SlimefunGameTest {
         storage.setCharge(controller, 64);
         var weather = level.getWeatherData();
         boolean raining = weather.isRaining();
+        boolean thundering = weather.isThundering();
         int rainTime = weather.getRainTime();
+        int thunderTime = weather.getThunderTime();
         int clearTime = weather.getClearWeatherTime();
         weather.setRaining(false);
         try {
@@ -6872,9 +6874,19 @@ public final class SlimefunGameTest {
             helper.assertTrue(weather.isRaining() && weather.getRainTime() == 1200 && storage.charge(controller) == 0
                     && Electric.decodeStack(catalyst.getCompoundOrEmpty(0)).is(Items.LILAC),
                     "weather activation must use charge but retain its catalyst");
+            weather.setRaining(false);
+            weather.setThundering(false);
+            Electric.writeSlot(catalyst, 0, new ItemStack(Items.CREEPER_HEAD));
+            storage.setCharge(controller, 64);
+            DynaTechMechanics.tickMachines(server);
+            helper.assertTrue(weather.isRaining() && weather.isThundering() && weather.getRainTime() == 1200
+                    && weather.getThunderTime() == 1200 && storage.charge(controller) == 0,
+                    "thunder mode must start both rain and thunder from clear skies");
         } finally {
             weather.setRaining(raining);
+            weather.setThundering(thundering);
             weather.setRainTime(rainTime);
+            weather.setThunderTime(thunderTime);
             weather.setClearWeatherTime(clearTime);
         }
         helper.succeed();
