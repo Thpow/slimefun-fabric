@@ -4,6 +4,7 @@ import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.electric.Electric;
+import com.slimefun.fabric.item.Backpacks;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -11,25 +12,37 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * Cargo network (Slimefun4 CargoNet port). A CARGO_MANAGER regulates a BFS
- * network discovered through CARGO_NODE connectors (range 5 along axes, like
+ * network discovered through CARGO_NODE connectors (up to six blocks along axes, like
  * the upstream {@code Network#discoverNeighbors}); CARGO_NODE_INPUT /
  * CARGO_NODE_OUTPUT(+ADVANCED) are termini. Each input node's attached
  * container is polled every CARGO_TICK ticks and one stack is routed to
@@ -144,7 +157,7 @@ public final class CargoNet {
             }
             BlockPos base = parsePos(cur);
             for (Direction dir : Direction.values()) {
-                for (int i = 1; i <= RANGE; i++) {
+                for (int i = 1; i <= RANGE + 1; i++) {
                     BlockPos np = base.relative(dir, i);
                     String nk = dim + ";" + np.getX() + ";" + np.getY() + ";" + np.getZ();
                     String nid = blocks.get(nk);
@@ -188,26 +201,48 @@ public final class CargoNet {
         if ("CARGO_NODE_OUTPUT".equals(storage.blockMap().get(nodeKey))) return true;
         CompoundTag state = nodeState(storage, nodeKey);
         ListTag filter = state.getListOrEmpty("filter");
-        boolean strict = state.getBooleanOr("filter_lore", true);
-        String type = state.getStringOr("filter_type", filter.isEmpty() ? "blacklist" : "whitelist");
+        boolean checkLore = state.getBooleanOr("filter_lore", false);
+        boolean whitelist = "whitelist".equals(state.getStringOr("filter_type", "blacklist"));
         boolean match = false;
         for (Tag t : filter) {
             ItemStack f = Electric.decodeStack(t.asCompound().orElse(new CompoundTag()));
-            if (f.isEmpty()) {
-                continue;
-            }
-            if (!ItemStack.isSameItem(f, stack)) continue;
-            String id = SlimefunItems.idOf(f);
-            if (!java.util.Objects.equals(id, SlimefunItems.idOf(stack))) continue;
-            var name = net.minecraft.core.component.DataComponents.CUSTOM_NAME;
-            var lore = net.minecraft.core.component.DataComponents.LORE;
-            if (id != null || (java.util.Objects.equals(f.get(name), stack.get(name))
-                    && (!strict || java.util.Objects.equals(f.get(lore), stack.get(lore))))) {
+            if (!f.isEmpty() && matchesFilterItem(f, stack, checkLore)) {
                 match = true;
                 break;
             }
         }
-        return "whitelist".equals(type) ? match : !match;
+        return whitelist == match;
+    }
+
+    private static boolean matchesFilterItem(ItemStack filter, ItemStack stack, boolean checkLore) {
+        if (!ItemStack.isSameItem(filter, stack)) {
+            return false;
+        }
+        String filterId = SlimefunItems.idOf(filter);
+        String stackId = SlimefunItems.idOf(stack);
+        if (filterId != null || stackId != null) {
+            return Objects.equals(filterId, stackId)
+                    && (Backpacks.sizeOf(filterId) == null || loreMatches(filter, stack));
+        }
+        return filter.getComponentsPatch().isEmpty() == stack.getComponentsPatch().isEmpty()
+                && Objects.equals(filter.get(DataComponents.CUSTOM_NAME), stack.get(DataComponents.CUSTOM_NAME))
+                && (!checkLore || loreMatches(filter, stack))
+                && Objects.equals(filter.get(DataComponents.CUSTOM_MODEL_DATA),
+                        stack.get(DataComponents.CUSTOM_MODEL_DATA))
+                && Objects.equals(filter.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion(),
+                        stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion());
+    }
+
+    private static boolean loreMatches(ItemStack first, ItemStack second) {
+        var a = first.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+        var b = second.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+        return a.isEmpty() == b.isEmpty()
+                && a.stream().filter(line -> !isSoulboundLine(line)).toList()
+                        .equals(b.stream().filter(line -> !isSoulboundLine(line)).toList());
+    }
+
+    private static boolean isSoulboundLine(Component line) {
+        return line.getString().equals("Soulbound") && TextColor.GRAY.equals(line.getStyle().getColor());
     }
 
     // ---------------- transfer ----------------
@@ -286,18 +321,19 @@ public final class CargoNet {
             return;
         }
         BlockPos attachedPos = attached(level, inPos);
+        if (attachedPos == null || !level.hasChunkAt(attachedPos)) {
+            return;
+        }
         // A CrafterSmartPort exposes its OUTPUT side (slots 36-47) to withdrawals.
-        boolean srcIsPort = attachedPos != null
-                && "CRAFTER_SMART_PORT".equals(SlimefunBlocks.idAt(level, attachedPos));
+        String attachedMachineId = SlimefunBlocks.idAt(level, attachedPos);
+        boolean srcIsPort = "CRAFTER_SMART_PORT".equals(attachedMachineId);
         // upstream cargo reads machine output slots as withdrawal sources — the
         // machine<>cargo loop is the factory automation backbone (ore doubling).
-        String attachedMachineId = attachedPos == null ? null : SlimefunBlocks.idAt(level, attachedPos);
         boolean srcIsMachine = attachedMachineId != null
-                && com.slimefun.fabric.electric.Electric.machine(attachedMachineId) != null;
-        String machineKey = attachedPos == null ? null
-                : level.dimension().identifier().toString() + ";" + attachedPos.getX()
-                        + ";" + attachedPos.getY() + ";" + attachedPos.getZ();
-        Container src = attachedPos == null || srcIsMachine ? null : containerAt(storage, level, attachedPos);
+                && Electric.machine(attachedMachineId) != null;
+        String machineKey = level.dimension().identifier().toString() + ";" + attachedPos.getX()
+                + ";" + attachedPos.getY() + ";" + attachedPos.getZ();
+        Container src = srcIsMachine ? null : containerAt(storage, level, attachedPos);
         if (src == null && !srcIsMachine) {
             return;
         }
@@ -307,30 +343,23 @@ public final class CargoNet {
         CompoundTag machineState = null;
         if (srcIsMachine) {
             machineState = storage.machineState(machineKey);
-            for (net.minecraft.nbt.Tag t : machineState.getListOrEmpty("out")) {
-                ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(
-                        t.asCompound().orElse(new CompoundTag()));
+            var outList = machineState.getListOrEmpty("out");
+            for (int i = 0; i < outList.size(); i++) {
+                ItemStack s = Electric.decodeStack(outList.getCompoundOrEmpty(i));
                 if (!s.isEmpty() && passesFilter(storage, inputKey, s)) {
+                    srcSlot = i;
                     moving = s.copy();
+                    Electric.writeSlot(outList, i, ItemStack.EMPTY);
+                    machineState.put("out", outList);
+                    storage.touchMachines();
                     break;
                 }
             }
-            if (!moving.isEmpty()) {
-                // remove the withdrawn stack from the machine outputs
-                var outList = machineState.getListOrEmpty("out");
-                for (int i = 0; i < outList.size(); i++) {
-                    ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(outList.getCompoundOrEmpty(i));
-                    if (!s.isEmpty() && net.minecraft.world.item.ItemStack.isSameItemSameComponents(s, moving)) {
-                        com.slimefun.fabric.electric.Electric.writeSlot(outList, i, ItemStack.EMPTY);
-                        break;
-                    }
-                }
-                machineState.put("out", outList);
-                storage.touchMachines();
-            }
         } else {
-            int srcFrom = srcIsPort ? 36 : 0;
-            for (int i = srcFrom; i < src.getContainerSize(); i++) {
+            int srcFrom = srcIsPort ? 36 : src instanceof AbstractFurnaceBlockEntity ? 2 : 0;
+            int srcTo = src instanceof AbstractFurnaceBlockEntity || src instanceof BrewingStandBlockEntity
+                    ? 3 : src.getContainerSize();
+            for (int i = srcFrom; i < srcTo; i++) {
                 ItemStack s = src.getItem(i);
                 if (!s.isEmpty() && passesFilter(storage, inputKey, s)) {
                     srcSlot = i;
@@ -352,24 +381,20 @@ public final class CargoNet {
         boolean roundRobin = state.getBooleanOr("round_robin", false);
         boolean smartFill = state.getBooleanOr("smart_fill", false);
 
-        List<String> ordered = new ArrayList<>(destinations);
-        if (roundRobin) {
-            int idx = state.getIntOr("rr_index", 0) % ordered.size();
-            Deque<String> dq = new ArrayDeque<>(ordered);
-            for (int i = 0; i < idx; i++) {
-                dq.addLast(dq.pollFirst());
-            }
-            ordered = new ArrayList<>(dq);
-        }
-
-        int consumedAt = -1;
-        for (int i = 0; i < ordered.size() && !moving.isEmpty(); i++) {
-            String out = ordered.get(i);
+        int count = destinations.size();
+        int start = roundRobin ? Math.floorMod(state.getIntOr("rr_index", 0), count) : 0;
+        for (int i = 0; i < count; i++) {
+            int index = (start + i) % count;
+            String out = destinations.get(index);
             if (!passesFilter(storage, out, moving)) {
                 continue;
             }
-            BlockPos outPos = attached(level, parsePos(out));
-            if (outPos == null) {
+            BlockPos outputNode = parsePos(out);
+            if (!level.hasChunkAt(outputNode)) {
+                continue;
+            }
+            BlockPos outPos = attached(level, outputNode);
+            if (outPos == null || !level.hasChunkAt(outPos)) {
                 continue;
             }
             String attachedId = SlimefunBlocks.idAt(level, outPos);
@@ -377,58 +402,51 @@ public final class CargoNet {
                 // Smart port input side: slots 0-35 with the per-item amount limit.
                 Container port = containerAt(storage, level, outPos);
                 if (port != null) {
-                    int before = moving.getCount();
                     moving = insertPort(storage, level, outPos, port, moving);
-                    if (moving.getCount() < before) {
-                        consumedAt = i;
-                    }
                 }
-                continue;
-            }
-            // upstream cargo inserts into machine input slots directly
-            if (attachedId != null && com.slimefun.fabric.electric.Electric.machine(attachedId) != null) {
+            } else if (attachedId != null && Electric.machine(attachedId) != null) {
+                // upstream cargo inserts into machine input slots directly
                 String mkey = level.dimension().identifier().toString() + ";" + outPos.getX()
                         + ";" + outPos.getY() + ";" + outPos.getZ();
                 CompoundTag ms = storage.machineState(mkey);
                 int cap = com.slimefun.fabric.electric.MachineMenu.inputSlotsFor(attachedId);
-                int before = moving.getCount();
-                moving = com.slimefun.fabric.electric.Electric.insertIntoMachine(ms, moving, cap);
+                moving = Electric.insertIntoMachine(ms, moving, cap);
                 storage.touchMachines();
-                if (moving.getCount() < before) {
-                    consumedAt = i;
+            } else if (level.getBlockEntity(outPos) instanceof Container dst) {
+                moving = insert(dst, moving, smartFill);
+            }
+            if (moving.isEmpty()) {
+                if (roundRobin) {
+                    state.putInt("rr_index", (index + 1) % count);
+                    storage.touchMachines();
                 }
-                continue;
+                break;
             }
-            if (!(level.getBlockEntity(outPos) instanceof Container dst)) {
-                continue;
-            }
-            ItemStack rest = insert(dst, moving, smartFill);
-            if (rest.getCount() < moving.getCount()) {
-                consumedAt = i;
-            }
-            moving = rest;
         }
 
         // Whatever is left goes back into the source container (SF4 insertItem);
         // anything that still won't fit drops on the ground above the input
         // target (ItemSpawnReason.CARGO_OVERFLOW, delete-excess-items=false).
-        ItemStack back;
-        if (srcIsMachine && machineState != null) {
-            back = com.slimefun.fabric.electric.Electric.insertIntoMachineList(machineState, "out", moving, 6);
-            storage.touchMachines();
-        } else {
-            back = insert(src, moving, false);
-        }
-        if (!back.isEmpty()) {
-            net.minecraft.world.level.block.Block.popResource(level, attachedPos.above(), back);
-        }
-        if (roundRobin && consumedAt >= 0) {
-            // consumedAt indexes the ROTATED ordering — convert back to the
-            // unrotated frame before advancing, or the index drifts/sticks and
-            // batches pile onto one output instead of alternating
-            int idx = state.getIntOr("rr_index", 0) % destinations.size();
-            state.putInt("rr_index", (idx + consumedAt + 1) % destinations.size());
-            storage.touchMachines();
+        if (!moving.isEmpty()) {
+            ItemStack back = ItemStack.EMPTY;
+            if (machineState != null) {
+                var outList = machineState.getListOrEmpty("out");
+                if (Electric.decodeStack(outList.getCompoundOrEmpty(srcSlot)).isEmpty()) {
+                    Electric.writeSlot(outList, srcSlot, moving);
+                    machineState.put("out", outList);
+                } else {
+                    back = Electric.insertIntoMachineList(machineState, "out", moving, Math.max(6,
+                            com.slimefun.fabric.electric.MachineMenu.outputSlotsFor(attachedMachineId)));
+                }
+                storage.touchMachines();
+            } else if (src.getItem(srcSlot).isEmpty()) {
+                src.setItem(srcSlot, moving);
+            } else {
+                back = addAnywhere(src, moving, srcIsPort ? 36 : 0);
+            }
+            if (!back.isEmpty()) {
+                net.minecraft.world.level.block.Block.popResource(level, attachedPos.above(), back);
+            }
         }
         if (src != null) {
             src.setChanged();
@@ -513,10 +531,54 @@ public final class CargoNet {
         return s;
     }
 
-    /** Merge into matching stacks first, then empty slots. */
-    private static ItemStack insert(Container dst, ItemStack stack, boolean fullInsert) {
+    private static int[] inputSlotRange(Container dst, ItemStack stack) {
+        if (dst instanceof AbstractFurnaceBlockEntity) {
+            if (stack.has(DataComponents.COOKING_FUEL)) {
+                return new int[] {stack.is(ItemTags.LOGS) ? 0 : 1, 2};
+            }
+            return new int[] {0, 1};
+        } else if (dst instanceof BrewingStandBlockEntity) {
+            if (stack.is(Items.POTION) || stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION)) {
+                return new int[] {0, 3};
+            }
+            return stack.is(Items.BLAZE_POWDER) ? new int[] {4, 5} : new int[] {3, 4};
+        }
+        return new int[] {0, dst.getContainerSize()};
+    }
+
+    private static ItemStack insert(Container dst, ItemStack stack, boolean smartFill) {
+        if (dst instanceof ShulkerBoxBlockEntity && stack.getItem() instanceof BlockItem item
+                && item.getBlock() instanceof ShulkerBoxBlock) {
+            return stack;
+        }
+        int[] range = inputSlotRange(dst, stack);
+        for (int i = range[0]; i < range[1]; i++) {
+            ItemStack cur = dst.getItem(i);
+            if (cur.isEmpty()) {
+                dst.setItem(i, stack.copy());
+                dst.setChanged();
+                return ItemStack.EMPTY;
+            }
+            if (!ItemStack.isSameItemSameComponents(cur, stack)) {
+                continue;
+            }
+            int room = cur.getMaxStackSize() - cur.getCount();
+            if (room > 0) {
+                int moved = Math.min(room, stack.getCount());
+                dst.setItem(i, cur.copyWithCount(cur.getCount() + moved));
+                dst.setChanged();
+                return stack.copyWithCount(stack.getCount() - moved);
+            }
+            if (smartFill) {
+                break;
+            }
+        }
+        return stack;
+    }
+
+    private static ItemStack addAnywhere(Container dst, ItemStack stack, int firstSlot) {
         ItemStack s = stack.copy();
-        for (int i = 0; i < dst.getContainerSize() && !s.isEmpty(); i++) {
+        for (int i = firstSlot; i < dst.getContainerSize() && !s.isEmpty(); i++) {
             ItemStack cur = dst.getItem(i);
             if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, s)
                     && cur.getCount() < cur.getMaxStackSize()) {
@@ -526,7 +588,7 @@ public final class CargoNet {
                 dst.setItem(i, cur);
             }
         }
-        for (int i = 0; i < dst.getContainerSize() && !s.isEmpty(); i++) {
+        for (int i = firstSlot; i < dst.getContainerSize() && !s.isEmpty(); i++) {
             if (dst.getItem(i).isEmpty()) {
                 dst.setItem(i, s.copy());
                 s.setCount(0);

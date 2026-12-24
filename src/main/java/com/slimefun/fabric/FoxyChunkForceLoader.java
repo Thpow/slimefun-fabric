@@ -3,7 +3,6 @@ package com.slimefun.fabric;
 import java.util.Map;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -17,23 +16,14 @@ public final class FoxyChunkForceLoader implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % 20 == 0) reconcile(server);
         });
-        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
-            if (level instanceof ServerLevel serverLevel && ID.equals(SlimefunBlocks.idAt(level, pos))) {
-                // The AFTER callback may run after SlimefunBlocks clears its entry.
-                return true;
-            }
-            return true;
-        });
-        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
-            if (!(level instanceof ServerLevel serverLevel)) return;
-            SlimefunStorage storage = SlimefunStorage.get(serverLevel.getServer());
-            if (storage != null && storage.blockId(serverLevel.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ())
-                    .equals(ID)) {
-                storage.removeBlock(serverLevel.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
-            }
-            if (!hasLoaderInChunk(serverLevel, pos, storage.blockMap()))
-                serverLevel.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, false);
-        });
+    }
+
+    static void onLoaderBroken(ServerLevel level, BlockPos pos) {
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        storage.removeBlock(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
+        if (!hasLoaderInChunk(level, pos, storage.blockMap())) {
+            level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, false);
+        }
     }
 
     /** Called once after initialization and periodically so late block tracking is covered. */

@@ -11,15 +11,13 @@ import net.minecraft.world.item.ItemStack;
 public final class GalactifunMachines {
     private static final String ELECTROLYZER = "GF_ELECTROLYZER";
     private static final String REACTOR = "GF_CHEMICAL_REACTOR";
-    private static final String FILLER = "GF_OXYGEN_FILLER";
-    private static final String OXYGEN = "GF_ATMOSPHERIC_GAS_OXYGEN";
     private static final int REACTOR_OUTPUT_TICKS = 20;
 
     private GalactifunMachines() {}
 
     public static boolean handles(String id) {
         return switch (id) {
-            case GalactifunAssembly.TABLE, ELECTROLYZER, REACTOR, FILLER -> true;
+            case GalactifunAssembly.TABLE, ELECTROLYZER, REACTOR -> true;
             default -> false;
         };
     }
@@ -32,35 +30,10 @@ public final class GalactifunMachines {
             return true;
         }
         MachineContainer inventory = new MachineContainer(storage, key);
-        if (FILLER.equals(id)) return fill(inventory);
         CompoundTag state = storage.machineState(key);
         boolean worked = REACTOR.equals(id) ? react(inventory, state) : electrolyze(inventory, state);
         storage.touchMachines();
         return worked;
-    }
-
-    // upstream OxygenFiller.addOxygen: energy-only — NO canister is consumed;
-    // each slimefun tick adds processingSpeed oxygen to the suit and full suits
-    // are pushed to the output. (The port previously invented a canister cost
-    // of one OXYGEN item per oxygen unit, making a full suit cost 3600 items.)
-    private static boolean fill(MachineContainer inv) {
-        int speed = Math.max(1, Electric.machine(FILLER).speed());
-        for (int slot = 0; slot < 2; slot++) {
-            ItemStack suit = inv.getItem(slot);
-            int capacity = GalactifunMechanics.oxygenCapacity(suit);
-            if (capacity <= 0 || suit.getCount() != 1) continue;
-            int current = GalactifunMechanics.oxygen(suit);
-            if (current >= capacity) {
-                if (output(inv, List.of(suit))) inv.setItem(slot, ItemStack.EMPTY);
-                return false;
-            }
-            int next = GalactifunMechanics.setOxygen(suit, current + speed);
-            if (next <= current) return false;
-            if (next >= capacity && output(inv, List.of(suit))) suit = ItemStack.EMPTY;
-            inv.setItem(slot, suit);
-            return true;
-        }
-        return false;
     }
 
     private static boolean electrolyze(MachineContainer inv, CompoundTag state) {
