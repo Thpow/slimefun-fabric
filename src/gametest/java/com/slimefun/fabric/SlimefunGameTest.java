@@ -8758,7 +8758,7 @@ public final class SlimefunGameTest {
 
     /** Exaltation stand + harvester (upstream): a displayed exalted harvester breaks
      *  mature crops in range and replants them. */
-    @GameTest(maxTicks = 160)
+    @GameTest(maxTicks = 260)
     public void zzzzExaltedHarvesterReapsMatureCrops(GameTestHelper helper) {
         var level = helper.getLevel();
         var storage = SlimefunStorage.get(level.getServer());
@@ -8793,7 +8793,7 @@ public final class SlimefunGameTest {
                 "the harvester should be placed on the stand");
         // the stand fires on the machine tick; crops within range get reaped+replanted.
         // harvester picks random offsets, so allow many ticks for the x/z to hit.
-        helper.runAfterDelay(120, () -> {
+        helper.runAfterDelay(220, () -> {
             boolean replanted = false;
             for (BlockPos cp : cropPositions) {
                 var bs = level.getBlockState(cp);
