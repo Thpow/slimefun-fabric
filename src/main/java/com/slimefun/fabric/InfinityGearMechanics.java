@@ -186,6 +186,7 @@ public final class InfinityGearMechanics implements ModInitializer {
     }
 
     private void scanRunes(ServerLevel level, int tick) {
+        List<Vec3> lightningPositions = new ArrayList<>();
         for (var entity : level.getAllEntities()) {
             if (!(entity instanceof ItemEntity rune) || rune.isRemoved() || rune.getAge() < 20
                     || !isSingleRune(rune.getItem())
@@ -197,15 +198,19 @@ public final class InfinityGearMechanics implements ModInitializer {
                         || pending.stream().anyMatch(r -> r.tool().equals(tool.getUUID()))) {
                     continue;
                 }
-                LightningBolt lightning = new LightningBolt(EntityTypes.LIGHTNING_BOLT, level);
-                lightning.setVisualOnly(true);
-                lightning.snapTo(rune.getX(), rune.getY(), rune.getZ());
-                level.addFreshEntity(lightning);
+                Vec3 origin = rune.position();
+                lightningPositions.add(origin);
                 UUID thrower = rune.getOwner() instanceof ServerPlayer player ? player.getUUID() : null;
                 pending.add(new Ritual(level.dimension(), rune.getUUID(), tool.getUUID(), thrower,
-                        rune.position(), tick + 10));
+                        origin, tick + 10));
                 break;
             }
+        }
+        for (Vec3 origin : lightningPositions) {
+            LightningBolt lightning = new LightningBolt(EntityTypes.LIGHTNING_BOLT, level);
+            lightning.setVisualOnly(true);
+            lightning.snapTo(origin.x, origin.y, origin.z);
+            level.addFreshEntity(lightning);
         }
     }
 
