@@ -8152,4 +8152,30 @@ public final class SlimefunGameTest {
                 "replacement machine must not inherit phantom charge");
         helper.succeed();
     }
+
+    /** Placement-inheritance regression: a machine /fill-removed while its chunk
+     *  was unloaded escapes phantom reconciliation, leaving position-keyed charge
+     *  and machine state behind. A fresh machine placed at the same spot must not
+     *  inherit them (vaporizer read 456/256 over capacity). */
+    @GameTest(maxTicks = 40)
+    public void zzFreshPlacementClearsStalePositionState(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(abs, Blocks.NOTE_BLOCK.defaultBlockState());
+        String key = dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
+        st.setCharge(key, 456);
+        st.machineState(key).putIntArray("in", new int[]{1, 2, 3});
+        com.slimefun.fabric.SlimefunBlocks.onExactPlacement(level, abs, "ELECTRIC_FURNACE",
+                java.util.UUID.randomUUID(), "test", 0f, null, null);
+        helper.assertTrue(st.charge(key) == 0,
+                "fresh placement must not inherit stale charge");
+        helper.assertTrue(st.machineState(key).getIntArray("in").isEmpty(),
+                "fresh placement must not inherit stale machine state");
+        helper.assertTrue("ELECTRIC_FURNACE".equals(st.idAt(dim, abs.getX(), abs.getY(), abs.getZ())),
+                "machine should be registered after placement");
+        helper.succeed();
+    }
 }
