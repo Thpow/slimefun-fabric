@@ -19173,4 +19173,13 @@ public final class SlimefunGameTest {
         }
         helper.succeed();
     }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void transmutationGuideEntriesShowTheAltarRecipe(GameTestHelper helper) {
+        for (String id : new String[]{"AV_STEEL_INGOT", "AV_DAMASCUS_STEEL_INGOT", "AV_REINFORCED_ALLOY_INGOT",
+                "AV_HARDENED_METAL_INGOT", "AV_COMPRESSED_CARBON"}) {
+            helper.assertTrue(com.slimefun.fabric.guide.GuideGui.recipesFor(id).size() == 1, id + " needs a grid");
+        }
+        helper.succeed();
+    }
 }
