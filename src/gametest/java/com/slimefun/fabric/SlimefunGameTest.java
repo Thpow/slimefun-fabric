@@ -5784,6 +5784,25 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(padding = 8)
+    public void fluffyAreaToolsExplosiveCreativeIgnoresLastUse(GameTestHelper helper) {
+        var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.CREATIVE);
+        var tool = player.getMainHandItem();
+        int damage = tool.getMaxDamage() - 1;
+        tool.setDamageValue(damage);
+        var origin = new BlockPos(3, 4, 3);
+        var secondary = origin.south(3);
+        helper.setBlock(origin, Blocks.STONE);
+        helper.setBlock(secondary, Blocks.STONE);
+        player.setYRot(0);
+        player.setXRot(0);
+        helper.assertTrue(player.gameMode.destroyBlock(helper.absolutePos(origin)), "explosive origin should break");
+        helper.assertBlockPresent(Blocks.AIR, secondary);
+        helper.assertTrue(!player.getMainHandItem().isEmpty() && player.getMainHandItem().getDamageValue() == damage,
+                "creative explosive mining must not spend durability");
+        helper.succeed();
+    }
+
+    @GameTest(padding = 8)
     public void fluffyAreaToolsExplosiveSecondaryOreDropsNoExperience(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = fluffyToolPlayer(helper, "UPGRADED_EXPLOSIVE_PICKAXE", GameType.SURVIVAL);

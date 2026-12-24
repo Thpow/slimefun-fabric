@@ -175,7 +175,8 @@ final class FluffyMachinesTools {
             for (int y = -RANGE; y <= RANGE; y++) {
                 for (int z = -RANGE; z <= RANGE; z++) {
                     // Fabric's AFTER event runs before vanilla mines the clicked block and drops its loot.
-                    if (tool.isEmpty() || (tool.isDamageableItem() && tool.getDamageValue() >= tool.getMaxDamage() - 1)) {
+                    if (tool.isEmpty() || (!player.isCreative() && tool.isDamageableItem()
+                            && tool.getDamageValue() >= tool.getMaxDamage() - 1)) {
                         return;
                     }
                     BlockPos pos = center.offset(x, y, z);
