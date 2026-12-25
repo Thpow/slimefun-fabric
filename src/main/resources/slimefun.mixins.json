@@ -16,6 +16,8 @@
     "CultivationAllayDanceMixin",
     "CultivationMerchantOffersMixin",
     "CultivationSeedPickupMixin",
+    "CrystamaeSatchelPickupMixin",
+    "CrystamaeStavePunchMixin",
     "DispenserBucketMixin",
     "DispenserPlacerMixin",
     "EnchantTalismanMixin",
