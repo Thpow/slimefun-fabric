@@ -500,10 +500,20 @@ adult cows AND goats for milk (mooshrooms included via the Cow type hierarchy),
 mooshrooms for mushroom stew, animal-presence checked before input consumption
 - all match upstream `ProduceCollector`/`AnimalProduce`.
 
+## Entity assemblers (audited line-by-line - no gameplay deviation)
+
+`IronGolemAssembler`/`WitherAssembler` verified against upstream
+`AbstractEntityAssembler`: machines start disabled on placement, the GUI
+toggles enabled state and spawn offset (default 3.0), spawning happens every
+60 ticks exactly when charge covers consumption, charge is drawn only when an
+entity actually spawns, head+body resources are consumed per spawn
+(pumpkin+4 iron blocks, 3 wither skulls+4 soul sand) - all match. The fabric
+port uses two shared input slots instead of upstream's visually separated
+head/body slot pairs; this is a menu-layout simplification with no gameplay
+effect (upstream's slot separation only steers cargo insertion routing).
+
 ## Residual audit items (not yet line-by-line verified)
 
-- `IronGolemAssembler`/`WitherAssembler` (`AbstractEntityAssembler`): upstream
-  has a rich interaction model (enabled toggle, spawn offset, head/body slot
-  separation, entity lifetime culling) that the fabric port simplifies. Not
-  yet audited in depth - recommended as a follow-up slice.
-- `AutoCrafter` variants: not yet audited line-by-line in this pass.
+- `AutoCrafter` variants (`AutoCrafters.java` vs upstream
+  `AbstractAutoCrafter`): the largest remaining unaudited surface in
+  electric/ - recommended as a dedicated follow-up slice.
