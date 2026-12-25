@@ -411,15 +411,16 @@ NOT FIXED (reported): upstream canUse() protection-plugin check before
 activation has no fabric equivalent (no protection integration in scope).
 
 
-## AutoAnvil (audited - values match, one minor timing deviation noted)
+## AutoAnvil (audited + fits-gate deviation fixed)
 
 Upstream AutoAnvil: tier repair factors net to 10% / 25% of max durability per
 operation (repairPercentage = 100/factor, damage reduced by max/percentage),
-capacities 128/256, energy 12/16 - fabric matches exactly. MINOR RESIDUAL
-DEVIATION (documented, not fixed): upstream checks inv.fits before starting the
-operation so inputs are never consumed into a full output; fabric consumes
-inputs at completion and voids overflow. Same net result when outputs are
-managed, but a jammed anvil eats inputs upstream does not.
+capacities 128/256, energy 12/16 - fabric matches exactly. FIXED: upstream
+checks menu.fits before starting the operation so inputs are never consumed
+into a full output; the fabric port started anyway. The work check now
+requires one empty output slot (repaired items are damageable and unstackable)
+before the operation can start. Regression test:
+`coreauditAutoAnvilRequiresOutputSpace`.
 
 ## Cargo ItemFilter matching (audited line-by-line - no deviation)
 
@@ -512,11 +513,14 @@ port uses two shared input slots instead of upstream's visually separated
 head/body slot pairs; this is a menu-layout simplification with no gameplay
 effect (upstream's slot separation only steers cargo insertion routing).
 
-## Residual audit items (not yet line-by-line verified)
+## Residual audit items
 
-- `AutoCrafter` variants (`AutoCrafters.java` vs upstream
-  `AbstractAutoCrafter`): the largest remaining unaudited surface in
-  electric/ - recommended as a dedicated follow-up slice.
+- AutoCrafter variants: audited (see sections below); the one remaining
+  documented intentional deviation is the stricter up-front fits check vs
+  upstream's empty-slot requirement.
+- Reactor access port (auto-restock/output piping three blocks above the
+  reactor) and the reactor generator/production focus toggle GUI are upstream
+  features with no fabric equivalent - see WIRING.
 
 ## AutoCrafter crafting leftovers (deviation fixed)
 

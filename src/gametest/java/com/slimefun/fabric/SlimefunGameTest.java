@@ -4254,4 +4254,65 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void coreauditAutoAnvilRequiresOutputSpace(GameTestHelper helper) {
+        // SF4 AutoAnvil.findNextRecipe: the operation never starts unless the
+        // repaired item fits the output slots - a jammed anvil does not consume
+        // inputs. With output space the 30 second operation completes normally.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        for (var dir : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.NORTH)) {
+            String gen = coreauditPlace(helper, center.relative(dir), "COAL_GENERATOR");
+            storage.machineState(gen).putInt("fuelLeft", 1000);
+        }
+        String machine = coreauditPlace(helper, center.east(), "AUTO_ANVIL");
+        var state = storage.machineState(machine);
+        ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
+        chestplate.setDamageValue(100);
+        ItemStack tape = com.slimefun.fabric.SlimefunItems.stack("DUCT_TAPE");
+        helper.assertTrue(!tape.isEmpty(), "DUCT_TAPE exists");
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(chestplate));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(tape));
+        state.put("in", in);
+        com.slimefun.fabric.electric.Electric.captureRegistries(server.registryAccess());
+
+        // jam every output slot with stone: the operation must never start
+        var out = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 6; i++) {
+            out.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.STONE)));
+        }
+        state.put("out", out);
+        for (int i = 0; i < 70; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        helper.assertTrue(state.getIntOr("progress", 0) == 0,
+                "the operation must not start while outputs are full, progress="
+                        + state.getIntOr("progress", 0));
+        ItemStack inputAfter = com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty("in").getCompoundOrEmpty(0));
+        helper.assertTrue(inputAfter.getDamageValue() == 100 && inputAfter.getCount() == 1,
+                "jammed inputs are never consumed, got " + inputAfter);
+
+        // free one output slot: the operation starts and completes in 60 machine ticks
+        var out2 = state.getListOrEmpty("out");
+        out2.remove(0);
+        state.put("out", out2);
+        for (int i = 0; i < 80; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        boolean repairedFound = false;
+        var outFinal = state.getListOrEmpty("out");
+        for (int i = 0; i < outFinal.size(); i++) {
+            ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(outFinal.getCompoundOrEmpty(i));
+            if (s.is(Items.IRON_CHESTPLATE) && s.getDamageValue() < 100) {
+                repairedFound = true;
+            }
+        }
+        helper.assertTrue(repairedFound, "the repair completes once output space exists, outputs: " + outFinal);
+        helper.succeed();
+    }
+
 }

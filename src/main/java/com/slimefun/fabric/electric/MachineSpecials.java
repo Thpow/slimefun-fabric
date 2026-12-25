@@ -556,7 +556,19 @@ final class MachineSpecials {
                 damaged = true;
             }
         }
-        return tape && damaged;
+        if (!tape || !damaged) {
+            return false;
+        }
+        // SF4 AutoAnvil.findNextRecipe: the operation never starts unless the
+        // repaired item fits the output slots. Repaired items are damageable
+        // and unstackable, so fitting means one empty output slot.
+        ListTag out = state.getListOrEmpty("out");
+        for (int i = 0; i < 6; i++) {
+            if (i >= out.size() || Electric.decodeStack(out.getCompoundOrEmpty(i)).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** SF4 table-recipe machines idle when no input matches a recipe. */
