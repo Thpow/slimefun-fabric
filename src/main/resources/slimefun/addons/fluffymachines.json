@@ -1,7 +1,7 @@
 {
   "id": "fluffymachines",
   "name": "FluffyMachines",
-  "description": "Warp pads, seven barrels with persistent 45-slot menus and cargo-accessible buffers, crank generator, foundry, ender chest nodes and watering can. Helicopter Hat prevents falls and refreshes short Levitation V while sneaking to avoid lingering flight. Alternate Elevator: step on plates to travel, owner right-click to rename; vanilla chest icons and plain chat instead of colored titles. Area tools: Scythe, Upgraded Lumber Axe and both Upgraded Explosive tools use Fabric break protection instead of Bukkit plugin events. Paxel uses the vanilla tool component for mining and drops without swapping its visible base item. Fireproof Rune uses vanilla item damage resistance and visible lore. Cargo Manipulator copies, applies and clears node settings and filters; uses Fabric block interaction permissions instead of Bukkit protection hooks. Portable Chargers use a vanilla chest menu, transferring charge once per second. The Foundry has the upstream menu with cargo and hopper access; its counters refresh on open or click. Auto Crafting Table, Enhanced Crafting Table, Magic Workbench, Armor Forge, Table Saw, Ancient Altar, Smart Factory, Advanced Auto Disenchanter, Water Sprinkler and Advanced Charging Bench with upgrade cards follow upstream recipes, slots, timing and energy. Deviation: they also accept hoppers, using the same slot routing as cargo. The dust machines use the shared two-input electric layout and timing. Backpack Loader/Unloader follow upstream slots and 16 J per stack, but also accept hoppers and wait while the backpack is open.",
+  "description": "Warp pads, seven barrels with persistent 45-slot menus and cargo-accessible buffers, crank generator and foundry. Dolly, Fluffy Wrenches, Watering Can and Ender Chest Nodes follow upstream gameplay and recipes with Fabric adaptations. Dolly keeps its minecart base and shows the carried chest size in lore. Dolly and wrenches use Fabric protections instead of Bukkit hooks. Watering Can uses visible lore instead of Bukkit persistent data and applies vanilla bonemeal rules to saplings. Ender Chest Nodes attach to horizontal ender chest faces and transfer whole stacks using the placer's personal inventory and the full adjacent double chest. Extraction skips talismans and blocks shulker nesting rather than copying upstream's inverted shulker check; insertion allows talismans. Helicopter Hat prevents falls and refreshes short Levitation V while sneaking to avoid lingering flight. Alternate Elevator: step on plates to travel, owner right-click to rename; vanilla chest icons and plain chat instead of colored titles. Area tools: Scythe, Upgraded Lumber Axe and both Upgraded Explosive tools use Fabric break protection instead of Bukkit plugin events. Paxel uses the vanilla tool component for mining and drops without swapping its visible base item. Fireproof Rune uses vanilla item damage resistance and visible lore. Cargo Manipulator copies, applies and clears node settings and filters; uses Fabric block interaction permissions instead of Bukkit protection hooks. Portable Chargers use a vanilla chest menu, transferring charge once per second. The Foundry has the upstream menu with cargo and hopper access; its counters refresh on open or click. Auto Crafting Table, Enhanced Crafting Table, Magic Workbench, Armor Forge, Table Saw, Ancient Altar, Smart Factory, Advanced Auto Disenchanter, Water Sprinkler and Advanced Charging Bench with upgrade cards follow upstream recipes, slots, timing and energy. Deviation: they also accept hoppers, using the same slot routing as cargo. The dust machines use the shared two-input electric layout and timing. Backpack Loader/Unloader follow upstream slots and 16 J per stack, but also accept hoppers and wait while the backpack is open.",
   "fluffymachines_mechanics": {
     "warp_pad_max_distance": 100,
     "crank_energy": 16,
@@ -1901,7 +1901,7 @@
           "text": ""
         },
         {
-          "text": "ID: <ID>",
+          "text": "Dolly: Empty",
           "color": 11184810
         }
       ]
@@ -2002,6 +2002,7 @@
     },
     "CARBONADO_FLUFFY_WRENCH": {
       "base": "NETHERITE_AXE",
+      "charge_capacity": 5000,
       "name": {
         "text": "Carbonado Fluffy Wrench",
         "color": 11184810
@@ -2059,7 +2060,7 @@
               "color": 16777045
             },
             {
-              "text": "5000 J",
+              "text": "0.0 / 5000.0 J",
               "color": 11184810
             }
           ]

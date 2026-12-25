@@ -20,11 +20,15 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -36,8 +40,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -47,14 +54,22 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.BonemealSource;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 /**
  * Bounded FluffyMachines port.
@@ -82,15 +97,12 @@ import net.minecraft.world.phys.BlockHitResult;
  * ender chest on one horizontal face and a {@link Container} on the opposite
  * face moves one stack — extraction pulls the owner's ender-chest item into
  * the container, insertion pushes the container item into the owner's ender
- * chest (owner = placer, online only, talismans excluded, no
- * shulker-in-shulker).
+ * chest (owner = placer, online only, talismans excluded on extraction,
+ * no shulker-in-shulker).
  *
- * <p>Watering Can: uses are kept in {@code custom_data.watering_uses} and
- * mirrored in the lore line "Uses Left: N" like upstream's PDC+lore pair.
- * Click water to refill (10 uses); sugar cane grows with a 30% chance, any
- * block with an integer {@code age} property ages +1 with a 30% chance,
- * saplings get a vanilla bonemeal. Upstream defaults: max-uses 10, all
- * success chances 0.3.
+ * <p>Watering Can: uses are tracked in the visible "Uses Left: N" lore.
+ * Water sources refill it; sugar cane and ageable crops grow with a 30%
+ * chance by default, and saplings use vanilla bonemeal mechanics.
  *
  * <p>Fabric entrypoint registration is intentionally external to this class
  * so no shared startup file needs to be changed.
@@ -122,7 +134,7 @@ public final class FluffyMachinesMechanics implements ModInitializer {
     // ---- watering can ----
     private static int wateringMaxUses = 10;
     private static double wateringChance = 0.3;
-    private static final String USES_KEY = "watering_uses";
+    private static final String WATERING_CAN = "WATERING_CAN";
     private static final String USES_PREFIX = "Uses Left: ";
     private static final int MAX_SUGAR_GROW_HEIGHT = 5;
 
@@ -141,16 +153,52 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         UseBlockCallback.EVENT.register(scythePhase, FluffyMachinesMechanics::onScytheUse);
         UseBlockCallback.EVENT.register(FluffyMachinesMechanics::onUseBlock);
         UseItemCallback.EVENT.register((player, level, hand) -> {
-            if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer
-                    && FluffyMachinesPortableCharger.open(serverPlayer, hand)) {
-                return InteractionResult.FAIL;
+            if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+                String heldId = SlimefunItems.idOf(player.getItemInHand(hand));
+                if ("DOLLY".equals(heldId)) {
+                    startDollyUse(serverPlayer);
+                    return InteractionResult.FAIL;
+                }
+                if (WATERING_CAN.equals(heldId)) {
+                    return wateringCan(serverPlayer, hand);
+                }
+                if (hand == InteractionHand.MAIN_HAND && isWrench(heldId)) {
+                    startWrenchUse(serverPlayer, heldId);
+                }
+                if (FluffyMachinesPortableCharger.open(serverPlayer, hand)) {
+                    return InteractionResult.FAIL;
+                }
             }
             return InteractionResult.PASS;
         });
+        UseEntityCallback.EVENT.addPhaseOrdering(heldTools, Event.DEFAULT_PHASE);
+        UseEntityCallback.EVENT.register(heldTools, (player, level, hand, target, hit) -> {
+            ItemStack can = player.getItemInHand(hand);
+            if (!(player instanceof ServerPlayer serverPlayer) || !WATERING_CAN.equals(SlimefunItems.idOf(can))) {
+                return InteractionResult.PASS;
+            }
+            if (target instanceof Player splashed && canWater(serverPlayer, hand) && waterUses(serverPlayer, can) > 0) {
+                setCanUses(serverPlayer, can, 0);
+                level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.BUCKET_EMPTY,
+                        net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.0F);
+                player.sendSystemMessage(Component.literal("Splash!").withStyle(ChatFormatting.AQUA));
+                splashed.sendSystemMessage(Component.literal("You were splashed by ")
+                        .append(player.getDisplayName()).append("!").withStyle(ChatFormatting.AQUA));
+                splashed.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), player);
+            }
+            return InteractionResult.FAIL;
+        });
+        var minecartBehavior = DispenserBlock.DISPENSER_REGISTRY.getOrDefault(
+                Items.MINECART, new DefaultDispenseItemBehavior());
+        DispenserBlock.registerBehavior(Items.MINECART, (source, stack) ->
+                "DOLLY".equals(SlimefunItems.idOf(stack)) ? stack : minecartBehavior.dispense(source, stack));
         ServerEntityEvents.ENTITY_LOAD.register(FluffyMachinesFireproofRune::onEntityLoad);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> FluffyMachinesFireproofRune.clear());
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
-                FluffyMachinesCargoManipulator.forget(handler.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            FluffyMachinesCargoManipulator.forget(handler.player);
+            DOLLY_COOLDOWN.remove(handler.player.getUUID());
+            WRENCH_COOLDOWNS.remove(handler.player.getUUID());
+        });
         // upstream wrenches trigger on left-click block too (any *_BLOCK action)
         net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
             if (level.isClientSide() || !(level instanceof ServerLevel sl)
@@ -162,9 +210,8 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             }
             String heldId = SlimefunItems.idOf(sp.getMainHandItem());
             updatePaxel(sp, heldId);
-            if (heldId != null && heldId.endsWith("FLUFFY_WRENCH")) {
-                return wrench(sp, sl, new BlockHitResult(
-                        net.minecraft.world.phys.Vec3.atCenterOf(pos), direction, pos, false), heldId);
+            if (isWrench(heldId)) {
+                return wrench(sp, sl, pos, heldId, false);
             }
             return InteractionResult.PASS;
         });
@@ -218,132 +265,215 @@ public final class FluffyMachinesMechanics implements ModInitializer {
 
     // ---------------- use-block dispatch ----------------
 
-    private static final java.util.Map<java.util.UUID, Long> DOLLY_COOLDOWN = new java.util.HashMap<>();
-    private static final net.minecraft.core.component.DataComponentType<net.minecraft.world.item.component.ItemContainerContents> CONTAINER =
-            net.minecraft.core.component.DataComponents.CONTAINER;
+    private static final Map<UUID, Long> DOLLY_COOLDOWN = new HashMap<>();
 
-    /** upstream Dolly: chest pickup/placement carrying full contents. Contents ride
-     *  in the vanilla CONTAINER component (client-visible in the tooltip, satisfying
-     *  the vanilla-client rule); chests over 27 slots are treated as doubles. */
-    private static InteractionResult dolly(ServerPlayer player, ServerLevel level, BlockHitResult hit) {
-        long now = System.currentTimeMillis();
-        Long last = DOLLY_COOLDOWN.get(player.getUUID());
-        if (last != null && now - last < 500) {
-            return InteractionResult.FAIL; // upstream 500ms delay
+    private enum DollyChest {
+        EMPTY("Dolly: Empty", 0),
+        SINGLE("Dolly: Carrying a single chest", 27),
+        DOUBLE("Dolly: Carrying a double chest", 54);
+
+        private final String lore;
+        private final int size;
+
+        DollyChest(String lore, int size) {
+            this.lore = lore;
+            this.size = size;
         }
-        DOLLY_COOLDOWN.put(player.getUUID(), now);
-        ItemStack dolly = player.getMainHandItem();
-        var contents = dolly.getOrDefault(CONTAINER,
-                net.minecraft.world.item.component.ItemContainerContents.EMPTY);
-        boolean carrying = contents.nonEmptyItems().iterator().hasNext();
-        BlockPos pos = hit.getBlockPos();
-        var state = level.getBlockState(pos);
-        if (!carrying && state.is(Blocks.CHEST)) {
-            // pickup: copy contents, clear chest(s), remove block(s)
-            var be = level.getBlockEntity(pos);
-            if (!(be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest)) {
-                return InteractionResult.PASS;
-            }
-            // find the connected double-chest half
-            BlockPos other = null;
-            var chestType = state.getValue(net.minecraft.world.level.block.ChestBlock.TYPE);
-            if (chestType != net.minecraft.world.level.block.state.properties.ChestType.SINGLE) {
-                var dir = net.minecraft.world.level.block.ChestBlock.getConnectedDirection(state);
-                other = pos.relative(dir);
-            }
-            java.util.List<ItemStack> items = new java.util.ArrayList<>();
-            for (int i = 0; i < chest.getContainerSize(); i++) {
-                items.add(chest.getItem(i).copy());
-            }
-            if (other != null && level.getBlockEntity(other) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest2) {
-                // merge neighbor contents after this half's (upstream storage order)
-                for (int i = 0; i < chest2.getContainerSize(); i++) {
-                    items.add(chest2.getItem(i).copy());
-                }
-                chest2.clearContent();
-                level.setBlock(other, Blocks.AIR.defaultBlockState(), 3);
-            }
-            chest.clearContent();
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-            dolly.set(CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(items));
-            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, dolly);
-            return InteractionResult.SUCCESS;
-        }
-        if (carrying) {
-            // place against the clicked face
-            BlockPos target = pos.relative(hit.getDirection());
-            if (!level.getBlockState(target).isAir()) {
-                return InteractionResult.FAIL;
-            }
-            var items = net.minecraft.core.NonNullList.withSize(contents.size(), ItemStack.EMPTY);
-            contents.copyInto(items);
-            boolean doubleChest = items.size() > 27;
-            level.setBlock(target, Blocks.CHEST.defaultBlockState(), 3);
-            if (level.getBlockEntity(target) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
-                for (int i = 0; i < Math.min(items.size(), chest.getContainerSize()); i++) {
-                    chest.setItem(i, items.get(i));
-                }
-                chest.setChanged();
-            }
-            if (doubleChest) {
-                // upstream extends to the player's right; place the second half there
-                var right = target.relative(player.getDirection().getCounterClockWise());
-                if (level.getBlockState(right).isAir()) {
-                    level.setBlock(right, Blocks.CHEST.defaultBlockState(), 3);
-                    if (level.getBlockEntity(right) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest2) {
-                        for (int i = 27; i < items.size() && i - 27 < chest2.getContainerSize(); i++) {
-                            chest2.setItem(i - 27, items.get(i));
-                        }
-                        chest2.setChanged();
+
+        private static DollyChest read(ItemStack dolly) {
+            for (Component line : dolly.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines()) {
+                for (DollyChest value : values()) {
+                    if (line.getString().equals(value.lore)) {
+                        return value;
                     }
                 }
             }
-            dolly.set(CONTAINER, net.minecraft.world.item.component.ItemContainerContents.EMPTY);
-            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, dolly);
-            return InteractionResult.SUCCESS;
+            int legacySize = dolly.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).size();
+            return legacySize > 27 ? DOUBLE : legacySize > 0 ? SINGLE : EMPTY;
         }
-        return InteractionResult.FAIL;
+
+        private void write(ItemStack dolly) {
+            List<Component> loreLines = new ArrayList<>(
+                    dolly.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+            loreLines.removeIf(line -> line.getString().startsWith("Dolly: ")
+                    || line.getString().equals("ID: <ID>"));
+            loreLines.add(Component.literal(lore).withStyle(ChatFormatting.GRAY));
+            dolly.set(DataComponents.LORE, new ItemLore(loreLines));
+        }
     }
 
-    private static final java.util.Map<java.util.UUID, Long> WRENCH_COOLDOWN = new java.util.HashMap<>();
-
-    /** upstream FluffyWrench: instant machine pickup. Non-electric wrenches damage;
-     *  the carbonado wrench consumes 1 item charge per use instead. */
-    private static InteractionResult wrench(ServerPlayer player, ServerLevel level,
-            BlockHitResult hit, String wrenchId) {
+    private static boolean startDollyUse(ServerPlayer player) {
+        if (player.isSpectator() || !usable(player, "DOLLY")) {
+            return false;
+        }
         long now = System.currentTimeMillis();
-        Long last = WRENCH_COOLDOWN.get(player.getUUID());
-        if (last != null && now - last < 250) {
-            return InteractionResult.FAIL; // upstream 250ms anti-dupe delay
+        Long last = DOLLY_COOLDOWN.get(player.getUUID());
+        if (last != null && now - last < 500) {
+            player.sendSystemMessage(Component.literal("Please wait before using the dolly again!")
+                    .withStyle(ChatFormatting.RED));
+            return false;
         }
+        DOLLY_COOLDOWN.put(player.getUUID(), now);
+        return true;
+    }
+
+    private static InteractionResult dolly(ServerPlayer player, ServerLevel level, InteractionHand hand,
+            BlockHitResult hit) {
+        if (!startDollyUse(player)) {
+            return InteractionResult.FAIL;
+        }
+        ItemStack dolly = player.getItemInHand(hand);
+        DollyChest carried = DollyChest.read(dolly);
         BlockPos pos = hit.getBlockPos();
-        String id = SlimefunBlocks.idAt(level, pos);
-        if (id == null || !wrenchable(id)) {
-            return InteractionResult.PASS;
+        var state = level.getBlockState(pos);
+        if (SlimefunBlocks.idAt(level, pos) != null || !canMoveChest(player, level, pos)) {
+            return InteractionResult.FAIL;
         }
-        ItemStack wrench = player.getMainHandItem();
-        boolean electric = wrenchId.startsWith("CARBONADO");
-        if (electric) {
-            if (ItemCharge.getCharge(wrench) < 1) {
+        if (state.is(Blocks.CHEST)) {
+            if (carried != DollyChest.EMPTY) {
+                player.sendSystemMessage(Component.literal("This dolly is already carrying a chest!")
+                        .withStyle(ChatFormatting.RED));
                 return InteractionResult.FAIL;
             }
+            DollyChest pickedUp = state.getValue(ChestBlock.TYPE) == ChestType.SINGLE
+                    ? DollyChest.SINGLE : DollyChest.DOUBLE;
+            BlockPos other = pickedUp == DollyChest.DOUBLE
+                    ? ChestBlock.getConnectedBlockPos(pos, state) : null;
+            if (other != null && (!canMoveChest(player, level, other) || SlimefunBlocks.idAt(level, other) != null)) {
+                return InteractionResult.FAIL;
+            }
+            Container chest = ChestBlock.getContainer((ChestBlock) Blocks.CHEST, state, level, pos, true);
+            if (chest == null || chest.getContainerSize() != pickedUp.size) {
+                return InteractionResult.FAIL;
+            }
+            List<ItemStack> items = new ArrayList<>(pickedUp.size);
+            for (int i = 0; i < pickedUp.size; i++) {
+                items.add(chest.getItem(i).copy());
+            }
+            chest.clearContent();
+            level.removeBlock(pos, false);
+            if (other != null) {
+                level.removeBlock(other, false);
+            }
+            dolly.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
+            pickedUp.write(dolly);
+            player.getInventory().setChanged();
+            player.sendSystemMessage(Component.literal("You have picked up this chest").withStyle(ChatFormatting.GREEN));
+            return InteractionResult.SUCCESS;
         }
-        WRENCH_COOLDOWN.put(player.getUUID(), now);
-        // route through the real server break pipeline: the slimefun break mixin
-        // drops the machine item, its stored inventory and clears runtime state
-        // exactly as a normal break does
-        player.gameMode.destroyBlock(pos);
+        if (carried == DollyChest.EMPTY) {
+            return InteractionResult.FAIL;
+        }
+
+        BlockPos target = pos.relative(hit.getDirection());
+        Direction facing = player.getDirection().getOpposite();
+        BlockPos other = carried == DollyChest.DOUBLE ? target.relative(facing.getCounterClockWise()) : null;
+        if (!canPlaceChest(player, level, target) || (other != null && !canPlaceChest(player, level, other))) {
+            player.sendSystemMessage(Component.literal("You can't fit your chest there!").withStyle(ChatFormatting.RED));
+            return InteractionResult.FAIL;
+        }
+        var chestState = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing);
+        var first = other == null ? chestState : chestState.setValue(ChestBlock.TYPE, ChestType.RIGHT);
+        if (!level.setBlock(target, first, Block.UPDATE_ALL)) {
+            return InteractionResult.FAIL;
+        }
+        if (other != null && !level.setBlock(other, chestState.setValue(ChestBlock.TYPE, ChestType.LEFT), Block.UPDATE_ALL)) {
+            level.removeBlock(target, false);
+            return InteractionResult.FAIL;
+        }
+        Container chest = ChestBlock.getContainer((ChestBlock) Blocks.CHEST,
+                level.getBlockState(target), level, target, true);
+        if (chest == null || chest.getContainerSize() != carried.size) {
+            level.removeBlock(target, false);
+            if (other != null) {
+                level.removeBlock(other, false);
+            }
+            return InteractionResult.FAIL;
+        }
+        var items = NonNullList.withSize(carried.size, ItemStack.EMPTY);
+        dolly.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(items);
+        for (int i = 0; i < carried.size; i++) {
+            chest.setItem(i, items.get(i));
+        }
+        chest.setChanged();
+        dolly.remove(DataComponents.CONTAINER);
+        DollyChest.EMPTY.write(dolly);
+        player.getInventory().setChanged();
+        player.sendSystemMessage(Component.literal("Chest has been placed").withStyle(ChatFormatting.GREEN));
+        return InteractionResult.SUCCESS;
+    }
+
+    private static boolean canMoveChest(ServerPlayer player, ServerLevel level, BlockPos pos) {
+        return level.hasChunkAt(pos) && level.mayInteract(player, pos)
+                && !player.blockActionRestricted(level, pos, player.gameMode.getGameModeForPlayer());
+    }
+
+    private static boolean canPlaceChest(ServerPlayer player, ServerLevel level, BlockPos pos) {
+        return canMoveChest(player, level, pos) && level.getWorldBorder().isWithinBounds(pos)
+                && level.getBlockState(pos).isAir() && SlimefunBlocks.idAt(level, pos) == null;
+    }
+
+    private static final Map<UUID, Map<String, Long>> WRENCH_COOLDOWNS = new HashMap<>();
+
+    private static boolean isWrench(String id) {
+        return id != null && id.endsWith("FLUFFY_WRENCH");
+    }
+
+    private static boolean startWrenchUse(ServerPlayer player, String wrenchId) {
+        long now = System.currentTimeMillis();
+        var cooldowns = WRENCH_COOLDOWNS.computeIfAbsent(player.getUUID(), ignored -> new HashMap<>());
+        Long last = cooldowns.get(wrenchId);
+        if (last != null && now - last < 250) {
+            return false;
+        }
+        cooldowns.put(wrenchId, now);
+        return true;
+    }
+
+    private static InteractionResult wrench(ServerPlayer player, ServerLevel level,
+            BlockPos pos, String wrenchId, boolean rightClick) {
+        if (!startWrenchUse(player, wrenchId)) {
+            return InteractionResult.FAIL;
+        }
+        if (wrenchId.equals(SlimefunItems.idOf(player.getOffhandItem())) || player.isSpectator()
+                || !usable(player, wrenchId) || !level.mayInteract(player, pos)) {
+            return rightClick ? InteractionResult.FAIL : InteractionResult.PASS;
+        }
+        String id = SlimefunBlocks.idAt(level, pos);
+        if (id == null || !wrenchable(id)) {
+            return InteractionResult.FAIL;
+        }
+        ItemStack wrench = player.getMainHandItem();
+        boolean electric = "CARBONADO_FLUFFY_WRENCH".equals(wrenchId);
+        if (electric && ItemCharge.getCharge(wrench) < 1) {
+            return InteractionResult.FAIL;
+        }
+        var state = level.getBlockState(pos);
+        if (state.isAir()) {
+            return InteractionResult.FAIL;
+        }
+        Tool previousTool = wrench.get(DataComponents.TOOL);
+        var carrier = HolderSet.direct(state.getBlock().builtInRegistryHolder());
+        wrench.set(DataComponents.TOOL, new Tool(List.of(Tool.Rule.minesAndDrops(carrier, 1)), 1, 0, true));
+        try {
+            if (!player.gameMode.destroyBlock(pos) || level.getBlockState(pos) == state) {
+                return InteractionResult.FAIL;
+            }
+        } finally {
+            wrench.set(DataComponents.TOOL, previousTool);
+        }
         if (electric) {
             ItemCharge.addCharge(wrench, -1);
-            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, wrench);
+            player.getInventory().setChanged();
         } else {
-            wrench.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+            wrench.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         }
         return InteractionResult.SUCCESS;
     }
 
     private static boolean wrenchable(String id) {
-        if (id.startsWith("CARGO_NODE") || id.equals("CARGO_MANAGER") || id.equals("TRASH_CAN")) {
+        if (id.startsWith("CARGO_NODE") || id.equals("CARGO_MANAGER") || id.equals("TRASH_CAN_BLOCK")
+                || id.equals("ENERGY_CONNECTOR")) {
             return true;
         }
         return com.slimefun.fabric.electric.Electric.machine(id) != null
@@ -359,7 +489,19 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 || !(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.PASS;
         }
-        if ("ACB_UPGRADE_CARD".equals(SlimefunItems.idOf(serverPlayer.getItemInHand(hand)))) {
+        String heldId = SlimefunItems.idOf(serverPlayer.getItemInHand(hand));
+        if ("DOLLY".equals(heldId)) {
+            return dolly(serverPlayer, serverLevel, hand, hit);
+        }
+        if (WATERING_CAN.equals(heldId)) {
+            return wateringCan(serverPlayer, hand);
+        }
+        if (isWrench(heldId)) {
+            return hand == InteractionHand.MAIN_HAND
+                    ? wrench(serverPlayer, serverLevel, hit.getBlockPos(), heldId, true)
+                    : InteractionResult.FAIL;
+        }
+        if ("ACB_UPGRADE_CARD".equals(heldId)) {
             if (hand == InteractionHand.MAIN_HAND && usable(serverPlayer, "ACB_UPGRADE_CARD")) {
                 com.slimefun.fabric.electric.FluffyElectric.upgradeChargingBench(
                         serverPlayer, hit.getBlockPos(), serverPlayer.getItemInHand(hand));
@@ -400,13 +542,6 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         if ("UPGRADED_LUMBER_AXE".equals(heldId) && usable(serverPlayer, heldId)) {
             FluffyMachinesTools.stripLogs(serverLevel, serverPlayer, hit.getBlockPos());
         }
-        // Watering Can works on vanilla blocks (water / plants / saplings).
-        if ("WATERING_CAN".equals(heldId)) {
-            InteractionResult result = wateringCan(serverPlayer, serverLevel, hit);
-            if (result != InteractionResult.PASS) {
-                return result;
-            }
-        }
         // Smart Factory (upstream): sneak+click with a supported resource selects it
         // as the target recipe (upstream stores it in the GUI recipe slot).
         {
@@ -430,19 +565,6 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 return r;
             }
         }
-        // Fluffy wrenches (upstream FluffyWrench): clicking an electric machine,
-        // capacitor, generator, cargo node/manager or trash can breaks it instantly,
-        // dropping the machine item and its inventory contents.
-        String heldWrench = SlimefunItems.idOf(serverPlayer.getMainHandItem());
-        if (heldWrench != null && heldWrench.endsWith("FLUFFY_WRENCH")) {
-            return wrench(serverPlayer, serverLevel, hit, heldWrench);
-        }
-        // Dolly (upstream): click a chest to pick it up with its contents; click a
-        // block face to place it back down. Single and double chests supported.
-        if ("DOLLY".equals(heldWrench)) {
-            return dolly(serverPlayer, serverLevel, hit);
-        }
-
         BlockPos pos = hit.getBlockPos();
         String id = SlimefunBlocks.idAt(level, pos);
 
@@ -476,7 +598,7 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         if ("SUPERHEATED_FURNACE".equals(id)) {
             return foundryInteract(serverPlayer, serverLevel, pos);
         }
-        if ("ENDER_CHEST_EXTRACTION_NODE".equals(id) || "ENDER_CHEST_INSERTION_NODE".equals(id)) {
+        if (isEnderNode(id)) {
             return enderNodeInfo(serverPlayer, serverLevel, pos, id);
         }
         return InteractionResult.PASS;
@@ -1447,28 +1569,86 @@ public final class FluffyMachinesMechanics implements ModInitializer {
 
     // ---------------- ender chest nodes ----------------
 
+    private static final String EXTRACTION_NODE = "ENDER_CHEST_EXTRACTION_NODE";
+    private static final String INSERTION_NODE = "ENDER_CHEST_INSERTION_NODE";
+    private static final List<Direction> ENDER_NODE_SCAN_ORDER =
+            List.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST);
+
+    public static boolean isEnderNode(String id) {
+        return EXTRACTION_NODE.equals(id) || INSERTION_NODE.equals(id);
+    }
+
+    public static boolean canPlaceEnderNode(BlockPlaceContext context) {
+        Direction face = context.getClickedFace();
+        if (context.getPlayer() instanceof ServerPlayer player) {
+            if (face.getAxis().isHorizontal() && !context.replacingClickedOnBlock()
+                    && isVanillaEnderChest(context.getLevel(), context.getClickedPos().relative(face.getOpposite()))) {
+                return true;
+            }
+            player.sendSystemMessage(Component.literal("You can only place this on the side of an Ender Chest!")
+                    .withStyle(ChatFormatting.RED));
+        }
+        return false;
+    }
+
+    private static boolean isVanillaEnderChest(net.minecraft.world.level.Level level, BlockPos pos) {
+        return level.getBlockState(pos).is(Blocks.ENDER_CHEST) && SlimefunBlocks.idAt(level, pos) == null;
+    }
+
+    public static void registerEnderNode(ServerPlayer placer, BlockPos pos, String id) {
+        SlimefunStorage storage = SlimefunStorage.get(placer.level().getServer());
+        CompoundTag state = storage.machineState(posKey(placer.level(), pos));
+        String uuid = placer.getUUID().toString();
+        String name = placer.getDisplayName().getString();
+        state.putString("owner", uuid);
+        state.putString("playername", name);
+        storage.touchMachines();
+        placer.sendSystemMessage(Component.literal(enderNodeName(id) + " registered to " + name)
+                .withStyle(ChatFormatting.GREEN).append(enderNodeOwnerSuffix(uuid)));
+    }
+
+    private static String enderNodeName(String id) {
+        return EXTRACTION_NODE.equals(id) ? "Ender Chest Extraction Node" : "Ender Chest Insertion Node";
+    }
+
+    private static Component enderNodeOwnerSuffix(String uuid) {
+        return Component.literal(" (UUID: " + uuid + ")").withStyle(ChatFormatting.GRAY);
+    }
+
+    private static String enderNodeOwnerId(SlimefunStorage storage, ServerLevel level, BlockPos pos, CompoundTag state) {
+        if (state != null) {
+            var owner = state.getString("owner");
+            if (owner.isPresent()) {
+                return owner.get();
+            }
+        }
+        return storage.blockOwner(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    private static ServerPlayer onlineEnderNodeOwner(MinecraftServer server, String owner) {
+        try {
+            return server.getPlayerList().getPlayer(UUID.fromString(owner));
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+    }
+
     private static InteractionResult enderNodeInfo(
             ServerPlayer player, ServerLevel level, BlockPos pos, String id) {
         if (!usable(player, id)) {
             return InteractionResult.PASS;
         }
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
-        String owner = storage.blockOwner(
-                level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
-        String kind = "ENDER_CHEST_EXTRACTION_NODE".equals(id)
-                ? "Ender Chest Extraction Node" : "Ender Chest Insertion Node";
-        String name = owner;
-        try {
-            ServerPlayer ownerPlayer = level.getServer().getPlayerList()
-                    .getPlayer(UUID.fromString(owner));
-            if (ownerPlayer != null) {
-                name = ownerPlayer.getGameProfile().name();
-            }
-        } catch (IllegalArgumentException ignored) {
-            // keep the raw owner string
+        CompoundTag state = storage.machineStateOrNull(posKey(level, pos));
+        String owner = enderNodeOwnerId(storage, level, pos, state);
+        String name = state == null ? "" : state.getStringOr("playername", "");
+        if (name.isEmpty()) {
+            ServerPlayer online = onlineEnderNodeOwner(level.getServer(), owner);
+            name = online != null ? online.getDisplayName().getString() : "an unknown player";
         }
         player.sendSystemMessage(Component.literal(
-                "This " + kind + " belongs to " + name + " (UUID: " + owner + ")"));
+                "This " + enderNodeName(id) + " belongs to " + name)
+                .withStyle(ChatFormatting.YELLOW).append(enderNodeOwnerSuffix(owner)));
         return InteractionResult.PASS; // upstream does not cancel the interact
     }
 
@@ -1478,18 +1658,16 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             return;
         }
         SlimefunStorage storage = SlimefunStorage.get(server);
-        Map<String, String> blocks = storage.blockMap();
         java.util.List<Map.Entry<String, String>> nodeBlocks = new java.util.ArrayList<>();
-        for (String key : storage.keysWithId("ENDER_CHEST_EXTRACTION_NODE")) {
-                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
-            nodeBlocks.add(Map.entry(key, "ENDER_CHEST_EXTRACTION_NODE"));
-        }
-        for (String key : storage.keysWithId("ENDER_CHEST_INSERTION_NODE")) {
-                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
-            nodeBlocks.add(Map.entry(key, "ENDER_CHEST_INSERTION_NODE"));
+        for (String id : List.of(EXTRACTION_NODE, INSERTION_NODE)) {
+            for (String key : storage.keysWithId(id)) {
+                if (ChunkGate.isLoaded(server, key)) {
+                    nodeBlocks.add(Map.entry(key, id));
+                }
+            }
         }
         for (Map.Entry<String, String> entry : nodeBlocks) {
-            boolean extraction = "ENDER_CHEST_EXTRACTION_NODE".equals(entry.getValue());
+            boolean extraction = EXTRACTION_NODE.equals(entry.getValue());
             if (SlimefunItems.disabledFor(server, entry.getValue())) {
                 continue;
             }
@@ -1503,8 +1681,8 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             }
             // Find the ender chest face; the container sits on the opposite face.
             Direction containerFace = null;
-            for (Direction dir : Direction.Plane.HORIZONTAL) {
-                if (level.getBlockState(pos.relative(dir)).is(Blocks.ENDER_CHEST)) {
+            for (Direction dir : ENDER_NODE_SCAN_ORDER) {
+                if (isVanillaEnderChest(level, pos.relative(dir))) {
                     containerFace = dir.getOpposite();
                     break;
                 }
@@ -1512,17 +1690,12 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             if (containerFace == null) {
                 continue;
             }
-            if (!(level.getBlockEntity(pos.relative(containerFace)) instanceof Container container)) {
+            Container container = enderNodeContainer(level, pos.relative(containerFace));
+            if (container == null) {
                 continue;
             }
-            String ownerId = storage.blockOwner(
-                    level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
-            ServerPlayer owner;
-            try {
-                owner = server.getPlayerList().getPlayer(UUID.fromString(ownerId));
-            } catch (IllegalArgumentException e) {
-                continue;
-            }
+            String ownerId = enderNodeOwnerId(storage, level, pos, storage.machineStateOrNull(entry.getKey()));
+            ServerPlayer owner = onlineEnderNodeOwner(server, ownerId);
             if (owner == null) {
                 continue;
             }
@@ -1533,6 +1706,14 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 moveStack(container, ender, false);
             }
         }
+    }
+
+    private static Container enderNodeContainer(ServerLevel level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        if (state.getBlock() instanceof ChestBlock chest) {
+            return ChestBlock.getContainer(chest, state, level, pos, true);
+        }
+        return level.getBlockEntity(pos) instanceof Container container ? container : null;
     }
 
     /**
@@ -1553,10 +1734,11 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                     && s.is(net.minecraft.tags.ItemTags.SHULKER_BOXES)) {
                 continue;
             }
-            // Talismans never move through the nodes.
-            String sfId = SlimefunItems.idOf(s);
-            if (sfId != null && sfId.endsWith("_TALISMAN")) {
-                continue;
+            if (fromEnder) {
+                var item = SlimefunItems.get(SlimefunItems.idOf(s));
+                if (item != null && "Talisman".equals(item.itemClass())) {
+                    continue;
+                }
             }
             srcIdx = i;
             src = s;
@@ -1576,28 +1758,32 @@ public final class FluffyMachinesMechanics implements ModInitializer {
 
     // ---------------- watering can ----------------
 
-    private static InteractionResult wateringCan(
-            ServerPlayer player, ServerLevel level, BlockHitResult hit) {
-        ItemStack can = player.getMainHandItem();
-        if (!"WATERING_CAN".equals(SlimefunItems.idOf(can))
-                || !usable(player, "WATERING_CAN")) {
-            return InteractionResult.PASS;
-        }
-        BlockPos pos = hit.getBlockPos();
-        var state = level.getBlockState(pos);
-        int uses = canUses(can);
+    private static boolean canWater(ServerPlayer player, InteractionHand hand) {
+        return hand == InteractionHand.MAIN_HAND && !player.isSpectator() && usable(player, WATERING_CAN);
+    }
 
-        // Refill on a water source block.
-        if (state.is(Blocks.WATER)) {
-            setCanUses(player, can, wateringMaxUses);
-            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.BUCKET_FILL,
-                    net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.0F);
-            player.sendSystemMessage(Component.literal("You have filled your Watering Can"));
+    private static InteractionResult wateringCan(ServerPlayer player, InteractionHand hand) {
+        if (!canWater(player, hand)) {
             return InteractionResult.FAIL;
         }
-        if (uses <= 0) {
-            player.sendSystemMessage(Component.literal("You need to refill your Watering Can!"));
-            return InteractionResult.FAIL;
+        ServerLevel level = player.level();
+        var eye = player.getEyePosition();
+        var hit = level.clip(new ClipContext(eye, eye.add(player.getViewVector(1.0F).scale(5)),
+                ClipContext.Block.OUTLINE, ClipContext.Fluid.SOURCE_ONLY, player));
+        if (hit.getType() == HitResult.Type.BLOCK && level.mayInteract(player, hit.getBlockPos())) {
+            waterBlock(player, level, hit.getBlockPos(), player.getMainHandItem());
+        }
+        return InteractionResult.FAIL;
+    }
+
+    private static void waterBlock(ServerPlayer player, ServerLevel level, BlockPos pos, ItemStack can) {
+        var state = level.getBlockState(pos);
+        if (state.is(Blocks.WATER) && state.getFluidState().isSource()) {
+            setCanUses(player, can, wateringMaxUses);
+            level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.DROWNED_DEATH_WATER,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.0F);
+            player.sendSystemMessage(Component.literal("You have filled your Watering Can").withStyle(ChatFormatting.GREEN));
+            return;
         }
 
         // Sugar cane: grow a new segment on top of a <5-tall column at 30%.
@@ -1610,19 +1796,16 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 distance++;
             }
             if (distance >= MAX_SUGAR_GROW_HEIGHT
-                    || !level.getBlockState(above).isAir()) {
-                return InteractionResult.FAIL;
+                    || !level.getBlockState(above).isAir() || !consumeCanUse(player, can)) {
+                return;
             }
-            if (!consumeCanUse(player, can, uses)) {
-                return InteractionResult.FAIL;
-            }
-            splash(level, pos);
             if (level.getRandom().nextDouble() < wateringChance) {
                 level.setBlock(above, Blocks.SUGAR_CANE.defaultBlockState(), 3);
                 level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
                         above.getX() + 0.5, above.getY() + 0.5, above.getZ() + 0.5, 8, 0.3, 0.3, 0.3, 0.0);
             }
-            return InteractionResult.FAIL;
+            splash(player, level, pos);
+            return;
         }
 
         // Any block with an integer "age" property (Bukkit Ageable): +1 at 30%.
@@ -1631,34 +1814,27 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             int age = state.getValue(ageProperty);
             int maxAge = ageProperty.getPossibleValues().stream()
                     .mapToInt(Integer::intValue).max().orElse(age);
-            if (age < maxAge) {
-                if (!consumeCanUse(player, can, uses)) {
-                    return InteractionResult.FAIL;
-                }
-                splash(level, pos);
+            if (age < maxAge && consumeCanUse(player, can)) {
                 if (level.getRandom().nextDouble() < wateringChance) {
                     level.setBlock(pos, state.setValue(ageProperty, age + 1), 3);
                     level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
                             pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                             8, 0.3, 0.3, 0.3, 0.0);
                 }
+                splash(player, level, pos);
             }
-            return InteractionResult.FAIL;
+            return;
         }
 
-        // Saplings: upstream applies a vanilla bonemeal.
-        if (state.is(net.minecraft.tags.BlockTags.SAPLINGS)) {
-            if (!consumeCanUse(player, can, uses)) {
-                return InteractionResult.FAIL;
+        if (state.is(net.minecraft.tags.BlockTags.SAPLINGS)
+                && state.getBlock() instanceof BonemealableBlock sapling
+                && sapling.isValidBonemealTarget(level, pos, state, BonemealSource.INTERACTION)
+                && consumeCanUse(player, can)) {
+            if (sapling.isBonemealSuccess(level, level.getRandom(), pos, state, BonemealSource.INTERACTION)) {
+                sapling.performBonemeal(level, level.getRandom(), pos, state, BonemealSource.INTERACTION);
             }
-            splash(level, pos);
-            if (state.getBlock() instanceof BonemealableBlock bonemealable) {
-                bonemealable.performBonemeal(level, level.getRandom(), pos, state,
-                        BonemealSource.INTERACTION);
-            }
-            return InteractionResult.FAIL;
+            splash(player, level, pos);
         }
-        return InteractionResult.PASS;
     }
 
     private static IntegerProperty ageProperty(net.minecraft.world.level.block.state.BlockState state) {
@@ -1670,38 +1846,58 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         return null;
     }
 
-    private static void splash(ServerLevel level, BlockPos pos) {
+    private static void splash(ServerPlayer player, ServerLevel level, BlockPos pos) {
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH,
                 pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 16, 0.3, 0.3, 0.3, 0.0);
+        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.DROWNED_AMBIENT_WATER,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.0F);
     }
 
     private static int canUses(ItemStack can) {
-        CustomData data = can.get(DataComponents.CUSTOM_DATA);
-        return data != null ? data.copyTag().getIntOr(USES_KEY, 0) : 0;
+        for (var line : can.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines()) {
+            String text = line.getString();
+            if (text.startsWith(USES_PREFIX)) {
+                try {
+                    return Math.max(0, Integer.parseInt(text.substring(USES_PREFIX.length())));
+                } catch (NumberFormatException ignored) {
+                    return 0;
+                }
+            }
+        }
+        return 0;
     }
 
-    private static boolean consumeCanUse(ServerPlayer player, ItemStack can, int uses) {
-        if (uses <= 0) {
-            player.sendSystemMessage(Component.literal("You need to refill your Watering Can!"));
+    private static int waterUses(ServerPlayer player, ItemStack can) {
+        int uses = canUses(can);
+        if (uses == 0) {
+            player.sendSystemMessage(Component.literal("You need to refill your Watering Can!").withStyle(ChatFormatting.RED));
+        }
+        return uses;
+    }
+
+    private static boolean consumeCanUse(ServerPlayer player, ItemStack can) {
+        int uses = waterUses(player, can);
+        if (uses == 0) {
             return false;
         }
         setCanUses(player, can, uses - 1);
-        player.level().playSound(null, player.blockPosition(),
-                net.minecraft.sounds.SoundEvents.DROWNED_AMBIENT_WATER,
-                net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.0F);
         return true;
     }
 
-    /** Upstream updateUses: lore line "Uses Left: N" + hidden uses tag. */
     private static void setCanUses(ServerPlayer player, ItemStack can, int uses) {
-        CustomData data = can.get(DataComponents.CUSTOM_DATA);
-        CompoundTag tag = data != null ? data.copyTag() : new CompoundTag();
-        tag.putInt(USES_KEY, uses);
-        can.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         List<Component> lines = new ArrayList<>(
                 can.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-        lines.removeIf(l -> l.getString().startsWith(USES_PREFIX));
-        lines.add(Component.literal(USES_PREFIX + uses));
+        Component replacement = Component.literal(USES_PREFIX).withStyle(ChatFormatting.GREEN)
+                .append(Component.literal(Integer.toString(uses)).withStyle(ChatFormatting.YELLOW));
+        int index = 0;
+        while (index < lines.size() && !lines.get(index).getString().startsWith(USES_PREFIX)) {
+            index++;
+        }
+        if (index == lines.size()) {
+            lines.add(replacement);
+        } else {
+            lines.set(index, replacement);
+        }
         can.set(DataComponents.LORE, new ItemLore(lines));
         player.getInventory().setChanged();
     }
