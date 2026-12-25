@@ -88,6 +88,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -10010,6 +10012,180 @@ public final class SlimefunGameTest {
         riders.getFirst().kill(level);
         helper.assertTrue(foxyNearbyItems(level, pos, "VILE_PUMPKIN") == 1, "the Horseman must drop one Vile Pumpkin");
         helper.succeed();
+    }
+
+    @GameTest
+    public void foxyBossBarsTrackPlayersAndMountDamage(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        var center = Vec3.atBottomCenterOf(pos);
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.CREATIVE);
+        player.setPos(center.add(30, 0, 0));
+        var queen = foxyBoss(helper, "PIXIE_QUEEN", center);
+        var queenBar = FoxyMobsEntities.bossBar(queen);
+        helper.assertTrue(queenBar != null && queenBar.getName().getString().equals("Pixie Queen")
+                        && queenBar.getColor() == net.minecraft.world.BossEvent.BossBarColor.GREEN
+                        && queenBar.shouldPlayBossMusic() && queenBar.getPlayers().contains(player),
+                "the Queen's green music bar must include a player exactly 30 blocks away on spawn");
+        var explosion = level.damageSources().explosion(null, player);
+        helper.assertTrue(!queen.hurtServer(level, explosion, 12)
+                        && !queen.hurtServer(level, level.damageSources().thorns(player), 12)
+                        && queen.getHealth() == 800, "the Queen must resist both explosions and thorns");
+        queen.hurtServer(level, level.damageSources().generic(), 100);
+        helper.assertTrue(Math.abs(queenBar.getProgress() - 0.875f) < 0.001f,
+                "the Queen's bar must update immediately after nonlethal damage");
+        player.setPos(center.add(30.01, 0, 0));
+        FoxyMobsEntities.tickMob(queen, 100);
+        helper.assertTrue(!queenBar.getPlayers().contains(player), "the bar must remove an out-of-range player");
+        player.setPos(center.add(29, 0, 0));
+        FoxyMobsEntities.tickMob(queen, 100);
+        helper.assertTrue(queenBar.getPlayers().contains(player), "the bar must add a returning player");
+        queen.discard();
+        helper.assertTrue(FoxyMobsEntities.bossBar(queen) == null && !queenBar.isVisible() && queenBar.getPlayers().isEmpty(),
+                "discarding the Queen must close her bar");
+
+        var rider = foxyBoss(helper, "HEADLESS_HORSEMAN", center);
+        var horse = (LivingEntity) rider.getVehicle();
+        var riderBar = FoxyMobsEntities.bossBar(rider);
+        helper.assertTrue(horse != null && riderBar != null && riderBar.getName().getString().equals("Headless Horseman")
+                        && riderBar.getColor() == net.minecraft.world.BossEvent.BossBarColor.RED
+                        && riderBar.shouldPlayBossMusic() && riderBar.getProgress() == 1,
+                "a new mounted Horseman must have a full red music bar");
+        helper.assertTrue(!rider.hurtServer(level, level.damageSources().generic(), 12)
+                        && !horse.hurtServer(level, explosion, 12)
+                        && !horse.hurtServer(level, level.damageSources().cramming(), 12),
+                "the mounted rider must be protected, and its mount must resist explosions and cramming");
+        horse.hurtServer(level, level.damageSources().fellOutOfWorld(), 33);
+        helper.assertTrue(horse.getHealth() == 99 && rider.getHealth() == 1
+                        && Math.abs(riderBar.getProgress() - 100f / 133f) < 0.001f,
+                "mount damage must affect the combined bar, not the rider's own health");
+        horse.kill(level);
+        helper.assertTrue(!rider.isAlive() && foxyNearbyItems(level, pos, "VILE_PUMPKIN") == 1,
+                "killing the mount must kill the rider and drop one Vile Pumpkin");
+        helper.assertTrue(FoxyMobsEntities.bossBar(rider) == null && !riderBar.isVisible() && riderBar.getPlayers().isEmpty(),
+                "the rider's death must close the bar");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void foxyQueenChargesShootsAndSummons(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var center = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        var queen = (net.minecraft.world.entity.monster.Vex) foxyBoss(helper, "PIXIE_QUEEN", center);
+        var player = survivalPlayerInLevel(helper);
+        player.setPos(center.add(2, 0, 0));
+        var near = survivalPlayerInLevel(helper);
+        forceClientLoaded(near);
+        clearInvulnerability(near);
+        near.setPos(center.add(1, 0, 0));
+        queen.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).setBaseValue(4);
+        queen.setIsCharging(true);
+        FoxyMobsEntities.tickMob(queen, 10);
+        helper.assertTrue(queen.getTarget() == near && !queen.isCharging()
+                        && Math.abs(queen.getDeltaMovement().x - 0.32) < 0.001,
+                "charge must steer at the nearest survival player and clear vanilla charging");
+        helper.assertTrue(near.getHealth() < near.getMaxHealth() && player.getHealth() == player.getMaxHealth(),
+                "charge must attack only players in melee range");
+
+        FoxyMobsEntities.setPattern(queen, FoxyMobsEntities.Pattern.SHOOT);
+        FoxyMobsEntities.tickMob(queen, 4);
+        var area = new AABB(center, center).inflate(5);
+        helper.assertTrue(level.getEntitiesOfClass(Arrow.class, area, a -> a.getOwner() == queen).isEmpty(),
+                "shoot must wait for a fifth tick");
+        FoxyMobsEntities.tickMob(queen, 5);
+        assertFoxyBossArrow(helper, queen, area, 24, 1.42).discard();
+
+        FoxyMobsEntities.setPattern(queen, FoxyMobsEntities.Pattern.SUMMON);
+        FoxyMobsEntities.tickMob(queen, 25);
+        var pixies = level.getEntitiesOfClass(net.minecraft.world.entity.monster.Vex.class, area,
+                mob -> mob.entityTags().contains("foxymachines:mob/PIXIE"));
+        helper.assertTrue(pixies.size() >= 3 && pixies.size() <= 4, "the Queen must summon 3 or 4 Pixies");
+        pixies.forEach(Entity::discard);
+        queen.discard();
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 30)
+    public void foxyHorsemanShootsSummonsAndStrikes(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var center = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        var rider = foxyBoss(helper, "HEADLESS_HORSEMAN", center);
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        clearInvulnerability(player);
+        player.setPos(center.add(2, 0, 0));
+        player.setNoGravity(true);
+        var area = new AABB(center, center).inflate(5);
+        FoxyMobsEntities.setPattern(rider, FoxyMobsEntities.Pattern.SUMMON);
+        FoxyMobsEntities.tickMob(rider, 25);
+        var dogs = level.getEntitiesOfClass(net.minecraft.world.entity.animal.wolf.Wolf.class, area,
+                mob -> mob.entityTags().contains("foxymachines:mob/HELLDOG"));
+        helper.assertTrue(dogs.size() == 3 && dogs.stream().allMatch(dog -> dog.hasEffect(MobEffects.FIRE_RESISTANCE)),
+                "the Horseman must summon three fire-resistant Helldogs");
+        for (var dog : dogs) dog.discard();
+        FoxyMobsEntities.setPattern(rider, FoxyMobsEntities.Pattern.SHOOT);
+        FoxyMobsEntities.tickMob(rider, 1);
+        helper.assertTrue(rider.getTarget() == player, "the Horseman must target a nearby survival player");
+        FoxyMobsEntities.tickMob(rider, 5);
+        assertFoxyBossArrow(helper, rider, area, 22, 1.64).discard();
+        FoxyMobsEntities.setPattern(rider, FoxyMobsEntities.Pattern.LIGHTNING);
+        FoxyMobsEntities.tickMob(rider, 8);
+        player.setPos(player.position().add(1, 0, 0));
+        FoxyMobsEntities.tickMob(rider, 8);
+        FoxyMobsEntities.setPattern(rider, FoxyMobsEntities.Pattern.SUMMON);
+        player.setPos(player.position().add(0, 0, 1));
+        helper.assertTrue(player.getHealth() == player.getMaxHealth(), "lightning must not deal immediate damage");
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(Math.abs(player.getHealth() - (20 - 12.4f - 1.72f)) < 0.01f,
+                    "the delayed strikes must miss after horizontal X movement but hit after Z-only movement");
+            rider.getVehicle().discard();
+            rider.discard();
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void foxyMobAttacksBypassPartOfArmor(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var center = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        var queen = foxyBoss(helper, "PIXIE_QUEEN", center);
+        var pig = EntityTypes.PIG.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        pig.setPos(center.add(1, 0, 0));
+        pig.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(20);
+        level.addFreshEntity(pig);
+        pig.hurtServer(level, level.damageSources().mobAttack(queen), 10);
+        helper.assertTrue(Math.abs(pig.getHealth() - (10 - 4f - 6f * 0.12f)) < 0.01f,
+                "the Queen must bypass 12% of the damage absorbed by armor; health was " + pig.getHealth());
+        clearInvulnerability(pig);
+        pig.setHealth(pig.getMaxHealth());
+        pig.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_ABSORPTION).setBaseValue(4.5);
+        pig.setAbsorptionAmount(4.5f);
+        var pixie = foxyBoss(helper, "PIXIE", center);
+        pig.hurtServer(level, level.damageSources().mobAttack(pixie), 10);
+        helper.assertTrue(pig.getAbsorptionAmount() == 0 && Math.abs(pig.getHealth() - 8.5f) < 0.01f,
+                "a Pixie's 20% bonus must drain the last 0.5 absorption before health; health was " + pig.getHealth());
+        pixie.discard();
+        queen.discard();
+        helper.succeed();
+    }
+
+    private static Mob foxyBoss(GameTestHelper helper, String id, Vec3 center) {
+        var mob = (Mob) FoxyMobsEntities.spawn(helper.getLevel(), id, center.x, center.y, center.z);
+        mob.setNoAi(true);
+        return mob;
+    }
+
+    private static Arrow assertFoxyBossArrow(GameTestHelper helper, Mob boss, AABB area, double damage, double speed) {
+        var arrows = helper.getLevel().getEntitiesOfClass(Arrow.class, area, a -> a.getOwner() == boss);
+        helper.assertTrue(arrows.size() == 1, "the boss must launch one arrow");
+        var arrow = arrows.getFirst();
+        helper.assertTrue(((com.slimefun.fabric.mixin.AbstractArrowAccessor) arrow).slimefun$getBaseDamage() == damage
+                        && Math.abs(arrow.getDeltaMovement().length() - speed) < 0.001
+                        && arrow.isCurrentlyGlowing() && arrow.isSilent() && arrow.isNoGravity()
+                        && arrow.pickup == net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.DISALLOWED,
+                "the boss arrow must have the specified damage, speed and flags");
+        return arrow;
     }
 
     @GameTest(maxTicks = 60)
