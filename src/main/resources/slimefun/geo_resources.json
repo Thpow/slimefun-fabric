@@ -86,5 +86,15 @@
    "minecraft:deep_cold_ocean": 60,
    "minecraft:deep_lukewarm_ocean": 60
   }
+ },
+ "stardust_meteor": {
+  "item": "STARDUST_METEOR",
+  "name": "Stardust Meteor",
+  "deviation": 4,
+  "geoMiner": true,
+  "biomes": {
+   "minecraft:meadow": 16,
+   "minecraft:badlands": 16
+  }
  }
 }

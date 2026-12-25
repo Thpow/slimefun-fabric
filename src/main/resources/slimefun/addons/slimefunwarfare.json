@@ -3,6 +3,20 @@
  "name": "SlimefunWarfare",
  "description": "Guns, explosives, power suits and exotic materials. Mine stone for Borax, use Lanthanum to light adjacent air, and use the Armor Forge to craft unbreakable Power Suit pieces with full-set protection. Guns fire physical projectiles and autoshoot while crouching on foot; grenades detonate at impact, and primed Nuclear Bombs bypass Reinforced Concrete resistance. Radioactive items contribute to radiation exposure. The Ion Exchange Separator selects among eight rare earths plus Cerium when available; the Meteor Attractor and DynaTech Orechid produce tracked Osmium and Segganesson meteors. Power Suit modules, the Module Manipulator, Element Forge, Elemental Reactor, training Dummy and Radio are supported. Fabric uses upstream default settings, including Netherite Element Forge corners; Bukkit region protection and TownyFlight are not available. The Module Manipulator uses a temporary menu without cargo; visible lore stores suit/module and Radio state. Existing rare-earth crafting alternatives remain available.",
  "items": {
+  "SLIME_BALL": {
+   "base": "SLIME_BALL",
+   "name": {
+    "text": "Slime Ball"
+   },
+   "class": "VanillaItem"
+  },
+  "GUNPOWDER": {
+   "base": "GUNPOWDER",
+   "name": {
+    "text": "Gunpowder"
+   },
+   "class": "VanillaItem"
+  },
   "PYRO_POWDER": {
    "base": "REDSTONE",
    "name": {
@@ -3084,7 +3098,7 @@
   {
    "type": "ENHANCED_CRAFTING_TABLE",
    "group": "warfare_resources",
-   "out": {"item": "SLIME_BALL", "count": 1},
+   "out": "SLIME_BALL",
    "grid": [
     {"sf": "BORAX", "count": 1},
     {"item": "BONE_MEAL", "count": 1},
@@ -3100,7 +3114,7 @@
   {
    "type": "ENHANCED_CRAFTING_TABLE",
    "group": "warfare_explosives",
-   "out": {"item": "GUNPOWDER", "count": 1},
+   "out": "GUNPOWDER",
    "grid": [
     {"sf": "SULFATE", "count": 1},
     {"item": "BONE_MEAL", "count": 1},

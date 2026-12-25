@@ -56,8 +56,9 @@ public final class SupremeTech {
         String fixed = MUTATIONS.get(a + ":" + b);
         if (fixed != null) return new Job(fixed, 0, 100, 1);
         String result;
-        if (a.startsWith("SUPREME_SIMPLE_") && b.startsWith("SUPREME_GENE_")) {
-            result = ("SUPREME_" + b.substring(13) + "_" + a.substring(15)).replace("LUCK_GOLEM", "LOCK_GOLEM");
+        if (a.startsWith("SUPREME_SIMPLE_") && a.endsWith("_0") && b.startsWith("SUPREME_GENE_")) {
+            String mob = a.substring("SUPREME_SIMPLE_".length(), a.length() - "_0".length());
+            result = ("SUPREME_" + b.substring(13) + "_" + mob).replace("LUCK_GOLEM", "LOCK_GOLEM");
             if (!MUTANT.matcher(result).matches()) return null;
             tier = 0;
         } else if (a.equals(b) && MUTANT.matcher(a).matches() && tier > 0 && tier < 9 && tier == tier(second)) {

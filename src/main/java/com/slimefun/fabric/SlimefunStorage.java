@@ -37,6 +37,15 @@ public final class SlimefunStorage extends SavedData {
     private static SlimefunStorage fromTag(CompoundTag tag) {
         SlimefunStorage s = new SlimefunStorage();
         s.data = tag;
+        CompoundTag blocks = tag.getCompoundOrEmpty("blocks");
+        for (String key : blocks.keySet()) {
+            String id = blocks.getStringOr(key, "");
+            String canonical = SlimefunItems.canonicalId(id);
+            if (!canonical.equals(id)) {
+                blocks.putString(key, canonical);
+                s.setDirty();
+            }
+        }
         return s;
     }
 
@@ -88,7 +97,7 @@ public final class SlimefunStorage extends SavedData {
     public Set<String> banned() {
         Set<String> set = new HashSet<>();
         for (Tag t : data.getListOrEmpty("banned")) {
-            t.asString().ifPresent(set::add);
+            t.asString().map(SlimefunItems::canonicalId).ifPresent(set::add);
         }
         return set;
     }
@@ -102,10 +111,11 @@ public final class SlimefunStorage extends SavedData {
         if (bannedCache == null) {
             bannedCache = banned();
         }
-        return bannedCache.contains(sfId);
+        return bannedCache.contains(SlimefunItems.canonicalId(sfId));
     }
 
     public void setBanned(String sfId, boolean banned) {
+        sfId = SlimefunItems.canonicalId(sfId);
         bannedCache = null;
         Set<String> set = banned();
         if (banned) {

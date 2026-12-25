@@ -186,13 +186,13 @@ public final class SupremeMobTechCards implements ModInitializer {
 
         String simpleId = null;
         if (entity instanceof Bee) {
-            simpleId = "SUPREME_SIMPLE_BEE";
+            simpleId = "SUPREME_SIMPLE_BEE_0";
         } else if (entity instanceof AbstractGolem) {
             // MobCollectorTools intentionally checks Bukkit Golem here, broader
             // than the machine's IronGolem-only predicate.
-            simpleId = "SUPREME_SIMPLE_GOLEM";
+            simpleId = "SUPREME_SIMPLE_GOLEM_0";
         } else if (entity instanceof Zombie) {
-            simpleId = "SUPREME_SIMPLE_ZOMBIE";
+            simpleId = "SUPREME_SIMPLE_ZOMBIE_0";
         }
         if (simpleId == null || SlimefunItems.get(simpleId) == null) {
             return InteractionResult.PASS;
@@ -280,7 +280,7 @@ public final class SupremeMobTechCards implements ModInitializer {
 
     /** GenericMachine takes a second capsule on its first powered tick. */
     public static boolean tickCollector(ServerLevel level, String pos, String id, CompoundTag state) {
-        String legacyOutput = state.getStringOr("mt_producing", "");
+        String legacyOutput = SlimefunItems.canonicalId(state.getStringOr("mt_producing", ""));
         if (!legacyOutput.isEmpty()) {
             return finishLegacyCollector(level, pos, id, state, legacyOutput);
         }
@@ -294,7 +294,7 @@ public final class SupremeMobTechCards implements ModInitializer {
             int range = collectorRange(id);
             AABB scan = new AABB(center.getX() - range, center.getY() - range, center.getZ() - range,
                     center.getX() + range, center.getY() + range, center.getZ() + range);
-            for (String outputId : List.of("SUPREME_SIMPLE_BEE", "SUPREME_SIMPLE_GOLEM", "SUPREME_SIMPLE_ZOMBIE")) {
+            for (String outputId : List.of("SUPREME_SIMPLE_BEE_0", "SUPREME_SIMPLE_GOLEM_0", "SUPREME_SIMPLE_ZOMBIE_0")) {
                 if (!canPushOutput(state, collectorOutput(outputId), 36)) {
                     continue;
                 }
@@ -345,9 +345,9 @@ public final class SupremeMobTechCards implements ModInitializer {
 
     private static boolean matchesCollector(String outputId, LivingEntity mob) {
         return switch (outputId) {
-            case "SUPREME_SIMPLE_BEE" -> mob instanceof Bee;
-            case "SUPREME_SIMPLE_GOLEM" -> mob instanceof IronGolem;
-            case "SUPREME_SIMPLE_ZOMBIE" -> mob instanceof Zombie;
+            case "SUPREME_SIMPLE_BEE_0" -> mob instanceof Bee;
+            case "SUPREME_SIMPLE_GOLEM_0" -> mob instanceof IronGolem;
+            case "SUPREME_SIMPLE_ZOMBIE_0" -> mob instanceof Zombie;
             default -> false;
         };
     }

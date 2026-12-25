@@ -2285,7 +2285,7 @@
    },
    "class": "BrokenSpawner"
   },
-  "MUSHROOM_COW_SOUL_JAR": {
+  "MOOSHROOM_SOUL_JAR": {
    "base": "PLAYER_HEAD",
    "name": {
     "parts": [
@@ -2332,10 +2332,10 @@
    "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f",
    "soul_jar_souls": {
     "mob": "mooshroom",
-    "filled": "FILLED_MUSHROOM_COW_SOUL_JAR"
+    "filled": "FILLED_MOOSHROOM_SOUL_JAR"
    }
   },
-  "FILLED_MUSHROOM_COW_SOUL_JAR": {
+  "FILLED_MOOSHROOM_SOUL_JAR": {
    "base": "PLAYER_HEAD",
    "name": {
     "parts": [
@@ -2381,7 +2381,7 @@
    "class": "UnplaceableBlock",
    "texture": "bd1c777ee166c47cae698ae6b769da4e2b67f468855330ad7bddd751c5293f"
   },
-  "MUSHROOM_COW_BROKEN_SPAWNER": {
+  "MOOSHROOM_BROKEN_SPAWNER": {
    "base": "SPAWNER",
    "name": {
     "parts": [
@@ -6652,7 +6652,7 @@
   {
    "type": "MOB_DROP",
    "group": "soul_jars",
-   "out": "MUSHROOM_COW_SOUL_JAR",
+   "out": "MOOSHROOM_SOUL_JAR",
    "outCount": 1,
    "grid": [
     null,
@@ -6675,7 +6675,7 @@
   {
    "type": "ANCIENT_ALTAR",
    "group": "soul_jars",
-   "out": "MUSHROOM_COW_BROKEN_SPAWNER",
+   "out": "MOOSHROOM_BROKEN_SPAWNER",
    "outCount": 1,
    "grid": [
     {
@@ -6695,7 +6695,7 @@
      "count": 1
     },
     {
-     "sf": "FILLED_MUSHROOM_COW_SOUL_JAR",
+     "sf": "FILLED_MOOSHROOM_SOUL_JAR",
      "count": 1
     },
     {
@@ -8351,7 +8351,7 @@
     "IRON_GOLEM_SOUL_JAR",
     "LLAMA_SOUL_JAR",
     "MAGMA_CUBE_SOUL_JAR",
-    "MUSHROOM_COW_SOUL_JAR",
+    "MOOSHROOM_SOUL_JAR",
     "OCELOT_SOUL_JAR",
     "PANDA_SOUL_JAR",
     "PARROT_SOUL_JAR",
@@ -8394,7 +8394,7 @@
     "FILLED_IRON_GOLEM_SOUL_JAR",
     "FILLED_LLAMA_SOUL_JAR",
     "FILLED_MAGMA_CUBE_SOUL_JAR",
-    "FILLED_MUSHROOM_COW_SOUL_JAR",
+    "FILLED_MOOSHROOM_SOUL_JAR",
     "FILLED_OCELOT_SOUL_JAR",
     "FILLED_PANDA_SOUL_JAR",
     "FILLED_PARROT_SOUL_JAR",
@@ -8445,7 +8445,7 @@
     "IRON_GOLEM_BROKEN_SPAWNER",
     "LLAMA_BROKEN_SPAWNER",
     "MAGMA_CUBE_BROKEN_SPAWNER",
-    "MUSHROOM_COW_BROKEN_SPAWNER",
+    "MOOSHROOM_BROKEN_SPAWNER",
     "OCELOT_BROKEN_SPAWNER",
     "PANDA_BROKEN_SPAWNER",
     "PARROT_BROKEN_SPAWNER",
