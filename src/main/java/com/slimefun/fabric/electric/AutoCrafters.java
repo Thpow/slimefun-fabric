@@ -248,7 +248,9 @@ public final class AutoCrafters {
                 List<ItemStack> icons = new ArrayList<>();
                 for (com.slimefun.fabric.crafting.Ingredient g : r.grid()) {
                     if (g != null) {
-                        preds.add(g::matchesIgnoreCount);
+                        for (int c = 0; c < Math.max(1, g.count()); c++) {
+                            preds.add(g::matchesIgnoreCount);
+                        }
                         icons.add(g.stack());
                     }
                 }

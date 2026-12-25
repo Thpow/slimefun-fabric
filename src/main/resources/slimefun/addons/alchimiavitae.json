@@ -2236,25 +2236,29 @@
    ]
   },
   {
-   "type": "AV_EXP_CRYSTALLIZER",
-   "group": "av_electric",
-   "grid": [
-    {
-     "sf": "FILLED_FLASK_OF_KNOWLEDGE",
-     "count": 4
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ],
-   "out": "AV_EXP_CRYSTAL",
-   "outCount": 1,
-   "seconds": 5
+    "type": "AV_EXP_CRYSTALLIZER",
+    "group": "av_electric",
+    "grid": [
+      {
+        "sf": "FILLED_FLASK_OF_KNOWLEDGE",
+        "count": 2
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "out": "AV_EXP_CRYSTAL",
+    "outCount": 1,
+    "seconds": 10,
+    "out2": {
+      "sf": "FLASK_OF_KNOWLEDGE",
+      "count": 2
+    }
   },
   {
    "type": "AV_PLANT_INFUSION_CHAMBER",

@@ -1144,6 +1144,199 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Repeated ingredients in an unordered Smeltery recipe must reserve counts across slots. */
+    @GameTest(maxTicks = 40)
+    public void smelteryRequiresFullRepeatedIngredientCount(GameTestHelper helper) {
+        Player player = researcher(helper);
+        // SMG_GENERATOR_GLASS needs 2 BRONZE_INGOT, 1 GOLD_8K, 2 BRASS_INGOT, 1 SMG_GENERATOR_SAND.
+        // Only 1 of each must NOT match.
+        DispenserBlockEntity shortOne = craftInSmeltery(helper, "Smeltery", player,
+                "BRONZE_INGOT", "GOLD_8K", "BRASS_INGOT", "SMG_GENERATOR_SAND");
+        helper.assertTrue(dispenserHolds(shortOne, "SMG_GENERATOR_GLASS") == 0
+                && dispenserItems(shortOne) == 4,
+                "1 bronze + 1 brass must not satisfy a 2-bronze + 2-brass smeltery recipe");
+        // Full repeated counts (split across slots) must craft SMG_GENERATOR_GLASS and consume all 6.
+        DispenserBlockEntity full = craftInSmeltery(helper, "Smeltery", player,
+                "BRONZE_INGOT", "BRONZE_INGOT", "GOLD_8K", "BRASS_INGOT", "BRASS_INGOT", "SMG_GENERATOR_SAND");
+        helper.assertTrue(dispenserHolds(full, "SMG_GENERATOR_GLASS") == 1 && dispenserItems(full) == 1,
+                "full repeated counts must craft SMG_GENERATOR_GLASS");
+        helper.succeed();
+    }
+
+    /** Electrified Crucible must not turn an empty bucket into lava, and must accept terracotta/leaves. */
+    @GameTest(maxTicks = 40)
+    public void electrifiedCrucibleRequiresMediaAndExpandsTerracottaAndLeaves(GameTestHelper helper) {
+        assertElectricPicks(helper, "ELECTRIFIED_CRUCIBLE", null, new ItemStack(Items.BUCKET));
+        assertElectricPicks(helper, "ELECTRIFIED_CRUCIBLE", "minecraft:lava_bucket",
+                new ItemStack(Items.BUCKET), new ItemStack(Items.BLACKSTONE, 8));
+        assertElectricPicks(helper, "ELECTRIFIED_CRUCIBLE", "minecraft:lava_bucket",
+                new ItemStack(Items.BUCKET), new ItemStack(
+                        net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                                net.minecraft.resources.Identifier.withDefaultNamespace("white_terracotta")), 12));
+        assertElectricPicks(helper, "ELECTRIFIED_CRUCIBLE", "minecraft:water_bucket",
+                new ItemStack(Items.BUCKET), new ItemStack(Items.OAK_LEAVES, 16));
+        helper.succeed();
+    }
+
+    /** Heated Pressure Chamber must not let BUCKET_OF_OIL -> PLASTIC_SHEET shadow THIOACETONE. */
+    @GameTest(maxTicks = 40)
+    public void heatedPressureChamberCraftsThioacetoneOverPlastic(GameTestHelper helper) {
+        assertElectricPicks(helper, "HEATED_PRESSURE_CHAMBER", "THIOACETONE",
+                SlimefunItems.stack("BUCKET_OF_OIL"), SlimefunItems.stack("SULFATE"));
+        assertElectricPicks(helper, "HEATED_PRESSURE_CHAMBER", "PLASTIC_SHEET",
+                SlimefunItems.stack("BUCKET_OF_OIL"));
+        helper.succeed();
+    }
+
+    /** Clay Crafting Table must distinguish spacesuit and clay alloy armor/pickaxe recipes. */
+    @GameTest(maxTicks = 40)
+    public void clayCraftingTablePicksLargerArmorRecipes(GameTestHelper helper) {
+        assertElectricPicks(helper, "CT_CLAY_CRAFTING_TABLE", "CT_SPACESUIT_CHESTPLATE",
+                SlimefunItems.stack("PLASTIC_SHEET", 8), SlimefunItems.stack("CT_SPACESUIT_OXYGEN_TANK"));
+        assertElectricPicks(helper, "CT_CLAY_CRAFTING_TABLE", "CT_CLAY_ALLOY_CHESTPLATE",
+                SlimefunItems.stack("CT_CLAY_ALLOY_INGOT", 8));
+        assertElectricPicks(helper, "CT_CLAY_CRAFTING_TABLE", "CT_CLAY_ALLOY_HELMET",
+                SlimefunItems.stack("CT_CLAY_ALLOY_INGOT", 5));
+        assertElectricPicks(helper, "CT_CLAY_CRAFTING_TABLE", "CT_CLAY_ALLOY_PICKAXE",
+                SlimefunItems.stack("CT_CLAY_ALLOY_INGOT", 3), new ItemStack(Items.STICK, 2));
+        helper.succeed();
+    }
+
+    /** Grind Stone must craft MAYO from EGG without Cultivation counter items shadowing it. */
+    @GameTest(maxTicks = 40)
+    public void grindStoneMakesMayoFromEgg(GameTestHelper helper) {
+        Player player = researcher(helper);
+        BlockPos dispPos = new BlockPos(1, 1, 1);
+        helper.setBlock(dispPos, Blocks.DISPENSER);
+        helper.setBlock(dispPos.above(), Blocks.OAK_FENCE);
+        DispenserBlockEntity disp = helper.getBlockEntity(dispPos, DispenserBlockEntity.class);
+        disp.setItem(0, new ItemStack(Items.EGG));
+        Machines.interact(Machines.all().stream().filter(m -> m.name().equals("GrindStone")).findFirst().orElseThrow(),
+                player, helper.getLevel(), helper.absolutePos(dispPos.above()));
+        helper.assertTrue(dispenserHolds(disp, "MAYO") == 1, "EGG in Grind Stone must produce MAYO");
+        helper.succeed();
+    }
+
+    /** Special-only electric machines must not be intercepted by guide-display recipes. */
+    @GameTest(maxTicks = 40)
+    public void specialOnlyMachinesAreNotInterceptedByRecipeEngine(GameTestHelper helper) {
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+
+        // Mass Fabricator: 1 SCRAP must advance progress by 1 (toward 200), not start a 1-scrap recipe.
+        String mfKey = placePhysical(helper, storage, dim, 1, 1, "MASS_FABRICATOR_MACHINE");
+        var mfState = storage.machineState(mfKey);
+        mfState.putInt("active", -1);
+        mfState.putInt("progress", 0);
+        mfState.remove("out");
+        var mfIn = new net.minecraft.nbt.ListTag();
+        mfIn.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("SCRAP")));
+        mfState.put("in", mfIn);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), mfKey,
+                "MASS_FABRICATOR_MACHINE", com.slimefun.fabric.electric.Electric.machine("MASS_FABRICATOR_MACHINE"));
+        helper.assertTrue(mfState.getIntOr("active", -1) == -1,
+                "Mass Fabricator must not start a generic recipe");
+        helper.assertTrue(mfState.getIntOr("progress", 0) == 1 && mfState.getListOrEmpty("out").isEmpty(),
+                "Mass Fabricator must accumulate 1/200 scrap progress, not emit UU_MATTER immediately");
+
+        // Singularity Constructor: 64 IRON_INGOT must accumulate built=1 (toward 2000), not craft immediately.
+        String scKey = placePhysical(helper, storage, dim, 2, 1, "SINGULARITY_CONSTRUCTOR");
+        var scState = storage.machineState(scKey);
+        scState.putInt("active", -1);
+        scState.putInt("built", 0);
+        scState.remove("material");
+        scState.remove("out");
+        var scIn = new net.minecraft.nbt.ListTag();
+        scIn.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.IRON_INGOT, 64)));
+        scState.put("in", scIn);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), scKey,
+                "SINGULARITY_CONSTRUCTOR", com.slimefun.fabric.electric.Electric.machine("SINGULARITY_CONSTRUCTOR"));
+        helper.assertTrue(scState.getIntOr("active", -1) == -1,
+                "Singularity Constructor must not start a generic recipe");
+        helper.assertTrue(scState.getIntOr("built", 0) == 1 && scState.getListOrEmpty("out").isEmpty(),
+                "Singularity Constructor must accumulate toward 2000 iron ingots");
+        // Full Mass Fabricator must preserve accumulated progress (200) instead of voiding scrap.
+        var fullOut = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 6; i++) {
+            fullOut.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COBBLESTONE, 64)));
+        }
+        mfState.put("out", fullOut);
+        mfState.putInt("progress", 200);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), mfKey,
+                "MASS_FABRICATOR_MACHINE", com.slimefun.fabric.electric.Electric.machine("MASS_FABRICATOR_MACHINE"));
+        helper.assertTrue(mfState.getIntOr("progress", 0) == 200,
+                "Full Mass Fabricator must preserve progress=200 until output space frees");
+        // Dust Extractor must not consume Slimefun compressed cobblestone (andesite base).
+        String dustKey = placePhysical(helper, storage, dim, 3, 1, "DUST_EXTRACTOR");
+        var dustState = storage.machineState(dustKey);
+        var dustIn = new net.minecraft.nbt.ListTag();
+        dustIn.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("COMPRESSED_COBBLESTONE_1")));
+        dustState.put("in", dustIn);
+        dustState.remove("out");
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), dustKey,
+                "DUST_EXTRACTOR", com.slimefun.fabric.electric.Electric.machine("DUST_EXTRACTOR"));
+        helper.assertTrue(dustState.getListOrEmpty("out").isEmpty(),
+                "Dust Extractor must not consume Slimefun COMPRESSED_COBBLESTONE_1");
+        // Orechid must still craft CALCITE -> DYNATECH_LIVINGROCK via its item recipe.
+        assertElectricPicks(helper, "DYNATECH_ORECHID", "DYNATECH_LIVINGROCK", new ItemStack(Items.CALCITE));
+        helper.succeed();
+    }
+    @GameTest(maxTicks = 40)
+    public void manualMillCraftsCopperPlateAndCable(GameTestHelper helper) {
+        BlockPos dispPos = new BlockPos(1, 1, 1);
+        helper.setBlock(dispPos, Blocks.DISPENSER);
+        DispenserBlockEntity disp = helper.getBlockEntity(dispPos, DispenserBlockEntity.class);
+        disp.setItem(0, SlimefunItems.stack("COPPER_INGOT"));
+        var plate = SlimefunRecipes.matchGrid("MANUALMILL", disp);
+        helper.assertTrue(plate != null && "COPPER_PLATE".equals(plate.out().sfId()),
+                "MANUALMILL COPPER_INGOT must match COPPER_PLATE");
+        disp.setItem(0, SlimefunItems.stack("COPPER_ITEM_CASING"));
+        var cable = SlimefunRecipes.matchGrid("MANUALMILL", disp);
+        helper.assertTrue(cable != null && "UNINSULATED_COPPER_CABLE".equals(cable.out().sfId()),
+                "MANUALMILL COPPER_ITEM_CASING must match UNINSULATED_COPPER_CABLE");
+        helper.succeed();
+    }
+
+    /** Fluffy auto magic workbench must enforce count > 1 on grid recipes (e.g. PHANTOM_DATA_CARD). */
+    @GameTest(maxTicks = 40)
+    public void autoCrafterEnforcesMultiCountGridIngredients(GameTestHelper helper) {
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 1, 1, "AUTO_MAGIC_WORKBENCH");
+        var state = storage.machineState(key);
+        state.putBoolean("enabled", true);
+        state.remove("out");
+        // PHANTOM_DATA_CARD needs 16 PHANTOM_MEMBRANE in slots 0..3,5..8 and EMPTY_DATA_CARD in slot 4.
+        // With 16 per slot (not enough to keep 1 template item), it must NOT craft.
+        var in16 = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 9; i++) {
+            in16.add(com.slimefun.fabric.electric.Electric.encodeStack(
+                    i == 4 ? SlimefunItems.stack("EMPTY_DATA_CARD", 2) : new ItemStack(Items.PHANTOM_MEMBRANE, 16)));
+        }
+        state.put("in", in16);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key,
+                "AUTO_MAGIC_WORKBENCH", com.slimefun.fabric.electric.Electric.machine("AUTO_MAGIC_WORKBENCH"));
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
+                "Auto Magic Workbench must not craft PHANTOM_DATA_CARD when slot count == required count (no template left)");
+        // With 17 per slot, it must craft 1 PHANTOM_DATA_CARD and consume all 16 per slot (leaving 1 template).
+        var in17 = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 9; i++) {
+            in17.add(com.slimefun.fabric.electric.Electric.encodeStack(
+                    i == 4 ? SlimefunItems.stack("EMPTY_DATA_CARD", 2) : new ItemStack(Items.PHANTOM_MEMBRANE, 17)));
+        }
+        state.put("in", in17);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key,
+                "AUTO_MAGIC_WORKBENCH", com.slimefun.fabric.electric.Electric.machine("AUTO_MAGIC_WORKBENCH"));
+        var out = state.getListOrEmpty("out");
+        helper.assertTrue(!out.isEmpty() && "PHANTOM_DATA_CARD".equals(
+                SlimefunItems.idOf(com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0)))),
+                "Auto Magic Workbench must craft PHANTOM_DATA_CARD with 17 membranes per slot");
+        ItemStack slot0 = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(0));
+        helper.assertTrue(slot0.is(Items.PHANTOM_MEMBRANE) && slot0.getCount() == 1,
+                "Auto Magic Workbench must consume full 16 membranes per slot, leaving 1 template, got " + slot0.getCount());
+        helper.succeed();
+    }
+
     /** Loads a powered machine, ticks it once and checks which recipe it started. */
     private static void assertElectricPicks(GameTestHelper helper, String id, String expected, ItemStack... inputs) {
         var storage = SlimefunStorage.get(helper.getLevel().getServer());

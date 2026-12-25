@@ -5896,24 +5896,24 @@
    "group": "litex_machines"
   },
   {
-   "type": "MANUALMILL",
-   "out": "UNINSULATED_COPPER_CABLE",
-   "outCount": 1,
-   "grid": [
-    {
-     "sf": "COPPER_INGOT",
-     "count": 1
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ],
-   "group": "litex_machines"
+    "type": "MANUALMILL",
+    "out": "UNINSULATED_COPPER_CABLE",
+    "outCount": 1,
+    "grid": [
+      {
+        "sf": "COPPER_ITEM_CASING",
+        "count": 1
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "group": "litex_machines"
   },
   {
    "type": "METALFORGE",
