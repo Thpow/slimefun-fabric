@@ -466,3 +466,44 @@ Upstream `ChargingBench` vs the fabric port:
 Also verified matching upstream: the count-exactly-1 requirement (SF4 #4184),
 the no-charge no-work gate. Regression test:
 `coreauditChargingBenchUpstreamSemantics`.
+
+## ExpCollector / XP_COLLECTOR (dead machine + multiple deviations fixed)
+
+The XP collector was completely dead: `items.json` annotates `XP_COLLECTOR`
+with class `ExpCollector` but `electric.json` had no machineConfig entry, so
+the machine never ticked. Registered with upstream values (capacity 1024,
+energy 10/tick). Behavioral deviations in the op itself, all fixed to
+upstream `ExpCollector`:
+1. **XP destruction on full output**: fabric produced flasks every tick and
+   subtracted the xp even when the output slots had no room (the flask was
+   silently voided). Upstream only produces a flask while it fits, keeping
+   the unconverted xp.
+2. **Production timing**: upstream only converts xp to flasks in ticks where
+   an orb is actually absorbed; fabric converted continuously.
+3. **Conversion lag + rounding**: upstream converts the PRE-absorb stored xp
+   (the just-absorbed orb's xp is never converted in the same tick) and rounds
+   up - one flask per started 10xp chunk, so 25 stored xp yields 3 flasks.
+   Fabric floored at 10-per-flask with no lag.
+Verified matching upstream: 4.0 block range, one orb per tick, energy drawn
+only on absorb, count-agnostic orb values.
+Regression test: `coreauditExpCollectorFlaskProduction`.
+
+## AutoDrier (audited line-by-line - no deviation)
+
+All 15 fixed input/output pairs, saplings-to-2-sticks, leaves-to-1-stick,
+and the 6 second recipe duration match upstream `AutoDrier` exactly.
+
+## ProduceCollector (audited line-by-line - no deviation)
+
+Detection radius 2 (upstream IntRangeSetting default), 5 second operation,
+adult cows AND goats for milk (mooshrooms included via the Cow type hierarchy),
+mooshrooms for mushroom stew, animal-presence checked before input consumption
+- all match upstream `ProduceCollector`/`AnimalProduce`.
+
+## Residual audit items (not yet line-by-line verified)
+
+- `IronGolemAssembler`/`WitherAssembler` (`AbstractEntityAssembler`): upstream
+  has a rich interaction model (enabled toggle, spawn offset, head/body slot
+  separation, entity lifetime culling) that the fabric port simplifies. Not
+  yet audited in depth - recommended as a follow-up slice.
+- `AutoCrafter` variants: not yet audited line-by-line in this pass.

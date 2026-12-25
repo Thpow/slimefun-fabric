@@ -213,23 +213,27 @@ final class MachineSpecials {
     /** ExpCollector: absorbs one XP orb per tick, stores exp, produces filled flasks. */
     private static boolean expCollector(ServerLevel level, String pos, CompoundTag state) {
         BlockPos p = Electric.blockPos(pos);
-        // Drain stored exp into FILLED_FLASK_OF_KNOWLEDGE (10 points per flask).
-        int stored = state.getIntOr("stored_exp", 0);
-        while (stored >= 10) {
-            ItemStack flask = SlimefunItems.get("FILLED_FLASK_OF_KNOWLEDGE") != null
-                    ? SlimefunItems.stack("FILLED_FLASK_OF_KNOWLEDGE") : ItemStack.EMPTY;
-            if (flask.isEmpty()) {
-                break;
-            }
-            give(state, flask);
-            stored -= 10;
-        }
-        state.putInt("stored_exp", stored);
-        // Absorb one orb per tick (energy charged via acted=true).
+        // SF4 ExpCollector: at most one orb per tick. Flask production runs only
+        // when an orb is absorbed and converts the PRE-absorb stored experience:
+        // one 10-point flask per started 10xp chunk (rounding up), each produced
+        // only while it fits the output - the unconverted remainder is kept.
         for (net.minecraft.world.entity.ExperienceOrb orb : level.getEntitiesOfClass(
                 net.minecraft.world.entity.ExperienceOrb.class, new AABB(p).inflate(4.0))) {
-            state.putInt("stored_exp", state.getIntOr("stored_exp", 0) + orb.getValue());
+            int storedBefore = state.getIntOr("stored_exp", 0);
+            int total = storedBefore + orb.getValue();
             orb.discard();
+            int withdrawn = 0;
+            ItemStack flask = SlimefunItems.get("FILLED_FLASK_OF_KNOWLEDGE") != null
+                    ? SlimefunItems.stack("FILLED_FLASK_OF_KNOWLEDGE") : ItemStack.EMPTY;
+            for (int lvl = 0; lvl < storedBefore; lvl += 10) {
+                if (!flask.isEmpty() && fitsOut(state, flask)) {
+                    give(state, flask.copy());
+                    withdrawn += 10;
+                } else {
+                    break;
+                }
+            }
+            state.putInt("stored_exp", total - withdrawn);
             return true;
         }
         return false;

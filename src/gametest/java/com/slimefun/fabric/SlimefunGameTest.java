@@ -3891,4 +3891,57 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 200)
+    public void coreauditExpCollectorFlaskProduction(GameTestHelper helper) {
+        // SF4 ExpCollector: one orb per tick; flasks are produced only when an
+        // orb is absorbed and convert the PRE-absorb stored xp one 10xp flask
+        // per started chunk (rounding up) - so a freshly absorbed orb yields no
+        // flask until the NEXT orb, and 25 stored xp converts to 3 flasks.
+        var server = helper.getLevel().getServer();
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        for (var dir : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.NORTH,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.UP)) {
+            String gen = coreauditPlace(helper, center.relative(dir), "COAL_GENERATOR");
+            storage.machineState(gen).putInt("fuelLeft", 1000);
+        }
+        BlockPos mp = center.east();
+        String machine = coreauditPlace(helper, mp, "XP_COLLECTOR");
+        var state = storage.machineState(machine);
+        com.slimefun.fabric.electric.Electric.captureRegistries(server.registryAccess());
+
+        level.addFreshEntity(new net.minecraft.world.entity.ExperienceOrb(
+                level, mp.getX() + 0.5, mp.getY() + 1.0, mp.getZ() + 0.5, 25));
+        for (int i = 0; i < 60; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        String diag = " [stored=" + state.getIntOr("stored_exp", -1)
+                + " charge=" + storage.charge(machine)
+                + " out=" + state.getListOrEmpty("out") + "]";
+        helper.assertTrue(state.getIntOr("stored_exp", 0) == 25,
+                "the first orb is absorbed into storage" + diag);
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
+                "flask production lags one orb behind (converts pre-absorb xp only)" + diag);
+
+        level.addFreshEntity(new net.minecraft.world.entity.ExperienceOrb(
+                level, mp.getX() + 0.5, mp.getY() + 1.0, mp.getZ() + 0.5, 5));
+        for (int i = 0; i < 60; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        int flasks = state.getListOrEmpty("out").stream()
+                .map(t -> com.slimefun.fabric.electric.Electric.decodeStack((net.minecraft.nbt.CompoundTag) t))
+                .filter(st -> "FILLED_FLASK_OF_KNOWLEDGE".equals(com.slimefun.fabric.SlimefunItems.idOf(st)))
+                .mapToInt(ItemStack::getCount).sum();
+        diag = " [stored=" + state.getIntOr("stored_exp", -1)
+                + " charge=" + storage.charge(machine)
+                + " out=" + state.getListOrEmpty("out") + "]";
+        helper.assertTrue(flasks == 3,
+                "25 stored xp rounds up to 3 flasks when the next orb lands, got " + flasks + diag);
+        helper.assertTrue(state.getIntOr("stored_exp", -1) == 0,
+                "the 30xp total is fully converted" + diag);
+        helper.succeed();
+    }
+
 }
