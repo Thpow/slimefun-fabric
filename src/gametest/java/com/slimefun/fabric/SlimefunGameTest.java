@@ -18680,6 +18680,30 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void blockPlacerSkipsBirthdayCake(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var placer = helper.absolutePos(new BlockPos(1, 2, 1));
+        var target = placer.east();
+        String dim = level.dimension().identifier().toString();
+        level.setBlockAndUpdate(target.below(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(placer, Blocks.DISPENSER.defaultBlockState()
+                .setValue(BlockStateProperties.FACING, Direction.EAST));
+        storage.putBlock(dim, placer.getX(), placer.getY(), placer.getZ(), "BLOCK_PLACER");
+        var dispenser = (DispenserBlockEntity) level.getBlockEntity(placer);
+        dispenser.setItem(0, SlimefunItems.stack("BIRTHDAY_CAKE"));
+        dispenser.setItem(1, new ItemStack(Items.STONE));
+        level.getBlockState(placer).tick(level, placer, level.getRandom());
+        helper.assertTrue(level.getBlockState(target).is(Blocks.STONE)
+                        && SlimefunBlocks.idAt(level, target) == null
+                        && "BIRTHDAY_CAKE".equals(SlimefunItems.idOf(dispenser.getItem(0)))
+                        && dispenser.getItem(1).isEmpty(),
+                "the Block Placer must leave Birthday Cake in its inventory and place the eligible block");
+        storage.removeBlock(dim, placer.getX(), placer.getY(), placer.getZ());
+        helper.succeed();
+    }
+
+    @GameTest
     public void canonicalIdsResolveLegacyStacks(GameTestHelper helper) {
         ItemStack legacy = SlimefunItems.stack("DYNATECH_OCEAN_GROWTH_CHAMBER_MARK_2");
         SlimefunItems.setId(legacy, "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN");

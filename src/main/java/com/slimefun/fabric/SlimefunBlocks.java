@@ -44,7 +44,7 @@ public final class SlimefunBlocks {
     /** SF4 NotPlaceable item classes — never registered as slimefun blocks. */
     public static final java.util.Set<String> NOT_PLACEABLE = java.util.Set.of(
             "UnplaceableBlock", "SlimefunBackpack", "EnderBackpack", "BrokenSpawner",
-            "GPSMarkerTool", "MagicalZombiePills", "SoulboundItem",
+            "BirthdayCake", "GPSMarkerTool", "MagicalZombiePills", "SoulboundItem",
             "BasicCircuitBoard", "RadioactiveItem", "ChristmasPresent", "ExplosiveTool",
             "LumberAxe", "PortableCrafter", "PortableDustbin", "TapeMeasure",
             "SeismicAxe", "Talisman", "MobDataCard");
@@ -144,7 +144,8 @@ public final class SlimefunBlocks {
         if (def == null || !(def.base() instanceof BlockItem blockItem)) {
             return InteractionResult.PASS;
         }
-        if (def.itemClass() != null && NOT_PLACEABLE.contains(def.itemClass())) {
+        if (def.itemClass() != null && NOT_PLACEABLE.contains(def.itemClass())
+                && !"BIRTHDAY_CAKE".equals(id)) {
             // upstream BackpackListener fires on RIGHT_CLICK_BLOCK as well as air.
             // This handler runs before Behaviors.onUseBlock, so the open must
             // happen here — a bare FAIL canceled placement server-side while the
