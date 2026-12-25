@@ -7851,6 +7851,20 @@ public final class SlimefunGameTest {
         }
         helper.assertTrue(ClayTechOxygen.gauge(Electric.decodeStack(in.getCompoundOrEmpty(0))).current() == 120,
                 "oxygen must stop at the distributer's capacity");
+        var legacy = SlimefunItems.stack("CT_OXYGEN_DISTRIBUTER");
+        var oldLore = legacy.get(DataComponents.LORE).lines().stream()
+                .filter(line -> !line.getString().startsWith("Oxygen: ")).toList();
+        legacy.set(DataComponents.LORE, new ItemLore(oldLore));
+        helper.assertTrue(new ClayTechOxygen.Gauge(0, 120).equals(ClayTechOxygen.gauge(legacy)),
+                "a legacy distributer without a gauge starts empty");
+        Electric.writeSlot(in, 0, legacy);
+        for (int i = 0; i < 16; i++) {
+            Electric.tickMachine(storage, level, key, id, cfg);
+        }
+        var newLore = Electric.decodeStack(in.getCompoundOrEmpty(0)).get(DataComponents.LORE).lines();
+        helper.assertTrue(newLore.size() == oldLore.size() + 1 && newLore.containsAll(oldLore)
+                        && newLore.getLast().getString().equals("Oxygen: 5/120"),
+                "recharging a legacy distributer must add the visible gauge and retain the rest of its lore");
         helper.succeed();
     }
 

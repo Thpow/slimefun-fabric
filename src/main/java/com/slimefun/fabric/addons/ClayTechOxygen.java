@@ -7,6 +7,7 @@ import java.util.WeakHashMap;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.component.ItemLore;
 
 public final class ClayTechOxygen {
     private static final String DISTRIBUTER = "CT_OXYGEN_DISTRIBUTER";
+    private static final int DISTRIBUTER_CAPACITY = 120;
     private static final Pattern GAUGE = Pattern.compile("^Oxygen: (\\d+)/(\\d+)$");
     private static final Pattern PROTECTION = Pattern.compile("^Protecting Level: (\\d+)$");
     private static final Map<EquipmentSlot, String> PIECES = Map.of(
@@ -52,23 +54,33 @@ public final class ClayTechOxygen {
 
     public static Gauge gauge(ItemStack stack) {
         var id = SlimefunItems.idOf(stack);
-        var lore = stack.get(DataComponents.LORE);
-        if (id == null || !(PIECES.containsValue(id) || DISTRIBUTER.equals(id)) || lore == null) {
+        boolean distributer = DISTRIBUTER.equals(id);
+        if (!distributer && (id == null || !PIECES.containsValue(id))) {
             return null;
         }
-        for (Component line : lore.lines()) {
+        for (Component line : stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines()) {
             var match = GAUGE.matcher(line.getString());
             if (match.matches()) {
                 return new Gauge(Integer.parseInt(match.group(1)), Integer.parseInt(match.group(2)));
             }
         }
-        return null;
+        return distributer ? new Gauge(0, DISTRIBUTER_CAPACITY) : null;
     }
 
     public static void setOxygen(ItemStack stack, int amount, int capacity) {
-        var lines = new ArrayList<>(stack.get(DataComponents.LORE).lines());
-        lines.replaceAll(line -> GAUGE.matcher(line.getString()).matches()
-                ? Component.literal("Oxygen: " + amount + "/" + capacity).setStyle(line.getStyle()) : line);
+        var lines = new ArrayList<>(stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+        String text = "Oxygen: " + amount + "/" + capacity;
+        boolean replaced = false;
+        for (int i = 0; i < lines.size(); i++) {
+            Component line = lines.get(i);
+            if (GAUGE.matcher(line.getString()).matches()) {
+                lines.set(i, Component.literal(text).setStyle(line.getStyle()));
+                replaced = true;
+            }
+        }
+        if (!replaced) {
+            lines.add(Component.literal(text).withStyle(ChatFormatting.GOLD));
+        }
         stack.set(DataComponents.LORE, new ItemLore(lines));
     }
 
