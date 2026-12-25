@@ -227,67 +227,7 @@ def casing_side(accent):
     d.line([3, 2, 3, 13], fill=(24, 26, 33, 255))
     d.line([12, 2, 12, 13], fill=(24, 26, 33, 255))
     # accent strip bottom
-    d.line([2, 14, 13, 14], fill=accent + (255,))
-    return img
-
-def casing_front(accent, kind):
-    img = casing_side(accent)
-    d = ImageDraw.Draw(img)
-    # recessed machine face plate
-    d.rectangle([3, 2, 12, 10], fill=(14, 15, 20, 255))
-    d.rectangle([3, 2, 12, 2], fill=accent + (255,))
-    a = accent + (255,)
-    dark = (8, 9, 12, 255)
-    if kind == "furnace":
-        # firebox: ember glow with heat shimmer columns
-        d.rectangle([5, 4, 10, 9], fill=(60, 20, 6, 255))
-        for x in range(5, 11):
-            for y in range(4, 10):
-                heat = (9 - y) / 5.0
-                r = int(120 + 135 * heat); g = int(30 + 100 * heat); b = int(8 + 20 * heat)
-                if (x + y) % 2 == 0 or y > 7:
-                    d.point((x, y), fill=(r, g, b, 255))
-        d.rectangle([4, 4, 4, 9], fill=dark); d.rectangle([11, 4, 11, 9], fill=dark)
-    elif kind == "industrial":
-        # gear: teeth ring + hub
-        cx, cy = 7, 6
-        teeth = [(cx+3,cy),(cx-3,cy),(cx,cy-2),(cx,cy+2),(cx+2,cy-2),(cx-2,cy-2),(cx+2,cy+2),(cx-2,cy+2)]
-        for (x, y) in teeth: d.point((x, y), fill=(150, 155, 170, 255))
-        d.rectangle([cx-1, cy-1, cx+1, cy+1], fill=(100, 105, 120, 255))
-        d.point((cx, cy), fill=a)
-        # hazard ticks bottom of face
-        for i in range(4):
-            d.point((4 + i * 2, 9), fill=(200, 170, 40, 255))
-    elif kind == "crafter":
-        # blueprint grid window
-        d.rectangle([4, 3, 11, 8], fill=(16, 24, 40, 255))
-        for gx in (6, 8, 10):
-            d.line([gx, 3, gx, 8], fill=(40, 70, 130, 255))
-        for gy in (5, 7):
-            d.line([4, gy, 11, gy], fill=(40, 70, 130, 255))
-        d.point((7, 5), fill=a); d.point((9, 6), fill=(160, 200, 255, 255))
-    elif kind == "energy":
-        # bolt + charge segments
-        d.line([8, 3, 6, 6], fill=(255, 220, 60, 255))
-        d.line([6, 6, 8, 6], fill=(255, 220, 60, 255))
-        d.line([8, 6, 6, 9], fill=(255, 200, 40, 255))
-        for i in range(5):
-            col = a if i < 4 else (60, 64, 76, 255)
-            d.point((4 + i, 9), fill=col)
-    elif kind == "magic":
-        # rune circle: corner glyphs + center eye
-        for (x, y) in [(5, 4), (10, 4), (5, 8), (10, 8)]:
-            d.point((x, y), fill=a)
-        d.rectangle([7, 5, 8, 6], fill=(120, 60, 200, 255))
-        d.point((7, 5), fill=(220, 180, 255, 255))
-        d.line([6, 7, 9, 7], fill=(90, 45, 160, 255))
-    else:
-        # machine: terminal screen with scanlines + status pixel
-        d.rectangle([4, 3, 11, 7], fill=(6, 18, 22, 255))
-        for y in (4, 6):
-            d.line([5, y, 10, y], fill=(0, 90, 105, 255))
-        d.point((5, 3), fill=(0, 220, 200, 255))
-        d.point((10, 3), fill=a)
+    d.line([2, 14, 13, 14], fill=accent)
     return img
 
 def casing_top(accent):
@@ -296,78 +236,217 @@ def casing_top(accent):
     d.rectangle([0, 0, 15, 15], outline=(18, 19, 25, 255))
     d.rectangle([3, 3, 12, 12], outline=(24, 26, 33, 255))
     # accent corner ticks
-    d.point((2, 2), fill=accent + (255,))
-    d.point((13, 2), fill=accent + (255,))
-    d.point((2, 13), fill=accent + (255,))
-    d.point((13, 13), fill=accent + (255,))
+    for point in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        d.point(point, fill=accent)
     return img
 
-# ---- mass carrier generation: every note-block-based electric machine gets a
-# noteblock carrier state + per-family casing texture with tier pips ----
-import json as _json
-REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-electric = _json.load(open(REPO + "/src/main/resources/slimefun/electric.json"))
-items = _json.load(open(REPO + "/src/main/resources/slimefun/items.json"))
-items_map = items.get("items", items)
-
-FAMILY_ACCENTS = {
-    "furnace": (255, 138, 30), "industrial": (120, 200, 160), "crafter": (90, 150, 255),
-    "energy": (255, 200, 40), "magic": (190, 110, 255), "machine": (0, 200, 220),
+# Front-panel pixel motifs: recess (.), shadow (o), steel (s/S),
+# accent (a/A), and a contrasting signal light (*).
+MACHINE_PANELS = {
+    "ARMOR_AUTO_CRAFTER": ("#5282C2", "#A8EEFF",
+        "..AssA..", ".AsSSsA.", "AsSSSSsA", "osSssSso",
+        ".sSaaSs.", ".sSaaSs.", ".ssssss.", "..oooo.."),
+    "AUTO_ANVIL": ("#8397AB", "#FFC271",
+        ".SSSa...", ".SssS...", "...Ss...", "....So..",
+        "SSSSSSSs", ".ssssso.", "...ss...", "..ssss.."),
+    "AUTO_BREWER": ("#9963C9", "#FFC0F2",
+        "...SS...", "...ss.*.", "...aa...", "..a..a..",
+        ".a..*.a.", ".aA...a.", ".aAAAaa.", "..oooo.."),
+    "AUTO_DISENCHANTER": ("#CF588C", "#FF9BBE",
+        "a.oSSo.a", "..oSSo..", "...aa...", ".a.AA.a.",
+        "..aAAa..", "...**...", ".oS**So.", "a.oooo.a"),
+    "AUTO_DRIER": ("#BC784A", "#FFD18A",
+        "a..a..a.", ".a..a..a", "a..a..a.", ".a..a..a",
+        "........", ".**A*A*.", "SSSSSSSS", ".oooooo."),
+    "AUTO_ENCHANTER": ("#955BE1", "#A3FCFF",
+        "Aa....aA", "a..**..a", "..*AA*..", ".*AaaA*.",
+        "..*AA*..", "a..**..a", "Aa....aA", ".aAAAAa."),
+    "BOOK_BINDER": ("#9F704E", "#FFE2A3",
+        "........", ".SS..SS.", "S**SS**S", "S*AaaA*S",
+        "S**aa**S", "aSSaaSSa", ".ooaa.oo", "....o..."),
+    "CARBON_PRESS": ("#607485", "#A6E2F5",
+        "SSSSSSSS", "...ss...", "..ssss..", "oo....oo",
+        "oo.**.oo", "oo*aa*oo", "ssssssss", "SSSSSSSS"),
+    "CHARGING_BENCH": ("#CFA344", "#FFF08B",
+        "...**...", "..**....", ".**.....", ".*****..",
+        "...**...", "..**....", ".**.....", "SSaSSaSS"),
+    "CROP_GROWTH_ACCELERATOR": ("#62A052", "#CFFF83",
+        "...A..*.", "..AA....", "..A.aA..", "..AaA...",
+        "...A....", "a..A..a.", ".A.A.A..", "SSSSSSSS"),
+    "ELECTRIC_DUST_WASHER": ("#368FB9", "#A4ECFF",
+        "aAaaaAaa", "AaAAAaAA", "aA*aAa*a", "sAsAsAsA",
+        "AsAsAsAs", "s*s*s*s*", "SSSSSSSS", ".o.oo.o."),
+    "ELECTRIC_FURNACE": ("#D97437", "#FFCB75",
+        ".SSSSSS.", "SssooosS", "soaAAaos", "soAooAos",
+        "soaAAaos", "sooAAoos", "so****os", "SSssssSS"),
+    "ELECTRIC_GOLD_PAN": ("#B88632", "#FFE689",
+        "........", "......aA", ".....AA.", "SSSSSS..",
+        "s*As*s..", ".s*Ass..", "..SS....", "...o...."),
+    "ELECTRIC_INGOT_FACTORY": ("#BF7746", "#FFBD66",
+        ".SSSSSS.", "...Aa...", "..Aaa...", "....A...",
+        ".SooooS.", "sS****Ss", ".ssssss.", "SSSSSSSS"),
+    "ELECTRIC_INGOT_PULVERIZER": ("#8F9FB1", "#E0F1F9",
+        "SSSSSSSS", "...Ss...", "...Ss...", "..SSss..",
+        ".SSSSss.", ".o*o**o.", "sS**o*Ss", ".ssssss."),
+    "ELECTRIC_ORE_GRINDER": ("#63999D", "#DBEEF3",
+        ".S......", "SSS.S...", ".SoSSS..", "SSSsSoS.",
+        ".S.sSSS.", "..sSSoSs", "...sSSS.", "....sS.."),
+    "ELECTRIC_PRESS": ("#B19D49", "#FFF275",
+        "sSSSSSSs", "s..SS..s", "sAAssAAs", "sSSSSSSs",
+        "s......s", "so....os", "sSSSSSSs", "a.a.a.a."),
+    "ELECTRIC_SMELTERY": ("#E98930", "#FFEA89",
+        "sSSSSSSs", "saaaaaas", "saSASaSs", "sAS*SaSs",
+        "s*S*SaSs", "s*S*SASs", "s******s", "SSssssSS"),
+    "ELECTRIFIED_CRUCIBLE": ("#CA592B", "#FFE06E",
+        "..a..a..", ".a..a...", "........", "S*a*A**S",
+        "sSA**ASs", ".sSSSSs.", "..ssss..", "...SS..."),
+    "ENHANCED_AUTO_CRAFTER": ("#5AAFA8", "#AAFFDF",
+        "oaoAAoao", "a.*ss*.a", "o*ssss*o", "AsS**SsA",
+        "AsS**SsA", "o*ssss*o", "a.*ss*.a", "oaoAAoao"),
+    "FOOD_COMPOSTER": ("#749449", "#DAEA81",
+        "SSSSSSSS", "s.A.A..s", "s..AA..s", "s...A..s",
+        "saA.AAas", "saAAaaAs", "s*aAaA*s", "SSSSSSSS"),
+    "FOOD_FABRICATOR": ("#A19B46", "#FFE38F",
+        "a..**..a", "a.*A*..a", "a..*A*.a", "a.*A*..a",
+        "a..A*..a", "a..A...a", ".sSSSSs.", "SSssssSS"),
+    "FREEZER": ("#429ABC", "#CBF8FF",
+        "AAaaaAAA", "A..*...a", "A*.*.*.a", "A.***..a",
+        "A*.*.*.a", "A..*...a", "aaaaaaaA", "SS.SS.SS"),
+    "GEO_MINER": ("#977958", "#FFCC73",
+        "..SSSS..", "..aSSa..", "..SssS..", "...SS...",
+        "..sSSs..", "a..ss..a", "As.ss.sA", "saAaaAas"),
+    "GPS_TRANSMITTER": ("#528DAB", "#B5FAFF",
+        "*..a....", "..a.A...", "a..A.a..", ".A..*SS.",
+        "..a.SSs.", "....Ss..", "....ss..", "..ssss.."),
+    "HEATED_PRESSURE_CHAMBER": ("#BB674D", "#FFBB72",
+        "..SSSS..", ".SaaaaS.", "SaAooaAS", "Sa***AaS",
+        "Saa**aaS", "SaaaaaaS", ".SssssS.", "..SSSS.."),
+    "IRON_GOLEM_ASSEMBLER": ("#8A997E", "#F6D3A0",
+        "....aa..", "..SSSS..", ".SSSSSS.", ".S*SS*S.",
+        ".SSssSS.", "..SssS..", ".SssssS.", "SS.aa.SS"),
+    "OIL_PUMP": ("#BF9346", "#F9E096",
+        "..***...", ".**s**..", "..***...", "...s.aAa",
+        "sSSs.AoA", "SooSaAoa", "SooSaa..", "A.A.A.A."),
+    "PRODUCE_COLLECTOR": ("#72994B", "#F4BD72",
+        "....A...", "...A..A.", ".***.AA.", ".*A*AA..",
+        "SSSSSSSS", ".asasas.", ".asasas.", "..sass.."),
+    "REFINERY": ("#558B94", "#A7FFDE",
+        ".SS..ss.", ".sSssSs.", ".sA..Sa.", ".sA..S*.",
+        ".sA..S*.", ".sAaaS*.", ".ssssss.", "ASSSSSSA"),
+    "VANILLA_AUTO_CRAFTER": ("#AB8052", "#FFDB9E",
+        "sSSSSSSs", "Sa.A.aAS", "S.......", "Sa.S.aAS",
+        "S.......", "Sa.a.AaS", "sSSSSSSs", ".s....s."),
+    "WITHER_ASSEMBLER": ("#785DA1", "#EFBAFF",
+        "..SSSS..", "s.S**S.s", "SSSssSSS", "s..SS..s",
+        "..sSSs..", ".s.SS.s.", "s..ss..s", "...aa..."),
+    "BIO_REACTOR": ("#559853", "#C1FF65",
+        "sSSSSSSs", "s..AA..s", "s.A*A..s", "sA*A.a.s",
+        "saA.aA.s", "s.aAAaas", "saaaaaas", "SSssssSS"),
+    "COAL_GENERATOR": ("#968B7D", "#FFAB58",
+        "a...a...", "SssSSssS", "SooosooS", "SoosoosS",
+        "SossossS", "S*a*aa*S", "sSSSSSSs", ".s.ss.s."),
+    "COMBUSTION_REACTOR": ("#C27040", "#FFE58B",
+        "SSSSSSSS", ".a.**.a.", "a.****.a", ".**AA**.",
+        "a**AA**a", ".A****A.", ".sSSSSs.", "a.a.a.a."),
+    "LAVA_GENERATOR": ("#BF4F32", "#FFD060",
+        "SSSSSSSS", "s*....*s", "s**..**s", "sa**a*as",
+        "sa****as", "s*a**a*s", "saaaaaas", "SSSSSSSS"),
+    "MAGNESIUM_GENERATOR": ("#648BAE", "#EEFDFF",
+        "sSSSSSSs", "s..**..s", "s.*AA*.s", "s*AAAA*s",
+        "s**AA**s", "s**aa**s", "s.A**A.s", "SSssssSS"),
+    "NETHERSTAR_REACTOR": ("#976DC5", "#FFF3CA",
+        "a..**..a", "..a**a..", ".a.**.a.", "********",
+        "***AA***", ".a.**.a.", "..a**a..", "a..**..a"),
+    "NUCLEAR_REACTOR": ("#828939", "#F3FF83",
+        "sSSSSSSs", "s*....*s", "s**..**s", "s..**..s",
+        "s..**..s", "s..**..s", "s.****.s", "SSssssSS"),
+    "SOLAR_GENERATOR": ("#348CB1", "#93EAFF",
+        "aaaaaaaa", "aAAaAAAa", "a**a**Aa", "aaaaaaaa",
+        "aAAaAA*a", "a*Aa*AAa", "aaaaaaaa", ".SssssS."),
 }
 
-def family_for(mid):
-    id = mid.upper()
-    if any(k in id for k in ["FURNACE","SMELT","OVEN","FORGE","KILN","HEATER","FREEZER","FOUNDRY","CRUCIBLE"]): return "furnace"
-    if any(k in id for k in ["GRIND","CRUSH","MILL","PULVER","CRUSHER","PRESS","COMPACT","EXTRACT","QUARRY","MINER","DRILL","SAW","WASHER","PAN"]): return "industrial"
-    if any(k in id for k in ["CRAFT","ASSEMBL","CONSTRUCT","FABRICAT","WORKBENCH","BUILDER"]): return "crafter"
-    if any(k in id for k in ["GENERATOR","SOLAR","REACTOR","CAPACITOR","BATTERY","TURBINE","POWER","ENERGY"]): return "energy"
-    if any(k in id for k in ["ENCHANT","MAGIC","ALTAR","RITUAL","SPELL","ARCANE","INFUSER","WAND","STAVE"]): return "magic"
-    return "machine"
+CAPACITOR_IDS = (
+    "SMALL_CAPACITOR", "MEDIUM_CAPACITOR", "BIG_CAPACITOR", "LARGE_CAPACITOR",
+    "CARBONADO_EDGED_CAPACITOR", "ENERGIZED_CAPACITOR",
+)
+CAPACITOR_COLORS = ("#82AA55", "#79BE45", "#D5BB50", "#E59445", "#B979DB", "#56D4CA")
+SOLAR_COLORS = ("#348CB1", "#359DB9", "#47B0C8", "#61C6DF")
+
+
+def paint_pixels(d, origin, rows, palette):
+    ox, oy = origin
+    for y, row in enumerate(rows):
+        for x, pixel in enumerate(row):
+            if pixel in palette:
+                d.point((ox + x, oy + y), fill=palette[pixel])
+
+
+def casing_front(accent, signal, rows, tier):
+    img = casing_side(accent)
+    d = ImageDraw.Draw(img)
+    bevel(d, (3, 2, 12, 11), "#171D28", "#0D1118", "#515D6B")
+    paint_pixels(d, (4, 3), rows, {
+        "o": "#303947", "s": "#77889A", "S": "#B2C1CE",
+        "a": shade(accent, -28), "A": shade(accent, 25), "*": signal,
+    })
+    for pip in range(tier):
+        x = 2 + pip * 2
+        d.point((x, 12), fill=shade(accent, 64))
+        d.point((x, 13), fill=shade(accent, -8))
+    return img
+
+
+def machine_casing(mid):
+    family, sep, suffix = mid.rpartition("_")
+    kind, tier = (family, int(suffix)) if sep and suffix.isdigit() else (mid, 1)
+    if mid in CAPACITOR_IDS:
+        tier = CAPACITOR_IDS.index(mid) + 1
+        accent = CAPACITOR_COLORS[tier - 1]
+        signal = shade(accent, 75)
+        rows = ("..SSSS..",) + ("..soos..",) * (6 - tier) + ("..s**s..",) * tier + ("..SSSS..",)
+    else:
+        accent, signal, *rows = MACHINE_PANELS[kind]
+        if kind == "SOLAR_GENERATOR":
+            accent = SOLAR_COLORS[tier - 1]
+    top = casing_top(accent)
+    d = ImageDraw.Draw(top)
+    if kind == "SOLAR_GENERATOR":
+        bevel(d, (3, 3, 12, 12), "#17365A", "#53809A", "#101C35")
+        for y in (5, 8, 11):
+            for x in (5, 8, 11):
+                d.rectangle((x - 1, y - 1, x, y), fill=shade(accent, -24))
+                d.point((x - 1, y - 1), fill=shade(accent, 24))
+    else:
+        for x in (5, 10):
+            d.line((x, 4, x, 11), fill=shade(accent, -68))
+            d.point((x, 4), fill=shade(accent, -12))
+    return casing_front(accent, signal, rows, tier), casing_side(accent), top
+
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+with open(REPO + "/src/main/resources/slimefun/electric.json") as f:
+    electric = json.load(f)
+with open(REPO + "/src/main/resources/slimefun/items.json") as f:
+    items = json.load(f)
+items_map = items.get("items", items)
 
 INSTRUMENTS = ["harp","basedrum","snare","hat","bass","flute","bell","guitar",
                "chime","xylophone","iron_xylophone","cow_bell","didgeridoo","bit",
                "banjo","pling"]
-machine_ids = []
-for section in ("machineConfig", "generators", "capacitors"):
-    for mid in electric.get(section, {}):
-        it = items_map.get(mid)
-        if not it or it.get("base") != "NOTE_BLOCK": continue
-        if mid not in machine_ids:
-            machine_ids.append(mid)
-machine_ids.sort()
+machine_ids = sorted({
+    mid for section in ("machineConfig", "generators", "capacitors")
+    for mid in electric.get(section, {}) if items_map.get(mid, {}).get("base") == "NOTE_BLOCK"
+})
 
-BLOCK_SPECS = {}
 carrier_map = {}
 for idx, mid in enumerate(machine_ids):
     inst = INSTRUMENTS[idx % len(INSTRUMENTS)]
-    note = 1 + (idx // len(INSTRUMENTS))  # note 1..24, skip 0 (default vanilla look state)
-    fam = family_for(mid)
-    tier = 1
-    if mid.endswith("_3"): tier = 3
-    elif mid.endswith("_2"): tier = 2
-    BLOCK_SPECS[mid.lower()] = (FAMILY_ACCENTS[fam], fam, inst, note)
+    note = 1 + idx // len(INSTRUMENTS)
     carrier_map[mid] = [inst, note]
-
-def casing_front2(accent, kind, tier):
-    img = casing_side(accent)
-    d = ImageDraw.Draw(img)
-    d.rectangle([4, 3, 11, 8], fill=(10, 11, 15, 255))
-    d.rectangle([4, 3, 11, 3], fill=accent + (255,))
-    if kind == "furnace":
-        d.rectangle([6, 5, 9, 7], fill=(120, 50, 12, 255))
-        d.point((7, 6), fill=(255, 160, 40, 255))
-    # tier pips bottom-left inside face
-    for t in range(min(tier, 3)):
-        d.point((2 + t * 2, 11), fill=accent + (255,))
-    return img
-
-for sfid, (accent, kind, inst, note) in BLOCK_SPECS.items():
-    tier = 1
-    if sfid.endswith("_3"): tier = 3
-    elif sfid.endswith("_2"): tier = 2
-    casing_side(accent).save(OUT + "/assets/slimefun/textures/block/%s_side.png" % sfid)
-    casing_front2(accent, kind, tier).save(OUT + "/assets/slimefun/textures/block/%s_front.png" % sfid)
-    casing_top(accent).save(OUT + "/assets/slimefun/textures/block/%s_top.png" % sfid)
+    sfid = mid.lower()
+    front, side, top = machine_casing(mid)
+    for face, image in (("front", front), ("side", side), ("top", top)):
+        image.save(f"{OUT}/assets/slimefun/textures/block/{sfid}_{face}.png")
     model = {
         "parent": "minecraft:block/cube",
         "textures": {
@@ -390,11 +469,99 @@ print("carriers:", len(carrier_map), "machines")
 
 # Override only carrier states; all other states use the underlying vanilla pack.
 nb = {"variants": {}}
-for sfid, (accent, kind, inst, note) in BLOCK_SPECS.items():
+for mid, (inst, note) in carrier_map.items():
     key = "instrument=%s,note=%d,powered=false" % (inst, note)
-    nb["variants"][key] = {"model": "slimefun:block/%s" % sfid}
+    nb["variants"][key] = {"model": "slimefun:block/%s" % mid.lower()}
 with open(OUT + "/assets/minecraft/blockstates/note_block.json", "w") as f:
     json.dump(nb, f)
+
+def filled_flask():
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.polygon([(6, 4), (9, 4), (9, 7), (12, 9), (12, 12), (10, 14),
+               (5, 14), (3, 12), (3, 9), (6, 7)], fill="#376974", outline="#172B34")
+    d.polygon([(4, 10), (6, 9), (8, 10), (11, 9), (11, 12), (10, 13),
+               (5, 13), (4, 12)], fill="#3CA951")
+    d.line((4, 10, 6, 9, 8, 10, 11, 9), fill="#BCFA69")
+    d.line((4, 9, 6, 7, 6, 5), fill="#C2FFF0")
+    d.rectangle((6, 2, 9, 4), fill="#98552D", outline="#54332B")
+    d.line((6, 2, 9, 2), fill="#DF9F59")
+    d.point((7, 12), fill="#C1FF64")
+    for x, y in ((3, 5), (12, 6), (13, 11)):
+        d.line((x - 1, y, x + 1, y), fill="#80EAA3")
+        d.line((x, y - 1, x, y + 1), fill="#80EAA3")
+        d.point((x, y), fill="#E5FFB0")
+    return img
+
+
+def debug_fish():
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.polygon([(1, 4), (5, 6), (7, 5), (8, 3), (11, 4), (13, 5), (15, 7),
+               (15, 9), (12, 11), (9, 11), (8, 13), (6, 11), (5, 10), (1, 12), (2, 8)],
+              fill="#339FAC", outline="#132C48")
+    d.line((5, 7, 7, 6, 10, 6, 12, 5), fill="#9FF9EE")
+    d.line((5, 9, 7, 10, 11, 10, 13, 9), fill="#28738F")
+    d.line((2, 5, 4, 7, 3, 8, 2, 11), fill="#F1AD56")
+    d.line((6, 8, 8, 8, 8, 7, 10, 7), fill="#D4BD67")
+    d.point((6, 8), fill="#FFEB94")
+    d.point((9, 4), fill="#FFCB60")
+    d.line((11, 7, 13, 7), fill="#FFD36C")
+    d.line((12, 6, 12, 8), fill="#FFEBA0")
+    d.point((12, 7), fill="#172238")
+    return img
+
+
+def smart_port():
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.polygon([(4, 1), (11, 1), (14, 4), (14, 12), (11, 14), (4, 14),
+               (1, 12), (1, 4)], fill="#465869", outline="#151F2A")
+    d.line((2, 5, 2, 4, 4, 2, 11, 2, 13, 4), fill="#B0C4CA")
+    bevel(d, (3, 4, 12, 10), "#20323A", "#17252D", "#80919A")
+    d.polygon([(5, 6), (8, 6), (8, 5), (10, 7), (8, 9), (8, 8), (5, 8)],
+              fill="#86E7AD")
+    d.line((4, 12, 11, 12), fill="#1E2A35")
+    d.point((5, 12), fill="#97FA81")
+    d.point((10, 12), fill="#FFD183")
+    d.point((3, 11), fill="#97AAB1")
+    d.point((12, 11), fill="#97AAB1")
+    return img
+
+
+def reinforced_cast(shape):
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.polygon([(3, 1), (12, 1), (14, 3), (14, 12), (12, 14), (3, 14),
+               (1, 12), (1, 3)], fill="#362B49", outline="#171324")
+    d.line((2, 11, 2, 4, 4, 2, 11, 2), fill="#7D65A2")
+    d.line((4, 13, 11, 13, 13, 11, 13, 4), fill="#221A36")
+    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
+        d.point((x, y), fill="#B892E8")
+    d.polygon(shape, fill="#171126", outline="#9A68CF")
+    return img
+
+
+item_sprites = {
+    "slimefun:item/filled_flask_of_knowledge": filled_flask(),
+    "slimefun:item/debug_fish": debug_fish(),
+    "slimefun:item/crafter_smart_port": smart_port(),
+    "slimetinker:item/nugget_cast_reinforced_draconium": reinforced_cast(
+        [(7, 5), (9, 6), (10, 8), (8, 10), (5, 9), (5, 7)]),
+    "slimetinker:item/ingot_cast_reinforced_draconium": reinforced_cast(
+        [(6, 5), (11, 5), (12, 7), (9, 10), (4, 10), (3, 8)]),
+    "slimetinker:item/block_cast_reinforced_draconium": reinforced_cast(
+        [(7, 3), (11, 5), (11, 10), (7, 12), (4, 10), (4, 5)]),
+}
+for item_model, sprite in item_sprites.items():
+    namespace, path = item_model.split(":")
+    texture_file = f"{OUT}/assets/{namespace}/textures/{path}.png"
+    model_file = f"{OUT}/assets/{namespace}/models/{path}.json"
+    for file in (texture_file, model_file):
+        os.makedirs(os.path.dirname(file), exist_ok=True)
+    sprite.save(texture_file)
+    with open(model_file, "w") as f:
+        json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": item_model}}, f)
 
 kinds = list(THEMES.keys())
 for idx, kind in enumerate(kinds):
