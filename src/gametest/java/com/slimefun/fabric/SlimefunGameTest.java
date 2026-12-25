@@ -10141,6 +10141,40 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 50)
+    public void newMobSimulationChamberTicksWithoutRestart(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var floor = helper.absolutePos(new BlockPos(1, 1, 1));
+        var pos = floor.above();
+        helper.getLevel().setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        helper.runAfterDelay(Electric.TICK_INTERVAL + 1, () -> {
+            var stack = SlimefunItems.stack("MOB_SIMULATION_CHAMBER");
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            var hit = new BlockHitResult(Vec3.atBottomCenterOf(pos), Direction.UP, floor, false);
+            helper.assertTrue(player.gameMode.useItemOn(player, level, stack, InteractionHand.MAIN_HAND, hit)
+                            .consumesAction()
+                            && "MOB_SIMULATION_CHAMBER".equals(SlimefunBlocks.idAt(level, pos)),
+                    "the chamber must be registered by real block placement");
+            String key = level.dimension().identifier() + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+            var state = storage.machineState(key);
+            var menu = new ListTag();
+            while (menu.size() < 54) menu.add(new CompoundTag());
+            menu.set(37, Electric.encodeStack(SlimefunItems.stack("PHANTOM_DATA_CARD")));
+            state.put("menu", menu);
+            state.putInt("sim_counter", 19);
+            storage.setCharge(key, 450);
+            helper.runAfterDelay(Electric.TICK_INTERVAL + 1, () -> {
+                helper.assertTrue(Electric.decodeStack(menu.getCompoundOrEmpty(13)).is(Items.PHANTOM_MEMBRANE),
+                        "a chamber placed after the first index refresh must produce on the server ticker");
+                helper.succeed();
+            });
+        });
+    }
+
     /** InfinityExpansion mob simulation chamber upstream-exact: zombie data card
      *  (HOSTILE tier) consumes tier.energy+150 per slimefun tick, outputs weighted
      *  card drops + tier xp every 20 slimefun ticks. Upstream source:

@@ -124,7 +124,8 @@ public final class InfinityMobSimMechanics implements ModInitializer {
 
     private static final Set<String> ACTIVE_CHAMBERS = new HashSet<>();
     private static final Map<String, BlockPos> POSITIONS = new HashMap<>();
-    private static MinecraftServer initializedServer;
+    private static MinecraftServer indexedServer;
+    private static long indexedBlockVersion;
 
     @Override
     public void onInitialize() {
@@ -314,11 +315,11 @@ public final class InfinityMobSimMechanics implements ModInitializer {
     // ---------------- ticking ----------------
 
     private static void tick(MinecraftServer server) {
-        initializeExistingChambers(server);
         if (server.getTickCount() % com.slimefun.fabric.electric.Electric.TICK_INTERVAL != 0) {
             return;
         }
         SlimefunStorage storage = SlimefunStorage.get(server);
+        refreshChamberIndex(server, storage);
         Map<String, String> blocks = storage.blockMap();
         for (String key : new ArrayList<>(ACTIVE_CHAMBERS)) {
             BlockPos pos = POSITIONS.get(key);
@@ -434,14 +435,15 @@ public final class InfinityMobSimMechanics implements ModInitializer {
         }
     }
 
-    private static void initializeExistingChambers(MinecraftServer server) {
-        if (initializedServer == server) {
+    private static void refreshChamberIndex(MinecraftServer server, SlimefunStorage storage) {
+        if (indexedServer == server && indexedBlockVersion == storage.blockVersion()) {
             return;
         }
-        initializedServer = server;
+        indexedServer = server;
+        indexedBlockVersion = storage.blockVersion();
         ACTIVE_CHAMBERS.clear();
         POSITIONS.clear();
-        for (String key : SlimefunStorage.get(server).keysWithId("MOB_SIMULATION_CHAMBER")) {
+        for (String key : storage.keysWithId("MOB_SIMULATION_CHAMBER")) {
             add(key);
         }
     }
