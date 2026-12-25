@@ -1255,10 +1255,32 @@ public final class SlimefunGameTest {
                 "Singularity Constructor must not start a generic recipe");
         helper.assertTrue(scState.getIntOr("built", 0) == 1 && scState.getListOrEmpty("out").isEmpty(),
                 "Singularity Constructor must accumulate toward 2000 iron ingots");
+        // Full Mass Fabricator must preserve accumulated progress (200) instead of voiding scrap.
+        var fullOut = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 6; i++) {
+            fullOut.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COBBLESTONE, 64)));
+        }
+        mfState.put("out", fullOut);
+        mfState.putInt("progress", 200);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), mfKey,
+                "MASS_FABRICATOR_MACHINE", com.slimefun.fabric.electric.Electric.machine("MASS_FABRICATOR_MACHINE"));
+        helper.assertTrue(mfState.getIntOr("progress", 0) == 200,
+                "Full Mass Fabricator must preserve progress=200 until output space frees");
+        // Dust Extractor must not consume Slimefun compressed cobblestone (andesite base).
+        String dustKey = placePhysical(helper, storage, dim, 3, 1, "DUST_EXTRACTOR");
+        var dustState = storage.machineState(dustKey);
+        var dustIn = new net.minecraft.nbt.ListTag();
+        dustIn.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("COMPRESSED_COBBLESTONE_1")));
+        dustState.put("in", dustIn);
+        dustState.remove("out");
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), dustKey,
+                "DUST_EXTRACTOR", com.slimefun.fabric.electric.Electric.machine("DUST_EXTRACTOR"));
+        helper.assertTrue(dustState.getListOrEmpty("out").isEmpty(),
+                "Dust Extractor must not consume Slimefun COMPRESSED_COBBLESTONE_1");
+        // Orechid must still craft CALCITE -> DYNATECH_LIVINGROCK via its item recipe.
+        assertElectricPicks(helper, "DYNATECH_ORECHID", "DYNATECH_LIVINGROCK", new ItemStack(Items.CALCITE));
         helper.succeed();
     }
-
-    /** Manual Mill must distinguish COPPER_INGOT -> COPPER_PLATE from COPPER_ITEM_CASING -> UNINSULATED_COPPER_CABLE. */
     @GameTest(maxTicks = 40)
     public void manualMillCraftsCopperPlateAndCable(GameTestHelper helper) {
         BlockPos dispPos = new BlockPos(1, 1, 1);

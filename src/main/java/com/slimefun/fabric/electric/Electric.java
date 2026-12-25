@@ -415,12 +415,6 @@ public final class Electric {
             typed = TYPE_RECIPES.getOrDefault(sfId.replaceAll("_\\d+$", ""), List.of());
         }
         out.addAll(typed);
-        // Most-demanding recipes first (stable sort) so no subset recipe can
-        // shadow a larger multi-ingredient or higher-count recipe.
-        out.sort(Comparator
-                .comparingInt((MRecipe r) -> r.in().stream().mapToInt(Ingredient::count).sum())
-                .thenComparingInt(r -> r.in().size())
-                .reversed());
         return out;
     }
 
@@ -432,8 +426,6 @@ public final class Electric {
                 || "SingularityConstructor".equals(cls)
                 || "MassFabricator".equals(cls)
                 || "Recycler".equals(cls)
-                || "Orechid".equals(cls)
-                || "ClayElectricCopier".equals(cls)
                 || "ClayCobblestoneGenerator".equals(cls)
                 || "ElectricDustFabricator".equals(cls);
     }
@@ -1318,24 +1310,39 @@ public final class Electric {
             return true;
         }
 
-        // Find a recipe matching the input slots (multiset match).
+        // Find the most-demanding recipe matching the input slots (multiset match)
+        // so no subset recipe can shadow a multi-ingredient or higher-count recipe,
+        // without reordering recipesFor(id) (which preserves saved 'active' indices).
         List<ItemStack> ins = inputStacks(state);
         List<MRecipe> recipes = recipesFor(id);
+        int bestIdx = -1;
+        int bestTotal = -1;
+        int bestCount = -1;
         for (int r = 0; r < recipes.size(); r++) {
             MRecipe recipe = recipes.get(r);
             if (matchesMultiset(recipe.in(), ins)) {
-                if ((growthChamber || id.endsWith("MINERALIZED_APIARY"))
-                        && !pushOutputs(state.copy(), recipe.out().stream().map(Ingredient::stack).toList(), 6)) {
-                    return false;
+                int total = 0;
+                for (Ingredient in : recipe.in()) total += in.count();
+                if (total > bestTotal || (total == bestTotal && recipe.in().size() > bestCount)) {
+                    bestIdx = r;
+                    bestTotal = total;
+                    bestCount = recipe.in().size();
                 }
-                consumeInputs(state, recipe.in());
-                state.putInt("active", r);
-                state.putInt("progress", 0);
-                if (id.endsWith("MINERALIZED_APIARY")) {
-                    state.putInt("apiary_seconds", apiarySeconds(level, pos, recipe.seconds()));
-                }
-                return !growthChamber;
             }
+        }
+        if (bestIdx >= 0) {
+            MRecipe recipe = recipes.get(bestIdx);
+            if ((growthChamber || id.endsWith("MINERALIZED_APIARY"))
+                    && !pushOutputs(state.copy(), recipe.out().stream().map(Ingredient::stack).toList(), 6)) {
+                return false;
+            }
+            consumeInputs(state, recipe.in());
+            state.putInt("active", bestIdx);
+            state.putInt("progress", 0);
+            if (id.endsWith("MINERALIZED_APIARY")) {
+                state.putInt("apiary_seconds", apiarySeconds(level, pos, recipe.seconds()));
+            }
+            return !growthChamber;
         }
 
         // Machines whose recipes aren't in tables.

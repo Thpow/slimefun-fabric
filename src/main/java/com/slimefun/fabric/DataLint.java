@@ -572,11 +572,20 @@ public final class DataLint {
                 for (int i = 0; i < bags.size(); i++) {
                     Map<String, Integer> a = bags.get(i);
                     if (a.isEmpty()) continue;
-                    for (int j = i + 1; j < bags.size(); j++) {
+                    int totalA = a.values().stream().mapToInt(Integer::intValue).sum();
+                    int sizeA = recipes.get(i).in().size();
+                    for (int j = 0; j < bags.size(); j++) {
+                        if (i == j) continue;
                         Map<String, Integer> b = bags.get(j);
                         if (isStrictSubset(a, b)) {
-                            error(id, "recipes", "electric recipe #" + i + " " + a
-                                    + " shadows #" + j + " " + b);
+                            int totalB = b.values().stream().mapToInt(Integer::intValue).sum();
+                            int sizeB = recipes.get(j).in().size();
+                            boolean bBeatsA = totalB > totalA
+                                    || (totalB == totalA && (sizeB > sizeA || (sizeB == sizeA && j < i)));
+                            if (!bBeatsA) {
+                                error(id, "recipes", "electric recipe #" + i + " " + a
+                                        + " shadows #" + j + " " + b);
+                            }
                         }
                     }
                 }

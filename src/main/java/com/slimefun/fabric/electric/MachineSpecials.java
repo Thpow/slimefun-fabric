@@ -2042,7 +2042,9 @@ public final class MachineSpecials {
     private static boolean massFabricate(CompoundTag state) {
         int progress = state.getIntOr("progress", 0);
         if (progress >= 200) {
-            give(state, com.slimefun.fabric.SlimefunItems.stack("UU_MATTER"));
+            ItemStack uu = com.slimefun.fabric.SlimefunItems.stack("UU_MATTER");
+            if (!canFit(state, uu)) return false;
+            give(state, uu);
             state.putInt("progress", 0);
             return true;
         }
@@ -2433,8 +2435,9 @@ public final class MachineSpecials {
     }
 
     private static boolean dustFabricate(CompoundTag state) {
-        ItemStack in = take(state, s -> s.is(Items.COBBLESTONE) || s.is(Items.ANDESITE)
-                || s.is(Items.DIORITE) || s.is(Items.GRANITE), 1);
+        ItemStack in = take(state, s -> SlimefunItems.idOf(s) == null
+                && (s.is(Items.COBBLESTONE) || s.is(Items.ANDESITE)
+                        || s.is(Items.DIORITE) || s.is(Items.GRANITE)), 1);
         if (in.isEmpty()) return false;
         String dust = WASHER_DUSTS[java.util.concurrent.ThreadLocalRandom.current().nextInt(WASHER_DUSTS.length)];
         give(state, SlimefunItems.get(dust) != null ? SlimefunItems.stack(dust) : new ItemStack(Items.FLINT));
