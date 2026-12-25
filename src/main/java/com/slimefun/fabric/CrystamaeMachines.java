@@ -1143,7 +1143,9 @@ public final class CrystamaeMachines implements ModInitializer {
                     || !meetsRequirement(recipe.requirement(), level, pos, owner)) {
                 continue;
             }
-            spawnMachineDrop(level, Vec3.atCenterOf(outputPos), recipe.output().stack());
+            ItemStack output = recipe.output().stack();
+            CrystamaeSatchel.preserveUpgradeContents(input, output);
+            spawnMachineDrop(level, Vec3.atCenterOf(outputPos), output);
             emptyBasin(state);
             spawnParticles(level, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
                     ParticleTypes.WITCH, 20);

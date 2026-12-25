@@ -10478,6 +10478,43 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 20)
+    public void crystamaeBasinUpgradePreservesStoredCrystals(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var basin = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        var satchel = SlimefunItems.stack("CRY_SATCHEL_1");
+        var use = UseItemCallback.EVENT.invoker();
+        player.setItemInHand(InteractionHand.MAIN_HAND, satchel);
+        use.interact(player, level, InteractionHand.MAIN_HAND);
+        touchCrystamaeCrystal(helper, player, "CRY_CRYSTAL_UNIQUE_ELEMENTAL", 8);
+        player.closeContainer();
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        for (String element : List.of("ALCHEMICAL", "ANIMAL", "VOID")) {
+            CrystamaeMachines.setBasinAmount(level, basin, element, 35);
+        }
+        var input = crystamaeDrop(helper, Vec3.atCenterOf(basin), satchel);
+        CrystamaeMachines.consumeBasinItems(level, basin, 500);
+        var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(basin),
+                item -> "CRY_SATCHEL_2".equals(SlimefunItems.idOf(item.getItem())));
+        helper.assertTrue(input.isRemoved() && drops.size() == 1, "the basin must consume the tier-one satchel");
+        ItemStack upgraded = drops.getFirst().getItem().copy();
+        drops.getFirst().discard();
+        helper.assertTrue(loreText(upgraded).contains("Stored: 8 crystals") && upgraded.getMaxStackSize() == 1,
+                "the upgraded satchel must retain stored crystal counts and visible summary");
+        player.setItemInHand(InteractionHand.MAIN_HAND, upgraded);
+        use.interact(player, level, InteractionHand.MAIN_HAND);
+        var menu = player.containerMenu;
+        helper.assertTrue(loreText(menu.getSlot(0).getItem()).contains("Amount: 8")
+                        && "CRY_CRYSTAL_COMMON_ELEMENTAL".equals(SlimefunItems.idOf(menu.getSlot(9).getItem())),
+                "the upgraded menu must expose the preserved crystals and the higher rarity row");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
     public void crystamaeSatchelCollectsAndWithdrawsCrystals(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);

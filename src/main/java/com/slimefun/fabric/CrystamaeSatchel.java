@@ -40,14 +40,18 @@ public final class CrystamaeSatchel {
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> use(player, hand));
     }
 
-    private static int tier(Player player, ItemStack satchel) {
-        String id = SlimefunItems.idOf(satchel);
+    private static int tier(String id) {
         if (id == null || !id.startsWith("CRY_SATCHEL_") || id.length() != "CRY_SATCHEL_1".length()) {
             return 0;
         }
         int tier = id.charAt(id.length() - 1) - '0';
-        return tier >= 1 && tier <= ROWS.length && !SlimefunItems.disabledFor(player.level().getServer(), id)
-                ? tier : 0;
+        return tier >= 1 && tier <= ROWS.length ? tier : 0;
+    }
+
+    private static int tier(Player player, ItemStack satchel) {
+        String id = SlimefunItems.idOf(satchel);
+        int tier = tier(id);
+        return tier != 0 && !SlimefunItems.disabledFor(player.level().getServer(), id) ? tier : 0;
     }
 
     private static InteractionResult use(Player player, InteractionHand hand) {
@@ -67,7 +71,8 @@ public final class CrystamaeSatchel {
         if (contents(satchel) == null) {
             recoverLegacyContents(serverPlayer, satchel, tier);
             player.sendSystemMessage(Component.literal("Satchel is new, setting up"));
-            save(player.getInventory(), satchel, new CompoundTag());
+            save(satchel, new CompoundTag());
+            player.getInventory().setChanged();
         }
         player.openMenu(new SimpleMenuProvider((sync, inv, p) ->
                 new SatchelMenu(sync, inv, new SimpleContainer(54), hand, satchel, tier),
@@ -123,7 +128,8 @@ public final class CrystamaeSatchel {
                 continue;
             }
             counts.putInt(id, stored + stack.getCount());
-            save(inventory, satchel, counts);
+            save(satchel, counts);
+            inventory.setChanged();
             if (player.containerMenu instanceof SatchelMenu menu && menu.satchel == satchel) {
                 menu.refresh();
             }
@@ -139,7 +145,21 @@ public final class CrystamaeSatchel {
         return data == null ? null : data.copyTag().getCompound(DATA).orElse(null);
     }
 
-    private static void save(Inventory inventory, ItemStack satchel, CompoundTag counts) {
+    static void preserveUpgradeContents(ItemStack input, ItemStack output) {
+        int tier = tier(SlimefunItems.idOf(input));
+        String outputId = SlimefunItems.idOf(output);
+        if (tier == 0 || tier(outputId) != tier + 1) {
+            return;
+        }
+        output.set(DataComponents.CUSTOM_DATA, input.get(DataComponents.CUSTOM_DATA));
+        SlimefunItems.setId(output, outputId);
+        CompoundTag counts = contents(output);
+        if (counts != null) {
+            save(output, counts);
+        }
+    }
+
+    private static void save(ItemStack satchel, CompoundTag counts) {
         SlimefunItems.mergeData(satchel, tag -> tag.put(DATA, counts));
         satchel.set(DataComponents.MAX_STACK_SIZE, 1);
         long total = 0;
@@ -150,7 +170,6 @@ public final class CrystamaeSatchel {
                 .getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
         lore.add(Component.literal("Stored: " + total + " crystals"));
         satchel.set(DataComponents.LORE, new ItemLore(lore));
-        inventory.setChanged();
     }
 
     private static final class SatchelMenu extends ChestMenu {
@@ -215,7 +234,8 @@ public final class CrystamaeSatchel {
             withdrawn.setCount(requested);
             inventory.add(withdrawn);
             counts.putInt(id, stored - (requested - withdrawn.getCount()));
-            save(inventory, satchel, counts);
+            save(satchel, counts);
+            inventory.setChanged();
             refresh();
         }
     }
