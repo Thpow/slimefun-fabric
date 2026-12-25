@@ -1,7 +1,7 @@
 {
  "id": "claytech",
  "name": "ClayTech",
- "description": "ClayTech: magic clay, element extraction, food and drink processing, airlocks and tier-1 rocketry. Machine recipes needing more than two input kinds are display-only. The shared Galactifun Moon hosts ClayTech ore veins and suits consume oxygen there; Earth and Moon are the two rocket destinations. Food and drinks use their upstream hunger changes and effects, clamped to vanilla's food range. Airlocks drop obstructed panels as items instead of overwriting newly placed blocks. ClayTech weapons and Anti Slowness Boots apply their PvP effects. High-speed rails let minecarts travel up to 1.2 blocks per tick. The oxygen distributer and harvest/fishing/plucking/cleaning interactions are not yet ported.",
+ "description": "ClayTech: magic clay, element extraction, food and drink processing, airlocks and tier-1 rocketry. Machine recipes needing more than two input kinds are display-only. CMoon and CMars are separate from Galactifun. CMoon has ClayTech ore veins, low gravity and suit-based oxygen; charged Galactifun sealers can supply air. CMars is breathable with normal gravity. Owned launchers open the Earth, CMoon and CMars planet picker: 125 fuel to or from Earth and 25 between CMoon and CMars, landing at a signed base or safe surface. Planets are always registered, terrain uses seeded simplex and compact veins, and ClayTech's cold-planet liquid rules are not ported. The rechargeable oxygen distributer shares oxygen among equipped suit pieces. Food and drinks use their upstream hunger changes and effects, clamped to vanilla's food range. Survival harvest and fishing can replace vanilla drops, and washing dirty bottles or tea uses a water bucket. Poseidon's Blessing takes priority over ClayTech fishing drops. Airlocks drop obstructed panels as items instead of overwriting newly placed blocks. ClayTech weapons and Anti Slowness Boots apply their PvP effects. High-speed rails let minecarts travel up to 1.2 blocks per tick.",
  "items": {
   "CT_MAGIC_CLAY": {
    "base": "CLAY_BALL",
@@ -2148,6 +2148,10 @@
     {
      "text": "oxygen level to your spacesuits averagely.",
      "color": 43690
+    },
+    {
+     "text": "Oxygen: 0/120",
+     "color": 16755200
     }
    ],
    "class": "SlimefunItem"
