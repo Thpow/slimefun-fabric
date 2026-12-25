@@ -267,6 +267,12 @@ public final class Electric {
         List<MRecipe> factory = new ArrayList<>();
         List<MRecipe> pulverizer = new ArrayList<>();
         List<MRecipe> smeltery = new ArrayList<>();
+        for (SlimefunRecipes.SingleRecipe r : SlimefunRecipes.singleRecipes("SMELTERY")) {
+            if (isDust(r.in())) {
+                factory.add(new MRecipe(8, List.of(r.in()), List.of(r.out())));
+                pulverizer.add(new MRecipe(3, List.of(r.out()), List.of(r.in())));
+            }
+        }
         for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.gridRecipes("SMELTERY")) {
             List<Ingredient> ins = new ArrayList<>();
             for (Ingredient i : r.grid()) {
@@ -274,16 +280,20 @@ public final class Electric {
                     ins.add(i);
                 }
             }
-            if (ins.size() == 1 && ins.get(0).sfId() != null && ins.get(0).sfId().endsWith("_DUST")) {
-                factory.add(new MRecipe(8, ins, List.of(r.out())));
-                pulverizer.add(new MRecipe(3, List.of(r.out()), ins));
-            } else {
+            if (ins.size() != 1 || !isDust(ins.get(0))) {
                 smeltery.add(new MRecipe(12, ins, List.of(r.out())));
             }
         }
         CLASS_RECIPES.computeIfAbsent("ElectricIngotFactory", k -> new ArrayList<>()).addAll(factory);
         CLASS_RECIPES.computeIfAbsent("ElectricIngotPulverizer", k -> new ArrayList<>()).addAll(pulverizer);
-        CLASS_RECIPES.computeIfAbsent("ElectricSmeltery", k -> new ArrayList<>()).addAll(smeltery);
+        List<MRecipe> alloys = CLASS_RECIPES.computeIfAbsent("ElectricSmeltery", k -> new ArrayList<>());
+        alloys.addAll(smeltery);
+        // upstream PostSetup: most inputs first, so a subset recipe cannot shadow a larger one
+        alloys.sort(Comparator.comparingInt((MRecipe r) -> r.in().size()).reversed());
+        // upstream ClayTech FoodCauldron matches by slot position; unordered here, so
+        // lemon powder drink must not take the lemon tea ingredients
+        CLASS_RECIPES.getOrDefault("ClayFoodCauldron", new ArrayList<>()).sort(Comparator.comparingInt(
+                (MRecipe r) -> r.in().stream().mapToInt(Ingredient::count).sum()).reversed());
         // MakeshiftSmeltery also gets the dust->ingot subset (PostSetup).
         for (MRecipe r : factory) {
             SlimefunRecipes.singleRecipesMutable("MAKESHIFT_SMELTERY")
@@ -294,6 +304,10 @@ public final class Electric {
         // by class (54 core / 17 magical / 84 gear). The enabler is the 3x3-input
         // menu layout — the default 2-slot input caps at 128 items, below the
         // 192/full-stack compression counts these machines consume.
+    }
+
+    private static boolean isDust(Ingredient in) {
+        return in.sfId() != null && in.sfId().endsWith("_DUST");
     }
 
     private static List<Ingredient> ingredients(com.google.gson.JsonArray arr) {
@@ -1292,23 +1306,20 @@ public final class Electric {
         // count-aware multiset matching aggregated across slots: a recipe ingredient
         // requiring N items must not match smaller or split stacks totalling less —
         // otherwise multi-count recipes (supreme tier upgrades, claytech rocket parts)
-        // craft nearly free.
-        List<ItemStack> remaining = new ArrayList<>(have);
+        // craft nearly free. Repeated entries draw from the same stacks, as in
+        // consumeInputs and upstream Supreme GenericMachine#matchingRecipe.
+        int[] left = have.stream().mapToInt(ItemStack::getCount).toArray();
         for (Ingredient w : want) {
             int needed = w.count();
-            List<Integer> matched = new ArrayList<>();
-            for (int i = 0; i < remaining.size() && needed > 0; i++) {
-                ItemStack stack = remaining.get(i);
-                if (!stack.isEmpty() && w.matchesIgnoreCount(stack)) {
-                    needed -= stack.getCount();
-                    matched.add(i);
+            for (int i = 0; i < left.length && needed > 0; i++) {
+                if (left[i] > 0 && w.matchesIgnoreCount(have.get(i))) {
+                    int take = Math.min(needed, left[i]);
+                    left[i] -= take;
+                    needed -= take;
                 }
             }
             if (needed > 0) {
                 return false;
-            }
-            for (int i = matched.size() - 1; i >= 0; i--) {
-                remaining.remove((int) matched.get(i));
             }
         }
         return true;

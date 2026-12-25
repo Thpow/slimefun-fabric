@@ -176,28 +176,24 @@ public final class SlimefunRecipes {
 
     /**
      * Smeltery-style matching: every non-null recipe input must exist
-     * somewhere in the dispenser (position and counts are ignored).
+     * somewhere in the dispenser in its required amount (position is ignored).
+     * The recipe with the most inputs wins (upstream getRecipeInputList), so a
+     * subset such as dust -&gt; ingot cannot shadow an alloy.
      */
     public static GridRecipe matchUnordered(String type, DispenserBlockEntity dispenser) {
+        GridRecipe best = null;
+        int bestInputs = 0;
         outer:
         for (GridRecipe recipe : gridRecipes(type)) {
-            boolean anyInput = false;
-            for (Ingredient in : recipe.grid()) {
-                if (in != null) {
-                    anyInput = true;
-                    break;
-                }
-            }
-            if (!anyInput) {
-                continue;
-            }
+            int inputs = 0;
             for (Ingredient in : recipe.grid()) {
                 if (in == null) {
                     continue;
                 }
+                inputs++;
                 boolean found = false;
                 for (int i = 0; i < dispenser.getContainerSize(); i++) {
-                    if (in.matchesIgnoreCount(dispenser.getItem(i))) {
+                    if (in.matches(dispenser.getItem(i))) {
                         found = true;
                         break;
                     }
@@ -206,9 +202,12 @@ public final class SlimefunRecipes {
                     continue outer;
                 }
             }
-            return recipe;
+            if (inputs > bestInputs) {
+                best = recipe;
+                bestInputs = inputs;
+            }
         }
-        return null;
+        return best;
     }
 
     public record SingleMatch(SingleRecipe recipe, int slot) {}

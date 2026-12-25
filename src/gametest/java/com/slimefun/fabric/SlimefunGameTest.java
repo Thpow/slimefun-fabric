@@ -1020,6 +1020,182 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Alloys win over the dust -> ingot recipes their inputs also satisfy,
+     *  wherever the inputs sit in the dispenser. */
+    @GameTest(maxTicks = 40)
+    public void smelteryPrefersAlloyOverSubsetRecipe(GameTestHelper helper) {
+        String[][] cases = {
+            {"BRONZE_INGOT", "COPPER_DUST", "TIN_DUST", "COPPER_INGOT"},
+            {"BRONZE_INGOT", "COPPER_INGOT", "TIN_DUST", "COPPER_DUST"},
+            {"BRASS_INGOT", "COPPER_DUST", "ZINC_DUST", "COPPER_INGOT"},
+            {"SOLDER_INGOT", "LEAD_DUST", "TIN_DUST", "LEAD_INGOT"},
+            {"DAMASCUS_STEEL_INGOT", "IRON_DUST", "CARBON", "IRON_INGOT", "STEEL_INGOT"},
+        };
+        for (String[] c : cases) {
+            DispenserBlockEntity dispenser = craftInSmeltery(helper, "Smeltery", researcher(helper),
+                    java.util.Arrays.copyOfRange(c, 1, c.length));
+            helper.assertTrue(dispenserHolds(dispenser, c[0]) == 1, "expected one " + c[0]);
+            helper.assertTrue(dispenserItems(dispenser) == 1, c[0] + " should consume every input");
+        }
+        helper.succeed();
+    }
+
+    /** An unresearched alloy is refused instead of falling back to a subset recipe. */
+    @GameTest(maxTicks = 40)
+    public void smelteryRefusesUnresearchedAlloy(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage.get(helper.getLevel().getServer())
+                .unlock(player.getUUID(), Researches.ofItem("COPPER_INGOT").key());
+        helper.assertTrue(!Researches.isUnlocked(player, "BRONZE_INGOT"), "bronze must be locked");
+        DispenserBlockEntity dispenser = craftInSmeltery(helper, "Smeltery", player,
+                "COPPER_DUST", "TIN_DUST", "COPPER_INGOT");
+        helper.assertTrue(dispenserItems(dispenser) == 3 && dispenserHolds(dispenser, "COPPER_DUST") == 1,
+                "nothing may be consumed for an unresearched alloy");
+        helper.succeed();
+    }
+
+    /** The Makeshift Smeltery only smelts dust, it cannot make alloys. */
+    @GameTest(maxTicks = 40)
+    public void makeshiftSmelteryCannotAlloy(GameTestHelper helper) {
+        DispenserBlockEntity dispenser = craftInSmeltery(helper, "MakeshiftSmeltery", researcher(helper),
+                "IRON_DUST", "CARBON", "IRON_INGOT");
+        helper.assertTrue(dispenserHolds(dispenser, "STEEL_INGOT") == 0, "no alloys in a Makeshift Smeltery");
+        helper.assertTrue(dispenserHolds(dispenser, "CARBON") == 1, "carbon must be left alone");
+        dispenser = craftInSmeltery(helper, "MakeshiftSmeltery", researcher(helper), "COPPER_DUST");
+        helper.assertTrue(dispenserHolds(dispenser, "COPPER_INGOT") == 1, "dust still smelts");
+        helper.succeed();
+    }
+
+    /** A recipe needing four resin must not craft from one. */
+    @GameTest(maxTicks = 40)
+    public void smelteryRequiresFullIngredientCount(GameTestHelper helper) {
+        DispenserBlockEntity dispenser = craftInSmeltery(helper, "Smeltery", researcher(helper), "STICKY_RESIN");
+        helper.assertTrue(dispenserHolds(dispenser, "STICKY_RESIN") == 1 && dispenserItems(dispenser) == 1,
+                "one resin must not make amber");
+        helper.succeed();
+    }
+
+    /** Upstream Electric Smeltery only alloys: a lone dust waits for the rest,
+     *  and larger recipes win over the ones contained in them. */
+    @GameTest(maxTicks = 40)
+    public void electricSmelteryMakesAlloysOnly(GameTestHelper helper) {
+        assertElectricPicks(helper, "ELECTRIC_SMELTERY", null, SlimefunItems.stack("COPPER_DUST"));
+        assertElectricPicks(helper, "ELECTRIC_SMELTERY", null, SlimefunItems.stack("IRON_DUST"));
+        assertElectricPicks(helper, "ELECTRIC_SMELTERY", "BRONZE_INGOT", SlimefunItems.stack("COPPER_DUST"),
+                SlimefunItems.stack("TIN_DUST"), SlimefunItems.stack("COPPER_INGOT"));
+        assertElectricPicks(helper, "ELECTRIC_SMELTERY", "DAMASCUS_STEEL_INGOT", SlimefunItems.stack("IRON_DUST"),
+                SlimefunItems.stack("CARBON"), new ItemStack(Items.IRON_INGOT), SlimefunItems.stack("STEEL_INGOT"));
+        assertElectricPicks(helper, "ELECTRIC_INGOT_FACTORY", "minecraft:iron_ingot",
+                SlimefunItems.stack("IRON_DUST"));
+        helper.succeed();
+    }
+
+    /** Repeated recipe entries are satisfied by one stack that is large enough. */
+    @GameTest(maxTicks = 40)
+    public void electricRepeatedIngredientsShareAStack(GameTestHelper helper) {
+        ItemStack nuggets = SlimefunItems.stack("SUPREME_SUPREME_NUGGET");
+        nuggets.setCount(9);
+        assertElectricPicks(helper, "SUPREME_ELECTRIC_MAGICAL_I", "SUPREME_SUPREME", nuggets);
+        helper.succeed();
+    }
+
+    /** Upstream ElectricGearFabricator has no basic gear, whose helmet would take a chestplate's plates. */
+    @GameTest(maxTicks = 40)
+    public void electricGearFabricatorHasNoBasicGear(GameTestHelper helper) {
+        ItemStack plates = SlimefunItems.stack("SUPREME_TITANIUM_PLATE");
+        plates.setCount(8);
+        assertElectricPicks(helper, "SUPREME_ELECTRIC_GEAR_I", null, plates);
+        helper.succeed();
+    }
+
+    /** ClayTech lemon tea must not be taken by the lemon powder drink inside it. */
+    @GameTest(maxTicks = 40)
+    public void clayFoodCauldronBrewsLemonTea(GameTestHelper helper) {
+        ItemStack lemon = SlimefunItems.stack("CT_LEMON_POWDER");
+        lemon.setCount(2);
+        ItemStack tea = SlimefunItems.stack("CT_TEA_POWDER");
+        tea.setCount(2);
+        assertElectricPicks(helper, "CT_CLAY_FOOD_CAULDRON", "CT_LEMON_TEA_DRINK",
+                lemon.copy(), tea, SlimefunItems.stack("CT_DRINK_BOTTLE"));
+        assertElectricPicks(helper, "CT_CLAY_FOOD_CAULDRON", "CT_LEMON_POWDER_DRINK",
+                lemon, SlimefunItems.stack("CT_DRINK_BOTTLE"));
+        helper.succeed();
+    }
+
+    /** Loads a powered machine, ticks it once and checks which recipe it started. */
+    private static void assertElectricPicks(GameTestHelper helper, String id, String expected, ItemStack... inputs) {
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 1, 1, id);
+        storage.machineState(key).remove("in");
+        storage.machineState(key).putInt("active", -1);
+        var in = new net.minecraft.nbt.ListTag();
+        for (ItemStack stack : inputs) {
+            in.add(com.slimefun.fabric.electric.Electric.encodeStack(stack));
+        }
+        storage.machineState(key).put("in", in);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key, id,
+                com.slimefun.fabric.electric.Electric.machine(id));
+        int active = storage.machineState(key).getIntOr("active", -1);
+        String made = null;
+        if (active >= 0) {
+            Ingredient out = com.slimefun.fabric.electric.Electric.recipesFor(id).get(active).out().get(0);
+            made = out.sfId() != null ? out.sfId() : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(out.stack().getItem()).toString();
+        }
+        storage.machineState(key).putInt("active", -1);
+        storage.machineState(key).remove("in");
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+        helper.assertTrue(java.util.Objects.equals(made, expected), id + ": expected " + expected + ", got " + made);
+    }
+
+    private static Player researcher(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        return player;
+    }
+
+    private static ItemStack ingredientStack(String id) {
+        return id.equals("IRON_INGOT") ? new ItemStack(Items.IRON_INGOT) : SlimefunItems.stack(id);
+    }
+
+    private static DispenserBlockEntity craftInSmeltery(
+            GameTestHelper helper, String name, Player player, String... inputs) {
+        boolean makeshift = name.equals("MakeshiftSmeltery");
+        BlockPos dispPos = new BlockPos(1, 1, 1);
+        helper.setBlock(dispPos.below(), Blocks.FIRE);
+        helper.setBlock(dispPos, Blocks.DISPENSER);
+        helper.setBlock(dispPos.north(), makeshift ? Blocks.BRICKS : Blocks.NETHER_BRICKS);
+        helper.setBlock(dispPos.south(), makeshift ? Blocks.BRICKS : Blocks.NETHER_BRICKS);
+        helper.setBlock(dispPos.above(), makeshift ? Blocks.OAK_FENCE : Blocks.NETHER_BRICK_FENCE);
+
+        DispenserBlockEntity dispenser = helper.getBlockEntity(dispPos, DispenserBlockEntity.class);
+        dispenser.clearContent();
+        for (int i = 0; i < inputs.length; i++) {
+            dispenser.setItem(i, ingredientStack(inputs[i]));
+        }
+        Machines.interact(Machines.get(name), player, helper.getLevel(), helper.absolutePos(dispPos.above()));
+        return dispenser;
+    }
+
+    private static int dispenserHolds(DispenserBlockEntity dispenser, String id) {
+        int count = 0;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if (id.equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                count += dispenser.getItem(i).getCount();
+            }
+        }
+        return count;
+    }
+
+    private static int dispenserItems(DispenserBlockEntity dispenser) {
+        int count = 0;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            count += dispenser.getItem(i).getCount();
+        }
+        return count;
+    }
+
     /** Empty-grid click must never craft: mangled all-null recipe grids are
      * rejected by the matcher, so an empty Enhanced Crafting Table produces nothing. */
     @GameTest(maxTicks = 40)
