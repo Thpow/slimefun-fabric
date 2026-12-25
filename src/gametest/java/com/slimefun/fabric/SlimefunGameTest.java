@@ -7948,6 +7948,19 @@ public final class SlimefunGameTest {
                 "a missed harvest roll must leave vanilla drops intact");
         level.getEntitiesOfClass(ItemEntity.class, area).forEach(ItemEntity::discard);
 
+        var rules = level.getGameRules();
+        var blockDrops = net.minecraft.world.level.gamerules.GameRules.BLOCK_DROPS;
+        boolean oldBlockDrops = rules.get(blockDrops);
+        rules.set(blockDrops, false, level.getServer());
+        try {
+            level.setBlockAndUpdate(pos, Blocks.WHEAT.defaultBlockState());
+            random.setSeed(claytechDropSeed(true, 6));
+            helper.assertTrue(player.gameMode.destroyBlock(pos) && level.getEntitiesOfClass(ItemEntity.class, area).isEmpty(),
+                    "disabling block drops must prevent ClayTech harvest drops even on a successful seed");
+        } finally {
+            rules.set(blockDrops, oldBlockDrops, level.getServer());
+        }
+
         var silk = new ItemStack(Items.DIAMOND_HOE);
         silk.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
                 .getOrThrow(Enchantments.SILK_TOUCH), 1);

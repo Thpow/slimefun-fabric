@@ -25,6 +25,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public final class ClayTechFood {
     private record Drop(String id, int chance) {}
@@ -129,7 +130,8 @@ public final class ClayTechFood {
 
     public static boolean harvest(ServerPlayer player, BlockState state, ItemStack tool) {
         var drops = HARVEST.get(state.getBlock());
-        if (drops == null || player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL || tool.is(Items.SHEARS)) {
+        if (drops == null || player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL || tool.is(Items.SHEARS)
+                || !player.level().getGameRules().get(GameRules.BLOCK_DROPS)) {
             return false;
         }
         var silkTouch = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
