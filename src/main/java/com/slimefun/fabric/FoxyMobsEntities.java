@@ -280,7 +280,9 @@ public final class FoxyMobsEntities implements ModInitializer {
         Float before = PRE_HIT_HEALTH.remove(entity);
         float fraction = bypassFraction(source.getEntity());
         // Fabric reports damageTaken before armor; compare against actual health lost.
-        if (fraction > 0 && before != null) bypassArmor(entity, source, (baseDamage - (before - entity.getHealth())) * fraction);
+        if (!blocked && damageTaken > 0 && fraction > 0 && before != null) {
+            bypassArmor(entity, source, (baseDamage - (before - entity.getHealth())) * fraction);
+        }
         updateBarProgress(entity);
         if (tagged(entity, "SKELETON_HORSE")) {
             for (var passenger : entity.getPassengers()) {
