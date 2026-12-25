@@ -44,7 +44,7 @@ public final class SlimefunBlocks {
     /** SF4 NotPlaceable item classes — never registered as slimefun blocks. */
     public static final java.util.Set<String> NOT_PLACEABLE = java.util.Set.of(
             "UnplaceableBlock", "SlimefunBackpack", "EnderBackpack", "BrokenSpawner",
-            "BirthdayCake", "GPSMarkerTool", "MagicalZombiePills", "SoulboundItem",
+            "GPSMarkerTool", "MagicalZombiePills", "SoulboundItem",
             "BasicCircuitBoard", "RadioactiveItem", "ChristmasPresent", "ExplosiveTool",
             "LumberAxe", "PortableCrafter", "PortableDustbin", "TapeMeasure",
             "SeismicAxe", "Talisman", "MobDataCard");
@@ -181,6 +181,9 @@ public final class SlimefunBlocks {
     public static void onExactPlacement(Level level, BlockPos pos, String sfId,
             java.util.UUID owner, String displayName, float placerYaw, String spawnerEntity,
             net.minecraft.nbt.CompoundTag storageContents) {
+        if ("BIRTHDAY_CAKE".equals(sfId)) {
+            return;
+        }
         {
             {
                 {

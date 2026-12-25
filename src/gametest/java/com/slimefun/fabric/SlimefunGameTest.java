@@ -18202,6 +18202,31 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void birthdayCakePlacesAsVanillaCake(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        var floor = helper.absolutePos(new BlockPos(1, 1, 1));
+        var pos = floor.above();
+        level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        var cake = SlimefunItems.stack("BIRTHDAY_CAKE");
+        var hand = InteractionHand.MAIN_HAND;
+        player.setItemInHand(hand, cake);
+        var place = new BlockHitResult(Vec3.atBottomCenterOf(pos), Direction.UP, floor, false);
+        helper.assertTrue(player.gameMode.useItemOn(player, level, cake, hand, place).consumesAction()
+                        && cake.isEmpty() && level.getBlockState(pos).is(Blocks.CAKE)
+                        && SlimefunBlocks.idAt(level, pos) == null,
+                "the tagged cake item must be consumed to place an untracked vanilla cake");
+        player.getFoodData().setFoodLevel(10);
+        var bite = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        helper.assertTrue(player.gameMode.useItemOn(player, level, ItemStack.EMPTY, hand, bite).consumesAction()
+                        && player.getFoodData().getFoodLevel() == 12
+                        && level.getBlockState(pos).getValue(net.minecraft.world.level.block.CakeBlock.BITES) == 1,
+                "the placed cake must feed the player and record a vanilla bite");
+        helper.succeed();
+    }
+
+    @GameTest
     public void canonicalIdsResolveLegacyStacks(GameTestHelper helper) {
         ItemStack legacy = SlimefunItems.stack("DYNATECH_OCEAN_GROWTH_CHAMBER_MARK_2");
         SlimefunItems.setId(legacy, "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN");
