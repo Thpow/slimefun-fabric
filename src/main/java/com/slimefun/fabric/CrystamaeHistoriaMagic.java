@@ -1,7 +1,11 @@
 package com.slimefun.fabric;
 
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -29,6 +33,9 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
     }
 
     static final java.util.Map<String, SpellDef> SPELLS = new java.util.LinkedHashMap<>();
+    private static final Map<ServerPlayer, Integer> LAST_LEFT_CLICK = new WeakHashMap<>();
+    private static final SpellDef LEGACY_TUNNEL_BORE = new SpellDef("TUNNEL_BORE", 50, true, 1, true, 30, true,
+            java.util.List.of("ELEMENTAL", "ALCHEMICAL", "ANIMAL"));
     static {
         // upstream tier1 recipes: RecipeSpell(tier, element1, element2, element3)
         SPELLS.put("HEAL", new SpellDef("HEAL", 10, true, 0, false, 10, true,
@@ -62,7 +69,7 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
         SPELLS.put("SHROUD", new SpellDef("SHROUD", 40, true, 10, true, 5, true,
                 java.util.List.of("ALCHEMICAL", "HUMAN", "VOID")));
         SPELLS.put("PHILOSOPHERS_STONE", new SpellDef("PHILOSOPHERS_STONE", 10, true, 50, true, 5, true,
-                java.util.List.of("ELEMENTAL", "ALCHEMICAL", "PHILOSOPHICAL")));
+                java.util.List.of("ALCHEMICAL", "HUMAN", "PHILOSOPHICAL")));
         SPELLS.put("LOVE_POTION", new SpellDef("LOVE_POTION", 60, true, 5, true, 25, true,
                 java.util.List.of("ALCHEMICAL", "ANIMAL", "CELESTIAL")));
         SPELLS.put("WITHER_WEATHER", new SpellDef("WITHER_WEATHER", 5, true, 0, false, 20, true,
@@ -80,7 +87,7 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
         SPELLS.put("ETHEREAL_FLOW", new SpellDef("ETHEREAL_FLOW", 720, true, 0, false, 10, false,
                 java.util.List.of("HISTORICAL", "VOID", "PHILOSOPHICAL")));
         SPELLS.put("TEMPEST", new SpellDef("TEMPEST", 200, true, 20, false, 10, true,
-                java.util.List.of("ELEMENTAL", "MECHANICAL", "VOID")));
+                java.util.List.of("ELEMENTAL", "MECHANICAL", "CELESTIAL")));
         SPELLS.put("GYROSCOPIC", new SpellDef("GYROSCOPIC", 40, true, 15, false, 25, true,
                 java.util.List.of("MECHANICAL", "ANIMAL", "CELESTIAL")));
         SPELLS.put("PUSH", new SpellDef("PUSH", 100, true, 30, false, 5, true,
@@ -95,9 +102,9 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
         // upstream EarthNova: (20,true,10,false,10,false) elements ELEMENTAL/MECHANICAL/PHILOSOPHICAL
         SPELLS.put("EARTH_NOVA", new SpellDef("EARTH_NOVA", 20, true, 10, false, 10, false,
                 java.util.List.of("ELEMENTAL", "MECHANICAL", "PHILOSOPHICAL")));
-        // upstream PoisonNova: (20,true,20,true,10,true) elements ALCHEMICAL/ANIMAL/VOID
+        // upstream PoisonNova: (20,true,20,true,10,true) elements ALCHEMICAL/ANIMAL/HUMAN
         SPELLS.put("POISON_NOVA", new SpellDef("POISON_NOVA", 20, true, 20, true, 10, true,
-                java.util.List.of("ALCHEMICAL", "ANIMAL", "VOID")));
+                java.util.List.of("ALCHEMICAL", "ANIMAL", "HUMAN")));
         // upstream AncientDefence: (60,true,5,false,20,true) elements ELEMENTAL/HISTORICAL/HUMAN
         SPELLS.put("ANCIENT_DEFENCE", new SpellDef("ANCIENT_DEFENCE", 60, true, 5, false, 20, true,
                 java.util.List.of("ELEMENTAL", "HISTORICAL", "HUMAN")));
@@ -137,8 +144,6 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                 java.util.List.of("ALCHEMICAL", "HISTORICAL", "HUMAN")));
         SPELLS.put("LAVA_LAKE", new SpellDef("LAVA_LAKE", 60, true, 4, true, 25, true,
                 java.util.List.of("ELEMENTAL", "ALCHEMICAL", "HISTORICAL")));
-        SPELLS.put("TUNNEL_BORE", new SpellDef("TUNNEL_BORE", 50, true, 1, true, 30, true,
-                java.util.List.of("ELEMENTAL", "ALCHEMICAL", "ANIMAL")));
         SPELLS.put("EASTER_EGG", new SpellDef("EASTER_EGG", 600, false, 5, false, 1, true,
                 java.util.List.of("ANIMAL", "CELESTIAL", "PHILOSOPHICAL")));
         SPELLS.put("TRACER", new SpellDef("TRACER", 10, false, 40, true, 10, true,
@@ -483,6 +488,7 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
     static final java.util.List<String> SLOT_LABELS = java.util.List.of(
             "Right Click", "Shift Right Click", "Left Click", "Shift Left Click");
     @Override public void onInitialize() {
+        CrystamaeSatchel.register();
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(CrystamaeHistoriaMagic::tickTickers);
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!(player instanceof ServerPlayer sp) || hand != InteractionHand.MAIN_HAND || !Addons.isEnabled("crystamaehistoria")) return InteractionResult.PASS;
@@ -494,15 +500,33 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
             return tryCastSlot(sp, player.isShiftKeyDown() ? "Shift Right Click" : "Right Click",
                     player.isShiftKeyDown() ? "cry_sright_ready" : "cry_right_ready");
         });
-        // Left-click slots fire on entity attacks (upstream also supports air-clicks via
-        // the client swing packet — not detectable server-side, documented deviation).
-        net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-            if (!(player instanceof ServerPlayer sp) || hand != InteractionHand.MAIN_HAND
-                    || !Addons.isEnabled("crystamaehistoria")) return InteractionResult.PASS;
-            tryCastSlot(sp, player.isShiftKeyDown() ? "Shift Left Click" : "Left Click",
-                    player.isShiftKeyDown() ? "cry_sleft_ready" : "cry_left_ready");
-            return InteractionResult.PASS; // never consume the attack itself
+        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (player instanceof ServerPlayer sp && hand == InteractionHand.MAIN_HAND) castLeftClick(sp);
+            return InteractionResult.PASS;
         });
+        AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
+            if (player instanceof ServerPlayer sp && hand == InteractionHand.MAIN_HAND) castLeftClick(sp);
+            return InteractionResult.PASS;
+        });
+    }
+
+    public static void castLeftClick(ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator() || !Addons.isEnabled("crystamaehistoria")
+                || staveTier(player.getMainHandItem()) == 0) return;
+        // Vanilla also sends a punch packet after the block or entity attack.
+        int tick = player.level().getServer().getTickCount();
+        Integer lastTick = LAST_LEFT_CLICK.put(player, tick);
+        if (lastTick != null && lastTick == tick) return;
+        tryCastSlot(player, player.isShiftKeyDown() ? "Shift Left Click" : "Left Click",
+                player.isShiftKeyDown() ? "cry_sleft_ready" : "cry_left_ready");
+    }
+
+    private static int staveTier(ItemStack stave) {
+        if (stave.getCount() != 1) return 0;
+        String id = SlimefunItems.idOf(stave);
+        return switch (id == null ? "" : id) {
+            case "CRY_STAVE_1" -> 1; case "CRY_STAVE_2" -> 2; case "CRY_STAVE_3" -> 3; default -> 0;
+        };
     }
 
     /** Upstream InstancePlate.tryCastSpell: crysta check, then cooldown check, then cast.
@@ -510,10 +534,8 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
     private static InteractionResult tryCastSlot(ServerPlayer sp, String slotLabel, String cooldownKey) {
         ItemStack stave = sp.getMainHandItem();
         String id = SlimefunItems.idOf(stave);
-        int tier = switch (id == null ? "" : id) {
-            case "CRY_STAVE_1" -> 1; case "CRY_STAVE_2" -> 2; case "CRY_STAVE_3" -> 3; default -> 0;
-        };
-        if (tier == 0 || stave.getCount() != 1) return InteractionResult.PASS;
+        int tier = staveTier(stave);
+        if (tier == 0 || SlimefunItems.disabledFor(sp.level().getServer(), id)) return InteractionResult.PASS;
         String prefix = slotLabel + " / ";
         var lines = new ArrayList<>(stave.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
         for (int i = 0; i < lines.size(); i++) {
@@ -522,7 +544,8 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
             String rest = line.substring(prefix.length());
             int sep = rest.indexOf(" / Crysta: ");
             if (sep < 0) continue;
-            SpellDef spell = SPELLS.get(rest.substring(0, sep).toUpperCase(java.util.Locale.ROOT).replace(" ", "_"));
+            String spellId = rest.substring(0, sep).toUpperCase(java.util.Locale.ROOT).replace(" ", "_");
+            SpellDef spell = LEGACY_TUNNEL_BORE.id().equals(spellId) ? LEGACY_TUNNEL_BORE : SPELLS.get(spellId);
             if (spell == null) continue;
             int charge;
             try { charge = Integer.parseInt(rest.substring(sep + " / Crysta: ".length())); }
@@ -534,6 +557,7 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
             lines.set(i, Component.literal(prefix + spell.id() + " / Crysta: " + (charge - (int) spell.cost(tier))));
             stave.set(DataComponents.LORE, new ItemLore(lines));
             stave.set(DataComponents.CUSTOM_DATA, data.update(tag -> tag.putLong(cooldownKey, now + spell.cooldownMillis(tier))));
+            CrystamaeMachines.addSpellUsage(sp.level(), sp.getUUID(), spellId);
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
@@ -1610,13 +1634,20 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
     }
 
     static ItemStack chargePlate(ItemStack plate, java.util.Set<String> elements, int amount) {
-        boolean recharge = "CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(plate));
-        SpellDef spell = SPELLS.values().stream()
+        return chargePlate(plate, spellForElements(elements), amount);
+    }
+
+    static SpellDef spellForElements(java.util.Set<String> elements) {
+        return SPELLS.values().stream()
                 .filter(def -> elements.size() == def.recipeElements().size()
                         && elements.containsAll(def.recipeElements()))
                 .findFirst().orElse(null);
+    }
+
+    static ItemStack chargePlate(ItemStack plate, SpellDef spell, int amount) {
         if (spell == null) return ItemStack.EMPTY;
 
+        boolean recharge = "CRY_CHARGED_PLATE_1".equals(SlimefunItems.idOf(plate));
         ItemStack result = recharge ? plate.copyWithCount(1) : SlimefunItems.stack("CRY_CHARGED_PLATE_1");
         var lore = new ArrayList<>(result.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
         String prefix = "Spell: " + spell.id() + " / Crysta: ";

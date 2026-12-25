@@ -10439,6 +10439,177 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 20)
+    public void crystamaeSatchelCollectsAndWithdrawsCrystals(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var inventory = player.getInventory();
+        var use = UseItemCallback.EVENT.invoker();
+        String unique = "CRY_CRYSTAL_UNIQUE_ELEMENTAL";
+        String common = "CRY_CRYSTAL_COMMON_ELEMENTAL";
+        ItemStack stacked = SlimefunItems.stack("CRY_SATCHEL_1", 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stacked);
+        use.interact(player, level, InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.containerMenu == player.inventoryMenu, "stacked satchels must not open");
+
+        ItemStack satchel = SlimefunItems.stack("CRY_SATCHEL_1");
+        player.setItemInHand(InteractionHand.MAIN_HAND, satchel);
+        touchCrystamaeCrystal(helper, player, unique, 1);
+        helper.assertTrue(inventory.contains(stack -> unique.equals(SlimefunItems.idOf(stack))),
+                "an unopened satchel must not intercept pickup");
+        inventory.clearContent();
+        player.setItemInHand(InteractionHand.MAIN_HAND, satchel);
+        use.interact(player, level, InteractionHand.MAIN_HAND);
+        var menu = player.containerMenu;
+        helper.assertTrue(menu != player.inventoryMenu && menu.slots.size() == 90,
+                "a satchel should open a six-row chest menu");
+        helper.assertTrue(unique.equals(SlimefunItems.idOf(menu.getSlot(0).getItem()))
+                        && loreText(menu.getSlot(0).getItem()).contains("Amount: 0")
+                        && menu.getSlot(9).getItem().is(Items.STAINED_GLASS_PANE.black()),
+                "the first row must show empty Unique slots; tier one must lock the Common row");
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(!inventory.contains(stack -> unique.equals(SlimefunItems.idOf(stack))),
+                "clicking an empty display slot must not create a crystal");
+        touchCrystamaeCrystal(helper, player, common, 1);
+        helper.assertTrue(inventory.contains(stack -> common.equals(SlimefunItems.idOf(stack))),
+                "tier-one satchels must leave Common crystals to normal pickup");
+        touchCrystamaeCrystal(helper, player, unique, 64);
+        touchCrystamaeCrystal(helper, player, unique, 3);
+        helper.assertTrue(!inventory.contains(stack -> unique.equals(SlimefunItems.idOf(stack)))
+                        && loreText(satchel).contains("Stored: 67 crystals")
+                        && loreText(menu.getSlot(0).getItem()).contains("Amount: 67"),
+                "ground pickups must go to the satchel and refresh the open menu");
+        player.closeContainer();
+        ItemStack savedSatchel = satchel.copy();
+        player.setItemInHand(InteractionHand.MAIN_HAND, savedSatchel);
+        use.interact(player, level, InteractionHand.MAIN_HAND);
+        menu = player.containerMenu;
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(inventory.contains(stack -> unique.equals(SlimefunItems.idOf(stack)) && stack.getCount() == 1)
+                        && loreText(savedSatchel).contains("Stored: 66 crystals"),
+                "a normal click must withdraw one crystal from the saved satchel");
+        menu.clicked(0, 0, ContainerInput.QUICK_MOVE, player);
+        helper.assertTrue(loreText(savedSatchel).contains("Stored: 2 crystals"),
+                "shift-click must withdraw at most one stack");
+        for (int i = 0; i < 36; i++) {
+            if (i != inventory.getSelectedSlot()) inventory.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        }
+        menu.clicked(0, 0, ContainerInput.QUICK_MOVE, player);
+        helper.assertTrue(loreText(savedSatchel).contains("Stored: 2 crystals")
+                        && loreText(menu.getSlot(0).getItem()).contains("Amount: 2"),
+                "full inventories must not lose stored crystals");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    private static void touchCrystamaeCrystal(GameTestHelper helper, ServerPlayer player, String id, int count) {
+        var drop = crystamaeDrop(helper, player.position(), SlimefunItems.stack(id, count));
+        drop.setNoPickUpDelay();
+        drop.playerTouch(player);
+        helper.assertTrue(drop.isRemoved(), "pickup must consume the dropped item");
+    }
+
+    @GameTest(maxTicks = 20)
+    public void crystamaeSpellCollectionUnlocksRankGatedRecipe(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        var owner = java.util.UUID.randomUUID();
+        var level = helper.getLevel();
+        var basin = helper.absolutePos(new BlockPos(1, 1, 1));
+        String machine = "CRY_LIQUEFACTION_BASIN_1";
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, basin.getX(), basin.getY(), basin.getZ(), machine);
+        storage.putBlockOwner(dim, basin.getX(), basin.getY(), basin.getZ(), owner.toString());
+        for (String element : List.of("ELEMENTAL", "ALCHEMICAL", "VOID")) {
+            CrystamaeMachines.setBasinAmount(level, basin, element, 100);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.PAPER));
+        helper.assertTrue(CrystamaeMachines.spellRank(level, owner) == CrystamaeMachines.SpellRank.APPRENTICE
+                        && CrystamaeMachines.interactBasin(player, level, basin, machine) == InteractionResult.PASS,
+                "an empty collection must not satisfy the trophy recipe");
+        for (String element : List.of("ELEMENTAL", "ALCHEMICAL", "VOID")) {
+            CrystamaeMachines.setBasinAmount(level, basin, element, 0);
+        }
+        var spells = List.copyOf(CrystamaeHistoriaMagic.SPELLS.values());
+        for (var spell : spells) {
+            for (String element : spell.recipeElements()) {
+                CrystamaeMachines.setBasinAmount(level, basin, element, 10);
+            }
+            ItemStack blank = SlimefunItems.stack("CRY_SPELL_PLATE_1");
+            if (spell == spells.getFirst()) {
+                ItemEntity dropped = crystamaeDrop(helper, Vec3.atCenterOf(basin), blank);
+                CrystamaeMachines.consumeBasinItems(level, basin, 500);
+                helper.assertTrue(dropped.isRemoved() && CrystamaeMachines.spellsUnlocked(level, owner) == 1,
+                        "a dropped blank plate must credit the basin owner");
+                continue;
+            }
+            player.setItemInHand(InteractionHand.MAIN_HAND, blank);
+            CrystamaeMachines.interactBasin(player, level, basin, machine);
+            ItemStack charged = player.getMainHandItem();
+            helper.assertTrue(loreText(charged).contains("Spell: " + spell.id() + " / Crysta: 30"),
+                    "spell must be attainable through its own basin recipe: " + spell.id());
+        }
+        helper.assertTrue(CrystamaeMachines.spellsUnlocked(level, player.getUUID()) == 0
+                        && CrystamaeMachines.spellsUnlocked(level, owner) == spells.size()
+                        && CrystamaeMachines.spellRank(level, owner) == CrystamaeMachines.SpellRank.GRANDMASTER_MAGI,
+                "discoveries must belong to the basin owner and every spell must count toward max rank");
+        for (String element : List.of("ELEMENTAL", "ALCHEMICAL", "VOID")) {
+            CrystamaeMachines.setBasinAmount(level, basin, element, 100);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.PAPER));
+        helper.assertTrue(CrystamaeMachines.interactBasin(player, level, basin, machine).consumesAction()
+                        && player.getMainHandItem().isEmpty()
+                        && !level.getEntitiesOfClass(ItemEntity.class, new AABB(basin.above()),
+                                item -> "CRY_SPELL_TROPHY".equals(SlimefunItems.idOf(item.getItem()))).isEmpty(),
+                "Grandmaster Magi must satisfy the Spell Trophy recipe");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void crystamaeStaveCastsOnBlockAndAirPunch(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var block = helper.absolutePos(new BlockPos(2, 2, 2));
+        player.snapTo(Vec3.atBottomCenterOf(block.north(2)), 0, 0);
+        level.setBlockAndUpdate(block, Blocks.STONE.defaultBlockState());
+        player.setHealth(10);
+        ItemStack stave = SlimefunItems.stack("CRY_STAVE_1");
+        stave.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+                Component.literal("Left Click / HEAL / Crysta: 20"),
+                Component.literal("Shift Left Click / HEAL / Crysta: 10"))));
+        player.setItemInHand(InteractionHand.MAIN_HAND, stave);
+        player.connection.handlePlayerAction(new ServerboundPlayerActionPacket(
+                ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, block, Direction.NORTH));
+        helper.assertTrue(player.getHealth() == 12 && loreText(stave).contains("Left Click / HEAL / Crysta: 10"),
+                "starting a block attack must cast the ordinary left-click slot before the punch packet");
+        player.setShiftKeyDown(true);
+        player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+        helper.assertTrue(player.getHealth() == 12 && CrystamaeMachines.spellUsages(level, player.getUUID(), "HEAL") == 1,
+                "the companion punch packet must not cast again even in a different slot");
+        helper.runAfterDelay(1, () -> {
+            player.absSnapRotationTo(0, -90);
+            player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+            helper.assertTrue(player.getHealth() == 14
+                            && loreText(stave).contains("Shift Left Click / HEAL / Crysta: 0")
+                            && CrystamaeMachines.spellUsages(level, player.getUUID(), "HEAL") == 2
+                            && CrystamaeMachines.spellsUnlocked(level, player.getUUID()) == 0,
+                    "a later sneak air punch must cast the shift slot and track usage without unlocking the spell");
+            helper.runAfterDelay(1, () -> {
+                player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+                helper.assertTrue(player.getHealth() == 14
+                                && CrystamaeMachines.spellUsages(level, player.getUUID(), "HEAL") == 2,
+                        "an unfunded cast must not increment usage");
+                helper.succeed();
+            });
+        });
+    }
+
+    @GameTest(maxTicks = 20)
     public void crystamaeHealPlateCastsAndConsumesCharge(GameTestHelper helper) {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Researches.unlockAll(player);
