@@ -1,7 +1,7 @@
 {
  "id": "foxymachines",
  "name": "FoxyMachines",
- "description": "Machines, tools, and weapons. The gold refinery has manual carat selection; Ghost Blocks use vanilla non-solid falling-block visuals; Poseidon's rod can catch blessings; boosted rails raise the vanilla minecart speed cap; and Chunk Loaders use vanilla force-loaded chunks and upstream default GPS and ownership limits (operator bypass). Boss eggs use vanilla mob compositions and grant custom rewards, but boss bars, phase AI, summons and mount damage forwarding are not ported. Sword quests and sacrificial altar rewards use upstream defaults. Protection uses the Fabric server's vanilla interaction checks rather than Bukkit protection plugins.",
+ "description": "Machines, tools, and weapons. The gold refinery has manual carat selection; Ghost Blocks use vanilla non-solid falling-block visuals; Poseidon's rod can catch blessings; boosted rails raise the vanilla minecart speed cap; and Chunk Loaders use vanilla force-loaded chunks and upstream default GPS and ownership limits (operator bypass). Boss eggs use vanilla mob compositions with phase attacks, minion summons, music boss bars, and custom rewards. The Horseman's bar combines rider and mount health, and killing the mount kills the rider. Vanilla mob goals remain alongside the custom attacks, and boss arrows use vanilla projectile persistence. Sword quests and sacrificial altar rewards use upstream defaults. Protection uses the Fabric server's vanilla interaction checks rather than Bukkit protection plugins.",
  "items": {
   "ELECTRIC_WIND_STAFF": {
    "base": "BLAZE_ROD",
