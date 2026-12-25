@@ -307,7 +307,8 @@ public final class FoxyMobsEntities implements ModInitializer {
             entity.setHealth(entity.getHealth() - remaining);
         } else if (entity.level() instanceof ServerLevel level) {
             entity.setHealth(0.01f);
-            entity.invulnerableTime = 0;
+            entity.setInvulnerableTime(0);
+            entity.damageCooldownTime = 0;
             entity.hurtServer(level, level.damageSources().magic(), 100f);
         }
     }
