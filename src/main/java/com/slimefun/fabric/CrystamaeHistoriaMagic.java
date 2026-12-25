@@ -488,12 +488,12 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
     static final java.util.List<String> SLOT_LABELS = java.util.List.of(
             "Right Click", "Shift Right Click", "Left Click", "Shift Left Click");
     @Override public void onInitialize() {
-        CrystamaeSatchel.register();
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(CrystamaeHistoriaMagic::tickTickers);
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!(player instanceof ServerPlayer sp) || hand != InteractionHand.MAIN_HAND || !Addons.isEnabled("crystamaehistoria")) return InteractionResult.PASS;
             return useMachine(sp, hit.getBlockPos());
         });
+        CrystamaeSatchel.register();
         UseItemCallback.EVENT.register((player, level, hand) -> {
             if (!(player instanceof ServerPlayer sp) || hand != InteractionHand.MAIN_HAND
                     || !Addons.isEnabled("crystamaehistoria")) return InteractionResult.PASS;

@@ -10515,6 +10515,36 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 20)
+    public void crystamaeHeldSatchelUsesPreparedBasinBeforeOpeningMenu(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var basin = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(),
+                basin.getX(), basin.getY(), basin.getZ(), "CRY_LIQUEFACTION_BASIN_1");
+        var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(basin), Direction.UP, basin, false);
+        var useBlock = UseBlockCallback.EVENT.invoker();
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("CRY_SATCHEL_1"));
+        useBlock.interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.containerMenu != player.inventoryMenu && !player.getMainHandItem().isEmpty(),
+                "an empty basin should let the satchel open normally");
+        player.closeContainer();
+        for (String element : List.of("ALCHEMICAL", "ANIMAL", "VOID")) {
+            CrystamaeMachines.setBasinAmount(level, basin, element, 35);
+        }
+        var result = useBlock.interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(result.consumesAction() && player.containerMenu == player.inventoryMenu
+                        && player.getMainHandItem().isEmpty(),
+                "a prepared basin must craft the held satchel upgrade without opening the menu");
+        helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(basin.above()),
+                item -> "CRY_SATCHEL_2".equals(SlimefunItems.idOf(item.getItem()))).size() == 1,
+                "right-clicking the prepared basin must produce the upgraded satchel");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
     public void crystamaeSatchelCollectsAndWithdrawsCrystals(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
