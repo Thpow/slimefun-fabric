@@ -3,6 +3,84 @@
  "name": "DynaTech",
  "description": "DynaTech: timed inventory Growth Chambers for Overworld, End, Nether and Ocean (both tiers), a Kitchen Auto Crafter, degrading wind/water/egg mills, weather and entity-effect machines, an External Heater and wireless item/energy transport (the Wireless Energy Bank is a capacitor; the Tesseract and Wireless Energy Point are energy providers). Water mills require waterlogged cobblestone or prismarine walls. The Durability Generator uses remaining durability of breakable equipment, and the Food Generator uses upstream vanilla fuel durations. Wireless Item Output checks its output can fit the whole stack before moving it and charging both endpoints. The Orechid uses Fabric's weighted stone/netherrack/deepslate conversions. Material Hive duplicates material with bees; the experimental Petal Apothecary and optional upstream Growth Chamber and Food Generator addon integration recipes are not ported. Other mechanics include the Coal Coke Oven (shell-count validation), Dimensional Home (private barrier-walled chunks), Picnic Baskets, the Angel Gem, item bands, automation upgrades and the portable Liquid Tank. Mineralized apiaries produce faster with bees inside (60s empty; 30s, 20s, 10s with 1-3 bees).",
  "items": {
+  "STARDUST_METEOR": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Stardust Meteor",
+    "color": 16755200
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Geomined from Mountain or Badlands Biomes",
+     "color": 16777215
+    }
+   ],
+   "texture": "c482d1ba4bdac990f6ea987703587fd79fe55555363251984679d4f279cc0c2a",
+   "class": "UnplaceableBlock"
+  },
+  "DYNATECH_PETAL_APOTHECARY": {
+   "base": "CAULDRON",
+   "name": {
+    "text": "Petal Apothecary",
+    "color": 16733695
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Add sparks of nature to make powerful flowers",
+     "color": 16777215
+    }
+   ],
+   "class": "PetalApothecary",
+   "group": "dynatech_machines"
+  },
+  "VEX_DATA_CARD": {
+   "base": "DIAMOND_CHESTPLATE",
+   "name": {
+    "text": "Vex Data Card",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": "Place in a mob simulation chamber to activate",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "⚡ 300 J/s",
+     "color": 16777045
+    }
+   ],
+   "class": "MobDataCard"
+  },
+  "PHANTOM_DATA_CARD": {
+   "base": "DIAMOND_CHESTPLATE",
+   "name": {
+    "text": "Phantom Data Card",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": "Place in a mob simulation chamber to activate",
+     "color": 11184810
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "⚡ 300 J/s",
+     "color": 16777045
+    }
+   ],
+   "class": "MobDataCard"
+  },
   "DYNATECH_WOOD_MACHINE_CORE": {
    "base": "MANGROVE_WOOD",
    "name": {
@@ -1190,7 +1268,7 @@
    ],
    "class": "UnplaceableBlock"
   },
-  "DYNATECH_ITEM_BAND_HASTE": {
+  "DYNATECH_HASTE_ITEM_BAND": {
    "base": "PLAYER_HEAD",
    "name": {
     "text": "Hasty Item Band",
@@ -1222,7 +1300,7 @@
    ],
    "class": "UnplaceableBlock"
   },
-  "DYNATECH_ITEM_BAND_HEALTH": {
+  "DYNATECH_HEALTH_ITEM_BAND": {
    "base": "PLAYER_HEAD",
    "name": {
     "text": "Healthy Item Band",
@@ -2452,7 +2530,7 @@
    ],
    "class": "SlimefunItem"
   },
-  "DYNATECH_GROWTH_CHAMBER_OCEAN": {
+  "DYNATECH_OCEAN_GROWTH_CHAMBER": {
    "base": "CYAN_STAINED_GLASS",
    "name": {
     "text": "Ocean Growth Chamber",
@@ -2514,7 +2592,7 @@
    ],
    "class": "SlimefunItem"
   },
-  "DYNATECH_GROWTH_CHAMBER_NETHER": {
+  "DYNATECH_NETHER_GROWTH_CHAMBER": {
    "base": "RED_STAINED_GLASS",
    "name": {
     "text": "Nether Growth Chamber",
@@ -2572,7 +2650,7 @@
    ],
    "class": "SlimefunItem"
   },
-  "DYNATECH_GROWTH_CHAMBER_END": {
+  "DYNATECH_END_GROWTH_CHAMBER": {
    "base": "MAGENTA_STAINED_GLASS",
    "name": {
     "text": "End Growth Chamber",
@@ -2630,7 +2708,7 @@
    ],
    "class": "SlimefunItem"
   },
-  "DYNATECH_GROWTH_CHAMBER_MK2": {
+  "DYNATECH_GROWTH_CHAMBER_MARK_2": {
    "base": "LIME_STAINED_GLASS",
    "name": {
     "text": "Growth Chamber MK2",
@@ -2708,7 +2786,7 @@
    ],
    "class": "SlimefunItem"
   },
-  "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN": {
+  "DYNATECH_OCEAN_GROWTH_CHAMBER_MARK_2": {
    "base": "LIGHT_BLUE_STAINED_GLASS",
    "name": {
     "text": "Ocean Growth Chamber MK2",
@@ -2786,7 +2864,7 @@
    ],
    "class": "SlimefunItem"
   },
-  "DYNATECH_GROWTH_CHAMBER_MK2_NETHER": {
+  "DYNATECH_NETHER_GROWTH_CHAMBER_MARK_2": {
    "base": "RED_STAINED_GLASS",
    "name": {
     "text": "Nether Growth Chamber MK2",
@@ -2860,7 +2938,7 @@
    ],
    "class": "SlimefunItem"
   },
-  "DYNATECH_GROWTH_CHAMBER_MK2_END": {
+  "DYNATECH_END_GROWTH_CHAMBER_MARK_2": {
    "base": "PURPLE_STAINED_GLASS",
    "name": {
     "text": "End Growth Chamber MK2",
@@ -7127,6 +7205,106 @@
  },
  "recipes": [
   {
+   "type": "GEO_MINER",
+   "group": "dynatech_materials",
+   "out": "STARDUST_METEOR",
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "ie_mob",
+   "out": "VEX_DATA_CARD",
+   "grid": [
+    {
+     "sf": "DYNATECH_VEX_GEM",
+     "count": 16
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE",
+     "count": 16
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM",
+     "count": 16
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE",
+     "count": 16
+    },
+    {
+     "sf": "EMPTY_DATA_CARD"
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE",
+     "count": 16
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM",
+     "count": 16
+    },
+    {
+     "sf": "DYNATECH_GHOSTLY_ESSENCE",
+     "count": 16
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM",
+     "count": 16
+    }
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "ie_mob",
+   "out": "PHANTOM_DATA_CARD",
+   "grid": [
+    {
+     "item": "PHANTOM_MEMBRANE",
+     "count": 16
+    },
+    {
+     "item": "PHANTOM_MEMBRANE",
+     "count": 16
+    },
+    {
+     "item": "PHANTOM_MEMBRANE",
+     "count": 16
+    },
+    {
+     "item": "PHANTOM_MEMBRANE",
+     "count": 16
+    },
+    {
+     "sf": "EMPTY_DATA_CARD"
+    },
+    {
+     "item": "PHANTOM_MEMBRANE",
+     "count": 16
+    },
+    {
+     "item": "PHANTOM_MEMBRANE",
+     "count": 16
+    },
+    {
+     "item": "PHANTOM_MEMBRANE",
+     "count": 16
+    },
+    {
+     "item": "PHANTOM_MEMBRANE",
+     "count": 16
+    }
+   ]
+  },
+  {
    "type": "ENHANCED_CRAFTING_TABLE",
    "group": "dynatech_materials",
    "grid": [
@@ -8328,7 +8506,7 @@
    "group": "dynatech_materials",
    "grid": [
     {
-     "item": "NETHER_STAR"
+     "sf": "STARDUST_METEOR"
     },
     null,
     null,
@@ -8761,7 +8939,7 @@
      "sf": "COBALT_PICKAXE"
     }
    ],
-   "out": "DYNATECH_ITEM_BAND_HASTE"
+   "out": "DYNATECH_HASTE_ITEM_BAND"
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -8795,7 +8973,7 @@
      "item": "GOLDEN_CARROT"
     }
    ],
-   "out": "DYNATECH_ITEM_BAND_HEALTH"
+   "out": "DYNATECH_HEALTH_ITEM_BAND"
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -9021,7 +9199,7 @@
      "sf": "STEEL_PLATE"
     }
    ],
-   "out": "DYNATECH_GROWTH_CHAMBER_MK2"
+   "out": "DYNATECH_GROWTH_CHAMBER_MARK_2"
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -9055,7 +9233,7 @@
      "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
     }
    ],
-   "out": "DYNATECH_GROWTH_CHAMBER_END"
+   "out": "DYNATECH_END_GROWTH_CHAMBER"
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -9065,7 +9243,7 @@
      "sf": "STEEL_PLATE"
     },
     {
-     "sf": "DYNATECH_GROWTH_CHAMBER_END"
+     "sf": "DYNATECH_END_GROWTH_CHAMBER"
     },
     {
      "sf": "STEEL_PLATE"
@@ -9083,13 +9261,13 @@
      "sf": "STEEL_PLATE"
     },
     {
-     "sf": "DYNATECH_GROWTH_CHAMBER_END"
+     "sf": "DYNATECH_END_GROWTH_CHAMBER"
     },
     {
      "sf": "STEEL_PLATE"
     }
    ],
-   "out": "DYNATECH_GROWTH_CHAMBER_MK2_END"
+   "out": "DYNATECH_END_GROWTH_CHAMBER_MARK_2"
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -9123,7 +9301,7 @@
      "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
     }
    ],
-   "out": "DYNATECH_GROWTH_CHAMBER_NETHER"
+   "out": "DYNATECH_NETHER_GROWTH_CHAMBER"
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -9133,7 +9311,7 @@
      "sf": "STEEL_PLATE"
     },
     {
-     "sf": "DYNATECH_GROWTH_CHAMBER_NETHER"
+     "sf": "DYNATECH_NETHER_GROWTH_CHAMBER"
     },
     {
      "sf": "STEEL_PLATE"
@@ -9151,13 +9329,13 @@
      "sf": "STEEL_PLATE"
     },
     {
-     "sf": "DYNATECH_GROWTH_CHAMBER_NETHER"
+     "sf": "DYNATECH_NETHER_GROWTH_CHAMBER"
     },
     {
      "sf": "STEEL_PLATE"
     }
    ],
-   "out": "DYNATECH_GROWTH_CHAMBER_MK2_NETHER"
+   "out": "DYNATECH_NETHER_GROWTH_CHAMBER_MARK_2"
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -9191,7 +9369,7 @@
      "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
     }
    ],
-   "out": "DYNATECH_GROWTH_CHAMBER_OCEAN"
+   "out": "DYNATECH_OCEAN_GROWTH_CHAMBER"
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -9201,7 +9379,7 @@
      "sf": "STEEL_PLATE"
     },
     {
-     "sf": "DYNATECH_GROWTH_CHAMBER_OCEAN"
+     "sf": "DYNATECH_OCEAN_GROWTH_CHAMBER"
     },
     {
      "sf": "STEEL_PLATE"
@@ -9219,13 +9397,13 @@
      "sf": "STEEL_PLATE"
     },
     {
-     "sf": "DYNATECH_GROWTH_CHAMBER_OCEAN"
+     "sf": "DYNATECH_OCEAN_GROWTH_CHAMBER"
     },
     {
      "sf": "STEEL_PLATE"
     }
    ],
-   "out": "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN"
+   "out": "DYNATECH_OCEAN_GROWTH_CHAMBER_MARK_2"
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -11690,8 +11868,8 @@
     "DYNATECH_SOUL_BOUND_PICNIC_BASKET",
     "DYNATECH_SCOOP",
     "DYNATECH_DIMENSIONAL_HOME",
-    "DYNATECH_ITEM_BAND_HASTE",
-    "DYNATECH_ITEM_BAND_HEALTH",
+    "DYNATECH_HASTE_ITEM_BAND",
+    "DYNATECH_HEALTH_ITEM_BAND",
     "DYNATECH_TESSERACT_BINDER",
     "DYNATECH_WITHER_SKELETON_GOLEM"
    ]
@@ -11737,13 +11915,13 @@
    "cost": 25,
    "items": [
     "DYNATECH_GROWTH_CHAMBER",
-    "DYNATECH_GROWTH_CHAMBER_OCEAN",
-    "DYNATECH_GROWTH_CHAMBER_NETHER",
-    "DYNATECH_GROWTH_CHAMBER_END",
-    "DYNATECH_GROWTH_CHAMBER_MK2",
-    "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN",
-    "DYNATECH_GROWTH_CHAMBER_MK2_NETHER",
-    "DYNATECH_GROWTH_CHAMBER_MK2_END"
+    "DYNATECH_OCEAN_GROWTH_CHAMBER",
+    "DYNATECH_NETHER_GROWTH_CHAMBER",
+    "DYNATECH_END_GROWTH_CHAMBER",
+    "DYNATECH_GROWTH_CHAMBER_MARK_2",
+    "DYNATECH_OCEAN_GROWTH_CHAMBER_MARK_2",
+    "DYNATECH_NETHER_GROWTH_CHAMBER_MARK_2",
+    "DYNATECH_END_GROWTH_CHAMBER_MARK_2"
    ]
   }
  ],
@@ -11875,43 +12053,43 @@
     "speed": 1,
     "class": "DynaTechGrowthChamber"
    },
-   "DYNATECH_GROWTH_CHAMBER_OCEAN": {
+   "DYNATECH_OCEAN_GROWTH_CHAMBER": {
     "capacity": 512,
     "energy": 32,
     "speed": 1,
     "class": "DynaTechGrowthChamber"
    },
-   "DYNATECH_GROWTH_CHAMBER_NETHER": {
+   "DYNATECH_NETHER_GROWTH_CHAMBER": {
     "capacity": 512,
     "energy": 32,
     "speed": 1,
     "class": "DynaTechGrowthChamber"
    },
-   "DYNATECH_GROWTH_CHAMBER_END": {
+   "DYNATECH_END_GROWTH_CHAMBER": {
     "capacity": 512,
     "energy": 32,
     "speed": 1,
     "class": "DynaTechGrowthChamber"
    },
-   "DYNATECH_GROWTH_CHAMBER_MK2": {
+   "DYNATECH_GROWTH_CHAMBER_MARK_2": {
     "capacity": 1024,
     "energy": 128,
     "speed": 3,
     "class": "DynaTechGrowthChamber"
    },
-   "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN": {
+   "DYNATECH_OCEAN_GROWTH_CHAMBER_MARK_2": {
     "capacity": 1024,
     "energy": 128,
     "speed": 3,
     "class": "DynaTechGrowthChamber"
    },
-   "DYNATECH_GROWTH_CHAMBER_MK2_NETHER": {
+   "DYNATECH_NETHER_GROWTH_CHAMBER_MARK_2": {
     "capacity": 1024,
     "energy": 128,
     "speed": 3,
     "class": "DynaTechGrowthChamber"
    },
-   "DYNATECH_GROWTH_CHAMBER_MK2_END": {
+   "DYNATECH_END_GROWTH_CHAMBER_MARK_2": {
     "capacity": 1024,
     "energy": 128,
     "speed": 3,
@@ -12180,7 +12358,7 @@
     {"seconds": 30,"in": [{"item": "MANGROVE_PROPAGULE"}],"out": [{"item": "MANGROVE_PROPAGULE","count": 3},{"item": "MANGROVE_LOG","count": 6}]},
     {"seconds": 30,"in": [{"item": "CHERRY_SAPLING"}],"out": [{"item": "CHERRY_SAPLING","count": 3},{"item": "CHERRY_LOG","count": 6}]}
    ],
-   "DYNATECH_GROWTH_CHAMBER_OCEAN": [
+   "DYNATECH_OCEAN_GROWTH_CHAMBER": [
     {"seconds": 9,"in": [{"item": "LILY_PAD"}],"out": [{"item": "LILY_PAD","count": 3}]},
     {"seconds": 9,"in": [{"item": "SEA_PICKLE"}],"out": [{"item": "SEA_PICKLE","count": 3}]},
     {"seconds": 12,"in": [{"item": "SEAGRASS"}],"out": [{"item": "SEAGRASS","count": 4}]},
@@ -12216,7 +12394,7 @@
     {"seconds": 12,"in": [{"item": "FIRE_CORAL_FAN"}],"out": [{"item": "FIRE_CORAL_FAN","count": 2}]},
     {"seconds": 12,"in": [{"item": "HORN_CORAL_FAN"}],"out": [{"item": "HORN_CORAL_FAN","count": 2}]}
    ],
-   "DYNATECH_GROWTH_CHAMBER_NETHER": [
+   "DYNATECH_NETHER_GROWTH_CHAMBER": [
     {"seconds": 12,"in": [{"item": "NETHER_WART"}],"out": [{"item": "NETHER_WART","count": 4}]},
     {"seconds": 9,"in": [{"item": "WEEPING_VINES"}],"out": [{"item": "WEEPING_VINES","count": 4}]},
     {"seconds": 9,"in": [{"item": "TWISTING_VINES"}],"out": [{"item": "TWISTING_VINES","count": 4}]},
@@ -12226,10 +12404,10 @@
     {"seconds": 30,"in": [{"item": "CRIMSON_FUNGUS"}],"out": [{"item": "CRIMSON_FUNGUS","count": 2},{"item": "CRIMSON_STEM","count": 6}]},
     {"seconds": 30,"in": [{"item": "WARPED_FUNGUS"}],"out": [{"item": "WARPED_FUNGUS","count": 2},{"item": "WARPED_STEM","count": 6}]}
    ],
-   "DYNATECH_GROWTH_CHAMBER_END": [
+   "DYNATECH_END_GROWTH_CHAMBER": [
     {"seconds": 9,"in": [{"item": "CHORUS_FLOWER"}],"out": [{"item": "CHORUS_FLOWER","count": 2},{"item": "CHORUS_FRUIT","count": 8}]}
    ],
-   "DYNATECH_GROWTH_CHAMBER_MK2": [
+   "DYNATECH_GROWTH_CHAMBER_MARK_2": [
     {"seconds": 9,"in": [{"item": "COCOA_BEANS"}],"out": [{"item": "COCOA_BEANS","count": 9}]},
     {"seconds": 15,"in": [{"item": "MELON_SEEDS"}],"out": [{"item": "MELON","count": 3},{"item": "MELON_SEEDS","count": 3}]},
     {"seconds": 15,"in": [{"item": "PUMPKIN_SEEDS"}],"out": [{"item": "PUMPKIN","count": 3},{"item": "PUMPKIN_SEEDS","count": 3}]},
@@ -12276,7 +12454,7 @@
     {"seconds": 30,"in": [{"item": "MANGROVE_PROPAGULE"}],"out": [{"item": "MANGROVE_PROPAGULE","count": 9},{"item": "MANGROVE_LOG","count": 18},{"item": "MANGROVE_LEAVES","count": 9}]},
     {"seconds": 30,"in": [{"item": "CHERRY_SAPLING"}],"out": [{"item": "CHERRY_SAPLING","count": 9},{"item": "CHERRY_LOG","count": 18},{"item": "CHERRY_LEAVES","count": 9}]}
    ],
-   "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN": [
+   "DYNATECH_OCEAN_GROWTH_CHAMBER_MARK_2": [
     {"seconds": 9,"in": [{"item": "LILY_PAD"}],"out": [{"item": "LILY_PAD","count": 9}]},
     {"seconds": 9,"in": [{"item": "SEA_PICKLE"}],"out": [{"item": "SEA_PICKLE","count": 9}]},
     {"seconds": 12,"in": [{"item": "SEAGRASS"}],"out": [{"item": "SEAGRASS","count": 12}]},
@@ -12312,7 +12490,7 @@
     {"seconds": 12,"in": [{"item": "FIRE_CORAL_FAN"}],"out": [{"item": "FIRE_CORAL_FAN","count": 6}]},
     {"seconds": 12,"in": [{"item": "HORN_CORAL_FAN"}],"out": [{"item": "HORN_CORAL_FAN","count": 6}]}
    ],
-   "DYNATECH_GROWTH_CHAMBER_MK2_NETHER": [
+   "DYNATECH_NETHER_GROWTH_CHAMBER_MARK_2": [
     {"seconds": 12,"in": [{"item": "NETHER_WART"}],"out": [{"item": "NETHER_WART","count": 12}]},
     {"seconds": 9,"in": [{"item": "WEEPING_VINES"}],"out": [{"item": "WEEPING_VINES","count": 12}]},
     {"seconds": 9,"in": [{"item": "TWISTING_VINES"}],"out": [{"item": "TWISTING_VINES","count": 12}]},
@@ -12322,7 +12500,7 @@
     {"seconds": 30,"in": [{"item": "CRIMSON_FUNGUS"}],"out": [{"item": "CRIMSON_FUNGUS","count": 6},{"item": "CRIMSON_STEM","count": 18},{"item": "SHROOMLIGHT","count": 6},{"item": "NETHER_WART_BLOCK","count": 12}]},
     {"seconds": 30,"in": [{"item": "WARPED_FUNGUS"}],"out": [{"item": "WARPED_FUNGUS","count": 6},{"item": "WARPED_STEM","count": 18},{"item": "SHROOMLIGHT","count": 6},{"item": "WARPED_WART_BLOCK","count": 12}]}
    ],
-   "DYNATECH_GROWTH_CHAMBER_MK2_END": [
+   "DYNATECH_END_GROWTH_CHAMBER_MARK_2": [
     {"seconds": 9,"in": [{"item": "CHORUS_FLOWER"}],"out": [{"item": "CHORUS_FLOWER","count": 6},{"item": "CHORUS_FRUIT","count": 24}]}
    ],
    "SeedPlucker": [

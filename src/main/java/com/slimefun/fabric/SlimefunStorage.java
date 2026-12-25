@@ -37,6 +37,15 @@ public final class SlimefunStorage extends SavedData {
     private static SlimefunStorage fromTag(CompoundTag tag) {
         SlimefunStorage s = new SlimefunStorage();
         s.data = tag;
+        CompoundTag blocks = tag.getCompoundOrEmpty("blocks");
+        for (String key : blocks.keySet()) {
+            String id = blocks.getStringOr(key, "");
+            String canonical = SlimefunItems.canonicalId(id);
+            if (!canonical.equals(id)) {
+                blocks.putString(key, canonical);
+                s.setDirty();
+            }
+        }
         return s;
     }
 

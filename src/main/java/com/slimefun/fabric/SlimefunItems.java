@@ -243,12 +243,16 @@ public final class SlimefunItems {
     }
 
     public static ItemStack stack(String id, int count) {
+        id = canonicalId(id);
         SfItem def = ITEMS.get(id);
         if (def == null) {
             throw new IllegalArgumentException("Unknown Slimefun item: " + id);
         }
 
         ItemStack stack = new ItemStack(def.base(), count);
+        if ("VanillaItem".equals(def.itemClass())) {
+            return stack;
+        }
         if ("PAXEL".equals(id)) {
             FluffyMachinesTools.configurePaxel(stack);
         }
@@ -374,7 +378,28 @@ public final class SlimefunItems {
         }
 
         String id = data.copyTag().getStringOr(ID_KEY, "");
-        return id.isEmpty() ? null : id;
+        return id.isEmpty() ? null : canonicalId(id);
+    }
+
+    static String canonicalId(String id) {
+        return switch (id) {
+            case "DYNATECH_ITEM_BAND_HASTE" -> "DYNATECH_HASTE_ITEM_BAND";
+            case "DYNATECH_ITEM_BAND_HEALTH" -> "DYNATECH_HEALTH_ITEM_BAND";
+            case "DYNATECH_GROWTH_CHAMBER_END" -> "DYNATECH_END_GROWTH_CHAMBER";
+            case "DYNATECH_GROWTH_CHAMBER_NETHER" -> "DYNATECH_NETHER_GROWTH_CHAMBER";
+            case "DYNATECH_GROWTH_CHAMBER_OCEAN" -> "DYNATECH_OCEAN_GROWTH_CHAMBER";
+            case "DYNATECH_GROWTH_CHAMBER_MK2" -> "DYNATECH_GROWTH_CHAMBER_MARK_2";
+            case "DYNATECH_GROWTH_CHAMBER_MK2_END" -> "DYNATECH_END_GROWTH_CHAMBER_MARK_2";
+            case "DYNATECH_GROWTH_CHAMBER_MK2_NETHER" -> "DYNATECH_NETHER_GROWTH_CHAMBER_MARK_2";
+            case "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN" -> "DYNATECH_OCEAN_GROWTH_CHAMBER_MARK_2";
+            case "MUSHROOM_COW_SOUL_JAR" -> "MOOSHROOM_SOUL_JAR";
+            case "FILLED_MUSHROOM_COW_SOUL_JAR" -> "FILLED_MOOSHROOM_SOUL_JAR";
+            case "MUSHROOM_COW_BROKEN_SPAWNER" -> "MOOSHROOM_BROKEN_SPAWNER";
+            case "SUPREME_SIMPLE_BEE" -> "SUPREME_SIMPLE_BEE_0";
+            case "SUPREME_SIMPLE_GOLEM" -> "SUPREME_SIMPLE_GOLEM_0";
+            case "SUPREME_SIMPLE_ZOMBIE" -> "SUPREME_SIMPLE_ZOMBIE_0";
+            case null, default -> id;
+        };
     }
 
     /** Merge custom data onto a stack without wiping existing keys. Every write to

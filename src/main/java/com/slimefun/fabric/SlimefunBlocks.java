@@ -47,7 +47,7 @@ public final class SlimefunBlocks {
             "BirthdayCake", "GPSMarkerTool", "MagicalZombiePills", "SoulboundItem",
             "BasicCircuitBoard", "RadioactiveItem", "ChristmasPresent", "ExplosiveTool",
             "LumberAxe", "PortableCrafter", "PortableDustbin", "TapeMeasure",
-            "SeismicAxe", "Talisman");
+            "SeismicAxe", "Talisman", "MobDataCard");
 
 
     public static void register() {

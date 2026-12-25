@@ -99,6 +99,9 @@ public final class InfinityMobSimMechanics implements ModInitializer {
         CARDS.put("BLAZE_DATA_CARD", card(Tier.ADVANCED, "BLAZE_ROD", 1));
         CARDS.put("WITHER_DATA_CARD", card(Tier.MINI_BOSS, "NETHER_STAR", 1));
         CARDS.put("BEE_DATA_CARD", card(Tier.NEUTRAL, "HONEYCOMB", 1));
+        CARDS.put("VEX_DATA_CARD", card(Tier.HOSTILE,
+                "sf:DYNATECH_VEX_GEM", 9, "sf:DYNATECH_GHOSTLY_ESSENCE", 1));
+        CARDS.put("PHANTOM_DATA_CARD", card(Tier.HOSTILE, "PHANTOM_MEMBRANE", 1));
         CARDS.put("VILLAGER_DATA_CARD", card(Tier.NEUTRAL, "EMERALD", 1));
         CARDS.put("WITCH_DATA_CARD", card(Tier.ADVANCED,
                 "SUGAR", 1, "REDSTONE", 1, "GLASS_BOTTLE", 1, "GLOWSTONE_DUST", 1));
@@ -365,8 +368,9 @@ public final class InfinityMobSimMechanics implements ModInitializer {
             return;
         }
         ItemStack cardStack = com.slimefun.fabric.electric.Electric.decodeStack(cardTag);
-        Card card = CARDS.get(SlimefunItems.idOf(cardStack));
-        if (card == null) {
+        String cardId = SlimefunItems.idOf(cardStack);
+        Card card = CARDS.get(cardId);
+        if (card == null || Addons.disabled(cardId)) {
             return;
         }
 
@@ -388,7 +392,9 @@ public final class InfinityMobSimMechanics implements ModInitializer {
         // weighted random drop into output slots (skip when full, matching
         // upstream fits() check — output is simply not produced)
         String dropId = card.randomDrop(level.getRandom());
-        if (dropId != null) {
+        if (dropId != null && dropId.startsWith("sf:")) {
+            insertOutput(state, SlimefunItems.stack(dropId.substring("sf:".length())));
+        } else if (dropId != null) {
             var item = net.minecraft.core.registries.BuiltInRegistries.ITEM
                     .getValue(Identifier.withDefaultNamespace(dropId.toLowerCase()));
             if (item != null && item != Items.AIR) {

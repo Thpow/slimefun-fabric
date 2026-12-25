@@ -130,6 +130,9 @@ public final class GeoResources {
 
     /** Lazily generate the chunk supply for a resource (biome sampled at pos' corner). */
     private static int supply(Level level, BlockPos pos, Resource res) {
+        if (Addons.disabled(res.itemId())) {
+            return 0;
+        }
         int cx = pos.getX() >> 4, cz = pos.getZ() >> 4;
         SlimefunStorage st = SlimefunStorage.get(level.getServer());
         int stored = st.geoSupply(dimKey(level), cx, cz, res.key());

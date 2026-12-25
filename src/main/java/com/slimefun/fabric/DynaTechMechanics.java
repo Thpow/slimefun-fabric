@@ -110,8 +110,8 @@ public final class DynaTechMechanics implements ModInitializer {
     private static final String SOULBOUND_PICNIC = "DYNATECH_SOUL_BOUND_PICNIC_BASKET";
     private static final String ANGEL_GEM = "DYNATECH_ANGEL_GEM";
     private static final String DIMENSIONAL_HOME = "DYNATECH_DIMENSIONAL_HOME";
-    private static final String ITEM_BAND_HASTE = "DYNATECH_ITEM_BAND_HASTE";
-    private static final String ITEM_BAND_HEALTH = "DYNATECH_ITEM_BAND_HEALTH";
+    private static final String ITEM_BAND_HASTE = "DYNATECH_HASTE_ITEM_BAND";
+    private static final String ITEM_BAND_HEALTH = "DYNATECH_HEALTH_ITEM_BAND";
     private static final String BANDAID_MANAGER = "DYNATECH_BANDAID_MANAGER";
     private static final String WEATHER_CONTROLLER = "DYNATECH_WEATHER_CONTROLLER";
     private static final String COAL_COKE_OVEN = "DYNATECH_COAL_COKE_OVEN";

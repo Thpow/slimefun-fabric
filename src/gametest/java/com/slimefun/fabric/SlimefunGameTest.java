@@ -1865,8 +1865,7 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-    /** Every registered item stacks to itself with its id intact — no empty
-     *  stacks and no silent fallback identities. */
+    /** Registered items stack to themselves, with no empty stacks or fallback identities. */
     @GameTest(maxTicks = 200)
     public void everyItemStackRoundTrips(GameTestHelper helper) {
         int failures = 0;
@@ -1874,7 +1873,7 @@ public final class SlimefunGameTest {
         for (SlimefunItems.SfItem def : SlimefunItems.all()) {
             try {
                 ItemStack stack = SlimefunItems.stack(def.id());
-                if (stack.isEmpty() || !def.id().equals(SlimefunItems.idOf(stack))) {
+                if (!matchesRegisteredStack(def, stack)) {
                     failures++;
                     if (bad.length() < 300) {
                         bad.append(def.id()).append(' ');
@@ -1892,8 +1891,7 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-    /** Every Slimefun recipe output in every pack resolves to a real stack
-     *  carrying the output's own id — covers all machine types at once. */
+    /** Every registered recipe output resolves to the expected stack in every machine type. */
     @GameTest(maxTicks = 200)
     public void allSfRecipeOutputsRoundTrip(GameTestHelper helper) {
         int failures = 0;
@@ -1910,12 +1908,13 @@ public final class SlimefunGameTest {
                     && r.getAsJsonObject("out").has("sf")) {
                 out = r.getAsJsonObject("out").get("sf").getAsString();
             }
-            if (out == null || SlimefunItems.get(out) == null) {
+            var def = SlimefunItems.get(out);
+            if (def == null) {
                 continue; // vanilla outputs are covered by DataLint
             }
             try {
                 ItemStack stack = SlimefunItems.stack(out);
-                if (stack.isEmpty() || !out.equals(SlimefunItems.idOf(stack))) {
+                if (!matchesRegisteredStack(def, stack)) {
                     failures++;
                     if (bad.length() < 300) {
                         bad.append(out).append(' ');
@@ -1931,6 +1930,13 @@ public final class SlimefunGameTest {
         helper.assertTrue(failures == 0,
                 failures + " recipe output(s) failed round-trip: " + bad);
         helper.succeed();
+    }
+
+    private static boolean matchesRegisteredStack(SlimefunItems.SfItem def, ItemStack stack) {
+        if ("VanillaItem".equals(def.itemClass())) {
+            return ItemStack.isSameItemSameComponents(stack, new ItemStack(def.base()));
+        }
+        return !stack.isEmpty() && def.id().equals(SlimefunItems.idOf(stack));
     }
 
     /** Lucky blocks: a real survival break must consume the block and roll the
@@ -7621,14 +7627,14 @@ public final class SlimefunGameTest {
         var level = helper.getLevel();
         var storage = SlimefunStorage.get(level.getServer());
         String key = Electric.posKey(level.dimension().identifier().toString(), helper.absolutePos(new BlockPos(2, 2, 2)));
-        String[] suffixes = {"", "_END", "_NETHER", "_OCEAN"};
+        String[] variants = {"", "END_", "NETHER_", "OCEAN_"};
         var inputs = List.of(Items.WHEAT_SEEDS, Items.CHORUS_FLOWER, Items.CRIMSON_FUNGUS, Items.DEAD_BRAIN_CORAL);
         var products = List.of(Items.WHEAT, Items.CHORUS_FRUIT, Items.CRIMSON_STEM, Items.BRAIN_CORAL);
         int[] seconds = {12, 9, 30, 9};
         int[] yields = {3, 8, 6, 1};
         for (int tier = 1; tier <= 2; tier++) {
-            for (int variant = 0; variant < suffixes.length; variant++) {
-                String id = "DYNATECH_GROWTH_CHAMBER" + (tier == 2 ? "_MK2" : "") + suffixes[variant];
+            for (int variant = 0; variant < variants.length; variant++) {
+                String id = "DYNATECH_" + variants[variant] + "GROWTH_CHAMBER" + (tier == 2 ? "_MARK_2" : "");
                 var cfg = Electric.machine(id);
                 var state = storage.machineState(key);
                 state.remove("in");
@@ -10168,6 +10174,29 @@ public final class SlimefunGameTest {
         // zombie tier 300 J + chamber 150 J per tick, until the 9150 J buffer runs short
         helper.assertTrue(storage.charge(chamberKey) == 9150 % 450,
                 "chamber should spend its own buffer: charge=" + storage.charge(chamberKey));
+        for (String cardId : List.of("VEX_DATA_CARD", "PHANTOM_DATA_CARD")) {
+            state.remove("sim_counter");
+            state.remove("xp");
+            var cardMenu = new ListTag();
+            while (cardMenu.size() < 54) cardMenu.add(new CompoundTag());
+            state.put("menu", cardMenu);
+            storage.setCharge(chamberKey, 9000);
+            InfinityMobSimMechanics.tickChamber(storage, blocks, level, chamberKey);
+            helper.assertTrue(storage.charge(chamberKey) == 9000, "an empty card slot must not consume energy");
+            cardMenu.set(37, Electric.encodeStack(SlimefunItems.stack(cardId)));
+            for (int i = 0; i < 20; i++) {
+                InfinityMobSimMechanics.tickChamber(storage, blocks, level, chamberKey);
+            }
+            ItemStack drop = Electric.decodeStack(cardMenu.getCompoundOrEmpty(13));
+            if ("VEX_DATA_CARD".equals(cardId)) {
+                helper.assertTrue(List.of("DYNATECH_VEX_GEM", "DYNATECH_GHOSTLY_ESSENCE")
+                        .contains(java.util.Objects.toString(SlimefunItems.idOf(drop), "")),
+                        "Vex must output a Slimefun item");
+            } else {
+                helper.assertTrue(drop.is(Items.PHANTOM_MEMBRANE), "Phantom must output vanilla membrane");
+            }
+            helper.assertTrue(state.getIntOr("xp", 0) == 2, "both DynaTech cards use the hostile tier");
+        }
         helper.succeed();
     }
 
@@ -10964,7 +10993,7 @@ public final class SlimefunGameTest {
         var bee = helper.spawn(net.minecraft.world.entity.EntityTypes.BEE, new BlockPos(1, 2, 1));
         SupremeMobTechCards.input(state, 0, SlimefunItems.stack("SUPREME_EMPTY_MOBTECH", 2));
         helper.assertTrue(rig.run("MOB_TECH_COLLECTOR_MACHINE", 32) == 31 && bee.isRemoved()
-                && rig.inv.getItem(0).isEmpty() && "SUPREME_SIMPLE_BEE".equals(SlimefunItems.idOf(rig.inv.getItem(2))),
+                && rig.inv.getItem(0).isEmpty() && "SUPREME_SIMPLE_BEE_0".equals(SlimefunItems.idOf(rig.inv.getItem(2))),
                 "collector must exchange a nearby bee and two empty capsules for simple bee tech");
         rig.inv.setItem(0, rig.inv.removeItem(2, 1));
         rig.inv.setItem(1, SlimefunItems.stack("SUPREME_GENE_BERSERK"));
@@ -13289,8 +13318,8 @@ public final class SlimefunGameTest {
         boolean dropped = !helper.getLevel().getEntitiesOfClass(
                 net.minecraft.world.entity.item.ItemEntity.class,
                 new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(2, 2, 2))).inflate(3),
-                item -> "SUPREME_SIMPLE_ZOMBIE".equals(SlimefunItems.idOf(item.getItem()))).isEmpty();
-        helper.assertTrue(dropped, "capture should drop SUPREME_SIMPLE_ZOMBIE");
+                item -> "SUPREME_SIMPLE_ZOMBIE_0".equals(SlimefunItems.idOf(item.getItem()))).isEmpty();
+        helper.assertTrue(dropped, "capture should drop SUPREME_SIMPLE_ZOMBIE_0");
         helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(
                         player.getItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND)) < 1.0f,
                 "capture should consume the upstream 50 J charge");
@@ -13327,7 +13356,7 @@ public final class SlimefunGameTest {
         helper.assertTrue(SupremeMobTechCards.tickCollector(level, key,
                 SupremeMobTechCards.COLLECTOR_I, state), "collector completion tick charges for output");
         ItemStack out = SupremeMobTechCards.output(state, 0);
-        helper.assertTrue("SUPREME_SIMPLE_ZOMBIE".equals(SlimefunItems.idOf(out)),
+        helper.assertTrue("SUPREME_SIMPLE_ZOMBIE_0".equals(SlimefunItems.idOf(out)),
                 "collector output should be simple zombie MobTech, got " + out);
         helper.succeed();
     }
@@ -13451,7 +13480,7 @@ public final class SlimefunGameTest {
         Electric.writeSlot(out, 35, ItemStack.EMPTY);
         Electric.tick(level.getServer());
         helper.assertTrue(storage.charge(key) == 0
-                        && "SUPREME_SIMPLE_BEE".equals(SlimefunItems.idOf(SupremeMobTechCards.output(state, 35))),
+                        && "SUPREME_SIMPLE_BEE_0".equals(SlimefunItems.idOf(SupremeMobTechCards.output(state, 35))),
                 "completion retry must charge and reach the last output slot");
         exterior.discard();
         helper.succeed();
@@ -13598,7 +13627,7 @@ public final class SlimefunGameTest {
         storage.setCharge(key, Electric.machine(id).energy());
         Electric.tick(level.getServer());
         helper.assertTrue(bee.isRemoved() && !state.contains("mt_producing")
-                        && "SUPREME_SIMPLE_BEE".equals(SlimefunItems.idOf(SupremeMobTechCards.output(state, 0))),
+                        && "SUPREME_SIMPLE_BEE_0".equals(SlimefunItems.idOf(SupremeMobTechCards.output(state, 0))),
                 "the saved collector job finishes with one capture without asking for a second capsule");
         helper.succeed();
     }
@@ -14555,7 +14584,7 @@ public final class SlimefunGameTest {
         helper.assertTrue(!out.isEmpty(), "collector produced nothing; progress="
                 + state.getIntOr("progress", -1) + " producing=" + state.getStringOr("mt_producing", ""));
         var output = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
-        helper.assertTrue("SUPREME_SIMPLE_BEE".equals(SlimefunItems.idOf(output)),
+        helper.assertTrue("SUPREME_SIMPLE_BEE_0".equals(SlimefunItems.idOf(output)),
                 "wrong card: " + SlimefunItems.idOf(output));
         helper.assertTrue(bee.isRemoved() || !bee.isAlive(), "collector should consume the bee");
         helper.succeed();
@@ -17712,6 +17741,17 @@ public final class SlimefunGameTest {
         helper.assertTrue(geoSupply(arsenic, end, "minecraft:the_end") == 5, "arsenic End 5");
         helper.assertTrue(geoSupply(monazite, overworld, "minecraft:plains") == 0,
                 "no monazite outside basalt deltas");
+        var meteor = table.get("stardust_meteor");
+        helper.assertTrue(meteor.geoMiner() && "STARDUST_METEOR".equals(meteor.itemId())
+                        && geoSupply(meteor, overworld, "minecraft:meadow") == 16
+                        && geoSupply(meteor, overworld, "minecraft:badlands") == 16
+                        && geoSupply(meteor, overworld, "minecraft:plains") == 0,
+                "GEO supply must follow DynaTech's two-biome table");
+        helper.assertTrue(SlimefunRecipes.singleRecipes("GRIND_STONE").stream()
+                .anyMatch(r -> "DYNATECH_STAR_DUST".equals(r.out().sfId())
+                        && r.in().matches(SlimefunItems.stack("STARDUST_METEOR"))
+                        && !r.in().matches(new ItemStack(Items.NETHER_STAR))),
+                "Stardust comes from grinding the meteor, not a Nether Star");
         boolean infinity = Addons.isEnabled("infinityexpansion");
         try {
             Addons.setEnabled("infinityexpansion", true);
@@ -18057,6 +18097,63 @@ public final class SlimefunGameTest {
         Machines.interact(machine, player, helper.getLevel(), helper.absolutePos(table));
         helper.assertTrue(dispenser.hasAnyMatching(stack -> stack.is(Items.GUNPOWDER)
                 && SlimefunItems.idOf(stack) == null), "Sulfate recipe produces vanilla Gunpowder");
+        for (var e : java.util.Map.of("SLIME_BALL", Items.SLIME_BALL, "GUNPOWDER", Items.GUNPOWDER).entrySet()) {
+            helper.assertTrue(com.slimefun.fabric.guide.GuideGui.recipesFor(e.getKey()).size() == 1
+                            && ItemStack.isSameItemSameComponents(SlimefunItems.stack(e.getKey()), new ItemStack(e.getValue())),
+                    "Warfare's vanilla output must be guide-listed and unmodified");
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void coreVanillaRecipeIdsYieldUntaggedItems(GameTestHelper helper) {
+        for (var e : java.util.Map.of(
+                "ELYTRA", Items.ELYTRA, "TRIDENT", Items.TRIDENT, "TOTEM_OF_UNDYING", Items.TOTEM_OF_UNDYING,
+                "ENCHANTED_GOLDEN_APPLE", Items.ENCHANTED_GOLDEN_APPLE, "CHAIN_HELMET", Items.CHAINMAIL_HELMET,
+                "CHAIN_CHESTPLATE", Items.CHAINMAIL_CHESTPLATE, "CHAIN_LEGGINGS", Items.CHAINMAIL_LEGGINGS,
+                "CHAIN_BOOTS", Items.CHAINMAIL_BOOTS).entrySet()) {
+            var recipes = com.slimefun.fabric.guide.GuideGui.recipesFor(e.getKey());
+            helper.assertTrue(recipes.size() == 1, "expected one upstream recipe for " + e.getKey());
+            ItemStack vanilla = new ItemStack(e.getValue());
+            ItemStack output = recipes.getFirst().out().stack();
+            helper.assertTrue(SlimefunItems.idOf(vanilla) == null && ItemStack.isSameItemSameComponents(vanilla, output)
+                            && Ingredient.of(e.getValue(), 1).matches(output),
+                    "recipe must produce a plain " + e.getKey());
+        }
+        ItemStack cake = SlimefunItems.stack("BIRTHDAY_CAKE");
+        helper.assertTrue("BIRTHDAY_CAKE".equals(SlimefunItems.idOf(cake))
+                        && !Ingredient.of(Items.CAKE, 1).matches(cake),
+                "the named Birthday Cake is not a VanillaItem");
+        var elytraRecipe = com.slimefun.fabric.guide.GuideGui.recipesFor("ELYTRA").getFirst();
+        List<ItemStack> ring = new ArrayList<>();
+        for (int index : new int[] {0, 1, 2, 5, 8, 7, 6, 3}) {
+            ring.add(elytraRecipe.grid()[index].stack());
+        }
+        ItemStack catalyst = new ItemStack(Items.LEATHER_CHESTPLATE);
+        helper.assertTrue(AncientAltar.matchAltar(catalyst, ring) == elytraRecipe
+                        && AncientAltar.matchAltar(ItemStack.EMPTY, ring) == null
+                        && AncientAltar.matchAltar(new ItemStack(Items.IRON_CHESTPLATE), ring) == null,
+                "the Elytra altar recipe requires the real vanilla leather chestplate catalyst");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void canonicalIdsResolveLegacyStacks(GameTestHelper helper) {
+        ItemStack legacy = SlimefunItems.stack("DYNATECH_OCEAN_GROWTH_CHAMBER_MARK_2");
+        SlimefunItems.setId(legacy, "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN");
+        helper.assertTrue("DYNATECH_OCEAN_GROWTH_CHAMBER_MARK_2".equals(SlimefunItems.idOf(legacy))
+                        && Electric.machine(SlimefunItems.idOf(legacy)) != null,
+                "a saved stack must resolve to the canonical powered machine");
+        helper.assertTrue(SlimefunItems.idOf(ItemStack.EMPTY) == null
+                        && SlimefunItems.idOf(new ItemStack(legacy.getItem())) == null,
+                "empty and vanilla stacks must remain unregistered");
+        ItemStack jar = SlimefunItems.stack("MOOSHROOM_SOUL_JAR");
+        SlimefunItems.setId(jar, "MUSHROOM_COW_SOUL_JAR");
+        helper.assertTrue("MOOSHROOM_SOUL_JAR".equals(SlimefunItems.idOf(jar)), "a legacy jar must resolve");
+        var recipe = com.slimefun.fabric.guide.GuideGui.recipesFor("MOOSHROOM_BROKEN_SPAWNER").getFirst();
+        helper.assertTrue("minecraft:mooshroom".equals(Consumables.spawnerEntity(AncientAltar.ritualOutput(
+                        recipe, SlimefunItems.stack("FILLED_MOOSHROOM_SOUL_JAR")))),
+                "the renamed SoulJars recipe must still output a typed broken spawner");
         helper.succeed();
     }
 
