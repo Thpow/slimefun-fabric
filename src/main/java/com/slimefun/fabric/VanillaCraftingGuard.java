@@ -24,12 +24,12 @@ public final class VanillaCraftingGuard {
     /** A slimefun item that vanilla crafting must ignore (SF4 isCraftingUnallowed). */
     public static boolean blockedInCrafting(ItemStack stack) {
         String id = SlimefunItems.idOf(stack);
-        return id != null && !WORKBENCH_USABLE.contains(id);
+        return (id != null && !WORKBENCH_USABLE.contains(id)) || SlimefunMod.isGuideBook(stack);
     }
 
     /** A slimefun item that anvils/grindstones/etc. must reject (SF4 isUnallowed). */
     public static boolean blockedInStation(ItemStack stack) {
-        return SlimefunItems.idOf(stack) != null;
+        return SlimefunItems.idOf(stack) != null || SlimefunMod.isGuideBook(stack);
     }
 
     public static boolean anyBlocked(Container container) {

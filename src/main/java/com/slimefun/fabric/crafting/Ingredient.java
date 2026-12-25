@@ -2,6 +2,7 @@ package com.slimefun.fabric.crafting;
 
 import com.google.gson.JsonObject;
 import com.slimefun.fabric.SlimefunItems;
+import com.slimefun.fabric.SlimefunMod;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -63,7 +64,8 @@ public record Ingredient(Item item, String sfId, int count, int weight) {
         if (sfId != null) {
             return sfId.equals(SlimefunItems.idOf(stack));
         }
-        return stack.getItem() == item && SlimefunItems.idOf(stack) == null;
+        return stack.getItem() == item && SlimefunItems.idOf(stack) == null
+                && (item != Items.BOOK || !SlimefunMod.isGuideBook(stack));
     }
 
     public Component display() {

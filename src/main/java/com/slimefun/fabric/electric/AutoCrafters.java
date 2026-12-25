@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
+import com.slimefun.fabric.SlimefunMod;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 
@@ -222,7 +223,7 @@ public final class AutoCrafters {
             List<ItemStack> icons = new ArrayList<>();
             for (Ingredient ing : recipe.placementInfo().ingredients()) {
                 if (ing != null && !ing.isEmpty()) {
-                    preds.add(ing::test);
+                    preds.add(stack -> !SlimefunMod.isGuideBook(stack) && ing.test(stack));
                     icons.add(ing.items().findFirst()
                             .map(h -> new ItemStack(h.value())).orElse(ItemStack.EMPTY));
                 }

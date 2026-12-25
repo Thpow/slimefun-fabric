@@ -10,6 +10,8 @@ import com.slimefun.fabric.crafting.AncientAltar;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.guide.GuideGui;
+import com.slimefun.fabric.guide.GuideMenu;
 import com.slimefun.fabric.item.ArmorEffects;
 import com.slimefun.fabric.item.Radiation;
 import com.slimefun.fabric.item.Tools;
@@ -131,6 +133,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.item.component.ItemLore;
@@ -179,6 +183,187 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class SlimefunGameTest {
+
+    @GameTest
+    public void guideShowsMultiblockLayersAndTrigger(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        assertGuideMultiblock(helper, player, "ENHANCED_CRAFTING_TABLE", 22, Items.CRAFTING_TABLE);
+        assertGuideMultiblock(helper, player, "MAGIC_WORKBENCH", 31, Items.CRAFTING_TABLE);
+        assertGuideMultiblock(helper, player, "SMELTERY", 13, Items.NETHER_BRICK_FENCE);
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    private static void assertGuideMultiblock(GameTestHelper helper, ServerPlayer player,
+            String id, int triggerSlot, Item triggerItem) {
+        GuideGui.openSearch(player, id, 0, false);
+        clickGuideSlot(helper, player, stack -> id.equals(SlimefunItems.idOf(stack)), id + " search result");
+        var screen = guideScreen(helper, player);
+        helper.assertValueEqual(screen.getItem(10).getHoverName().getString(), "Top Layer (Y+2)", id + " top row");
+        helper.assertValueEqual(screen.getItem(19).getHoverName().getString(), "Middle Layer (Y+1)", id + " middle row");
+        helper.assertValueEqual(screen.getItem(28).getHoverName().getString(), "Bottom Layer (Y+0)", id + " bottom row");
+        var air = screen.getItem(12);
+        helper.assertTrue(air.is(Items.STAINED_GLASS_PANE.lightGray())
+                && air.getHoverName().getString().equals("Empty (Air)"), id + " unspecified top-left cell");
+        var trigger = screen.getItem(triggerSlot);
+        helper.assertTrue(trigger.is(triggerItem)
+                && trigger.getOrDefault(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false), id + " highlighted trigger");
+        helper.assertTrue(trigger.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                .anyMatch(line -> line.getString().equals("Right-click this block to use")), id + " trigger lore");
+        var instructions = screen.getItem(40);
+        helper.assertValueEqual(instructions.getHoverName().getString(),
+                "Multiblock Structure (Front View)", id + " frame of reference");
+        helper.assertTrue(instructions.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                .anyMatch(line -> line.getString().equals("Right-click the highlighted "
+                        + trigger.getHoverName().getString() + ".")), id + " human-readable activation instructions");
+        clickGuideSlot(helper, player, 45);
+        helper.assertTrue(findGuideSlot(guideScreen(helper, player), stack -> id.equals(SlimefunItems.idOf(stack))) >= 0,
+                "Back from the multiblock returns to its search results");
+    }
+
+    @GameTest
+    public void guideBookCannotBeCraftedIntoBookshelf(GameTestHelper helper) {
+        var guide = SlimefunMod.guideBook();
+        var book = new ItemStack(Items.BOOK);
+        helper.assertTrue(VanillaCraftingGuard.blockedInCrafting(guide), "the guide is blocked in vanilla crafting");
+        helper.assertTrue(VanillaCraftingGuard.blockedInStation(guide), "the guide is blocked in vanilla stations");
+        helper.assertFalse(VanillaCraftingGuard.blockedInCrafting(book), "normal books are allowed in vanilla crafting");
+        helper.assertFalse(VanillaCraftingGuard.blockedInStation(book), "normal books are allowed in vanilla stations");
+        var ingredient = Ingredient.of(Items.BOOK, 1);
+        helper.assertFalse(ingredient.matches(guide), "Slimefun recipes must not consume the guide as a book");
+        helper.assertTrue(ingredient.matches(book), "Slimefun recipes still match ordinary books");
+
+        var planks = new ItemStack(Items.OAK_PLANKS);
+        var grid = new ArrayList<>(List.of(planks, planks, planks, book, book, book, planks, planks, planks));
+        var level = helper.getLevel();
+        var manager = level.getServer().getRecipeManager();
+        var normal = manager.getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(3, 3, grid), level);
+        helper.assertTrue(normal.isPresent() && normal.get().id().identifier().getPath().equals("bookshelf"),
+                "the normal grid matches the vanilla bookshelf recipe");
+        grid.set(4, guide);
+        var withGuide = CraftingInput.of(3, 3, grid);
+        helper.assertTrue(manager.getRecipeFor(RecipeType.CRAFTING, withGuide, level).isEmpty(),
+                "vanilla recipe lookup must reject the guide book");
+        helper.assertTrue(manager.getRecipeFor(RecipeType.CRAFTING, withGuide, level, normal.get()).isEmpty(),
+                "vanilla crafting menu's cached recipe lookup must also reject the guide book");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void guideBookIsNotAnAutoCrafterIngredient(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String crafterId = "VANILLA_AUTO_CRAFTER";
+        String key = placePhysical(helper, storage, dim, 1, 1, crafterId);
+        var chest = Electric.blockPos(key).below();
+        level.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+        var inv = (Container) level.getBlockEntity(chest);
+        var state = storage.machineState(key);
+        state.putString("recipe", "v:minecraft:bookshelf");
+        inv.setItem(0, new ItemStack(Items.OAK_PLANKS, 6));
+        inv.setItem(1, new ItemStack(Items.BOOK, 2));
+        inv.setItem(2, SlimefunMod.guideBook());
+        helper.assertFalse(com.slimefun.fabric.electric.AutoCrafters.tick(storage, level, key, crafterId, state),
+                "the vanilla auto crafter must not use the guide as its third book");
+        helper.assertTrue(SlimefunMod.isGuideBook(inv.getItem(2)), "the guide remains in the input chest");
+        inv.setItem(1, new ItemStack(Items.BOOK, 3));
+        helper.assertTrue(com.slimefun.fabric.electric.AutoCrafters.tick(storage, level, key, crafterId, state),
+                "the vanilla auto crafter still uses ordinary books");
+
+        String tableId = "AUTO_CRAFTING_TABLE";
+        String tableKey = placePhysical(helper, storage, dim, 3, 3, tableId);
+        var table = storage.machineState(tableKey);
+        table.putBoolean("enabled", true);
+        table.putString("key_item", "minecraft:bookshelf");
+        var planks = new ItemStack(Items.OAK_PLANKS, 2);
+        var book = new ItemStack(Items.BOOK, 2);
+        table.put("in", fluffyList(planks, planks, planks, book,
+                SlimefunMod.guideBook().copyWithCount(2), book, planks, planks, planks));
+        fluffyTick(helper, tableKey, tableId);
+        helper.assertTrue(fluffySlot(table, "out", 0).isEmpty(), "the auto crafting table must not consume the guide");
+        helper.assertTrue(fluffySlot(table, "in", 4).getCount() == 2, "the guide stack is unchanged");
+        table.put("in", fluffyList(planks, planks, planks, book, book, book, planks, planks, planks));
+        fluffyTick(helper, tableKey, tableId);
+        helper.assertTrue(fluffySlot(table, "out", 0).is(Items.BOOKSHELF),
+                "the auto crafting table still uses ordinary books");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void guideBackAndReopenRestoreNavigationHistory(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        GuideGui.open(player);
+        clickGuideSlot(helper, player, stack -> stack.getHoverName().getString().equals("SLIMEFUN CORE"), "core section");
+        clickGuideSlot(helper, player, stack -> stack.getHoverName().getString().equals("Basic Machines"), "basic machines");
+        clickGuideSlot(helper, player, stack -> "OUTPUT_CHEST".equals(SlimefunItems.idOf(stack)), "output chest recipe");
+        clickGuideSlot(helper, player, 12);
+        helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(4)), "LEAD_INGOT",
+                "the ingredient click opens its own recipe");
+
+        player.closeContainer();
+        GuideGui.openCheat(player);
+        helper.assertTrue(guideScreen(helper, player).getItem(49).is(Items.COMPASS), "cheat history starts at its own home");
+        player.closeContainer();
+        GuideGui.open(player);
+        helper.assertTrue("LEAD_INGOT".equals(SlimefunItems.idOf(guideScreen(helper, player).getItem(4))),
+                "reopening the normal guide restores the ingredient recipe");
+
+        clickGuideSlot(helper, player, 45);
+        helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(4)), "OUTPUT_CHEST",
+                "Back from an ingredient recipe returns to the previous recipe");
+        clickGuideSlot(helper, player, 45);
+        helper.assertTrue(findGuideSlot(guideScreen(helper, player), stack -> "OUTPUT_CHEST".equals(SlimefunItems.idOf(stack))) >= 0,
+                "Back from the first recipe returns to the category");
+        clickGuideSlot(helper, player, 45);
+        helper.assertTrue(findGuideSlot(guideScreen(helper, player), stack -> stack.getHoverName().getString().equals("Basic Machines")) >= 0,
+                "Back from the category returns to the section index");
+        clickGuideSlot(helper, player, 45);
+        helper.assertTrue(guideScreen(helper, player).getItem(49).is(Items.COMPASS), "Back from the section returns home");
+
+        GuideGui.openSearch(player, "no_such_guide_item_739", 0, false);
+        helper.assertTrue(guideScreen(helper, player).getItem(10).isEmpty(), "empty search renders without results");
+        clickGuideSlot(helper, player, 45);
+        helper.assertTrue(guideScreen(helper, player).getItem(49).is(Items.COMPASS), "Back from an empty search returns home");
+        GuideGui.openSearch(player, "", 0, false);
+        clickGuideSlot(helper, player, 53);
+        helper.assertTrue(guideScreen(helper, player).getItem(46).is(Items.PAPER), "search advanced to its second page");
+        clickGuideSlot(helper, player, 45);
+        helper.assertTrue(guideScreen(helper, player).getItem(49).is(Items.COMPASS), "pagination is not a new history entry");
+        GuideGui.openSearch(player, "OUTPUT_CHEST", 0, false);
+        clickGuideSlot(helper, player, 48);
+        helper.assertTrue(guideScreen(helper, player).getItem(49).is(Items.COMPASS), "Guide home resets history in one click");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    private static Container guideScreen(GameTestHelper helper, ServerPlayer player) {
+        helper.assertTrue(player.containerMenu instanceof GuideMenu, "expected the Slimefun Guide menu");
+        return ((GuideMenu) player.containerMenu).getContainer();
+    }
+
+    private static int findGuideSlot(Container screen, java.util.function.Predicate<ItemStack> matches) {
+        for (int i = 0; i < screen.getContainerSize(); i++) {
+            if (matches.test(screen.getItem(i))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static void clickGuideSlot(GameTestHelper helper, ServerPlayer player,
+            java.util.function.Predicate<ItemStack> matches, String label) {
+        int slot = findGuideSlot(guideScreen(helper, player), matches);
+        helper.assertTrue(slot >= 0, "could not find " + label);
+        clickGuideSlot(helper, player, slot);
+    }
+
+    private static void clickGuideSlot(GameTestHelper helper, ServerPlayer player, int slot) {
+        helper.assertFalse(guideScreen(helper, player).getItem(slot).isEmpty(), "expected a guide item in slot " + slot);
+        player.containerMenu.clicked(slot, 0, ContainerInput.PICKUP, player);
+    }
 
     @GameTest(maxTicks = 40)
     public void infinityBowAppliesExplosionAndIce(GameTestHelper helper) {
