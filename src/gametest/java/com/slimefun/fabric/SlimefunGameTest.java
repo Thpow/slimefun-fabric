@@ -18157,6 +18157,27 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void legacyItemBansSurviveIdRenames(GameTestHelper helper) {
+        var data = new CompoundTag();
+        var banned = new ListTag();
+        String legacy = "DYNATECH_GROWTH_CHAMBER_MK2_OCEAN";
+        String canonical = "DYNATECH_OCEAN_GROWTH_CHAMBER_MARK_2";
+        banned.add(net.minecraft.nbt.StringTag.valueOf(legacy));
+        data.put("banned", banned);
+        var saved = new CompoundTag();
+        saved.put("slimefun", data);
+        var storage = SlimefunStorage.TYPE.codec().parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow();
+        helper.assertTrue(storage.banned().equals(java.util.Set.of(canonical))
+                        && storage.isBanned(canonical) && storage.isBanned(legacy)
+                        && !storage.isBanned("DYNATECH_GROWTH_CHAMBER"),
+                "only the renamed Growth Chamber must remain banned after loading the save");
+        storage.setBanned(canonical, false);
+        helper.assertTrue(storage.banned().isEmpty() && !storage.isBanned(canonical),
+                "unbanning the new ID must remove the old ban and clear the cached lookup");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 40)
     public void warfareWeaponComponentsAndSuitProtection(GameTestHelper helper) {
         var player = shooter(helper, "BATTLE_AXE");
