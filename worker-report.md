@@ -517,3 +517,20 @@ effect (upstream's slot separation only steers cargo insertion routing).
 - `AutoCrafter` variants (`AutoCrafters.java` vs upstream
   `AbstractAutoCrafter`): the largest remaining unaudited surface in
   electric/ - recommended as a dedicated follow-up slice.
+
+## AutoCrafter crafting leftovers (deviation fixed)
+
+Upstream `AbstractAutoCrafter.craft` sizes container-item leftovers by the
+number of items CONSUMED from the slot (`item.getAmount() - remaining`); the
+fabric port sized them by the REMAINING count, so consuming e.g. one milk
+bucket from a stack of one produced a zero-count leftover - empty buckets (and
+any other crafting remainders) never appeared in the storage inventory. Fixed.
+Core tick semantics verified matching upstream: disabled-recipe and charge
+gates, storage-block-below requirement (chest/trapped chest/barrel/shulker per
+`AUTO_CRAFTER_SUPPORTED_STORAGE_BLOCKS`), one craft per tick, energy drawn only
+on successful craft, predicate-per-ingredient matching with virtual quantities.
+Known minor deviation documented: upstream requires a completely empty slot
+(`firstEmpty() != -1`) before crafting and can consume ingredients even if the
+result then fails to insert; the fabric port uses a stricter up-front fits
+check which is behaviorally safer and never eats ingredients.
+Regression test: `coreauditAutoCrafterReturnsContainerLeftovers`.

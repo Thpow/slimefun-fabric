@@ -313,8 +313,10 @@ public final class AutoCrafters {
             var tmpl = cur.getItem().getCraftingRemainder(cur);
             ItemStack leftover = tmpl == null ? ItemStack.EMPTY : tmpl.create();
             if (!leftover.isEmpty()) {
+                // SF4 AbstractAutoCrafter: the leftover stack size is the number
+                // of items CONSUMED from the slot, not the remaining count.
                 ItemStack l = leftover.copy();
-                l.setCount(e.getValue());
+                l.setCount(cur.getCount() - e.getValue());
                 leftovers.add(l);
             }
             inv.setItem(e.getKey(), e.getValue() <= 0 ? ItemStack.EMPTY

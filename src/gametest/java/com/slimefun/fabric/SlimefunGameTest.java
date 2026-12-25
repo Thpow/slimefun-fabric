@@ -3944,4 +3944,51 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 20)
+    public void coreauditAutoCrafterReturnsContainerLeftovers(GameTestHelper helper) {
+        // SF4 AbstractAutoCrafter.craft: container-item ingredients leave their
+        // crafting remainder in the storage inventory, one per consumed item -
+        // crafting cake returns the three emptied milk buckets.
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        BlockPos crafter = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos chest = helper.absolutePos(new BlockPos(1, 1, 1));
+        helper.getLevel().setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(crafter,
+                Blocks.PLAYER_HEAD.defaultBlockState().setValue(
+                        net.minecraft.world.level.block.SkullBlock.ROTATION, 4));
+        storage.putBlock(dim, crafter.getX(), crafter.getY(), crafter.getZ(),
+                "VANILLA_AUTO_CRAFTER");
+        var inv = (net.minecraft.world.Container) helper.getLevel().getBlockEntity(chest);
+        inv.setItem(0, new ItemStack(Items.MILK_BUCKET));
+        inv.setItem(1, new ItemStack(Items.MILK_BUCKET));
+        inv.setItem(2, new ItemStack(Items.MILK_BUCKET));
+        inv.setItem(3, new ItemStack(Items.SUGAR, 2));
+        inv.setItem(4, new ItemStack(Items.EGG));
+        inv.setItem(5, new ItemStack(Items.WHEAT, 3));
+        String key = dim + ";" + crafter.getX() + ";" + crafter.getY() + ";" + crafter.getZ();
+        var st = storage.machineState(key);
+        st.putString("recipe", "v:minecraft:cake");
+
+        boolean crafted = com.slimefun.fabric.electric.AutoCrafters.tick(
+                storage, helper.getLevel(), key, "VANILLA_AUTO_CRAFTER", st);
+        helper.assertTrue(crafted, "the crafter should craft a cake");
+        int buckets = 0;
+        boolean hasCake = false;
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (s.is(Items.BUCKET)) {
+                buckets += s.getCount();
+            }
+            if (s.is(Items.CAKE)) {
+                hasCake = true;
+            }
+        }
+        helper.assertTrue(hasCake, "the cake appears in the chest");
+        helper.assertTrue(buckets == 3,
+                "the three milk buckets are returned as empty buckets, got " + buckets);
+        helper.succeed();
+    }
+
 }
