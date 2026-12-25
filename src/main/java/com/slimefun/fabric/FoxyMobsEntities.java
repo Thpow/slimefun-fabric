@@ -138,7 +138,9 @@ public final class FoxyMobsEntities implements ModInitializer {
             var maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
             if (maxHealth != null) maxHealth.setBaseValue(health);
             mob.setHealth((float) health);
-            mob.setPersistenceRequired();
+            if (id.equals("PIXIE_QUEEN") || id.equals("HEADLESS_HORSEMAN") || id.equals("SKELETON_HORSE")) {
+                mob.setPersistenceRequired();
+            }
         }
         String name = switch (id) {
             case "PIXIE" -> "Pixie";
