@@ -1,6 +1,8 @@
 package com.slimefun.fabric;
 
+import com.slimefun.fabric.item.Backpacks;
 import java.util.ArrayList;
+import java.util.UUID;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.component.DataComponents;
@@ -8,6 +10,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -48,7 +51,8 @@ public final class CrystamaeSatchel {
     }
 
     private static InteractionResult use(Player player, InteractionHand hand) {
-        if (!(player instanceof ServerPlayer) || player.isSpectator() || !Addons.isEnabled("crystamaehistoria")) {
+        if (!(player instanceof ServerPlayer serverPlayer) || player.isSpectator()
+                || !Addons.isEnabled("crystamaehistoria")) {
             return InteractionResult.PASS;
         }
         ItemStack satchel = player.getItemInHand(hand);
@@ -61,6 +65,7 @@ public final class CrystamaeSatchel {
             return InteractionResult.CONSUME;
         }
         if (contents(satchel) == null) {
+            recoverLegacyContents(serverPlayer, satchel, tier);
             player.sendSystemMessage(Component.literal("Satchel is new, setting up"));
             save(player.getInventory(), satchel, new CompoundTag());
         }
@@ -68,6 +73,22 @@ public final class CrystamaeSatchel {
                 new SatchelMenu(sync, inv, new SimpleContainer(54), hand, satchel, tier),
                 Component.literal("Crystamage Satchel - Tier " + tier)));
         return InteractionResult.CONSUME;
+    }
+
+    private static void recoverLegacyContents(ServerPlayer player, ItemStack satchel, int tier) {
+        UUID id = Backpacks.boundId(satchel);
+        if (id == null) {
+            return;
+        }
+        var server = player.level().getServer();
+        SimpleContainer legacy = Backpacks.load(server, id, tier * 9);
+        for (int slot = 0; slot < legacy.getContainerSize(); slot++) {
+            ItemStack stack = legacy.getItem(slot);
+            if (!stack.isEmpty()) {
+                player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
+            }
+        }
+        SlimefunStorage.get(server).deleteBackpack(id);
     }
 
     public static boolean collect(Inventory inventory, ItemStack stack, ItemEntity entity) {

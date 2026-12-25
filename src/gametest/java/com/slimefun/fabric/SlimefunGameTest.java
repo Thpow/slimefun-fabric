@@ -10439,6 +10439,45 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 20)
+    public void crystamaeSatchelRecoversLegacyBackpackItems(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2))), 0, 0);
+        var inventory = player.getInventory();
+        var satchel = SlimefunItems.stack("CRY_SATCHEL_3");
+        var legacy = new net.minecraft.world.SimpleContainer(27);
+        legacy.setItem(0, new ItemStack(Items.IRON_INGOT, 7));
+        legacy.setItem(26, new ItemStack(Items.GOLD_INGOT, 3));
+        com.slimefun.fabric.item.Backpacks.saveBackpack(player, satchel, legacy);
+        var legacyId = com.slimefun.fabric.item.Backpacks.boundId(satchel);
+        player.setItemInHand(InteractionHand.MAIN_HAND, satchel);
+        for (int i = 0; i < 36; i++) {
+            if (i != inventory.getSelectedSlot()) inventory.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        }
+        int freeSlot = inventory.getSelectedSlot() == 0 ? 1 : 0;
+        inventory.setItem(freeSlot, ItemStack.EMPTY);
+        var use = UseItemCallback.EVENT.invoker();
+        use.interact(player, level, InteractionHand.MAIN_HAND);
+        helper.assertTrue(inventory.getItem(freeSlot).is(Items.IRON_INGOT)
+                        && inventory.getItem(freeSlot).getCount() == 7,
+                "opening a legacy satchel must return its original items");
+        var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(player.blockPosition()).inflate(2),
+                item -> item.getItem().is(Items.GOLD_INGOT));
+        helper.assertTrue(drops.size() == 1 && drops.getFirst().getItem().getCount() == 3,
+                "recovery must drop items that do not fit");
+        helper.assertTrue(com.slimefun.fabric.item.Backpacks.load(level.getServer(), legacyId, 27).isEmpty(),
+                "recovered contents must not remain in legacy storage");
+        player.closeContainer();
+        use.interact(player, level, InteractionHand.MAIN_HAND);
+        helper.assertTrue(loreText(satchel).contains("Stored: 0 crystals") && inventory.countItem(Items.IRON_INGOT) == 7,
+                "reopening the converted satchel must not recover items again");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
     public void crystamaeSatchelCollectsAndWithdrawsCrystals(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
