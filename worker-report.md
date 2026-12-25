@@ -534,3 +534,12 @@ Known minor deviation documented: upstream requires a completely empty slot
 result then fails to insert; the fabric port uses a stricter up-front fits
 check which is behaviorally safer and never eats ingredients.
 Regression test: `coreauditAutoCrafterReturnsContainerLeftovers`.
+
+## AutoCrafter recipe resolution (audited - no deviation)
+
+Vanilla recipes resolve to one predicate per shaped/shapeless ingredient choice
+exactly like upstream `VanillaRecipe.getChoices`; slimefun recipes resolve per
+crafter kind with upstream's type mapping (ENHANCED_AUTO_CRAFTER ->
+ENHANCED_CRAFTING_TABLE, ARMOR_AUTO_CRAFTER -> ARMOR_FORGE, vanilla crafter ->
+vanilla recipes). Ingredient count is ignored in matching on both sides
+(upstream predicates test item type/identity only). No deviation found.
