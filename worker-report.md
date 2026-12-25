@@ -409,3 +409,22 @@ uniform 1..maxLevel random level, soulbound zero-power explosion effect,
 VillagerRune profession/level/xp reset with creative non-consumption.
 NOT FIXED (reported): upstream canUse() protection-plugin check before
 activation has no fabric equivalent (no protection integration in scope).
+
+
+## AutoAnvil (audited - values match, one minor timing deviation noted)
+
+Upstream AutoAnvil: tier repair factors net to 10% / 25% of max durability per
+operation (repairPercentage = 100/factor, damage reduced by max/percentage),
+capacities 128/256, energy 12/16 - fabric matches exactly. MINOR RESIDUAL
+DEVIATION (documented, not fixed): upstream checks inv.fits before starting the
+operation so inputs are never consumed into a full output; fabric consumes
+inputs at completion and voids overflow. Same net result when outputs are
+managed, but a jammed anvil eats inputs upstream does not.
+
+## Cargo ItemFilter matching (audited line-by-line - no deviation)
+
+Verified against upstream ItemFilter.test: empty filter returns the default
+(reject-nothing for blacklist, reject-everything for empty whitelist), blacklist
+inverts matches, item amounts are not compared (isItemSimilar checkAmount=false),
+lore strictness is a per-node toggle, slimefun-id identity takes precedence over
+vanilla meta. Fabric passesFilter matches all points.
