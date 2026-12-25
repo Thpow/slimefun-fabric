@@ -1,6 +1,7 @@
 package com.slimefun.fabric.mixin;
 
 import com.slimefun.fabric.CultivationMechanics;
+import com.slimefun.fabric.FluffyMachinesMechanics;
 import com.slimefun.fabric.HotbarPetMechanics;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
@@ -47,8 +48,14 @@ public abstract class BlockItemPlaceMixin {
     private void slimefun$snapshot(BlockPlaceContext context,
             CallbackInfoReturnable<InteractionResult> cir) {
         var stack = context.getItemInHand();
+        String id = SlimefunItems.idOf(stack);
+        if (!context.getLevel().isClientSide() && FluffyMachinesMechanics.isEnderNode(id)
+                && !FluffyMachinesMechanics.canPlaceEnderNode(context)) {
+            cir.setReturnValue(InteractionResult.FAIL);
+            return;
+        }
         if (stack.is(net.minecraft.world.item.Items.BEACON)
-                && "CHUNK_LOADER".equals(SlimefunItems.idOf(stack))
+                && "CHUNK_LOADER".equals(id)
                 && context.getLevel() instanceof net.minecraft.server.level.ServerLevel level
                 && (!(context.getPlayer() instanceof net.minecraft.server.level.ServerPlayer player)
                 || !com.slimefun.fabric.FoxyChunk.canPlace(player, level, context.getClickedPos()))) {
@@ -78,6 +85,9 @@ public abstract class BlockItemPlaceMixin {
                 player != null ? player.getYRot() : 0f,
                 com.slimefun.fabric.Consumables.spawnerEntity(stack),
                 com.slimefun.fabric.InfinityStorageMechanics.contentsOf(stack));
+        if (FluffyMachinesMechanics.isEnderNode(id) && player instanceof ServerPlayer placer) {
+            FluffyMachinesMechanics.registerEnderNode(placer, context.getClickedPos(), id);
+        }
         if ("CHUNK_LOADER".equals(id) && context.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
             com.slimefun.fabric.FoxyChunk.onPlaced(level, context.getClickedPos());
         }

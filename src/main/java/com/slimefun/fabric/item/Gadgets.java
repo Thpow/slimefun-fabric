@@ -69,7 +69,7 @@ public final class Gadgets {
 
     public static float capacity(ItemStack stack) {
         Gadget gadget = gadgetOf(stack);
-        return gadget == null ? 0 : gadget.capacity();
+        return gadget == null ? ItemCharge.capacityOf(stack) : gadget.capacity();
     }
 
     public static float charge(ItemStack stack) {
@@ -78,6 +78,13 @@ public final class Gadgets {
     }
 
     public static void setCharge(ItemStack stack, float charge, float max) {
+        if (gadgetOf(stack) == null) {
+            float capacity = ItemCharge.capacityOf(stack);
+            if (capacity > 0) {
+                ItemCharge.setCharge(stack, Math.min(Math.max(charge, 0), Math.min(max, capacity)), capacity);
+                return;
+            }
+        }
         CustomData data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
         CompoundTag tag = data != null ? data.copyTag() : new CompoundTag();
         float clamped = Math.min(Math.max(charge, 0), max);
@@ -116,20 +123,20 @@ public final class Gadgets {
     }
 
     public static boolean isRechargeable(ItemStack stack) {
-        return gadgetOf(stack) != null;
+        return capacity(stack) > 0;
     }
 
     public static boolean addCharge(ItemStack stack, float amount) {
-        Gadget g = gadgetOf(stack);
-        if (g == null) {
+        float capacity = capacity(stack);
+        if (capacity <= 0) {
             return false;
         }
         float current = charge(stack);
-        float next = Math.min(current + amount, g.capacity());
+        float next = Math.min(current + amount, capacity);
         if (!(next > current)) {
             return false;
         }
-        setCharge(stack, next, g.capacity());
+        setCharge(stack, next, capacity);
         return true;
     }
 
