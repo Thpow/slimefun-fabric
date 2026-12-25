@@ -7967,13 +7967,13 @@
     "capacity": 240,
     "energy": 240,
     "speed": 1,
-    "class": "ElectricDustWasher"
+    "class": "ElectricDustFabricator"
    },
    "INFINITY_DUST_EXTRACTOR": {
     "capacity": 7200,
     "energy": 7200,
     "speed": 64,
-    "class": "ElectricDustWasher"
+    "class": "ElectricDustFabricator"
    },
    "INGOT_FORMER": {
     "capacity": 240,
@@ -8475,7 +8475,7 @@
      "out": [
       {
        "sf": "COMPRESSED_COBBLESTONE_1",
-       "count": 8
+       "count": 9
       }
      ]
     },
@@ -8490,7 +8490,7 @@
      "out": [
       {
        "sf": "COMPRESSED_COBBLESTONE_2",
-       "count": 8
+       "count": 9
       }
      ]
     },
@@ -8505,7 +8505,7 @@
      "out": [
       {
        "sf": "COMPRESSED_COBBLESTONE_3",
-       "count": 8
+       "count": 9
       }
      ]
     },
@@ -8520,7 +8520,7 @@
      "out": [
       {
        "sf": "COMPRESSED_COBBLESTONE_4",
-       "count": 8
+       "count": 9
       }
      ]
     },

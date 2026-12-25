@@ -6297,20 +6297,23 @@
      ]
     },
     {
-     "seconds": 10,
-     "in": [
-      {
-       "sf": "GF_TUNGSTEN_CARBIDE"
-      },
-      {
-       "sf": "CARBONADO"
-      }
-     ],
-     "out": [
-      {
-       "sf": "GF_DIAMOND_ANVIL_CELL"
-      }
-     ]
+      "seconds": 10,
+      "in": [
+        {
+          "sf": "GF_TUNGSTEN_CARBIDE"
+        },
+        {
+          "sf": "CARBONADO"
+        },
+        {
+          "sf": "SYNTHETIC_DIAMOND"
+        }
+      ],
+      "out": [
+        {
+          "sf": "GF_DIAMOND_ANVIL_CELL"
+        }
+      ]
     }
    ],
    "ChemicalReactor": [

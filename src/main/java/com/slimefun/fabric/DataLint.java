@@ -375,6 +375,10 @@ public final class DataLint {
                         for (JsonElement ing : rEl.getAsJsonObject().getAsJsonArray(side)) {
                             if (!ing.isJsonObject()) continue;
                             JsonObject o = ing.getAsJsonObject();
+                            if (o.has("unknown") && !"ElectricFurnace".equals(cls.getKey())) {
+                                error(cls.getKey(), "electric", "machineRecipes " + side
+                                        + " contains unparsed 'unknown' ingredient: " + o.get("unknown"));
+                            }
                             if (o.has("item") && vanillaItem(o.get("item").getAsString()) == null) {
                                 error(cls.getKey(), "electric", "machineRecipes " + side
                                         + " item '" + o.get("item").getAsString()
@@ -450,9 +454,12 @@ public final class DataLint {
                 "PICKAXE_OF_CONTAINMENT", "QUANTUM_WORKBENCH", TinkerWorkbenchMenu.RECIPE_TYPE,
                 "METEOR_ATTRACTOR",
                 // wired through dedicated mechanics classes rather than electric machineConfig:
-                // AlchimiaVitaeMechanics STATIONS (click-activated altars) and slimechem's RTG_1
+                // AlchimiaVitaeMechanics STATIONS (click-activated altars), Cultivation kitchen
+                // counters (KitchenMechanics/CultivationMechanics), and slimechem's RTG_1
                 // isotope-decay pseudo-machine (recipes have empty grids by design — decay chains)
-                "AV_ALTAR_OF_INFUSION", "AV_DIVINE_ALTAR", "AV_ORNATE_CAULDRON", "RTG_1");
+                "AV_ALTAR_OF_INFUSION", "AV_DIVINE_ALTAR", "AV_ORNATE_CAULDRON", "RTG_1",
+                "CLT_COUNTER_CHOPPING", "CLT_COUNTER_MASHER", "CLT_COUNTER_SLICING",
+                "CLT_COUNTER_GRINDER", "CLT_COUNTER_BLENDER");
         // multiblock machine types are non-electric by design: machines.json keys are
         // CamelCase (NanobotCrafter) — convert to UPPER_SNAKE for comparison with recipe types
         java.util.Set<String> multiblockTypes = new java.util.HashSet<>();
@@ -538,6 +545,95 @@ public final class DataLint {
         for (String detail : CrystamaeRunes.validateRawData()) {
             error("crystamae_runes", "crystamaehistoria", detail);
         }
+        lintRecipeMatchingInvariants();
+    }
+
+    /**
+     * Scans every runtime recipe table for subset shadowing and exact-input
+     * collisions that would make recipes uncraftable or steal inputs.
+     */
+    private static void lintRecipeMatchingInvariants() {
+        // 1. Electric machines using the generic recipe loop: no earlier recipe's
+        // input multiset may be a strict subset of a later recipe's input multiset.
+        if (SlimefunData.electric != null && SlimefunData.electric.has("machineConfig")) {
+            for (String id : SlimefunData.electric.getAsJsonObject("machineConfig").keySet()) {
+                if (com.slimefun.fabric.electric.Electric.isRecipeEngineBypassed(id)) {
+                    continue;
+                }
+                var recipes = com.slimefun.fabric.electric.Electric.recipesFor(id);
+                List<Map<String, Integer>> bags = new ArrayList<>(recipes.size());
+                for (var r : recipes) {
+                    Map<String, Integer> bag = new java.util.HashMap<>();
+                    for (var in : r.in()) {
+                        bag.merge(ingredientKey(in), in.count(), Integer::sum);
+                    }
+                    bags.add(bag);
+                }
+                for (int i = 0; i < bags.size(); i++) {
+                    Map<String, Integer> a = bags.get(i);
+                    if (a.isEmpty()) continue;
+                    for (int j = i + 1; j < bags.size(); j++) {
+                        Map<String, Integer> b = bags.get(j);
+                        if (isStrictSubset(a, b)) {
+                            error(id, "recipes", "electric recipe #" + i + " " + a
+                                    + " shadows #" + j + " " + b);
+                        }
+                    }
+                }
+            }
+        }
+        // 2. Single-slot multiblocks: no two recipes may share the exact same
+        // input (item + count) while producing different outputs.
+        for (String type : List.of("GRIND_STONE", "ORE_CRUSHER", "COMPRESSOR", "PRESSURE_CHAMBER", "JUICER")) {
+            Map<String, String> seen = new java.util.HashMap<>();
+            for (var r : com.slimefun.fabric.crafting.SlimefunRecipes.singleRecipes(type)) {
+                String inKey = ingredientKey(r.in()) + "x" + r.in().count();
+                String outKey = ingredientKey(r.out()) + "x" + r.out().count();
+                String prev = seen.putIfAbsent(inKey, outKey);
+                if (prev != null && !prev.equals(outKey)) {
+                    error(type, "recipes", "single-slot input " + inKey + " maps to both "
+                            + prev + " and " + outKey);
+                }
+            }
+        }
+        // 3. Manual mill: no two recipes may share the exact same grid while
+        // producing different outputs.
+        Map<String, String> millSeen = new java.util.HashMap<>();
+        for (var r : com.slimefun.fabric.crafting.SlimefunRecipes.gridRecipes("MANUALMILL")) {
+            StringBuilder sb = new StringBuilder();
+            for (var in : r.grid()) {
+                sb.append(in == null ? "." : ingredientKey(in) + "x" + in.count()).append('|');
+            }
+            String outKey = ingredientKey(r.out()) + "x" + r.out().count();
+            String prev = millSeen.putIfAbsent(sb.toString(), outKey);
+            if (prev != null && !prev.equals(outKey)) {
+                error("MANUALMILL", "recipes", "grid " + sb + " maps to both " + prev + " and " + outKey);
+            }
+        }
+    }
+
+    private static String ingredientKey(com.slimefun.fabric.crafting.Ingredient in) {
+        if (in.sfId() != null) {
+            return "sf:" + in.sfId();
+        }
+        return "item:" + BuiltInRegistries.ITEM.getKey(in.item()).getPath();
+    }
+
+    private static boolean isStrictSubset(Map<String, Integer> a, Map<String, Integer> b) {
+        if (a.size() > b.size()) {
+            return false;
+        }
+        boolean strictlyLess = false;
+        for (var e : a.entrySet()) {
+            int bv = b.getOrDefault(e.getKey(), 0);
+            if (bv < e.getValue()) {
+                return false;
+            }
+            if (bv > e.getValue()) {
+                strictlyLess = true;
+            }
+        }
+        return strictlyLess || b.size() > a.size();
     }
 
     private static void checkRef(String label, String field, String ref) {

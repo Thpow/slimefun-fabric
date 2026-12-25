@@ -444,16 +444,26 @@ public final class FluffyElectric {
 
     private static boolean gridCraft(SlimefunStorage st, CompoundTag state, String type) {
         ItemStack[] grid = slots(state, "in", 9);
-        for (ItemStack item : grid) {
-            if (item.getCount() == 1 && item.getMaxStackSize() != 1) {
+        var recipe = matchGrid(grid, type);
+        if (recipe == null) {
+            return false;
+        }
+        for (int i = 0; i < 9; i++) {
+            var need = i < recipe.grid().length ? recipe.grid()[i] : null;
+            if (need != null && grid[i].getMaxStackSize() != 1 && grid[i].getCount() <= need.count()) {
                 return false;
             }
         }
-        var recipe = matchGrid(grid, type);
-        if (recipe == null || !push(st, state, 2, recipe.out().stack())) {
+        if (!push(st, state, 2, recipe.out().stack())) {
             return false;
         }
-        consumeGrid(st, state, grid);
+        for (int i = 0; i < 9; i++) {
+            var need = i < recipe.grid().length ? recipe.grid()[i] : null;
+            if (need != null && !grid[i].isEmpty()) {
+                grid[i].shrink(need.count());
+            }
+        }
+        save(st, state, "in", grid);
         return true;
     }
 

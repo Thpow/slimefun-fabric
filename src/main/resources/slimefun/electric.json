@@ -1288,7 +1288,293 @@
             "count": 1
           },
           {
-            "unknown": "new ItemStack(terracotta, 12)"
+            "item": "WHITE_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "ORANGE_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "MAGENTA_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "LIGHT_BLUE_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "YELLOW_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "LIME_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "PINK_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "GRAY_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "LIGHT_GRAY_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "CYAN_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "PURPLE_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "BLUE_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "BROWN_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "GREEN_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "RED_TERRACOTTA",
+            "count": 12
+          }
+        ],
+        "out": [
+          {
+            "item": "LAVA_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 8,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "BLACK_TERRACOTTA",
+            "count": 12
           }
         ],
         "out": [
@@ -1306,7 +1592,198 @@
             "count": 1
           },
           {
-            "unknown": "new ItemStack(leaves, 16)"
+            "item": "OAK_LEAVES",
+            "count": 16
+          }
+        ],
+        "out": [
+          {
+            "item": "WATER_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "SPRUCE_LEAVES",
+            "count": 16
+          }
+        ],
+        "out": [
+          {
+            "item": "WATER_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "BIRCH_LEAVES",
+            "count": 16
+          }
+        ],
+        "out": [
+          {
+            "item": "WATER_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "JUNGLE_LEAVES",
+            "count": 16
+          }
+        ],
+        "out": [
+          {
+            "item": "WATER_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "ACACIA_LEAVES",
+            "count": 16
+          }
+        ],
+        "out": [
+          {
+            "item": "WATER_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "DARK_OAK_LEAVES",
+            "count": 16
+          }
+        ],
+        "out": [
+          {
+            "item": "WATER_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "MANGROVE_LEAVES",
+            "count": 16
+          }
+        ],
+        "out": [
+          {
+            "item": "WATER_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "CHERRY_LEAVES",
+            "count": 16
+          }
+        ],
+        "out": [
+          {
+            "item": "WATER_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "AZALEA_LEAVES",
+            "count": 16
+          }
+        ],
+        "out": [
+          {
+            "item": "WATER_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "FLOWERING_AZALEA_LEAVES",
+            "count": 16
+          }
+        ],
+        "out": [
+          {
+            "item": "WATER_BUCKET",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "seconds": 10,
+        "in": [
+          {
+            "item": "BUCKET",
+            "count": 1
+          },
+          {
+            "item": "PALE_OAK_LEAVES",
+            "count": 16
           }
         ],
         "out": [

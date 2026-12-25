@@ -182,28 +182,42 @@ public final class SlimefunRecipes {
      * subset such as dust -&gt; ingot cannot shadow an alloy.
      */
     public static GridRecipe matchUnordered(String type, DispenserBlockEntity dispenser) {
+        int size = dispenser.getContainerSize();
+        ItemStack[] stacks = new ItemStack[size];
+        int[] baseCounts = new int[size];
+        for (int i = 0; i < size; i++) {
+            stacks[i] = dispenser.getItem(i);
+            baseCounts[i] = stacks[i].isEmpty() ? 0 : stacks[i].getCount();
+        }
         GridRecipe best = null;
+        int bestTotal = 0;
         int bestInputs = 0;
         outer:
         for (GridRecipe recipe : gridRecipes(type)) {
+            int[] left = baseCounts.clone();
             int inputs = 0;
+            int total = 0;
             for (Ingredient in : recipe.grid()) {
                 if (in == null) {
                     continue;
                 }
                 inputs++;
-                int held = 0;
-                for (int i = 0; i < dispenser.getContainerSize(); i++) {
-                    if (in.matchesIgnoreCount(dispenser.getItem(i))) {
-                        held += dispenser.getItem(i).getCount();
+                int needed = in.count();
+                total += needed;
+                for (int i = 0; i < size && needed > 0; i++) {
+                    if (left[i] > 0 && in.matchesIgnoreCount(stacks[i])) {
+                        int take = Math.min(needed, left[i]);
+                        left[i] -= take;
+                        needed -= take;
                     }
                 }
-                if (held < in.count()) {
+                if (needed > 0) {
                     continue outer;
                 }
             }
-            if (inputs > bestInputs) {
+            if (total > bestTotal || (total == bestTotal && inputs > bestInputs)) {
                 best = recipe;
+                bestTotal = total;
                 bestInputs = inputs;
             }
         }

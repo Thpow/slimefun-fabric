@@ -6188,70 +6188,78 @@
      ]
     },
     {
-     "seconds": 300,
-     "in": [
-      {
-       "sf": "CT_CLAY_ALLOY_INGOT",
-       "count": 5
-      }
-     ],
-     "out": [
-      {
-       "sf": "CT_CLAY_ALLOY_PICKAXE"
-      }
-     ]
+      "seconds": 300,
+      "in": [
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT",
+          "count": 3
+        },
+        {
+          "item": "STICK",
+          "count": 2
+        }
+      ],
+      "out": [
+        {
+          "sf": "CT_CLAY_ALLOY_PICKAXE"
+        }
+      ]
     },
     {
-     "seconds": 300,
-     "in": [
-      {
-       "sf": "CT_CLAY_ALLOY_INGOT"
-      }
-     ],
-     "out": [
-      {
-       "sf": "CT_CLAY_ALLOY_HELMET"
-      }
-     ]
+      "seconds": 300,
+      "in": [
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT",
+          "count": 5
+        }
+      ],
+      "out": [
+        {
+          "sf": "CT_CLAY_ALLOY_HELMET"
+        }
+      ]
     },
     {
-     "seconds": 300,
-     "in": [
-      {
-       "sf": "CT_CLAY_ALLOY_INGOT"
-      }
-     ],
-     "out": [
-      {
-       "sf": "CT_CLAY_ALLOY_CHESTPLATE"
-      }
-     ]
+      "seconds": 300,
+      "in": [
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT",
+          "count": 8
+        }
+      ],
+      "out": [
+        {
+          "sf": "CT_CLAY_ALLOY_CHESTPLATE"
+        }
+      ]
     },
     {
-     "seconds": 300,
-     "in": [
-      {
-       "sf": "CT_CLAY_ALLOY_INGOT"
-      }
-     ],
-     "out": [
-      {
-       "sf": "CT_CLAY_ALLOY_LEGGINGS"
-      }
-     ]
+      "seconds": 300,
+      "in": [
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT",
+          "count": 7
+        }
+      ],
+      "out": [
+        {
+          "sf": "CT_CLAY_ALLOY_LEGGINGS"
+        }
+      ]
     },
     {
-     "seconds": 300,
-     "in": [
-      {
-       "sf": "CT_CLAY_ALLOY_INGOT"
-      }
-     ],
-     "out": [
-      {
-       "sf": "CT_CLAY_ALLOY_BOOTS"
-      }
-     ]
+      "seconds": 300,
+      "in": [
+        {
+          "sf": "CT_CLAY_ALLOY_INGOT",
+          "count": 4
+        }
+      ],
+      "out": [
+        {
+          "sf": "CT_CLAY_ALLOY_BOOTS"
+        }
+      ]
     },
     {
      "seconds": 60,

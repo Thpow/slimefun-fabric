@@ -314,9 +314,10 @@ public final class Electric {
         List<Ingredient> out = new ArrayList<>();
         for (JsonElement el : arr) {
             Ingredient i = Ingredient.parse(el.getAsJsonObject());
-            if (i != null) {
-                out.add(i);
+            if (i == null) {
+                return List.of();
             }
+            out.add(i);
         }
         return out;
     }
@@ -414,7 +415,52 @@ public final class Electric {
             typed = TYPE_RECIPES.getOrDefault(sfId.replaceAll("_\\d+$", ""), List.of());
         }
         out.addAll(typed);
+        // Most-demanding recipes first (stable sort) so no subset recipe can
+        // shadow a larger multi-ingredient or higher-count recipe.
+        out.sort(Comparator
+                .comparingInt((MRecipe r) -> r.in().stream().mapToInt(Ingredient::count).sum())
+                .thenComparingInt(r -> r.in().size())
+                .reversed());
         return out;
+    }
+
+    /** Machine classes whose data recipes are guide displays only; runtime belongs to MachineSpecials. */
+    public static boolean isSpecialOnlyClass(String cls) {
+        return cls.startsWith("MaterialGenerator")
+                || "AtmosphericHarvester".equals(cls)
+                || "ClayWaterPump".equals(cls)
+                || "SingularityConstructor".equals(cls)
+                || "MassFabricator".equals(cls)
+                || "Recycler".equals(cls)
+                || "Orechid".equals(cls)
+                || "ClayElectricCopier".equals(cls)
+                || "ClayCobblestoneGenerator".equals(cls)
+                || "ElectricDustFabricator".equals(cls);
+    }
+
+    /** Pure-string check for core timed machines (safe during mod init before item components bind). */
+    public static boolean isCoreTimedId(String id) {
+        return switch (id) {
+            case "ELECTRIC_FURNACE", "ELECTRIC_FURNACE_2", "ELECTRIC_FURNACE_3",
+                    "ELECTRIC_GOLD_PAN", "ELECTRIC_GOLD_PAN_2", "ELECTRIC_GOLD_PAN_3",
+                    "ELECTRIC_DUST_WASHER", "ELECTRIC_DUST_WASHER_2", "ELECTRIC_DUST_WASHER_3",
+                    "AUTO_DRIER", "AUTO_ENCHANTER", "AUTO_ENCHANTER_2", "AUTO_DISENCHANTER",
+                    "AUTO_DISENCHANTER_2", "BOOK_BINDER", "AUTO_ANVIL", "AUTO_ANVIL_2",
+                    "AUTO_BREWER", "OIL_PUMP", "GEO_MINER", "PRODUCE_COLLECTOR" -> true;
+            default -> false;
+        };
+    }
+
+    /** True when {@link #tickMachine} delegates this machine to custom logic instead of the recipe loop. */
+    public static boolean isRecipeEngineBypassed(String id) {
+        return TranscendenceMachines.isConsumer(id)
+                || SELF_TICKING.contains(id)
+                || "ELECTRIC_GOLD_REFINERY".equals(id)
+                || SupremeMechanics.isQuarry(id)
+                || com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(id)
+                || com.slimefun.fabric.ChemReactions.isMachine(id)
+                || isCoreTimedId(id)
+                || isSpecialOnlyClass(classOf(id));
     }
 
     public static List<Fuel> fuelsFor(String sfId) {
@@ -1203,15 +1249,9 @@ public final class Electric {
         if (!powered) {
             return false;
         }
-        // MaterialGenerator passive recipes in data are guide displays — upstream
-        // generates speed items PER SLIMEFUN TICK, not count-1 per recipe cycle,
-        // so the recipe engine must not intercept them.
-        if (cls.startsWith("MaterialGenerator")
-                || "AtmosphericHarvester".equals(cls)
-                // ClayTech water pump: the typed bucket->water_bucket recipe in data
-                // is the guide display of the hardcoded upstream MachineRecipe(5,...) —
-                // the special must run instead (facing check + source drain)
-                || "ClayWaterPump".equals(cls)) {
+        // Upstream-special-only machines have guide-display recipes in data;
+        // the generic recipe engine must not intercept them before MachineSpecials runs.
+        if (isSpecialOnlyClass(cls)) {
             return MachineSpecials.tick(storage, level, pos, id, cfg, state);
         }
 
