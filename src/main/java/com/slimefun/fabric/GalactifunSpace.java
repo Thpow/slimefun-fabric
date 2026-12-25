@@ -436,72 +436,6 @@ public final class GalactifunSpace {
         }
     }
 
-    /** Places {@code tries} compact ore veins in the chunk, size minSize..maxSize,
-     * replacing stone, y 1-100. When sfId is non-null the blocks are registered as
-     * that slimefun item so they drop correctly. */
-    private static void injectVein(net.minecraft.server.level.ServerLevel level,
-            net.minecraft.world.level.chunk.LevelChunk chunk, net.minecraft.util.RandomSource random,
-            net.minecraft.server.MinecraftServer server, int tries, int minSize, int maxSize,
-            net.minecraft.world.level.block.Block oreBlock, String sfId) {
-        for (int t = 0; t < tries; t++) {
-            int x = (chunk.getPos().x() << 4) + random.nextInt(16);
-            int z = (chunk.getPos().z() << 4) + random.nextInt(16);
-            int y = 1 + random.nextInt(100);
-            int size = minSize + random.nextInt(maxSize - minSize + 1);
-            int placed = 0;
-            for (int i = 0; i < size * 3 && placed < size; i++) {
-                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(
-                        x + random.nextInt(3) - 1,
-                        Math.max(1, Math.min(100, y + random.nextInt(3) - 1)),
-                        z + random.nextInt(3) - 1);
-                if (isMoonHost(chunk, pos)) {
-                    chunk.setBlockState(pos, oreBlock.defaultBlockState(),
-                            0);
-                    if (sfId != null) {
-                        SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
-                                pos.getX(), pos.getY(), pos.getZ(), sfId);
-                    }
-                    placed++;
-                }
-            }
-        }
-    }
-
-    /** Shallow variant for kreep rock: y 21-30 (upstream MoonKreepPopulator). */
-    private static void injectShallowVein(net.minecraft.server.level.ServerLevel level,
-            net.minecraft.world.level.chunk.LevelChunk chunk, net.minecraft.util.RandomSource random,
-            net.minecraft.server.MinecraftServer server, int tries, int minSize, int maxSize,
-            net.minecraft.world.level.block.Block oreBlock, String sfId) {
-        for (int t = 0; t < tries; t++) {
-            int x = (chunk.getPos().x() << 4) + random.nextInt(16);
-            int z = (chunk.getPos().z() << 4) + random.nextInt(16);
-            int y = 30 - random.nextInt(9) - 1;
-            int size = minSize + random.nextInt(maxSize - minSize + 1);
-            int placed = 0;
-            for (int i = 0; i < size * 3 && placed < size; i++) {
-                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(
-                        x + random.nextInt(3) - 1,
-                        Math.max(1, Math.min(30, y + random.nextInt(3) - 1)),
-                        z + random.nextInt(3) - 1);
-                if (isMoonHost(chunk, pos)) {
-                    chunk.setBlockState(pos, oreBlock.defaultBlockState(),
-                            0);
-                    if (sfId != null) {
-                        SlimefunStorage.get(server).putBlock(level.dimension().identifier().toString(),
-                                pos.getX(), pos.getY(), pos.getZ(), sfId);
-                    }
-                    placed++;
-                }
-            }
-        }
-    }
-
-    private static boolean isMoonHost(LevelChunk chunk, BlockPos pos) {
-        if (chunk.getPos().pack() != ChunkPos.pack(pos)) return false;
-        BlockState state = chunk.getBlockState(pos);
-        return state.is(Blocks.ANDESITE) || state.is(Blocks.STONE);
-    }
-
     /** upstream LakePopulator: every air block below maxY in the chunk becomes liquid.
      * Writes directly into the generating chunk — level.setBlock here triggers light
      * and neighbor cascades per block, which is minutes per chunk at this volume. */
@@ -1131,25 +1065,6 @@ public final class GalactifunSpace {
                             "LUCKY_BLOCK"));
                 }
             }
-            // claytech moon populators (merged-pack deviation: claytech's own moon world
-            // is unified with galactifun's the_moon): veins of clay fusion ore (3-4 tries,
-            // size 3-6), coal (8-10 tries, 12-18), copper (5-8 tries, 5-8), diamond (2-3
-            // tries, 3-5) replacing andesite, y 1-100 — simplified compact veins
-            if ("slimefun:the_moon".equals(dimId)) {
-                var server2 = level.getServer();
-                var random = RandomSource.create(terrainRandom(level, chunk).nextLong());
-                injectVein(level, chunk, random, server2, 3 + random.nextInt(2), 3, 6,
-                        net.minecraft.world.level.block.Blocks.IRON_BLOCK, "CT_CLAY_FUSION_ORE");
-                injectVein(level, chunk, random, server2, 8 + random.nextInt(3), 12, 18,
-                        net.minecraft.world.level.block.Blocks.COAL_ORE, null);
-                injectVein(level, chunk, random, server2, 5 + random.nextInt(4), 5, 8,
-                        net.minecraft.world.level.block.Blocks.GOLD_BLOCK, "CT_COPPER_ORE");
-                injectVein(level, chunk, random, server2, 2 + random.nextInt(2), 3, 5,
-                        net.minecraft.world.level.block.Blocks.DIAMOND_ORE, null);
-                // upstream MoonKreepPopulator: shallow kreep rock veins (y 21-30, size 3-6)
-                injectShallowVein(level, chunk, random, server2, 1, 3, 6,
-                        net.minecraft.world.level.block.Blocks.GRANITE, "CT_KREEP_ROCK");
-            }
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             drainPendingFeatures(server);
@@ -1440,16 +1355,7 @@ public final class GalactifunSpace {
         // oxygen: one per second across the suit; doubling damage without.
         // upstream OxygenSealer: charged sealer within 1000 blocks supplies oxygen directly
         if (planet.oxygenRequired()) {
-            boolean moon = "the_moon".equals(planet.id());
             if (oxygenSealed(player)) {
-                if (moon) {
-                    com.slimefun.fabric.addons.ClayTechOxygen.resetDrain(player);
-                }
-                SUFFOCATION.remove(player.getUUID());
-                return;
-            }
-            if (moon && com.slimefun.fabric.addons.ClayTechOxygen.tickMoon(
-                    player, player.level().getServer().getTickCount())) {
                 SUFFOCATION.remove(player.getUUID());
                 return;
             }

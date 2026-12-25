@@ -3,8 +3,10 @@ package com.slimefun.fabric.mixin;
 import com.slimefun.fabric.CultivationMechanics;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
+import com.slimefun.fabric.addons.ClayTechFood;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -39,6 +41,9 @@ public abstract class SlimefunBlockDropMixin {
         String captured = com.slimefun.fabric.BreakDropCapture.consume(level, pos);
         String id = captured != null ? captured : SlimefunBlocks.idAt(level, pos);
         if (id == null) {
+            if (entity instanceof ServerPlayer player && ClayTechFood.harvest(player, state, tool)) {
+                ci.cancel();
+            }
             return;
         }
         if (state.is(Blocks.SPAWNER) && isRepairedSpawner(id)) {

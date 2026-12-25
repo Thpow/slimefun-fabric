@@ -168,7 +168,7 @@ public final class MachineSpecials {
             // each cycle adds +5 fuel to the rocket's visible fuel lore up to max
             // (upstream RocketFuelInjector.tick: consume 1 MIXED_ROCKET_FUEL, MachineRecipe 8s).
             // Deviation: rocket is not hidden mid-cycle (upstream swaps in a bedrock placeholder).
-            // ClayTech SpaceSuitOxygenInjector: spacesuit piece in inputs + a leaves
+            // ClayTech SpaceSuitOxygenInjector: spacesuit piece or distributer in inputs + a leaves
             // block directly above the machine, per cycle +5 oxygen to the visible
             // "Oxygen: X/Y" lore line (upstream SpaceSuitOxygenInjector.tick).
             case "ClayOxygenInjector" -> oxygenInject(level, pos, state);
@@ -1886,7 +1886,7 @@ public final class MachineSpecials {
         ItemStack suit = ItemStack.EMPTY;
         for (int i = 0; i < inv.size(); i++) {
             suit = Electric.decodeStack(inv.getCompoundOrEmpty(i));
-            gauge = com.slimefun.fabric.addons.ClayTechOxygen.gauge(suit);
+            gauge = suit.getCount() == 1 ? com.slimefun.fabric.addons.ClayTechOxygen.gauge(suit) : null;
             if (gauge != null) {
                 suitSlot = i;
                 break;
