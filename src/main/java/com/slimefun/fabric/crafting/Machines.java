@@ -90,7 +90,7 @@ public final class Machines {
             Map.entry("ArmorForge", new String[] {"GRID", "ARMOR_FORGE"}),
             Map.entry("MagicWorkbench", new String[] {"GRID", "MAGIC_WORKBENCH"}),
             Map.entry("Smeltery", new String[] {"UNORDERED", "SMELTERY"}),
-            Map.entry("MakeshiftSmeltery", new String[] {"UNORDERED", "SMELTERY"}),
+            Map.entry("MakeshiftSmeltery", new String[] {"UNORDERED", "MAKESHIFT_SMELTERY"}),
             Map.entry("GrindStone", new String[] {"SINGLE", "GRIND_STONE"}),
             Map.entry("OreCrusher", new String[] {"SINGLE", "ORE_CRUSHER"}),
             Map.entry("Compressor", new String[] {"SINGLE", "COMPRESSOR"}),
@@ -561,7 +561,12 @@ public final class Machines {
         }
 
         SlimefunRecipes.GridRecipe recipe = SlimefunRecipes.matchUnordered(machine.recipeType(), dispenser);
-        if (recipe != null && Researches.isUnlocked(player, recipe.out().sfId())) {
+        if (recipe != null) {
+            // upstream AbstractSmeltery stops at the first match; no weaker fallback
+            if (!Researches.isUnlocked(player, recipe.out().sfId())) {
+                player.sendSystemMessage(Component.literal("You have not researched this yet."));
+                return InteractionResult.FAIL;
+            }
             return craftUnordered(machine, clicked, recipe.grid(), recipe.out().stack(), dispenser, player, level);
         }
 
@@ -569,7 +574,7 @@ public final class Machines {
         SlimefunRecipes.SingleMatch match = SlimefunRecipes.matchSingle(machine.recipeType(), dispenser);
         if (match == null
                 || !Researches.isUnlocked(player, match.recipe().out().sfId())) {
-            if (recipe != null || match != null) {
+            if (match != null) {
                 player.sendSystemMessage(Component.literal("You have not researched this yet."));
             } else {
                 player.sendSystemMessage(Component.literal("This material cannot be processed."));
@@ -599,7 +604,7 @@ public final class Machines {
         Machines.insertInto(out, output);
         dispenser.setChanged();
         level.playSound(null, dispenser.getBlockPos(), SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1.0f, 1.0f);
-        if (machine.recipeType().equals("SMELTERY")) {
+        if (machine.recipeType().endsWith("SMELTERY")) {
             consumeFire(player, level, clicked);
         }
         return InteractionResult.FAIL;
