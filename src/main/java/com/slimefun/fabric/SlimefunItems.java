@@ -381,7 +381,7 @@ public final class SlimefunItems {
         return id.isEmpty() ? null : canonicalId(id);
     }
 
-    static String canonicalId(String id) {
+    public static String canonicalId(String id) {
         return switch (id) {
             case "DYNATECH_ITEM_BAND_HASTE" -> "DYNATECH_HASTE_ITEM_BAND";
             case "DYNATECH_ITEM_BAND_HEALTH" -> "DYNATECH_HEALTH_ITEM_BAND";

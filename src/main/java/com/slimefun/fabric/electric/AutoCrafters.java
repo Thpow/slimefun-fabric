@@ -183,6 +183,9 @@ public final class AutoCrafters {
         if (stored.isEmpty()) {
             return null;
         }
+        if (stored.startsWith("sf:")) {
+            stored = "sf:" + SlimefunItems.canonicalId(stored.substring(3));
+        }
         String cacheKey = stored + "|" + sfId;
         CrafterRecipe cached = RESOLVE_CACHE.get(cacheKey);
         if (cached != null) {

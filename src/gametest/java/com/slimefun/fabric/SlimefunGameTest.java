@@ -1682,6 +1682,36 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 20)
+    public void enhancedAutoCrafterResolvesLegacySelection(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.CHEST);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var inv = helper.getBlockEntity(new BlockPos(1, 1, 1), net.minecraft.world.level.block.entity.ChestBlockEntity.class);
+        String key = level.dimension().identifier() + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+        String id = "ENHANCED_AUTO_CRAFTER";
+        String out = "DYNATECH_END_GROWTH_CHAMBER";
+        var recipe = SlimefunRecipes.gridRecipes("ENHANCED_CRAFTING_TABLE").stream()
+                .filter(r -> out.equals(r.out().sfId())).findFirst().orElseThrow();
+        for (int i = 0; i < recipe.grid().length; i++) {
+            if (recipe.grid()[i] != null) {
+                inv.setItem(i, recipe.grid()[i].stack());
+            }
+        }
+        var state = new CompoundTag();
+        helper.assertTrue(!com.slimefun.fabric.electric.AutoCrafters.tick(storage, level, key, id, state),
+                "an unset recipe cannot craft");
+        state.putString("recipe", "sf:NOT_A_REGISTERED_RECIPE");
+        helper.assertTrue(!com.slimefun.fabric.electric.AutoCrafters.tick(storage, level, key, id, state),
+                "an unknown recipe cannot craft");
+        state.putString("recipe", "sf:DYNATECH_GROWTH_CHAMBER_END");
+        helper.assertTrue(com.slimefun.fabric.electric.AutoCrafters.tick(storage, level, key, id, state)
+                        && inv.hasAnyMatching(s -> out.equals(SlimefunItems.idOf(s))),
+                "the existing recipe selection must produce the renamed chamber");
+        helper.succeed();
+    }
+
     /** The addon consumer loads slimefun-addon.json from the classpath. */
     @GameTest(maxTicks = 20)
     public void addonJsonLoaded(GameTestHelper helper) {
