@@ -40,6 +40,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
+import com.slimefun.fabric.SlimefunMod;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.crafting.AncientAltar;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
@@ -349,7 +350,7 @@ public final class FluffyElectric {
             if (item.isEmpty()) {
                 continue;
             }
-            if (item.getCount() == 1 || SlimefunItems.idOf(item) != null) {
+            if (item.getCount() == 1 || SlimefunItems.idOf(item) != null || SlimefunMod.isGuideBook(item)) {
                 return false;
             }
             present.add(item);

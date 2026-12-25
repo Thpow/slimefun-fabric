@@ -46,9 +46,7 @@ public final class SlimefunMod implements ModInitializer {
                 (player, level, hand) -> {
             var stack = player.getItemInHand(hand);
             // SlimefunGuideItem: right-clicking the guide book opens the guide.
-            var data = stack.get(
-                    net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-            if (data != null && data.copyTag().getBooleanOr("slimefun_guide", false)
+            if (isGuideBook(stack)
                     && player instanceof net.minecraft.server.level.ServerPlayer sp) {
                 com.slimefun.fabric.guide.GuideGui.open(sp);
                 return net.minecraft.world.InteractionResult.CONSUME;
@@ -321,6 +319,11 @@ public final class SlimefunMod implements ModInitializer {
                 SlimefunRecipes.count(),
                 Machines.all().size(),
                 SlimefunData.researches.size());
+    }
+
+    public static boolean isGuideBook(net.minecraft.world.item.ItemStack stack) {
+        var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        return data != null && data.copyTag().getBooleanOr("slimefun_guide", false);
     }
 
     /** The Slimefun Guide book — right-clicking it opens the guide menu. */

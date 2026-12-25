@@ -9,25 +9,33 @@ import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunMod;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
 
 /** Builds and opens the Slimefun Guide chest screens. */
 public final class GuideGui {
 
     private static final int[] GRID_SLOTS = {12, 13, 14, 21, 22, 23, 30, 31, 32};
+    private static final String[] LAYERS = {"Top Layer (Y+2)", "Middle Layer (Y+1)", "Bottom Layer (Y+0)"};
+    private static final String[] COLUMNS = {"Left", "Center", "Right"};
 
     /** Slots inside the glass border (rows 1-4 x cols 1-7) for paged lists. */
     private static final int[] INNER_SLOTS = {
@@ -37,6 +45,17 @@ public final class GuideGui {
             37, 38, 39, 40, 41, 42, 43};
 
     private record GuideSection(String key, String title, ItemStack icon, List<String> groups) {}
+
+    private sealed interface GuideEntry permits Main, GroupIndex, Armor, Category, Search, Recipe {}
+    private record Main(int page) implements GuideEntry {}
+    private record GroupIndex(String sectionKey, int page) implements GuideEntry {}
+    private record Armor(int page) implements GuideEntry {}
+    private record Category(String group, int page) implements GuideEntry {}
+    private record Search(String query, int page) implements GuideEntry {}
+    private record Recipe(String itemId, int index) implements GuideEntry {}
+
+    private static final Map<UUID, Deque<GuideEntry>> NORMAL_HISTORY = new HashMap<>();
+    private static final Map<UUID, Deque<GuideEntry>> CHEAT_HISTORY = new HashMap<>();
 
     private static final Map<String, String> TYPE_MACHINE_ITEM = Map.ofEntries(
             Map.entry("ENHANCED_CRAFTING_TABLE", "ENHANCED_CRAFTING_TABLE"),
@@ -53,21 +72,72 @@ public final class GuideGui {
             Map.entry("ORE_WASHER", "ORE_WASHER"));
 
     public static void open(ServerPlayer player) {
-        openMain(player, false);
+        render(player, false, history(player, false).getLast());
     }
 
     /** SF4 CheatSheetSlimefunGuide: all groups visible, click gives the item. */
     public static void openCheat(ServerPlayer player) {
-        openMain(player, true);
+        render(player, true, history(player, true).getLast());
+    }
+
+    private static Deque<GuideEntry> history(ServerPlayer player, boolean cheat) {
+        return (cheat ? CHEAT_HISTORY : NORMAL_HISTORY).computeIfAbsent(player.getUUID(), id -> {
+            Deque<GuideEntry> entries = new ArrayDeque<>();
+            entries.addLast(new Main(0));
+            return entries;
+        });
+    }
+
+    private static void visit(ServerPlayer player, boolean cheat, GuideEntry entry) {
+        history(player, cheat).addLast(entry);
+        render(player, cheat, entry);
+    }
+
+    private static void replace(ServerPlayer player, boolean cheat, GuideEntry entry) {
+        Deque<GuideEntry> entries = history(player, cheat);
+        entries.removeLast();
+        entries.addLast(entry);
+        render(player, cheat, entry);
+    }
+
+    private static void goBack(ServerPlayer player, boolean cheat) {
+        Deque<GuideEntry> entries = history(player, cheat);
+        if (entries.size() > 1) {
+            entries.removeLast();
+        }
+        render(player, cheat, entries.getLast());
+    }
+
+    private static void goHome(ServerPlayer player, boolean cheat) {
+        (cheat ? CHEAT_HISTORY : NORMAL_HISTORY).remove(player.getUUID());
+        render(player, cheat, history(player, cheat).getLast());
+    }
+
+    private static void render(ServerPlayer player, boolean cheat, GuideEntry entry) {
+        switch (entry) {
+            case Main(var page) -> openMain(player, page, cheat);
+            case GroupIndex(var key, var page) -> guideSections(cheat).stream()
+                    .filter(section -> section.key().equals(key)).findFirst()
+                    .ifPresentOrElse(section -> openGroupIndex(player, section, page, cheat),
+                            () -> goBack(player, cheat));
+            case Armor(var page) -> openArmor(player, page, cheat);
+            case Category(var group, var page) -> openCategory(player, group, page, cheat);
+            case Search(var query, var page) -> renderSearch(player, query, page, cheat);
+            case Recipe(var id, var index) -> openRecipe(player, id, index, cheat);
+        }
+    }
+
+    private static void addBackAndHome(ServerPlayer player, SimpleContainer c,
+            Map<Integer, Runnable> actions, boolean cheat) {
+        c.getItems().set(45, navItem(Items.ARROW, "Back"));
+        actions.put(45, () -> goBack(player, cheat));
+        c.getItems().set(48, navItem(Items.ENDER_EYE, "Guide home"));
+        actions.put(48, () -> goHome(player, cheat));
     }
 
     // ---------------- pages ----------------
 
-    static void openMain(ServerPlayer player, boolean cheat) {
-        openMain(player, 0, cheat);
-    }
-
-    static void openMain(ServerPlayer player, int page, boolean cheat) {
+    private static void openMain(ServerPlayer player, int page, boolean cheat) {
         List<GuideSection> sections = guideSections(cheat);
 
         SimpleContainer c = new SimpleContainer(54);
@@ -77,19 +147,20 @@ public final class GuideGui {
             int slot = INNER_SLOTS[i - start];
             GuideSection section = sections.get(i);
             c.getItems().set(slot, section.icon().copy());
-            actions.put(slot, () -> openSection(player, section, 0, cheat));
+            actions.put(slot, () -> visit(player, cheat,
+                    section.key().equals("@armor") ? new Armor(0) : new GroupIndex(section.key(), 0)));
         }
 
         int totalPages = Math.max(1, (sections.size() + INNER_SLOTS.length - 1) / INNER_SLOTS.length);
         if (start + INNER_SLOTS.length < sections.size()) {
             c.getItems().set(53, navItem(Items.PAPER, "Next page"));
-            actions.put(53, () -> openMain(player, page + 1, cheat));
+            actions.put(53, () -> replace(player, cheat, new Main(page + 1)));
         }
         if (page > 0) {
             c.getItems().set(46, navItem(Items.PAPER, "Previous page"));
-            actions.put(46, () -> openMain(player, page - 1, cheat));
+            actions.put(46, () -> replace(player, cheat, new Main(page - 1)));
             c.getItems().set(45, navItem(Items.ENDER_EYE, "Guide home"));
-            actions.put(45, () -> openMain(player, 0, cheat));
+            actions.put(45, () -> goHome(player, cheat));
         }
         if (totalPages > 1) {
             c.getItems().set(50, navItem(Items.CLOCK, "Page " + (page + 1) + " / " + totalPages));
@@ -217,14 +288,6 @@ public final class GuideGui {
         return null;
     }
 
-    private static void openSection(ServerPlayer player, GuideSection section, int page, boolean cheat) {
-        if (section.key().equals("@armor")) {
-            openArmor(player, page, cheat);
-            return;
-        }
-        openGroupIndex(player, section, page, cheat);
-    }
-
     private static void openGroupIndex(ServerPlayer player, GuideSection section, int page, boolean cheat) {
         List<String> groups = section.groups();
         SimpleContainer c = new SimpleContainer(54);
@@ -235,17 +298,16 @@ public final class GuideGui {
             JsonObject def = SlimefunData.groups.getAsJsonObject(group);
             int slot = INNER_SLOTS[i - start];
             c.getItems().set(slot, groupIcon(def));
-            actions.put(slot, () -> openCategory(player, group, 0, cheat));
+            actions.put(slot, () -> visit(player, cheat, new Category(group, 0)));
         }
-        c.getItems().set(45, navItem(Items.ARROW, "Back to guide"));
-        actions.put(45, () -> openMain(player, cheat));
+        addBackAndHome(player, c, actions, cheat);
         if (page > 0) {
             c.getItems().set(46, navItem(Items.PAPER, "Previous page"));
-            actions.put(46, () -> openGroupIndex(player, section, page - 1, cheat));
+            actions.put(46, () -> replace(player, cheat, new GroupIndex(section.key(), page - 1)));
         }
         if (start + INNER_SLOTS.length < groups.size()) {
             c.getItems().set(53, navItem(Items.PAPER, "Next page"));
-            actions.put(53, () -> openGroupIndex(player, section, page + 1, cheat));
+            actions.put(53, () -> replace(player, cheat, new GroupIndex(section.key(), page + 1)));
         }
         c.getItems().set(49, navItem(Items.BOOK, "Sections: " + groups.size()));
         decorate(c);
@@ -269,18 +331,17 @@ public final class GuideGui {
                     openArmor(player, page, cheat);
                 });
             } else {
-                actions.put(slot, () -> openRecipe(player, searchGroup(id), -1, id, 0, cheat));
+                actions.put(slot, () -> visit(player, cheat, new Recipe(id, 0)));
             }
         }
-        c.getItems().set(45, navItem(Items.ARROW, "Back to guide"));
-        actions.put(45, () -> openMain(player, cheat));
+        addBackAndHome(player, c, actions, cheat);
         if (page > 0) {
             c.getItems().set(46, navItem(Items.PAPER, "Previous page"));
-            actions.put(46, () -> openArmor(player, page - 1, cheat));
+            actions.put(46, () -> replace(player, cheat, new Armor(page - 1)));
         }
         if (start + INNER_SLOTS.length < ids.size()) {
             c.getItems().set(53, navItem(Items.PAPER, "Next page"));
-            actions.put(53, () -> openArmor(player, page + 1, cheat));
+            actions.put(53, () -> replace(player, cheat, new Armor(page + 1)));
         }
         c.getItems().set(49, navItem(Items.CHAINMAIL_CHESTPLATE, "ARMOR  /  " + ids.size() + " items"));
         decorate(c);
@@ -358,6 +419,10 @@ public final class GuideGui {
 
     /** SF4 SurvivalSlimefunGuide search: items whose id or name matches the query. */
     public static void openSearch(ServerPlayer player, String query, int page, boolean cheat) {
+        visit(player, cheat, new Search(query, page));
+    }
+
+    private static void renderSearch(ServerPlayer player, String query, int page, boolean cheat) {
         String q = query.toLowerCase(java.util.Locale.ROOT);
         List<String> matches = new ArrayList<>();
         for (String group : SlimefunData.groups.keySet()) {
@@ -387,42 +452,31 @@ public final class GuideGui {
             if (locked) {
                 actions.put(slot, () -> {
                     Researches.tryUnlock(player, research);
-                    openSearch(player, query, page, cheat);
+                    renderSearch(player, query, page, cheat);
                 });
             } else {
                 String id2 = id;
                 actions.put(slot, cheat
                         ? () -> giveItem(player, id2)
-                        : () -> openRecipe(player, searchGroup(id2), -1, id2, 0, cheat));
+                        : () -> visit(player, cheat, new Recipe(id2, 0)));
             }
         }
 
-        c.getItems().set(45, navItem(Items.ARROW, "Back"));
-        actions.put(45, () -> openMain(player, cheat));
+        addBackAndHome(player, c, actions, cheat);
         if (start + INNER_SLOTS.length < matches.size()) {
             c.getItems().set(53, navItem(Items.PAPER, "Next page"));
-            actions.put(53, () -> openSearch(player, query, page + 1, cheat));
+            actions.put(53, () -> replace(player, cheat, new Search(query, page + 1)));
         }
         if (page > 0) {
             c.getItems().set(46, navItem(Items.PAPER, "Previous page"));
-            actions.put(46, () -> openSearch(player, query, page - 1, cheat));
+            actions.put(46, () -> replace(player, cheat, new Search(query, page - 1)));
         }
 
         decorate(c);
         open(player, c, actions, Component.literal("Search: " + query));
     }
 
-    private static String searchGroup(String id) {
-        for (Map.Entry<String, com.google.gson.JsonElement> e : SlimefunData.groups.entrySet()) {
-            if (itemsInGroup(e.getKey()).contains(id)) {
-                return e.getKey();
-            }
-        }
-        return SlimefunData.groups.keySet().iterator().next();
-    }
-
-    static void openCategory(ServerPlayer player, String group, int rawPage, boolean cheat) {
-        int page = Math.max(0, rawPage);
+    private static void openCategory(ServerPlayer player, String group, int page, boolean cheat) {
         List<String> ids = itemsInGroup(group);
         if (!cheat) {
             ids = new ArrayList<>(ids.stream()
@@ -445,7 +499,7 @@ public final class GuideGui {
                     // Instant research (free creative / no animation) unlocks immediately —
                     // open the item page like upstream; otherwise refresh the list.
                     if (Researches.isUnlocked(player, research)) {
-                        openRecipe(player, group, page, id, 0, cheat);
+                        visit(player, cheat, new Recipe(id, 0));
                     } else {
                         openCategory(player, group, page, cheat);
                     }
@@ -454,20 +508,19 @@ public final class GuideGui {
                 String id2 = id;
                 actions.put(slot, cheat
                         ? () -> giveItem(player, id2)
-                        : () -> openRecipe(player, group, page, id2, 0, cheat));
+                        : () -> visit(player, cheat, new Recipe(id2, 0)));
             }
         }
 
-        c.getItems().set(45, navItem(Items.ARROW, "Back"));
-        actions.put(45, () -> openMain(player, cheat));
+        addBackAndHome(player, c, actions, cheat);
         int totalPages = Math.max(1, (ids.size() + INNER_SLOTS.length - 1) / INNER_SLOTS.length);
         if (start + INNER_SLOTS.length < ids.size()) {
             c.getItems().set(53, navItem(Items.PAPER, "Next page"));
-            actions.put(53, () -> openCategory(player, group, page + 1, cheat));
+            actions.put(53, () -> replace(player, cheat, new Category(group, page + 1)));
         }
         if (page > 0) {
             c.getItems().set(46, navItem(Items.PAPER, "Previous page"));
-            actions.put(46, () -> openCategory(player, group, page - 1, cheat));
+            actions.put(46, () -> replace(player, cheat, new Category(group, page - 1)));
         }
         if (totalPages > 1) {
             c.getItems().set(49, navItem(Items.BOOK, "Page " + (page + 1) + " / " + totalPages));
@@ -483,7 +536,7 @@ public final class GuideGui {
                 ? Component.literal("Slimefun Guide (Cheat)") : title);
     }
 
-    static void openRecipe(ServerPlayer player, String group, int groupPage, String itemId, int recipeIdx, boolean cheat) {
+    private static void openRecipe(ServerPlayer player, String itemId, int recipeIdx, boolean cheat) {
         List<SlimefunRecipes.GridRecipe> recipes = recipesFor(itemId);
         if (recipes.isEmpty()) {
             // RecipeType.MULTIBLOCK: show the build structure instead.
@@ -492,26 +545,10 @@ public final class GuideGui {
                 SimpleContainer c = new SimpleContainer(54);
                 Map<Integer, Runnable> actions = new HashMap<>();
                 c.getItems().set(4, SlimefunItems.stack(itemId));
-                var grid = structure.getAsJsonArray("grid");
-                for (int i = 0; i < Math.min(9, grid.size()); i++) {
-                    if (grid.get(i).isJsonNull()) {
-                        continue;
-                    }
-                    String blockId = grid.get(i).getAsString();
-                    net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM
-                            .getValue(net.minecraft.resources.Identifier
-                                    .withDefaultNamespace(blockId.toLowerCase(java.util.Locale.ROOT)));
-                    if (item != null) {
-                        c.getItems().set(GRID_SLOTS[i], new ItemStack(item));
-                    }
-                }
-                c.getItems().set(40, namedVanilla(Items.OAK_FENCE,
-                        "Multiblock — build this structure, then click the "
-                                + structure.get("trigger").getAsString() + " face"));
-                c.getItems().set(45, navItem(Items.ARROW, "Back"));
-                actions.put(45, () -> openCategory(player, group, groupPage, cheat));
+                showMultiblock(c, structure);
+                addBackAndHome(player, c, actions, cheat);
                 decorate(c);
-        open(player, c, actions, Component.literal("Multiblock Structure"));
+                open(player, c, actions, Component.literal("Multiblock Structure"));
                 return;
             }
             // No recipe and no multiblock structure: obtained through gameplay
@@ -521,8 +558,7 @@ public final class GuideGui {
             info.getItems().set(22, SlimefunItems.stack(itemId));
             info.getItems().set(40, namedVanilla(Items.BARRIER,
                     "No crafting recipe — obtained through gameplay"));
-            info.getItems().set(45, navItem(Items.ARROW, "Back"));
-            infoActions.put(45, () -> openCategory(player, group, groupPage, cheat));
+            addBackAndHome(player, info, infoActions, cheat);
             decorate(info);
             open(player, info, infoActions, Component.literal("Item"));
             return;
@@ -541,7 +577,7 @@ public final class GuideGui {
                 if (ingId != null && SlimefunItems.get(ingId) != null
                         && !ingId.equals(itemId)) {
                     actions.put(GRID_SLOTS[i],
-                            () -> openRecipe(player, searchGroup(ingId), -1, ingId, 0, cheat));
+                            () -> visit(player, cheat, new Recipe(ingId, 0)));
                 }
             }
         }
@@ -552,23 +588,68 @@ public final class GuideGui {
                 : namedVanilla(Items.CRAFTING_TABLE, recipe.type());
         c.getItems().set(40, machine);
 
-        c.getItems().set(45, navItem(Items.ARROW, "Back"));
-        actions.put(45, () -> openCategory(player, group, groupPage, cheat));
+        addBackAndHome(player, c, actions, cheat);
 
         if (recipes.size() > 1) {
             c.getItems().set(49, navItem(Items.BOOK, "Recipe " + (recipeIdx + 1) + "/" + recipes.size()));
             if (recipeIdx + 1 < recipes.size()) {
-                actions.put(51, () -> openRecipe(player, group, groupPage, itemId, recipeIdx + 1, cheat));
+                actions.put(51, () -> replace(player, cheat, new Recipe(itemId, recipeIdx + 1)));
                 c.getItems().set(51, navItem(Items.PAPER, "Next recipe"));
             }
             if (recipeIdx > 0) {
-                actions.put(47, () -> openRecipe(player, group, groupPage, itemId, recipeIdx - 1, cheat));
+                actions.put(47, () -> replace(player, cheat, new Recipe(itemId, recipeIdx - 1)));
                 c.getItems().set(47, navItem(Items.PAPER, "Previous recipe"));
             }
         }
 
         decorate(c);
         open(player, c, actions, Component.literal("Recipe"));
+    }
+
+    private static void showMultiblock(SimpleContainer c, JsonObject structure) {
+        var grid = structure.getAsJsonArray("grid");
+        int trigger = switch (structure.get("trigger").getAsString()) {
+            case "UP" -> 7;
+            case "DOWN" -> 1;
+            default -> 4;
+        };
+        for (int row = 0; row < LAYERS.length; row++) {
+            c.getItems().set(10 + row * 9, navItem(Items.PAPER, LAYERS[row]));
+        }
+        for (int i = 0; i < GRID_SLOTS.length; i++) {
+            var cell = grid.get(i);
+            ItemStack stack;
+            if (cell.isJsonNull()) {
+                stack = namedVanilla(Items.STAINED_GLASS_PANE.lightGray(), "Empty (Air)");
+            } else {
+                var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                        net.minecraft.resources.Identifier.withDefaultNamespace(
+                                cell.getAsString().toLowerCase(java.util.Locale.ROOT)));
+                stack = new ItemStack(item);
+            }
+            List<Component> lore = new ArrayList<>();
+            lore.add(guideLore(LAYERS[i / 3] + " • " + COLUMNS[i % 3], ChatFormatting.GRAY));
+            if (stack.is(Items.FLINT_AND_STEEL)) {
+                lore.add(guideLore("Light a fire here with Flint and Steel", ChatFormatting.GRAY));
+            }
+            if (i == trigger) {
+                stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+                lore.add(guideLore("Right-click this block to use", ChatFormatting.AQUA));
+            }
+            stack.set(DataComponents.LORE, new ItemLore(lore));
+            c.getItems().set(GRID_SLOTS[i], stack);
+        }
+        ItemStack instructions = namedVanilla(Items.OAK_FENCE, "Multiblock Structure (Front View)");
+        instructions.set(DataComponents.LORE, new ItemLore(List.of(
+                guideLore("Build the 3×3 structure as shown.", ChatFormatting.GRAY),
+                guideLore("Empty slots do not require a block.", ChatFormatting.GRAY),
+                guideLore("Right-click the highlighted ", ChatFormatting.AQUA)
+                        .append(c.getItem(GRID_SLOTS[trigger]).getHoverName()).append("."))));
+        c.getItems().set(40, instructions);
+    }
+
+    private static MutableComponent guideLore(String text, ChatFormatting color) {
+        return Component.literal(text).setStyle(Style.EMPTY.withColor(color).withItalic(false));
     }
 
     // ---------------- helpers ----------------
