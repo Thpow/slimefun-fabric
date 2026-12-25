@@ -281,7 +281,7 @@ public final class FoxyMobsEntities implements ModInitializer {
         float fraction = bypassFraction(source.getEntity());
         // Fabric reports damageTaken before armor; compare against actual health lost.
         if (!blocked && damageTaken > 0 && fraction > 0 && before != null) {
-            bypassArmor(entity, source, (baseDamage - (before - entity.getHealth())) * fraction);
+            bypassArmor(entity, (baseDamage - (before - entity.getHealth())) * fraction);
         }
         updateBarProgress(entity);
         if (tagged(entity, "SKELETON_HORSE")) {
@@ -298,12 +298,18 @@ public final class FoxyMobsEntities implements ModInitializer {
         return tagged(attacker, "PIXIE") || tagged(attacker, "HELLDOG") ? 0.20f : 0f;
     }
 
-    private static void bypassArmor(LivingEntity entity, DamageSource source, float damage) {
+    private static void bypassArmor(LivingEntity entity, float damage) {
         if (!(damage > 0) || !entity.isAlive()) return;
         float absorbed = Math.min(damage, entity.getAbsorptionAmount());
         entity.setAbsorptionAmount(entity.getAbsorptionAmount() - absorbed);
-        entity.setHealth(entity.getHealth() - (damage - absorbed));
-        if (entity.isDeadOrDying()) entity.die(source);
+        float remaining = damage - absorbed;
+        if (remaining < entity.getHealth()) {
+            entity.setHealth(entity.getHealth() - remaining);
+        } else if (entity.level() instanceof ServerLevel level) {
+            entity.setHealth(0.01f);
+            entity.invulnerableTime = 0;
+            entity.hurtServer(level, level.damageSources().magic(), 100f);
+        }
     }
 
     private static void tickWorld(ServerLevel level) {
@@ -463,7 +469,7 @@ public final class FoxyMobsEntities implements ModInitializer {
         if (dx * dx + dy * dy < 0.72 * 0.72) {
             var source = level.damageSources().lightningBolt();
             player.hurtServer(level, source, 12.4f);
-            bypassArmor(player, source, 1.72f);
+            bypassArmor(player, 1.72f);
         }
     }
 
