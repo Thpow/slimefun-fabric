@@ -7626,6 +7626,8 @@ public final class SlimefunGameTest {
                 player.setItemSlot(entry.getKey(), piece);
             }
             var marsRocket = claytechSetRocket(player, 25, 1);
+            ClayTechPlanets.tickPlayer(player, ClayTechPlanets.MOON, moon.getServer().getTickCount());
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.JUMP_BOOST, 400, 0));
             clickClaytechLauncher(helper, player, moonLauncher);
             assertClaytechPlanetButton(helper, player, 12, "CMoon", 25, "Current planet");
             assertClaytechPlanetButton(helper, player, 13, "CMars", 25);
@@ -7642,8 +7644,12 @@ public final class SlimefunGameTest {
                 helper.assertTrue(ClayTechOxygen.gauge(helmet).current() == 10, "CMars must not drain oxygen");
                 player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
                 ClayTechPlanets.tickPlayer(player, ClayTechPlanets.MARS, 2400);
-                helper.assertTrue(health == player.getHealth() && !player.hasEffect(MobEffects.JUMP_BOOST)
-                        && !player.hasEffect(MobEffects.SLOW_FALLING), "CMars must be breathable with normal gravity");
+                helper.assertTrue(health == player.getHealth(), "CMars must be breathable without a full suit");
+                forceClientLoaded(player);
+                for (int i = 0; i < 25; i++) player.doTick();
+                var jump = player.getEffect(MobEffects.JUMP_BOOST);
+                helper.assertTrue(jump != null && jump.getAmplifier() == 0 && !player.hasEffect(MobEffects.SLOW_FALLING),
+                        "lunar gravity must expire on CMars without deleting the weaker queued potion");
                 var marsLauncher = marsBase.east().above();
                 claytechPlacePlanetBlock(player, mars, marsLauncher, "CT_ROCKET_LAUNCHER", Blocks.IRON_BLOCK);
                 clickClaytechLauncher(helper, player, marsLauncher);

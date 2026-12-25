@@ -3,13 +3,9 @@ package com.slimefun.fabric.addons;
 import com.slimefun.fabric.GalactifunSpace;
 import com.slimefun.fabric.SlimefunStorage;
 import java.util.List;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -17,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -41,7 +36,6 @@ public final class ClayTechPlanets {
     public static final Planet MARS = new Planet(key("claytech_mars"), "CMars", Items.GLAZED_TERRACOTTA.yellow(),
             100, true, false, 1, 0);
     static final List<Planet> PLANETS = List.of(EARTH, MOON, MARS);
-    private static final Map<ServerPlayer, Map<Holder<MobEffect>, MobEffectInstance>> GRAVITY = new WeakHashMap<>();
     private static final int GRAVITY_DURATION = 25;
 
     private ClayTechPlanets() {}
@@ -67,14 +61,6 @@ public final class ClayTechPlanets {
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            GRAVITY.entrySet().removeIf(entry -> {
-                var player = entry.getKey();
-                if (player.isRemoved() || !MOON.dimension().equals(player.level().dimension())) {
-                    removeGravity(player, entry.getValue());
-                    return true;
-                }
-                return false;
-            });
             long now = server.getTickCount();
             if (now % 20 != 0) {
                 return;
@@ -91,11 +77,8 @@ public final class ClayTechPlanets {
     public static void tickPlayer(ServerPlayer player, Planet planet, long now) {
         if (planet.gravityDivisor() != 1 && player.isAlive()) {
             int amplifier = planet.gravityDivisor() - 1;
-            applyGravity(player, MobEffects.JUMP_BOOST, amplifier);
-            applyGravity(player, MobEffects.SLOW_FALLING, amplifier);
-        } else {
-            var effects = GRAVITY.remove(player);
-            if (effects != null) removeGravity(player, effects);
+            player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, GRAVITY_DURATION, amplifier, false, false, false));
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, GRAVITY_DURATION, amplifier, false, false, false));
         }
         var mode = player.gameMode.getGameModeForPlayer();
         if (planet.habitable() || !player.isAlive() || mode == GameType.CREATIVE || mode == GameType.SPECTATOR
@@ -106,23 +89,6 @@ public final class ClayTechPlanets {
         } else {
             ClayTechOxygen.tickMoon(player, now, planet.harm());
         }
-    }
-
-    private static void applyGravity(ServerPlayer player, Holder<MobEffect> effect, int amplifier) {
-        var previous = player.getEffect(effect);
-        var gravity = new MobEffectInstance(effect, GRAVITY_DURATION, amplifier, false, false, false);
-        if (player.addEffect(gravity) && previous == null) {
-            GRAVITY.computeIfAbsent(player, ignored -> new HashMap<>()).put(effect, player.getEffect(effect));
-        }
-    }
-
-    private static void removeGravity(ServerPlayer player, Map<Holder<MobEffect>, MobEffectInstance> effects) {
-        effects.forEach((type, owned) -> {
-            if (player.getEffect(type) == owned && owned.getDuration() <= GRAVITY_DURATION
-                    && !owned.isInfiniteDuration() && !owned.isVisible()) {
-                player.removeEffect(type);
-            }
-        });
     }
 
     private static void populateMoon(ServerLevel level, LevelChunk chunk) {
