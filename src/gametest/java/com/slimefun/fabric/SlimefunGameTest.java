@@ -3778,5 +3778,60 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 400)
+    public void coreauditBookBinderMergesNonConflictingBooks(GameTestHelper helper) {
+        // SF4 BookBinder: two enchanted books merge into one book holding the
+        // union of both stores; equal levels combine +1 (clamped at vanilla max),
+        // the inputs are consumed and the operation takes 25s per merged enchant.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        for (var dir : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.NORTH,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.UP)) {
+            String gen = coreauditPlace(helper, center.relative(dir), "COAL_GENERATOR");
+            storage.machineState(gen).putInt("fuelLeft", 1000);
+        }
+        String machine = coreauditPlace(helper, center.east(), "BOOK_BINDER");
+        var state = storage.machineState(machine);
+        var enchLookup = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var sharpness = enchLookup.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);
+        var unbreaking = enchLookup.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING);
+        java.util.function.Function<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>, ItemStack> mk =
+                h -> {
+                    ItemStack b = new ItemStack(Items.ENCHANTED_BOOK);
+                    var m = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(
+                            net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+                    m.set(h, 2);
+                    b.set(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS, m.toImmutable());
+                    return b;
+                };
+        com.slimefun.fabric.electric.Electric.captureRegistries(server.registryAccess());
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(mk.apply(sharpness)));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(mk.apply(unbreaking)));
+        state.put("in", in);
+
+        for (int i = 0; i < 200; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        var out = state.getListOrEmpty("out");
+        String diag = " [progress=" + state.getIntOr("progress", -1)
+                + " charge=" + storage.charge(machine)
+                + " state=" + state.toString().substring(0, Math.min(300, state.toString().length())) + "]";
+        helper.assertTrue(!out.isEmpty(), "the binder produces an output book" + diag);
+        ItemStack result = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
+        helper.assertTrue(result.is(Items.ENCHANTED_BOOK), "the output is an enchanted book, got " + result);
+        var merged = result.getOrDefault(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS,
+                net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        helper.assertTrue(merged.getLevel(sharpness) == 2 && merged.getLevel(unbreaking) == 2
+                        && merged.size() == 2,
+                "the output holds the union of both books' enchantments, got " + merged);
+        helper.assertTrue(state.getListOrEmpty("in").stream()
+                        .map(t -> com.slimefun.fabric.electric.Electric.decodeStack((net.minecraft.nbt.CompoundTag) t))
+                        .allMatch(ItemStack::isEmpty),
+                "both input books are consumed");
+        helper.succeed();
+    }
 
 }

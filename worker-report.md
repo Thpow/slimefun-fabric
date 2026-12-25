@@ -428,3 +428,20 @@ Verified against upstream ItemFilter.test: empty filter returns the default
 inverts matches, item amounts are not compared (isItemSimilar checkAmount=false),
 lore strictness is a per-node toggle, slimefun-id identity takes precedence over
 vanilla meta. Fabric passesFilter matches all points.
+
+## BookBinder conflict-poison semantics (deviation fixed)
+
+Upstream `BookBinder.combineEnchantments` declares `hasConflicts` outside the
+enchantment loop and never resets it: once ANY entry of the second book conflicts
+with an enchantment already in the merged map, the merge of ALL remaining entries
+from that book is skipped - not just the conflicting one. The fabric port skipped
+only the conflicting entry per-entry, so books mixing conflicting and
+non-conflicting enchantments over-merged compared to upstream. Fixed to replicate
+the upstream poison semantics exactly. Level combining (equal levels +1 clamped
+at vanilla max, unequal take highest clamped), the 25s-per-merged-enchant x speed
+duration, the output-equals-input abort and the reject-above-max-level inputs all
+verified matching upstream already. Regression test:
+`coreauditBookBinderMergesNonConflictingBooks` (upstream's exact conflict-poison
+outcome is iteration-order dependent in both implementations because MC 26.3
+backs `ItemEnchantments` with a non-ordered Object2IntOpenHashMap, so the test
+covers the deterministic happy path rather than the poison edge case).

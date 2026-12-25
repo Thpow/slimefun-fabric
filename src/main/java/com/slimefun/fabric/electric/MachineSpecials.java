@@ -975,12 +975,18 @@ final class MachineSpecials {
                 net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>,
                 Integer>();
         ea.entrySet().forEach(en -> merged.put(en.getKey(), en.getValue()));
+        // SF4 BookBinder.combineEnchantments: hasConflicts is never reset inside
+        // the loop, so the first conflicting enchantment poisons the merge of ALL
+        // remaining entries from the second book, not just the conflicting one.
+        boolean poisoned = false;
         for (var en : eb.entrySet()) {
             var key = en.getKey();
-            boolean conflicts = merged.keySet().stream().anyMatch(
+            if (!poisoned && merged.keySet().stream().anyMatch(
                     h -> !h.equals(key) && !net.minecraft.world.item.enchantment.Enchantment
-                            .areCompatible(h, key));
-            if (conflicts) {
+                            .areCompatible(h, key))) {
+                poisoned = true;
+            }
+            if (poisoned) {
                 continue;
             }
             merged.merge(key, en.getValue(), (l1, l2) -> {
