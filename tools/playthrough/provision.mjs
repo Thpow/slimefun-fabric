@@ -18,13 +18,25 @@ const installer = '2.0.1';
 export const baseline = {
   Paper: '1.20.6-151', Slimefun4: 'Dev/1160', FluffyMachines: 'Dev/10',
   Networks: 'Dev/4', SlimeTinker: 'Dev/7', Supreme: 'Dev/5',
+  InfinityExpansion: 'Dev/144', Galactifun: 'Dev/90', DynaTech: 'Main/50',
+  SlimefunWarfare: 'Dev/85', FoxyMachines: 'Dev/73',
 };
+// Cultivation on Paper 1.20.6: original Dev 11 fails with "Profile name must not be null";
+// Guizhan builds 12 and 16 fail with NoSuchMethodError on KitchenObject.addWikiPage.
 const pluginHashes = {
   Slimefun4: '8aa3ca4bcda767f04713511f2d2fb2be3be0a5a08a8f72543f1fbc4cbd773caa',
   FluffyMachines: '982876ce9b9c8007c04d642869b3f1149f722ed02eeb001202804ce5413543f7',
   Networks: '4e8319640ecefbfe0aed5952782b984541ce81c452bc8bf99ee237ace5296492',
   SlimeTinker: '7dffc883a39a1547df627f4e00e8827c59063c9a69e9a0612fc5f2f338f6c2a8',
   Supreme: '9e0015447035f6dc69896f2029821188da06cfac3cbada61259df3845ed8af33',
+  InfinityExpansion: '852c36ba931854a67c39698fbc668392f2fc7d3a095ad3e4bf84be81420be120',
+  Galactifun: '1eabf0e4348d807f0f3b58704f5ca2292671eba806738925f030167232ab0fb9',
+  DynaTech: 'd82bfbfad244252d303d82364d23144a392f1a07d8d3af18f492b56cc4779df9',
+  SlimefunWarfare: 'fde439e5b24e57648141e2a7117ae9c72fffd89002b07c987dabaee0051ebad0',
+  FoxyMachines: '2540b4e4591e169dcc0232da4a5bf9038e1cfb36c037ba06d710be701afcea7f',
+};
+const pluginUrls = {
+  InfinityExpansion: 'https://thebusybiscuit.github.io/builds/Mooy1/InfinityExpansion/master/InfinityExpansion-144.jar',
 };
 const paperHash = '4b011f5adb5f6c72007686a223174fce82f31aeb4b34faf4652abc840b47e640';
 const manifestHash = '8a56e718e635b6285e362744be29149f3402cc6c';
@@ -66,7 +78,8 @@ async function paper(directory) {
   await mkdir(join(directory, 'plugins'));
   await Promise.all(Object.entries(pluginHashes).map(async ([name, hash]) => {
     const version = baseline[name];
-    const artifact = await download(`https://blob.build/dl/${name}/${version}`, join(stored, name, `${version}.jar`), hash);
+    const url = pluginUrls[name] ?? `https://blob.build/dl/${name}/${version}`;
+    const artifact = await download(url, join(stored, name, `${version}.jar`), hash);
     await copyFile(artifact, join(directory, 'plugins', `${name}.jar`));
   }));
   return { jar };
