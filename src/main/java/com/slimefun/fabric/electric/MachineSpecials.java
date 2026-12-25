@@ -1887,12 +1887,12 @@ public final class MachineSpecials {
         for (int i = 0; i < inv.size(); i++) {
             suit = Electric.decodeStack(inv.getCompoundOrEmpty(i));
             gauge = suit.getCount() == 1 ? com.slimefun.fabric.addons.ClayTechOxygen.gauge(suit) : null;
-            if (gauge != null) {
+            if (gauge != null && gauge.current() < gauge.capacity()) {
                 suitSlot = i;
                 break;
             }
         }
-        if (gauge == null || gauge.current() >= gauge.capacity()) {
+        if (suitSlot < 0) {
             state.putInt("specialProgress", 0);
             return false;
         }

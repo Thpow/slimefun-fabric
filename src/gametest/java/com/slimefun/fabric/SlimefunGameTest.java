@@ -7865,6 +7865,16 @@ public final class SlimefunGameTest {
         helper.assertTrue(newLore.size() == oldLore.size() + 1 && newLore.containsAll(oldLore)
                         && newLore.getLast().getString().equals("Oxygen: 5/120"),
                 "recharging a legacy distributer must add the visible gauge and retain the rest of its lore");
+        var fullHelmet = SlimefunItems.stack("CT_SPACESUIT_HELMET");
+        ClayTechOxygen.setOxygen(fullHelmet, 40, 40);
+        Electric.writeSlot(in, 0, fullHelmet);
+        Electric.writeSlot(in, 1, distributer);
+        for (int i = 0; i < 16; i++) {
+            Electric.tickMachine(storage, level, key, id, cfg);
+        }
+        helper.assertTrue(ClayTechOxygen.gauge(Electric.decodeStack(in.getCompoundOrEmpty(0))).current() == 40
+                        && ClayTechOxygen.gauge(Electric.decodeStack(in.getCompoundOrEmpty(1))).current() == 118,
+                "the injector must skip a full suit piece and charge the next rechargeable item");
         helper.succeed();
     }
 
