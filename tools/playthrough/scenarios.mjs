@@ -287,6 +287,341 @@ async function supreme(s) {
     && !s.evidence.beforeFire.some(line => surplus.test(line));
 }
 
+async function addonWindow(s, position, label) {
+  const window = s.evidence[label] = await s.open(position);
+  if (!window) throw new Error(`Could not open ${label}`);
+  return window;
+}
+
+async function addonPower(s, generator = 'CELESTIAL_PANEL') {
+  const regulator = s.pos(-2);
+  await s.placeSf('ENERGY_REGULATOR', regulator);
+  await s.placeSf(generator, add(regulator, WEST));
+  await s.placeSf('ENERGIZED_CAPACITOR', add(regulator, [0, 0, 1]));
+}
+
+async function observeWindow(s, label, predicate, ticks = 300) {
+  for (let elapsed = 0; ; elapsed += 10) {
+    const window = s.evidence[label] = await s.bot.getWindow();
+    if (!window || predicate(window.slots) || elapsed >= ticks) return window;
+    await s.bot.waitTicks(10);
+  }
+}
+
+async function takeStack(s, window, predicate) {
+  const item = window?.slots.find(predicate);
+  if (!item) return null;
+  const hotbar = await s.emptyHand();
+  await s.bot.clickSlot(item.slot);
+  await s.bot.clickSlot(window.size + 27 + hotbar);
+  await s.bot.waitTicks(5);
+  return (await s.bot.getInventory()).find(stack => stack.slot === hotbar
+    && stack.type === item.type && stack.name === item.name) ?? null;
+}
+
+const exactStack = item => stack => stack.name === item.name && stack.type === item.type;
+
+async function infinityReactor(s) {
+  const pos = s.pos(), regulator = s.pos(-2), paper = s.target === 'paper';
+  s.evidence.recipe = { machine: 'INFINITY_REACTOR', inputs: { INFINITE_INGOT: 1, VOID_INGOT: 1 } };
+  await s.placeSf('ENERGY_REGULATOR', regulator);
+  await s.placeSf('ENERGIZED_CAPACITOR', s.pos(-1));
+  await s.placeSf('INFINITY_REACTOR', pos);
+  const infinity = exactStack(await s.sf('INFINITE_INGOT'));
+  const voidIngot = exactStack(await s.sf('VOID_INGOT'));
+  await addonWindow(s, pos, 'reactor');
+  await s.insert(infinity, paper ? 10 : 19);
+  await s.bot.waitTicks(30);
+  s.evidence.missingVoid = await s.bot.getWindow();
+  await s.close();
+  await s.near(regulator);
+  s.evidence.networkBeforeFuel = await s.status();
+  if (!await s.open(pos)) return false;
+  await s.insert(voidIngot, paper ? 16 : 20);
+  const fueled = await observeWindow(s, 'fueled', slots => !slots.some(infinity) && !slots.some(voidIngot));
+  await s.close();
+  await s.near(regulator);
+  s.evidence.networkWithFuel = await s.status();
+  const surplus = /\+\s*[1-9][\d,.]*\s*[KMGT]?\s*J\b/i;
+  return Boolean(s.evidence.missingVoid?.slots.some(infinity) && fueled
+    && !fueled.slots.some(infinity) && !fueled.slots.some(voidIngot)
+    && !s.evidence.networkBeforeFuel.some(line => surplus.test(line))
+    && s.evidence.networkWithFuel.some(line => surplus.test(line)));
+}
+
+async function networksBlueprint(s) {
+  const controller = s.pos(), cell = s.pos(1), grid = s.pos(2), cap = s.pos(-1);
+  const encoder = s.pos(0, 1), auto = s.pos(1, 1), paper = s.target === 'paper';
+  const blueprint = 'NTW_CRAFTING_BLUEPRINT', log = type('oak_log'), planks = type('oak_planks');
+  s.evidence.recipe = { blueprint, encode: { oak_log: 1 }, stored: { oak_log: 2 }, expected: { oak_planks: 8 } };
+  await addonPower(s, 'INFINITE_PANEL');
+  for (const [id, pos] of [
+    ['NTW_CONTROLLER', controller], ['NTW_CELL', cell], ['NTW_GRID', grid],
+    ['NTW_CAPACITOR_3', cap], ['NTW_RECIPE_ENCODER', encoder], ['NTW_AUTO_CRAFTER', auto],
+  ]) await s.placeSf(id, pos);
+  const blank = exactStack(await s.sf(blueprint));
+  await s.vanilla('oak_log', 3);
+  await addonWindow(s, encoder, 'encoder');
+  await s.insert(blank, paper ? 19 : 10);
+  await s.insert(log, paper ? 12 : 2, true);
+  s.evidence.encoderLoaded = await s.bot.getWindow();
+  const encodeSlot = paper ? 16 : 15, outputSlot = paper ? 34 : 16;
+  await s.bot.waitTicks(40);
+  await s.bot.clickSlot(encodeSlot);
+  const encoded = await observeWindow(s, 'encoded', slots => slots.some(item => item.slot === outputSlot), 100);
+  const print = await takeStack(s, encoded, item => item.slot === outputSlot);
+  if (!print) return false;
+  await s.close();
+  await addonWindow(s, cell, 'cell');
+  await s.insert(log, 0);
+  s.evidence.cellLoaded = await s.bot.getWindow();
+  await s.close();
+  await addonWindow(s, auto, 'autoCrafter');
+  await s.insert(exactStack(print), 10);
+  await s.bot.waitTicks(80);
+  s.evidence.autoCrafterAfter = await s.bot.getWindow();
+  await s.close();
+  await addonWindow(s, grid, 'grid');
+  const gridShowsOutput = slots => slots.some(item => planks(item)
+    && (item.count === 8 || item.lore.some(line => /^amount:\s*8$/i.test(line.trim()))))
+    && !slots.some(log);
+  const result = await observeWindow(s, 'gridAfter', gridShowsOutput, 100);
+  await s.close();
+  const stored = await addonWindow(s, cell, 'cellAfter');
+  return Boolean(result && gridShowsOutput(result.slots)
+    && count(stored.slots, planks) === 8 && count(stored.slots, log) === 0);
+}
+
+async function galactifunRocket(s) {
+  const pos = s.pos(), paper = s.target === 'paper';
+  const shape = ['..nn..', '..HH..', '.HUUH.', 'HtMMtH', 'HttttH', 'H.11.H'];
+  const ingredients = { n: 'NOSE_CONE', H: 'HEAVY_DUTY_SHEET', U: 'ADVANCED_PROCESSING_UNIT',
+    t: 'FUEL_TANK', M: 'LIFE_SUPPORT_MODULE', 1: 'ROCKET_ENGINE' };
+  const onTarget = id => paper ? id : `GF_${id}`;
+  const ids = ['ASSEMBLY_TABLE', ...Object.values(ingredients), 'ROCKET_TIER_ONE'];
+  s.evidence.idDiff = Object.fromEntries(ids.map(id => [`GF_${id}`, onTarget(id)]));
+  s.evidence.recipe = { shape, ingredients, output: 'GF_ROCKET_TIER_ONE' };
+  await addonPower(s);
+  await s.placeSf(onTarget('ASSEMBLY_TABLE'), pos);
+  const grid = shape.join('');
+  const stacks = {};
+  for (const [symbol, id] of Object.entries(ingredients)) {
+    stacks[symbol] = exactStack(await s.sf(onTarget(id), [...grid].filter(cell => cell === symbol).length));
+  }
+  await addonWindow(s, pos, 'assemblyTable');
+  for (const [index, symbol] of [...grid].entries()) {
+    if (symbol !== '.') await s.insert(stacks[symbol], Math.floor(index / 6) * 9 + index % 6, true);
+  }
+  s.evidence.assemblyLoaded = await s.bot.getWindow();
+  await s.bot.waitTicks(40);
+  await s.bot.clickSlot(16);
+  const rocket = named(/(?:tier\s*(?:1|one|i)\b.*rocket|rocket.*(?:tier\s*)?(?:1|one|i)\b)/i);
+  const result = await observeWindow(s, 'assemblyResult', slots => slots.some(item => item.slot === 43 && rocket(item)));
+  s.evidence.retrieved = await takeStack(s, result, rocket);
+  return s.evidence.retrieved?.count === 1;
+}
+
+async function dynatechGrowth(s) {
+  const pos = s.pos(), paper = s.target === 'paper';
+  const canonical = 'DYNATECH_GROWTH_CHAMBER_MK2_END';
+  const id = paper ? 'DYNATECH_END_GROWTH_CHAMBER_MARK_2' : canonical;
+  const input = paper ? 1 : 19;
+  s.evidence.idDiff = { [canonical]: id };
+  s.evidence.recipe = { input: { chorus_flower: 1 }, expected: { chorus_flower: 6, chorus_fruit: 24 } };
+  await addonPower(s);
+  await s.placeSf(id, pos);
+  await s.vanilla('chorus_flower');
+  await addonWindow(s, pos, 'chamber');
+  await s.insert(type('chorus_flower'), input);
+  s.evidence.loaded = await s.bot.getWindow();
+  const outputSlots = paper ? [28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43, 46, 47, 48, 49, 50, 51, 52]
+    : [24, 25, 33, 34, 42, 43];
+  const products = slots => slots.filter(item => outputSlots.includes(item.slot)
+    && /^(chorus_flower|chorus_fruit)$/.test(item.type));
+  const result = await observeWindow(s, 'finished', slots => count(products(slots), type('chorus_fruit')) >= 24, 500);
+  s.evidence.products = products(result?.slots ?? []);
+  return count(s.evidence.products, type('chorus_fruit')) === 24
+    && count(s.evidence.products, type('chorus_flower')) === 6;
+}
+
+async function fluffyAltar(s) {
+  const pos = s.pos();
+  const slots = [19, 20, 21, 28, 29, 30, 37, 38, 39];
+  const ingredients = ['stone', 'MAGIC_LUMP_1', 'stone', 'MAGIC_LUMP_1', 'obsidian',
+    'MAGIC_LUMP_1', 'stone', 'MAGIC_LUMP_1', 'stone'];
+  s.evidence.recipe = { machine: 'AUTO_ANCIENT_ALTAR', ingredients, perSlot: 2, output: 'BLANK_RUNE' };
+  await addonPower(s);
+  await s.placeSf('AUTO_ANCIENT_ALTAR', pos);
+  const lump = exactStack(await s.sf('MAGIC_LUMP_1', 8));
+  await s.vanilla('stone', 8);
+  await s.vanilla('obsidian', 2);
+  await addonWindow(s, pos, 'altar');
+  for (const [index, id] of ingredients.entries()) {
+    const matches = id === 'MAGIC_LUMP_1' ? lump : type(id);
+    for (let i = 0; i < 2; i++) await s.insert(matches, slots[index], true);
+  }
+  await s.bot.waitTicks(40);
+  s.evidence.disabled = await s.bot.getWindow();
+  await s.bot.clickSlot(6);
+  const rune = named(/^blank rune$/i);
+  await observeWindow(s, 'firstCraft', items => items.some(rune));
+  await s.bot.waitTicks(60);
+  s.evidence.after = await s.bot.getWindow();
+  return Boolean(s.evidence.disabled?.slots.every(item => !rune(item))
+    && count(s.evidence.after?.slots ?? [], rune) === 1
+    && slots.every(slot => s.evidence.after?.slots.some(item => item.slot === slot && item.count === 1)));
+}
+
+async function tinkerSmeltery(s) {
+  const controller = s.pos(0, 0, -59);
+  const blocks = [
+    ['SEARED_BRICK_BLOCK', 'SEARED_BRICK_BLOCK', 'SEARED_BRICK_BLOCK'],
+    ['SEARED_TANK', 'SMELTERY_CONTROLLER', 'SPOUT'],
+    ['SEARED_BRICK_BLOCK', 'SEARED_BRICK_BLOCK', 'SEARED_BRICK_BLOCK'],
+  ];
+  s.evidence.recipe = { blocks, fuel: 'lava_bucket', inputs: { iron_ingot: 2, coal: 4 },
+    cast: 'CAST_INGOT', output: 'STEEL_INGOT' };
+  const bricks = exactStack(await s.sf('SEARED_BRICK_BLOCK', 6));
+  for (const [row, ids] of blocks.entries()) {
+    for (const [col, id] of ids.entries()) {
+      const pos = s.pos(col - 1, 0, -60 + row);
+      if (id === 'SEARED_BRICK_BLOCK') await s.place(await s.find(bricks), pos);
+      else await s.placeSf(id, pos);
+    }
+  }
+  await s.vanilla('lava_bucket');
+  await s.vanilla('iron_ingot', 2);
+  await s.vanilla('coal', 4);
+  const cast = exactStack(await s.sf('CAST_INGOT'));
+  await addonWindow(s, controller, 'smeltery');
+  await s.insert(type('lava_bucket'), 10);
+  const fueled = await observeWindow(s, 'fueled', items => items.some(item => item.slot === 16 && item.type === 'bucket'));
+  const bucket = await takeStack(s, fueled, type('bucket'));
+  if (!bucket) return false;
+  for (const input of ['iron_ingot', 'coal']) {
+    await s.insert(type(input), 10);
+    const melted = await observeWindow(s, `melted_${input}`, items => !items.some(item => item.slot === 10));
+    if (!melted || melted.slots.some(item => item.slot === 10)) return false;
+  }
+  await s.bot.clickSlot(33);
+  await s.bot.waitTicks(10);
+  s.evidence.alloyed = await s.bot.getWindow();
+  await s.insert(cast, 13);
+  await s.bot.clickSlot(34);
+  const steel = named(/^steel ingot$/i);
+  const poured = await observeWindow(s, 'poured', items => items.some(item => item.slot === 16 && steel(item)));
+  s.evidence.retrieved = await takeStack(s, poured, steel);
+  return s.evidence.retrieved?.count === 1 && Boolean(poured?.slots.some(item => item.slot === 13 && cast(item)));
+}
+
+async function warfareForge(s) {
+  const pattern = ['SEGGANESSON', 'ARSENIC', 'SEGGANESSON', 'OSMIUM_DUST', 'OSMIUM_INGOT',
+    'OSMIUM_DUST', 'SEGGANESSON', 'ARSENIC', 'SEGGANESSON'];
+  const table = s.pos(0, 0, -58), dispenser = s.pos(1, 0, -58), chest = s.pos(2, 0, -58);
+  s.evidence.recipe = { pattern, output: 'UNPATENTABLIUM' };
+  for (const x of [-1, 0, 1]) {
+    await s.placeVanilla('dirt', s.pos(x));
+    await s.placeVanilla('dirt', s.pos(x, 0, -59));
+    await s.placeVanilla(x === 0 ? 'smithing_table' : x < 0 ? 'hopper' : 'dispenser', s.pos(x, 0, -58));
+    if (x) {
+      await s.placeVanilla('nether_brick_wall', s.pos(x, 0, -57));
+      await s.placeVanilla('netherite_block', s.pos(x, 0, -56));
+    }
+  }
+  // Paper needs output space before consuming the full 3×3 dispenser recipe.
+  await s.placeVanilla('dirt', s.pos(2));
+  await s.placeVanilla('dirt', s.pos(2, 0, -59));
+  await s.placeSf('OUTPUT_CHEST', chest);
+  const piston = await s.vanilla('piston');
+  await s.command(`tp @s ${table[0] + 0.5} -60 ${table[2] + 1.5} 180 -65`);
+  await s.bot.selectSlot(piston.slot);
+  const pistonPos = s.pos(0, 0, -56);
+  const carrier = await s.bot.placeBlock(add(pistonPos, EAST), WEST);
+  s.evidence.placed.push({ item: piston.name, pos: pistonPos, carrier });
+  await s.bot.drainChat();
+  await s.command(`execute if block ${pistonPos.join(' ')} minecraft:piston[facing=down]`);
+  s.evidence.pistonFacing = await s.bot.drainChat();
+  const stacks = {};
+  for (const id of new Set(pattern)) stacks[id] = exactStack(await s.sf(id, pattern.filter(value => value === id).length));
+  await addonWindow(s, dispenser, 'dispenser');
+  for (const [slot, id] of pattern.entries()) await s.insert(stacks[id], slot, true);
+  s.evidence.loaded = await s.bot.getWindow();
+  await s.close();
+  await s.bot.drainChat();
+  await s.interact(table, [0, 0, 1]);
+  s.evidence.feedback = await s.bot.drainChat();
+  await s.close();
+  const remaining = await addonWindow(s, dispenser, 'dispenserAfter');
+  await s.close();
+  const result = await addonWindow(s, chest, 'outputChest');
+  const alloy = named(/unpatentablium/i);
+  s.evidence.retrieved = await takeStack(s, result, alloy);
+  return s.evidence.retrieved?.count === 1 && remaining.slots.length === 0;
+}
+
+async function cultivationGrill(s) {
+  if (s.target === 'paper') {
+    s.evidence.baselineUnavailable = 'Cultivation failed to enable on Paper 1.20.6';
+    return false;
+  }
+  const pos = s.pos();
+  s.evidence.recipe = { machine: 'CLT_COUNTER_GRILL', input: 'CLT_BANANA', output: 'CLT_GRILLED_BANANA' };
+  await addonPower(s);
+  await s.placeSf('CLT_COUNTER_GRILL', pos);
+  const banana = exactStack(await s.sf('CLT_BANANA'));
+  await addonWindow(s, pos, 'grill');
+  await s.insert(banana, 11);
+  s.evidence.loaded = await s.bot.getWindow();
+  await s.bot.waitTicks(40);
+  await s.bot.clickSlot(14);
+  const grilled = named(/^grilled banana$/i);
+  const result = await observeWindow(s, 'cooked', items => items.some(grilled));
+  s.evidence.retrieved = await takeStack(s, result, grilled);
+  return s.evidence.retrieved?.count === 1 && !result?.slots.some(banana);
+}
+
+async function foxyRefinery(s) {
+  const pos = s.pos();
+  s.evidence.recipe = { machine: 'ELECTRIC_GOLD_REFINERY', input: 'GOLD_DUST', loaded: 5, output: 'GOLD_8K' };
+  await addonPower(s);
+  await s.placeSf('ELECTRIC_GOLD_REFINERY', pos);
+  const dust = exactStack(await s.sf('GOLD_DUST', 5));
+  await addonWindow(s, pos, 'refinery');
+  await s.insert(dust, 21, true);
+  await s.insert(dust, 21, true);
+  await s.insert(dust, 30);
+  await s.bot.waitTicks(40);
+  s.evidence.noSelection = await s.bot.getWindow();
+  await s.bot.clickSlot(18);
+  const gold = item => [25, 34].includes(item.slot) && /\b8\s*[- ]?\s*(?:k|carat|karat)\b/i.test(item.name);
+  const result = await observeWindow(s, 'refined', items => items.some(gold));
+  s.evidence.products = result?.slots.filter(gold) ?? [];
+  return count(s.evidence.noSelection?.slots ?? [], dust) === 5
+    && count(s.evidence.products, () => true) === 1 && count(result?.slots ?? [], dust) === 2;
+}
+
+async function supremeBatchForge(s) {
+  const pos = s.pos(), id = 'SUPREME_FORGE_INGOT_III', paper = s.target === 'paper';
+  s.evidence.recipe = { machine: id, input: { LEAD_DUST: 32 }, expected: { LEAD_INGOT: 32 } };
+  await addonPower(s);
+  await s.placeSf(id, pos);
+  const dust = exactStack(await s.sf('LEAD_DUST', 32));
+  const lead = named(/^lead ingot$/i);
+  await addonWindow(s, pos, 'forge');
+  const input = paper ? 10 : 19;
+  for (let i = 0; i < 31; i++) await s.insert(dust, input, true);
+  await s.bot.waitTicks(60);
+  s.evidence.partialBatch = await s.bot.getWindow();
+  const partial = s.evidence.partialBatch?.slots ?? [];
+  const readyForFinalDust = count(partial, dust) === 31 || (paper && partial.some(item =>
+    item.slot === 37 && item.lore.some(line => /^Progress:\s*31\s*\/\s*32$/.test(line.trim()))));
+  await s.insert(dust, input);
+  const result = await observeWindow(s, 'completedBatch', items => count(items, lead) >= 32, 400);
+  s.evidence.retrieved = await takeStack(s, result, lead);
+  return readyForFinalDust && !partial.some(lead)
+    && s.evidence.retrieved?.count === 32 && !result?.slots.some(dust);
+}
+
 const scenarios = [
   ['Onboarding & Guide', guide],
   ['Enhanced Crafting Table — Gold Pan', s => multiblock(s, { top: 'crafting_table',
@@ -304,6 +639,16 @@ const scenarios = [
   ['FluffyMachines — Barrel round trip', barrel],
   ['SlimeTinker — Tinker’s Table', tinker],
   ['Supreme — Basic Ignis Generator', supreme],
+  ['InfinityExpansion — Infinity Reactor', infinityReactor],
+  ['Networks — Blueprint-to-storage automation', networksBlueprint],
+  ['Galactifun — Tier-One Rocket assembly', galactifunRocket],
+  ['DynaTech — End Growth Chamber MK2', dynatechGrowth],
+  ['FluffyMachines — Auto Ancient Altar', fluffyAltar],
+  ['SlimeTinker — Smeltery alloy & cast steel', tinkerSmeltery],
+  ['SlimefunWarfare — Element Forge alloying', warfareForge],
+  ['Cultivation — Powered kitchen grill', cultivationGrill],
+  ['FoxyMachines — Selectable gold refinery', foxyRefinery],
+  ['Supreme — Tier III batch forge', supremeBatchForge],
 ];
 
 export async function runScenarios(bot, config, onResult = () => {}) {
