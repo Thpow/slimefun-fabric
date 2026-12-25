@@ -1,4 +1,68 @@
 {
+ "ELYTRA": {
+  "base": "ELYTRA",
+  "name": {
+   "text": "Elytra"
+  },
+  "class": "VanillaItem"
+ },
+ "TRIDENT": {
+  "base": "TRIDENT",
+  "name": {
+   "text": "Trident"
+  },
+  "class": "VanillaItem"
+ },
+ "TOTEM_OF_UNDYING": {
+  "base": "TOTEM_OF_UNDYING",
+  "name": {
+   "text": "Totem of Undying"
+  },
+  "class": "VanillaItem"
+ },
+ "ENCHANTED_GOLDEN_APPLE": {
+  "base": "ENCHANTED_GOLDEN_APPLE",
+  "name": {
+   "text": "Enchanted Golden Apple"
+  },
+  "class": "VanillaItem"
+ },
+ "CHAIN_HELMET": {
+  "base": "CHAINMAIL_HELMET",
+  "name": {
+   "text": "Chainmail Helmet"
+  },
+  "class": "VanillaItem"
+ },
+ "CHAIN_CHESTPLATE": {
+  "base": "CHAINMAIL_CHESTPLATE",
+  "name": {
+   "text": "Chainmail Chestplate"
+  },
+  "class": "VanillaItem"
+ },
+ "CHAIN_LEGGINGS": {
+  "base": "CHAINMAIL_LEGGINGS",
+  "name": {
+   "text": "Chainmail Leggings"
+  },
+  "class": "VanillaItem"
+ },
+ "CHAIN_BOOTS": {
+  "base": "CHAINMAIL_BOOTS",
+  "name": {
+   "text": "Chainmail Boots"
+  },
+  "class": "VanillaItem"
+ },
+ "BIRTHDAY_CAKE": {
+  "base": "CAKE",
+  "name": {
+   "text": "Birthday Cake",
+   "color": 5636095
+  },
+  "class": "BirthdayCake"
+ },
  "PORTABLE_CRAFTER": {
   "base": "PLAYER_HEAD",
   "name": {

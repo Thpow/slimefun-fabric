@@ -8306,7 +8306,7 @@
     }
    ]
   },
-  "SUPREME_SIMPLE_BEE": {
+  "SUPREME_SIMPLE_BEE_0": {
    "base": "PLAYER_HEAD",
    "texture": "259001a851bb1b9e9c05de5d5c68b1ea0dc8bd86babf188e0aded8f912c07d0d",
    "name": {
@@ -8411,7 +8411,7 @@
    "radioactive": 3,
    "class": "UnplaceableBlock"
   },
-  "SUPREME_SIMPLE_GOLEM": {
+  "SUPREME_SIMPLE_GOLEM_0": {
    "base": "PLAYER_HEAD",
    "texture": "e13f34227283796bc017244cb46557d64bd562fa9dab0e12af5d23ad699cf697",
    "name": {
@@ -8516,7 +8516,7 @@
    "radioactive": 3,
    "class": "UnplaceableBlock"
   },
-  "SUPREME_SIMPLE_ZOMBIE": {
+  "SUPREME_SIMPLE_ZOMBIE_0": {
    "base": "PLAYER_HEAD",
    "texture": "311dd91ee4d31ddd591d2832ea1ec080f2eded33ab89ee1db8b04b26a68a",
    "name": {
@@ -10614,7 +10614,7 @@
     "color": 11141120
    },
    "icon": {
-    "sf": "SUPREME_SIMPLE_BEE"
+    "sf": "SUPREME_SIMPLE_BEE_0"
    }
   },
   "supreme_machines": {
@@ -28760,21 +28760,21 @@
     "SUPREME_GENE_BERSERK",
     "SUPREME_GENE_INTELLIGENCE",
     "SUPREME_GENE_LUCK",
-    "SUPREME_SIMPLE_BEE",
+    "SUPREME_SIMPLE_BEE_0",
     "SUPREME_BERSERK_BEE",
     "SUPREME_ACCELERATION_BEE",
     "SUPREME_INTELLIGENCE_BEE",
     "SUPREME_EFFICIENCY_BEE",
     "SUPREME_LUCK_BEE",
     "SUPREME_CLONING_BEE",
-    "SUPREME_SIMPLE_GOLEM",
+    "SUPREME_SIMPLE_GOLEM_0",
     "SUPREME_BERSERK_GOLEM",
     "SUPREME_ACCELERATION_GOLEM",
     "SUPREME_INTELLIGENCE_GOLEM",
     "SUPREME_EFFICIENCY_GOLEM",
     "SUPREME_LOCK_GOLEM",
     "SUPREME_CLONING_GOLEM",
-    "SUPREME_SIMPLE_ZOMBIE",
+    "SUPREME_SIMPLE_ZOMBIE_0",
     "SUPREME_BERSERK_ZOMBIE",
     "SUPREME_ACCELERATION_ZOMBIE",
     "SUPREME_INTELLIGENCE_ZOMBIE",
@@ -35627,7 +35627,7 @@
      "chance": 25,
      "in": [
       {
-       "sf": "SUPREME_SIMPLE_BEE"
+       "sf": "SUPREME_SIMPLE_BEE_0"
       },
       {
        "sf": "SUPREME_GENE_BERSERK"
@@ -35789,7 +35789,7 @@
      "chance": 20,
      "in": [
       {
-       "sf": "SUPREME_SIMPLE_BEE"
+       "sf": "SUPREME_SIMPLE_BEE_0"
       },
       {
        "sf": "SUPREME_GENE_INTELLIGENCE"
@@ -35951,7 +35951,7 @@
      "chance": 20,
      "in": [
       {
-       "sf": "SUPREME_SIMPLE_BEE"
+       "sf": "SUPREME_SIMPLE_BEE_0"
       },
       {
        "sf": "SUPREME_GENE_LUCK"
@@ -36113,7 +36113,7 @@
      "chance": 25,
      "in": [
       {
-       "sf": "SUPREME_SIMPLE_GOLEM"
+       "sf": "SUPREME_SIMPLE_GOLEM_0"
       },
       {
        "sf": "SUPREME_GENE_BERSERK"
@@ -36275,7 +36275,7 @@
      "chance": 20,
      "in": [
       {
-       "sf": "SUPREME_SIMPLE_GOLEM"
+       "sf": "SUPREME_SIMPLE_GOLEM_0"
       },
       {
        "sf": "SUPREME_GENE_INTELLIGENCE"
@@ -36437,7 +36437,7 @@
      "chance": 20,
      "in": [
       {
-       "sf": "SUPREME_SIMPLE_GOLEM"
+       "sf": "SUPREME_SIMPLE_GOLEM_0"
       },
       {
        "sf": "SUPREME_GENE_LUCK"
@@ -36599,7 +36599,7 @@
      "chance": 25,
      "in": [
       {
-       "sf": "SUPREME_SIMPLE_ZOMBIE"
+       "sf": "SUPREME_SIMPLE_ZOMBIE_0"
       },
       {
        "sf": "SUPREME_GENE_BERSERK"
@@ -36761,7 +36761,7 @@
      "chance": 20,
      "in": [
       {
-       "sf": "SUPREME_SIMPLE_ZOMBIE"
+       "sf": "SUPREME_SIMPLE_ZOMBIE_0"
       },
       {
        "sf": "SUPREME_GENE_INTELLIGENCE"
@@ -36923,7 +36923,7 @@
      "chance": 20,
      "in": [
       {
-       "sf": "SUPREME_SIMPLE_ZOMBIE"
+       "sf": "SUPREME_SIMPLE_ZOMBIE_0"
       },
       {
        "sf": "SUPREME_GENE_LUCK"

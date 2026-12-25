@@ -47,7 +47,7 @@ public final class SlimefunBlocks {
             "BirthdayCake", "GPSMarkerTool", "MagicalZombiePills", "SoulboundItem",
             "BasicCircuitBoard", "RadioactiveItem", "ChristmasPresent", "ExplosiveTool",
             "LumberAxe", "PortableCrafter", "PortableDustbin", "TapeMeasure",
-            "SeismicAxe", "Talisman");
+            "SeismicAxe", "Talisman", "MobDataCard");
 
 
     public static void register() {
@@ -144,7 +144,8 @@ public final class SlimefunBlocks {
         if (def == null || !(def.base() instanceof BlockItem blockItem)) {
             return InteractionResult.PASS;
         }
-        if (def.itemClass() != null && NOT_PLACEABLE.contains(def.itemClass())) {
+        if (def.itemClass() != null && NOT_PLACEABLE.contains(def.itemClass())
+                && !"BIRTHDAY_CAKE".equals(id)) {
             // upstream BackpackListener fires on RIGHT_CLICK_BLOCK as well as air.
             // This handler runs before Behaviors.onUseBlock, so the open must
             // happen here — a bare FAIL canceled placement server-side while the
@@ -181,6 +182,9 @@ public final class SlimefunBlocks {
     public static void onExactPlacement(Level level, BlockPos pos, String sfId,
             java.util.UUID owner, String displayName, float placerYaw, String spawnerEntity,
             net.minecraft.nbt.CompoundTag storageContents) {
+        if ("BIRTHDAY_CAKE".equals(sfId)) {
+            return;
+        }
         {
             {
                 {

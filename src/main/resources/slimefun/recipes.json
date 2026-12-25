@@ -1,5 +1,350 @@
 [
  {
+  "type": "ANCIENT_ALTAR",
+  "group": "magicalGadgets",
+  "out": "ELYTRA",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "ELYTRA_SCALE",
+    "count": 1
+   },
+   {
+    "sf": "ANCIENT_RUNE_AIR",
+    "count": 1
+   },
+   {
+    "sf": "ELYTRA_SCALE",
+    "count": 1
+   },
+   {
+    "sf": "ANCIENT_RUNE_AIR",
+    "count": 1
+   },
+   {
+    "item": "LEATHER_CHESTPLATE",
+    "count": 1
+   },
+   {
+    "sf": "ANCIENT_RUNE_AIR",
+    "count": 1
+   },
+   {
+    "sf": "ELYTRA_SCALE",
+    "count": 1
+   },
+   {
+    "sf": "ANCIENT_RUNE_AIR",
+    "count": 1
+   },
+   {
+    "sf": "ELYTRA_SCALE",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "ANCIENT_ALTAR",
+  "group": "magicalGadgets",
+  "out": "TRIDENT",
+  "outCount": 1,
+  "grid": [
+   {
+    "item": "NAUTILUS_SHELL",
+    "count": 1
+   },
+   {
+    "sf": "REINFORCED_ALLOY_INGOT",
+    "count": 1
+   },
+   {
+    "item": "NAUTILUS_SHELL",
+    "count": 1
+   },
+   {
+    "sf": "STAFF_ELEMENTAL_WATER",
+    "count": 1
+   },
+   {
+    "item": "DIAMOND_SWORD",
+    "count": 1
+   },
+   {
+    "sf": "STAFF_ELEMENTAL_WATER",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "item": "NETHER_STAR",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "ANCIENT_ALTAR",
+  "group": "magicalGadgets",
+  "out": "TOTEM_OF_UNDYING",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "ESSENCE_OF_AFTERLIFE",
+    "count": 1
+   },
+   {
+    "item": "EMERALD_BLOCK",
+    "count": 1
+   },
+   {
+    "sf": "ESSENCE_OF_AFTERLIFE",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "sf": "COMMON_TALISMAN",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "sf": "ESSENCE_OF_AFTERLIFE",
+    "count": 1
+   },
+   {
+    "item": "EMERALD_BLOCK",
+    "count": 1
+   },
+   {
+    "sf": "ESSENCE_OF_AFTERLIFE",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "ENHANCED_CRAFTING_TABLE",
+  "group": "food",
+  "out": "ENCHANTED_GOLDEN_APPLE",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "GOLD_24K_BLOCK",
+    "count": 1
+   },
+   {
+    "sf": "GOLD_24K_BLOCK",
+    "count": 1
+   },
+   {
+    "sf": "GOLD_24K_BLOCK",
+    "count": 1
+   },
+   {
+    "sf": "GOLD_24K_BLOCK",
+    "count": 1
+   },
+   {
+    "item": "APPLE",
+    "count": 1
+   },
+   {
+    "sf": "GOLD_24K_BLOCK",
+    "count": 1
+   },
+   {
+    "sf": "GOLD_24K_BLOCK",
+    "count": 1
+   },
+   {
+    "sf": "GOLD_24K_BLOCK",
+    "count": 1
+   },
+   {
+    "sf": "GOLD_24K_BLOCK",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "ARMOR_FORGE",
+  "group": "armor",
+  "out": "CHAIN_HELMET",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "ARMOR_FORGE",
+  "group": "armor",
+  "out": "CHAIN_CHESTPLATE",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   {
+    "sf": "CHAIN",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "ARMOR_FORGE",
+  "group": "armor",
+  "out": "CHAIN_LEGGINGS",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "CHAIN",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "ARMOR_FORGE",
+  "group": "armor",
+  "out": "CHAIN_BOOTS",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   {
+    "sf": "CHAIN",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "CHAIN",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "ENHANCED_CRAFTING_TABLE",
+  "group": "birthday",
+  "out": "BIRTHDAY_CAKE",
+  "outCount": 1,
+  "grid": [
+   null,
+   {
+    "item": "TORCH",
+    "count": 1
+   },
+   null,
+   {
+    "item": "SUGAR",
+    "count": 1
+   },
+   {
+    "item": "CAKE",
+    "count": 1
+   },
+   {
+    "item": "SUGAR",
+    "count": 1
+   },
+   null,
+   null,
+   null
+  ]
+ },
+ {
   "type": "ENHANCED_CRAFTING_TABLE",
   "group": "weapons",
   "out": "GRANDMAS_WALKING_STICK",

@@ -69,14 +69,14 @@ public final class ItemCharge {
         stack.set(DataComponents.LORE, new ItemLore(lines));
     }
 
-    /** Upstream Rechargeable#addItemCharge: false when already full. */
+    /** Adds charge up to capacity, or debits a negative amount if enough charge remains. */
     public static boolean addCharge(ItemStack stack, float charge) {
         float capacity = capacityOf(stack);
         if (capacity <= 0) {
             return false;
         }
         float current = getCharge(stack);
-        if (current >= capacity) {
+        if ((charge >= 0 && current >= capacity) || current + charge < 0) {
             return false;
         }
         setCharge(stack, Math.min(current + charge, capacity), capacity);

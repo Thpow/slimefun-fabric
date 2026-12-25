@@ -32,6 +32,7 @@ public final class ClayTechMechanics implements ModInitializer {
         ClayTechAirlocks.register();
         ClayTechFood.register();
         ClayTechOxygen.register();
+        ClayTechPlanets.register();
     }
 
     private static void afterDamage(

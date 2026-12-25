@@ -5505,8 +5505,10 @@
      "sf": "UU_MATTER"
     }
    ],
-   "out": "GUNPOWDER",
-   "outCount": 15
+   "out": {
+    "item": "GUNPOWDER",
+    "count": 15
+   }
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
