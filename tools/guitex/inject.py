@@ -1,75 +1,145 @@
-"""Inject generated gui textures + font into the merged resource pack zip."""
-import zipfile, shutil, os, sys, json
+"""Merge generated art and item dispatches into the resource pack."""
+import json
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
 
-SRC = "tools/guitex/out"
-ZIP = "resourcepack/Slimefun-ResourcePack.zip"
-tmp = ZIP + ".new"
-shutil.copy(ZIP, tmp)
-zin = zipfile.ZipFile(ZIP, "r")
-zout = zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED)
+ROOT = Path(__file__).resolve().parents[2]
+SRC = Path(__file__).resolve().with_name("out")
+PACK = ROOT / "resourcepack/Slimefun-ResourcePack.zip"
+ITEMS = "assets/minecraft/items"
 
-# polymer-carrier item models: note_block based machine items must render as
-# machine art in inventory/hand. Harvest cmd -> model mappings already present
-# in the merged pack (from upstream slimefun packs), fall back to generated
-# casing block models.
-REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-try:
-    cmap = json.load(open(REPO + "/tools/guitex/out/carrier_map.json"))
-    mdata = json.load(open(REPO + "/src/main/resources/slimefun/model_data.json"))
-    harvested = {}
-    for name in zin.namelist():
-        if not name.startswith("assets/minecraft/items/") or not name.endswith(".json"):
-            continue
-        if name.endswith("note_block.json"):
-            continue
-        try:
-            doc = json.loads(zin.read(name))
-            model = doc.get("model", {})
-            if model.get("type") == "range_dispatch":
-                for entry in model.get("entries", []):
-                    m = entry.get("model", {}).get("model")
-                    if m:
-                        harvested[int(entry["threshold"])] = m
-        except Exception:
-            pass
-    entries = []
-    for mid in sorted(cmap):
-        cmd = mdata.get(mid)
-        if cmd is None:
-            continue
-        target = harvested.get(cmd, "slimefun:block/" + mid.lower())
-        entries.append({"threshold": cmd,
-                        "model": {"type": "model", "model": target}})
-    note_block_model = {
-        "model": {
-            "type": "range_dispatch",
-            "property": "custom_model_data",
-            "index": 0,
-            "fallback": {"type": "minecraft:model", "model": "minecraft:block/note_block"},
-            "entries": entries,
-        },
-        "oversized_in_gui": True,
+MOVED_ITEMS = {
+    ("potion", "slime_ball"): (
+        "APPLE_JUICE", "CARROT_JUICE", "MELON_JUICE", "PUMPKIN_JUICE",
+        "SWEET_BERRY_JUICE", "GOLDEN_APPLE_JUICE", "GLOW_BERRY_JUICE",
+        "CHRISTMAS_MILK", "CHRISTMAS_CHOCOLATE_MILK", "CHRISTMAS_EGG_NOG",
+        "CHRISTMAS_APPLE_CIDER", "CHRISTMAS_HOT_CHOCOLATE",
+    ),
+    ("firework_star", "fire_charge"): ("FIREPROOF_RUNE",),
+    ("firework_star", "ink_sac"): ("RUBBER",),
+}
+NEW_MODELS = {
+    "FILLED_FLASK_OF_KNOWLEDGE": ("experience_bottle", "slimefun"),
+    "DEBUG_FISH": ("salmon", "slimefun"),
+    "CRAFTER_SMART_PORT": ("lime_stained_glass", "slimefun"),
+    "NUGGET_CAST_REINFORCED_DRACONIUM": ("crimson_button", "slimetinker"),
+    "INGOT_CAST_REINFORCED_DRACONIUM": ("brick", "slimetinker"),
+    "BLOCK_CAST_REINFORCED_DRACONIUM": ("red_concrete", "slimetinker"),
+}
+BLOCK_ITEMS = {
+    "ELECTRIC_INGOT_PULVERIZER", "ELECTRIC_ORE_GRINDER", "ELECTRIC_SMELTERY",
+    "FREEZER", "OIL_PUMP",
+}
+VANILLA_BLOCK_MODELS = {
+    "crimson_button": "minecraft:block/crimson_button_inventory",
+    "red_concrete": "minecraft:block/red_concrete",
+    "note_block": "minecraft:block/note_block",
+}
+
+
+def model(target):
+    return {"type": "minecraft:model", "model": target}
+
+
+def item_file(base):
+    return f"{ITEMS}/{base}.json"
+
+
+def new_dispatch(base):
+    return {"model": {
+        "type": "range_dispatch",
+        "property": "custom_model_data",
+        "index": 0,
+        "fallback": model(VANILLA_BLOCK_MODELS.get(base, f"minecraft:item/{base}")),
+        "entries": [],
+    }}
+
+
+def entries(doc):
+    return doc["model"]["entries"]
+
+
+def set_target(doc, cmd, target):
+    dispatch = entries(doc)
+    dispatch[:] = [entry for entry in dispatch if entry["threshold"] != cmd]
+    dispatch.append({"threshold": cmd, "model": model(target)})
+
+
+def item_dispatches(pack, carrier_map, model_data):
+    item_docs = {
+        name: json.loads(pack.read(name)) for name in set(pack.namelist())
+        if name.startswith(ITEMS + "/") and name.endswith(".json")
     }
-    nb_arc = "assets/minecraft/items/items_note_block_placeholder"
-    nb_path = os.path.join(SRC, "assets/minecraft/items/note_block.json")
-    os.makedirs(os.path.dirname(nb_path), exist_ok=True)
-    with open(nb_path, "w") as f:
-        json.dump(note_block_model, f)
-    print("note_block dispatch:", len(entries), "entries,",
-          sum(1 for e in entries if not e["model"]["model"].startswith("slimefun:block/")),
+    note_block_path = item_file("note_block")
+    previous = {
+        entry["threshold"]: entry["model"]["model"]
+        for entry in entries(item_docs.get(note_block_path, new_dispatch("note_block")))
+    }
+    harvested = {}
+    for name, doc in sorted(item_docs.items()):
+        if name != note_block_path and doc["model"]["type"] == "range_dispatch":
+            for entry in entries(doc):
+                if target := entry["model"].get("model"):
+                    harvested[int(entry["threshold"])] = target
+
+    changed = {}
+
+    def dispatch(base):
+        path = item_file(base)
+        if path not in changed:
+            changed[path] = item_docs.get(path, new_dispatch(base))
+        return changed[path]
+
+    for (before, after), ids in MOVED_ITEMS.items():
+        for item_id in ids:
+            cmd = model_data[item_id]
+            old_entries = entries(dispatch(before))
+            match = next((entry for entry in old_entries if entry["threshold"] == cmd), None)
+            if match is None:
+                match = next(entry for entry in entries(dispatch(after)) if entry["threshold"] == cmd)
+            else:
+                old_entries.remove(match)
+            set_target(dispatch(after), cmd, match["model"]["model"])
+
+    for item_id, (base, namespace) in NEW_MODELS.items():
+        set_target(dispatch(base), model_data[item_id], f"{namespace}:item/{item_id.lower()}")
+
+    note_block = new_dispatch("note_block")
+    note_block["oversized_in_gui"] = True
+    for item_id in sorted(carrier_map):
+        cmd = model_data[item_id]
+        target = f"slimefun:block/{item_id.lower()}"
+        if item_id not in BLOCK_ITEMS:
+            target = previous.get(cmd, harvested.get(cmd, target))
+        set_target(note_block, cmd, target)
+    changed[note_block_path] = note_block
+    print("note_block dispatch:", len(entries(note_block)), "entries,",
+          sum(1 for entry in entries(note_block) if not entry["model"]["model"].startswith("slimefun:block/")),
           "upstream-art")
-except FileNotFoundError:
-    pass
-skip = set()
-for root, _, files in os.walk(SRC):
-    for fn in files:
-        full = os.path.join(root, fn)
-        arc = os.path.relpath(full, SRC)
-        skip.add(arc)
-        zout.write(full, arc)
-for item in zin.infolist():
-    if item.filename not in skip:
-        zout.writestr(item, zin.read(item.filename))
-zin.close(); zout.close()
-shutil.move(tmp, ZIP)
-print("injected", len(skip), "files")
+    for doc in changed.values():
+        entries(doc).sort(key=lambda entry: entry["threshold"])
+    return {path: json.dumps(doc) for path, doc in changed.items()}
+
+
+def main():
+    carrier_map = json.loads((SRC / "carrier_map.json").read_text())
+    model_data = json.loads((ROOT / "src/main/resources/slimefun/model_data.json").read_text())
+    generated = {file.relative_to(SRC).as_posix(): file for file in SRC.rglob("*") if file.is_file()}
+    tmp = PACK.with_suffix(".zip.new")
+    with ZipFile(PACK) as source:
+        dispatches = item_dispatches(source, carrier_map, model_data)
+        with ZipFile(tmp, "w", ZIP_DEFLATED) as pack:
+            for path, file in sorted(generated.items()):
+                if path not in dispatches:
+                    pack.write(file, path)
+            for path, doc in dispatches.items():
+                pack.writestr(path, doc)
+            for entry in source.infolist():
+                if entry.filename not in generated and entry.filename not in dispatches:
+                    pack.writestr(entry, source.read(entry.filename))
+    tmp.replace(PACK)
+    print("injected", len(generated.keys() | dispatches.keys()), "files")
+
+
+if __name__ == "__main__":
+    main()
