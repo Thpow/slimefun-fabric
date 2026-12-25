@@ -583,3 +583,44 @@ zero; the fabric port dropped the repair cost entirely. Upstream also has no
 level/amount limit by default (same disabled settings), while the fabric port
 refused items with more than 10 enchantments or any level above 10. Both
 fixed. Regression test: `coreauditAutoDisenchanterTransfersRepairCost`.
+
+## Generator fuel burn gating (major deviation fixed)
+
+Upstream `AGenerator.getGeneratedOutput` only advances the fuel operation (and
+produces energy) when the generator's own buffer can hold one more tick of
+production (`capacity - charge >= production`); `Reactor.generateEnergy` does
+the same in its default GENERATOR focus ("If your Energy Network doesn't need
+Power it will not produce any either"). The fabric port decremented the burn
+unconditionally, so generators burned through their entire fuel supply while
+the network was saturated and the produced energy was simply voided. Fixed:
+the operation pauses while `capacity - charge < production` and resumes when
+demand drains the buffer. Regression test:
+`coreauditGeneratorPausesWhenNetworkSaturated`.
+
+## Generator operation start/end tick timing + byproducts (deviations fixed)
+
+Upstream consumes the fuel and starts the operation on a tick that produces
+nothing, burns for exactly seconds*2 production ticks, then pushes the fuel
+output on a separate operation-end tick. The fabric port produced energy on
+the start tick itself and pushed byproducts (neptunium/plutonium) immediately
+when the fuel began burning rather than when the operation finished. Worse,
+the empty bucket that upstream `AGenerator.isBucket` returns for lava, oil and
+fuel bucket fuels was never produced at all. Fixed: a dedicated no-production
+start tick, pending byproduct pushed on the operation-end tick, and empty
+buckets for LAVA_BUCKET/BUCKET_OF_OIL/BUCKET_OF_FUEL fuels. Regression test:
+`coreauditGeneratorEmptyBucketAtBurnEnd`. Note: the reactor access port and
+the generator/production focus toggle GUI remain unimplemented upstream
+features (see WIRING).
+
+## AutoBreeder (audited line-by-line - no deviation)
+
+Range 4/2/4, one animal per tick, ORGANIC_FOOD-only ingredient (not any food),
+adult + not-in-love requirement, 600-tick love mode, 8 heart particles at eye
+height, and energy 60 per bred animal all match upstream exactly. No deviation
+found.
+
+## Cargo ticker delay (audited - no deviation)
+
+Upstream `networks.cargo-ticker-delay` defaults to 0, ticking cargo networks
+every Slimefun tick (= every 10 server ticks); the fabric port's CARGO_TICK=10
+matches this exactly.

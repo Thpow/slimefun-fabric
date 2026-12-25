@@ -511,15 +511,33 @@ public final class Electric {
         boolean reactor = "NuclearReactor".equals(g.kind()) || "NetherStarReactor".equals(g.kind());
         int fuelLeft = state.getIntOr("fuelLeft", 0);
         if (fuelLeft <= 0) {
+            // SF4 end-of-operation tick: the byproduct is pushed one tick after
+            // the final production tick, and this tick produces nothing.
+            if (state.contains("pendingByproduct")) {
+                pushOutput(state, decodeStack(state.getCompoundOrEmpty("pendingByproduct")));
+                state.remove("pendingByproduct");
+                return 0;
+            }
             Fuel fuel = findFuel(state, id);
             if (fuel == null) {
                 return 0;
             }
-            fuelLeft = fuel.seconds() * 2;
+            // SF4 startOperation tick: the fuel is consumed now but produces
+            // nothing until the next tick.
+            state.putInt("fuelLeft", fuel.seconds() * 2);
             state.putInt("reactor_progress", 0);
-            if (fuel.byproduct() != null) {
-                pushOutput(state, fuel.byproduct().stack());
+            ItemStack byproduct = byproductFor(fuel);
+            if (!byproduct.isEmpty()) {
+                state.put("pendingByproduct", encodeStack(byproduct));
             }
+            return 0;
+        }
+        // SF4 AGenerator.getGeneratedOutput / Reactor.generateEnergy in the
+        // default GENERATOR focus: when the generator's own buffer cannot hold
+        // one more tick of production, the operation does not advance - fuel
+        // does not burn while the network needs no power.
+        if (g.capacity() > 0 && g.capacity() - storage.charge(pos) < g.production()) {
+            return 0;
         }
         if (reactor) {
             // Reactor.tick: random surrounding block must be water, and a
@@ -589,6 +607,28 @@ public final class Electric {
             }
         }
         return false;
+    }
+
+    /**
+     * SF4 fuel outputs: explicit MachineFuel outputs (uranium -> neptunium etc.)
+     * plus AGenerator.isBucket - lava, oil and fuel bucket fuels leave an empty
+     * bucket behind when the operation finishes.
+     */
+    private static ItemStack byproductFor(Fuel fuel) {
+        if (fuel.byproduct() != null) {
+            return fuel.byproduct().stack();
+        }
+        if (fuel.item() == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack oil = SlimefunItems.stack("BUCKET_OF_OIL");
+        ItemStack fuelBucket = SlimefunItems.stack("BUCKET_OF_FUEL");
+        if (fuel.item().matchesIgnoreCount(new ItemStack(net.minecraft.world.item.Items.LAVA_BUCKET))
+                || (!oil.isEmpty() && fuel.item().matchesIgnoreCount(oil))
+                || (!fuelBucket.isEmpty() && fuel.item().matchesIgnoreCount(fuelBucket))) {
+            return new ItemStack(net.minecraft.world.item.Items.BUCKET);
+        }
+        return ItemStack.EMPTY;
     }
 
     private static Fuel findFuel(CompoundTag state, String genId) {

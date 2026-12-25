@@ -4162,4 +4162,96 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void coreauditGeneratorPausesWhenNetworkSaturated(GameTestHelper helper) {
+        // SF4 AGenerator.getGeneratedOutput: while the generator's own buffer
+        // cannot hold one more tick of production the fuel operation does not
+        // advance - a saturated network burns no fuel. The already-started
+        // operation simply waits for demand.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        String gen = coreauditPlace(helper, center.east(), "COAL_GENERATOR");
+        var state = storage.machineState(gen);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COAL)));
+        state.put("in", in);
+        com.slimefun.fabric.electric.Electric.captureRegistries(server.registryAccess());
+
+        // start the burn with an empty buffer, then saturate the generator
+        com.slimefun.fabric.electric.Electric.tick(server); // start tick, no production
+        int fuelLeftAfterStart = state.getIntOr("fuelLeft", 0);
+        helper.assertTrue(fuelLeftAfterStart == 16,
+                "one coal starts an 8 second burn = 16 machine ticks, got " + fuelLeftAfterStart);
+        storage.setCharge(gen, 64); // coal generator capacity
+        for (int i = 0; i < 5; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        helper.assertTrue(state.getIntOr("fuelLeft", 0) >= 15,
+                "the burn must not advance while the buffer is full, fuelLeft="
+                        + state.getIntOr("fuelLeft", 0));
+        // drain the buffer - demand resumes the burn
+        storage.setCharge(gen, 0);
+        for (int i = 0; i < 3; i++) {
+            storage.setCharge(gen, 0);
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        helper.assertTrue(state.getIntOr("fuelLeft", 0) < 15,
+                "the burn resumes once the network needs power, fuelLeft="
+                        + state.getIntOr("fuelLeft", 0));
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void coreauditGeneratorEmptyBucketAtBurnEnd(GameTestHelper helper) {
+        // SF4 AGenerator: a lava bucket fuel leaves an empty bucket in the output
+        // when the operation FINISHES - never at the start of the burn.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        String gen = coreauditPlace(helper, center.east(), "LAVA_GENERATOR");
+        var state = storage.machineState(gen);
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.LAVA_BUCKET)));
+        state.put("in", in);
+        com.slimefun.fabric.electric.Electric.captureRegistries(server.registryAccess());
+
+        com.slimefun.fabric.electric.Electric.tick(server); // start tick
+        helper.assertTrue(state.getIntOr("fuelLeft", 0) == 80,
+                "a lava bucket starts a 40 second burn = 80 machine ticks, got "
+                        + state.getIntOr("fuelLeft", 0));
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty()
+                        || com.slimefun.fabric.electric.Electric.decodeStack(
+                                state.getListOrEmpty("out").getCompoundOrEmpty(0)).isEmpty(),
+                "no bucket appears while the burn starts");
+        // burn through 80 production ticks, draining the buffer so generation never pauses
+        for (int i = 0; i < 80; i++) {
+            storage.setCharge(gen, 0);
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        helper.assertTrue(state.getIntOr("fuelLeft", 0) == 0,
+                "the burn completes after 80 production ticks, fuelLeft=" + state.getIntOr("fuelLeft", 0));
+        boolean bucketEarly = false;
+        var outNow = state.getListOrEmpty("out");
+        for (int i = 0; i < outNow.size(); i++) {
+            if (com.slimefun.fabric.electric.Electric.decodeStack(outNow.getCompoundOrEmpty(i)).is(Items.BUCKET)) {
+                bucketEarly = true;
+            }
+        }
+        helper.assertTrue(!bucketEarly, "the empty bucket must not appear before the operation-end tick");
+        storage.setCharge(gen, 0);
+        com.slimefun.fabric.electric.Electric.tick(server); // operation-end tick
+        boolean bucketFound = false;
+        var out = state.getListOrEmpty("out");
+        for (int i = 0; i < out.size(); i++) {
+            if (com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(i)).is(Items.BUCKET)) {
+                bucketFound = true;
+            }
+        }
+        helper.assertTrue(bucketFound, "the empty bucket appears when the operation finishes, outputs: " + out);
+        helper.succeed();
+    }
+
 }
