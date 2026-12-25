@@ -16368,6 +16368,45 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void fluffyCarbonadoWrenchChargesInBenchAndPortableCharger(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var state = new net.minecraft.nbt.CompoundTag();
+        String bench = "CHARGING_BENCH";
+        String wrenchId = "CARBONADO_FLUFFY_WRENCH";
+        var wrench = SlimefunItems.stack(wrenchId);
+        helper.assertTrue(Gadgets.isRechargeable(wrench) && Gadgets.capacity(wrench) == 5000
+                && ItemCharge.getCharge(wrench) == 0, "fresh wrenches must be rechargeable and empty");
+        var input = new ListTag();
+        input.add(Electric.encodeStack(wrench));
+        state.put("in", input);
+        helper.assertTrue(com.slimefun.fabric.electric.MachineSpecials.tick(
+                storage, level, "", bench, Electric.machine(bench), state), "bench must charge a fresh wrench");
+        helper.assertTrue(ItemCharge.getCharge(Electric.decodeStack(
+                state.getListOrEmpty("in").getCompoundOrEmpty(0))) == 10,
+                "bench must write 10 J to the charge lore read by the wrench");
+
+        var player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var charger = SlimefunItems.stack("SMALL_PORTABLE_CHARGER");
+        Gadgets.setCharge(charger, 128, Gadgets.capacity(charger));
+        player.setItemInHand(InteractionHand.MAIN_HAND, charger);
+        var menu = new FluffyMachinesPortableCharger.ChargerMenu(1, player.getInventory(), charger,
+                InteractionHand.MAIN_HAND);
+        player.containerMenu = menu;
+        var deviceSlot = menu.getSlot(15);
+        var freshWrench = SlimefunItems.stack(wrenchId);
+        helper.assertTrue(deviceSlot.mayPlace(freshWrench), "portable charger must accept a fresh wrench");
+        deviceSlot.set(freshWrench);
+        FluffyMachinesPortableCharger.tick(player);
+        helper.assertTrue(ItemCharge.getCharge(freshWrench) == 8 && Gadgets.charge(charger) == 120,
+                "portable charger must transfer 8 J to the wrench's charge lore");
+        ItemCharge.setCharge(freshWrench, 5000, 5000);
+        helper.assertTrue(!Gadgets.addCharge(freshWrench, 8) && ItemCharge.getCharge(freshWrench) == 5000,
+                "Gadgets must not add charge above the wrench's capacity");
+        helper.succeed();
+    }
+
     /** Fluffy wrench (upstream): clicking an electric machine with a wrench breaks
      *  it instantly through the real break path — machine item + contents drop. */
     @GameTest(maxTicks = 60)
