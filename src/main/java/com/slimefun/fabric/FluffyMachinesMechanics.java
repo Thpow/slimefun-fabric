@@ -177,7 +177,8 @@ public final class FluffyMachinesMechanics implements ModInitializer {
             if (!(player instanceof ServerPlayer serverPlayer) || !WATERING_CAN.equals(SlimefunItems.idOf(can))) {
                 return InteractionResult.PASS;
             }
-            if (target instanceof Player splashed && canWater(serverPlayer, hand) && waterUses(serverPlayer, can) > 0) {
+            if (target instanceof Player splashed && serverPlayer.canHarmPlayer(splashed)
+                    && canWater(serverPlayer, hand) && waterUses(serverPlayer, can) > 0) {
                 setCanUses(serverPlayer, can, 0);
                 level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.BUCKET_EMPTY,
                         net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.0F);

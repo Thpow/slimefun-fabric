@@ -16742,6 +16742,18 @@ public final class SlimefunGameTest {
         helper.assertTrue(useEntity.interact(player, level, InteractionHand.MAIN_HAND, cow, new EntityHitResult(cow))
                 == InteractionResult.FAIL && wateringCanLore(can).getString().equals("Uses Left: 3")
                 && !cow.hasEffect(MobEffects.SLOWNESS), "non-player interactions must cancel without spending water");
+        var scoreboard = level.getScoreboard();
+        var team = scoreboard.addPlayerTeam("watering_can_" + player.getUUID());
+        team.setAllowFriendlyFire(false);
+        scoreboard.addPlayerToTeam(player.getScoreboardName(), team);
+        scoreboard.addPlayerToTeam(target.getScoreboardName(), team);
+        try {
+            helper.assertTrue(useEntity.interact(player, level, InteractionHand.MAIN_HAND, target, hit)
+                    == InteractionResult.FAIL && wateringCanLore(can).getString().equals("Uses Left: 3")
+                    && !target.hasEffect(MobEffects.SLOWNESS), "protected teammates must not receive a splash");
+        } finally {
+            scoreboard.removePlayerTeam(team);
+        }
         helper.assertTrue(useEntity.interact(player, level, InteractionHand.MAIN_HAND, target, hit) == InteractionResult.FAIL,
                 "splashes must also cancel ordinary player interaction");
         var effect = target.getEffect(MobEffects.SLOWNESS);
