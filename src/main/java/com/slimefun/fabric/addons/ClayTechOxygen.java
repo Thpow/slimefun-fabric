@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -101,7 +102,15 @@ public final class ClayTechOxygen {
             setOxygen(equipped, oxygen.current() + added, oxygen.capacity());
             remaining -= added;
         }
-        setOxygen(held, remaining, stored.capacity());
+        if (held.getCount() == 1) {
+            setOxygen(held, remaining, stored.capacity());
+        } else {
+            ItemStack used = held.split(1);
+            setOxygen(used, remaining, stored.capacity());
+            if (!player.getInventory().add(used)) {
+                player.drop(used, false, Prediction.SERVER_ONLY);
+            }
+        }
         player.sendSystemMessage(Component.literal("Oxygen distributed."));
     }
 

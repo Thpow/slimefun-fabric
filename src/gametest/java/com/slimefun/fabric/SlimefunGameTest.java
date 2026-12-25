@@ -7810,6 +7810,16 @@ public final class SlimefunGameTest {
                         .equals(List.of(40, 3, 23, 40))
                         && ClayTechOxygen.gauge(distributer).current() == 4,
                 "each of three non-full pieces gets up to three oxygen; two overflow and two remainder stay");
+        var stacked = distributer.copyWithCount(3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stacked);
+        use.interact(player, helper.getLevel(), InteractionHand.MAIN_HAND);
+        helper.assertTrue(stacked.getCount() == 2 && ClayTechOxygen.gauge(stacked).current() == 4
+                        && player.getInventory().contains(item -> item.getCount() == 1
+                                && "CT_OXYGEN_DISTRIBUTER".equals(SlimefunItems.idOf(item))
+                                && ClayTechOxygen.gauge(item).current() == 0)
+                        && ClayTechOxygen.gauge(suit.get(1)).current() == 5
+                        && ClayTechOxygen.gauge(suit.get(2)).current() == 25,
+                "using stacked distributers must debit only the one used");
         helper.succeed();
     }
 
