@@ -849,17 +849,16 @@ final class MachineSpecials {
                 return 0;
             }
             ItemEnchantments stored = book.get(DataComponents.STORED_ENCHANTMENTS);
-            if (stored == null || stored.isEmpty() || stored.size() > 10) {
+            if (stored == null || stored.isEmpty()) {
                 return 0;
             }
             int count = 0;
             for (var h : stored.keySet()) {
-                if (stored.getLevel(h) > 10 || !h.value().canEnchant(target)) {
-                    continue;
-                }
-                int current = target.getOrDefault(DataComponents.ENCHANTMENTS,
-                        ItemEnchantments.EMPTY).getLevel(h);
-                if (current < stored.getLevel(h)) {
+                // SF4 AutoEnchanter: every applicable stored enchantment counts
+                // (use-enchant-level-limit / max-enchants default to disabled upstream)
+                // and is applied at full book level regardless of the target's
+                // existing level - the "skip lower levels" logic is commented out upstream.
+                if (h.value().canEnchant(target)) {
                     count++;
                 }
             }
@@ -871,13 +870,8 @@ final class MachineSpecials {
             return 0;
         }
         ItemEnchantments ench = item.get(DataComponents.ENCHANTMENTS);
-        if (ench == null || ench.isEmpty() || ench.size() > 10) {
+        if (ench == null || ench.isEmpty()) {
             return 0;
-        }
-        for (var h : ench.keySet()) {
-            if (ench.getLevel(h) > 10) {
-                return 0;
-            }
         }
         return ench.size();
     }
@@ -902,8 +896,9 @@ final class MachineSpecials {
             var mutable = new ItemEnchantments.Mutable(
                     target.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
             for (var h : stored.keySet()) {
-                if (stored.getLevel(h) <= 10 && h.value().canEnchant(target)
-                        && mutable.getLevel(h) < stored.getLevel(h)) {
+                // SF4 uses addUnsafeEnchantments: the book level wins unconditionally
+                // (even downgrading a higher existing level).
+                if (h.value().canEnchant(target)) {
                     mutable.set(h, stored.getLevel(h));
                 }
             }
@@ -924,6 +919,13 @@ final class MachineSpecials {
             ItemStack stripped = item.copy();
             stripped.setCount(1);
             stripped.set(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+            // SF4 transferEnchantments: the anvil repair cost moves onto the book
+            // and the disenchanted item's repair cost resets to zero.
+            int repairCost = item.getOrDefault(DataComponents.REPAIR_COST, 0);
+            if (repairCost > 0) {
+                book.set(DataComponents.REPAIR_COST, repairCost);
+            }
+            stripped.remove(DataComponents.REPAIR_COST);
             consumeOne(inv, itemIdx);
             consumeOne(inv, itemIdx == 0 ? 1 : 0);
             state.put("in", inv);

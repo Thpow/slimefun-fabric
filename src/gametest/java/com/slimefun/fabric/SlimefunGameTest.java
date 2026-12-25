@@ -4053,4 +4053,113 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 250)
+    public void coreauditAutoEnchanterOverwritesAtBookLevel(GameTestHelper helper) {
+        // SF4 AutoEnchanter uses addUnsafeEnchantments: the book enchantment level
+        // wins unconditionally - a Sharpness I book DOWNGRADES a Sharpness V sword
+        // to Sharpness I (the "skip if existing level is higher" logic is commented
+        // out upstream), and there is no hardcoded level/amount limit because
+        // use-enchant-level-limit and use-max-enchants both default to false.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        for (var dir : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.NORTH)) {
+            String gen = coreauditPlace(helper, center.relative(dir), "COAL_GENERATOR");
+            storage.machineState(gen).putInt("fuelLeft", 1000);
+        }
+        String machine = coreauditPlace(helper, center.east(), "AUTO_ENCHANTER");
+        var state = storage.machineState(machine);
+        var enchLookup = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var sharpness = enchLookup.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);
+
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        var swordEnch = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(
+                net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        swordEnch.set(sharpness, 5);
+        sword.set(net.minecraft.core.component.DataComponents.ENCHANTMENTS, swordEnch.toImmutable());
+
+        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+        var stored = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(
+                net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        stored.set(sharpness, 1);
+        book.set(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
+
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(sword));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(book));
+        state.put("in", in);
+
+        com.slimefun.fabric.electric.Electric.captureRegistries(server.registryAccess());
+        for (int i = 0; i < 200; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        var out = state.getListOrEmpty("out");
+        helper.assertTrue(!out.isEmpty(), "the enchantment completes even though the book level is lower");
+        ItemStack result = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
+        var resultEnch = result.getOrDefault(net.minecraft.core.component.DataComponents.ENCHANTMENTS,
+                net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        helper.assertTrue(resultEnch.getLevel(sharpness) == 1,
+                "the book level wins unconditionally - sharpness downgrades to 1, got level "
+                        + resultEnch.getLevel(sharpness) + " on " + result);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 250)
+    public void coreauditAutoDisenchanterTransfersRepairCost(GameTestHelper helper) {
+        // SF4 AutoDisenchanter transferEnchantments: the item's anvil repair cost
+        // moves onto the enchanted book and the stripped item's cost resets to 0.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        for (var dir : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.NORTH)) {
+            String gen = coreauditPlace(helper, center.relative(dir), "COAL_GENERATOR");
+            storage.machineState(gen).putInt("fuelLeft", 1000);
+        }
+        String machine = coreauditPlace(helper, center.east(), "AUTO_DISENCHANTER");
+        var state = storage.machineState(machine);
+        var enchLookup = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var sharpness = enchLookup.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);
+
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        var swordEnch = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(
+                net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        swordEnch.set(sharpness, 5);
+        sword.set(net.minecraft.core.component.DataComponents.ENCHANTMENTS, swordEnch.toImmutable());
+        sword.set(net.minecraft.core.component.DataComponents.REPAIR_COST, 30);
+
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(sword));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.BOOK)));
+        state.put("in", in);
+
+        com.slimefun.fabric.electric.Electric.captureRegistries(server.registryAccess());
+        for (int i = 0; i < 220; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        var out = state.getListOrEmpty("out");
+        helper.assertTrue(!out.isEmpty(), "the disenchantment completes");
+        ItemStack outBook = ItemStack.EMPTY;
+        ItemStack outItem = ItemStack.EMPTY;
+        for (int i = 0; i < out.size(); i++) {
+            ItemStack s = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(i));
+            if (s.is(Items.ENCHANTED_BOOK)) {
+                outBook = s;
+            } else if (!s.isEmpty()) {
+                outItem = s;
+            }
+        }
+        helper.assertTrue(outBook.is(Items.ENCHANTED_BOOK), "an enchanted book is produced, outputs: " + out);
+        helper.assertTrue(outBook.getOrDefault(net.minecraft.core.component.DataComponents.REPAIR_COST, 0) == 30,
+                "the repair cost transfers onto the book, got " + outBook);
+        helper.assertTrue(outItem.getOrDefault(net.minecraft.core.component.DataComponents.REPAIR_COST, 0) == 0,
+                "the stripped item keeps no repair cost, got " + outItem);
+        var bookEnch = outBook.getOrDefault(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS,
+                net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        helper.assertTrue(bookEnch.getLevel(sharpness) == 5,
+                "the book holds sharpness 5, got " + outBook);
+        helper.succeed();
+    }
+
 }

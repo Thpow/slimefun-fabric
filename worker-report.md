@@ -558,3 +558,28 @@ rejection, single-potion-plus-ingredient validation and vanilla brewing
 transformations were verified matching upstream. Regression test:
 `coreauditAutoBrewerRejectsTwoPotions` (includes the positive water bottle +
 nether wart -> awkward potion control).
+
+## AutoEnchanter enchantment level semantics (deviation fixed)
+
+Upstream `AutoEnchanter.enchant` applies every applicable stored enchantment at
+full book level via `addUnsafeEnchantments` - the logic that would skip
+enchantments whose level is not higher than the target's existing level is
+commented out upstream, so a Sharpness I book DOWNGRADES a Sharpness V sword.
+Upstream's `use-enchant-level-limit` (default false) and `use-max-enchants`
+(default false) item settings are both disabled by default, so there is no
+limit on enchantment level or count. The fabric port instead skipped any
+enchantment not strictly higher than the existing level and hard-rejected
+books with more than 10 enchantments or levels above 10. Fixed: all
+applicable enchantments are applied at book level unconditionally, the
+invented limits are gone, and the operation duration counts every applicable
+enchantment (upstream counts them all, not just the improving ones).
+Regression test: `coreauditAutoEnchanterOverwritesAtBookLevel`.
+
+## AutoDisenchanter repair cost transfer + level limits (deviations fixed)
+
+Upstream `AutoDisenchanter.transferEnchantments` moves the item's anvil repair
+cost onto the enchanted book and resets the stripped item's repair cost to
+zero; the fabric port dropped the repair cost entirely. Upstream also has no
+level/amount limit by default (same disabled settings), while the fabric port
+refused items with more than 10 enchantments or any level above 10. Both
+fixed. Regression test: `coreauditAutoDisenchanterTransfersRepairCost`.
